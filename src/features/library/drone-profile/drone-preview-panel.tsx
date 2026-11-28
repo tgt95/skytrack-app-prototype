@@ -41,12 +41,12 @@ export function DronePreviewPanel ({
 }) {
   return (
     <aside
-      className='order-first min-w-0 xl:order-none xl:col-start-2 xl:row-start-1 xl:sticky xl:top-32 xl:self-start'
+      className='order-first min-w-0 xl:order-0 xl:col-start-2 xl:row-start-1 xl:sticky xl:top-32 xl:self-start'
       aria-label='Live drone preview'
     >
       <Card as='section' className='p-0'>
         <CardContent className='flex flex-col'>
-          <div className='relative aspect-video min-h-72 overflow-hidden rounded-(--radius) border-b border-border bg-muted'>
+          <div className='relative aspect-video min-h-72 overflow-hidden rounded-tl-(--radius) rounded-tr-(--radius) border-b border-border bg-muted'>
             <DronePreview
               profile={geometry}
               viewMode={view}
