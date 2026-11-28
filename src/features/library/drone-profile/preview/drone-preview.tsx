@@ -144,7 +144,7 @@ export function DronePreview({ profile, viewMode, resetKey }: Props) {
     const axes = new THREE.Group();
     const axisHeadMaterials: THREE.MeshBasicMaterial[] = [];
     const axisLength = 0.35;
-    const arrowHeadLength = 0.028;
+    const arrowHeadLength = 0.012;
     const axisDefinitions = [
       { direction: new THREE.Vector3(1, 0, 0), color: "#ed2d4f" },
       { direction: new THREE.Vector3(0, 1, 0), color: "#1bc877" },
