@@ -135,6 +135,9 @@ function isProfile(value: unknown): value is WorkspaceDroneProfile {
     typeof profile.id === "string" &&
     typeof profile.workspaceId === "string" &&
     typeof profile.name === "string" &&
+    (profile.manufacturer === undefined ||
+      typeof profile.manufacturer === "string") &&
+    (profile.model === undefined || typeof profile.model === "string") &&
     typeof profile.missionUseCase === "string" &&
     isDataSourceType(profile.profileSourceType) &&
     typeof profile.profileSourceLabel === "string" &&
@@ -185,6 +188,8 @@ function withGeometryDefaults(
     const [primaryPayload = null, ...additionalPayloads] = normalizedPayloads;
     return {
       ...profile,
+      manufacturer: profile.manufacturer ?? "",
+      model: profile.model ?? "",
       profileCode: profile.profileCode ?? "",
       geometry: {
         ...normalizedGeometry,

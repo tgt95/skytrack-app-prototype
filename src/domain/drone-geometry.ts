@@ -94,36 +94,36 @@ export const DRONE_GEOMETRY_FIELDS: Record<
     max?: number;
   }
 > = {
-  baseMassKg: { label: "Total mass", unit: "kg", step: 0.1, min: 0.01 },
-  bodyX: { label: "Body X", unit: "m", step: 0.01, min: 0.02, max: 2 },
-  bodyY: { label: "Body Y", unit: "m", step: 0.01, min: 0.02, max: 2 },
-  bodyZ: { label: "Body Z", unit: "m", step: 0.01, min: 0.02, max: 2 },
+  baseMassKg: { label: "Total mass", unit: "kg", step: 0.05, min: 0.01 },
+  bodyX: { label: "Body X", unit: "m", step: 0.005, min: 0.01, max: 2 },
+  bodyY: { label: "Body Y", unit: "m", step: 0.005, min: 0.01, max: 2 },
+  bodyZ: { label: "Body Z", unit: "m", step: 0.005, min: 0.005, max: 2 },
   hubX: {
     label: "Hub ±X from body datum",
     unit: "m",
-    step: 0.01,
-    min: 0.02,
+    step: 0.005,
+    min: 0.01,
     max: 5,
   },
   hubY: {
     label: "Hub ±Y from body datum",
     unit: "m",
-    step: 0.01,
-    min: 0.02,
+    step: 0.005,
+    min: 0.01,
     max: 5,
   },
   rotorZ: {
     label: "Rotor plane Z from body datum",
     unit: "m",
-    step: 0.01,
+    step: 0.005,
     min: -2,
     max: 2,
   },
   propellerDiameter: {
     label: "Propeller diameter",
     unit: "m",
-    step: 0.01,
-    min: 0.03,
+    step: 0.005,
+    min: 0.02,
     max: 3,
   },
   maxRpm: {
@@ -140,14 +140,14 @@ export const DRONE_GEOMETRY_FIELDS: Record<
     min: 0.1,
     max: 10000,
   },
-  gearX: { label: "Gear X", unit: "m", step: 0.01, min: 0.03, max: 3 },
-  gearY: { label: "Gear Y", unit: "m", step: 0.005, min: 0.005, max: 1 },
-  gearZ: { label: "Gear Z", unit: "m", step: 0.005, min: 0.005, max: 1 },
+  gearX: { label: "Gear X", unit: "m", step: 0.005, min: 0.01, max: 3 },
+  gearY: { label: "Gear Y", unit: "m", step: 0.001, min: 0.001, max: 1 },
+  gearZ: { label: "Gear Z", unit: "m", step: 0.001, min: 0.001, max: 1 },
   skidSpacing: {
     label: "Skid center spacing",
     unit: "m",
-    step: 0.01,
-    min: 0.03,
+    step: 0.005,
+    min: 0.01,
     max: 3,
   },
 };
@@ -233,7 +233,11 @@ export function validateDroneGeometry(
           : "Enter a valid value.";
     }
   }
-  const minimumRotorZ = geometry.bodyZ / 2 + 0.015;
+  const clearanceMargin = Math.min(
+    0.015,
+    Math.max(0.002, geometry.bodyZ * 0.2),
+  );
+  const minimumRotorZ = geometry.bodyZ / 2 + clearanceMargin;
   if (Math.abs(geometry.rotorZ) < minimumRotorZ) {
     errors.rotorClearance = `Rotor plane must be at least ${minimumRotorZ.toFixed(3)} m above or below the body datum.`;
   }

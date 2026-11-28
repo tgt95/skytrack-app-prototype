@@ -1,11 +1,22 @@
-import { useEffect, useRef } from "react";
+import { createContext, useContext, useEffect, useRef } from "react";
 import * as THREE from "three";
 import type { DroneGeometry } from "@/domain/drone-geometry";
+import { getDronePayloads } from "@/domain/drone-geometry";
+import type { QuadArchetypeShape } from "../quad-drone-archetypes";
 import {
   createDroneGeometry,
   disposeGroup,
   setDroneGeometryTheme,
 } from "./drone-geometry";
+import {
+  ductWallForDiameter,
+  resolveArchetypeVisuals,
+} from "./quad-archetype-visuals";
+
+/** Selected quad archetype shaping the 3D preview; null keeps the generic quad model. */
+export const DroneArchetypeContext = createContext<QuadArchetypeShape | null>(
+  null,
+);
 
 type ViewMode = "isometric" | "top" | "front";
 
@@ -30,6 +41,112 @@ type PointerState = {
 
 const DEFAULT_CAMERA_RADIUS = 1.5;
 
+function fitCameraRadius(
+  profile: DroneGeometry,
+  archetype: QuadArchetypeShape | null,
+): number {
+  const payloads = getDronePayloads(profile);
+  const visuals = resolveArchetypeVisuals(archetype);
+  const ductMargin = visuals.ducts
+    ? ductWallForDiameter(profile.propellerDiameter)
+    : 0;
+  const skidLen =
+    visuals.landingStyle === "tall-skids"
+      ? Math.max(profile.gearX, profile.bodyX * 1.25)
+      : visuals.landingStyle === "delivery-frame"
+        ? Math.max(profile.gearX, profile.bodyX * 1.35)
+        : profile.gearX;
+  const skidWidth =
+    visuals.landingStyle === "tall-skids"
+      ? Math.max(profile.skidSpacing, profile.bodyY * 1.25)
+      : visuals.landingStyle === "delivery-frame"
+        ? Math.max(profile.skidSpacing, profile.bodyY * 1.35)
+        : profile.skidSpacing;
+  const mastHeight =
+    visuals.gpsMast === "top-deck"
+      ? profile.bodyZ * 0.5 + Math.max(0.04, profile.bodyZ * 1.3) + 0.015
+      : visuals.gpsMast === "rear-leaning"
+        ? profile.bodyZ * 0.5 +
+          Math.max(0.022, profile.bodyX * 0.18) * 0.75 +
+          0.01
+        : 0;
+
+  const xExtent = Math.max(
+    profile.hubX + profile.propellerDiameter / 2 + ductMargin,
+    skidLen / 2,
+    profile.bodyX / 2,
+    ...payloads.map(
+      (payload) => Math.abs(payload.positionX) + payload.boxX / 2,
+    ),
+  );
+  const yExtent = Math.max(
+    profile.hubY + profile.propellerDiameter / 2 + ductMargin,
+    skidWidth / 2,
+    profile.bodyY / 2,
+    ...payloads.map(
+      (payload) => Math.abs(payload.positionY) + payload.boxY / 2,
+    ),
+  );
+  const zExtent = Math.max(
+    profile.rotorZ + 0.025,
+    profile.bodyZ * 0.5,
+    mastHeight,
+    ...payloads.map(
+      (payload) => Math.abs(payload.positionZ) + payload.boxZ / 2,
+    ),
+  );
+  // Lower landing-gear extent, mirroring archetype landing geometry drops.
+  let lowerGearExtent: number;
+  if (visuals.landingStyle === "whoop-feet") {
+    lowerGearExtent =
+      profile.bodyZ / 2 +
+      Math.max(0.003, profile.gearZ * 1.5, profile.bodyZ * 0.35);
+  } else if (visuals.landingStyle === "cinewhoop-ducts") {
+    lowerGearExtent =
+      profile.bodyZ / 2 + Math.max(0.003, profile.gearZ, profile.bodyZ * 0.22);
+  } else if (visuals.landingStyle === "fpv-skid-pads") {
+    lowerGearExtent =
+      profile.bodyZ / 2 +
+      Math.max(0.0035, profile.gearZ * 1.2, profile.bodyZ * 0.22);
+  } else if (visuals.landingStyle === "tall-skids") {
+    const gearDrop = Math.max(
+      profile.bodyZ * 1.1,
+      Math.min(
+        0.18,
+        profile.gearZ * (visuals.extendedLandingGear ? 1.25 : 1.0),
+      ),
+    );
+    lowerGearExtent = profile.bodyZ / 2 + gearDrop;
+  } else if (visuals.landingStyle === "delivery-frame") {
+    const cargoHeight = payloads[0]
+      ? payloads[0].boxZ
+      : Math.max(0.02, profile.bodyZ * 0.5);
+    const bellyY = -profile.bodyZ * 0.5;
+    const cargoBottomY =
+      payloads[0] &&
+      payloads[0].positionZ !== undefined &&
+      payloads[0].positionZ < bellyY
+        ? payloads[0].positionZ - cargoHeight * 0.5
+        : bellyY - 0.025 - cargoHeight;
+    const groundClearance = Math.max(0.03, profile.bodyZ * 0.3);
+    const skidVertical = Math.min(
+      bellyY - profile.gearZ,
+      cargoBottomY - groundClearance,
+    );
+    lowerGearExtent = Math.abs(skidVertical);
+  } else {
+    const gearDrop =
+      Math.max(profile.bodyZ * 1.1, Math.min(0.2, profile.gearZ * 1.5)) *
+      (visuals.extendedLandingGear ? 1.3 : 1);
+    lowerGearExtent = profile.bodyZ / 2 + gearDrop;
+  }
+  return THREE.MathUtils.clamp(
+    Math.max(xExtent, yExtent, zExtent, lowerGearExtent) * 3.4,
+    0.12,
+    3.2,
+  );
+}
+
 function setViewAngles(controls: PointerState, viewMode: ViewMode) {
   if (viewMode === "isometric") {
     controls.theta = Math.PI * 0.23;
@@ -44,6 +161,9 @@ function setViewAngles(controls: PointerState, viewMode: ViewMode) {
 }
 
 export function DronePreview({ profile, viewMode, resetKey }: Props) {
+  const archetype = useContext(DroneArchetypeContext);
+  const fitRadiusRef = useRef(fitCameraRadius(profile, archetype));
+  fitRadiusRef.current = fitCameraRadius(profile, archetype);
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
   const modelRef = useRef<THREE.Group | null>(null);
@@ -69,7 +189,7 @@ export function DronePreview({ profile, viewMode, resetKey }: Props) {
       event.preventDefault();
       pointerRef.current.radius = THREE.MathUtils.clamp(
         pointerRef.current.radius + event.deltaY * 0.001,
-        0.75,
+        0.12,
         3.2,
       );
     };
@@ -256,8 +376,8 @@ export function DronePreview({ profile, viewMode, resetKey }: Props) {
       parent.remove(previous);
       disposeGroup(previous as THREE.Group);
     }
-    parent.add(createDroneGeometry(profile));
-  }, [profile]);
+    parent.add(createDroneGeometry(profile, archetype));
+  }, [profile, archetype]);
 
   useEffect(() => {
     setViewAngles(pointerRef.current, viewMode);
@@ -265,7 +385,7 @@ export function DronePreview({ profile, viewMode, resetKey }: Props) {
 
   useEffect(() => {
     const controls = pointerRef.current;
-    controls.radius = DEFAULT_CAMERA_RADIUS;
+    controls.radius = fitRadiusRef.current || DEFAULT_CAMERA_RADIUS;
     controls.targetX = 0;
     controls.targetY = 0;
     controls.targetZ = 0;

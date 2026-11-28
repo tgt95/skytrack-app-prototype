@@ -18,7 +18,12 @@ import {
   type DronePayloadGeometryKey,
   getDronePayloads,
 } from "@/domain/drone-geometry";
-import { TextField } from "./drone-profile-fields";
+import { SelectField, TextField } from "./drone-profile-fields";
+import {
+  QUAD_ARCHETYPE_LABELS,
+  QUAD_ARCHETYPE_OPTIONS,
+  type QuadArchetypeId,
+} from "./quad-drone-archetypes";
 
 function GeometryField({
   id,
@@ -91,16 +96,29 @@ export function DroneGeometryFields({
   geometry,
   displayName,
   profileCode,
+  manufacturer,
+  model,
+  archetypeId,
   errors,
   onPatch,
   onPatchProfile,
+  onArchetypeChange,
 }: {
   geometry: DroneGeometry;
   displayName: string;
   profileCode: string;
+  manufacturer: string;
+  model: string;
+  archetypeId?: QuadArchetypeId;
   errors: ReturnType<typeof validateDroneGeometry>;
   onPatch: (patch: Partial<DroneGeometry>) => void;
-  onPatchProfile: (patch: { name?: string; profileCode?: string }) => void;
+  onPatchProfile: (patch: {
+    name?: string;
+    profileCode?: string;
+    manufacturer?: string;
+    model?: string;
+  }) => void;
+  onArchetypeChange?: (archetypeId: QuadArchetypeId) => void;
 }) {
   const groups: { title: string; fields: DroneGeometryKey[] }[] = [
     { title: "Body box", fields: ["bodyX", "bodyY", "bodyZ"] },
@@ -125,6 +143,20 @@ export function DroneGeometryFields({
     <div className="flex flex-col gap-4">
       <GeometryCard title="Profile">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {archetypeId !== undefined && onArchetypeChange ? (
+            <div className="flex flex-col gap-1 md:col-span-2">
+              <SelectField<QuadArchetypeId>
+                label="Start from"
+                value={archetypeId}
+                options={QUAD_ARCHETYPE_OPTIONS}
+                formatOption={(value) => QUAD_ARCHETYPE_LABELS[value]}
+                onChange={onArchetypeChange}
+              />
+              <p className="m-0 text-xs text-muted-foreground">
+                Prefills an editable quadcopter profile and preview.
+              </p>
+            </div>
+          ) : null}
           <TextField
             id="ms-drone-name"
             label="Display name"
@@ -137,6 +169,18 @@ export function DroneGeometryFields({
             value={profileCode}
             onChange={(profileCode) => onPatchProfile({ profileCode })}
             placeholder="e.g. my_quad"
+          />
+          <TextField
+            label="Manufacturer"
+            value={manufacturer}
+            onChange={(manufacturer) => onPatchProfile({ manufacturer })}
+            placeholder="Optional"
+          />
+          <TextField
+            label="Model / variant"
+            value={model}
+            onChange={(model) => onPatchProfile({ model })}
+            placeholder="e.g. 5-inch freestyle quad"
           />
           <div className="grid gap-4 md:col-span-2">
             <p className="m-0 text-muted-foreground">

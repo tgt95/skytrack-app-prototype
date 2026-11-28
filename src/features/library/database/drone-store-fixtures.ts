@@ -188,6 +188,8 @@ export function blankProfileFromFixture(
     id: fixture.id,
     workspaceId,
     name: fixture.name,
+    manufacturer: "",
+    model: "",
     profileCode: "",
     missionUseCase: "",
     profileSourceType: "Unverified",

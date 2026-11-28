@@ -2,6 +2,17 @@ import { useEffect, useMemo, useState } from "react";
 import { Button } from "skytrack-ui/button";
 import { PageHeader } from "skytrack-ui/page-header";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "skytrack-ui/tabs";
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogPopup,
+  AlertDialogPortal,
+  AlertDialogTitle,
+} from "skytrack-ui/alert-dialog";
 import { LibraryPageLayout } from "@/features/library/cards/library-presentation";
 import {
   DEFAULT_DRONE_GEOMETRY,
@@ -17,17 +28,26 @@ import {
   type DroneOnboardingData,
   type DroneSensorProfile,
 } from "@/domain/drone-onboarding";
-import { type WorkspaceDroneProfile } from "@/features/library/database/drone-store";
+import {
+  newDroneProfile,
+  type WorkspaceDroneProfile,
+} from "@/features/library/database/drone-store";
 import {
   DroneGeometryFields,
   DronePayloadFields,
 } from "./drone-geometry-fields";
 import { DroneOnboardingFields } from "./drone-onboarding-fields";
 import { DronePreviewPanel } from "./drone-preview-panel";
+import { DroneArchetypeContext } from "./preview/drone-preview";
 import {
   DroneFlightTuningFields,
   DroneManualPidFields,
 } from "./drone-tuning-fields";
+import {
+  applyQuadArchetype,
+  resolveQuadArchetypeShape,
+  type QuadArchetypeId,
+} from "./quad-drone-archetypes";
 
 type EditorTab =
   | "geometry"
@@ -69,19 +89,37 @@ export default function DroneProfileEditorPage({
     profile?.geometry ?? DEFAULT_DRONE_GEOMETRY,
   );
   const [lastValidGeometry, setLastValidGeometry] = useState<DroneGeometry>(
-    profile?.geometry ?? DEFAULT_DRONE_GEOMETRY,
+    () => {
+      const initial = profile?.geometry ?? DEFAULT_DRONE_GEOMETRY;
+      return Object.keys(validateDroneGeometry(initial)).length === 0
+        ? initial
+        : DEFAULT_DRONE_GEOMETRY;
+    },
   );
   const [tab, setTab] = useState<EditorTab>("geometry");
   const [view, setView] = useState<"isometric" | "top" | "front">("isometric");
   const [resetKey, setResetKey] = useState(0);
   const [formError, setFormError] = useState("");
+  const [archetypeId, setArchetypeId] = useState<QuadArchetypeId>(() => {
+    return resolveQuadArchetypeShape(profile?.profileCode ?? "") ?? "custom";
+  });
+  const [hasCustomEdits, setHasCustomEdits] = useState(false);
+  const [pendingArchetypeId, setPendingArchetypeId] =
+    useState<QuadArchetypeId | null>(null);
 
   useEffect(() => {
     setDraft(profile);
     const nextGeometry = profile?.geometry ?? { ...DEFAULT_DRONE_GEOMETRY };
     setGeometry(nextGeometry);
-    setLastValidGeometry(nextGeometry);
+    if (Object.keys(validateDroneGeometry(nextGeometry)).length === 0) {
+      setLastValidGeometry(nextGeometry);
+    }
     setFormError("");
+    setArchetypeId(
+      resolveQuadArchetypeShape(profile?.profileCode ?? "") ?? "custom",
+    );
+    setHasCustomEdits(false);
+    setPendingArchetypeId(null);
   }, [profile]);
 
   const geometryErrors = useMemo(
@@ -96,12 +134,19 @@ export default function DroneProfileEditorPage({
     0,
   );
   const thrustRatio = droneGeometryThrustRatio(previewGeometry);
+  const archetypeShape = useMemo(
+    () => resolveQuadArchetypeShape(draft?.profileCode ?? ""),
+    [draft?.profileCode],
+  );
 
   if (!draft) return null;
 
-  const patchDraft = (patch: Partial<WorkspaceDroneProfile>) =>
+  const patchDraft = (patch: Partial<WorkspaceDroneProfile>) => {
+    setHasCustomEdits(true);
     setDraft((current) => (current ? { ...current, ...patch } : current));
-  const patchOnboarding = (patch: Partial<DroneOnboardingData>) =>
+  };
+  const patchOnboarding = (patch: Partial<DroneOnboardingData>) => {
+    setHasCustomEdits(true);
     setDraft((current) =>
       current
         ? {
@@ -114,7 +159,9 @@ export default function DroneProfileEditorPage({
           }
         : current,
     );
+  };
   const patchGeometry = (patch: Partial<DroneGeometry>) => {
+    setHasCustomEdits(true);
     const next = { ...geometry, ...patch };
     setGeometry(next);
     if (Object.keys(validateDroneGeometry(next)).length === 0)
@@ -122,6 +169,7 @@ export default function DroneProfileEditorPage({
     setFormError("");
   };
   const addSensor = () => {
+    setHasCustomEdits(true);
     const defaultSensor = DEFAULT_DRONE_ONBOARDING_DATA.sensors[0];
     if (!defaultSensor) return;
     const sensor = {
@@ -153,6 +201,32 @@ export default function DroneProfileEditorPage({
         current.id === sensor.id ? sensor : current,
       ),
     });
+  const applyStartingProfile = (nextArchetypeId: QuadArchetypeId) => {
+    if (!draft) return;
+    const blank = newDroneProfile(draft.id, draft.workspaceId);
+    const nextProfile =
+      nextArchetypeId === "custom"
+        ? blank
+        : applyQuadArchetype(blank, nextArchetypeId);
+    const nextGeometry = nextProfile.geometry ?? { ...DEFAULT_DRONE_GEOMETRY };
+    setDraft(nextProfile);
+    setGeometry(nextGeometry);
+    if (Object.keys(validateDroneGeometry(nextGeometry)).length === 0) {
+      setLastValidGeometry(nextGeometry);
+    }
+    setArchetypeId(nextArchetypeId);
+    setHasCustomEdits(false);
+    setFormError("");
+    setResetKey((key) => key + 1);
+  };
+  const requestStartingProfile = (nextArchetypeId: QuadArchetypeId) => {
+    if (nextArchetypeId === archetypeId) return;
+    if (hasCustomEdits) {
+      setPendingArchetypeId(nextArchetypeId);
+      return;
+    }
+    applyStartingProfile(nextArchetypeId);
+  };
   const submit = () => {
     if (!draft.name.trim()) {
       setTab("geometry");
@@ -249,9 +323,15 @@ export default function DroneProfileEditorPage({
               geometry={geometry}
               displayName={draft.name}
               profileCode={draft.profileCode ?? ""}
+              manufacturer={draft.manufacturer ?? ""}
+              model={draft.model ?? ""}
+              archetypeId={mode === "create" ? archetypeId : undefined}
               errors={geometryErrors}
               onPatch={patchGeometry}
               onPatchProfile={patchDraft}
+              onArchetypeChange={
+                mode === "create" ? requestStartingProfile : undefined
+              }
             />
           </TabsPanel>
           <TabsPanel value="payloads" className="flex flex-col gap-4">
@@ -345,18 +425,53 @@ export default function DroneProfileEditorPage({
             />
           </TabsPanel>
         </div>
-        <DronePreviewPanel
-          geometry={previewGeometry}
-          geometryValid={geometryValid}
-          massKg={massKg}
-          payloadMassKg={payloadMassKg}
-          thrustRatio={thrustRatio}
-          view={view}
-          setView={setView}
-          resetKey={resetKey}
-          setResetKey={setResetKey}
-        />
+        <DroneArchetypeContext.Provider value={archetypeShape}>
+          <DronePreviewPanel
+            geometry={previewGeometry}
+            geometryValid={geometryValid}
+            massKg={massKg}
+            payloadMassKg={payloadMassKg}
+            thrustRatio={thrustRatio}
+            view={view}
+            setView={setView}
+            resetKey={resetKey}
+            setResetKey={setResetKey}
+          />
+        </DroneArchetypeContext.Provider>
       </LibraryPageLayout>
+      <AlertDialog
+        open={pendingArchetypeId !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingArchetypeId(null);
+        }}
+      >
+        <AlertDialogPortal>
+          <AlertDialogBackdrop />
+          <AlertDialogPopup>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Replace the current draft?</AlertDialogTitle>
+              <AlertDialogDescription>
+                The selected starting profile will replace your current form
+                values.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogClose render={<Button variant="outline" />}>
+                Keep editing
+              </AlertDialogClose>
+              <Button
+                onClick={() => {
+                  if (pendingArchetypeId)
+                    applyStartingProfile(pendingArchetypeId);
+                  setPendingArchetypeId(null);
+                }}
+              >
+                Replace draft
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogPopup>
+        </AlertDialogPortal>
+      </AlertDialog>
     </Tabs>
   );
 }

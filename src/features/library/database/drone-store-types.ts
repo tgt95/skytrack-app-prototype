@@ -71,6 +71,8 @@ export interface WorkspaceDroneProfile {
   id: string;
   workspaceId: string;
   name: string;
+  manufacturer: string;
+  model: string;
   profileCode: string;
   missionUseCase: string;
   profileSourceType: DroneDataSourceType;
