@@ -13,6 +13,7 @@ export const QUAD_ARCHETYPE_OPTIONS = [
   "long-range-7",
   "gps-camera",
   "delivery",
+  "minipro-v6",
 ] as const;
 
 export type QuadArchetypeId = (typeof QUAD_ARCHETYPE_OPTIONS)[number];
@@ -207,6 +208,41 @@ export const QUAD_DRONE_ARCHETYPES: readonly QuadDroneArchetype[] = [
       },
     }),
   },
+  {
+    id: "minipro-v6",
+    name: "MiniPro V6 (PropGuard)",
+    useCase: "Autonomous inspection & mapping",
+    frameSizeMm: 400,
+    propDiameterIn: 8.0,
+    geometry: geometry({
+      baseMassKg: 1.141,
+      bodyX: 0.18,
+      bodyY: 0.16,
+      bodyZ: 0.08,
+      hubX: 0.1414,
+      hubY: 0.1414,
+      rotorZ: 0.08,
+      propellerDiameter: 0.205,
+      maxRpm: 16230,
+      thrustPerRotorN: 10,
+      gearX: 0.22,
+      gearY: 0.02,
+      gearZ: 0.06,
+      skidSpacing: 0.2,
+      payload: {
+        id: "siyi-a8-mini",
+        name: "SIYI A8 Mini 3-Axis Gimbal",
+        description: "4K optical zoom camera with 3-axis motorized gimbal",
+        massKg: 0.081,
+        boxX: 0.049,
+        boxY: 0.026,
+        boxZ: 0.03,
+        positionX: 0.07,
+        positionY: 0,
+        positionZ: -0.05,
+      },
+    }),
+  },
 ];
 
 export const QUAD_ARCHETYPE_LABELS: Record<QuadArchetypeId, string> = {
@@ -218,6 +254,7 @@ export const QUAD_ARCHETYPE_LABELS: Record<QuadArchetypeId, string> = {
   "long-range-7": "7-inch long-range quad",
   "gps-camera": "GPS camera quad",
   delivery: "Delivery quad",
+  "minipro-v6": "MiniPro V6 (PropGuard)",
 };
 
 export function applyQuadArchetype(

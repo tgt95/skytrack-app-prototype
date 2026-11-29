@@ -6,7 +6,8 @@ export type QuadLandingStyle =
   | "cinewhoop-ducts"
   | "fpv-skid-pads"
   | "tall-skids"
-  | "delivery-frame";
+  | "delivery-frame"
+  | "minipro-legs";
 
 export type QuadGpsMastStyle = "top-deck" | "rear-leaning";
 
@@ -35,10 +36,26 @@ export interface QuadArchetypeVisuals {
   extendedLandingGear: boolean;
   /** Landing gear archetype style (compact feet, ducts, FPV pads, tall skids, delivery frame). */
   landingStyle: QuadLandingStyle;
+  /** Fuselage construction style (solid enclosed shell vs open carbon sandwich plates + standoffs). */
+  frameStyle: "solid-box" | "carbon-sandwich";
+  /** Motor rendering style (standard two-piece vs detailed FPV outrunner bell + locknut + phase wires). */
+  motorStyle: "standard" | "fpv-outrunner";
+  /** Semi-transparent polycarbonate propeller blades. */
+  translucentProps: boolean;
+  /** Translucent volumetric clearance envelope for LiPo battery. */
+  batteryGhost: boolean;
   /** Proportionate cargo bay rails around the payload (source: delivery cargo bay). */
   cargoBay: boolean;
   /** GPS antenna mast and puck style (source: Fig. 04 rear-leaning, Fig. 06 top-deck). */
   gpsMast: QuadGpsMastStyle | null;
+  /** Forward dual stereo depth camera bar (60mm baseline IMX219 sensors, source: MiniPro V6). */
+  stereoCamera: boolean;
+  /** Downward optical flow / rangefinder sensor under belly (source: MiniPro V6). */
+  opticalFlow: boolean;
+  /** Top UWB positioning module on deck (source: MiniPro V6). */
+  uwbBoard: boolean;
+  /** Companion computer Jetson Orin Nano with extruded cooling heatsink and fan on top deck (source: MiniPro V6). */
+  jetsonHeatsink: boolean;
 }
 
 export const DEFAULT_ARCHETYPE_VISUALS: QuadArchetypeVisuals = {
@@ -50,8 +67,16 @@ export const DEFAULT_ARCHETYPE_VISUALS: QuadArchetypeVisuals = {
   gimbalCamera: false,
   extendedLandingGear: false,
   landingStyle: "dual-skids",
+  frameStyle: "solid-box",
+  motorStyle: "standard",
+  translucentProps: false,
+  batteryGhost: false,
   cargoBay: false,
   gpsMast: null,
+  stereoCamera: false,
+  opticalFlow: false,
+  uwbBoard: false,
+  jetsonHeatsink: false,
 };
 
 /**
@@ -86,6 +111,10 @@ export const QUAD_ARCHETYPE_VISUALS: Record<
     fpvCamera: { tiltDeg: 30, cage: true },
     propBlades: 3,
     landingStyle: "fpv-skid-pads",
+    frameStyle: "carbon-sandwich",
+    motorStyle: "fpv-outrunner",
+    translucentProps: true,
+    batteryGhost: true,
   },
   "racing-5": {
     fpvCamera: { tiltDeg: 48, cage: false },
@@ -111,6 +140,20 @@ export const QUAD_ARCHETYPE_VISUALS: Record<
     propBlades: 2,
     landingStyle: "delivery-frame",
     gpsMast: "top-deck",
+  },
+  "minipro-v6": {
+    ducts: true,
+    gimbalCamera: true,
+    propBlades: 2,
+    landingStyle: "minipro-legs",
+    frameStyle: "carbon-sandwich",
+    motorStyle: "fpv-outrunner",
+    translucentProps: false,
+    batteryGhost: false,
+    stereoCamera: true,
+    opticalFlow: true,
+    uwbBoard: true,
+    jetsonHeatsink: true,
   },
 };
 

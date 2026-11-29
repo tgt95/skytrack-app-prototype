@@ -4,6 +4,7 @@ import {
 } from "@/features/library/workspace/workspace-data.ts";
 import { DEFAULT_DRONE_GEOMETRY } from "@/domain/drone-geometry";
 import { DEFAULT_DRONE_ONBOARDING_DATA } from "@/domain/drone-onboarding";
+import { QUAD_DRONE_ARCHETYPES } from "@/features/library/drone-profile/quad-drone-archetypes";
 import type {
   DroneComponentGroup,
   DroneHardwareComponent,
@@ -225,16 +226,28 @@ export function seedDroneProfiles(): WorkspaceDroneProfile[] {
   );
   const miniPro = profiles.find((profile) => profile.id === "mini-pro-v6");
   if (miniPro) {
+    const miniproArchetype = QUAD_DRONE_ARCHETYPES.find(
+      (a) => a.id === "minipro-v6",
+    );
     Object.assign(miniPro, {
       name: "Mini-Pro",
+      profileCode: "minipro-v6",
       firmwareFamily: "PX4" as const,
       flightControllerModel: "Pixhawk 6C Mini",
       airframe: "F450 or X450 frame",
+      frameSizeMm: 400,
+      maxPropDiameterIn: 8.0,
+      maxFlightTimeMin: 28,
+      maxSpeedMps: 18,
+      maxTakeoffWeightKg: 1.5,
       profileSourceType: "Owner provided" as const,
       profileSourceLabel: "Owner-provided drone profile",
-      referenceBuildNote: "Reference build: Mini Pro",
+      referenceBuildNote: "Reference build: Mini Pro V6 (PropGuard)",
       legacyLabels: ["Mini Pro V6"],
       components: MINI_PRO_COMPONENTS,
+      geometry: miniproArchetype
+        ? structuredClone(miniproArchetype.geometry)
+        : structuredClone(DEFAULT_DRONE_GEOMETRY),
     });
   }
 

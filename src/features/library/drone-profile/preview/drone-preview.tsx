@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useRef } from "react";
 import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import miniproGlbUrl from "@/assets/minipro-v6-textured.glb?url";
 import type { DroneGeometry } from "@/domain/drone-geometry";
 import { getDronePayloads } from "@/domain/drone-geometry";
 import type { QuadArchetypeShape } from "../quad-drone-archetypes";
@@ -108,6 +110,9 @@ function fitCameraRadius(
     lowerGearExtent =
       profile.bodyZ / 2 +
       Math.max(0.0035, profile.gearZ * 1.2, profile.bodyZ * 0.22);
+  } else if (visuals.landingStyle === "minipro-legs") {
+    const gearDrop = Math.max(profile.bodyZ * 1.1, profile.gearZ);
+    lowerGearExtent = profile.bodyZ / 2 + gearDrop;
   } else if (visuals.landingStyle === "tall-skids") {
     const gearDrop = Math.max(
       profile.bodyZ * 1.1,
@@ -158,6 +163,65 @@ function setViewAngles(controls: PointerState, viewMode: ViewMode) {
     controls.theta = Math.PI / 2;
     controls.phi = Math.PI / 2.05;
   }
+}
+
+let cachedMiniProGroup: THREE.Group | null = null;
+let miniProLoadingPromise: Promise<THREE.Group> | null = null;
+
+function loadMiniProModel(): Promise<THREE.Group> {
+  if (cachedMiniProGroup) {
+    return Promise.resolve(cachedMiniProGroup.clone(true));
+  }
+  if (miniProLoadingPromise) {
+    return miniProLoadingPromise.then((group) => group.clone(true));
+  }
+
+  miniProLoadingPromise = new Promise<THREE.Group>((resolve, reject) => {
+    const loader = new GLTFLoader();
+    loader.load(
+      miniproGlbUrl,
+      (gltf) => {
+        const model = gltf.scene;
+        // Center the CAD model directly over (0, 0, 0)
+        const rawCenter = new THREE.Vector3(0.048999, 0.106485, 0.094252);
+        model.position.set(-rawCenter.x, -rawCenter.y, -rawCenter.z);
+
+        // Align glTF front to Three.js preview front (+X)
+        const wrapper = new THREE.Group();
+        wrapper.add(model);
+        wrapper.rotation.y = Math.PI / 2;
+
+        const group = new THREE.Group();
+        group.add(wrapper);
+
+        group.traverse((child) => {
+          if (child instanceof THREE.Mesh) {
+            child.userData.isCachedGltf = true;
+            child.castShadow = true;
+            child.receiveShadow = true;
+          }
+        });
+
+        // Center datum marker
+        const datum = new THREE.Mesh(
+          new THREE.SphereGeometry(0.003, 16, 12),
+          new THREE.MeshBasicMaterial({ color: "#f4f4f5" }),
+        );
+        datum.position.set(0, 0, 0);
+        group.add(datum);
+
+        cachedMiniProGroup = group;
+        resolve(group.clone(true));
+      },
+      undefined,
+      (err) => {
+        console.error("Failed to load MiniPro V6 CAD asset:", err);
+        miniProLoadingPromise = null;
+        reject(err);
+      },
+    );
+  });
+  return miniProLoadingPromise;
 }
 
 export function DronePreview({ profile, viewMode, resetKey }: Props) {
@@ -371,12 +435,36 @@ export function DronePreview({ profile, viewMode, resetKey }: Props) {
   useEffect(() => {
     const parent = modelRef.current;
     if (!parent) return;
+    let active = true;
+
     const previous = parent.children[0];
     if (previous) {
       parent.remove(previous);
       disposeGroup(previous as THREE.Group);
     }
-    parent.add(createDroneGeometry(profile, archetype));
+
+    if (archetype === "minipro-v6") {
+      loadMiniProModel()
+        .then((group) => {
+          if (!active || !modelRef.current) return;
+          const current = modelRef.current.children[0];
+          if (current) {
+            modelRef.current.remove(current);
+            disposeGroup(current as THREE.Group);
+          }
+          modelRef.current.add(group);
+        })
+        .catch(() => {
+          if (!active || !modelRef.current) return;
+          parent.add(createDroneGeometry(profile, archetype));
+        });
+    } else {
+      parent.add(createDroneGeometry(profile, archetype));
+    }
+
+    return () => {
+      active = false;
+    };
   }, [profile, archetype]);
 
   useEffect(() => {
