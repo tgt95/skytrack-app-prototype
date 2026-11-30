@@ -1,6 +1,10 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { getDronePayloads, type DroneGeometry } from "@/domain/drone-geometry";
+import {
+  getDronePayloads,
+  type DroneGeometry,
+  type DronePayloadGeometry,
+} from "@/domain/drone-geometry";
 import type { QuadArchetypeShape } from "../quad-drone-archetypes";
 import {
   ductWallForDiameter,
@@ -113,9 +117,9 @@ const wireRed = new THREE.MeshStandardMaterial({
   roughness: 0.7,
 });
 const plaPropGuard = new THREE.MeshStandardMaterial({
-  color: "#dcd9e8",
-  metalness: 0.1,
-  roughness: 0.52,
+  color: "#8e7eb8",
+  metalness: 0.06,
+  roughness: 0.38,
 });
 
 export function setDroneGeometryTheme(isDark: boolean) {
@@ -212,6 +216,61 @@ function rotorMotorHeight(diameter: number) {
   return Math.max(0.006, Math.min(0.065, diameter * 0.14));
 }
 
+function createAerodynamicBladeGeometry(
+  span: number,
+  width: number,
+  thickness: number,
+): THREE.BufferGeometry {
+  const shape = new THREE.Shape();
+  const rootW = width * 0.35;
+  const maxW = width;
+  const tipW = width * 0.18;
+
+  shape.moveTo(0, -rootW * 0.3);
+  // Trailing edge: curved sweep back to tip
+  shape.bezierCurveTo(
+    span * 0.28,
+    -rootW * 0.4,
+    span * 0.62,
+    -maxW * 0.38,
+    span * 0.92,
+    -tipW * 0.6,
+  );
+  // Rounded curved blade tip
+  shape.bezierCurveTo(
+    span * 0.99,
+    -tipW * 0.2,
+    span,
+    tipW * 0.15,
+    span * 0.95,
+    tipW * 0.5,
+  );
+  // Leading edge: aerodynamic camber curve
+  shape.bezierCurveTo(
+    span * 0.62,
+    maxW * 0.62,
+    span * 0.25,
+    maxW * 0.5,
+    0,
+    rootW * 0.5,
+  );
+  shape.closePath();
+
+  const geom = new THREE.ExtrudeGeometry(shape, {
+    depth: thickness,
+    bevelEnabled: true,
+    bevelThickness: thickness * 0.25,
+    bevelSize: thickness * 0.25,
+    bevelSegments: 2,
+  });
+
+  geom.translate(0, 0, -thickness * 0.5);
+  geom.rotateX(Math.PI / 2);
+  geom.rotateX(THREE.MathUtils.degToRad(-10));
+  geom.computeVertexNormals();
+  return geom;
+}
+
 function addRotor(
   group: THREE.Group,
   x: number,
@@ -222,6 +281,7 @@ function addRotor(
   motorStyle: "standard" | "fpv-outrunner" = "standard",
   translucentProps = false,
   motorBellMaterial?: THREE.Material,
+  useAerodynamicProps = false,
 ) {
   const motorRadius = Math.max(0.0035, diameter * 0.11);
   const motorHeight = rotorMotorHeight(diameter);
@@ -283,21 +343,33 @@ function addRotor(
     shaft.position.set(x, propY + shaftHeight * 0.25, z);
     group.add(shaft);
 
-    // 4. Conical M5 prop locknut (chrome flanged nut on top of prop)
-    const nutRadius = Math.max(0.0024, motorRadius * 0.42);
-    const nutHeight = Math.max(0.0025, motorHeight * 0.38);
-    const nut = new THREE.Mesh(
-      new THREE.CylinderGeometry(
-        nutRadius * 0.45,
-        nutRadius * 1.05,
-        nutHeight,
-        16,
-      ),
-      chromeNut,
-    );
-    nut.position.set(x, propY + nutHeight * 0.55, z);
-    nut.castShadow = true;
-    group.add(nut);
+    // 4. Propeller locknut / aerodynamic spinner cap
+    if (useAerodynamicProps) {
+      const spinnerR = Math.max(0.0035, motorRadius * 0.44);
+      const spinnerH = Math.max(0.0032, motorHeight * 0.36);
+      const spinner = new THREE.Mesh(
+        new THREE.CylinderGeometry(spinnerR * 0.22, spinnerR, spinnerH, 16),
+        shell,
+      );
+      spinner.position.set(x, propY + spinnerH * 0.5, z);
+      spinner.castShadow = true;
+      group.add(spinner);
+    } else {
+      const nutRadius = Math.max(0.0024, motorRadius * 0.42);
+      const nutHeight = Math.max(0.0025, motorHeight * 0.38);
+      const nut = new THREE.Mesh(
+        new THREE.CylinderGeometry(
+          nutRadius * 0.45,
+          nutRadius * 1.05,
+          nutHeight,
+          16,
+        ),
+        chromeNut,
+      );
+      nut.position.set(x, propY + nutHeight * 0.55, z);
+      nut.castShadow = true;
+      group.add(nut);
+    }
   } else {
     const can = new THREE.Mesh(
       new THREE.CylinderGeometry(
@@ -352,20 +424,37 @@ function addRotor(
   const bladeMidR = bladeInnerRadius + bladeSpan / 2;
   const propMaterialToUse = translucentProps ? translucentProp : rotorMaterial;
 
-  for (let bladeIndex = 0; bladeIndex < bladeCount; bladeIndex += 1) {
-    const angle = (bladeIndex / bladeCount) * Math.PI * 2;
-    const blade = new THREE.Mesh(
-      roundedBox(bladeSpan, bladeThickness, bladeWidth, bladeThickness * 0.4),
-      propMaterialToUse,
+  if (useAerodynamicProps) {
+    const bladeGeom = createAerodynamicBladeGeometry(
+      bladeSpan,
+      bladeWidth,
+      bladeThickness,
     );
-    blade.position.set(
-      x + Math.cos(angle) * bladeMidR,
-      propY + bladeThickness * 0.5,
-      z + Math.sin(angle) * bladeMidR,
-    );
-    blade.rotation.y = -angle;
-    blade.castShadow = true;
-    group.add(blade);
+    for (let bladeIndex = 0; bladeIndex < bladeCount; bladeIndex += 1) {
+      const angle = (bladeIndex / bladeCount) * Math.PI * 2;
+      const blade = new THREE.Mesh(bladeGeom, propMaterialToUse);
+      blade.position.set(x, propY + bladeThickness * 0.5, z);
+      blade.rotation.y = -angle;
+      blade.translateX(bladeInnerRadius);
+      blade.castShadow = true;
+      group.add(blade);
+    }
+  } else {
+    for (let bladeIndex = 0; bladeIndex < bladeCount; bladeIndex += 1) {
+      const angle = (bladeIndex / bladeCount) * Math.PI * 2;
+      const blade = new THREE.Mesh(
+        roundedBox(bladeSpan, bladeThickness, bladeWidth, bladeThickness * 0.4),
+        propMaterialToUse,
+      );
+      blade.position.set(
+        x + Math.cos(angle) * bladeMidR,
+        propY + bladeThickness * 0.5,
+        z + Math.sin(angle) * bladeMidR,
+      );
+      blade.rotation.y = -angle;
+      blade.castShadow = true;
+      group.add(blade);
+    }
   }
 }
 
@@ -377,77 +466,153 @@ function addRotorDuct(
   rotorPlaneY: number,
   diameter: number,
   isMiniPro = false,
+  sx = 1,
+  sz = 1,
+  armTopY?: number,
 ) {
   const propellerRadius = diameter / 2;
   const ductWall = ductWallForDiameter(diameter);
   const clearance = Math.max(0.0004, propellerRadius * 0.025);
   const ringRadius = propellerRadius + clearance + ductWall / 2;
   const ductMat = isMiniPro ? plaPropGuard : frameDetail;
-  const duct = new THREE.Mesh(
-    new THREE.TorusGeometry(ringRadius, ductWall / 2, 12, 48),
-    ductMat,
-  );
-  duct.rotation.x = Math.PI / 2;
-  duct.position.set(x, rotorPlaneY, z);
-  duct.castShadow = true;
-  duct.receiveShadow = true;
-  group.add(duct);
 
-  // Radial structural stator spokes connecting duct ring securely to motor hub/mount
-  const spokeThickness = Math.max(0.0012, ductWall * 0.45);
-  const motorRadius = Math.max(0.0035, diameter * 0.11);
-  const spokePlaneY = rotorPlaneY - rotorMotorHeight(diameter) * 0.22;
-  for (const angle of [
-    Math.PI * 0.25,
-    Math.PI * 0.75,
-    Math.PI * 1.25,
-    Math.PI * 1.75,
-  ]) {
-    const cos = Math.cos(angle);
-    const sin = Math.sin(angle);
-    const spokeStart = new THREE.Vector3(
-      x + cos * motorRadius * 0.9,
-      spokePlaneY,
-      z + sin * motorRadius * 0.9,
+  if (isMiniPro) {
+    // MiniPro V6 custom 3D-printed PLA outer cage bumper (matching Blender model & preview)
+    const guardHeight = Math.max(0.024, diameter * 0.16);
+    const bottomRailY =
+      armTopY !== undefined ? armTopY : rotorPlaneY - guardHeight * 0.64;
+    const topRailY = bottomRailY + guardHeight;
+    const strutThickness = Math.max(0.0032, ductWall * 0.85);
+
+    // Outer corner center angle is atan2(sz, sx)
+    // Cover ONLY outer ~158 degrees (clearing fuselage, front camera, and neighbor guards)
+    const cornerAngle = Math.atan2(sz, sx);
+    const halfSpan = Math.PI * 0.44;
+    const arcSegments = 6;
+
+    const topPoints: THREE.Vector3[] = [];
+    const botPoints: THREE.Vector3[] = [];
+
+    for (let i = 0; i <= arcSegments; i++) {
+      const angle = cornerAngle - halfSpan + (i / arcSegments) * (halfSpan * 2);
+      const px = x + Math.cos(angle) * ringRadius;
+      const pz = z + Math.sin(angle) * ringRadius;
+      topPoints.push(new THREE.Vector3(px, topRailY, pz));
+      botPoints.push(new THREE.Vector3(px, bottomRailY, pz));
+    }
+
+    // 1. Upper rim rail
+    for (let i = 0; i < arcSegments; i++) {
+      addBeam(
+        group,
+        topPoints[i],
+        topPoints[i + 1],
+        strutThickness,
+        strutThickness,
+        plaPropGuard,
+      );
+    }
+    // 2. Lower rim rail
+    for (let i = 0; i < arcSegments; i++) {
+      addBeam(
+        group,
+        botPoints[i],
+        botPoints[i + 1],
+        strutThickness,
+        strutThickness,
+        plaPropGuard,
+      );
+    }
+    // 3. Vertical corner posts connecting top & bottom rails
+    for (const idx of [0, 2, 4, arcSegments]) {
+      addBeam(
+        group,
+        botPoints[idx],
+        topPoints[idx],
+        strutThickness * 1.15,
+        strutThickness * 1.15,
+        plaPropGuard,
+      );
+    }
+
+    // 4. Rigid motor pad mounting collar & radial support brackets (100% physically connected)
+    const collarRadius = Math.max(0.007, ringRadius * 0.16);
+    const collarHeight = strutThickness * 1.2;
+    const collar = new THREE.Mesh(
+      new THREE.CylinderGeometry(collarRadius, collarRadius, collarHeight, 16),
+      plaPropGuard,
     );
-    const spokeEnd = new THREE.Vector3(
-      x + cos * (ringRadius - ductWall * 0.35),
-      spokePlaneY,
-      z + sin * (ringRadius - ductWall * 0.35),
+    collar.position.set(x, bottomRailY, z);
+    collar.castShadow = true;
+    group.add(collar);
+
+    const armMountPt = new THREE.Vector3(x, bottomRailY, z);
+    // Outer apex radial strut
+    addBeam(
+      group,
+      armMountPt,
+      botPoints[3],
+      strutThickness * 1.35,
+      strutThickness * 1.35,
+      plaPropGuard,
+    );
+    // Left & right winglet radial struts
+    addBeam(
+      group,
+      armMountPt,
+      botPoints[1],
+      strutThickness * 1.1,
+      strutThickness * 1.1,
+      plaPropGuard,
     );
     addBeam(
       group,
-      spokeStart,
-      spokeEnd,
-      spokeThickness,
-      spokeThickness,
+      armMountPt,
+      botPoints[5],
+      strutThickness * 1.1,
+      strutThickness * 1.1,
+      plaPropGuard,
+    );
+  } else {
+    const duct = new THREE.Mesh(
+      new THREE.TorusGeometry(ringRadius, ductWall / 2, 12, 48),
       ductMat,
     );
-  }
+    duct.rotation.x = Math.PI / 2;
+    duct.position.set(x, rotorPlaneY, z);
+    duct.castShadow = true;
+    duct.receiveShadow = true;
+    group.add(duct);
 
-  if (isMiniPro) {
-    // MiniPro V6 3D-printed PLA outer cage basket ribs and lower support struts
-    const basketDrop = diameter * 0.14;
-    for (const angle of [Math.PI * 0.5, Math.PI * 1.0, Math.PI * 1.5, 0]) {
+    // Radial structural stator spokes connecting duct ring securely to motor hub/mount
+    const spokeThickness = Math.max(0.0012, ductWall * 0.45);
+    const motorRadius = Math.max(0.0035, diameter * 0.11);
+    const spokePlaneY = rotorPlaneY - rotorMotorHeight(diameter) * 0.22;
+    for (const angle of [
+      Math.PI * 0.25,
+      Math.PI * 0.75,
+      Math.PI * 1.25,
+      Math.PI * 1.75,
+    ]) {
       const cos = Math.cos(angle);
       const sin = Math.sin(angle);
-      const rimPt = new THREE.Vector3(
-        x + cos * (ringRadius - ductWall * 0.3),
-        rotorPlaneY,
-        z + sin * (ringRadius - ductWall * 0.3),
+      const spokeStart = new THREE.Vector3(
+        x + cos * motorRadius * 0.9,
+        spokePlaneY,
+        z + sin * motorRadius * 0.9,
       );
-      const lowerHubPt = new THREE.Vector3(
-        x + cos * motorRadius * 1.1,
-        spokePlaneY - basketDrop * 0.5,
-        z + sin * motorRadius * 1.1,
+      const spokeEnd = new THREE.Vector3(
+        x + cos * (ringRadius - ductWall * 0.35),
+        spokePlaneY,
+        z + sin * (ringRadius - ductWall * 0.35),
       );
       addBeam(
         group,
-        lowerHubPt,
-        rimPt,
-        spokeThickness * 0.9,
-        spokeThickness * 0.9,
-        plaPropGuard,
+        spokeStart,
+        spokeEnd,
+        spokeThickness,
+        spokeThickness,
+        ductMat,
       );
     }
   }
@@ -481,10 +646,14 @@ function addCarbonSandwichFrame(
   bodyX: number,
   bodyY: number,
   bodyZ: number,
+  isMiniPro = false,
 ) {
-  const bellyY = -bodyZ * 0.5;
-  const topY = bodyZ * 0.5;
-  const plateThickness = Math.max(0.002, bodyZ * 0.1);
+  const plateThickness = Math.max(0.002, bodyZ * 0.08);
+  const chassisH = isMiniPro
+    ? Math.min(0.028, Math.max(0.02, bodyZ * 0.35))
+    : bodyZ;
+  const bellyY = -chassisH * 0.5;
+  const topY = chassisH * 0.5;
   const bottomPlateY = bellyY + plateThickness * 0.5;
   const topPlateY = topY - plateThickness * 0.5;
 
@@ -510,7 +679,7 @@ function addCarbonSandwichFrame(
     plateThickness * 0.25,
   );
 
-  // 3. Standoffs (4 structural brass/aluminum standoffs at corners)
+  // 3. Standoffs / Structural Core: 4 brass hexagonal pillars (fpvbuilder.io yellow texture)
   const standoffHeight = topPlateY - bottomPlateY - plateThickness;
   const standoffY = (topPlateY + bottomPlateY) * 0.5;
   const standoffRadius = Math.max(0.0018, Math.min(0.0035, bodyX * 0.025));
@@ -522,7 +691,7 @@ function addCarbonSandwichFrame(
       const x = sx * standoffX;
       const z = sz * standoffZ;
 
-      // Brass hexagonal column
+      // Brass hexagonal column (yellow texture like fpvbuilder)
       const standoff = new THREE.Mesh(
         new THREE.CylinderGeometry(
           standoffRadius,
@@ -559,12 +728,16 @@ function addCarbonSandwichFrame(
         ),
         chromeNut,
       );
-      botScrew.position.set(x, bottomPlateY - plateThickness * 0.5 - 0.0004, z);
+      botScrew.position.set(
+        x,
+        bottomPlateY - plateThickness * 0.5 - 0.0004,
+        z,
+      );
       group.add(botScrew);
     }
   }
 
-  // 4. Internal Electronics Stack (4-in-1 ESC + Flight Controller + ICs)
+  // 4. Revealed Internal Electronics / Mainboard Stack (ESC + Flight Controller + ICs + Capacitor)
   const stackSize = Math.max(0.016, Math.min(bodyX, bodyY) * 0.38);
   const pcbH = Math.max(0.0012, bodyZ * 0.05);
 
@@ -590,7 +763,7 @@ function addCarbonSandwichFrame(
 
   // Stack rubber dampener gummies at 4 corners
   const gummyRadius = Math.max(0.0015, stackSize * 0.08);
-  const gummyH = Math.max(0.003, bodyZ * 0.15);
+  const gummyH = Math.max(0.003, standoffHeight * 0.28);
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
       const gx = sx * stackSize * 0.4;
@@ -604,7 +777,7 @@ function addCarbonSandwichFrame(
     }
   }
 
-  // Upper board: Flight Controller (FC)
+  // Upper board: Flight Controller (FC) / Mainboard
   const fcY = escY + pcbH + gummyH;
   addBox(
     group,
@@ -641,6 +814,19 @@ function addCarbonSandwichFrame(
     ledMaterial,
     0.0002,
   );
+
+  if (isMiniPro) {
+    // MiniPro nose bracket extending forward to mount stereo camera rig
+    const noseBracketLen = bodyX * 0.22;
+    const noseBracketW = bodyY * 0.32;
+    addBox(
+      group,
+      [noseBracketLen, plateThickness * 1.5, noseBracketW],
+      [bodyX * 0.44, bottomPlateY, 0],
+      carbonFiber,
+      0.001,
+    );
+  }
 }
 
 /** Volumetric LiPo battery clearance envelope and strap (fpvbuilder.io style). */
@@ -777,15 +963,127 @@ function addFpvCamera(
   group.add(camera);
 }
 
-/** 2-axis gimbal hanging under the nose with solid mounting bracket (Fig. 06). */
-function addGimbalCamera(group: THREE.Group, bodyX: number, bodyZ: number) {
-  const gimbalX = bodyX * 0.38;
-  const bellyY = -bodyZ * 0.5;
+/** 2-axis / 3-axis motorized gimbal with camera head (SIYI A8 Mini profile for MiniPro V6). */
+function addGimbalCamera(
+  group: THREE.Group,
+  bodyX: number,
+  bodyZ: number,
+  isMiniPro = false,
+  payload?: DronePayloadGeometry,
+) {
+  const chassisH = isMiniPro
+    ? Math.min(0.028, Math.max(0.02, bodyZ * 0.35))
+    : bodyZ;
+  const bellyY = -chassisH * 0.5;
+
+  if (isMiniPro) {
+    // MiniPro V6: Compact, proportional camera matching fpvbuilder.io reference (Image #5)
+    const camLen = payload?.boxX ? Math.min(payload.boxX, 0.026) : 0.024;
+    const camW = payload?.boxY ? Math.min(payload.boxY, 0.024) : 0.022;
+    const camH = payload?.boxZ ? Math.min(payload.boxZ, 0.02) : 0.018;
+    const gimbalX =
+      payload && payload.positionX !== undefined
+        ? payload.positionX
+        : bodyX * 0.36;
+
+    // Compact low-profile mounting base flush under nose plate
+    const baseThick = 0.002;
+    const baseW = camW * 1.15;
+    const baseL = camLen * 0.9;
+    addBox(
+      group,
+      [baseL, baseThick, baseW],
+      [gimbalX, bellyY - baseThick * 0.5, 0],
+      carbonFiber,
+      0.0004,
+    );
+
+    // Compact yaw/roll motor hub
+    const motorDia = 0.007;
+    const motorH = 0.005;
+    const rollMotor = new THREE.Mesh(
+      new THREE.CylinderGeometry(motorDia * 0.5, motorDia * 0.5, motorH, 16),
+      steel,
+    );
+    rollMotor.position.set(gimbalX, bellyY - baseThick - motorH * 0.5, 0);
+    group.add(rollMotor);
+
+    // Compact pitch fork bracket & camera center
+    const forkH = camH * 0.75;
+    const forkThick = 0.0018;
+    const camCenterY = bellyY - baseThick - motorH - camH * 0.52;
+
+    for (const sz of [-1, 1]) {
+      addBox(
+        group,
+        [forkThick * 2, forkH, forkThick],
+        [gimbalX, camCenterY, sz * (camW * 0.5 + forkThick * 0.5)],
+        carbonFiber,
+        0.0003,
+      );
+      // Side pivot screws (matching fpvbuilder camera cage Image #5)
+      const screw = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.0015, 0.0015, 0.001, 12),
+        chromeNut,
+      );
+      screw.rotation.x = Math.PI / 2;
+      screw.position.set(
+        gimbalX,
+        camCenterY,
+        sz * (camW * 0.5 + forkThick * 1.1),
+      );
+      group.add(screw);
+    }
+
+    // Camera body (clean white compact enclosure)
+    addBox(
+      group,
+      [camLen, camH, camW],
+      [gimbalX, camCenterY, 0],
+      shell,
+      0.0015,
+    );
+
+    // Front lens barrel with metallic bezel ring (matching fpvbuilder Image #5)
+    const lensR = Math.max(0.0048, camH * 0.32);
+    const lensLen = 0.005;
+    const lens = new THREE.Mesh(
+      new THREE.CylinderGeometry(lensR, lensR, lensLen, 18),
+      darkRubber,
+    );
+    lens.rotation.z = -Math.PI / 2;
+    lens.position.set(gimbalX + camLen * 0.5 + lensLen * 0.45, camCenterY, 0);
+    group.add(lens);
+
+    // Anodized metallic bezel ring at lens front (matching fpvbuilder Image #5)
+    const bezel = new THREE.Mesh(
+      new THREE.CylinderGeometry(lensR * 1.05, lensR * 1.05, 0.0012, 18),
+      chromeNut,
+    );
+    bezel.rotation.z = -Math.PI / 2;
+    bezel.position.set(gimbalX + camLen * 0.5 + lensLen * 0.9, camCenterY, 0);
+    group.add(bezel);
+
+    // Front optical glass element
+    const optic = new THREE.Mesh(
+      new THREE.CylinderGeometry(lensR * 0.72, lensR * 0.72, 0.0008, 16),
+      steel,
+    );
+    optic.rotation.z = -Math.PI / 2;
+    optic.position.set(gimbalX + camLen * 0.5 + lensLen * 0.95, camCenterY, 0);
+    group.add(optic);
+    return;
+  }
+
   const mountWidth = Math.max(0.016, bodyX * 0.16);
   const mountDepth = Math.max(0.016, bodyX * 0.14);
-  const mountThick = Math.max(0.003, bodyZ * 0.08);
+  const mountThick = Math.max(0.003, chassisH * 0.15);
+  const gimbalX =
+    payload && payload.positionX !== undefined
+      ? payload.positionX
+      : bodyX * 0.38;
 
-  // Solid rectangular mounting bracket attached directly to bottom plate (Fig. 06 mount)
+  // Solid rectangular mounting bracket attached directly to bottom plate
   addBox(
     group,
     [mountWidth, mountThick, mountDepth],
@@ -833,10 +1131,16 @@ function addGimbalCamera(group: THREE.Group, bodyX: number, bodyZ: number) {
   );
 
   // Camera body and lens
-  const camLen = Math.max(0.012, bodyX * 0.12);
-  const camH = camLen * 0.85;
-  const camW = camLen;
-  const camCenterY = bellyY - mountThick - postH - armLen;
+  const camLen =
+    payload && payload.boxX ? payload.boxX : Math.max(0.012, bodyX * 0.12);
+  const camH = payload && payload.boxZ ? payload.boxZ : camLen * 0.85;
+  const camW = payload && payload.boxY ? payload.boxY : camLen;
+  const defaultCamCenterY = bellyY - mountThick - postH - armLen;
+  const camCenterY =
+    payload && payload.positionZ !== undefined && payload.positionZ < bellyY
+      ? payload.positionZ
+      : defaultCamCenterY;
+
   addBox(
     group,
     [camLen, camH, camW],
@@ -844,8 +1148,10 @@ function addGimbalCamera(group: THREE.Group, bodyX: number, bodyZ: number) {
     darkRubber,
     camLen * 0.1,
   );
+
+  const lensR = camLen * 0.26;
   const lens = new THREE.Mesh(
-    new THREE.CylinderGeometry(camLen * 0.26, camLen * 0.26, camLen * 0.2, 16),
+    new THREE.CylinderGeometry(lensR, lensR, camLen * 0.2, 16),
     darkRubber,
   );
   lens.rotation.z = -Math.PI / 2;
@@ -1076,19 +1382,27 @@ function addGpsMast(
 }
 
 /** Forward-facing dual stereo depth camera bar (Sony IMX219 sensors, 60 mm baseline). */
-function addStereoCamera(group: THREE.Group, bodyX: number, bodyZ: number) {
+function addStereoCamera(
+  group: THREE.Group,
+  bodyX: number,
+  bodyZ: number,
+  isMiniPro = false,
+) {
   const mountWidth = 0.076; // 76 mm wide bar along Z
-  const mountHeight = Math.max(0.012, bodyZ * 0.18); // ~14 mm high
+  const chassisH = isMiniPro
+    ? Math.min(0.028, Math.max(0.02, bodyZ * 0.35))
+    : bodyZ;
+  const mountHeight = Math.max(0.01, chassisH * 0.45);
   const mountThick = 0.008; // 8 mm thick along X
   const posX = bodyX * 0.5 + mountThick * 0.45;
-  const posY = bodyZ * 0.16;
+  const posY = isMiniPro ? 0 : bodyZ * 0.16;
 
-  // Structural carbon/TPU mounting bracket on front nose
+  // Structural carbon mounting bracket on front nose
   addBox(
     group,
     [mountThick, mountHeight, mountWidth],
     [posX, posY, 0],
-    frameDetail,
+    carbonFiber,
     0.0015,
   );
 
@@ -1109,40 +1423,73 @@ function addStereoCamera(group: THREE.Group, bodyX: number, bodyZ: number) {
 }
 
 /** Downward-facing optical flow and ToF rangefinder sensor under belly. */
-function addOpticalFlow(group: THREE.Group, bodyX: number, bodyZ: number) {
-  const bellyY = -bodyZ * 0.5;
-  const sensorW = Math.max(0.021, bodyX * 0.12);
-  const sensorL = Math.max(0.033, bodyX * 0.18);
-  const sensorH = Math.max(0.014, bodyZ * 0.18);
-  const sensorY = bellyY - sensorH * 0.5;
+function addOpticalFlow(
+  group: THREE.Group,
+  bodyX: number,
+  bodyZ: number,
+  isMiniPro = false,
+) {
+  const chassisH = isMiniPro
+    ? Math.min(0.028, Math.max(0.02, bodyZ * 0.35))
+    : bodyZ;
+  const bellyY = -chassisH * 0.5;
+  const sensorW = isMiniPro ? 0.021 : Math.max(0.021, bodyX * 0.12);
+  const sensorL = isMiniPro ? 0.033 : Math.max(0.033, bodyX * 0.18);
+  const sensorH = isMiniPro ? 0.012 : Math.max(0.014, bodyZ * 0.18);
+
+  // Structural carbon mounting flange flush under bottom plate (eliminates floating gap)
+  const flangeThick = 0.0015;
+  addBox(
+    group,
+    [sensorL * 1.25, flangeThick, sensorW * 1.25],
+    [0, bellyY - flangeThick * 0.5, 0],
+    carbonFiber,
+    0.0004,
+  );
 
   // Sensor enclosure block (MTF-01p standard form factor)
+  const sensorY = bellyY - flangeThick - sensorH * 0.5;
   addBox(
     group,
     [sensorL, sensorH, sensorW],
     [0, sensorY, 0],
     darkRubber,
-    0.0012,
+    0.001,
   );
 
   // Downward-facing camera lens / laser aperture
   const lensRadius = Math.max(0.0035, sensorW * 0.22);
-  const lensH = 0.003;
+  const lensH = 0.0025;
   const lens = new THREE.Mesh(
     new THREE.CylinderGeometry(lensRadius, lensRadius, lensH, 16),
     steel,
   );
-  lens.position.set(sensorL * 0.22, sensorY - sensorH * 0.5 - lensH * 0.4, 0);
+  lens.position.set(
+    sensorL * 0.22,
+    sensorY - sensorH * 0.5 - lensH * 0.4,
+    0,
+  );
   group.add(lens);
 }
 
 /** Top-mounted UWB (Ultra-Wideband) positioning module on top deck. */
-function addUwbBoard(group: THREE.Group, bodyX: number, bodyZ: number) {
-  const topDeckY = bodyZ * 0.5 + Math.max(0.0012, bodyZ * 0.16);
-  const boardL = Math.max(0.04, bodyX * 0.26);
-  const boardW = Math.max(0.03, bodyX * 0.18);
+function addUwbBoard(
+  group: THREE.Group,
+  bodyX: number,
+  bodyZ: number,
+  isMiniPro = false,
+) {
+  const chassisH = isMiniPro
+    ? Math.min(0.028, Math.max(0.02, bodyZ * 0.35))
+    : bodyZ;
+  const topDeckY = isMiniPro
+    ? chassisH * 0.5 + Math.max(0.0012, chassisH * 0.08)
+    : bodyZ * 0.5 + Math.max(0.0012, bodyZ * 0.16);
+  const boardL = Math.max(0.032, bodyX * 0.22);
+  const boardW = Math.max(0.024, bodyX * 0.16);
   const boardH = 0.0025;
-  const boardX = -bodyX * 0.1;
+  // Position behind Jetson module on top deck so it is fully visible and unobscured
+  const boardX = -bodyX * 0.34;
   const boardY = topDeckY + boardH * 0.5;
 
   // PCB substrate
@@ -1157,8 +1504,8 @@ function addUwbBoard(group: THREE.Group, bodyX: number, bodyZ: number) {
   // UWB ceramic patch antenna / RF shield can on top
   addBox(
     group,
-    [boardL * 0.45, 0.003, boardW * 0.55],
-    [boardX + boardL * 0.15, boardY + boardH * 0.5 + 0.0015, 0],
+    [boardL * 0.55, 0.003, boardW * 0.65],
+    [boardX, boardY + boardH * 0.5 + 0.0015, 0],
     chromeNut,
     0.0004,
   );
@@ -1170,11 +1517,19 @@ function addJetsonHeatsink(
   bodyX: number,
   bodyY: number,
   bodyZ: number,
+  isMiniPro = false,
 ) {
-  const topDeckY = bodyZ * 0.5 + Math.max(0.0015, bodyZ * 0.04);
+  const chassisH = isMiniPro
+    ? Math.min(0.028, Math.max(0.02, bodyZ * 0.35))
+    : bodyZ;
+  const topDeckY = isMiniPro
+    ? chassisH * 0.5 + Math.max(0.0015, chassisH * 0.06)
+    : bodyZ * 0.5 + Math.max(0.0015, bodyZ * 0.04);
   const enclosureL = Math.max(0.065, bodyX * 0.48);
   const enclosureW = Math.max(0.055, bodyY * 0.42);
-  const enclosureH = Math.max(0.016, bodyZ * 0.24);
+  const enclosureH = isMiniPro
+    ? Math.min(0.018, chassisH * 0.7)
+    : Math.max(0.016, bodyZ * 0.24);
   const posX = -bodyX * 0.04;
   const posY = topDeckY + enclosureH * 0.5;
 
@@ -1187,10 +1542,30 @@ function addJetsonHeatsink(
     0.002,
   );
 
+  // Front dual USB / Type-C port cutouts
+  const portW = enclosureW * 0.16;
+  const portH = enclosureH * 0.35;
+  const portD = 0.002;
+  for (const sz of [-1, 1]) {
+    addBox(
+      group,
+      [portD, portH, portW],
+      [
+        posX + enclosureL * 0.5 + portD * 0.4,
+        posY - enclosureH * 0.1,
+        sz * enclosureW * 0.24,
+      ],
+      chromeNut,
+      0.0003,
+    );
+  }
+
   // Aluminum extruded heatsink on top
   const sinkL = enclosureL * 0.72;
   const sinkW = enclosureW * 0.78;
-  const sinkH = Math.max(0.012, bodyZ * 0.16);
+  const sinkH = isMiniPro
+    ? Math.min(0.014, chassisH * 0.55)
+    : Math.max(0.012, bodyZ * 0.16);
   const sinkY = topDeckY + enclosureH + sinkH * 0.5;
   addBox(group, [sinkL, sinkH, sinkW], [posX, sinkY, 0], steel, 0.001);
 
@@ -1204,6 +1579,19 @@ function addJetsonHeatsink(
   fan.position.set(posX, sinkY + sinkH * 0.5 + fanH * 0.5, 0);
   fan.castShadow = true;
   group.add(fan);
+
+  // Center hub metal badge on fan
+  const fanCenter = new THREE.Mesh(
+    new THREE.CylinderGeometry(
+      fanRadius * 0.38,
+      fanRadius * 0.38,
+      fanH * 1.3,
+      16,
+    ),
+    steel,
+  );
+  fanCenter.position.set(posX, sinkY + sinkH * 0.5 + fanH * 0.65, 0);
+  group.add(fanCenter);
 }
 
 /** Archetype-specific landing gear/pads/feet maintaining responsive profile dimensions. */
@@ -1291,10 +1679,20 @@ function addLandingGear(
     );
   } else if (visuals.landingStyle === "minipro-legs") {
     // MiniPro V6 angled dual-strut carbon legs with PLA sleeves and rubber foot pads
-    const gearDrop = Math.max(0.09, gearZ, bodyZ * 1.2);
+    const chassisH = Math.min(0.028, Math.max(0.02, bodyZ * 0.35));
+    const bellyY = -chassisH * 0.5;
+    const gearDrop = Math.max(0.045, gearZ > 0 ? gearZ : 0.06);
     const skidVertical = bellyY - gearDrop;
-    const tubeRadius = Math.max(0.0035, bodyX * 0.022);
+    const tubeRadius = Math.max(
+      0.0025,
+      gearY > 0 ? gearY * 0.25 : bodyX * 0.022,
+    );
     const padRadius = tubeRadius * 1.7;
+    const legReachX = Math.max(0.02, gearX > 0 ? gearX * 0.5 : bodyX * 0.45);
+    const spreadZ = Math.max(
+      0.02,
+      skidSpacing > 0 ? skidSpacing * 0.5 : bodyY * 0.35,
+    );
 
     // 2 Front landing legs: rake forward (X positive) and outward (Z)
     for (const sz of [-1, 1]) {
@@ -1304,12 +1702,12 @@ function addLandingGear(
         sz * bodyY * 0.24,
       );
       const footPos = new THREE.Vector3(
-        Math.max(bodyX * 0.45, gearX * 0.42),
+        legReachX,
         skidVertical + padRadius,
-        sz * Math.max(bodyY * 0.42, skidSpacing * 0.45),
+        sz * spreadZ,
       );
 
-      // Upper PLA mounting collar / sleeve (lilac-white)
+      // Upper PLA mounting collar / sleeve (lilac)
       const midPos = new THREE.Vector3().lerpVectors(mountPos, footPos, 0.38);
       addBeam(
         group,
@@ -1329,9 +1727,25 @@ function addLandingGear(
         carbonFiber,
       );
 
-      // Rubber hemispherical foot pad
+      // Lower white foot cuff (matching Blender CAD)
+      const cuffPos = new THREE.Vector3().lerpVectors(midPos, footPos, 0.85);
+      addBeam(
+        group,
+        cuffPos,
+        footPos,
+        tubeRadius * 2.2,
+        tubeRadius * 2.2,
+        shell,
+      );
+
+      // Rubber flat foot pad
       const foot = new THREE.Mesh(
-        new THREE.SphereGeometry(padRadius, 14, 10),
+        new THREE.CylinderGeometry(
+          padRadius * 1.1,
+          padRadius * 1.1,
+          padRadius * 0.7,
+          14,
+        ),
         darkRubber,
       );
       foot.position.copy(footPos);
@@ -1347,9 +1761,9 @@ function addLandingGear(
         sz * bodyY * 0.24,
       );
       const footPos = new THREE.Vector3(
-        -Math.max(bodyX * 0.38, gearX * 0.38),
+        -legReachX * 0.85,
         skidVertical + padRadius,
-        sz * Math.max(bodyY * 0.42, skidSpacing * 0.45),
+        sz * spreadZ,
       );
 
       const midPos = new THREE.Vector3().lerpVectors(mountPos, footPos, 0.38);
@@ -1370,8 +1784,24 @@ function addLandingGear(
         carbonFiber,
       );
 
+      // Lower white foot cuff (matching Blender CAD)
+      const cuffPos = new THREE.Vector3().lerpVectors(midPos, footPos, 0.85);
+      addBeam(
+        group,
+        cuffPos,
+        footPos,
+        tubeRadius * 2.2,
+        tubeRadius * 2.2,
+        shell,
+      );
+
       const foot = new THREE.Mesh(
-        new THREE.SphereGeometry(padRadius, 14, 10),
+        new THREE.CylinderGeometry(
+          padRadius * 1.1,
+          padRadius * 1.1,
+          padRadius * 0.7,
+          14,
+        ),
         darkRubber,
       );
       foot.position.copy(footPos);
@@ -1379,23 +1809,43 @@ function addLandingGear(
       group.add(foot);
     }
 
-    // Rear crossbar connecting left and right rear feet
-    const rearLeft = new THREE.Vector3(
-      -Math.max(bodyX * 0.38, gearX * 0.38),
+    // Left landing skid rail connecting rear-left foot to front-left foot
+    const leftSkidRear = new THREE.Vector3(
+      -legReachX * 0.85 - padRadius * 0.9,
       skidVertical + padRadius,
-      -Math.max(bodyY * 0.42, skidSpacing * 0.45),
+      -spreadZ,
     );
-    const rearRight = new THREE.Vector3(
-      -Math.max(bodyX * 0.38, gearX * 0.38),
+    const leftSkidFront = new THREE.Vector3(
+      legReachX + padRadius * 0.9,
       skidVertical + padRadius,
-      Math.max(bodyY * 0.42, skidSpacing * 0.45),
+      -spreadZ,
     );
     addBeam(
       group,
-      rearLeft,
-      rearRight,
-      tubeRadius * 1.4,
-      tubeRadius * 1.4,
+      leftSkidRear,
+      leftSkidFront,
+      tubeRadius * 1.5,
+      tubeRadius * 1.5,
+      carbonFiber,
+    );
+
+    // Right landing skid rail connecting rear-right foot to front-right foot
+    const rightSkidRear = new THREE.Vector3(
+      -legReachX * 0.85 - padRadius * 0.9,
+      skidVertical + padRadius,
+      spreadZ,
+    );
+    const rightSkidFront = new THREE.Vector3(
+      legReachX + padRadius * 0.9,
+      skidVertical + padRadius,
+      spreadZ,
+    );
+    addBeam(
+      group,
+      rightSkidRear,
+      rightSkidFront,
+      tubeRadius * 1.5,
+      tubeRadius * 1.5,
       carbonFiber,
     );
   } else if (visuals.landingStyle === "tall-skids") {
@@ -1592,7 +2042,13 @@ export function createDroneGeometry(
   const visuals: QuadArchetypeVisuals = resolveArchetypeVisuals(archetype);
 
   if (visuals.frameStyle === "carbon-sandwich") {
-    addCarbonSandwichFrame(group, bodyX, bodyY, bodyZ);
+    addCarbonSandwichFrame(
+      group,
+      bodyX,
+      bodyY,
+      bodyZ,
+      archetype === "minipro-v6",
+    );
   } else {
     // Body dimensions map directly to profile X, Y and Z. Three.js uses Y as up.
     addBox(
@@ -1633,16 +2089,21 @@ export function createDroneGeometry(
     const hubZPos = sz * hubY;
 
     if (visuals.frameStyle === "carbon-sandwich") {
-      const plateThickness = Math.max(0.002, bodyZ * 0.1);
-      const bottomPlateY = -bodyZ * 0.5 + plateThickness * 0.5;
+      const plateThickness = Math.max(0.002, bodyZ * 0.08);
+      const chassisH =
+        archetype === "minipro-v6"
+          ? Math.min(0.028, Math.max(0.02, bodyZ * 0.35))
+          : bodyZ;
+      const bottomPlateY = -chassisH * 0.5 + plateThickness * 0.5;
       const armHeight = plateThickness;
       const armWidth = Math.max(0.009, Math.min(bodyY * 0.22, 0.016));
+      const motorStackHeight = motorHeight * (0.22 + 0.55 + 0.14);
       const armY = bottomPlateY;
       const armTopY = armY + armHeight * 0.5;
 
-      // Start inside bottom plate, end at motor hub - completely horizontal!
+      // Start inside plate/chassis, end at motor hub - completely horizontal!
       const start = new THREE.Vector3(
-        sx * bodyX * 0.16,
+        sx * bodyX * 0.18,
         armY,
         sz * bodyY * 0.2,
       );
@@ -1664,36 +2125,38 @@ export function createDroneGeometry(
       group.add(tipPad);
 
       // 3. Three colored phase wires (blue, yellow, red) flat on top of arm (matching fpvbuilder Image #1)
-      const wireThick = Math.max(0.0008, armWidth * 0.08);
-      const wireSpacing = wireThick * 1.35;
-      const wireY = armTopY + wireThick * 0.5;
-      const wireColors = [wireBlue, wireYellow, wireRed];
-      const lateral = new THREE.Vector3(delta.z, 0, -delta.x).normalize();
+      if (archetype !== "minipro-v6") {
+        const wireThick = Math.max(0.0008, armWidth * 0.08);
+        const wireSpacing = wireThick * 1.35;
+        const wireY = armTopY + wireThick * 0.5;
+        const wireColors = [wireBlue, wireYellow, wireRed];
+        const lateral = new THREE.Vector3(delta.z, 0, -delta.x).normalize();
 
-      for (let i = 0; i < 3; i++) {
-        const offset = lateral.clone().multiplyScalar((i - 1) * wireSpacing);
-        const wStart = new THREE.Vector3(start.x, wireY, start.z).add(offset);
-        const wEnd = new THREE.Vector3(end.x, wireY, end.z).add(offset);
-        addFlatArm(group, wStart, wEnd, wireThick, wireThick, wireColors[i]);
+        for (let i = 0; i < 3; i++) {
+          const offset = lateral.clone().multiplyScalar((i - 1) * wireSpacing);
+          const wStart = new THREE.Vector3(start.x, wireY, start.z).add(offset);
+          const wEnd = new THREE.Vector3(end.x, wireY, end.z).add(offset);
+          addFlatArm(group, wStart, wEnd, wireThick, wireThick, wireColors[i]);
+        }
+
+        // 4. Black retaining zip-tie clip on arm holding wires (matching fpvbuilder Image #1)
+        const clipWidth = armWidth * 1.08;
+        const clipHeight = armHeight + wireThick * 2.4;
+        const clipLen = Math.max(0.002, armWidth * 0.22);
+        const clipPos = start.clone().lerp(end, 0.35);
+        const clip = new THREE.Mesh(
+          roundedBox(clipWidth, clipHeight, clipLen, 0.0004),
+          darkRubber,
+        );
+        clip.position.set(clipPos.x, armY + wireThick * 0.5, clipPos.z);
+        clip.rotation.y = angle;
+        clip.castShadow = true;
+        group.add(clip);
       }
 
-      // 4. Black retaining zip-tie clip on arm holding wires (matching fpvbuilder Image #1)
-      const clipWidth = armWidth * 1.08;
-      const clipHeight = armHeight + wireThick * 2.4;
-      const clipLen = Math.max(0.002, armWidth * 0.22);
-      const clipPos = start.clone().lerp(end, 0.35);
-      const clip = new THREE.Mesh(
-        roundedBox(clipWidth, clipHeight, clipLen, 0.0004),
-        darkRubber,
-      );
-      clip.position.set(clipPos.x, armY + wireThick * 0.5, clipPos.z);
-      clip.rotation.y = angle;
-      clip.castShadow = true;
-      group.add(clip);
-
       // 5. Motor and propeller assembly seated flush on top of the flat arm tip pad
-      const motorStackHeight = motorHeight * (0.22 + 0.55 + 0.14);
       const rotorPlaneY = armTopY + motorStackHeight;
+      const bellMat = archetype === "minipro-v6" ? steel : undefined;
       addRotor(
         group,
         hubXPos,
@@ -1703,7 +2166,23 @@ export function createDroneGeometry(
         visuals.propBlades,
         visuals.motorStyle,
         visuals.translucentProps,
+        bellMat,
+        archetype === "minipro-v6",
       );
+
+      if (visuals.ducts) {
+        addRotorDuct(
+          group,
+          hubXPos,
+          hubZPos,
+          rotorPlaneY,
+          propellerDiameter,
+          archetype === "minipro-v6",
+          sx,
+          sz,
+          armTopY,
+        );
+      }
     } else {
       const start = new THREE.Vector3(
         sx * bodyX * 0.24,
@@ -1742,6 +2221,7 @@ export function createDroneGeometry(
         visuals.motorStyle,
         visuals.translucentProps,
         bellMat,
+        archetype === "minipro-v6",
       );
       if (visuals.ducts)
         addRotorDuct(
@@ -1751,6 +2231,8 @@ export function createDroneGeometry(
           rotorZ,
           propellerDiameter,
           archetype === "minipro-v6",
+          sx,
+          sz,
         );
 
       if (visuals.ledStrips && sx === -1) {
@@ -1791,9 +2273,38 @@ export function createDroneGeometry(
       visuals.fpvCamera.tiltDeg,
       visuals.fpvCamera.cage,
     );
-  if (visuals.gimbalCamera) addGimbalCamera(group, bodyX, bodyZ);
+  const payloads = getDronePayloads(profile);
+  const gimbalPayload = payloads.find(
+    (p) =>
+      p.id === "siyi-a8-mini" ||
+      p.name?.toLowerCase().includes("gimbal") ||
+      p.id?.toLowerCase().includes("gimbal"),
+  );
 
-  for (const payload of getDronePayloads(profile)) {
+  if (visuals.gimbalCamera) {
+    addGimbalCamera(
+      group,
+      bodyX,
+      bodyZ,
+      archetype === "minipro-v6",
+      gimbalPayload,
+    );
+  }
+
+  for (const payload of payloads) {
+    // If gimbalCamera visual is already active and this payload represents the camera/gimbal,
+    // the dedicated motorized gimbal already visualizes this payload.
+    if (
+      visuals.gimbalCamera &&
+      (payload.name?.toLowerCase().includes("camera") ||
+        payload.name?.toLowerCase().includes("gimbal") ||
+        payload.id?.toLowerCase().includes("camera") ||
+        payload.id?.toLowerCase().includes("gimbal") ||
+        payload.id === "siyi-a8-mini")
+    ) {
+      continue;
+    }
+
     addBox(
       group,
       [payload.boxX, payload.boxZ, payload.boxY],
@@ -1837,10 +2348,14 @@ export function createDroneGeometry(
 
   if (visuals.cargoBay) addCargoBay(group, profile, bodyX, bodyY, bodyZ);
   if (visuals.gpsMast) addGpsMast(group, bodyX, bodyZ, visuals.gpsMast);
-  if (visuals.stereoCamera) addStereoCamera(group, bodyX, bodyZ);
-  if (visuals.opticalFlow) addOpticalFlow(group, bodyX, bodyZ);
-  if (visuals.uwbBoard) addUwbBoard(group, bodyX, bodyZ);
-  if (visuals.jetsonHeatsink) addJetsonHeatsink(group, bodyX, bodyY, bodyZ);
+  if (visuals.stereoCamera)
+    addStereoCamera(group, bodyX, bodyZ, archetype === "minipro-v6");
+  if (visuals.opticalFlow)
+    addOpticalFlow(group, bodyX, bodyZ, archetype === "minipro-v6");
+  if (visuals.uwbBoard)
+    addUwbBoard(group, bodyX, bodyZ, archetype === "minipro-v6");
+  if (visuals.jetsonHeatsink)
+    addJetsonHeatsink(group, bodyX, bodyY, bodyZ, archetype === "minipro-v6");
 
   const datumRadius = Math.max(0.0015, Math.min(0.008, bodyX * 0.035));
   const datum = new THREE.Mesh(
@@ -1853,10 +2368,14 @@ export function createDroneGeometry(
 }
 
 export function disposeGroup(group: THREE.Group) {
+  const disposedGeometries = new Set<THREE.BufferGeometry>();
   group.traverse((object) => {
     if (object.userData?.isCachedGltf) return;
     if (object instanceof THREE.Mesh) {
-      object.geometry.dispose();
+      if (object.geometry && !disposedGeometries.has(object.geometry)) {
+        disposedGeometries.add(object.geometry);
+        object.geometry.dispose();
+      }
       if (Array.isArray(object.material))
         object.material.forEach((material) => material.dispose());
       else if (

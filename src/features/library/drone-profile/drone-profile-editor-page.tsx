@@ -413,7 +413,9 @@ export default function DroneProfileEditorPage({
             />
           </TabsPanel>
           <TabsPanel value="flight-tuning" className="flex flex-col gap-4">
-            <DroneFlightTuningFields />
+            <DroneFlightTuningFields
+              currentStep={mode === "create" ? 0 : hasCustomEdits ? 1 : 2}
+            />
           </TabsPanel>
           <TabsPanel value="manual-pid" className="flex flex-col gap-4">
             <DroneManualPidFields

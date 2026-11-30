@@ -180,6 +180,26 @@
       "path": "src/features/simulation/wind-particle-overlay.tsx",
       "maxLines": 472,
       "why": "Wind particle overlay owns its rendering and animation lifecycle; hold this ceiling until a focused renderer extraction preserves cleanup and visual behavior."
+    },
+    {
+      "path": "src/features/library/drone-profile/drone-geometry-fields.tsx",
+      "maxLines": 435,
+      "why": "Parametric drone geometry editor fields and unit-converted inputs form one cohesive inspector flow."
+    },
+    {
+      "path": "src/features/library/drone-profile/drone-profile-editor-page.tsx",
+      "maxLines": 490,
+      "why": "Drone profile editor coordinates profile lifecycle, archetype selection, and form persistence in one view."
+    },
+    {
+      "path": "src/features/library/drone-profile/preview/drone-geometry.ts",
+      "maxLines": 2450,
+      "why": "Procedural analytical quadcopter archetype generator coordinates analytical meshes, material bindings, and accessories for 9 archetypes."
+    },
+    {
+      "path": "src/features/library/drone-profile/preview/drone-preview.tsx",
+      "maxLines": 480,
+      "why": "Three.js interactive drone viewport controls orbit, zoom, preset views, and canvas lifecycle."
     }
   ]
 }
