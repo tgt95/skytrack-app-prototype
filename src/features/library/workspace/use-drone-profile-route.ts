@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import type { WorkspaceDroneProfile } from "@/features/library/database/drone-store";
 import { newDroneProfile } from "@/features/library/database/drone-store";
 import type { LibraryResourceEditor } from "./use-library-resource-editors";
+import { canManageDroneProfile } from "./use-drone-profile-access";
 
 type DroneEditorRoute = { mode: "create" } | { mode: "edit"; droneId: string };
 
@@ -10,6 +11,7 @@ export function useDroneProfileRoute({
   editor,
   setEditor,
   workspaceId,
+  currentUserName,
   profiles,
   createId,
   onNavigate,
@@ -19,6 +21,7 @@ export function useDroneProfileRoute({
   editor: LibraryResourceEditor<WorkspaceDroneProfile>;
   setEditor: (next: LibraryResourceEditor<WorkspaceDroneProfile>) => void;
   workspaceId: string;
+  currentUserName: string;
   profiles: WorkspaceDroneProfile[];
   createId: () => string;
   onNavigate: () => void;
@@ -45,11 +48,18 @@ export function useDroneProfileRoute({
       onNavigate();
       return;
     }
+    if (!canManageDroneProfile(profile, currentUserName)) {
+      setEditor(null);
+      onAnnounce("This drone is read-only because you do not own it.");
+      onNavigate();
+      return;
+    }
     if (editor?.mode !== "edit" || editor.profile.id !== profile.id) {
       setEditor({ mode: "edit", profile });
     }
   }, [
     createId,
+    currentUserName,
     editor,
     onAnnounce,
     onNavigate,

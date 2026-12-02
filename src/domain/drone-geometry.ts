@@ -57,6 +57,27 @@ export const DEFAULT_DRONE_GEOMETRY: DroneGeometry = {
   advancedMotor: null,
 };
 
+/** Starter geometry for a new blank FPV freestyle quadcopter. */
+export const DEFAULT_BLANK_QUADCOPTER_GEOMETRY: DroneGeometry = {
+  ...DEFAULT_DRONE_GEOMETRY,
+  // Match FPVBuilder's 300 mm 5-inch freestyle configuration.
+  bodyX: 0.108,
+  bodyY: 0.081,
+  bodyZ: 0.034,
+  // Motor-to-motor diagonal is 300 mm, with symmetric X/Y hub offsets.
+  hubX: 0.106066,
+  hubY: 0.106066,
+  // Preserve the source's low motor stance while meeting Mission Studio's
+  // minimum 24 mm rotor-plane clearance from the body datum.
+  rotorZ: 0.024,
+  propellerDiameter: 0.127,
+  // Match the source Matrice runner, 10 mm tube, 120 mm lift, and spacing.
+  gearX: 0.2376,
+  gearY: 0.01,
+  gearZ: 0.12,
+  skidSpacing: 0.171,
+};
+
 export type DronePayloadGeometry = NonNullable<DroneGeometry["payload"]>;
 
 export function getDronePayloads(

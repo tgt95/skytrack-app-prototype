@@ -313,6 +313,7 @@ export default function StudioLibrary({
     editor: droneEditor,
     setEditor: setDroneEditor,
     workspaceId: activeWorkspace.id,
+    currentUserName: accountProfile.name,
     profiles: workspaceDrones,
     createId: createDroneId,
     onNavigate: () => onNavigate("drones", null),

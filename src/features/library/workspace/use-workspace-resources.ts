@@ -16,6 +16,7 @@ import {
 } from "@/features/library/database/workspace-resources-store";
 import { DEFAULT_WORKSPACE_ID } from "./workspace-data.ts";
 import { canManageAIModel } from "./use-ai-model-access";
+import { canManageDroneProfile } from "./use-drone-profile-access";
 import {
   findAIModelMissionReferences,
   findDroneMissionReferences,
@@ -179,9 +180,30 @@ export function useWorkspaceResources({
     mode: "create" | "edit",
     originalName?: string,
   ) => {
+    const existingProfile =
+      mode === "edit"
+        ? droneProfilesRef.current.find(
+            (item) =>
+              item.id === profile.id && item.workspaceId === workspaceId,
+          )
+        : null;
+    if (
+      mode === "edit" &&
+      (!existingProfile ||
+        !canManageDroneProfile(existingProfile, currentUserName))
+    ) {
+      return false;
+    }
     const nextProfile = {
       ...profile,
       workspaceId,
+      ...(mode === "create"
+        ? currentUserName
+          ? { ownerName: currentUserName }
+          : {}
+        : existingProfile
+          ? { ownerName: existingProfile.ownerName }
+          : {}),
       legacyLabels:
         originalName && originalName !== profile.name
           ? Array.from(new Set([...profile.legacyLabels, originalName]))
@@ -205,8 +227,12 @@ export function useWorkspaceResources({
   const deleteDroneProfile = (id: string) => {
     if (deleteDroneReferences.length > 0) return false;
     const deleted = droneProfilesRef.current.find(
-      (profile) => profile.id === id,
+      (profile) =>
+        profile.id === id &&
+        profile.workspaceId === workspaceId &&
+        canManageDroneProfile(profile, currentUserName),
     );
+    if (!deleted) return false;
     const next = droneProfilesRef.current.filter(
       (profile) => profile.id !== id,
     );

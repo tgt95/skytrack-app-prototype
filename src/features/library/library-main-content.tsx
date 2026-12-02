@@ -245,6 +245,8 @@ export default function LibraryMainContent({
         />
       ) : section === "drones" ? (
         <DronesRoutePage
+          workspaceName={workspaceName}
+          currentUserName={currentUserName}
           drones={workspaceDrones}
           editor={droneProfileEditor.editor}
           onCreate={onCreateDrone}

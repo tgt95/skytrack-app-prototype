@@ -4,6 +4,8 @@ import { DronesPage } from "./drones-page";
 import DroneProfileEditorPage from "../drone-profile/drone-profile-editor-page";
 
 export function DronesRoutePage({
+  workspaceName,
+  currentUserName,
   drones,
   editor,
   onCreate,
@@ -12,6 +14,8 @@ export function DronesRoutePage({
   onCancel,
   onSave,
 }: {
+  workspaceName: string;
+  currentUserName: string;
   drones: WorkspaceDroneProfile[];
   editor: LibraryResourceEditor<WorkspaceDroneProfile>;
   onCreate: () => void;
@@ -33,6 +37,8 @@ export function DronesRoutePage({
 
   return (
     <DronesPage
+      workspaceName={workspaceName}
+      currentUserName={currentUserName}
       drones={drones}
       onCreate={onCreate}
       onEdit={onEdit}

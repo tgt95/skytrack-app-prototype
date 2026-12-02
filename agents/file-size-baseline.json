@@ -193,13 +193,23 @@
     },
     {
       "path": "src/features/library/drone-profile/preview/drone-geometry.ts",
-      "maxLines": 2450,
-      "why": "Procedural analytical quadcopter archetype generator coordinates analytical meshes, material bindings, and accessories for 9 archetypes."
+      "maxLines": 2473,
+      "why": "Procedural analytical quadcopter archetype generator coordinates analytical meshes, material bindings, accessories, and the Blank quadcopter preview dispatch for 9 archetypes. Keep the focused preview generation boundary cohesive."
     },
     {
       "path": "src/features/library/drone-profile/preview/drone-preview.tsx",
-      "maxLines": 480,
-      "why": "Three.js interactive drone viewport controls orbit, zoom, preset views, and canvas lifecycle."
+      "maxLines": 494,
+      "why": "Three.js interactive drone viewport controls orbit, zoom, preset views, and canvas lifecycle; it owns the FPVBuilder RoomEnvironment texture lifecycle for the blank model."
+    },
+    {
+      "path": "src/features/library/drone-profile/preview/fpvbuilder/drone-spec.ts",
+      "maxLines": 663,
+      "why": "Vendored FPVBuilder configuration and generated component specifications remain together with the source component catalog. Mission Studio camera position and yaw/pitch mapping keeps the camera harness and MIPI ribbon attached to the active sensor; keep this revision-matched source ceiling while Mission Studio applies only its adapter contract."
+    },
+    {
+      "path": "src/features/library/drone-profile/preview/fpvbuilder/procedural-drone.ts",
+      "maxLines": 4610,
+      "why": "Vendored FPVBuilder generator preserves cohesive hardware meshes, source materials, and procedural textures. Mission Studio keeps the source upper plate fixed, resizes only the lower plate from Body X/Y, and rotates joined freestyle arms rigidly from the plate perimeter; motor leads, ties, and clips share the same pivot transform. Existing joint/camera adapters remain together until a focused source adapter extraction."
     }
   ]
 }

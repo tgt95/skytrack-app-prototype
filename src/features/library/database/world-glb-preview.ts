@@ -5,6 +5,13 @@ export interface RenderGlbThumbnailOptions {
   width?: number;
   height?: number;
   backgroundColor?: number | string;
+  /** Camera angles use DronePreview's theta/phi convention, in radians. */
+  cameraTheta?: number;
+  cameraPhi?: number;
+  /** Projected bounds padding; 1.0 fits the bounds to the frame. */
+  fitPadding?: number;
+  /** Render with alpha instead of painting a solid background. */
+  transparentBackground?: boolean;
 }
 
 export const DEFAULT_PREVIEW_WIDTH = 640;
@@ -71,6 +78,40 @@ function toArrayBuffer(data: ArrayBuffer | Uint8Array): ArrayBuffer {
   return copy.buffer;
 }
 
+function fitCameraDistance(
+  bounds: THREE.Box3,
+  direction: THREE.Vector3,
+  tanHalfFovX: number,
+  tanHalfFovY: number,
+  padding: number,
+): number {
+  const worldUp = new THREE.Vector3(0, 1, 0);
+  const right = worldUp.cross(direction).normalize();
+  const cameraUp = direction.clone().cross(right).normalize();
+  const corners = [
+    new THREE.Vector3(bounds.min.x, bounds.min.y, bounds.min.z),
+    new THREE.Vector3(bounds.min.x, bounds.min.y, bounds.max.z),
+    new THREE.Vector3(bounds.min.x, bounds.max.y, bounds.min.z),
+    new THREE.Vector3(bounds.min.x, bounds.max.y, bounds.max.z),
+    new THREE.Vector3(bounds.max.x, bounds.min.y, bounds.min.z),
+    new THREE.Vector3(bounds.max.x, bounds.min.y, bounds.max.z),
+    new THREE.Vector3(bounds.max.x, bounds.max.y, bounds.min.z),
+    new THREE.Vector3(bounds.max.x, bounds.max.y, bounds.max.z),
+  ];
+
+  return Math.max(
+    ...corners.map(
+      (corner) =>
+        corner.dot(direction) +
+        padding *
+          Math.max(
+            Math.abs(corner.dot(right)) / tanHalfFovX,
+            Math.abs(corner.dot(cameraUp)) / tanHalfFovY,
+          ),
+    ),
+  );
+}
+
 export async function renderGlbThumbnail(
   glbData: ArrayBuffer | Uint8Array,
   options?: RenderGlbThumbnailOptions,
@@ -100,9 +141,10 @@ export async function renderGlbThumbnail(
 
   try {
     scene = new THREE.Scene();
-    scene.background = new THREE.Color(
-      options?.backgroundColor ?? DEFAULT_PREVIEW_BACKGROUND,
-    );
+    const transparentBackground = options?.transparentBackground ?? false;
+    scene.background = transparentBackground
+      ? null
+      : new THREE.Color(options?.backgroundColor ?? DEFAULT_PREVIEW_BACKGROUND);
 
     root.updateMatrixWorld(true);
     const bounds = new THREE.Box3().setFromObject(root);
@@ -117,10 +159,9 @@ export async function renderGlbThumbnail(
     modelContainer.updateMatrixWorld(true);
     scene.add(modelContainer);
 
+    const centeredBounds = new THREE.Box3().setFromObject(modelContainer);
     const radius = Math.max(
-      new THREE.Box3()
-        .setFromObject(modelContainer)
-        .getBoundingSphere(new THREE.Sphere()).radius,
+      centeredBounds.getBoundingSphere(new THREE.Sphere()).radius,
       size.x * 0.5,
       size.y * 0.5,
       size.z * 0.5,
@@ -129,9 +170,29 @@ export async function renderGlbThumbnail(
     const fov = 32;
     const halfFovY = THREE.MathUtils.degToRad(fov) / 2;
     const halfFovX = Math.atan(Math.tan(halfFovY) * aspect);
-    const distance = (radius / Math.sin(Math.min(halfFovY, halfFovX))) * 1.0;
+    const hasCustomCamera =
+      options?.cameraTheta !== undefined && options.cameraPhi !== undefined;
+    const direction = hasCustomCamera
+      ? new THREE.Vector3(
+          Math.sin(options.cameraPhi!) * Math.cos(options.cameraTheta!),
+          Math.cos(options.cameraPhi!),
+          Math.sin(options.cameraPhi!) * Math.sin(options.cameraTheta!),
+        ).normalize()
+      : new THREE.Vector3(1, 1, 1).normalize();
+    const distance = hasCustomCamera
+      ? Math.max(
+          radius * 1.05,
+          fitCameraDistance(
+            centeredBounds,
+            direction,
+            Math.tan(halfFovX),
+            Math.tan(halfFovY),
+            options.fitPadding ?? 1.2,
+          ),
+        )
+      : (radius / Math.sin(Math.min(halfFovY, halfFovX))) * 1.0;
     const camera = new THREE.PerspectiveCamera(fov, aspect, 0.01, 10000);
-    camera.position.set(1, 1, 1).normalize().multiplyScalar(distance);
+    camera.position.copy(direction).multiplyScalar(distance);
     camera.up.set(0, 1, 0);
     camera.lookAt(0, 0, 0);
     camera.near = Math.max(0.01, distance - radius * 3);
@@ -158,10 +219,11 @@ export async function renderGlbThumbnail(
     renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: true,
-      alpha: false,
+      alpha: transparentBackground,
       preserveDrawingBuffer: true,
       powerPreference: "low-power",
     });
+    if (transparentBackground) renderer.setClearColor(0x000000, 0);
     renderer.setSize(width, height, false);
     renderer.setPixelRatio(1);
     renderer.outputColorSpace = THREE.SRGBColorSpace;

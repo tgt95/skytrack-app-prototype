@@ -4,7 +4,6 @@ import {
 } from "@/features/library/workspace/workspace-data.ts";
 import { DEFAULT_DRONE_GEOMETRY } from "@/domain/drone-geometry";
 import { DEFAULT_DRONE_ONBOARDING_DATA } from "@/domain/drone-onboarding";
-import { QUAD_DRONE_ARCHETYPES } from "@/features/library/drone-profile/quad-drone-archetypes";
 import type {
   DroneComponentGroup,
   DroneHardwareComponent,
@@ -120,6 +119,36 @@ const MINI_PRO_COMPONENTS: DroneHardwareComponent[] = [
   component("mini-pro-ubec", "Power Regulation", "UBEC"),
 ];
 
+const MINI_PRO_REFERENCE_GEOMETRY = {
+  ...structuredClone(DEFAULT_DRONE_GEOMETRY),
+  baseMassKg: 1.141,
+  bodyX: 0.18,
+  bodyY: 0.16,
+  bodyZ: 0.08,
+  hubX: 0.1414,
+  hubY: 0.1414,
+  rotorZ: 0.08,
+  propellerDiameter: 0.205,
+  maxRpm: 16230,
+  thrustPerRotorN: 10,
+  gearX: 0.22,
+  gearY: 0.02,
+  gearZ: 0.06,
+  skidSpacing: 0.115,
+  payload: {
+    id: "siyi-a8-mini",
+    name: "SIYI A8 Mini 3-Axis Gimbal",
+    description: "4K optical zoom camera with 3-axis motorized gimbal",
+    massKg: 0.081,
+    boxX: 0.026,
+    boxY: 0.024,
+    boxZ: 0.02,
+    positionX: 0.065,
+    positionY: 0,
+    positionZ: -0.028,
+  },
+};
+
 const MINI_BASE_COMPONENTS: DroneHardwareComponent[] = [
   component(
     "mini-base-pi",
@@ -180,14 +209,27 @@ const MINI_BASE_COMPONENTS: DroneHardwareComponent[] = [
   component("mini-base-ubec", "Power Regulation", "UBEC"),
 ];
 
+const PERSONAL_DRONE_PAYLOAD_GEOMETRY = {
+  id: "seed-payload",
+  name: "Payload",
+  massKg: 0.2,
+  boxX: 0.04,
+  boxY: 0.04,
+  boxZ: 0.03,
+  positionX: 0,
+  positionY: 0,
+  positionZ: -0.02,
+};
+
 export function blankProfileFromFixture(
   workspaceId: string,
-  fixture: { id: string; name: string },
+  fixture: { id: string; name: string; ownerName?: string },
   legacyLabels: string[] = [],
 ): WorkspaceDroneProfile {
   return {
     id: fixture.id,
     workspaceId,
+    ...(fixture.ownerName ? { ownerName: fixture.ownerName } : {}),
     name: fixture.name,
     manufacturer: "",
     model: "",
@@ -226,9 +268,6 @@ export function seedDroneProfiles(): WorkspaceDroneProfile[] {
   );
   const miniPro = profiles.find((profile) => profile.id === "mini-pro-v6");
   if (miniPro) {
-    const miniproArchetype = QUAD_DRONE_ARCHETYPES.find(
-      (a) => a.id === "minipro-v6",
-    );
     Object.assign(miniPro, {
       name: "Mini-Pro",
       profileCode: "minipro-v6",
@@ -245,10 +284,18 @@ export function seedDroneProfiles(): WorkspaceDroneProfile[] {
       referenceBuildNote: "Reference build: Mini Pro V6 (PropGuard)",
       legacyLabels: ["Mini Pro V6"],
       components: MINI_PRO_COMPONENTS,
-      geometry: miniproArchetype
-        ? structuredClone(miniproArchetype.geometry)
-        : structuredClone(DEFAULT_DRONE_GEOMETRY),
+      geometry: structuredClone(MINI_PRO_REFERENCE_GEOMETRY),
     });
+  }
+
+  for (const id of ["tiny-whoop", "my-drone-1"]) {
+    const profile = profiles.find((candidate) => candidate.id === id);
+    if (profile) {
+      profile.geometry = {
+        ...(profile.geometry ?? DEFAULT_DRONE_GEOMETRY),
+        payload: { ...PERSONAL_DRONE_PAYLOAD_GEOMETRY, id: `${id}-payload` },
+      };
+    }
   }
 
   profiles.push({

@@ -44,6 +44,9 @@ export const DRONE_DATA_SOURCE_TYPES = [
 ] as const;
 export type DroneDataSourceType = (typeof DRONE_DATA_SOURCE_TYPES)[number];
 
+export const DRONE_APPEARANCE_MODES = ["generated-8-bit", "imported-glb"] as const;
+export type DroneAppearanceMode = (typeof DRONE_APPEARANCE_MODES)[number];
+
 export interface DroneHardwareSpecification {
   id: string;
   label: string;
@@ -70,6 +73,7 @@ export interface DroneHardwareComponent {
 export interface WorkspaceDroneProfile {
   id: string;
   workspaceId: string;
+  ownerName?: string;
   name: string;
   manufacturer: string;
   model: string;
@@ -95,6 +99,10 @@ export interface WorkspaceDroneProfile {
   referenceBuildNote: string;
   legacyLabels: string[];
   components: DroneHardwareComponent[];
+  thumbnailDataUrl?: string;
+  appearanceMode?: DroneAppearanceMode;
+  appearanceGlbThumbnailDataUrl?: string;
+  appearanceGlbFileName?: string;
   geometry?: DroneGeometry;
   onboarding?: DroneOnboardingData;
 }

@@ -8,6 +8,7 @@ import { STORAGE_KEYS } from "@/shared/storage-keys";
 import {
   DRONE_COMPONENT_GROUPS,
   DRONE_COMPONENT_INSTALL_STATES,
+  DRONE_APPEARANCE_MODES,
   DRONE_DATA_SOURCE_TYPES,
   DRONE_DB_KEY,
   DRONE_DB_VERSION,
@@ -128,13 +129,33 @@ function isOptionalNumber(value: unknown): value is number | null {
   );
 }
 
+function isOptionalDroneThumbnail(value: unknown): value is string | undefined {
+  return (
+    value === undefined ||
+    (typeof value === "string" &&
+      value.length <= 120_000 &&
+      (value.startsWith("data:image/jpeg;base64,") ||
+        value.startsWith("data:image/webp;base64,") ||
+        value.startsWith("data:image/png;base64,")))
+  );
+}
+
 function isProfile(value: unknown): value is WorkspaceDroneProfile {
   if (typeof value !== "object" || value === null) return false;
   const profile = value as Partial<WorkspaceDroneProfile>;
   return (
     typeof profile.id === "string" &&
     typeof profile.workspaceId === "string" &&
+    (profile.ownerName === undefined ||
+      typeof profile.ownerName === "string") &&
     typeof profile.name === "string" &&
+    (profile.appearanceMode === undefined ||
+      (DRONE_APPEARANCE_MODES as readonly string[]).includes(
+        profile.appearanceMode,
+      )) &&
+    isOptionalDroneThumbnail(profile.appearanceGlbThumbnailDataUrl) &&
+    (profile.appearanceGlbFileName === undefined ||
+      typeof profile.appearanceGlbFileName === "string") &&
     (profile.manufacturer === undefined ||
       typeof profile.manufacturer === "string") &&
     (profile.model === undefined || typeof profile.model === "string") &&
@@ -160,7 +181,8 @@ function isProfile(value: unknown): value is WorkspaceDroneProfile {
     Array.isArray(profile.legacyLabels) &&
     profile.legacyLabels.every((label) => typeof label === "string") &&
     Array.isArray(profile.components) &&
-    profile.components.every(isComponent)
+    profile.components.every(isComponent) &&
+    isOptionalDroneThumbnail(profile.thumbnailDataUrl)
   );
 }
 
@@ -288,6 +310,32 @@ function normalizeDemoDroneCopy(
   });
 }
 
+function mergeSeedDroneOwners(
+  profiles: WorkspaceDroneProfile[],
+): WorkspaceDroneProfile[] {
+  const seeds = seedDroneProfiles().filter(
+    (profile) => profile.ownerName !== undefined,
+  );
+  const missingSeedIds = new Set(seeds.map((profile) => profile.id));
+  const merged = profiles.map((profile) => {
+    const seed = seeds.find(
+      (candidate) =>
+        candidate.workspaceId === profile.workspaceId &&
+        (candidate.id === profile.id ||
+          candidate.name.toLocaleLowerCase() ===
+            profile.name.toLocaleLowerCase()),
+    );
+    if (!seed) return profile;
+    missingSeedIds.delete(seed.id);
+    return { ...profile, ownerName: seed.ownerName };
+  });
+
+  return [
+    ...merged,
+    ...seeds.filter((profile) => missingSeedIds.has(profile.id)),
+  ];
+}
+
 /** Load Workspace-scoped profiles and migrate version-1 records without touching project data. */
 export function loadDroneProfiles(): WorkspaceDroneProfile[] {
   const seeded = seedDroneProfiles();
@@ -300,7 +348,9 @@ export function loadDroneProfiles(): WorkspaceDroneProfile[] {
         Array.isArray(current.profiles) &&
         current.profiles.every(isProfile)
       ) {
-        return normalizeDemoDroneCopy(withGeometryDefaults(current.profiles));
+        return mergeSeedDroneOwners(
+          normalizeDemoDroneCopy(withGeometryDefaults(current.profiles)),
+        );
       }
     }
 
@@ -316,8 +366,10 @@ export function loadDroneProfiles(): WorkspaceDroneProfile[] {
       !legacy.profiles.every(isLegacyProfile)
     )
       return seeded;
-    const migrated = normalizeDemoDroneCopy(
-      withGeometryDefaults(legacy.profiles.map(migrateLegacyProfile)),
+    const migrated = mergeSeedDroneOwners(
+      normalizeDemoDroneCopy(
+        withGeometryDefaults(legacy.profiles.map(migrateLegacyProfile)),
+      ),
     );
     saveDroneProfiles(migrated);
     return migrated;
@@ -341,5 +393,14 @@ export function newDroneProfile(
   id: string,
   workspaceId: string,
 ): WorkspaceDroneProfile {
-  return blankProfileFromFixture(workspaceId, { id, name: "New drone" });
+  const blankProfile = blankProfileFromFixture(workspaceId, {
+    id,
+    name: "New drone",
+  });
+
+  return {
+    ...blankProfile,
+    profileCode: "blank-legacy",
+    appearanceMode: "generated-8-bit",
+  };
 }
