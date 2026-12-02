@@ -183,13 +183,13 @@
     },
     {
       "path": "src/features/library/drone-profile/drone-geometry-fields.tsx",
-      "maxLines": 435,
-      "why": "Parametric drone geometry editor fields and unit-converted inputs form one cohesive inspector flow."
+      "maxLines": 635,
+      "why": "Parametric geometry fields now include payload and advanced motor controls in the cohesive drone editor; hold this reviewed ceiling pending a focused field-family extraction."
     },
     {
       "path": "src/features/library/drone-profile/drone-profile-editor-page.tsx",
-      "maxLines": 490,
-      "why": "Drone profile editor coordinates profile lifecycle, archetype selection, and form persistence in one view."
+      "maxLines": 751,
+      "why": "Drone profile editor coordinates source onboarding, profile lifecycle, geometry, payload, appearance, and save persistence; hold this reviewed ceiling pending a focused section extraction."
     },
     {
       "path": "src/features/library/drone-profile/preview/drone-geometry.ts",
@@ -198,8 +198,13 @@
     },
     {
       "path": "src/features/library/drone-profile/preview/drone-preview.tsx",
-      "maxLines": 494,
+      "maxLines": 520,
       "why": "Three.js interactive drone viewport controls orbit, zoom, preset views, and canvas lifecycle; it owns the FPVBuilder RoomEnvironment texture lifecycle for the blank model."
+    },
+    {
+      "path": "src/features/library/pages/drones-page.tsx",
+      "maxLines": 409,
+      "why": "Drone listing owns source filters, card ownership, thumbnail selection, payload metadata, and card actions; hold this ceiling pending a focused card subcomponent extraction."
     },
     {
       "path": "src/features/library/drone-profile/preview/fpvbuilder/drone-spec.ts",

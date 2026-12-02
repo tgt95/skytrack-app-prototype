@@ -8,6 +8,7 @@ const { renderToStaticMarkup } = require("react-dom/server");
 
 const originalLoad = Module._load;
 Module._load = function (request, ...args) {
+  if (/\.(svg|png|jpe?g|webp)$/.test(request)) return request;
   if (request === "@phosphor-icons/react") {
     const Icon = (props) => React.createElement("svg", props);
     return new Proxy(

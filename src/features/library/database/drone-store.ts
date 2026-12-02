@@ -316,8 +316,7 @@ function mergeSeedDroneOwners(
   const seeds = seedDroneProfiles().filter(
     (profile) => profile.ownerName !== undefined,
   );
-  const missingSeedIds = new Set(seeds.map((profile) => profile.id));
-  const merged = profiles.map((profile) => {
+  return profiles.map((profile) => {
     const seed = seeds.find(
       (candidate) =>
         candidate.workspaceId === profile.workspaceId &&
@@ -326,14 +325,8 @@ function mergeSeedDroneOwners(
             profile.name.toLocaleLowerCase()),
     );
     if (!seed) return profile;
-    missingSeedIds.delete(seed.id);
     return { ...profile, ownerName: seed.ownerName };
   });
-
-  return [
-    ...merged,
-    ...seeds.filter((profile) => missingSeedIds.has(profile.id)),
-  ];
 }
 
 /** Load Workspace-scoped profiles and migrate version-1 records without touching project data. */
