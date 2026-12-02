@@ -1,4 +1,4 @@
-import { PlusIcon, TrashIcon, UploadSimpleIcon } from "@phosphor-icons/react";
+import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 import { Button } from "skytrack-ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "skytrack-ui/card";
@@ -21,14 +21,12 @@ import {
   type DronePayloadGeometryKey,
   getDronePayloads,
 } from "@/domain/drone-geometry";
-import type { DroneSensorProfile } from "@/domain/drone-onboarding";
 import { TextField } from "./drone-profile-fields";
 import {
   QUAD_DRONE_ARCHETYPES,
   type QuadArchetypeId,
 } from "./quad-drone-archetypes";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "skytrack-ui/tabs";
-import { DroneArchetypeContext, DronePreview } from "./preview/drone-preview";
 
 export type DroneProfileSource = "custom" | "class" | "catalog";
 export type DroneSizeClass = "small" | "medium" | "large";
@@ -126,8 +124,6 @@ function GeometryCard({
 
 export function DroneGeometryFields({
   geometry,
-  sensors,
-  previewArchetype,
   displayName,
   archetypeId,
   profileSource,
@@ -141,8 +137,6 @@ export function DroneGeometryFields({
   onImportProfile,
 }: {
   geometry: DroneGeometry;
-  sensors: readonly DroneSensorProfile[];
-  previewArchetype: Exclude<QuadArchetypeId, "custom"> | null;
   displayName: string;
   archetypeId?: QuadArchetypeId;
   classSize?: DroneSizeClass;

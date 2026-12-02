@@ -536,11 +536,6 @@ export default function DroneProfileEditorPage({
           <TabsPanel value="geometry" className="flex flex-col gap-4 p-6">
             <DroneGeometryFields
               geometry={geometry}
-              sensors={
-                draft.onboarding?.sensors ??
-                DEFAULT_DRONE_ONBOARDING_DATA.sensors
-              }
-              previewArchetype={previewShape}
               displayName={draft.name}
               archetypeId={mode === "create" ? archetypeId : undefined}
               classSize={classSize}
