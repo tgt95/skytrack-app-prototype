@@ -143,7 +143,7 @@ function DroneCardThumbnail({ drone }: { drone: WorkspaceDroneProfile }) {
         <img
           src={seedThumbnail}
           alt={`${drone.name} thumbnail`}
-          className="absolute inset-0 size-full object-cover object-top"
+          className="absolute inset-0 size-full scale-105 object-cover object-top"
         />
       </span>
     );
