@@ -3,7 +3,10 @@ import { Button } from "skytrack-ui/button";
 import logo from "./assets/skytrack-logo-full.svg?raw";
 import LoginDrone from "./features/auth/login-drone";
 import MissionStudio from "./pages/mission-studio-page";
-import { DevScenarioProvider } from "./shared/dev-scenario-state";
+import {
+  DevScenarioProvider,
+  DEV_SCENARIO_TOOL_ENABLED,
+} from "./shared/dev-scenario-state";
 import { STORAGE_KEYS } from "./shared/storage-keys";
 
 export default function MissionStudioApp() {
@@ -50,7 +53,7 @@ export default function MissionStudioApp() {
   return (
     <main className="mission-studio-host [&_.sample-header]:hidden [&_.ms-root]:h-dvh!">
       {demoEntered ? (
-        <DevScenarioProvider enabled={import.meta.env.DEV}>
+        <DevScenarioProvider enabled={DEV_SCENARIO_TOOL_ENABLED}>
           <MissionStudio onLogout={handleExitDemo} />
         </DevScenarioProvider>
       ) : (

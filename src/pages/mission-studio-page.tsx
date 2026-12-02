@@ -26,6 +26,7 @@ import StudioLibraryRoute from "@/features/studio/studio-library-route";
 import NotFoundPage from "@/pages/not-found-page";
 import StudioShell from "@/ui/layout/page-layout";
 import DevScenarioTool from "@/features/dev-tools/dev-scenario-tool";
+import { DEV_SCENARIO_TOOL_ENABLED } from "@/shared/dev-scenario-state";
 import { ImportAIModelDialog } from "@/features/library/dialogs/import-ai-model-dialog.tsx";
 import { AccountMenuDialogs } from "@/features/library/dialogs/account-menu-dialogs.tsx";
 import { useLibraryAccountSettings } from "@/features/library/account/use-library-account-settings.ts";
@@ -395,9 +396,7 @@ export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
     resetToSeed,
   });
 
-  const showDevScenarioTool =
-    import.meta.env.DEV || import.meta.env.BASE_URL !== "/";
-  const devScenarioTool = showDevScenarioTool ? <DevScenarioTool /> : null;
+  const devScenarioTool = DEV_SCENARIO_TOOL_ENABLED ? <DevScenarioTool /> : null;
   const saveDirty = dirty || basemapDirty;
 
   if (route.kind === "not-found") {

@@ -13,6 +13,9 @@ export const DEV_SCENARIO_IDS = {
   cloudSimAccessNotGranted: "cloud-sim-access-not-granted",
 } as const;
 
+export const DEV_SCENARIO_TOOL_ENABLED =
+  import.meta.env.DEV || import.meta.env.BASE_URL !== "/";
+
 type DevScenarioState = {
   enabled: boolean;
   enabledScenarioIds: ReadonlySet<string>;
