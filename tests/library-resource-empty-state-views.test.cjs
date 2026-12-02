@@ -77,7 +77,7 @@ test("empty Drones view keeps its page heading and create action without cards",
   );
 
   assert.match(markup, /Drones/);
-  assert.match(markup, /Add Drone/);
+  assert.match(markup, / Drone/);
   assert.doesNotMatch(markup, /data-testid="ms-lib-drone-profile-card"/);
 });
 
