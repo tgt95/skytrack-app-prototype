@@ -46,6 +46,7 @@ export type ReplayEvent = {
   seg: string;
   tag: string;
   msg: string;
+  artifactIds?: string[];
 };
 export type ReplayReport = {
   t: number;

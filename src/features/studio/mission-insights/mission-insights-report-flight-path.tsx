@@ -16,6 +16,12 @@ import {
   sampleWorldImage,
   modelForId
 } from './mission-insights-report-data'
+import {
+  flightCoordinateOrigin,
+  formatLatLon,
+  localMetersToLatLon,
+  type FlightCoordinateOrigin
+} from './mission-insights-flight-coordinates'
 import { type MissionInsightSample } from './mission-insights-data'
 import { DetailSection } from './mission-insights-page-sections'
 import { Badge } from 'skytrack-ui/badge'
@@ -23,7 +29,7 @@ import { type MissionInsightsReportTab } from '@/features/studio/mission-report-
 import { Button } from 'skytrack-ui/button'
 import {
   MissionInsightsFlightPathEmpty,
-  MissionInsightsOpenTimelineButton,
+  MissionInsightsOpenTimelineButton
 } from './mission-insights-flight-path-empty'
 import { Switch, SwitchThumb } from 'skytrack-ui/switch'
 import {
@@ -64,19 +70,42 @@ type MapHover =
       y: number
     }
 
-export function capturePoseSummary (artifact: JsonRecord) {
-  const pose = asRecord(asRecord(artifact.metadata).capture_pose)
+export function capturePoseSummary(
+  artifact: JsonRecord,
+  coordinateOrigin: FlightCoordinateOrigin | null = null
+) {
+  const metadata = asRecord(artifact.metadata)
+  const file = asRecord(metadata.file)
+  const pose = asRecord(metadata.capture_pose)
   const frame = textValue(pose.frame_id, 'Frame not recorded')
-  const axes = (['x_m', 'y_m', 'z_m'] as const).map(axis =>
-    numberValue(pose[axis])
-  )
-  if (axes.some(value => value === null)) return frame
-  return `${frame} · X ${axes[0]!.toFixed(2)} m · Y ${axes[1]!.toFixed(
-    2
-  )} m · Z ${axes[2]!.toFixed(2)} m`
+  const latitude = numberValue(file.latitude_deg)
+  const longitude = numberValue(file.longitude_deg)
+  if (latitude !== null && longitude !== null)
+    return formatLatLon(latitude, longitude)
+  const east = numberValue(pose.x_m)
+  const north = numberValue(pose.y_m)
+  if (east === null || north === null) return frame
+  if (coordinateOrigin) {
+    const point = localMetersToLatLon(east, north, coordinateOrigin)
+    return formatLatLon(point.latitudeDeg, point.longitudeDeg)
+  }
+  return `${frame} · East offset ${east.toFixed(2)} m · North offset ${north.toFixed(2)} m`
 }
 
-function flightPathMetrics (report: JsonRecord) {
+function formatLocalPosition(
+  east: number | null,
+  north: number | null,
+  coordinateOrigin: FlightCoordinateOrigin | null
+) {
+  if (east === null || north === null) return 'Not recorded'
+  if (coordinateOrigin) {
+    const point = localMetersToLatLon(east, north, coordinateOrigin)
+    return formatLatLon(point.latitudeDeg, point.longitudeDeg)
+  }
+  return `East offset ${east.toFixed(2)} m · North offset ${north.toFixed(2)} m`
+}
+
+function flightPathMetrics(report: JsonRecord) {
   const flight = asRecord(report.flight_path)
   const run = asRecord(report.run)
   const samples = asRecords(flight.samples)
@@ -105,7 +134,7 @@ function flightPathMetrics (report: JsonRecord) {
     }
     return [Math.hypot(x1 - x0, y1 - y0, z1 - z0) / (t1 - t0)]
   })
-  const altitudeSamples = samples.flatMap(point => {
+  const altitudeSamples = samples.flatMap((point) => {
     const altitude = numberValue(point.z_m)
     return altitude === null ? [] : [altitude]
   })
@@ -127,112 +156,69 @@ function flightPathMetrics (report: JsonRecord) {
   ] as const
 }
 
-function FlightPathSummary ({
+function FlightPathSummary({
   sample,
+  coordinateOrigin,
   className = ''
 }: {
   sample: MissionInsightSample
+  coordinateOrigin: FlightCoordinateOrigin | null
   className?: string
 }) {
   const report = reportForSample(sample)
   const flight = asRecord(report.flight_path)
   const touchdown = asRecord(flight.touchdown)
-  const pad = asRecord(asRecord(report.field).pad)
   const waypoints = asRecords(report.waypoints)
-  const reached = waypoints.filter(point => point.reached === true).length
-  const altitudeValues = waypoints.flatMap(point => {
+  const reached = waypoints.filter((point) => point.reached === true).length
+  const altitudeValues = waypoints.flatMap((point) => {
     const altitude = numberValue(point.z_m)
     return altitude === null ? [] : [altitude]
   })
   const maxAltitude =
     numberValue(flight.max_altitude_m) ??
     (altitudeValues.length ? Math.max(...altitudeValues) : null)
-  const samples = asRecords(flight.samples)
-  const duration = numberValue(asRecord(report.run).duration_ms)
-  const climbEnd = samples.find(point => {
-    const altitude = numberValue(point.z_m)
-    return (
-      altitude !== null && maxAltitude !== null && altitude >= maxAltitude * 0.9
-    )
-  })
-  const descentStart = [...samples].reverse().find(point => {
-    const altitude = numberValue(point.z_m)
-    return altitude !== null && altitude >= (maxAltitude ?? 0) * 0.9
-  })
-  const climbSeconds = numberValue(climbEnd?.t_s)
-  const descentStartSeconds = numberValue(descentStart?.t_s)
-  const flightSeconds = duration === null ? null : duration / 1000
   const touchdownX = numberValue(touchdown.x_m)
   const touchdownY = numberValue(touchdown.y_m)
-  const padX = numberValue(pad.x_m)
-  const padY = numberValue(pad.y_m)
-  const touchdownDistance =
-    numberValue(touchdown.distance_from_pad_m) ??
-    (touchdownX !== null &&
-    touchdownY !== null &&
-    padX !== null &&
-    padY !== null
-      ? Math.hypot(touchdownX - padX, touchdownY - padY)
-      : null)
-  const captures = sampleMedia(sample).filter(item => item.kind === 'image')
+  const captures = sampleMedia(sample).filter((item) => item.kind === 'image')
   const localCaptures = captures.filter(
-    item => item.availability === 'local'
+    (item) => item.availability === 'local'
   ).length
   const remoteCaptures = captures.length - localCaptures
   const detectionCount = asRecords(report.detections_geo).length
   const metrics = flightPathMetrics(report)
   const metricValue = (label: string) =>
     metrics.find(([name]) => name === label)?.[1] ?? '—'
-  const touchdownLabel =
-    touchdownDistance === null
-      ? 'TOUCHDOWN RECORDED'
-      : touchdownDistance <= 0.2
-      ? 'TOUCHDOWN ON PAD'
-      : 'TOUCHDOWN OFF PAD'
-  const touchdownStatus =
-    touchdownDistance === null
-      ? 'secondary'
-      : touchdownDistance <= 0.2
-      ? 'success'
-      : 'warning'
+  const landingPosition = formatLocalPosition(
+    touchdownX,
+    touchdownY,
+    coordinateOrigin
+  )
 
   return (
     <DetailSection
-      title={<span className='inline-flex items-center gap-2'>Summary</span>}
+      title={<span className="inline-flex items-center gap-2">Summary</span>}
       className={`gap-5 ${className}`}
     >
-      <dl className='m-0 grid grid-cols-2 gap-x-8 gap-y-8'>
+      <dl className="m-0 grid grid-cols-3 gap-x-8">
         {[
           ['Distance', metricValue('Distance flown')],
           ['Max altitude', metricValue('Maximum altitude')],
-          ['Flight time', metricValue('Duration')],
-          [
-            'Touchdown',
-            touchdownDistance === null
-              ? '—'
-              : `${touchdownDistance.toFixed(2)} m`
-          ]
+          ['Max speed', metricValue('Maximum speed')]
         ].map(([label, value], index) => (
-          <div key={label} className='relative min-w-0'>
-            <dt className='text-sm text-muted-foreground'>{label}</dt>
-            <dd className='mt-1 break-words h4 tabular-nums'>{value}</dd>
-            {index % 2 === 0 ? (
-              <div
-                aria-hidden='true'
-                className='absolute top-0 -right-4 bottom-0 w-px bg-border'
-              />
-            ) : null}
+          <div key={label} className="relative min-w-0">
+            <dt className="text-sm text-muted-foreground">{label}</dt>
+            <dd className="mt-1 break-words h4 tabular-nums">{value}</dd>
             {index < 2 ? (
               <div
-                aria-hidden='true'
-                className='absolute -bottom-4 left-0 right-0 h-px bg-border'
+                aria-hidden="true"
+                className="absolute top-0 -right-4 bottom-0 w-px bg-border"
               />
             ) : null}
           </div>
         ))}
       </dl>
       <KeyValueList
-        columns='grid-cols-1'
+        columns="grid-cols-1"
         rows={[
           [
             'Waypoints',
@@ -240,36 +226,7 @@ function FlightPathSummary ({
               maxAltitude === null ? '' : ` (${maxAltitude.toFixed(1)} m)`
             }`
           ],
-          [
-            'Climb & descent',
-            maxAltitude === null
-              ? 'Not recorded'
-              : `0 → ${maxAltitude.toFixed(1)} m (${
-                  climbSeconds === null ? '—' : `${climbSeconds.toFixed(1)} s`
-                }) · ${maxAltitude.toFixed(1)} → 0 m (${
-                  flightSeconds === null || descentStartSeconds === null
-                    ? '—'
-                    : `${Math.max(
-                        0,
-                        flightSeconds - descentStartSeconds
-                      ).toFixed(1)} s`
-                })`
-          ],
-          [
-            'Touchdown position (local X/Y)',
-            touchdownX === null || touchdownY === null ? (
-              'Not recorded'
-            ) : (
-              <span className='inline-flex items-center gap-2'>
-                {`X ${touchdownX.toFixed(2)} m · Y ${touchdownY.toFixed(2)} m `}
-                <Badge
-                  aria-label={touchdownLabel}
-                  count={touchdownLabel}
-                  status={touchdownStatus}
-                />
-              </span>
-            )
-          ],
+          ['Landing position', landingPosition],
           [
             'Captures & hits',
             `${localCaptures} local images${
@@ -282,7 +239,7 @@ function FlightPathSummary ({
   )
 }
 
-function FlightPathLegend ({
+function FlightPathLegend({
   sample,
   className = ''
 }: {
@@ -292,30 +249,30 @@ function FlightPathLegend ({
   const report = reportForSample(sample)
   const flight = asRecord(report.flight_path)
   const samples = asRecords(flight.samples)
-  const altitudes = samples.flatMap(point => {
+  const altitudes = samples.flatMap((point) => {
     const altitude = numberValue(point.z_m)
     return altitude === null ? [] : [altitude]
   })
   const minAltitude = Math.min(0, ...altitudes)
   const maxAltitude = Math.max(0, ...altitudes)
-  const hasCaptures = sampleMedia(sample).some(item => item.kind === 'image')
+  const hasCaptures = sampleMedia(sample).some((item) => item.kind === 'image')
   const hasDetections = asRecords(report.detections_geo).length > 0
 
   return (
     <section
-      aria-label='Flight path map key'
+      aria-label="Flight path map key"
       className={`flex min-w-0 flex-col gap-4 p-6 ${className}`}
     >
-      <div className='flex flex-col gap-1 text-sm text-muted-foreground'>
-        <span className='text-foreground shrink-0'>Altitude heatmap</span>
-        <div className='flex w-full items-center gap-2'>
+      <div className="flex flex-col gap-1 text-sm text-muted-foreground">
+        <span className="text-foreground shrink-0">Altitude heatmap</span>
+        <div className="flex w-full items-center gap-2">
           <span>{minAltitude.toFixed(0)} m</span>
           <span
-            role='img'
+            role="img"
             aria-label={`Altitude heatmap from ${minAltitude.toFixed(
               1
             )} to ${maxAltitude.toFixed(1)} metres`}
-            className='h-2 min-w-12 flex-1'
+            className="h-2 min-w-12 flex-1"
             style={{
               background:
                 'linear-gradient(to right, var(--chart-1), var(--chart-2), var(--chart-3), var(--chart-4))'
@@ -324,46 +281,36 @@ function FlightPathLegend ({
           <span>{maxAltitude.toFixed(1)} m</span>
         </div>
       </div>
-      <div className='grid grid-cols-1 gap-x-4 gap-y-3 text-sm sm:grid-cols-2'>
-        <span className='flex items-center gap-2'>
+      <div className="grid grid-cols-1 gap-x-4 gap-y-3 text-sm sm:grid-cols-2">
+        <span className="flex items-center gap-2">
           <i
-            aria-hidden='true'
-            className='size-2 rounded-full border border-foreground'
+            aria-hidden="true"
+            className="size-2 rounded-full border border-foreground"
           />
           Pad
         </span>
-        <span className='flex items-center gap-2'>
-          <i aria-hidden='true' className='size-2 rounded-full bg-success' />
+        <span className="flex items-center gap-2">
+          <i aria-hidden="true" className="size-2 rounded-full bg-success" />
           Touchdown
         </span>
-        <span className='flex items-center gap-2'>
-          <i aria-hidden='true' className='size-2 rounded-full bg-success' />
+        <span className="flex items-center gap-2">
+          <i aria-hidden="true" className="size-2 rounded-full bg-success" />
           Waypoint reached
         </span>
-        <span className='flex items-center gap-2'>
+        <span className="flex items-center gap-2">
           <i
-            aria-hidden='true'
-            className='size-2 rounded-full border border-warning'
+            aria-hidden="true"
+            className="size-2 rounded-full border border-warning"
           />
           Waypoint not reached
         </span>
-        {hasCaptures ? (
-          <span className='flex items-center gap-2'>
-            <CameraIcon
-              aria-hidden='true'
-              className='size-3 text-warning'
-              weight='fill'
-            />
-            Image capture
-          </span>
-        ) : null}
-        {hasDetections ? (
-          <span className='flex items-center gap-2'>
+        {hasCaptures || hasDetections ? (
+          <span className="flex items-center gap-2">
             <i
-              aria-hidden='true'
-              className='size-2.5 rounded-full bg-warning'
+              aria-hidden="true"
+              className="size-2.5 rounded-full bg-warning"
             />
-            Detection
+            Actions
           </span>
         ) : null}
       </div>
@@ -371,9 +318,9 @@ function FlightPathLegend ({
   )
 }
 
-export function coordinatePairs (value: unknown): Array<[number, number]> {
+export function coordinatePairs(value: unknown): Array<[number, number]> {
   if (!Array.isArray(value)) return []
-  return value.flatMap(pair => {
+  return value.flatMap((pair) => {
     if (!Array.isArray(pair) || pair.length < 2) return []
     const x = numberValue(pair[0])
     const y = numberValue(pair[1])
@@ -381,14 +328,14 @@ export function coordinatePairs (value: unknown): Array<[number, number]> {
   })
 }
 
-export function localPoint (value: unknown): [number, number] | null {
+export function localPoint(value: unknown): [number, number] | null {
   const point = asRecord(value)
   const x = numberValue(point.x_m)
   const y = numberValue(point.y_m)
   return x === null || y === null ? null : [x, y]
 }
 
-export function FlightPathMap ({
+export function FlightPathMap({
   sample,
   selectedCaptureId,
   onSelectCapture,
@@ -404,6 +351,7 @@ export function FlightPathMap ({
   const [layers, setLayers] = useState(defaultMapLayers)
   const [hoveredMarker, setHoveredMarker] = useState<MapHover | null>(null)
   const report = reportForSample(sample)
+  const coordinateOrigin = flightCoordinateOrigin(report, sample)
   const field = asRecord(report.field)
   const waypoints = asRecords(report.waypoints)
   const flightPath = asRecord(report.flight_path)
@@ -415,36 +363,36 @@ export function FlightPathMap ({
   const samples = asRecords(flightPath.samples)
   const polygon = coordinatePairs(field.polygon_m)
   const areaPolygons = asRecords(field.areas)
-    .map(area => coordinatePairs(area.polygon_m))
-    .filter(area => area.length > 2)
+    .map((area) => coordinatePairs(area.polygon_m))
+    .filter((area) => area.length > 2)
   const displayedPolygons = areaPolygons.length ? areaPolygons : [polygon]
   const avoidPolygons = asRecords(field.avoids)
-    .map(avoid => coordinatePairs(avoid.polygon_m))
-    .filter(avoid => avoid.length > 2)
-  const media = sampleMedia(sample).filter(item => item.kind === 'image')
-  const captures = media.flatMap(item => {
+    .map((avoid) => coordinatePairs(avoid.polygon_m))
+    .filter((avoid) => avoid.length > 2)
+  const media = sampleMedia(sample).filter((item) => item.kind === 'image')
+  const captures = media.flatMap((item) => {
     const pose = localPoint(asRecord(item.artifact.metadata).capture_pose)
     return pose ? [{ item, point: pose }] : []
   })
-  const detections = asRecords(report.detections_geo).flatMap(item => {
+  const detections = asRecords(report.detections_geo).flatMap((item) => {
     const point = localPoint(item)
     return point ? [{ item, label: textValue(item.class), point }] : []
   })
-  const pathPoints = samples.flatMap(point => {
+  const pathPoints = samples.flatMap((point) => {
     const coordinates = localPoint(point)
     return coordinates ? [coordinates] : []
   })
-  const altitudeSamples = samples.flatMap(point => {
+  const altitudeSamples = samples.flatMap((point) => {
     const coordinates = localPoint(point)
     const altitude = numberValue(point.z_m)
     return coordinates && altitude !== null ? [{ coordinates, altitude }] : []
   })
   const minPathAltitude = Math.min(
-    ...altitudeSamples.map(point => point.altitude),
+    ...altitudeSamples.map((point) => point.altitude),
     0
   )
   const maxPathAltitude = Math.max(
-    ...altitudeSamples.map(point => point.altitude),
+    ...altitudeSamples.map((point) => point.altitude),
     0
   )
   const altitudePalette = [
@@ -457,15 +405,15 @@ export function FlightPathMap ({
     ...displayedPolygons.flat(),
     ...avoidPolygons.flat(),
     ...pathPoints,
-    ...[pad, touchdown, lastPosition].flatMap(point => {
+    ...[pad, touchdown, lastPosition].flatMap((point) => {
       const coordinates = localPoint(point)
       return coordinates ? [coordinates] : []
     }),
-    ...waypoints.flatMap(point => {
+    ...waypoints.flatMap((point) => {
       const coordinates = localPoint(point)
       return coordinates ? [coordinates] : []
     }),
-    ...detections.map(item => item.point)
+    ...detections.map((item) => item.point)
   ]
   const xs = bounds.map(([x]) => x)
   const ys = bounds.map(([, y]) => y)
@@ -495,34 +443,34 @@ export function FlightPathMap ({
       title={`Top view: ${textValue(field.label, sample.world)}`}
       className={className}
       toolbar={
-        <div className='flex items-center gap-2'>
+        <div className="flex items-center gap-2">
           {sample.key === 'real-succeeded' ? (
             <Badge
-              className='rounded-(--radius)'
-              count='Reference image'
-              status='secondary'
+              className="rounded-(--radius)"
+              count="Reference image"
+              status="secondary"
             />
           ) : null}
         </div>
       }
     >
-      <figure className='m-0 flex min-w-0 flex-col gap-3'>
+      <figure className="m-0 flex min-w-0 flex-col gap-3">
         <div
-          className='relative aspect-video min-w-0 overflow-hidden rounded-(--radius) border border-border bg-(--muted)'
+          className="relative aspect-video min-w-0 overflow-hidden rounded-(--radius) border border-border bg-(--muted)"
           onMouseLeave={() => setHoveredMarker(null)}
         >
           {worldImage ? (
             <img
               src={worldImage}
               alt={`${textValue(field.label, sample.world)} world image`}
-              className='absolute inset-0 size-full object-cover'
+              className="absolute inset-0 size-full object-cover"
             />
           ) : null}
           <svg
-            className='absolute inset-0 size-full'
-            viewBox='0 0 100 60'
-            preserveAspectRatio='xMidYMid meet'
-            role='img'
+            className="absolute inset-0 size-full"
+            viewBox="0 0 100 60"
+            preserveAspectRatio="xMidYMid meet"
+            role="img"
             aria-label={`Top-down flight map${
               layers.avoids ? `, ${avoidPolygons.length} Avoid zones` : ''
             }${layers.areas ? ', Areas' : ''}${
@@ -543,13 +491,13 @@ export function FlightPathMap ({
                   <polygon
                     key={`avoid-${index}`}
                     points={avoid
-                      .map(point => mapPoint(point).join(','))
+                      .map((point) => mapPoint(point).join(','))
                       .join(' ')}
-                    fill='var(--destructive)'
-                    fillOpacity='0.32'
-                    stroke='var(--destructive)'
-                    strokeWidth='0.7'
-                    vectorEffect='non-scaling-stroke'
+                    fill="var(--destructive)"
+                    fillOpacity="0.32"
+                    stroke="var(--destructive)"
+                    strokeWidth="0.7"
+                    vectorEffect="non-scaling-stroke"
                   >
                     <title>
                       {textValue(
@@ -566,13 +514,13 @@ export function FlightPathMap ({
                     <polygon
                       key={`area-${index}`}
                       points={area
-                        .map(point => mapPoint(point).join(','))
+                        .map((point) => mapPoint(point).join(','))
                         .join(' ')}
-                      fill='var(--primary)'
-                      fillOpacity='0.08'
-                      stroke='var(--primary)'
-                      strokeWidth='0.8'
-                      vectorEffect='non-scaling-stroke'
+                      fill="var(--primary)"
+                      fillOpacity="0.08"
+                      stroke="var(--primary)"
+                      strokeWidth="0.8"
+                      vectorEffect="non-scaling-stroke"
                     />
                   ) : null
                 )
@@ -584,10 +532,10 @@ export function FlightPathMap ({
                     <circle
                       cx={x}
                       cy={y}
-                      r='1.2'
-                      fill='var(--background)'
-                      stroke='var(--foreground)'
-                      strokeWidth='0.4'
+                      r="1.2"
+                      fill="var(--background)"
+                      stroke="var(--foreground)"
+                      strokeWidth="0.4"
                     >
                       <title>Landing pad</title>
                     </circle>
@@ -597,15 +545,15 @@ export function FlightPathMap ({
             {layers.route && waypoints.length > 1 ? (
               <polyline
                 points={waypoints
-                  .flatMap(point => {
+                  .flatMap((point) => {
                     const coordinates = localPoint(point)
                     return coordinates ? [mapPoint(coordinates).join(',')] : []
                   })
                   .join(' ')}
-                fill='none'
-                stroke='var(--info)'
-                strokeWidth='1.2'
-                vectorEffect='non-scaling-stroke'
+                fill="none"
+                stroke="var(--info)"
+                strokeWidth="1.2"
+                vectorEffect="non-scaling-stroke"
               >
                 <title>Planned route through defined waypoints</title>
               </polyline>
@@ -631,8 +579,8 @@ export function FlightPathMap ({
                     x2={end[0]}
                     y2={end[1]}
                     stroke={altitudePalette[bucket]}
-                    strokeWidth='1.2'
-                    vectorEffect='non-scaling-stroke'
+                    strokeWidth="1.2"
+                    vectorEffect="non-scaling-stroke"
                   >
                     <title>{point.altitude.toFixed(1)} m altitude</title>
                   </line>
@@ -642,12 +590,12 @@ export function FlightPathMap ({
               altitudeSamples.length > 1 ? (
                 <polyline
                   points={altitudeSamples
-                    .map(point => mapPoint(point.coordinates).join(','))
+                    .map((point) => mapPoint(point.coordinates).join(','))
                     .join(' ')}
-                  fill='none'
-                  stroke='var(--info)'
-                  strokeWidth='1.2'
-                  vectorEffect='non-scaling-stroke'
+                  fill="none"
+                  stroke="var(--info)"
+                  strokeWidth="1.2"
+                  vectorEffect="non-scaling-stroke"
                 />
               ) : null
             ) : null}
@@ -657,13 +605,13 @@ export function FlightPathMap ({
                   if (!coordinates) return null
                   const [x, y] = mapPoint(coordinates)
                   const isCapturePoint = asRecords(point.actions).some(
-                    action => action.kind === 'photo'
+                    (action) => action.kind === 'photo'
                   )
                   return (
                     <g
                       key={`waypoint-${index}`}
                       tabIndex={0}
-                      role='img'
+                      role="img"
                       aria-label={`Waypoint ${
                         numberValue(point.index) ?? index + 1
                       }, ${
@@ -690,19 +638,19 @@ export function FlightPathMap ({
                         })
                       }
                       onBlur={() => setHoveredMarker(null)}
-                      className='cursor-pointer outline-none focus-visible:drop-shadow-[0_0_2px_var(--ring)]'
+                      className="cursor-pointer outline-none focus-visible:drop-shadow-[0_0_2px_var(--ring)]"
                     >
                       <circle
                         cx={x}
                         cy={y}
-                        r='1.5'
-                        fill='transparent'
-                        pointerEvents='all'
+                        r="1.5"
+                        fill="transparent"
+                        pointerEvents="all"
                       />
                       <circle
                         cx={x}
                         cy={y}
-                        r='0.82'
+                        r="0.82"
                         fill={
                           point.reached === true
                             ? 'var(--success)'
@@ -713,7 +661,7 @@ export function FlightPathMap ({
                             ? 'var(--background)'
                             : 'var(--warning)'
                         }
-                        strokeWidth='0.25'
+                        strokeWidth="0.25"
                       >
                         <title>
                           Waypoint {numberValue(point.index) ?? index + 1}
@@ -723,12 +671,12 @@ export function FlightPathMap ({
                       <text
                         x={x + 1.05}
                         y={y + 1.65}
-                        fill='var(--foreground)'
-                        stroke='var(--background)'
-                        strokeWidth='0.45'
-                        paintOrder='stroke'
-                        fontSize='1.35'
-                        fontWeight='600'
+                        fill="var(--foreground)"
+                        stroke="var(--background)"
+                        strokeWidth="0.45"
+                        paintOrder="stroke"
+                        fontSize="1.35"
+                        fontWeight="600"
                       >
                         {numberValue(point.index) ?? index + 1}
                       </text>
@@ -743,7 +691,7 @@ export function FlightPathMap ({
                   return (
                     <g
                       key={item.id}
-                      role='button'
+                      role="button"
                       tabIndex={0}
                       aria-label={`Select capture ${item.name} at ${
                         item.captureTime?.toFixed(1) ?? 'unknown'
@@ -756,20 +704,20 @@ export function FlightPathMap ({
                       }
                       onBlur={() => setHoveredMarker(null)}
                       onClick={() => onSelectCapture(item.id)}
-                      onKeyDown={event => {
+                      onKeyDown={(event) => {
                         if (event.key === 'Enter' || event.key === ' ') {
                           event.preventDefault()
                           onSelectCapture(item.id)
                         }
                       }}
-                      className='cursor-pointer outline-none focus-visible:drop-shadow-[0_0_2px_var(--ring)]'
+                      className="cursor-pointer outline-none focus-visible:drop-shadow-[0_0_2px_var(--ring)]"
                     >
                       <circle
                         cx={x}
                         cy={y}
-                        r='1.5'
-                        fill='transparent'
-                        pointerEvents='all'
+                        r="1.5"
+                        fill="transparent"
+                        pointerEvents="all"
                       />
                       <circle
                         cx={x}
@@ -789,10 +737,10 @@ export function FlightPathMap ({
                       <CameraIcon
                         x={x - 0.55}
                         y={y - 0.55}
-                        width='1.1'
-                        height='1.1'
-                        weight='fill'
-                        aria-hidden='true'
+                        width="1.1"
+                        height="1.1"
+                        weight="fill"
+                        aria-hidden="true"
                         style={{
                           color:
                             item.availability === 'local'
@@ -814,7 +762,7 @@ export function FlightPathMap ({
                     <g
                       key={`${label}-${index}`}
                       tabIndex={0}
-                      role='img'
+                      role="img"
                       aria-label={`${label} detection${saved ? ', saved' : ''}`}
                       onMouseEnter={() =>
                         setHoveredMarker({
@@ -835,39 +783,39 @@ export function FlightPathMap ({
                         })
                       }
                       onBlur={() => setHoveredMarker(null)}
-                      className='cursor-pointer outline-none focus-visible:drop-shadow-[0_0_2px_var(--ring)]'
+                      className="cursor-pointer outline-none focus-visible:drop-shadow-[0_0_2px_var(--ring)]"
                     >
                       <circle
                         cx={x}
                         cy={y}
-                        r='1.5'
-                        fill='transparent'
-                        pointerEvents='all'
+                        r="1.5"
+                        fill="transparent"
+                        pointerEvents="all"
                       />
                       <rect
                         x={x - 0.58}
                         y={y - 0.58}
-                        width='1.16'
-                        height='1.16'
+                        width="1.16"
+                        height="1.16"
                         fill={
                           saved
                             ? 'var(--destructive)'
                             : isBuilding
-                            ? 'var(--warning)'
-                            : 'var(--background)'
+                              ? 'var(--warning)'
+                              : 'var(--background)'
                         }
                         stroke={saved ? 'var(--destructive)' : 'var(--warning)'}
-                        strokeWidth='0.2'
+                        strokeWidth="0.2"
                         strokeDasharray={saved ? undefined : '0.4 0.25'}
                       />
                       {isBuilding ? (
                         <BuildingIcon
                           x={x - 0.8}
                           y={y - 0.8}
-                          width='1.6'
-                          height='1.6'
-                          weight='fill'
-                          aria-hidden='true'
+                          width="1.6"
+                          height="1.6"
+                          weight="fill"
+                          aria-hidden="true"
                           style={{ color: 'var(--background)' }}
                         />
                       ) : null}
@@ -886,9 +834,9 @@ export function FlightPathMap ({
                       d={`M ${x} ${y - 1.4} L ${x - 1.2} ${y + 1} L ${
                         x + 1.2
                       } ${y + 1} Z`}
-                      fill='var(--success)'
-                      stroke='var(--background)'
-                      strokeWidth='0.25'
+                      fill="var(--success)"
+                      stroke="var(--background)"
+                      strokeWidth="0.25"
                     >
                       <title>Touchdown</title>
                     </path>
@@ -905,33 +853,33 @@ export function FlightPathMap ({
                   const time = numberValue(primaryDiagnostic.time_s)
                   return (
                     <g
-                      role='button'
+                      role="button"
                       tabIndex={0}
                       aria-label={`Select diagnostic ${code}${
                         time === null ? '' : ` at ${time.toFixed(1)} seconds`
                       }`}
                       onClick={onSelectDiagnostic}
-                      onKeyDown={event => {
+                      onKeyDown={(event) => {
                         if (event.key === 'Enter' || event.key === ' ') {
                           event.preventDefault()
                           onSelectDiagnostic()
                         }
                       }}
-                      className='cursor-pointer outline-none focus-visible:drop-shadow-[0_0_2px_var(--ring)]'
+                      className="cursor-pointer outline-none focus-visible:drop-shadow-[0_0_2px_var(--ring)]"
                     >
                       <circle
                         cx={x}
                         cy={y}
-                        r='1.2'
-                        fill='var(--destructive)'
-                        stroke='var(--background)'
-                        strokeWidth='0.3'
+                        r="1.2"
+                        fill="var(--destructive)"
+                        stroke="var(--background)"
+                        strokeWidth="0.3"
                       />
                       <text
                         x={x + 1.4}
                         y={y - 1.2}
-                        fill='var(--destructive)'
-                        fontSize='2.2'
+                        fill="var(--destructive)"
+                        fontSize="2.2"
                       >
                         {code}
                       </text>
@@ -947,10 +895,10 @@ export function FlightPathMap ({
               <circle
                 cx={first[0]}
                 cy={first[1]}
-                r='1.25'
-                fill='var(--success)'
-                stroke='var(--background)'
-                strokeWidth='0.3'
+                r="1.25"
+                fill="var(--success)"
+                stroke="var(--background)"
+                strokeWidth="0.3"
               >
                 <title>Start</title>
               </circle>
@@ -959,47 +907,47 @@ export function FlightPathMap ({
               <circle
                 cx={last[0]}
                 cy={last[1]}
-                r='1.25'
-                fill='var(--foreground)'
-                stroke='var(--background)'
-                strokeWidth='0.3'
+                r="1.25"
+                fill="var(--foreground)"
+                stroke="var(--background)"
+                strokeWidth="0.3"
               >
                 <title>End</title>
               </circle>
             ) : null}
           </svg>
-          <div className='absolute right-2 bottom-2 z-1'>
+          <div className="absolute right-2 bottom-2 z-1">
             <Popover>
               <PopoverTrigger
-                aria-label='Map layers'
+                aria-label="Map layers"
                 render={
                   <Button
-                    variant='outline'
-                    size='icon-sm'
-                    className='border-border !bg-card shadow-md'
+                    variant="outline"
+                    size="icon-sm"
+                    className="border-border !bg-card shadow-md"
                   >
-                    <GearIcon aria-hidden='true' />
+                    <GearIcon aria-hidden="true" />
                   </Button>
                 }
               />
               <PopoverPortal>
-                <PopoverPositioner side='top' align='end' sideOffset={6}>
+                <PopoverPositioner side="top" align="end" sideOffset={6}>
                   <PopoverPopup
-                    className='w-64 gap-3 p-3'
-                    aria-label='Map layers'
+                    className="w-64 gap-3 p-3"
+                    aria-label="Map layers"
                   >
-                    <div className='flex items-center justify-between gap-2'>
-                      <PopoverTitle className='text-sm font-semibold'>
+                    <div className="flex items-center justify-between gap-2">
+                      <PopoverTitle className="text-sm font-semibold">
                         Layers
                       </PopoverTitle>
                       <Button
-                        type='button'
-                        variant='ghost'
-                        size='sm'
-                        className='h-7 gap-1 px-2 text-xs'
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 gap-1 px-2 text-xs"
                         onClick={() => setLayers(defaultMapLayers)}
                       >
-                        <ArrowCounterClockwiseIcon aria-hidden='true' />
+                        <ArrowCounterClockwiseIcon aria-hidden="true" />
                         Reset
                       </Button>
                     </div>
@@ -1016,13 +964,13 @@ export function FlightPathMap ({
                     ).map(([key, label]) => (
                       <div
                         key={key}
-                        className='flex items-center justify-between gap-3 text-sm'
+                        className="flex items-center justify-between gap-3 text-sm"
                       >
                         <span>{label}</span>
                         <Switch
                           checked={layers[key]}
-                          onCheckedChange={checked =>
-                            setLayers(current => ({
+                          onCheckedChange={(checked) =>
+                            setLayers((current) => ({
                               ...current,
                               [key]: checked
                             }))
@@ -1040,55 +988,57 @@ export function FlightPathMap ({
           </div>
           {hoveredMarker ? (
             <div
-              role='tooltip'
-              className='pointer-events-none absolute z-20 w-56 -translate-x-1/2 -translate-y-[calc(100%+0.5rem)] rounded-(--radius) border border-border bg-popover p-2 text-popover-foreground shadow-md'
+              role="tooltip"
+              className="pointer-events-none absolute z-20 w-56 -translate-x-1/2 -translate-y-[calc(100%+0.5rem)] rounded-(--radius) border border-border bg-popover p-2 text-popover-foreground shadow-md"
               style={{
                 left: `${Math.max(18, Math.min(82, hoveredMarker.x))}%`,
                 top: `${Math.max(24, (hoveredMarker.y / 60) * 100)}%`
               }}
             >
               {hoveredMarker.kind === 'capture' ? (
-                <div className='flex flex-col gap-2'>
+                <div className="flex flex-col gap-2">
                   {hoveredMarker.item.imageUrl ? (
                     <img
                       src={hoveredMarker.item.imageUrl}
                       alt={`Preview of ${hoveredMarker.item.name}`}
-                      className='aspect-video w-full rounded-(--radius) border border-border object-cover'
+                      className="aspect-video w-full rounded-(--radius) border border-border object-cover"
                     />
                   ) : (
-                    <div className='grid aspect-video w-full place-items-center rounded-(--radius) bg-muted text-xs text-muted-foreground'>
+                    <div className="grid aspect-video w-full place-items-center rounded-(--radius) bg-muted text-xs text-muted-foreground">
                       Preview unavailable
                     </div>
                   )}
-                  <div className='min-w-0'>
-                    <p className='m-0 truncate text-xs font-medium'>
+                  <div className="min-w-0">
+                    <p className="m-0 truncate text-xs font-medium">
                       {hoveredMarker.item.name}
                     </p>
-                    <p className='m-0 text-xs text-muted-foreground'>
+                    <p className="m-0 text-xs text-muted-foreground">
                       Image capture ·{' '}
                       {hoveredMarker.item.captureTime?.toFixed(1) ??
                         'Time unknown'}{' '}
                       s
                     </p>
-                    <p className='m-0 text-xs text-muted-foreground'>
+                    <p className="m-0 text-xs text-muted-foreground">
                       {hoveredMarker.item.detectionCount} detection
                       {hoveredMarker.item.detectionCount === 1 ? '' : 's'}
                     </p>
                   </div>
                 </div>
               ) : hoveredMarker.kind === 'waypoint' ? (
-                <div className='flex flex-col gap-1'>
-                  <p className='m-0 text-sm font-medium'>
+                <div className="flex flex-col gap-1">
+                  <p className="m-0 text-sm font-medium">
                     Waypoint{' '}
                     {numberValue(hoveredMarker.point.index) ??
                       hoveredMarker.index + 1}
                   </p>
-                  <p className='m-0 text-xs text-muted-foreground'>
-                    X {numberValue(hoveredMarker.point.x_m)?.toFixed(1) ?? '—'}{' '}
-                    m · Y{' '}
-                    {numberValue(hoveredMarker.point.y_m)?.toFixed(1) ?? '—'} m
+                  <p className="m-0 text-xs text-muted-foreground">
+                    {formatLocalPosition(
+                      numberValue(hoveredMarker.point.x_m),
+                      numberValue(hoveredMarker.point.y_m),
+                      coordinateOrigin
+                    )}
                   </p>
-                  <p className='m-0 text-xs text-muted-foreground'>
+                  <p className="m-0 text-xs text-muted-foreground">
                     Altitude{' '}
                     {numberValue(hoveredMarker.point.z_m)?.toFixed(1) ?? '—'} m
                     ·{' '}
@@ -1097,10 +1047,10 @@ export function FlightPathMap ({
                       : 'Not reached'}
                   </p>
                   {asRecords(hoveredMarker.point.actions).length ? (
-                    <p className='m-0 text-xs text-muted-foreground'>
+                    <p className="m-0 text-xs text-muted-foreground">
                       Actions ·{' '}
                       {asRecords(hoveredMarker.point.actions)
-                        .map(action =>
+                        .map((action) =>
                           textValue(action.label, textValue(action.kind))
                         )
                         .join(', ')}
@@ -1108,18 +1058,18 @@ export function FlightPathMap ({
                   ) : null}
                 </div>
               ) : (
-                <div className='flex flex-col gap-1'>
-                  <p className='m-0 text-sm font-medium'>
+                <div className="flex flex-col gap-1">
+                  <p className="m-0 text-sm font-medium">
                     {hoveredMarker.label}
                   </p>
-                  <p className='m-0 text-xs text-muted-foreground'>
+                  <p className="m-0 text-xs text-muted-foreground">
                     Detection result ·{' '}
                     {hoveredMarker.item.saved_as_rescue_location === true
                       ? 'Saved location'
                       : 'Not saved'}
                   </p>
                   {numberValue(hoveredMarker.item.confidence) !== null ? (
-                    <p className='m-0 text-xs text-muted-foreground'>
+                    <p className="m-0 text-xs text-muted-foreground">
                       Confidence ·{' '}
                       {(
                         numberValue(hoveredMarker.item.confidence)! * 100
@@ -1130,7 +1080,7 @@ export function FlightPathMap ({
                   {textValue(
                     hoveredMarker.item.model_name || hoveredMarker.item.model_id
                   ) ? (
-                    <p className='m-0 text-xs text-muted-foreground'>
+                    <p className="m-0 text-xs text-muted-foreground">
                       Model ·{' '}
                       {textValue(
                         asRecord(
@@ -1156,7 +1106,7 @@ export function FlightPathMap ({
   )
 }
 
-export function FlightPathTab ({
+export function FlightPathTab({
   sample,
   onNavigate,
   onOpenMedia
@@ -1170,20 +1120,21 @@ export function FlightPathTab ({
   )
   const [diagnosticSelected, setDiagnosticSelected] = useState(false)
   const selectedCapture =
-    sampleMedia(sample).find(item => item.id === selectedCaptureId) ?? null
+    sampleMedia(sample).find((item) => item.id === selectedCaptureId) ?? null
   const report = reportForSample(sample)
+  const coordinateOrigin = flightCoordinateOrigin(report, sample)
   const diagnostic = asRecords(asRecord(report.diagnostics).items)[0] ?? null
 
   return (
-    <div className='flex min-w-0 flex-col gap-6'>
+    <div className="flex min-w-0 flex-col gap-6">
       <section
-        className='grid min-w-0 grid-cols-1 overflow-hidden rounded-(--radius) border border-border bg-(--card) shadow-xs xl:grid-cols-[minmax(0,1fr)_24rem]'
-        aria-label='Flight path map and summary'
+        className="grid min-w-0 grid-cols-1 overflow-hidden rounded-(--radius) border border-border bg-(--card) shadow-xs xl:grid-cols-[minmax(0,1fr)_30rem]"
+        aria-label="Flight path map and summary"
       >
         <FlightPathMap
           sample={sample}
           selectedCaptureId={selectedCaptureId}
-          onSelectCapture={id => {
+          onSelectCapture={(id) => {
             setDiagnosticSelected(false)
             setSelectedCaptureId(id)
           }}
@@ -1191,30 +1142,31 @@ export function FlightPathTab ({
             setSelectedCaptureId(null)
             setDiagnosticSelected(true)
           }}
-          className='!rounded-none !border-0 !shadow-none'
+          className="!rounded-none !border-0 !shadow-none"
         />
         <aside
-          className='flex min-w-0 flex-col border-t border-border xl:border-l xl:border-t-0'
-          aria-label='Flight path summary and legend'
+          className="flex min-w-0 flex-col border-t border-border xl:border-l xl:border-t-0"
+          aria-label="Flight path summary and legend"
         >
           <FlightPathSummary
             sample={sample}
-            className='!rounded-none !border-0 !shadow-none'
+            coordinateOrigin={coordinateOrigin}
+            className="!rounded-none !border-0 !shadow-none"
           />
-          <div className='border-t border-border' />
+          <div className="border-t border-border" />
           <FlightPathLegend
             sample={sample}
-            className='!rounded-none !border-0 !shadow-none'
+            className="!rounded-none !border-0 !shadow-none"
           />
         </aside>
       </section>
       {selectedCapture ? (
         <DetailSection
-          title='Selected capture'
+          title="Selected capture"
           toolbar={
             <Button
-              variant='outline'
-              size='sm'
+              variant="outline"
+              size="sm"
               onClick={() => setSelectedCaptureId(null)}
             >
               Clear selection
@@ -1232,13 +1184,16 @@ export function FlightPathTab ({
               ],
               ['Availability', selectedCapture.availability],
               ['Related detections', selectedCapture.detectionCount.toString()],
-              ['Capture pose', capturePoseSummary(selectedCapture.artifact)]
+              [
+                'Capture pose',
+                capturePoseSummary(selectedCapture.artifact, coordinateOrigin)
+              ]
             ]}
           />
           <Button
-            variant='link'
-            size='sm'
-            className='self-start'
+            variant="link"
+            size="sm"
+            className="self-start"
             onClick={() => onOpenMedia(selectedCapture.id)}
           >
             Open in Media & Files
@@ -1250,8 +1205,8 @@ export function FlightPathTab ({
           title={`Diagnostic · ${textValue(diagnostic.code, 'Issue')}`}
           toolbar={
             <Button
-              variant='outline'
-              size='sm'
+              variant="outline"
+              size="sm"
               onClick={() => setDiagnosticSelected(false)}
             >
               Clear selection
@@ -1271,9 +1226,9 @@ export function FlightPathTab ({
             ]}
           />
           <Button
-            variant='link'
-            size='sm'
-            className='self-start'
+            variant="link"
+            size="sm"
+            className="self-start"
             onClick={() => onNavigate('timeline')}
           >
             Open Timeline
@@ -1284,7 +1239,7 @@ export function FlightPathTab ({
     </div>
   )
 }
-function FlightPathReportDetails ({
+function FlightPathReportDetails({
   sample,
   onNavigate
 }: {
@@ -1292,90 +1247,23 @@ function FlightPathReportDetails ({
   onNavigate: (tab: MissionInsightsReportTab) => void
 }) {
   const report = reportForSample(sample)
+  const coordinateOrigin = flightCoordinateOrigin(report, sample)
   const flight = asRecord(report.flight_path)
-  const waypoints = asRecords(report.waypoints)
   const flightSamples = asRecords(flight.samples)
-  const altitudeValues = flightSamples.flatMap(point => {
-    const altitude = numberValue(point.z_m)
-    return altitude === null ? [] : [altitude]
-  })
-  const coords = flightSamples.flatMap(point => {
+  const coords = flightSamples.flatMap((point) => {
     const x = numberValue(point.x_m)
     const y = numberValue(point.y_m)
     const z = numberValue(point.z_m)
     return x === null || y === null || z === null ? [] : [[x, y, z] as const]
   })
-  const waypointCoords = waypoints.flatMap(waypoint => {
-    const x = numberValue(waypoint.x_m)
-    const y = numberValue(waypoint.y_m)
-    const z = numberValue(waypoint.z_m)
-    return x === null || y === null || z === null
-      ? []
-      : [
-          {
-            index: numberValue(waypoint.index),
-            reached: waypoint.reached === true,
-            point: [x, y, z] as const
-          }
-        ]
-  })
-  const speeds = coords.slice(1).flatMap((point, index) => {
-    const previous = coords[index]
-    const t1 = numberValue(flightSamples[index + 1]?.t_s)
-    const t0 = numberValue(flightSamples[index]?.t_s)
-    if (!previous || t1 === null || t0 === null || t1 <= t0) return []
-    return [
-      Math.hypot(
-        point[0] - previous[0],
-        point[1] - previous[1],
-        point[2] - previous[2]
-      ) /
-        (t1 - t0)
-    ]
-  })
-  const boundedCoords = [...coords, ...waypointCoords.map(({ point }) => point)]
-  const minX = Math.min(...boundedCoords.map(([x]) => x))
-  const maxX = Math.max(...boundedCoords.map(([x]) => x))
-  const minY = Math.min(...boundedCoords.map(([, y]) => y))
-  const maxY = Math.max(...boundedCoords.map(([, y]) => y))
-  const minZ = Math.min(0, ...boundedCoords.map(([, , z]) => z))
-  const maxZ = Math.max(...boundedCoords.map(([, , z]) => z))
-  const minSpeed = speeds.length ? Math.min(...speeds) : null
-  const maxSpeed = speeds.length ? Math.max(...speeds) : null
-
   return (
-    <DetailSection title='Report flight path · 3D projection'>
-      <p className='m-0 text-muted-foreground'>
-        {numberValue(flight.sample_interval_s) === null
-          // ? 'Mission waypoints projected in local X/Y/Z coordinates.'
-          ? 'Mission waypoints projected in local X/Y/Z coordinates.'
-          : `Flight path sampled every ${numberValue(
-              flight.sample_interval_s
-            )!.toFixed(1)} s. Projection uses local X/Y/Z coordinates.`}{' '}
-        Line color shows consecutive-sample speed.
-      </p>
+    <DetailSection title="Report flight path · 3D projection">
       {coords.length ? (
-        <figure className='m-0 flex min-w-0 flex-col gap-3'>
-          <MissionInsightsReportFlightPath3D report={report} />
-          <figcaption className='flex flex-wrap gap-x-4 gap-y-2 text-muted-foreground'>
-            <span>Samples: {coords.length}</span>
-            <span>
-              X {minX.toFixed(1)}–{maxX.toFixed(1)} m
-            </span>
-            <span>
-              Y {minY.toFixed(1)}–{maxY.toFixed(1)} m
-            </span>
-            <span>
-              Z {Math.min(...altitudeValues, minZ).toFixed(1)}–{maxZ.toFixed(1)}{' '}
-              m
-            </span>
-            <span>
-              Speed {minSpeed?.toFixed(2) ?? '—'}–{maxSpeed?.toFixed(2) ?? '—'}{' '}
-              m/s
-            </span>
-            <span>◆ Waypoint reached · ✚ Waypoint defined</span>
-            <span>Segment color encodes consecutive-sample speed</span>
-          </figcaption>
+        <figure className="m-0 flex min-w-0 flex-col gap-3">
+          <MissionInsightsReportFlightPath3D
+            report={report}
+            coordinateOrigin={coordinateOrigin}
+          />
         </figure>
       ) : (
         <MissionInsightsFlightPathEmpty

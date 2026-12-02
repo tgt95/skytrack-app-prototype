@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   CheckIcon,
   CopySimpleIcon,
@@ -93,6 +93,11 @@ export function AIModelsTab({
   onNavigate: (tab: MissionInsightsReportTab) => void;
   onOpenMedia: (id: string) => void;
 }) {
+  const inventoryRef = useRef<HTMLDivElement>(null);
+  const requestTableRef = useRef<HTMLDivElement>(null);
+  const [selectedRequestResult, setSelectedRequestResult] = useState<
+    string | null
+  >(null);
   const report = reportForSample(sample);
   const executionSource = asRecord(report.source);
   const models = modelRows(report);
@@ -150,6 +155,17 @@ export function AIModelsTab({
     const outputClasses = asRecord(
       asRecord(asRecord(outputArtifact).metadata).classes,
     );
+    const confidenceValues = asRecords(
+      asRecord(asRecord(outputArtifact).metadata).objects,
+    )
+      .map((object) => numberValue(object.confidence))
+      .filter((confidence): confidence is number => confidence !== null);
+    const confidenceScore = confidenceValues.length
+      ? (
+          confidenceValues.reduce((sum, confidence) => sum + confidence, 0) /
+          confidenceValues.length
+        ).toFixed(1)
+      : "—";
     const detectionCount = numberValue(invocation.result_count) ?? 0;
     const detectionClasses = Object.entries(outputClasses)
       .filter(([, count]) => typeof count === "number" && count > 0)
@@ -168,8 +184,10 @@ export function AIModelsTab({
       inputPathDisplay: inputPath ? inputPathDisplay : "—",
       inputPreview: mediaById.get(inputId)?.imageUrl ?? null,
       time: `${numberValue(invocation.started_s)?.toFixed(1) ?? "—"} s`,
+      confidenceScore,
       duration: `${numberValue(invocation.duration_ms)?.toFixed(0) ?? "—"} ms`,
       result: statusLabel(result),
+      resultCode: result,
       resultStatus: (result === "with_results"
         ? "success"
         : statusVariant(result)) as
@@ -184,14 +202,10 @@ export function AIModelsTab({
     (typeof invocationRows)[number]
   >[] = [
     {
-      id: "Invocation ID",
-      accessorKey: "id",
-      header: "Invocation ID",
-      cell: ({ row }) => (
-        <span className="block max-w-40 truncate" title={row.original.id}>
-          {row.original.id}
-        </span>
-      ),
+      id: "Start",
+      accessorKey: "time",
+      header: "Start",
+      meta: { align: "right" },
     },
     {
       id: "Image",
@@ -264,9 +278,9 @@ export function AIModelsTab({
       ),
     },
     {
-      id: "Start",
-      accessorKey: "time",
-      header: "Start",
+      id: "Confidence score",
+      accessorKey: "confidenceScore",
+      header: "Confidence score",
       meta: { align: "right" },
     },
     {
@@ -321,7 +335,6 @@ export function AIModelsTab({
     failed: number;
     invocationSummary: string;
     detectionCount: number;
-    durationSummary: string;
     runsOn: string;
   };
   const inventoryRows: InventoryRow[] = models.map((model) => {
@@ -337,12 +350,6 @@ export function AIModelsTab({
       failed,
       invocationSummary: `${withResults} with results · ${zeroResults} zero · ${failed} failed`,
       detectionCount: numberValue(model.detections) ?? 0,
-      durationSummary:
-        model.mean_duration_ms === undefined
-          ? "—"
-          : `${numberValue(model.mean_duration_ms)} / ${numberValue(
-              model.p95_duration_ms,
-            )} ms`,
       runsOn: executionLocation(model),
     };
   });
@@ -369,9 +376,9 @@ export function AIModelsTab({
       meta: { align: "right" },
     },
     {
-      id: "Invocations",
+      id: "Requests",
       accessorKey: "invocationSummary",
-      header: "Invocations",
+      header: "Requests",
       cell: ({ row }) => (
         <div className="flex min-w-0 items-center gap-3">
           <span className="min-w-0 tabular-nums shrink-0">
@@ -406,12 +413,6 @@ export function AIModelsTab({
       header: "Detections",
       meta: { align: "right" },
     },
-    {
-      id: "Mean / p95 duration",
-      accessorKey: "durationSummary",
-      header: "Mean / p95 duration",
-      meta: { align: "right" },
-    },
   ];
 
   return (
@@ -426,9 +427,52 @@ export function AIModelsTab({
         <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-2 xl:gap-0">
           <div className="xl:pr-6">
             <CategoryChart
-              title="Invocations by result"
+              title="Requests by result"
               rows={resultRows}
-              unit="Invocations"
+              unit="Requests"
+              layout="cards"
+              onCategorySelect={(result) => {
+                setSelectedRequestResult(
+                  result.toLowerCase().replaceAll(" ", "_"),
+                );
+                window.requestAnimationFrame(() => {
+                  const invocationModels = models.filter((model) =>
+                    asRecords(report.invocations).some(
+                      (invocation) =>
+                        invocation.model_id === model.id &&
+                        invocationRows.some(
+                          (request) =>
+                            request.id === invocation.invocation_id &&
+                            request.resultCode ===
+                              result.toLowerCase().replaceAll(" ", "_"),
+                        ),
+                    ),
+                  );
+                  const modelsToExpand = invocationModels.length
+                    ? invocationModels
+                    : models.filter(
+                        (model) => (numberValue(model.calls.total) ?? 0) > 0,
+                      );
+                  modelsToExpand.forEach((model) => {
+                    const expander = Array.from(
+                      inventoryRef.current?.querySelectorAll<HTMLButtonElement>(
+                        'button[aria-label^="Expand details for "]',
+                      ) ?? [],
+                    ).find(
+                      (button) =>
+                        button.getAttribute("aria-label") ===
+                        `Expand details for ${model.id}`,
+                    );
+                    if (expander) expander.click();
+                  });
+                  window.requestAnimationFrame(() => {
+                    requestTableRef.current?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "start",
+                    });
+                  });
+                });
+              }}
             />
           </div>
           <div className="xl:border-l xl:border-border xl:pl-6">
@@ -436,134 +480,154 @@ export function AIModelsTab({
               title="Detections by class"
               rows={classRows}
               unit="Detections"
+              chartType="bar"
             />
           </div>
         </div>
       </DetailSection>
-      <DetailSection
-        title="Model inventory"
-        toolbar={
-          <Badge
-            className="rounded-(--radius)"
-            count={`${models.length} configured`}
-            status="secondary"
-          />
-        }
-      >
-        <DataTable
-          columns={inventoryColumns}
-          data={inventoryRows}
-          getRowId={(model) => model.id}
-          getRowCanExpand={() => true}
-          renderSearch={() => null}
-          renderColumnVisibility={() => null}
-          renderPagination={() => null}
-          emptyMessage="No model records are available for this run."
-          tableContainerClassName="overflow-x-hidden [&>table]:!w-full [&>table]:table-fixed [&>table>thead>tr>th]:!whitespace-normal [&>table>tbody>tr>td]:!whitespace-normal [&>table>thead>tr>th:nth-child(2)]:w-[16%] [&>table>thead>tr>th:nth-child(3)]:w-[7%] [&>table>thead>tr>th:nth-child(4)]:w-[11%] [&>table>thead>tr>th:nth-child(5)]:w-[5%] [&>table>thead>tr>th:nth-child(6)]:w-[34%] [&>table>thead>tr>th:nth-child(7)]:w-[9%] [&>table>thead>tr>th:nth-child(8)]:w-[14%]"
-          className="min-w-0"
-          renderExpandedRow={({ row }) => {
-            const model = row.original;
-            const invocations = asRecords(report.invocations).filter(
-              (item) => item.model_id === model.id,
-            );
-            const action = modelActions.find(
-              (item) => textValue(asRecord(item.inputs).model_id) === model.id,
-            );
-            return (
-              <div className="flex min-w-0 flex-col gap-4">
-                <KeyValueList
-                  rows={[
-                    ["Model ID", <code key="id">{model.id}</code>],
-                    ["Task", textValue(model.task)],
-                    [
-                      "Classes",
-                      textValue(
-                        Array.isArray(model.classes)
-                          ? model.classes.join(", ")
-                          : undefined,
-                        "Not supplied",
-                      ),
-                    ],
-                    ["Producer", textValue(model.producer_type)],
-                    ["Execution location", executionLocation(model)],
-                    [
-                      "Inputs processed",
-                      `${numberValue(model.inputs_processed) ?? 0}`,
-                    ],
-                    ["Detections", `${numberValue(model.detections) ?? 0}`],
-                    [
-                      "Mean · p95 duration",
-                      model.mean_duration_ms === undefined
-                        ? "—"
-                        : `${numberValue(
-                            model.mean_duration_ms,
-                          )} ms · ${numberValue(model.p95_duration_ms)} ms`,
-                    ],
-                    [
-                      "SHA-256",
-                      <code key="sha">{textValue(model.sha256)}</code>,
-                    ],
-                  ]}
-                />
-                {action ? (
-                  <div className="flex flex-wrap items-center gap-2 text-sm">
+      <div ref={inventoryRef} className="scroll-mt-24">
+        <DetailSection
+          title="Model inventory"
+          toolbar={
+            <div className="flex items-center gap-3">
+              {selectedRequestResult ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSelectedRequestResult(null)}
+                >
+                  Show all requests
+                </Button>
+              ) : null}
+              <Badge
+                className="rounded-(--radius)"
+                count={`${models.length} configured`}
+                status="secondary"
+              />
+            </div>
+          }
+        >
+          <DataTable
+            columns={inventoryColumns}
+            data={inventoryRows}
+            getRowId={(model) => model.id}
+            getRowCanExpand={() => true}
+            renderSearch={() => null}
+            renderColumnVisibility={() => null}
+            renderPagination={() => null}
+            emptyMessage="No model records are available for this run."
+            tableContainerClassName="overflow-x-hidden [&>table]:!w-full [&>table]:table-fixed [&>table>thead>tr>th]:!whitespace-normal [&>table>tbody>tr>td]:!whitespace-normal [&>table>thead>tr>th:nth-child(2)]:w-[17%] [&>table>thead>tr>th:nth-child(3)]:w-[7%] [&>table>thead>tr>th:nth-child(4)]:w-[12%] [&>table>thead>tr>th:nth-child(5)]:w-[6%] [&>table>thead>tr>th:nth-child(6)]:w-[45%] [&>table>thead>tr>th:nth-child(7)]:w-[11%]"
+            className="min-w-0"
+            renderExpandedRow={({ row }) => {
+              const model = row.original;
+              const invocations = asRecords(report.invocations).filter(
+                (item) => item.model_id === model.id,
+              );
+              const action = modelActions.find(
+                (item) =>
+                  textValue(asRecord(item.inputs).model_id) === model.id,
+              );
+              return (
+                <div className="flex min-w-0 flex-col gap-4">
+                  <KeyValueList
+                    rows={[
+                      ["Model ID", <code key="id">{model.id}</code>],
+                      ["Task", textValue(model.task)],
+                      [
+                        "Classes",
+                        textValue(
+                          Array.isArray(model.classes)
+                            ? model.classes.join(", ")
+                            : undefined,
+                          "Not supplied",
+                        ),
+                      ],
+                      ["Producer", textValue(model.producer_type)],
+                      ["Execution location", executionLocation(model)],
+                      [
+                        "Inputs processed",
+                        `${numberValue(model.inputs_processed) ?? 0}`,
+                      ],
+                      ["Detections", `${numberValue(model.detections) ?? 0}`],
+                      [
+                        "SHA-256",
+                        <code key="sha">{textValue(model.sha256)}</code>,
+                      ],
+                    ]}
+                  />
+                  {action ? (
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onNavigate("timeline")}
+                      >
+                        View “{textValue(action.name, textValue(action.type))}”
+                        in Timeline
+                      </Button>
+                    </div>
+                  ) : null}
+                  <div
+                    ref={requestTableRef}
+                    className="flex flex-col gap-3 scroll-mt-24"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="m-0 text-sm font-medium text-foreground">
+                        Requests
+                      </div>
+                      <Separator className="min-w-0 flex-1" />
+                    </div>
+                    <DataTable
+                      columns={invocationColumns}
+                      data={invocations
+                        .map((item) =>
+                          invocationRows.find(
+                            (row) => row.id === item.invocation_id,
+                          ),
+                        )
+                        .filter(
+                          (row): row is (typeof invocationRows)[number] =>
+                            row !== undefined &&
+                            (!selectedRequestResult ||
+                              row.resultCode === selectedRequestResult),
+                        )}
+                      getRowId={(row) => row.id}
+                      pageSize={8}
+                      searchPlaceholder={`Search ${model.name} requests`}
+                      emptyMessage={
+                        selectedRequestResult
+                          ? "No requests match this result."
+                          : "No requests are recorded for this model."
+                      }
+                      renderSearch={() => null}
+                      renderColumnVisibility={() => null}
+                      renderPagination={() => null}
+                      className="min-w-0 [&>div:first-child>table]:!w-full [&>div:first-child>table]:table-fixed [&>div:first-child>table>thead>tr>th]:!whitespace-normal [&>div:first-child>table>tbody>tr>td]:!whitespace-normal [&>div:first-child>table>thead>tr>th:nth-child(1)]:!w-[6%] [&>div:first-child>table>tbody>tr>td:nth-child(1)]:!w-[6%] [&>div:first-child>table>thead>tr>th:nth-child(2)]:!w-[12%] [&>div:first-child>table>tbody>tr>td:nth-child(2)]:!w-[12%] [&>div:first-child>table>thead>tr>th:nth-child(3)]:!w-[16%] [&>div:first-child>table>tbody>tr>td:nth-child(3)]:!w-[16%] [&>div:first-child>table>thead>tr>th:nth-child(4)]:!w-[9%] [&>div:first-child>table>tbody>tr>td:nth-child(4)]:!w-[9%] [&>div:first-child>table>thead>tr>th:nth-child(5)]:!w-[7%] [&>div:first-child>table>tbody>tr>td:nth-child(5)]:!w-[7%] [&>div:first-child>table>thead>tr>th:nth-child(6)]:!w-[11%] [&>div:first-child>table>tbody>tr>td:nth-child(6)]:!w-[11%] [&>div:first-child>table>thead>tr>th:nth-child(7)]:!w-[30%] [&>div:first-child>table>tbody>tr>td:nth-child(7)]:!w-[30%] [&>div:first-child>table>thead>tr>th:nth-child(8)]:!w-[9%] [&>div:first-child>table>tbody>tr>td:nth-child(8)]:!w-[9%]"
+                    />
+                  </div>
+                  {model.invoked ? (
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
-                      onClick={() => onNavigate("timeline")}
+                      className="self-start"
+                      onClick={() => onNavigate("media-files")}
                     >
-                      View “{textValue(action.name, textValue(action.type))}” in
-                      Timeline
+                      View captures and detections in Media & Files
                     </Button>
-                  </div>
-                ) : null}
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="m-0 text-sm font-medium text-foreground">
-                    Invocations
-                  </div>
-                  <Separator className="min-w-0 flex-1" />
+                  ) : (
+                    <p className="m-0 text-muted-foreground">
+                      No request output exists for this configured model.
+                    </p>
+                  )}
                 </div>
-                <DataTable
-                  columns={invocationColumns}
-                  data={invocations
-                    .map((item) =>
-                      invocationRows.find(
-                        (row) => row.id === item.invocation_id,
-                      ),
-                    )
-                    .filter((row): row is (typeof invocationRows)[number] =>
-                      Boolean(row),
-                    )}
-                  getRowId={(row) => row.id}
-                  pageSize={8}
-                  searchPlaceholder={`Search ${model.name} invocations`}
-                  emptyMessage="No invocations are recorded for this model."
-                  renderSearch={() => null}
-                  renderColumnVisibility={() => null}
-                  renderPagination={() => null}
-                  className="min-w-0 [&>div:first-child>table]:!w-full [&>div:first-child>table]:table-fixed [&>div:first-child>table_th]:!whitespace-normal [&>div:first-child>table_td]:!whitespace-normal [&>div:first-child>table_th:nth-child(1)]:w-[12%] [&>div:first-child>table_th:nth-child(2)]:w-[22%] [&>div:first-child>table_th:nth-child(3)]:w-[22%] [&>div:first-child>table_th:nth-child(4)]:w-[7%] [&>div:first-child>table_th:nth-child(5)]:w-[7%] [&>div:first-child>table_th:nth-child(6)]:w-[11%] [&>div:first-child>table_th:nth-child(7)]:w-[11%] [&>div:first-child>table_th:nth-child(8)]:w-[8%]"
-                />
-                {model.invoked ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="self-start"
-                    onClick={() => onNavigate("media-files")}
-                  >
-                    View captures and detections in Media & Files
-                  </Button>
-                ) : (
-                  <p className="m-0 text-muted-foreground">
-                    No invocation output exists for this configured model.
-                  </p>
-                )}
-              </div>
-            );
-          }}
-        />
-      </DetailSection>
+              );
+            }}
+          />
+        </DetailSection>
+      </div>
     </div>
   );
 }

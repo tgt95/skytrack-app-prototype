@@ -457,7 +457,7 @@ export function MediaMetadataPanel({
       {!selected.syntheticPreview ? (
         <>
           <MetadataSection
-            title="Provenance"
+            title="Evidence"
             rows={provenanceRows}
             labelWidth="compact"
           />

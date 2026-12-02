@@ -8,11 +8,7 @@ import {
 } from "@phosphor-icons/react";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyTitle,
-} from "skytrack-ui/empty";
+import { Empty, EmptyDescription, EmptyTitle } from "skytrack-ui/empty";
 import {
   Drawer,
   DrawerBackdrop,
@@ -66,6 +62,19 @@ function statusVariant(severity: InsightIssue["severity"]) {
   return "secondary";
 }
 
+const preflightChecklist = [
+  { label: "Aircraft is powered on", passed: true },
+  { label: "Controller connection is active", passed: true },
+  { label: "Flight battery is installed", passed: true },
+  { label: "Propellers are secure", passed: true },
+  { label: "Positioning status is ready", passed: true },
+  { label: "Home point is set", passed: true },
+  { label: "Flight area is clear", passed: true },
+  { label: "Mission route is reviewed", passed: true },
+  { label: "Return behavior is configured", passed: true },
+  { label: "Storage is available", passed: false },
+] as const;
+
 export function MissionInsightsRunSummary({
   sample,
   className = "",
@@ -73,42 +82,8 @@ export function MissionInsightsRunSummary({
   sample: MissionInsightSample;
   className?: string;
 }) {
-  let headline = sample.outcomeTitle;
-  let supportingText = "";
-  let facts: ReadonlyArray<readonly [string, string]> = [
-    ["Outcome details", sample.outcome],
-    ["Run duration", sample.duration],
-  ];
-
-  if (
-    !sample.demoCase &&
-    sample.status === "Succeeded" &&
-    sample.outcomeTitle === "Mission completed"
-  ) {
-    const [progress, ...details] = sample.outcome.split(" · ");
-    headline = progress || sample.outcomeTitle;
-    facts = [
-      ...(details.length > 0
-        ? ([["Landing", details.join(" · ")]] as const)
-        : []),
-      ["Run duration", sample.duration],
-    ];
-  } else if (!sample.demoCase && sample.status === "Failed") {
-    const [statusHeadline, ...statusDetails] = sample.outcomeTitle.split(" · ");
-    headline = statusHeadline || sample.outcomeTitle;
-    supportingText = statusDetails
-      .join(" · ")
-      .replace(/\s+at \d+(?:\.\d+)? s$/i, "");
-    const [progress, ...details] = sample.outcome.split(" · ");
-    facts = [
-      ["Mission progress", progress || sample.outcome],
-      ...(details.length > 0
-        ? [["Flight end state", details.join(" · ")] as const]
-        : []),
-      ["Run duration", sample.duration],
-    ];
-  }
-
+  const [checklistOpen, setChecklistOpen] = useState(false);
+  const passedCount = preflightChecklist.filter((item) => item.passed).length;
   const isFailed = sample.status === "Failed";
   const isSucceeded = sample.status === "Succeeded";
   const ResultIcon = isFailed
@@ -121,47 +96,104 @@ export function MissionInsightsRunSummary({
     : isSucceeded
       ? "text-success"
       : "text-muted-foreground";
-  const factColumns =
-    facts.length >= 3 ? "sm:grid-cols-2 2xl:grid-cols-3" : "sm:grid-cols-2";
 
   return (
     <DetailSection title="Mission result" className={className}>
-      <div className="flex min-w-0 flex-row items-center gap-6">
-        <div className="flex min-w-0 items-center gap-4">
+      <div className="flex min-w-0 flex-wrap items-center gap-6">
+        <div className="flex shrink-0 items-center gap-4">
           <span
             className={`grid size-14 shrink-0 place-items-center rounded-full border-1 ${resultTone}`}
           >
             <ResultIcon className="size-7" aria-hidden="true" />
           </span>
-          <div className="min-w-0">
-            <p className={`m-0 text-sm font-medium ${resultTone}`}>
-              {sample.status}
-            </p>
-            <div className="flex flex-col items-baseline gap-1">
-              <div className="m-0 break-words h5">{headline}</div>
-              {supportingText ? (
-                <p className="m-0 break-words text-muted-foreground">
-                  {supportingText}
-                </p>
-              ) : null}
-            </div>
-          </div>
+          <p className={`m-0 text-lg font-medium ${resultTone}`}>
+            {sample.status}
+          </p>
         </div>
-        {/* <div className='h-px w-full bg-border' /> */}
-        <div className="shrink-0 bg-border w-px h-auto self-stretch" />
-        {facts.length > 0 ? (
-          <dl
-            className={`m-0 min-w-0 flex flex-[auto_1_auto] gap-x-4 gap-y-4 ${factColumns}`}
-          >
-            {facts.map(([label, value]) => (
-              <div key={label} className="min-w-0">
-                <dt className="text-sm text-muted-foreground">{label}</dt>
-                <dd className="m-0 mt-1 break-words">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : null}
+        <div className="hidden h-14 w-px shrink-0 self-stretch bg-border sm:block" />
+        <Button
+          type="button"
+          variant="ghost"
+          className="h-auto min-h-14 min-w-0 flex-1 justify-between gap-4 whitespace-normal px-3 py-2 text-left"
+          onClick={() => setChecklistOpen(true)}
+          aria-label={`Open pre-flight checklist, ${passedCount} of ${preflightChecklist.length} checklist items passed`}
+        >
+          <span className="flex min-w-0 flex-col gap-1">
+            <span className="text-sm text-muted-foreground">
+              Pre-flight checklist
+            </span>
+            <span className="font-medium">
+              {passedCount}/{preflightChecklist.length} checklist passed
+            </span>
+          </span>
+          <CaretRightIcon className="shrink-0" aria-hidden="true" />
+        </Button>
       </div>
+      <Drawer
+        open={checklistOpen}
+        onOpenChange={setChecklistOpen}
+        swipeDirection="right"
+      >
+        <DrawerPortal>
+          <DrawerBackdrop />
+          <DrawerViewport side="right">
+            <DrawerPopup
+              side="right"
+              className="w-[min(32rem,calc(100vw-1rem))] max-w-full"
+              aria-label="Pre-flight checklist"
+            >
+              <DrawerContent className="flex h-full min-h-0 flex-col gap-4">
+                <header className="flex items-start justify-between gap-4">
+                  <div>
+                    <DrawerTitle className="h4 m-0">
+                      Pre-flight checklist
+                    </DrawerTitle>
+                    <DrawerDescription className="mt-2">
+                      {passedCount} of {preflightChecklist.length} checklist
+                      items passed.
+                    </DrawerDescription>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="icon-sm"
+                    aria-label="Close pre-flight checklist"
+                    onClick={() => setChecklistOpen(false)}
+                  >
+                    <XIcon aria-hidden="true" />
+                  </Button>
+                </header>
+                <ul className="m-0 flex min-h-0 flex-1 list-none flex-col overflow-y-auto p-0">
+                  {preflightChecklist.map((item) => (
+                    <li
+                      key={item.label}
+                      className="flex items-start justify-between gap-4 border-b border-border py-4"
+                    >
+                      <span className="flex min-w-0 items-start gap-3">
+                        {item.passed ? (
+                          <CheckIcon
+                            className="mt-0.5 size-5 shrink-0 text-success"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <WarningIcon
+                            className="mt-0.5 size-5 shrink-0 text-warning"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span>{item.label}</span>
+                      </span>
+                      <Badge
+                        count={item.passed ? "Passed" : "Needs review"}
+                        status={item.passed ? "success" : "warning"}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </DrawerContent>
+            </DrawerPopup>
+          </DrawerViewport>
+        </DrawerPortal>
+      </Drawer>
     </DetailSection>
   );
 }
@@ -251,12 +283,12 @@ export function MissionInsightsTopIssues({
     <>
       <button
         type="button"
-        className={`flex min-w-0 w-full items-center gap-4 rounded-(--radius) border border-border bg-(--card) px-5 py-4 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer ${className}`}
+        className={`flex min-w-0 w-full items-center gap-4 rounded-(--radius) border border-border bg-card px-5 py-4 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer ${className}`}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
-        <span className="min-w-0 h6">Top issues</span>
+        <span className="min-w-0 h6">All issues</span>
         <span className="flex min-w-0 flex-wrap items-center justify-end gap-2">
           {summaryBadges.length ? (
             summaryBadges.map((summary) => (
@@ -298,7 +330,7 @@ export function MissionInsightsTopIssues({
               <DrawerContent className="flex h-full min-h-0 flex-col gap-4">
                 <header className="flex min-w-0 items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <DrawerTitle className="h4 m-0">Top issues</DrawerTitle>
+                    <DrawerTitle className="h4 m-0">All issues</DrawerTitle>
                     <DrawerDescription className="mt-2">
                       {sample.issueTotal}{" "}
                       {sample.issueTotal === 1 ? "issue" : "issues"} recorded

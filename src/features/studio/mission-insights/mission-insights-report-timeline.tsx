@@ -651,9 +651,7 @@ function EventStreamTable({
                       </code>
                     </span>
                   </td>
-                  <td className="px-3 py-2">
-                    {row.event.component}
-                  </td>
+                  <td className="px-3 py-2">{row.event.component}</td>
                 </tr>
               ) : (
                 <tr

@@ -1,4 +1,5 @@
 import { STORAGE_KEYS } from "@/shared/storage-keys";
+import sharedProjectsSeed from "@/features/library/database/seeds/shared-projects.json";
 
 export interface WorkspaceWorld {
   id: string;
@@ -7,21 +8,11 @@ export interface WorkspaceWorld {
   location: string;
 }
 
-export interface WorkspaceDrone {
-  id: string;
-  name: string;
-  model: string;
-  status: string;
-  ownerName?: string;
-}
-
 export interface WorkspaceDefinition {
   id: string;
   name: string;
   role: "Admin" | "Member";
   worlds: WorkspaceWorld[];
-  drones: WorkspaceDrone[];
-  aiModels: string[];
 }
 
 export interface SharedMissionFixture {
@@ -59,51 +50,6 @@ export const WORKSPACES: WorkspaceDefinition[] = [
         location: "No terrain source",
       },
     ],
-    drones: [
-      {
-        id: "mini-pro-v6",
-        name: "Mini Pro V6",
-        model: "Multirotor · camera payload",
-        status: "Ready",
-        ownerName: "SkyTrack",
-      },
-      {
-        id: "matrice-4e",
-        name: "DJI Matrice 4 Series",
-        model: "Enterprise multirotor",
-        status: "Ready",
-        ownerName: "SkyTrack",
-      },
-      {
-        id: "tiny-whoop",
-        name: "Tiny Whoop",
-        model: "Personal multirotor",
-        status: "Ready",
-        ownerName: "Tuan Trinh",
-      },
-      {
-        id: "my-drone-1",
-        name: "My drone 1",
-        model: "Personal multirotor",
-        status: "Ready",
-        ownerName: "Tuan Trinh",
-      },
-      {
-        id: "dji-matrice-t300",
-        name: "DJI Matrice T300",
-        model: "Enterprise multirotor",
-        status: "Ready",
-        ownerName: "SkyTrack",
-      },
-      {
-        id: "dji-air-2s",
-        name: "DJI Air 2S",
-        model: "Camera multirotor",
-        status: "Ready",
-        ownerName: "Jensen Huynh",
-      },
-    ],
-    aiModels: ["Roof inspection v1", "Solar panel detector"],
   },
   {
     id: "survey-operations",
@@ -117,56 +63,11 @@ export const WORKSPACES: WorkspaceDefinition[] = [
         location: "No terrain source",
       },
     ],
-    drones: [
-      {
-        id: "mavic-3-enterprise",
-        name: "Mavic 3 Enterprise",
-        model: "DJI · mapping payload",
-        status: "Ready",
-      },
-    ],
-    aiModels: ["Coastal building segmentation"],
   },
 ];
 
-export const SHARED_PROJECTS: SharedProjectFixture[] = [
-  {
-    id: "coastal-mapping",
-    name: "Coastal mapping",
-    owner: "Maya Nguyen",
-    ownerInitials: "MN",
-    workspace: "Coastal survey",
-    sharedAgo: "Shared yesterday",
-    sharedAt: "2026-11-24T17:51:00.000Z",
-    missions: [
-      {
-        id: "harbor-orthomosaic",
-        name: "Harbor orthomosaic",
-        worldType: "2D",
-        world: "Blank space",
-        updatedAt: "2026-11-25T15:02:00.000Z",
-      },
-    ],
-  },
-  {
-    id: "infrastructure-lab",
-    name: "Infrastructure lab",
-    owner: "Minh Tran",
-    ownerInitials: "MT",
-    workspace: "Engineering operations",
-    sharedAgo: "Shared 3 days ago",
-    sharedAt: "2026-11-22T17:51:00.000Z",
-    missions: [
-      {
-        id: "north-bridge-model",
-        name: "North bridge model",
-        worldType: "3D",
-        world: "North bridge world",
-        updatedAt: "2026-11-24T17:02:00.000Z",
-      },
-    ],
-  },
-];
+export const SHARED_PROJECTS =
+  sharedProjectsSeed as SharedProjectFixture[];
 
 export function getWorkspace(
   id: string | null | undefined,

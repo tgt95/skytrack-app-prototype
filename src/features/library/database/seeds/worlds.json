@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "description": "Bundled 3D World samples preloaded into each workspace.",
+  "worlds": [
+    {
+      "id": "bundled-world-750-railroad-ave",
+      "name": "750 Railroad Ave",
+      "location": "Shelbyville, TN",
+      "fileName": "750_railroad_ave_shelbyville_tn_real_estate.glb",
+      "fileSize": 31570816
+    },
+    {
+      "id": "bundled-world-leeville-pike-roof-assessment",
+      "name": "Leeville Pike roof assessment",
+      "location": "Leeville Pike",
+      "fileName": "roofing_assessment_leeville_pike.glb",
+      "fileSize": 38941644
+    },
+    {
+      "id": "bundled-world-55-acres-uselton-rd",
+      "name": "55 Acres · Uselton Rd",
+      "location": "Shelbyville, TN",
+      "fileName": "55_acres_uselton_rd_shelbyville_tn_real_estate.glb",
+      "fileSize": 36325844
+    }
+  ]
+}

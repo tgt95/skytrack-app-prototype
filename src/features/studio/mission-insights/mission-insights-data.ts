@@ -62,6 +62,7 @@ type EvidenceAvailability = {
 export type MissionInsightSample = {
   key: "simulation-succeeded" | "simulation-failed" | "real-succeeded";
   missionId?: string;
+  coordinateOrigin?: { latitudeDeg: number; longitudeDeg: number };
   demoCase?: DemoMissionCase;
   runLabel: string;
   type: Exclude<MissionRunType, "HITL">;
@@ -317,6 +318,7 @@ export function sampleForRun(
     return {
       ...missionInsightSamples["simulation-succeeded"],
       missionId: run.missionId,
+      coordinateOrigin: { latitudeDeg: 36, longitudeDeg: -86 },
       runLabel: run.runName,
       world: run.world,
       date: run.startedAtLabel,

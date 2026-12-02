@@ -1,8 +1,5 @@
-import {
-  DEFAULT_WORKSPACE_ID,
-  WORKSPACES,
-} from "@/features/library/workspace/workspace-data.ts";
 import { STORAGE_KEYS, STORAGE_VERSIONS } from "@/shared/storage-keys";
+import aiModelSeeds from "./seeds/ai-models.json";
 import {
   bundledSampleWorlds,
   migrateLegacySampleWorlds,
@@ -71,6 +68,10 @@ export interface WorkspaceResourceState {
 }
 
 export const WORKSPACE_RESOURCES_STORAGE_KEY = STORAGE_KEYS.workspaceResources;
+const SEEDED_AI_MODELS = aiModelSeeds.models as WorkspaceAIModelRecord[];
+const PERSONAL_AI_MODEL_SAMPLE = SEEDED_AI_MODELS.find(
+  (model) => model.origin === "user-upload",
+);
 const statuses: ResourceStatus[] = [
   "Sample",
   "Draft",
@@ -79,180 +80,37 @@ const statuses: ResourceStatus[] = [
 ];
 const sourceTypes: WorldSourceType[] = ["none", "mission", "flight-reference"];
 
-function slug(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
-function makeSampleModel(
-  workspaceId: string,
-  name: string,
-  origin: AIModelOrigin,
-  uploadedBy?: string,
-  details: Partial<WorkspaceAIModelRecord> = {},
-): WorkspaceAIModelRecord {
-  return {
-    id: `sample-model-${workspaceId}-${slug(name)}`,
-    workspaceId,
-    origin,
-    uploadedBy,
-    name,
-    version: "",
-    task: "",
-    inputModality: "",
-    compatibility: "",
-    status: "Sample",
-    assetReference: "",
-    note: "",
-    ...details,
-  };
-}
-
-const AI_MODEL_DESCRIPTIONS: Record<string, string> = {
-  "Roof inspection v1":
-    "Inspects roofs for visible damage and maintenance needs.",
-  "Solar panel detector": "Detects solar panels in rooftop imagery.",
-  "Coastal building segmentation":
-    "Segments buildings in coastal survey imagery.",
-  "Common Objects Detection": "Detects common objects in aerial imagery.",
-  "Fire and Explosion Detection":
-    "Identifies fire and smoke in aerial imagery.",
-  "Objects Detection by Drones":
-    "Detects objects in imagery captured by drones.",
-};
-
-const BUNDLED_AI_MODEL_SAMPLES: Array<
-  Pick<
-    WorkspaceAIModelRecord,
-    | "name"
-    | "description"
-    | "version"
-    | "task"
-    | "inputModality"
-    | "compatibility"
-  >
-> = [
-  {
-    name: "Common Objects Detection",
-    description: AI_MODEL_DESCRIPTIONS["Common Objects Detection"],
-    version: "v26n",
-    task: "det-coco-v26n-b-quantized-fp16.onnx",
-    inputModality: "",
-    compatibility: "",
-  },
-  {
-    name: "Fire and Explosion Detection",
-    description: AI_MODEL_DESCRIPTIONS["Fire and Explosion Detection"],
-    version: "v26n",
-    task: "det-firesmoke-v26n-b-quantized-fp16.onnx",
-    inputModality: "",
-    compatibility: "",
-  },
-  {
-    name: "Objects Detection by Drones",
-    description: AI_MODEL_DESCRIPTIONS["Objects Detection by Drones"],
-    version: "v26n",
-    task: "det-visdrone-v26n-b-quantized-fp16.onnx",
-    inputModality: "",
-    compatibility: "",
-  },
-];
-
-const PERSONAL_AI_MODEL_SAMPLE: Pick<
-  WorkspaceAIModelRecord,
-  | "name"
-  | "description"
-  | "version"
-  | "task"
-  | "inputModality"
-  | "compatibility"
-  | "packageFileName"
-> = {
-  name: "Bridge inspection v1",
-  description: "Detects visible surface defects in bridge inspection imagery.",
-  version: "v1.0",
-  task: "Object detection",
-  inputModality: "Aerial image",
-  compatibility: "ONNX",
-  packageFileName: "bridge-inspection-v1.onnx",
-};
-
-function appendBundledAIModelSamples(
+function appendSeededAIModels(
   state: WorkspaceResourceState,
 ): WorkspaceResourceState {
   const aiModels = [...state.aiModels];
   let changed = false;
-  for (const [index, existing] of aiModels.entries()) {
-    const description = AI_MODEL_DESCRIPTIONS[existing.name];
-    if (description && existing.description !== description) {
-      aiModels[index] = { ...existing, description };
+  for (const sample of SEEDED_AI_MODELS.filter(
+    (model) => model.origin !== "user-upload",
+  )) {
+    const index = aiModels.findIndex((model) => model.id === sample.id);
+    if (index < 0) {
+      aiModels.push(sample);
       changed = true;
-    }
-  }
-  for (const workspace of WORKSPACES) {
-    for (const sample of BUNDLED_AI_MODEL_SAMPLES) {
-      const id = `sample-model-${workspace.id}-${slug(sample.name)}`;
-      const index = aiModels.findIndex((model) => model.id === id);
-      if (index < 0) {
-        aiModels.push(
-          makeSampleModel(
-            workspace.id,
-            sample.name,
-            "skytrack",
-            undefined,
-            sample,
-          ),
-        );
-        changed = true;
-        continue;
-      }
-      const existing = aiModels[index];
-      if (
-        existing.inputModality !== "" ||
-        existing.compatibility !== "" ||
-        existing.description !== sample.description
-      ) {
-        aiModels[index] = {
-          ...existing,
-          description: sample.description,
-          inputModality: "",
-          compatibility: "",
-        };
-        changed = true;
-      }
     }
   }
 
-  if (!state.personalAIModelSampleSeeded) {
-    const id = `sample-model-${DEFAULT_WORKSPACE_ID}-${slug(PERSONAL_AI_MODEL_SAMPLE.name)}`;
-    const existing = aiModels.find((model) => model.id === id);
-    if (!existing) {
-      aiModels.push(
-        makeSampleModel(
-          DEFAULT_WORKSPACE_ID,
-          PERSONAL_AI_MODEL_SAMPLE.name,
-          "user-upload",
-          "You",
-          {
-            ...PERSONAL_AI_MODEL_SAMPLE,
-            status: "Sample",
-            assetReference: PERSONAL_AI_MODEL_SAMPLE.packageFileName,
-          },
-        ),
-      );
-    } else if (existing.packageFileSize !== undefined) {
-      const index = aiModels.findIndex((model) => model.id === id);
-      const sample = { ...existing };
+  if (PERSONAL_AI_MODEL_SAMPLE && !state.personalAIModelSampleSeeded) {
+    const index = aiModels.findIndex(
+      (model) => model.id === PERSONAL_AI_MODEL_SAMPLE.id,
+    );
+    if (index < 0) {
+      aiModels.push(PERSONAL_AI_MODEL_SAMPLE);
+    } else if (aiModels[index].packageFileSize !== undefined) {
+      const sample = { ...aiModels[index] };
       delete sample.packageFileSize;
       aiModels[index] = sample;
-      changed = true;
     }
     changed = true;
-  } else {
-    const id = `sample-model-${DEFAULT_WORKSPACE_ID}-${slug(PERSONAL_AI_MODEL_SAMPLE.name)}`;
-    const index = aiModels.findIndex((model) => model.id === id);
+  } else if (PERSONAL_AI_MODEL_SAMPLE) {
+    const index = aiModels.findIndex(
+      (model) => model.id === PERSONAL_AI_MODEL_SAMPLE.id,
+    );
     if (index >= 0 && aiModels[index].packageFileSize !== undefined) {
       const sample = { ...aiModels[index] };
       delete sample.packageFileSize;
@@ -268,39 +126,23 @@ function appendBundledAIModelSamples(
 
 function seedState(): WorkspaceResourceState {
   const worlds = bundledSampleWorlds();
-  const aiModels = WORKSPACES.flatMap((workspace) => [
-    ...workspace.aiModels.map((name, index) =>
-      makeSampleModel(
-        workspace.id,
-        name,
-        index === 0 ? "skytrack" : "workspace",
-        index === 0 ? undefined : "Olivia Chen",
-      ),
-    ),
-    ...BUNDLED_AI_MODEL_SAMPLES.map((sample) =>
-      makeSampleModel(workspace.id, sample.name, "skytrack", undefined, sample),
-    ),
-  ]);
-  aiModels.push(
-    makeSampleModel(
-      DEFAULT_WORKSPACE_ID,
-      PERSONAL_AI_MODEL_SAMPLE.name,
-      "user-upload",
-      "You",
-      {
-        ...PERSONAL_AI_MODEL_SAMPLE,
-        status: "Sample",
-        assetReference: PERSONAL_AI_MODEL_SAMPLE.packageFileName,
-      },
-    ),
-  );
   return {
     version: STORAGE_VERSIONS.workspaceResources,
     worlds,
     mapDatasets: [],
-    aiModels,
+    aiModels: SEEDED_AI_MODELS,
     personalAIModelSampleSeeded: true,
   };
+}
+
+function appendBundledSampleWorlds(
+  state: WorkspaceResourceState,
+): WorkspaceResourceState {
+  const worlds = [...state.worlds];
+  for (const sample of bundledSampleWorlds()) {
+    if (!worlds.some((world) => world.id === sample.id)) worlds.push(sample);
+  }
+  return worlds.length === state.worlds.length ? state : { ...state, worlds };
 }
 
 function isWorld(value: unknown): value is WorkspaceWorldRecord {
@@ -490,7 +332,9 @@ export function loadWorkspaceResources(): WorkspaceResourceState {
         );
         const migratedWorlds =
           migrateLegacySampleWorlds(migratedMapData) ?? migratedMapData;
-        const migrated = appendBundledAIModelSamples(migratedWorlds);
+        const migrated = appendSeededAIModels(
+          appendBundledSampleWorlds(migratedWorlds),
+        );
         if (
           parsed.version !== STORAGE_VERSIONS.workspaceResources ||
           migrated !== state

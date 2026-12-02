@@ -5,6 +5,10 @@ import {
   numberValue,
   type JsonRecord,
 } from "./mission-insights-report-data";
+import {
+  localMetersToLatLon,
+  type FlightCoordinateOrigin,
+} from "./mission-insights-flight-coordinates";
 
 type PlotTrace = Record<string, unknown>;
 type PlotElement = HTMLDivElement & {
@@ -66,11 +70,24 @@ function loadPlotly(): Promise<PlotlyApi> {
   return loading;
 }
 
-function recordPoint(value: JsonRecord) {
+function recordPoint(
+  value: JsonRecord,
+  coordinateOrigin: FlightCoordinateOrigin | null,
+) {
   const x = numberValue(value.x_m);
   const y = numberValue(value.y_m);
   const z = numberValue(value.z_m);
-  return x === null || y === null || z === null ? null : { x, y, z };
+  if (x === null || y === null || z === null) return null;
+  const geographic = coordinateOrigin
+    ? localMetersToLatLon(x, y, coordinateOrigin)
+    : null;
+  return {
+    x,
+    y,
+    z,
+    longitude: geographic?.longitudeDeg ?? x,
+    latitude: geographic?.latitudeDeg ?? y,
+  };
 }
 
 function resolveColor(tokenName: string, backdrop?: string) {
@@ -97,10 +114,11 @@ async function buildPlot(
   report: JsonRecord,
   element: PlotElement,
   plotly: PlotlyApi,
+  coordinateOrigin: FlightCoordinateOrigin | null,
 ) {
   const flight = asRecord(report.flight_path);
   const samples = asRecords(flight.samples)
-    .map((sample) => ({ sample, point: recordPoint(sample) }))
+    .map((sample) => ({ sample, point: recordPoint(sample, coordinateOrigin) }))
     .filter(
       (
         item,
@@ -110,7 +128,10 @@ async function buildPlot(
       } => item.point !== null,
     );
   const waypoints = asRecords(report.waypoints)
-    .map((waypoint) => ({ waypoint, point: recordPoint(waypoint) }))
+    .map((waypoint) => ({
+      waypoint,
+      point: recordPoint(waypoint, coordinateOrigin),
+    }))
     .filter(
       (
         item,
@@ -137,8 +158,8 @@ async function buildPlot(
       (t1 - t0)
     );
   });
-  const x = samples.map(({ point }) => point.x);
-  const y = samples.map(({ point }) => point.y);
+  const x = samples.map(({ point }) => point.longitude);
+  const y = samples.map(({ point }) => point.latitude);
   const z = samples.map(({ point }) => point.z);
   const allPoints = [
     ...samples.map(({ point }) => point),
@@ -146,14 +167,23 @@ async function buildPlot(
   ];
   const range = (values: number[]) =>
     [Math.min(...values), Math.max(...values)] as [number, number];
-  const xRange = range(allPoints.map((point) => point.x));
-  const yRange = range(allPoints.map((point) => point.y));
+  const xRange = range(allPoints.map((point) => point.longitude));
+  const yRange = range(allPoints.map((point) => point.latitude));
   const zRange = [
     Math.min(0, ...allPoints.map((point) => point.z)),
     Math.max(...allPoints.map((point) => point.z)),
   ] as [number, number];
-  const spanX = Math.max(1, xRange[1] - xRange[0]);
-  const spanY = Math.max(1, yRange[1] - yRange[0]);
+  const longitudeScale = coordinateOrigin
+    ? Math.cos((coordinateOrigin.latitudeDeg * Math.PI) / 180)
+    : 1;
+  const spanX = Math.max(
+    coordinateOrigin ? 0.01 : 1,
+    (xRange[1] - xRange[0]) * longitudeScale,
+  );
+  const spanY = Math.max(coordinateOrigin ? 0.01 : 1, yRange[1] - yRange[0]);
+  const coordinateHover = coordinateOrigin
+    ? "Longitude = %{x:.6f}° · Latitude = %{y:.6f}° · Altitude = %{z:.2f} m"
+    : "East offset = %{x:.2f} m · North offset = %{y:.2f} m · Altitude = %{z:.2f} m";
   const maxSpan = Math.max(spanX, spanY);
   const background = resolveColor("--background");
   const surface = resolveColor("--card");
@@ -190,7 +220,7 @@ async function buildPlot(
     {
       type: "scatter3d",
       mode: "lines+markers",
-      name: "Flight path",
+      name: `Flight path · ${samples.length} samples`,
       showlegend: true,
       x,
       y,
@@ -199,8 +229,7 @@ async function buildPlot(
         numberValue(sample.t_s) ?? 0,
         speeds[index],
       ]),
-      hovertemplate:
-        "t = %{customdata[0]:.1f} s<br>X = %{x:.2f} m · Y = %{y:.2f} m · Z = %{z:.2f} m<br>Speed = %{customdata[1]:.2f} m/s<extra>Flight path</extra>",
+      hovertemplate: `t = %{customdata[0]:.1f} s<br>${coordinateHover}<br>Speed = %{customdata[1]:.2f} m/s<extra>Flight path</extra>`,
       line: { color: speeds, colorscale, cmin: 0, cmax: maxSpeed, width: 5 },
       marker: {
         size: 3.6,
@@ -232,13 +261,13 @@ async function buildPlot(
       mode: "markers+text",
       name: "Start",
       showlegend: true,
-      x: [start.point.x],
-      y: [start.point.y],
+      x: [start.point.longitude],
+      y: [start.point.latitude],
       z: [start.point.z],
       text: [sameStartEnd ? "Start · End" : "Start"],
       textposition: "top right",
       textfont: { color: foreground, size: 11, family: font },
-      hovertemplate: `Start (t = ${(numberValue(start.sample.t_s) ?? 0).toFixed(1)} s)<br>X = %{x:.2f} m · Y = %{y:.2f} m · Z = %{z:.2f} m<extra></extra>`,
+      hovertemplate: `Start (t = ${(numberValue(start.sample.t_s) ?? 0).toFixed(1)} s)<br>${coordinateHover}<extra></extra>`,
       marker: {
         size: 6,
         symbol: "circle",
@@ -251,13 +280,13 @@ async function buildPlot(
       mode: sameStartEnd ? "markers" : "markers+text",
       name: "End",
       showlegend: true,
-      x: [end.point.x],
-      y: [end.point.y],
+      x: [end.point.longitude],
+      y: [end.point.latitude],
       z: [end.point.z],
       text: sameStartEnd ? undefined : ["End"],
       textposition: "top center",
       textfont: { color: foreground, size: 11, family: font },
-      hovertemplate: `End (t = ${(numberValue(end.sample.t_s) ?? 0).toFixed(1)} s)<br>X = %{x:.2f} m · Y = %{y:.2f} m · Z = %{z:.2f} m<extra></extra>`,
+      hovertemplate: `End (t = ${(numberValue(end.sample.t_s) ?? 0).toFixed(1)} s)<br>${coordinateHover}<extra></extra>`,
       marker: {
         size: 7.5,
         symbol: "circle",
@@ -276,17 +305,18 @@ async function buildPlot(
   ) => {
     const index = numberValue(item.waypoint.index);
     const label = `WP${index ?? "?"}`;
-    const { x: px, y: py, z: pz } = item.point;
     const trace: PlotTrace = {
       type: "scatter3d",
       mode: "markers",
-      name: reachedState ? "Waypoint reached" : "Waypoint defined",
+      name: reachedState
+        ? `Waypoint reached · ${reached.length}`
+        : `Waypoint defined · ${defined.length}`,
       legendgroup: reachedState ? "waypoint-reached" : "waypoint-defined",
       showlegend,
-      x: [px],
-      y: [py],
-      z: [pz],
-      hovertemplate: `${label} ${reachedState ? "Reached" : `Defined${item.waypoint.reached === false ? " (not reached)" : ""}`}<br>X = %{x:.2f} m · Y = %{y:.2f} m · Z = %{z:.2f} m<extra></extra>`,
+      x: [item.point.longitude],
+      y: [item.point.latitude],
+      z: [item.point.z],
+      hovertemplate: `${label} ${reachedState ? "Reached" : `Defined${item.waypoint.reached === false ? " (not reached)" : ""}`}<br>${coordinateHover}<extra></extra>`,
       marker: {
         size: 5.5,
         symbol: reachedState ? "diamond" : "cross",
@@ -346,9 +376,15 @@ async function buildPlot(
         eye: { x: 1.34, y: -1.44, z: 0.86 },
         up: { x: 0, y: 0, z: 1 },
       },
-      xaxis: axis("X (m)", xRange),
-      yaxis: axis("Y (m)", yRange),
-      zaxis: axis("Z (m)", zRange),
+      xaxis: axis(
+        coordinateOrigin ? "Longitude (°)" : "East offset (m)",
+        xRange,
+      ),
+      yaxis: axis(
+        coordinateOrigin ? "Latitude (°)" : "North offset (m)",
+        yRange,
+      ),
+      zaxis: axis("Altitude (m)", zRange),
     },
   };
   await plotly.react(element, traces, layout, {
@@ -405,8 +441,10 @@ async function buildPlot(
 
 export function MissionInsightsReportFlightPath3D({
   report,
+  coordinateOrigin,
 }: {
   report: JsonRecord;
+  coordinateOrigin: FlightCoordinateOrigin | null;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
@@ -423,7 +461,7 @@ export function MissionInsightsReportFlightPath3D({
     const render = async () => {
       if (!active || !plotly) return;
       try {
-        await buildPlot(report, element, plotly);
+        await buildPlot(report, element, plotly, coordinateOrigin);
         if (!active) return;
         setState("ready");
         setError("");
@@ -466,7 +504,7 @@ export function MissionInsightsReportFlightPath3D({
       themeObserver?.disconnect();
       if (plotly) plotly.purge(element);
     };
-  }, [report]);
+  }, [report, coordinateOrigin]);
 
   return (
     <div className="relative min-w-0 overflow-hidden rounded-(--radius) bg-(--card)">

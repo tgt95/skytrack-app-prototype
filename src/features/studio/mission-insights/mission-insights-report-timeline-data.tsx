@@ -88,7 +88,10 @@ export function actionRows(report: JsonRecord): ActionRow[] {
     return {
       id: textValue(action.action_id),
       name: textValue(action.name),
-      type: textValue(action.type),
+      type:
+        textValue(action.type) === "navigation.takeoff"
+          ? "mode.takeoff"
+          : textValue(action.type),
       status: statusLabel(action.status),
       start:
         numberValue(action.t0_s) === null

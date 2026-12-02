@@ -16,6 +16,7 @@ import {
 } from "skytrack-ui/empty";
 import { PageHeader } from "skytrack-ui/page-header";
 import { LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
+import notificationSeeds from "@/features/library/database/seeds/notifications.json";
 
 type NotificationCategory = "mission" | "shared" | "workspace";
 type NotificationFilter = "all" | "unread" | NotificationCategory;
@@ -37,63 +38,7 @@ const CATEGORY_LABELS: Record<NotificationCategory, string> = {
   workspace: "Workspace updates",
 };
 
-const INITIAL_NOTIFICATIONS: NotificationRecord[] = [
-  {
-    id: "mission-plan-saved",
-    category: "mission",
-    title: "Mission plan updated",
-    description:
-      "San Bernardino FWY now covers 17.6 ha with 158 planned photo captures.",
-    actor: "Tuan Trinh",
-    time: "12m ago",
-    period: "Today",
-    read: false,
-  },
-  {
-    id: "reconstruction-ready",
-    category: "mission",
-    title: "3D reconstruction ready",
-    description:
-      "Harbor orthomosaic is ready to review as a World in your workspace.",
-    actor: "SkyTrack",
-    time: "48m ago",
-    period: "Today",
-    read: false,
-  },
-  {
-    id: "project-shared",
-    category: "shared",
-    title: "Maya Nguyen shared a project",
-    description:
-      "Coastal mapping is available in Shared with me with view access.",
-    actor: "Maya Nguyen",
-    time: "3h ago",
-    period: "Today",
-    read: true,
-  },
-  {
-    id: "model-added",
-    category: "workspace",
-    title: "New AI model in your workspace",
-    description:
-      "Olivia Chen added Solar panel detector to the shared model library.",
-    actor: "Olivia Chen",
-    time: "Yesterday",
-    period: "Yesterday",
-    read: true,
-  },
-  {
-    id: "cloud-sim-access",
-    category: "workspace",
-    title: "Cloud SIM access needs approval",
-    description:
-      "Ask your workspace administrator to enable Cloud SIM for this account.",
-    actor: "Workspace access",
-    time: "Yesterday",
-    period: "Yesterday",
-    read: false,
-  },
-];
+const INITIAL_NOTIFICATIONS = notificationSeeds as NotificationRecord[];
 
 function NotificationIcon({ category }: { category: NotificationCategory }) {
   const Icon =

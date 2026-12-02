@@ -1,9 +1,11 @@
 {
   "schemaVersion": 1,
-  "description": "Static drone and payload catalog for the Mission Studio create-mission flow. Physical values include source status so estimates are not mistaken for verified specifications.",
+  "description": "Static drone and payload catalog for the Drones list and Mission Studio create-mission flow. Physical values include source status so estimates are not mistaken for verified specifications.",
   "drones": [
     {
       "id": "x500-livox",
+      "workspaceId": "tuan-workspace",
+      "ownerName": "SkyTrack",
       "displayName": "Drone x500 Livox Mid 360",
       "manufacturer": null,
       "model": "X500 with Livox Mid-360 payload",
@@ -42,7 +44,9 @@
             "verticalMax": 52
           },
           "pointRatePerSecond": 200000,
-          "sourceUrls": ["https://www.livoxtech.com/jp/mid-360/specs"]
+          "sourceUrls": [
+            "https://www.livoxtech.com/jp/mid-360/specs"
+          ]
         }
       ],
       "gimbal": null,
@@ -51,11 +55,13 @@
       ]
     },
     {
-      "id": "mavic-3e",
-      "displayName": "DJI Mavic 3 Enterprise",
-      "manufacturer": "DJI",
-      "model": "Mavic 3E",
-      "dataStatus": "SOURCE_BACKED_WITH_PLANNER_ESTIMATES",
+      "id": "mini-pro-v6",
+      "workspaceId": "tuan-workspace",
+      "ownerName": "SkyTrack",
+      "displayName": "Mini-Pro",
+      "manufacturer": null,
+      "model": "Mini-Pro V6",
+      "dataStatus": "OWNER_PROVIDED",
       "platformType": "multirotor",
       "capabilities": {
         "photo": true,
@@ -63,90 +69,156 @@
         "lidar": false
       },
       "aircraft": {
-        "weightG": 915,
-        "maxTakeoffWeightG": 1050,
-        "maxFlightTimeMin": 45,
-        "maxSpeedMps": 21,
-        "sourceUrls": ["https://enterprise.dji.com/mavic-3-enterprise/specs"]
+        "weightG": 1141,
+        "maxTakeoffWeightG": 1500,
+        "maxFlightTimeMin": 28,
+        "maxSpeedMps": 18
       },
-      "cameraProfiles": [
+      "payloads": [
         {
-          "id": "wide",
-          "name": "Wide camera",
-          "sensorFormat": "4/3 CMOS",
-          "resolutionMp": 20,
-          "imageSizePx": {
-            "width": 5280,
-            "height": 3956
-          },
-          "equivalentFocalLengthMm": 24,
-          "physicalSensorDimensionsMm": {
-            "width": 17.3,
-            "height": 13.0,
-            "status": "PLANNER_REFERENCE_UNVERIFIED"
-          },
-          "physicalFocalLengthMm": {
-            "value": 12.3,
-            "status": "PLANNER_REFERENCE_UNVERIFIED"
-          },
-          "shutter": "mechanical",
-          "videoMax": {
-            "width": 3840,
-            "height": 2160,
-            "fps": 30
-          },
-          "sourceUrls": ["https://enterprise.dji.com/mavic-3-enterprise/specs"]
-        },
-        {
-          "id": "tele",
-          "name": "Tele camera",
-          "sensorFormat": "1/2-inch CMOS",
-          "resolutionMp": 12,
-          "imageSizePx": {
-            "width": 4000,
-            "height": 3000
-          },
-          "equivalentFocalLengthMm": 162,
-          "shutter": "electronic",
-          "sourceUrls": ["https://enterprise.dji.com/mavic-3-enterprise/specs"]
+          "id": "siyi-a8-mini",
+          "type": "camera gimbal",
+          "manufacturer": "SIYI",
+          "model": "A8 Mini",
+          "weightG": 81,
+          "dimensionsMm": {
+            "length": 26,
+            "width": 24,
+            "height": 20
+          }
         }
       ],
-      "payloads": [],
-      "gimbal": {
-        "axes": 3,
-        "tiltRangeDeg": {
-          "min": -90,
-          "max": 35
-        },
-        "sourceUrls": ["https://enterprise.dji.com/mavic-3-enterprise/specs"]
-      },
+      "gimbal": null,
       "notes": [
-        "Physical sensor dimensions and physical focal length are carried over from the Planner reference catalog and are marked unverified; use the manufacturer specifications before relying on them for flight or GSD calculations."
+        "Reference build: Mini Pro V6 (PropGuard)"
       ]
     },
     {
-      "id": "generic-quad",
-      "displayName": "Generic Quad X4",
-      "manufacturer": null,
-      "model": "Generic Quad X4",
-      "dataStatus": "MOCK_REFERENCE",
+      "id": "matrice-4e",
+      "workspaceId": "tuan-workspace",
+      "ownerName": "SkyTrack",
+      "displayName": "DJI Matrice 4 Series",
+      "manufacturer": "DJI",
+      "model": "Matrice 4E",
+      "dataStatus": "OWNER_PROVIDED",
       "platformType": "multirotor",
       "capabilities": {
         "photo": true,
         "video": true,
-        "lidar": true
+        "lidar": false
       },
       "aircraft": {
         "weightG": null,
         "maxFlightTimeMin": null,
         "maxSpeedMps": null
       },
-      "cameraProfiles": [],
       "payloads": [],
       "gimbal": null,
-      "notes": [
-        "Generic quadcopter profile with photo, video, and LiDAR capture capabilities."
-      ]
+      "notes": []
+    },
+    {
+      "id": "tiny-whoop",
+      "workspaceId": "tuan-workspace",
+      "ownerName": "Tuan Trinh",
+      "displayName": "Tiny Whoop",
+      "manufacturer": null,
+      "model": "Personal multirotor",
+      "dataStatus": "OWNER_PROVIDED",
+      "platformType": "multirotor",
+      "capabilities": {
+        "photo": false,
+        "video": false,
+        "lidar": false
+      },
+      "aircraft": {
+        "weightG": null,
+        "maxFlightTimeMin": null,
+        "maxSpeedMps": null
+      },
+      "payloads": [
+        {
+          "id": "tiny-whoop-payload",
+          "type": "payload",
+          "manufacturer": "",
+          "model": "Payload",
+          "weightG": 200,
+          "dimensionsMm": {
+            "length": 40,
+            "width": 40,
+            "height": 30
+          }
+        }
+      ],
+      "gimbal": null,
+      "notes": []
+    },
+    {
+      "id": "dji-matrice-t300",
+      "workspaceId": "tuan-workspace",
+      "ownerName": "SkyTrack",
+      "displayName": "DJI Matrice T300",
+      "manufacturer": "DJI",
+      "model": "Matrice T300",
+      "dataStatus": "OWNER_PROVIDED",
+      "platformType": "multirotor",
+      "capabilities": {
+        "photo": true,
+        "video": true,
+        "lidar": false
+      },
+      "aircraft": {
+        "weightG": null,
+        "maxFlightTimeMin": null,
+        "maxSpeedMps": null
+      },
+      "payloads": [],
+      "gimbal": null,
+      "notes": []
+    },
+    {
+      "id": "dji-air-2s",
+      "workspaceId": "tuan-workspace",
+      "ownerName": "Jensen Huynh",
+      "displayName": "DJI Air 2S",
+      "manufacturer": "DJI",
+      "model": "Air 2S",
+      "dataStatus": "OWNER_PROVIDED",
+      "platformType": "multirotor",
+      "capabilities": {
+        "photo": true,
+        "video": true,
+        "lidar": false
+      },
+      "aircraft": {
+        "weightG": null,
+        "maxFlightTimeMin": null,
+        "maxSpeedMps": null
+      },
+      "payloads": [],
+      "gimbal": null,
+      "notes": []
+    },
+    {
+      "id": "mavic-3-enterprise",
+      "workspaceId": "survey-operations",
+      "displayName": "Mavic 3 Enterprise",
+      "manufacturer": "DJI",
+      "model": "Mavic 3 Enterprise",
+      "dataStatus": "OWNER_PROVIDED",
+      "platformType": "multirotor",
+      "capabilities": {
+        "photo": true,
+        "video": true,
+        "lidar": false
+      },
+      "aircraft": {
+        "weightG": null,
+        "maxFlightTimeMin": null,
+        "maxSpeedMps": null
+      },
+      "payloads": [],
+      "gimbal": null,
+      "notes": []
     }
   ]
 }

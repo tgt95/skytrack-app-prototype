@@ -310,13 +310,11 @@ function normalizeDemoDroneCopy(
   });
 }
 
-function mergeSeedDroneOwners(
+function mergeSeedDroneSeeds(
   profiles: WorkspaceDroneProfile[],
 ): WorkspaceDroneProfile[] {
-  const seeds = seedDroneProfiles().filter(
-    (profile) => profile.ownerName !== undefined,
-  );
-  return profiles.map((profile) => {
+  const seeds = seedDroneProfiles();
+  const merged = profiles.map((profile) => {
     const seed = seeds.find(
       (candidate) =>
         candidate.workspaceId === profile.workspaceId &&
@@ -324,9 +322,19 @@ function mergeSeedDroneOwners(
           candidate.name.toLocaleLowerCase() ===
             profile.name.toLocaleLowerCase()),
     );
-    if (!seed) return profile;
+    if (!seed || seed.ownerName === undefined) return profile;
     return { ...profile, ownerName: seed.ownerName };
   });
+  const missingSeedProfiles = seeds.filter(
+    (seed) =>
+      !merged.some(
+        (profile) =>
+          profile.workspaceId === seed.workspaceId &&
+          (profile.id === seed.id ||
+            profile.name.toLocaleLowerCase() === seed.name.toLocaleLowerCase()),
+      ),
+  );
+  return [...merged, ...missingSeedProfiles];
 }
 
 /** Load Workspace-scoped profiles and migrate version-1 records without touching project data. */
@@ -341,7 +349,7 @@ export function loadDroneProfiles(): WorkspaceDroneProfile[] {
         Array.isArray(current.profiles) &&
         current.profiles.every(isProfile)
       ) {
-        return mergeSeedDroneOwners(
+        return mergeSeedDroneSeeds(
           normalizeDemoDroneCopy(withGeometryDefaults(current.profiles)),
         );
       }
@@ -359,7 +367,7 @@ export function loadDroneProfiles(): WorkspaceDroneProfile[] {
       !legacy.profiles.every(isLegacyProfile)
     )
       return seeded;
-    const migrated = mergeSeedDroneOwners(
+    const migrated = mergeSeedDroneSeeds(
       normalizeDemoDroneCopy(
         withGeometryDefaults(legacy.profiles.map(migrateLegacyProfile)),
       ),

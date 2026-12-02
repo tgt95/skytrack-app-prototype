@@ -48,6 +48,13 @@ export function MissionInsightsReportTabs({
     null,
   );
   const [selectedIssueRequest, setSelectedIssueRequest] = useState(0);
+  const [selectedActionStatus, setSelectedActionStatus] = useState<
+    "Completed" | "Failed" | null
+  >(null);
+
+  const filterActionsByStatus = (status: "Completed" | "Failed") => {
+    setSelectedActionStatus((current) => (current === status ? null : status));
+  };
 
   return (
     <Tabs
@@ -86,6 +93,9 @@ export function MissionInsightsReportTabs({
             }}
             replayTime={replayTime}
             seekNotice={seekNotice}
+            onFilterActionsByStatus={filterActionsByStatus}
+            onStatusFilterChange={setSelectedActionStatus}
+            selectedActionStatus={selectedActionStatus}
             onSeek={(time, label) => {
               if (time !== null) onSeek(time, label);
             }}

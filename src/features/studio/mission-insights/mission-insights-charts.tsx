@@ -1,7 +1,8 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bar,
   BarChart,
+  Brush,
   CartesianGrid,
   Cell,
   Line,
@@ -129,6 +130,11 @@ export function MissionInsightsTelemetryCharts({
   currentTime: number;
   onSeek: (time: number) => void;
 }) {
+  const chartZoomRef = useRef<HTMLDivElement>(null);
+  const [brushRange, setBrushRange] = useState<{
+    startIndex: number;
+    endIndex: number;
+  } | null>(null);
   const { data, intervals } = useMemo(() => {
     const altitude: TimedValue[] = replayTimeline.samples.map((sample) => ({
       time: sample.t,
@@ -187,6 +193,89 @@ export function MissionInsightsTelemetryCharts({
       intervals: obstacleIntervals(),
     };
   }, []);
+  const timelineData = useMemo(
+    () =>
+      data.filter(
+        (point) =>
+          point.time >= 0 && point.time <= replayTimeline.durationSeconds,
+      ),
+    [data],
+  );
+  const startIndex = Math.min(
+    brushRange?.startIndex ?? 0,
+    timelineData.length - 1,
+  );
+  const endIndex = Math.max(
+    startIndex,
+    Math.min(
+      brushRange?.endIndex ?? timelineData.length - 1,
+      timelineData.length - 1,
+    ),
+  );
+  const isZoomed = startIndex > 0 || endIndex < timelineData.length - 1;
+  const rangeStart = isZoomed ? (timelineData[startIndex]?.time ?? 0) : 0;
+  const rangeEnd = isZoomed
+    ? (timelineData[endIndex]?.time ?? replayTimeline.durationSeconds)
+    : replayTimeline.durationSeconds;
+  const changeZoom = (factor: number, requestedCenter?: number) => {
+    const total = timelineData.length;
+    const currentSpan = endIndex - startIndex + 1;
+    const nextSpan = Math.max(
+      2,
+      Math.min(total, Math.round(currentSpan * factor)),
+    );
+    const foundCenter = timelineData.findIndex(
+      (point) => point.time >= currentTime,
+    );
+    const currentCenter = Math.max(
+      startIndex,
+      Math.min(
+        endIndex,
+        requestedCenter ??
+          (isZoomed
+            ? Math.round((startIndex + endIndex) / 2)
+            : Math.max(0, foundCenter)),
+      ),
+    );
+    const anchorRatio =
+      endIndex === startIndex
+        ? 0.5
+        : (currentCenter - startIndex) / (endIndex - startIndex);
+    const nextStart = Math.max(
+      0,
+      Math.min(
+        total - nextSpan,
+        Math.round(currentCenter - anchorRatio * (nextSpan - 1)),
+      ),
+    );
+    const nextEnd = nextStart + nextSpan - 1;
+    setBrushRange(
+      nextSpan >= total ? null : { startIndex: nextStart, endIndex: nextEnd },
+    );
+  };
+  const handleTelemetryWheel = (event: WheelEvent) => {
+    event.preventDefault();
+    const bounds = chartZoomRef.current?.getBoundingClientRect();
+    if (!bounds) return;
+    const pointerRatio = Math.max(
+      0,
+      Math.min(1, (event.clientX - bounds.left) / Math.max(bounds.width, 1)),
+    );
+    const pointerTime = rangeStart + pointerRatio * (rangeEnd - rangeStart);
+    const pointerIndex = timelineData.findIndex(
+      (point) => point.time >= pointerTime,
+    );
+    changeZoom(
+      event.deltaY < 0 ? 0.8 : 1.25,
+      pointerIndex < 0 ? timelineData.length - 1 : pointerIndex,
+    );
+  };
+  useEffect(() => {
+    const element = chartZoomRef.current;
+    if (!element) return;
+    element.addEventListener("wheel", handleTelemetryWheel, { passive: false });
+    return () => element.removeEventListener("wheel", handleTelemetryWheel);
+  }, [handleTelemetryWheel]);
   const config: ChartConfig = {
     altitudeLane: { label: "Altitude (m)", color: "var(--chart-1)" },
     speedLane: { label: "Speed (m/s)", color: "var(--chart-2)" },
@@ -207,99 +296,132 @@ export function MissionInsightsTelemetryCharts({
       >
         Shared replay telemetry
       </h3>
-      <ChartContainer
-        className="h-44 min-w-0 w-full border border-border pr-3"
-        config={config}
-        aria-label="Altitude, speed, and nearest depth over shared replay time; click chart to seek"
-      >
-        <LineChart
-          data={data}
-          accessibilityLayer
-          onClick={(state) => {
-            const activeTime = Number(state?.activeLabel);
-            if (Number.isFinite(activeTime)) onSeek(activeTime);
-          }}
-          margin={{ left: 4, right: 12, top: 4, bottom: 0 }}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span
+          className="text-sm tabular-nums text-muted-foreground"
+          aria-live="polite"
         >
-          {intervals.map(({ start, end }) => (
-            <ReferenceArea
-              key={`${start}-${end}`}
-              x1={start}
-              x2={end}
-              y1={0}
-              y2={3}
-              fill="var(--destructive)"
-              fillOpacity={0.12}
-              ifOverflow="hidden"
+          Timeline range: {rangeStart.toFixed(1)}–{rangeEnd.toFixed(1)} s
+        </span>
+      </div>
+      <div className="min-w-0 overscroll-contain" ref={chartZoomRef}>
+        <ChartContainer
+          className="h-56 min-w-0 w-full border border-border pr-3"
+          config={config}
+          aria-label="Altitude, speed, and nearest depth over shared replay time; use the mouse wheel to zoom, drag the range brush to pan, and click to seek"
+        >
+          <LineChart
+            data={timelineData}
+            accessibilityLayer
+            onClick={(state) => {
+              const activeTime = Number(state?.activeLabel);
+              if (Number.isFinite(activeTime)) onSeek(activeTime);
+            }}
+            margin={{ left: 4, right: 12, top: 4, bottom: 0 }}
+          >
+            {intervals.map(({ start, end }) => (
+              <ReferenceArea
+                key={`${start}-${end}`}
+                x1={start}
+                x2={end}
+                y1={0}
+                y2={3}
+                fill="var(--destructive)"
+                fillOpacity={0.12}
+                ifOverflow="hidden"
+              />
+            ))}
+            <CartesianGrid
+              horizontal={false}
+              vertical
+              stroke="var(--border)"
+              strokeDasharray="3 3"
             />
-          ))}
-          <CartesianGrid
-            horizontal={false}
-            vertical
-            stroke="var(--border)"
-            strokeDasharray="3 3"
-          />
-          <ReferenceLine y={1} stroke="var(--border)" />
-          <ReferenceLine y={2} stroke="var(--border)" />
-          <XAxis
-            dataKey="time"
-            type="number"
-            domain={[0, replayTimeline.durationSeconds]}
-            tickFormatter={timeFormatter}
-            tickLine={false}
-            axisLine={false}
-          />
-          <YAxis
-            width={154}
-            domain={[0, 3]}
-            ticks={[0.5, 1.5, 2.5]}
-            tickLine={false}
-            axisLine={false}
-            tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
-            tickFormatter={(value) =>
-              ({
-                0.5: "Nearest depth (m)",
-                1.5: "Speed (m/s)",
-                2.5: "Altitude (m)",
-              })[value as 0.5 | 1.5 | 2.5] ?? ""
-            }
-          />
-          <ChartTooltip content={<TelemetryTooltip />} />
-          <ReferenceLine
-            x={currentTime}
-            stroke="var(--foreground)"
-            strokeDasharray="4 4"
-          />
-          <Line
-            type="monotone"
-            dataKey="altitudeLane"
-            name="Altitude"
-            stroke="var(--color-altitudeLane)"
-            strokeWidth={1.75}
-            dot={false}
-            isAnimationActive={false}
-          />
-          <Line
-            type="monotone"
-            dataKey="speedLane"
-            name="Speed"
-            stroke="var(--color-speedLane)"
-            strokeWidth={1.75}
-            dot={false}
-            isAnimationActive={false}
-          />
-          <Line
-            type="monotone"
-            dataKey="nearestDepthLane"
-            name="Nearest depth"
-            stroke="var(--color-nearestDepthLane)"
-            strokeWidth={1.75}
-            dot={false}
-            connectNulls={false}
-            isAnimationActive={false}
-          />
-        </LineChart>
-      </ChartContainer>
+            <ReferenceLine y={1} stroke="var(--border)" />
+            <ReferenceLine y={2} stroke="var(--border)" />
+            <XAxis
+              dataKey="time"
+              type="number"
+              domain={[rangeStart, rangeEnd]}
+              allowDataOverflow
+              tickFormatter={timeFormatter}
+              tickLine={false}
+              axisLine={false}
+            />
+            <YAxis
+              width={154}
+              domain={[0, 3]}
+              ticks={[0.5, 1.5, 2.5]}
+              tickLine={false}
+              axisLine={false}
+              tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+              tickFormatter={(value) =>
+                ({
+                  0.5: "Nearest depth (m)",
+                  1.5: "Speed (m/s)",
+                  2.5: "Altitude (m)",
+                })[value as 0.5 | 1.5 | 2.5] ?? ""
+              }
+            />
+            <ChartTooltip content={<TelemetryTooltip />} />
+            <ReferenceLine
+              x={currentTime}
+              stroke="var(--foreground)"
+              strokeDasharray="4 4"
+            />
+            <Line
+              type="monotone"
+              dataKey="altitudeLane"
+              name="Altitude"
+              stroke="var(--color-altitudeLane)"
+              strokeWidth={1.75}
+              dot={false}
+              isAnimationActive={false}
+            />
+            <Line
+              type="monotone"
+              dataKey="speedLane"
+              name="Speed"
+              stroke="var(--color-speedLane)"
+              strokeWidth={1.75}
+              dot={false}
+              isAnimationActive={false}
+            />
+            <Line
+              type="monotone"
+              dataKey="nearestDepthLane"
+              name="Nearest depth"
+              stroke="var(--color-nearestDepthLane)"
+              strokeWidth={1.75}
+              dot={false}
+              connectNulls={false}
+              isAnimationActive={false}
+            />
+            <Brush
+              dataKey="time"
+              height={24}
+              travellerWidth={8}
+              aria-label="Select telemetry time range"
+              startIndex={startIndex}
+              endIndex={endIndex}
+              onChange={(range) => {
+                if (
+                  typeof range?.startIndex === "number" &&
+                  typeof range.endIndex === "number"
+                ) {
+                  setBrushRange({
+                    startIndex: range.startIndex,
+                    endIndex: range.endIndex,
+                  });
+                }
+              }}
+              fill="var(--muted)"
+              stroke="var(--border)"
+              tickFormatter={timeFormatter}
+            />
+          </LineChart>
+        </ChartContainer>
+      </div>
       <ul className="m-0 flex list-none flex-wrap items-center gap-x-4 gap-y-1 p-0 text-xs text-muted-foreground">
         <li className="flex items-center gap-1.5">
           <span className="size-2 rounded-full bg-(--chart-1)" /> Altitude (m)

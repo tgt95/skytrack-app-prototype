@@ -2852,7 +2852,8 @@
       "lvl": "INFO",
       "seg": "takeoff(1.5m)",
       "tag": "TARGET_REACHED",
-      "msg": "TARGET REACHED (TIGHT)! dist_actual=0.287m tol=0.30m speed=0.089m/s tight_held=0.42s loose_held=0.42s"
+      "msg": "TARGET REACHED (TIGHT)! dist_actual=0.287m tol=0.30m speed=0.089m/s tight_held=0.42s loose_held=0.42s",
+      "artifactIds": ["art_leeville_capture_001"]
     },
     {
       "t": 6.772,
@@ -2894,7 +2895,8 @@
       "lvl": "INFO",
       "seg": "fly_to(N1.0,E0.0,1.5m)",
       "tag": "TARGET_REACHED",
-      "msg": "TARGET REACHED (TIGHT)! dist_actual=0.100m tol=0.30m speed=0.146m/s tight_held=0.22s loose_held=0.22s"
+      "msg": "TARGET REACHED (TIGHT)! dist_actual=0.100m tol=0.30m speed=0.146m/s tight_held=0.22s loose_held=0.22s",
+      "artifactIds": ["art_leeville_capture_002"]
     },
     {
       "t": 13.11,
@@ -3097,7 +3099,8 @@
       "lvl": "INFO",
       "seg": "fly_to(N0.0,E7.0,1.5m)",
       "tag": "TARGET_REACHED",
-      "msg": "TARGET REACHED (TIGHT)! dist_actual=0.145m tol=0.30m speed=0.085m/s tight_held=0.33s loose_held=0.33s"
+      "msg": "TARGET REACHED (TIGHT)! dist_actual=0.145m tol=0.30m speed=0.085m/s tight_held=0.33s loose_held=0.33s",
+      "artifactIds": ["art_leeville_capture_003"]
     },
     {
       "t": 36.157,
