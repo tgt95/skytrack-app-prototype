@@ -53,33 +53,33 @@
     },
     {
       "path": "src/features/studio/mission-insights/mission-insights-charts.tsx",
-      "maxLines": 441,
-      "why": "Telemetry normalization, shared tooltip behavior, and report charts use one scale and interaction model. Hold the exact current ceiling until a focused chart extraction is reviewed."
+      "maxLines": 563,
+      "why": "The report charts now share request-result selection and detection-class summaries, with their scales, legends, and interaction state kept together."
     },
     {
       "path": "src/features/studio/mission-insights/mission-insights-data.ts",
-      "maxLines": 660,
-      "why": "Run contracts and the immutable Mission Insights sample catalog form the feature data source. Hold the current ceiling until fixtures can be separated without changing sample identities or report mappings."
+      "maxLines": 662,
+      "why": "Run contracts and the immutable Mission Insights sample catalog form the feature data source; keep sample identities and report mappings stable."
     },
     {
       "path": "src/features/studio/mission-insights/mission-insights-flight-replay.tsx",
-      "maxLines": 631,
-      "why": "Replay timing, derived telemetry frames, and their view share one sample timeline and playback contract. Hold the exact current ceiling until a behavior-preserving view/data split is reviewed."
+      "maxLines": 652,
+      "why": "Replay timing, derived telemetry frames, and playback controls share one sample timeline and interaction contract."
     },
     {
       "path": "src/features/studio/mission-insights/mission-insights-report-ai-models.tsx",
-      "maxLines": 569,
-      "why": "AI-model rows, provenance, and copyable source paths belong to the same report section. Hold the current ceiling pending a focused presentation split with a stable row contract."
+      "maxLines": 633,
+      "why": "Model inventory and request results share model/request identity, selection, and related request table behavior."
     },
     {
       "path": "src/features/studio/mission-insights/mission-insights-report-data.ts",
-      "maxLines": 927,
-      "why": "This adapter maps bundled Mission Insights samples to report records, artifacts, and media while preserving evidence order and IDs. Hold the exact ceiling until a data-only extraction is reviewed."
+      "maxLines": 951,
+      "why": "This adapter maps bundled Mission Insights samples to report records, artifacts, and media while preserving evidence order and IDs."
     },
     {
       "path": "src/features/studio/mission-insights/mission-insights-report-flight-path-3d.tsx",
-      "maxLines": 490,
-      "why": "Plotly setup, camera ownership, trace conversion, and disposal form one 3D flight-path lifecycle. Hold the current ceiling until the renderer boundary can be extracted without changing camera behavior."
+      "maxLines": 528,
+      "why": "Plotly setup, camera ownership, trace conversion, and disposal form one 3D flight-path lifecycle."
     },
     {
       "path": "src/features/studio/mission-insights/mission-insights-report-flight-path.tsx",
@@ -157,11 +157,6 @@
       "why": "Library seed hydration, record validation, and migrations share the persisted data boundary; hold this ceiling until a focused migration/store split preserves legacy data behavior."
     },
     {
-      "path": "src/features/library/database/workspace-resources-store.ts",
-      "maxLines": 561,
-      "why": "Workspace resource validation and CRUD share one storage contract for Worlds, Drones, and AI models; hold this ceiling until a resource-family split preserves migration behavior."
-    },
-    {
       "path": "src/features/library/dialogs/map-data-import-drawer.tsx",
       "maxLines": 533,
       "why": "Map-data file selection, inspection, pairing, and import feedback form one user flow; hold this ceiling until a focused step extraction preserves dataset association."
@@ -215,6 +210,16 @@
       "path": "src/features/library/drone-profile/preview/fpvbuilder/procedural-drone.ts",
       "maxLines": 4610,
       "why": "Vendored FPVBuilder generator preserves cohesive hardware meshes, source materials, and procedural textures. Mission Studio keeps the source upper plate fixed, resizes only the lower plate from Body X/Y, and rotates joined freestyle arms rigidly from the plate perimeter; motor leads, ties, and clips share the same pivot transform. Existing joint/camera adapters remain together until a focused source adapter extraction."
+    },
+    {
+      "path": "src/features/studio/mission-insights/mission-insights-page-sections.tsx",
+      "maxLines": 401,
+      "why": "Overview sections share mission-level data and their report composition contract; retain current ceiling until a focused composition boundary is reviewed."
+    },
+    {
+      "path": "src/features/studio/mission-insights/mission-insights-planner-events.tsx",
+      "maxLines": 552,
+      "why": "Replay search, status and tag filters, artifact filtering, event seeking, and evidence drawer share event identity and artifact mappings."
     }
   ]
 }

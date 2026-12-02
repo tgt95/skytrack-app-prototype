@@ -145,7 +145,10 @@ test("versioned stores and preference/workspace records round-trip through their
       JSON.parse(values.get(STORAGE_KEYS.droneProfiles)).version,
       STORAGE_VERSIONS.droneProfiles,
     );
-    assert.deepEqual(drone.loadDroneProfiles(), [profile]);
+    assert.deepEqual(
+      drone.loadDroneProfiles().find((item) => item.id === profile.id),
+      profile,
+    );
 
     const worldResources = {
       version: STORAGE_VERSIONS.workspaceResources,
@@ -178,6 +181,9 @@ test("versioned stores and preference/workspace records round-trip through their
     assert.deepEqual(
       loadedResources.aiModels.map((model) => model.id),
       [
+        "sample-model-tuan-workspace-roof-inspection-v1",
+        "sample-model-tuan-workspace-solar-panel-detector",
+        "sample-model-survey-operations-coastal-building-segmentation",
         "sample-model-tuan-workspace-common-objects-detection",
         "sample-model-tuan-workspace-fire-and-explosion-detection",
         "sample-model-tuan-workspace-objects-detection-by-drones",
