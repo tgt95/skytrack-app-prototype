@@ -20,7 +20,7 @@ import {
 
 export interface ZoneDraftPanelProps {
   className?: string;
-  kind: "area" | "avoid";
+  kind: "area" | "avoid" | "inclusion" | "noLanding";
   shape: "polygon" | "cylinder";
   pointCount: number;
   canCommit: boolean;
@@ -56,23 +56,13 @@ export function ZoneDraftPanel({
   return (
     <section
       className={`ms-inspector box-border flex h-full min-h-0 w-full min-w-0 flex-col gap-0 overflow-hidden ${className}`}
-      aria-label={`${kind === "area" ? "Area" : "Avoid zone"} drawing settings`}
+      aria-label={`${kind === "area" ? "Area" : kind === "avoid" ? "Exclusion zone" : kind === "inclusion" ? "Inclusion zone" : "No landing zone"} drawing settings`}
       data-testid="ms-zone-draft-panel"
     >
       <header className="sticky top-0 z-2 w-full min-w-0 border-b border-border bg-(--card) p-4">
         <h2 className="m-0 flex items-center gap-2 text-lg font-semibold">
-          {kind === "area" ? (
-            <AreaIcon
-              aria-hidden="true"
-              className="ms-route-icon w-4 h-4 text-foreground shrink-0"
-            />
-          ) : (
-            <AvoidZoneIcon
-              aria-hidden="true"
-              className="ms-route-icon w-4 h-4 text-foreground shrink-0"
-            />
-          )}
-          {kind === "area" ? "New area" : "New avoid zone"}
+          {kind === "area" ? <AreaIcon aria-hidden="true" className="ms-route-icon w-4 h-4 text-foreground shrink-0" /> : <AvoidZoneIcon aria-hidden="true" className="ms-route-icon w-4 h-4 text-foreground shrink-0" />}
+          {kind === "area" ? "New area" : kind === "avoid" ? "New exclusion zone" : kind === "inclusion" ? "New inclusion zone" : "New no landing zone"}
         </h2>
       </header>
       <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto p-4">
@@ -88,8 +78,8 @@ export function ZoneDraftPanel({
                   ? "Choose Cylinder, then click the map to place its center."
                   : "Move the pointer to set the radius, then commit the area."
                 : pointCount === 0
-                  ? "Choose Polygon, then click the map to draw the outline."
-                  : `${pointCount} point${pointCount === 1 ? "" : "s"} placed. Commit the area when the outline is valid.`}
+                  ? `Choose Polygon, then click the map to draw the ${kind === "area" ? "area" : "zone"} outline.`
+                  : `${pointCount} point${pointCount === 1 ? "" : "s"} placed. Commit the ${kind === "area" ? "area" : "zone"} when the outline is valid.`}
             </p>
             <FieldRoot className="gap-1.5">
               <FieldLabel id={footprintShapeLabelId}>
@@ -304,7 +294,7 @@ export function ZoneDraftPanel({
               </div>
             </FieldRoot>
           </>
-        ) : (
+        ) : kind === "avoid" ? (
           <>
             <Tabs
               value={avoid.type}
@@ -318,7 +308,7 @@ export function ZoneDraftPanel({
                 variant="filled"
                 size="sm"
                 width="full"
-                aria-label="Avoid zone type"
+                aria-label="Exclusion zone type"
               >
                 <TabsTab value="obstacle">Obstacle</TabsTab>
                 <TabsTab value="privacy">People / Privacy</TabsTab>
@@ -485,6 +475,13 @@ export function ZoneDraftPanel({
               </div>
             </FieldRoot>
           </>
+        ) : (
+          <p className="m-0 text-sm text-muted-foreground leading-[1.5]">
+            {kind === "inclusion"
+              ? "The drone must stay inside this boundary for the full mission."
+              : "The drone may fly over this boundary, but cannot land inside it."}
+            {" "}{pointCount} point{pointCount === 1 ? "" : "s"} placed. Close and commit the polygon when it is valid.
+          </p>
         )}
       </div>
       <footer className="sticky bottom-0 flex w-full min-w-0 justify-end gap-2 border-t border-border bg-card p-3">
@@ -497,7 +494,7 @@ export function ZoneDraftPanel({
           onClick={onCommit}
           disabled={!canCommit}
         >
-          {`Commit ${kind === "area" ? "area" : "avoid zone"}`}
+          {`Commit ${kind === "area" ? "area" : kind === "avoid" ? "exclusion zone" : kind === "inclusion" ? "inclusion zone" : "no landing zone"}`}
         </Button>
       </footer>
     </section>

@@ -4,7 +4,6 @@ import {
   vehicleSpecOf,
   type AvoidZone,
   type CameraActionKind,
-  type EnuVec,
   type MissionArea,
   type MissionMapSceneLayer,
   type MissionSequenceItem,
@@ -15,8 +14,8 @@ import {
 } from './mission-types'
 import { normalizeMissionRoutes } from './mission-sequence'
 import { actionCount, isValidGeoOrigin } from './geo-math'
-import { generateAreaScan, isValidRing, pointInRing, polylineIntersectsRing } from './area-scan'
-import { avoidBaseM, avoidTopM, isAuthoredWaypoint } from './avoid-detour'
+import { generateAreaScan, isValidRing } from './area-scan'
+import { validateZoneRules } from './mission-zone-validation'
 
 export function validateMission(mission: StudioMission): ValidationIssue[] {
   const issues: ValidationIssue[] = []
@@ -48,47 +47,7 @@ export function validateMission(mission: StudioMission): ValidationIssue[] {
       issues.push({ id: `area-scan-${area.id}`, level: 'error', message: `Area “${area.label}” has no scan lanes. Reduce padding or change line spacing.`, target: { kind: 'area', id: area.id } })
     }
   }
-  const routeLine: EnuVec[] = [...mission.waypoints]
-  for (const avoid of mission.avoids) {
-    if (!isValidRing(avoid.points)) {
-      issues.push({
-        id: `avoid-${avoid.id}`,
-        level: 'error',
-        message: `Avoid zone “${avoid.label}” needs a closed polygon with 3 or more non-crossing vertices.`,
-        target: { kind: 'avoid', id: avoid.id }
-      })
-      continue
-    }
-    const top = avoidTopM(avoid)
-    if (top <= 0) continue
-    const base = avoidBaseM(avoid)
-    let insideBlocked = false
-    for (const wp of mission.waypoints) {
-      if (!isAuthoredWaypoint(wp)) continue
-      if (wp.z <= top && wp.z >= base && pointInRing({ x: wp.x, y: wp.y }, avoid.points)) {
-        issues.push({
-          id: `avoid-inside-${avoid.id}-${wp.id}`,
-          level: 'error',
-          message: `Waypoint ${wp.seq} is inside Avoid volume “${avoid.label}” below ${top.toFixed(1)} m. Move it outside the footprint or above that altitude. Authored route preserved.`,
-          target: { kind: 'waypoint', id: wp.id }
-        })
-        insideBlocked = true
-      }
-    }
-    const crossesVolume = routeLine.some((point) => point.z <= top && point.z >= base && pointInRing(point, avoid.points)) ||
-      routeLine.slice(1).some((point, index) => {
-        const previous = routeLine[index]
-        return Math.min(previous.z, point.z) <= top && Math.max(previous.z, point.z) >= base && polylineIntersectsRing([{ x: previous.x, y: previous.y }, { x: point.x, y: point.y }], avoid.points)
-      })
-    if (crossesVolume && !insideBlocked) {
-      issues.push({
-        id: `avoid-x-${avoid.id}`,
-        level: 'error',
-        message: `Route enters Avoid volume “${avoid.label}” or its ${(avoid.clearanceM ?? 2).toFixed(1)} m clearance. Move route or resize zone.`,
-        target: { kind: 'avoid', id: avoid.id }
-      })
-    }
-  }
+  issues.push(...validateZoneRules(mission))
   if (actionCount(mission) === 0 && mission.waypoints.length >= 2) {
     issues.push({
       id: 'no-action',
@@ -236,6 +195,7 @@ function isZone(value: unknown): value is MissionArea | AvoidZone {
   if (value.shape !== undefined && value.shape !== 'polygon' && value.shape !== 'cylinder') return false
   if (value.center !== undefined && !isPoint(value.center)) return false
   if (value.radiusM !== undefined && !isFiniteNumber(value.radiusM)) return false
+  if (value.zoneKind !== undefined && !['exclusion', 'inclusion', 'noLanding'].includes(value.zoneKind as string)) return false
   if (value.scanLines !== undefined && (!Array.isArray(value.scanLines) ||
       !value.scanLines.every((line) => Array.isArray(line) && line.every(isPoint)))) return false
   return ['lineSpacingM', 'orientationDeg', 'paddingM', 'baseAltM', 'heightM', 'clearanceM']
@@ -468,6 +428,7 @@ export function missionFromSnapshot(raw: string): StudioMission {
   })
   mission.avoids = (mission.avoids ?? []).map((avoid) => ({
     ...avoid,
+    zoneKind: avoid.zoneKind ?? 'exclusion',
     heightM: avoid.heightM ?? 15,
     clearanceM: avoid.clearanceM ?? 2,
     baseAltM: avoid.baseAltM ?? 0

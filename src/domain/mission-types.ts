@@ -1,14 +1,14 @@
 /* Core Mission Studio domain types, defaults, and shared model helpers. */
+import type { MissionZoneKind, ZoneTool } from './mission-zone-types'
+export { isZoneTool, zoneKindForTool, zoneKindOf, type MissionZoneKind, type ZoneTool } from './mission-zone-types'
 
 export interface EnuPoint {
   x: number;
   y: number;
 }
-
 export interface EnuVec extends EnuPoint {
   z: number;
 }
-
 /** Per-mission geographic origin (latitude/longitude, degrees) anchoring the
     local ENU frame to the globe. Optional for backward compatibility: missions
     without one use `DEFAULT_MISSION_ORIGIN` (the legacy fixed mock site).
@@ -21,12 +21,10 @@ export interface GeoOrigin {
   /** Provider credit captured when this site was selected by address search. */
   attribution?: GeoAttribution;
 }
-
 export interface GeoAttribution {
   label: string;
   href: string;
 }
-
 /** Elevation grid used to shape the globe inside its georeferenced coverage. */
 export interface MissionTerrainLayer {
   sourceFileName: string;
@@ -221,12 +219,13 @@ export function getAreaFlightAltitudeM(
 }
 
 export interface AvoidZone extends PolyZone {
+  /** Missing legacy value means exclusion. */
+  zoneKind?: MissionZoneKind;
   heightM?: number;
   clearanceM?: number;
-  /** Saved base altitude (m, >= 0). heightM extrudes upward from this base.
-      Absent/legacy means ground (0). */
+  /** Height extrudes from base; absent legacy base means ground. */
   baseAltM?: number;
-  /** Avoid category: Obstacle or People / Privacy */
+  /** Obstacle or People / Privacy. */
   type?: "obstacle" | "privacy";
 }
 
@@ -410,7 +409,7 @@ export function vehicleSpecOf(label: string): VehicleSpec | undefined {
   return VEHICLES.find((v) => v.label === label);
 }
 
-export type SceneTool = "select" | "home" | "area" | "route" | "avoid";
+export type SceneTool = "select" | "home" | "area" | "route" | ZoneTool;
 
 export interface SceneSelection {
   kind: "waypoint" | "area" | "avoid" | "spawn";

@@ -52,7 +52,7 @@ export function StudioShellSceneViewport({
   const { plan, sim } = simulation;
   const { sceneRef, previewPositionRef, previewCaptureRef,
     onSceneReadinessChange } = scene;
-  const drawingActive = tool === "route" || tool === "area" || tool === "avoid";
+  const drawingActive = tool === "route" || tool === "area" || tool === "avoid" || tool === "inclusion" || tool === "noLanding";
   const editModeActive = stage === "design" &&
     (drawingActive || ui.detailEditActive);
   const simActive = stage === "simulation";
@@ -96,7 +96,9 @@ export function StudioShellSceneViewport({
         },
         onPickZone: (kind, id) => {
           ui.setSelection({ kind, id });
-          ui.say(`${kind === "area" ? "Area" : "Avoid zone"} selected.`);
+          const zone = mission.avoids.find((item) => item.id === id);
+          const label = kind === "area" ? "Area" : zone?.zoneKind === "inclusion" ? "Inclusion zone" : zone?.zoneKind === "noLanding" ? "No landing zone" : "Exclusion zone";
+          ui.say(`${label} selected.`);
         },
         onClearSelection: () => ui.setSelection(null),
         onScenePoint: commands.onScenePoint,

@@ -7,6 +7,7 @@ import {
   type StudioMission,
   type Waypoint
 } from './mission-types'
+import { zoneKindOf } from './mission-types'
 import { renumber } from './mission-sequence'
 import { isValidRing, pointInRing, polylineIntersectsRing } from './area-scan'
 
@@ -20,6 +21,7 @@ export function avoidBaseM(avoid: AvoidZone): number {
 }
 
 export function avoidTopM(avoid: AvoidZone): number {
+  if (zoneKindOf(avoid) !== 'exclusion') return 0
   return avoidBaseM(avoid) + Math.max(0, avoid.heightM ?? 15) + Math.max(0, avoid.clearanceM ?? 2)
 }
 
@@ -115,6 +117,7 @@ export function withAvoidDetours(mission: StudioMission, priorDetours: Waypoint[
   for (let pass = 0; pass < 4; pass += 1) {
     let insertedAny = false
     for (const avoid of mission.avoids) {
+      if (zoneKindOf(avoid) !== 'exclusion') continue
       if (!isValidRing(avoid.points)) continue
       const top = avoidTopM(avoid)
       if (top <= 0) continue

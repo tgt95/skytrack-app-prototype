@@ -8,7 +8,7 @@
    order, drill depth and hover thresholds. */
 
 import type { Cartesian2, Cartesian3, Viewer } from 'cesium'
-import { missionOrigin, type SceneTool, type StudioMission } from '@/domain/mission-model'
+import { isZoneTool, missionOrigin, type SceneTool, type StudioMission } from '@/domain/mission-model'
 import {
   avoidHandleId, enuToLngLat, isWaypointGroundGuideEntity, lngLatToEnu, pendingInsertIndex, pendingPointIndex, photoWaypointId, routeInsertIndex, waypointId, zoneId
 } from './mission-scene-helpers'
@@ -56,7 +56,7 @@ export function createHoverFlow(deps: HoverFlowDeps): (movement: { endPosition: 
     if (viewer.isDestroyed()) return
     const endPosition = canvasPosition(movement.endPosition)
     const drawTool = toolRef.current
-    if ((drawTool === 'area' || drawTool === 'avoid') && !simActiveRef.current) {
+    if ((drawTool === 'area' || isZoneTool(drawTool)) && !simActiveRef.current) {
       const cartesian = surface.pickAtDrawingAltitude(endPosition, drawTool)
       if (cartesian) {
         const carto = Cesium.Cartographic.fromCartesian(cartesian)

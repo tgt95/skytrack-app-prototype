@@ -39,7 +39,8 @@ const SCENE_FALLBACKS = {
   '--primary': '#7357FF',
   '--destructive': '#e5484d',
   '--muted-foreground': '#667085',
-  '--warning': '#c2410c'
+  '--warning': '#c2410c',
+  '--success': '#16a34a'
 } as const
 
 export type SceneToken = keyof typeof SCENE_FALLBACKS

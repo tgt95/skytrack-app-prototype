@@ -218,7 +218,7 @@ export default function StudioMapOverlays({
           )}
         </ToggleGroup>
       </div>
-      {drawing && stage === "design" && tool === "avoid" ? (
+      {drawing && stage === "design" && (tool === "avoid" || tool === "inclusion" || tool === "noLanding") ? (
         <div
           className=" flex-[0_0_auto] flex items-center justify-between gap-2.5 py-1.5 px-3 border-b border-b-border bg-(--card) text-xs"
           role="status"
@@ -231,7 +231,7 @@ export default function StudioMapOverlays({
             {tool === "avoid" ? (
               <Toolbar
                 orientation="horizontal"
-                aria-label="Avoid-zone footprint shape"
+                aria-label="Exclusion-zone footprint shape"
                 className="flex-[0_0_auto]"
               >
                 <ToolbarGroup>
@@ -276,7 +276,7 @@ export default function StudioMapOverlays({
                 ? pendingCount === 0
                   ? "Click the scene to place the center; move and click the check to set radius."
                   : "Move the pointer to set the radius, then click the check to finish."
-                : `Avoid-zone — ${pendingCount} point${
+                : `${tool === "avoid" ? "Exclusion zone" : tool === "inclusion" ? "Inclusion zone" : "No landing zone"} — ${pendingCount} point${
                     pendingCount === 1 ? "" : "s"
                   } placed. Close the outline at point 1.`}
             </span>

@@ -135,7 +135,7 @@ export function useMissionKeyboard(
       const canCommitDraft =
         current.tool === "route"
           ? current.pending.length >= 2
-          : (current.tool === "area" || current.tool === "avoid") &&
+          : (current.tool === "area" || current.tool === "avoid" || current.tool === "inclusion" || current.tool === "noLanding") &&
               current.pendingShape === "polygon"
             ? current.pending.length >= 3 && isValidRing(current.pending)
             : (current.tool === "area" || current.tool === "avoid") &&
@@ -154,7 +154,9 @@ export function useMissionKeyboard(
         current.appTab === "plan" &&
         (current.tool === "route" ||
           current.tool === "area" ||
-          current.tool === "avoid") &&
+          current.tool === "avoid" ||
+          current.tool === "inclusion" ||
+          current.tool === "noLanding") &&
         !event.isComposing &&
         event.keyCode !== 229 &&
         !event.repeat &&

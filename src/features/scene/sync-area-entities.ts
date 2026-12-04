@@ -2,6 +2,7 @@ import {
   generateAreaScan,
   generateAreaTraversal,
   getAreaFlightAltitudeM,
+  zoneKindOf,
 } from "@/domain/mission-model";
 import {
   enuToLngLat,
@@ -39,13 +40,15 @@ export function addAreaAndAvoidEntities({
     ring: { x: number; y: number }[],
     extrudeM?: number,
     baseM?: number,
+    zoneKind?: "exclusion" | "inclusion" | "noLanding",
   ) => {
     if (ring.length < 3) return;
     const deg = ring.flatMap((p) => {
       const g = enuToLngLat(p.x, p.y, origin);
       return [g.lng, g.lat];
     });
-    const isAvoid = kind === "avoid";
+    const isAvoid = kind === "avoid" && zoneKind === "exclusion";
+    const colorToken = kind === "area" ? "--primary" : zoneKind === "inclusion" ? "--success" : zoneKind === "noLanding" ? "--warning" : "--destructive";
     const selected = selection?.kind === kind && selection.id === id;
     const height = Math.max(0, extrudeM ?? 0);
     // Footprints render at their saved base altitude (legacy 0 keeps the
@@ -61,9 +64,7 @@ export function addAreaAndAvoidEntities({
         // Height 0 means zero height: render a flat footprint, never a
         // positive-volume prism. Saved height stays clamped >= 0.
         extrudedHeight: isAvoid && height > 0 ? base + height : undefined,
-        material: isAvoid
-          ? cssColor("--destructive", selected ? 0.4 : 0.22)
-          : cssColor("--primary", selected ? 0.32 : 0.16),
+        material: cssColor(colorToken, selected ? 0.4 : 0.18),
         outline: false,
       },
     });
@@ -77,9 +78,7 @@ export function addAreaAndAvoidEntities({
       flat.push(firstGeo.lng, firstGeo.lat, heightM);
       return Cesium.Cartesian3.fromDegreesArrayHeights(flat);
     };
-    const outlineColor = isAvoid
-      ? cssColor("--destructive", 1)
-      : cssColor("--primary", 1);
+    const outlineColor = cssColor(colorToken, 1);
     viewer.entities.add({
       id: `ms-${kind}-outline-${id}`,
       polyline: {
@@ -134,6 +133,7 @@ export function addAreaAndAvoidEntities({
       avoid.points,
       avoid.heightM ?? 15,
       avoid.baseAltM ?? 0,
+      zoneKindOf(avoid),
     );
 
   // Area scan lanes: straight serpentine segments clipped inside the polygon.
@@ -222,6 +222,7 @@ export function addAreaAndAvoidEntities({
   // grabbable; the label always shows the saved height (>= 0). Line and
   // handle rise with the saved base altitude; drag edits height only.
   for (const avoid of mission.avoids) {
+    if (zoneKindOf(avoid) !== "exclusion") continue;
     if (avoid.points.length < 3) continue;
     const center = avoid.points.reduce(
       (acc, p) => ({

@@ -230,44 +230,52 @@ function pointOnSegment(point: EnuPoint, a: EnuPoint, b: EnuPoint): boolean {
   return dot >= -1e-6 && dot <= length2 + 1e-6
 }
 
-function insideOrOnRing(point: EnuPoint, ring: EnuPoint[]): boolean {
+export function pointOnOrInsideRing(point: EnuPoint, ring: EnuPoint[]): boolean {
   return pointInRing(point, ring) || ring.some((vertex, index) => pointOnSegment(point, vertex, ring[(index + 1) % ring.length]))
 }
 
 /** Return true only when every interior span of a connector stays within the polygon. */
-function segmentInsideRing(a: EnuPoint, b: EnuPoint, ring: EnuPoint[]): boolean {
+export function segmentWithinRingUnion(a: EnuPoint, b: EnuPoint, rings: EnuPoint[][]): boolean {
+  if (rings.length === 0) return false
   const dx = b.x - a.x
   const dy = b.y - a.y
   const length2 = dx * dx + dy * dy
   if (length2 < 1e-10) return true
   const cuts = [0, 1]
-  for (let index = 0; index < ring.length; index += 1) {
-    const c = ring[index]
-    const d = ring[(index + 1) % ring.length]
-    const ex = d.x - c.x
-    const ey = d.y - c.y
-    const denom = dx * ey - dy * ex
-    const cx = c.x - a.x
-    const cy = c.y - a.y
-    if (Math.abs(denom) > 1e-9) {
-      const t = (cx * ey - cy * ex) / denom
-      const u = (cx * dy - cy * dx) / denom
-      if (t >= -1e-8 && t <= 1 + 1e-8 && u >= -1e-8 && u <= 1 + 1e-8) cuts.push(Math.max(0, Math.min(1, t)))
-      continue
-    }
-    if (Math.abs(cx * dy - cy * dx) > 1e-7) continue
-    for (const point of [c, d]) {
-      const t = ((point.x - a.x) * dx + (point.y - a.y) * dy) / length2
-      if (t >= 0 && t <= 1) cuts.push(t)
+  for (const ring of rings) {
+    for (let index = 0; index < ring.length; index += 1) {
+      const c = ring[index]
+      const d = ring[(index + 1) % ring.length]
+      const ex = d.x - c.x
+      const ey = d.y - c.y
+      const denom = dx * ey - dy * ex
+      const cx = c.x - a.x
+      const cy = c.y - a.y
+      if (Math.abs(denom) > 1e-9) {
+        const t = (cx * ey - cy * ex) / denom
+        const u = (cx * dy - cy * dx) / denom
+        if (t >= -1e-8 && t <= 1 + 1e-8 && u >= -1e-8 && u <= 1 + 1e-8) cuts.push(Math.max(0, Math.min(1, t)))
+        continue
+      }
+      if (Math.abs(cx * dy - cy * dx) > 1e-7) continue
+      for (const point of [c, d]) {
+        const t = ((point.x - a.x) * dx + (point.y - a.y) * dy) / length2
+        if (t >= 0 && t <= 1) cuts.push(t)
+      }
     }
   }
   cuts.sort((left, right) => left - right)
   for (let index = 1; index < cuts.length; index += 1) {
     if (cuts[index] - cuts[index - 1] < 1e-8) continue
     const t = (cuts[index] + cuts[index - 1]) / 2
-    if (!insideOrOnRing({ x: a.x + dx * t, y: a.y + dy * t }, ring)) return false
+    const point = { x: a.x + dx * t, y: a.y + dy * t }
+    if (!rings.some((ring) => pointOnOrInsideRing(point, ring))) return false
   }
   return true
+}
+
+function segmentInsideRing(a: EnuPoint, b: EnuPoint, ring: EnuPoint[]): boolean {
+  return segmentWithinRingUnion(a, b, [ring])
 }
 
 function connectorInsideRing(from: EnuPoint, to: EnuPoint, ring: EnuPoint[]): EnuPoint[] {

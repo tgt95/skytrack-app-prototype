@@ -9,6 +9,7 @@ import {
 import { DesignPanelTabs } from "./panels/design-panel-tabs";
 import {
   windEnvironmentOf,
+  zoneKindOf,
   type CameraActionKind,
   type SceneSelection,
   type StudioMission,
@@ -32,6 +33,7 @@ import useDesignPanelState from "./use-design-panel-state";
 import { WindEnvironmentSettingsSubpage } from "./panels/wind-environment-settings-subpage";
 import { AreaEditPanel } from "./panels/area-edit-panel";
 import { useAreaEditActions } from "./use-area-edit-actions";
+import { FlightZoneCard } from "./panels/flight-zone-card";
 export { ZoneDraftPanel } from "./drawing/zone-draft-panel";
 
 export interface DesignPanelProps {
@@ -346,14 +348,13 @@ function DesignPanel(props: DesignPanelProps) {
                 onCancelAreaEdit={cancelAreaEdit}
                 onCommitAreaEdit={commitAreaEdit}
               />
-
               {mission.avoids
                 .filter(
                   (zone) =>
                     editingAreaId === null &&
                     (editingAvoidId === null || editingAvoidId === zone.id),
                 )
-                .map((zone) => (
+                .map((zone) => zoneKindOf(zone) !== "exclusion" ? <FlightZoneCard key={zone.id} zone={zone} onDelete={() => onDeleteZone("avoid", zone.id)} /> : (
                   <AvoidInspectorCard
                     key={zone.id}
                     zone={zone}
@@ -396,7 +397,7 @@ function DesignPanel(props: DesignPanelProps) {
                             item.id === zone.id ? nextDraft : item,
                           ),
                         },
-                        "Avoid zone updated.",
+                        "Exclusion zone updated.",
                       );
                       setEditingAvoidId(null);
                       setAvoidDraft(null);
@@ -404,7 +405,6 @@ function DesignPanel(props: DesignPanelProps) {
                     }}
                   />
                 ))}
-
               <MissionChecksCard
                 issues={issues}
                 hidden={editingAreaId !== null || editingAvoidId !== null}

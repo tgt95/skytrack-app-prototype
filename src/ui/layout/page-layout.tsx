@@ -197,7 +197,7 @@ export default function StudioShell({
     onSelectEvent,
   } = handlers;
 
-  const drawingActive = tool === "route" || tool === "area" || tool === "avoid";
+  const drawingActive = tool === "route" || tool === "area" || tool === "avoid" || tool === "inclusion" || tool === "noLanding";
   const hideStudioChrome = false;
 
   const openMissionDesignFromReport = useCallback(() => {
@@ -278,8 +278,10 @@ export default function StudioShell({
               orientation={appTabsOrientation}
               stageIsDesign={stage === "design"}
               tool={tool}
+              zoneMode={drawing.zoneMode}
               onAppTabChange={gotoAppTab}
               onToolChange={drawing.setTool}
+              onZoneModeChange={drawing.selectZoneMode}
               onClearPending={draftActions.clearPending}
               onClearDraftCursor={draftActions.clearCursor}
               onClearDraftClosure={draftActions.clearClosure}

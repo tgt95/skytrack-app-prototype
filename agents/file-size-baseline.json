@@ -132,11 +132,6 @@
       "why": "Core mission, map-scene, and terrain data contracts remain grouped at the domain boundary; hold this exact ceiling until a focused type-module split preserves public exports."
     },
     {
-      "path": "src/domain/mission-validation.ts",
-      "maxLines": 476,
-      "why": "Mission shape and planning constraints share validation helpers and error semantics; hold this exact ceiling until a focused validation split preserves rejection behavior."
-    },
-    {
       "path": "src/features/design/design-panel.tsx",
       "maxLines": 421,
       "why": "Design panel composes mission settings and related controls under one stable inspector contract; hold this exact ceiling until a focused panel split preserves interaction state."

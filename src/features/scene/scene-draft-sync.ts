@@ -82,6 +82,7 @@ export function syncDraftOverlay(
     // they share its height. Lift only temporary Area/Avoid outlines; saved
     // geometry and waypoint elevations keep their authored altitude.
     const draftOutlineAlt = draftTool === 'route' ? defaultDraftAlt : defaultDraftAlt + 1
+    const zoneColor: SceneToken = draftTool === 'inclusion' ? '--success' : draftTool === 'noLanding' ? '--warning' : draftTool === 'avoid' ? '--destructive' : '--primary'
     draftPoints.forEach((p, index) => {
       const g = enuToLngLat(p.x, p.y, origin)
       const alt = typeof p.z === 'number' ? p.z : defaultDraftAlt
@@ -91,7 +92,7 @@ export function syncDraftOverlay(
         point: (draftTool !== 'route' && shape === 'polygon' && closeAtStart && index === 0) ? undefined : {
           pixelSize: 9,
           color: Cesium.Color.WHITE,
-          outlineColor: cssColor('--primary', 1),
+          outlineColor: cssColor(zoneColor, 1),
           outlineWidth: 2,
           disableDepthTestDistance: Number.POSITIVE_INFINITY
         },
@@ -116,8 +117,8 @@ export function syncDraftOverlay(
         polyline: {
           positions: Cesium.Cartesian3.fromDegreesArrayHeights(flat),
           width: 2,
-          material: cssColor('--primary', 0.85),
-          depthFailMaterial: new Cesium.PolylineDashMaterialProperty({ color: cssColor('--primary', 0.85) }),
+          material: cssColor(zoneColor, 0.85),
+          depthFailMaterial: new Cesium.PolylineDashMaterialProperty({ color: cssColor(zoneColor, 0.85) }),
           arcType: Cesium.ArcType.NONE
         }
       })
@@ -149,7 +150,7 @@ export function syncDraftOverlay(
       }
     }
 
-    const checkCss = safeColor(Cesium, themeColor('--primary'), '--primary', 1).toCssColorString()
+    const checkCss = safeColor(Cesium, themeColor(zoneColor), zoneColor, 1).toCssColorString()
     const checkPoint = closeAtStart && shape === 'polygon'
       ? draftPoints[0]
       : shape === 'cylinder' && draftPoints.length === 1 && cursor && Math.hypot(cursor.x - draftPoints[0].x, cursor.y - draftPoints[0].y) >= 0.5
@@ -204,7 +205,7 @@ export function syncDraftOverlay(
     }
 
     let ring: { x: number; y: number }[] = []
-    if ((draftTool === 'area' || draftTool === 'avoid') && shape === 'polygon' && draftPoints.length >= 3 && isValidRing(draftPoints)) {
+    if ((draftTool === 'area' || draftTool === 'avoid' || draftTool === 'inclusion' || draftTool === 'noLanding') && shape === 'polygon' && draftPoints.length >= 3 && isValidRing(draftPoints)) {
       ring = draftPoints.map(({ x, y }) => ({ x, y }))
     } else if ((draftTool === 'area' || draftTool === 'avoid') && shape === 'cylinder' && draftPoints.length === 1 && cursor) {
       const radius = Math.hypot(cursor.x - draftPoints[0].x, cursor.y - draftPoints[0].y)
@@ -221,7 +222,7 @@ export function syncDraftOverlay(
           hierarchy: Cesium.Cartesian3.fromDegreesArray(geo),
           height: draftOutlineAlt,
           extrudedHeight: draftTool === 'avoid' ? draftOutlineAlt + Math.max(1, avoidSettings.heightM ?? 15) : undefined,
-          material: cssColor(draftTool === 'avoid' ? '--destructive' : '--primary', 0.1),
+          material: cssColor(zoneColor, 0.1),
           outline: false
         }
       })

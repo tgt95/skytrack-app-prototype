@@ -84,6 +84,7 @@ interface CodeAvoid {
   clearanceM?: number
   baseAltM?: number
   type?: 'obstacle' | 'privacy'
+  zoneKind?: 'exclusion' | 'inclusion' | 'noLanding'
 }
 
 interface CodeMission {
@@ -202,7 +203,7 @@ export function missionToCode(mission: StudioMission): string {
       ...(Number.isFinite(w.altitudeOverrideM) ? { altitudeOverrideM: w.altitudeOverrideM } : {})
     })),
     areas: norm.areas.map((a) => ({ id: a.id, label: a.label, points: a.points, ...(a.shape ? { shape: a.shape } : {}), ...(a.center ? { center: a.center } : {}), ...(typeof a.radiusM === 'number' ? { radiusM: a.radiusM } : {}), lineSpacingM: a.lineSpacingM ?? 6, orientationDeg: a.orientationDeg ?? 0, paddingM: a.paddingM ?? 0, baseAltM: a.baseAltM ?? 0, ...(a.reconnaissance ? { reconnaissance: a.reconnaissance } : {}) })),
-    avoids: norm.avoids.map((a) => ({ id: a.id, label: a.label, points: a.points, ...(a.shape ? { shape: a.shape } : {}), ...(a.center ? { center: a.center } : {}), ...(typeof a.radiusM === 'number' ? { radiusM: a.radiusM } : {}), heightM: a.heightM ?? 15, clearanceM: a.clearanceM ?? 2, baseAltM: a.baseAltM ?? 0, ...(a.type ? { type: a.type } : {}) }))
+    avoids: norm.avoids.map((a) => ({ id: a.id, label: a.label, points: a.points, ...(a.shape ? { shape: a.shape } : {}), ...(a.center ? { center: a.center } : {}), ...(typeof a.radiusM === 'number' ? { radiusM: a.radiusM } : {}), heightM: a.heightM ?? 15, clearanceM: a.clearanceM ?? 2, baseAltM: a.baseAltM ?? 0, ...(a.type ? { type: a.type } : {}), zoneKind: a.zoneKind ?? 'exclusion' }))
   }
   return JSON.stringify(code, null, 2)
 }
@@ -347,7 +348,10 @@ export function missionFromCode(
       heightM: safeNonNegative((z as CodeAvoid | null)?.heightM, 15),
       clearanceM: safeNonNegative((z as CodeAvoid | null)?.clearanceM, 2),
       baseAltM: safeNonNegative((z as CodeAvoid | null)?.baseAltM, 0),
-      type: (z as CodeAvoid | null)?.type === 'privacy' ? 'privacy' : 'obstacle'
+      type: (z as CodeAvoid | null)?.type === 'privacy' ? 'privacy' : 'obstacle',
+      zoneKind: ['inclusion', 'noLanding'].includes(String((z as CodeAvoid | null)?.zoneKind))
+        ? (z as CodeAvoid).zoneKind
+        : 'exclusion'
     })
   }
   /* Waypoint provenance rehydration:

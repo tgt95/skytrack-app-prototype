@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
-import type { EnuPoint, SceneTool } from '@/domain/mission-model'
+import type { EnuPoint, SceneTool, ZoneTool } from '@/domain/mission-model'
 import { isValidRing } from '@/domain/mission-model'
 import { readMissionDesignPreferences } from '@/shared/mission-design-preferences'
 
@@ -30,6 +30,7 @@ interface UseDrawingSessionArgs {
 
 export function useDrawingSession({ say }: UseDrawingSessionArgs) {
   const [tool, setTool] = useState<SceneTool>('select')
+  const [zoneMode, setZoneMode] = useState<ZoneTool>('avoid')
   const [pending, setPending] = useState<PendingMissionPoint[]>([])
   const [pendingShape, setPendingShape] = useState<PendingMissionShape>('polygon')
   const [draftCursor, setDraftCursor] = useState<EnuPoint | null>(null)
@@ -120,9 +121,20 @@ export function useDrawingSession({ say }: UseDrawingSessionArgs) {
     )
   }
 
+  const selectZoneMode = useCallback((next: ZoneTool) => {
+    setZoneMode(next)
+    setPending([])
+    setPendingShape('polygon')
+    setDraftCursor(null)
+    setCloseDraftAtStart(false)
+    setTool(next)
+  }, [])
+
   return {
     tool,
     setTool,
+    zoneMode,
+    selectZoneMode,
     pending,
     setPending,
     pendingShape,

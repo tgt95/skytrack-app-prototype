@@ -4,6 +4,8 @@ import {
   getMissionRoutes,
   lngLatToEnu,
   projectMockReconFootprintToGround,
+  zoneKindOf,
+  isZoneTool,
   type GeoOrigin,
   type SceneSelection,
   type SceneTool,
@@ -17,6 +19,8 @@ export type PendingPoint = EnuPoint & { z?: number };
 const ROUTE_COLORS = ["#7357ff", "#1677ff", "#00a876", "#f08a24"];
 const AREA_COLOR = "#00b777";
 const AVOID_COLOR = "#e5484d";
+const INCLUSION_COLOR = "#16a34a";
+const NO_LANDING_COLOR = "#f08a24";
 
 /* Leaflet keeps its [lat, lng] tuple adapter; the domain conversion stays the
    single owner of the formula and returns { lng, lat }. */
@@ -312,19 +316,21 @@ export function drawMissionMapLayers({
 
   mission.avoids.forEach((avoid) => {
     const selected = equalSelection(selection, "avoid", avoid.id);
+    const zoneKind = zoneKindOf(avoid);
+    const color = zoneKind === "inclusion" ? INCLUSION_COLOR : zoneKind === "noLanding" ? NO_LANDING_COLOR : AVOID_COLOR;
     const polygon = L.polygon(
       avoid.points.map((point) => enuToLatLng(point, origin)),
       {
-        color: selected ? "#ff6b35" : AVOID_COLOR,
+        color: selected ? "#ff6b35" : color,
         weight: selected ? 3 : 2,
         opacity: 0.95,
-        fillColor: AVOID_COLOR,
+        fillColor: color,
         fillOpacity: 0.2,
-        dashArray: "5 4",
+        dashArray: zoneKind === "inclusion" ? undefined : "5 4",
         bubblingMouseEvents: false,
       },
     );
-    polygon.bindTooltip(avoid.label || "Avoid zone");
+    polygon.bindTooltip(avoid.label || (zoneKind === "inclusion" ? "Inclusion zone" : zoneKind === "noLanding" ? "No landing zone" : "Exclusion zone"));
     polygon.on("click", () => onZoneSelect("avoid", avoid.id));
     polygon.addTo(group);
   });
@@ -343,7 +349,7 @@ export function drawMissionMapLayers({
       }).addTo(group);
     }
   } else if (
-    (tool === "area" || tool === "avoid") &&
+    (tool === "area" || isZoneTool(tool)) &&
     zoneShape === "cylinder" &&
     pendingPoints.length > 0
   ) {
@@ -352,18 +358,18 @@ export function drawMissionMapLayers({
     if (radius > 0) {
       L.circle(enuToLatLng(center, origin), {
         radius,
-        color: tool === "area" ? AREA_COLOR : AVOID_COLOR,
+        color: tool === "area" ? AREA_COLOR : tool === "inclusion" ? INCLUSION_COLOR : tool === "noLanding" ? NO_LANDING_COLOR : AVOID_COLOR,
         weight: 2,
         dashArray: "6 5",
         fillOpacity: 0.1,
         interactive: false,
       }).addTo(group);
     }
-  } else if ((tool === "area" || tool === "avoid") && pending.length > 0) {
+  } else if ((tool === "area" || isZoneTool(tool)) && pending.length > 0) {
     const draft = [...pending];
     if (draftCursor) draft.push(enuToLatLng(draftCursor, origin));
     if (draft.length > 1) {
-      const color = tool === "area" ? AREA_COLOR : AVOID_COLOR;
+      const color = tool === "area" ? AREA_COLOR : tool === "inclusion" ? INCLUSION_COLOR : tool === "noLanding" ? NO_LANDING_COLOR : AVOID_COLOR;
       L.polyline(draft, {
         color,
         weight: 2,

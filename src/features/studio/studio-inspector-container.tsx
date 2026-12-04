@@ -145,7 +145,7 @@ export default function StudioInspectorContainer({
   const zoneDraftActive =
     ui.appTab === "plan" &&
     ui.stage === "design" &&
-    (drawing.tool === "area" || drawing.tool === "avoid");
+    (drawing.tool === "area" || drawing.tool === "avoid" || drawing.tool === "inclusion" || drawing.tool === "noLanding");
   const routeDraftZ =
     Math.round(Math.max(drawing.drawingAltM, mission.takeoffAltM) * 10) / 10;
   const addWaypointToRoute = useCallback(
@@ -173,7 +173,7 @@ export default function StudioInspectorContainer({
         onCommit: commands.finishPending,
       }}
       zoneDraft={{
-        kind: drawing.tool === "area" ? "area" : "avoid",
+        kind: drawing.tool === "area" || drawing.tool === "avoid" || drawing.tool === "inclusion" || drawing.tool === "noLanding" ? drawing.tool : "area",
         shape: drawing.pendingShape,
         onShapeChange: drawing.setPendingShape,
         pointCount: drawing.pending.length,

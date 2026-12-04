@@ -12,13 +12,16 @@ export {
   WORLDS,
   actionLabel,
   emptyMission,
+  isZoneTool,
   getAreaFlightAltitudeM,
   safetyModeOf,
   equivalentWindSpeedFromForce,
   normalizeWindEnvironment,
   windEnvironmentOf,
   uid,
-  vehicleSpecOf
+  vehicleSpecOf,
+  zoneKindForTool,
+  zoneKindOf
 } from './mission-types'
 export {
   enuPushToAzimuthToMeteorologicalFrom,
@@ -46,6 +49,7 @@ export type {
   GeoAttribution,
   GeoOrigin,
   MissionArea,
+  MissionZoneKind,
   MissionAIWorkflow,
   MissionRouteMeta,
   MissionSequenceItem,
@@ -66,7 +70,8 @@ export type {
   Waypoint,
   WaypointAction,
   WindControlMode,
-  WindEnvironmentSettings
+  WindEnvironmentSettings,
+  ZoneTool
 } from './mission-types'
 
 export {

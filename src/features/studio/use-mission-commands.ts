@@ -276,7 +276,7 @@ export function useMissionCommands({
       setSelection(null);
       setTool(kind);
       say(
-        `${kind === "area" ? "Area" : "Avoid zone"} drawing started. Click the scene to place polygon points.`,
+        `${kind === "area" ? "Area" : kind === "avoid" ? "Exclusion zone" : kind === "inclusion" ? "Inclusion zone" : "No landing zone"} drawing started. Click the scene to place polygon points.`,
       );
     },
     [say],

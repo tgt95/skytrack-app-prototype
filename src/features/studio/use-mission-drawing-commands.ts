@@ -8,6 +8,7 @@ import {
   appendMissionSequenceItem,
   circleFootprint,
   generateAreaScan,
+  isZoneTool,
   isValidRing,
   renumber,
   uid,
@@ -16,6 +17,7 @@ import {
   type SceneSelection,
   type SceneTool,
   type StudioMission,
+  zoneKindForTool,
 } from "@/domain/mission-model";
 import { getMissionRoutes } from "@/domain/mission-model";
 import { readMissionDesignPreferences } from "@/shared/mission-design-preferences";
@@ -105,7 +107,7 @@ export function useMissionDrawingCommands({
             z: clickZ,
           },
         ]);
-      } else if (tool === "area" || tool === "avoid") {
+      } else if (tool === "area" || isZoneTool(tool)) {
         const point = {
           x: Math.round(p.x * 10) / 10,
           y: Math.round(p.y * 10) / 10,
@@ -222,20 +224,20 @@ export function useMissionDrawingCommands({
         setTool("select");
         return;
       }
-      if (tool === "area" || tool === "avoid") {
+      if (tool === "area" || isZoneTool(tool)) {
+        const zoneKind = tool === "area" ? null : zoneKindForTool(tool);
+        const zoneLabel = zoneKind === "exclusion" ? "Exclusion zone" : zoneKind === "inclusion" ? "Inclusion zone" : "No landing zone";
         if (points.length < 3) {
-          say(
-            `${tool === "area" ? "Area" : "Avoid zone"} needs at least 3 points — keep clicking the scene.`,
-          );
+          say(`${tool === "area" ? "Area" : zoneLabel} needs at least 3 points — keep clicking the scene.`);
           return;
         }
         const label =
           tool === "area"
             ? `Area ${mission.areas.length + 1}`
-            : `Avoid ${mission.avoids.length + 1}`;
+            : `${zoneLabel} ${mission.avoids.length + 1}`;
         if (!isValidRing(points)) {
           say(
-            `${tool === "area" ? "Area" : "Avoid zone"} outline crosses itself or has zero area. Adjust points and try again.`,
+            `${tool === "area" ? "Area" : zoneLabel} outline crosses itself or has zero area. Adjust points and try again.`,
           );
           return;
         }
@@ -281,12 +283,11 @@ export function useMissionDrawingCommands({
           const zone = {
             id: uid("avoid"),
             label,
+            ...(zoneKind ? { zoneKind } : {}),
             points,
-            shape,
-            center: circleCenter,
-            radiusM: circleRadiusM,
-            ...draftAvoidSettings,
-            baseAltM: Math.round(Math.max(0, drawingAltM) * 10) / 10,
+            shape: zoneKind === "exclusion" ? shape : "polygon" as const,
+            ...(zoneKind === "exclusion" ? { center: circleCenter, radiusM: circleRadiusM, ...draftAvoidSettings } : {}),
+            baseAltM: zoneKind === "exclusion" ? Math.round(Math.max(0, drawingAltM) * 10) / 10 : 0,
           };
           const next = refreshAvoidDetours(
             { ...mission, avoids: [...mission.avoids, zone] },
@@ -294,10 +295,9 @@ export function useMissionDrawingCommands({
           );
           commit(
             next,
-            formatMeasurementText(
-              `${label} added as a 15 m prism with 2 m clearance.${detourNote(next)}`,
-              readMissionDesignPreferences().unitSystem,
-            ),
+            zoneKind === "exclusion"
+              ? formatMeasurementText(`${label} added as a 15 m prism with 2 m clearance.${detourNote(next)}`, readMissionDesignPreferences().unitSystem)
+              : `${label} added.`,
           );
           setSelection({ kind: "avoid", id: zone.id });
         }

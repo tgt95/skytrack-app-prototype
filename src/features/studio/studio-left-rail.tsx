@@ -1,6 +1,8 @@
-import { memo } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import {
   AirplaneTakeoffIcon,
+  CaretDownIcon,
+  CheckIcon,
   ChartPieIcon,
   DroneIcon,
   HandIcon,
@@ -8,9 +10,25 @@ import {
   PathIcon,
 } from "@phosphor-icons/react";
 import { Tabs, TabsList, TabsTab } from "skytrack-ui/tabs";
-import { Toolbar, ToolbarGroup } from "skytrack-ui/toolbar";
+import { Toolbar, ToolbarButton, ToolbarGroup } from "skytrack-ui/toolbar";
 import { Separator } from "skytrack-ui/separator";
-import { AreaIcon, AvoidZoneIcon } from "@/ui/components/icons";
+import { Toggle } from "skytrack-ui/toggle";
+import {
+  Menu,
+  MenuPortal,
+  MenuPositioner,
+  MenuPopup,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuRadioItemIndicator,
+  MenuTrigger,
+} from "skytrack-ui/menu";
+import { AreaIcon } from "@/ui/components/icons";
+import {
+  AirplaneLandingSplashIcon,
+  ExclusionIcon,
+  InclusionIcon,
+} from "@/ui/components/custom-icons";
 import {
   AccountMenu,
   type AccountMenuPanel,
@@ -18,7 +36,7 @@ import {
 } from "@/ui/components/account-menu";
 import type { ThemePreference } from "@/shared/theme-preference";
 import { ToolButton } from "@/features/design/controls/design-controls";
-import type { SceneTool } from "@/domain/mission-model";
+import type { SceneTool, ZoneTool } from "@/domain/mission-model";
 
 export type AppTab = "plan" | "fly" | "report";
 
@@ -39,8 +57,10 @@ interface StudioLeftRailProps {
   orientation: "horizontal" | "vertical";
   stageIsDesign: boolean;
   tool: SceneTool;
+  zoneMode: ZoneTool;
   onAppTabChange: (tab: AppTab) => void;
   onToolChange: (tool: SceneTool) => void;
+  onZoneModeChange: (tool: ZoneTool) => void;
   onClearPending: () => void;
   onClearDraftCursor: () => void;
   onClearDraftClosure: () => void;
@@ -57,8 +77,10 @@ function StudioLeftRail({
   orientation,
   stageIsDesign,
   tool,
+  zoneMode,
   onAppTabChange,
   onToolChange,
+  onZoneModeChange,
   onClearPending,
   onClearDraftCursor,
   onClearDraftClosure,
@@ -190,20 +212,12 @@ function StudioLeftRail({
           >
             <AreaIcon aria-hidden="true" />
           </ToolButton>
-          <ToolButton
-            label="Avoid zone"
-            hint="N"
-            active={tool === "avoid"}
-            testid="ms-tool-avoid"
-            onClick={() => {
-              resetDraft();
-              onSetPolygon();
-              onToolChange("avoid");
-            }}
+          <ZoneModeMenu
+            tool={tool}
+            zoneMode={zoneMode}
             disabled={!stageIsDesign}
-          >
-            <AvoidZoneIcon aria-hidden="true" />
-          </ToolButton>
+            onSelect={onZoneModeChange}
+          />
             </ToolbarGroup>
             <Separator
               orientation="horizontal"
@@ -221,6 +235,112 @@ function StudioLeftRail({
         />
       </Toolbar>
     </aside>
+  );
+}
+
+function ZoneModeMenu({
+  tool,
+  zoneMode,
+  disabled,
+  onSelect,
+}: {
+  tool: SceneTool;
+  zoneMode: ZoneTool;
+  disabled: boolean;
+  onSelect: (mode: ZoneTool) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const active = tool === "avoid" || tool === "inclusion" || tool === "noLanding";
+  const label = zoneMode === "avoid"
+    ? "Exclusion zone"
+    : zoneMode === "inclusion"
+      ? "Inclusion zone"
+      : "No landing zone";
+  const ActiveIcon = zoneMode === "avoid"
+    ? ExclusionIcon
+    : zoneMode === "inclusion"
+      ? InclusionIcon
+      : AirplaneLandingSplashIcon;
+
+  const clearCloseTimer = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = null;
+  };
+  const closeAfterPointerLeaves = () => {
+    clearCloseTimer();
+    closeTimer.current = setTimeout(() => setOpen(false), 180);
+  };
+
+  useEffect(() => () => clearCloseTimer(), []);
+
+  const chooseMode = (value: string | null) => {
+    if (value !== "avoid" && value !== "inclusion" && value !== "noLanding") return;
+    onSelect(value);
+    setOpen(false);
+  };
+
+  return (
+    <Menu open={open} onOpenChange={setOpen}>
+      <MenuTrigger
+        type="button"
+        disabled={disabled}
+        aria-label={`Zone type — ${label}`}
+        data-testid="ms-tool-zone-menu"
+        onPointerEnter={() => {
+          if (disabled) return;
+          clearCloseTimer();
+          setOpen(true);
+        }}
+        onPointerLeave={closeAfterPointerLeaves}
+        render={
+          <ToolbarButton
+            type="button"
+            render={<Toggle variant="brand" pressed={active} />}
+            size="icon"
+            isActivated={active}
+            className="relative"
+          />
+        }
+      >
+        <ActiveIcon aria-hidden="true" />
+        <CaretDownIcon aria-hidden="true" className="absolute right-0.5 bottom-0.5 size-3" />
+      </MenuTrigger>
+      <MenuPortal>
+        <MenuPositioner side="right" align="start" sideOffset={4}>
+          <MenuPopup
+            className="w-52 p-1"
+            aria-label="Zone type"
+            onPointerEnter={clearCloseTimer}
+            onPointerLeave={closeAfterPointerLeaves}
+          >
+            <MenuRadioGroup value={zoneMode} onValueChange={chooseMode}>
+              <MenuRadioItem value="avoid" inset data-testid="ms-zone-option-exclusion">
+                <MenuRadioItemIndicator>
+                  <CheckIcon weight="bold" aria-hidden="true" />
+                </MenuRadioItemIndicator>
+                <ExclusionIcon aria-hidden="true" />
+                Exclusion zone
+              </MenuRadioItem>
+              <MenuRadioItem value="inclusion" inset data-testid="ms-zone-option-inclusion">
+                <MenuRadioItemIndicator>
+                  <CheckIcon weight="bold" aria-hidden="true" />
+                </MenuRadioItemIndicator>
+                <InclusionIcon aria-hidden="true" />
+                Inclusion zone
+              </MenuRadioItem>
+              <MenuRadioItem value="noLanding" inset data-testid="ms-zone-option-no-landing">
+                <MenuRadioItemIndicator>
+                  <CheckIcon weight="bold" aria-hidden="true" />
+                </MenuRadioItemIndicator>
+                <AirplaneLandingSplashIcon aria-hidden="true" />
+                No landing zone
+              </MenuRadioItem>
+            </MenuRadioGroup>
+          </MenuPopup>
+        </MenuPositioner>
+      </MenuPortal>
+    </Menu>
   );
 }
 
