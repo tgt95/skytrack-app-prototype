@@ -98,6 +98,7 @@
       "workspaceId": "tuan-workspace",
       "ownerName": "SkyTrack",
       "displayName": "DJI Matrice 4 Series",
+      "thumbnailAsset": "dji-matrice-4e",
       "manufacturer": "DJI",
       "model": "Matrice 4E",
       "dataStatus": "OWNER_PROVIDED",

@@ -322,8 +322,16 @@ function mergeSeedDroneSeeds(
           candidate.name.toLocaleLowerCase() ===
             profile.name.toLocaleLowerCase()),
     );
-    if (!seed || seed.ownerName === undefined) return profile;
-    return { ...profile, ownerName: seed.ownerName };
+    if (!seed) return profile;
+    return {
+      ...profile,
+      ...(seed.ownerName && !profile.ownerName
+        ? { ownerName: seed.ownerName }
+        : {}),
+      ...(seed.thumbnailDataUrl && !profile.thumbnailDataUrl
+        ? { thumbnailDataUrl: seed.thumbnailDataUrl }
+        : {}),
+    };
   });
   const missingSeedProfiles = seeds.filter(
     (seed) =>

@@ -258,7 +258,7 @@ export function LibraryResourceDeleteDialogs ({
                 </ul>
               </div>
             ) : (
-              <p className='ms-resource-note m-0 text-muted-foreground text-xs leading-[1.5] col-span-full py-2.5 px-3 border border-border rounded-(--radius) bg-(--muted)'>
+              <p className='col-span-full'>
                 This removes the World record. Any source and reconstruction
                 references stored here will also be removed.
               </p>

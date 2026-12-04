@@ -4,6 +4,7 @@ import {
 } from "@/domain/drone-geometry";
 import { DEFAULT_DRONE_ONBOARDING_DATA } from "@/domain/drone-onboarding";
 import { DEFAULT_WORKSPACE_ID } from "@/features/library/workspace/workspace-data";
+import matrice4eThumbnail from "@/assets/drones/dji-matrice-4e-seed.webp?inline";
 import catalog from "./seeds/drones.json";
 import type { DroneDataSourceType, WorkspaceDroneProfile } from "./drone-store-types";
 
@@ -12,6 +13,7 @@ interface CatalogDrone {
   workspaceId?: string;
   ownerName?: string;
   displayName: string;
+  thumbnailAsset?: string;
   manufacturer: string | null;
   model: string;
   dataStatus: string;
@@ -87,6 +89,9 @@ function toProfile(drone: CatalogDrone): WorkspaceDroneProfile {
     workspaceId: drone.workspaceId ?? DEFAULT_WORKSPACE_ID,
     ...(drone.ownerName ? { ownerName: drone.ownerName } : {}),
     name: drone.displayName,
+    ...(drone.thumbnailAsset === "dji-matrice-4e"
+      ? { thumbnailDataUrl: matrice4eThumbnail }
+      : {}),
     manufacturer: drone.manufacturer ?? "",
     model: drone.model,
     profileCode: "blank-legacy",

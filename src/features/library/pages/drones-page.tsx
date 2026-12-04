@@ -116,15 +116,14 @@ function matchesOwnerFilter(
 }
 
 function DroneCardThumbnail({ drone }: { drone: WorkspaceDroneProfile }) {
-  if (
-    drone.appearanceMode === "imported-glb" &&
-    drone.appearanceGlbThumbnailDataUrl
-  ) {
+  const thumbnailDataUrl =
+    drone.appearanceGlbThumbnailDataUrl ?? drone.thumbnailDataUrl;
+  if (thumbnailDataUrl) {
     return (
       <span className="ms-lib-resource-icon relative block aspect-4/3 w-full overflow-hidden border-b border-border bg-muted">
         <img
-          src={drone.appearanceGlbThumbnailDataUrl}
-          alt={`${drone.name} GLB model thumbnail`}
+          src={thumbnailDataUrl}
+          alt={`${drone.name} thumbnail`}
           className="absolute inset-0 size-full object-cover"
         />
       </span>
@@ -297,7 +296,7 @@ export function DronesPage({
               onChange={(event) => setQuery(event.currentTarget.value)}
               placeholder="Search name"
               aria-label="Search drone name"
-              className="w-full min-w-0 md:max-w-120"
+              className="w-full min-w-0 md:max-w-70"
               data-testid="ms-drone-search"
             />
             <Select<DroneSourceFilter>
