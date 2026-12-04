@@ -1,6 +1,45 @@
-import { isValidRing, pointInRing, pointOnOrInsideRing, polylineIntersectsRing, segmentWithinRingUnion } from './area-scan'
+import { isValidRing, pointInRing, pointOnOrInsideRing, polylineIntersectsRing } from './area-scan'
 import { avoidBaseM, avoidTopM, isAuthoredWaypoint } from './avoid-detour'
-import { zoneKindOf, type AvoidZone, type StudioMission, type ValidationIssue } from './mission-types'
+import { getMissionLandingPoint } from './mission-landing'
+import { getAreaFlightAltitudeM, zoneKindOf, type AvoidZone, type EnuPoint, type EnuVec, type StudioMission, type ValidationIssue } from './mission-types'
+
+function segmentCutsAtEdge(a: EnuVec, b: EnuVec, c: EnuPoint, d: EnuPoint): number | null {
+  const rx = b.x - a.x
+  const ry = b.y - a.y
+  const sx = d.x - c.x
+  const sy = d.y - c.y
+  const denominator = rx * sy - ry * sx
+  if (Math.abs(denominator) < 1e-9) return null
+  const t = ((c.x - a.x) * sy - (c.y - a.y) * sx) / denominator
+  const u = ((c.x - a.x) * ry - (c.y - a.y) * rx) / denominator
+  return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? t : null
+}
+
+function pointInInclusionVolume(point: EnuVec, zones: AvoidZone[]): boolean {
+  return zones.some((zone) => pointOnOrInsideRing(point, zone.points) && point.z >= (zone.baseAltM ?? 0) && point.z <= (zone.baseAltM ?? 0) + (zone.heightM ?? 120))
+}
+
+function segmentInInclusionVolumes(a: EnuVec, b: EnuVec, zones: AvoidZone[]): boolean {
+  const cuts = [0, 1]
+  for (const zone of zones) {
+    for (let index = 0; index < zone.points.length; index += 1) {
+      const t = segmentCutsAtEdge(a, b, zone.points[index], zone.points[(index + 1) % zone.points.length])
+      if (t !== null) cuts.push(t)
+    }
+    const bottom = zone.baseAltM ?? 0
+    const top = bottom + (zone.heightM ?? 120)
+    for (const altitude of [bottom, top]) {
+      if (b.z !== a.z) {
+        const t = (altitude - a.z) / (b.z - a.z)
+        if (t > 0 && t < 1) cuts.push(t)
+      }
+    }
+  }
+  cuts.sort((left, right) => left - right)
+  const unique = cuts.filter((cut, index) => index === 0 || cut - cuts[index - 1] > 1e-8)
+  const at = (t: number): EnuVec => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t })
+  return unique.every((t) => pointInInclusionVolume(at(t), zones)) && unique.slice(1).every((t, index) => pointInInclusionVolume(at((unique[index] + t) / 2), zones))
+}
 
 export function validateZoneRules(mission: StudioMission): ValidationIssue[] {
   const issues: ValidationIssue[] = []
@@ -32,14 +71,19 @@ export function validateZoneRules(mission: StudioMission): ValidationIssue[] {
     if (crossesVolume && !insideBlocked) issues.push({ id: `avoid-x-${zone.id}`, level: 'error', message: `Route enters Exclusion volume “${zone.label}” or its ${(zone.clearanceM ?? 2).toFixed(1)} m clearance. Move route or resize zone.`, target: { kind: 'avoid', id: zone.id } })
   }
   if (inclusions.length) {
-    const rings = inclusions.map((zone) => zone.points)
-    const routePoints = [mission.spawn, ...mission.waypoints]
-    if (mission.returnHomeOnEnd && mission.waypoints.length) routePoints.push(mission.spawn)
-    let invalid = routePoints.some((point) => !rings.some((ring) => pointOnOrInsideRing(point, ring)))
-    for (let index = 1; !invalid && index < routePoints.length; index += 1) invalid = !segmentWithinRingUnion(routePoints[index - 1], routePoints[index], rings)
-    if (invalid) issues.push({ id: 'inclusion-flight-boundary', level: 'error', message: 'Home and every flight leg must stay inside the Inclusion zones.', target: { kind: 'avoid', id: inclusions[0].id } })
+    const landing = getMissionLandingPoint(mission)
+    const routePoints: EnuVec[] = [{ ...mission.spawn, z: 0 }, ...mission.waypoints]
+    if (mission.returnHomeOnEnd && mission.waypoints.length && landing) routePoints.push({ ...landing, z: 0 })
+    let invalid = routePoints.some((point) => !pointInInclusionVolume(point, inclusions))
+    for (let index = 1; !invalid && index < routePoints.length; index += 1) invalid = !segmentInInclusionVolumes(routePoints[index - 1], routePoints[index], inclusions)
+    for (const area of mission.areas) {
+      const altitudeM = getAreaFlightAltitudeM(area, mission.takeoffAltM, mission.worldType ?? '3D')
+      const points = area.points.map((point) => ({ ...point, z: altitudeM }))
+      if (points.some((point) => !pointInInclusionVolume(point, inclusions)) || points.some((point, index) => !segmentInInclusionVolumes(point, points[(index + 1) % points.length], inclusions))) invalid = true
+    }
+    if (invalid) issues.push({ id: 'inclusion-flight-boundary', level: 'error', message: 'Home, routes, and scan areas must stay inside the Inclusion boxes and below their height limits.', target: { kind: 'avoid', id: inclusions[0].id } })
   }
-  const landingZone = mission.returnHomeOnEnd && noLandings.find((zone) => pointOnOrInsideRing(mission.spawn, zone.points))
-  if (landingZone) issues.push({ id: `no-landing-home-${landingZone.id}`, level: 'error', message: `Return Home lands inside No landing zone “${landingZone.label}”. Move Home or disable Return Home.`, target: { kind: 'avoid', id: landingZone.id } })
+  const noLandingTarget = mission.avoids.find((zone) => zoneKindOf(zone) === 'noLanding')
+  if (mission.returnHomeOnEnd && mission.waypoints.length && !getMissionLandingPoint(mission)) issues.push({ id: 'no-safe-return-landing', level: 'error', message: 'No safe Return Home landing point is available outside the No landing zones and inside any Inclusion boxes.', target: noLandingTarget ? { kind: 'avoid', id: noLandingTarget.id } : undefined })
   return issues
 }

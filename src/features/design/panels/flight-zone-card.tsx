@@ -9,7 +9,7 @@ export function FlightZoneCard({ zone, onDelete }: { zone: AvoidZone; onDelete: 
   return (
     <section className="rounded-lg border border-border bg-card p-3" aria-label={label}>
       <div className="flex items-center gap-2 font-medium"><Icon aria-hidden="true" /><span>{zone.label || label}</span></div>
-      <p className="my-2 text-sm text-muted-foreground">{inclusion ? "Drone flight stays inside this boundary." : "Overflight allowed; landing is blocked inside this boundary."}</p>
+      <p className="my-2 text-sm text-muted-foreground">{inclusion ? `Draw routes and scan areas inside this box. Drag its green top handle to adjust the ${zone.heightM ?? 120} m height.` : "Overflight allowed; landing is blocked inside this boundary."}</p>
       <Button size="sm" variant="outline" onClick={onDelete}>Delete zone</Button>
     </section>
   );

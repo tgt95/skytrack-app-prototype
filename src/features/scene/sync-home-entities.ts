@@ -1,4 +1,4 @@
-import { getMissionEnd, getMissionStart } from "@/domain/mission-model";
+import { getMissionEnd, getMissionLandingPoint, getMissionStart } from "@/domain/mission-model";
 import { enuToLngLat } from "./mission-scene-helpers";
 import type { CommittedEntityContext } from "./committed-entity-context";
 
@@ -11,6 +11,7 @@ export function addHomeConnectorEntities({
   cssColor,
 }: CommittedEntityContext): void {
   const home = mission.spawn;
+  const landing = getMissionLandingPoint(mission) ?? home;
   const homeGeo = enuToLngLat(home.x, home.y, origin);
   viewer.entities.add({
     id: "ms-home-point",
@@ -35,6 +36,7 @@ export function addHomeConnectorEntities({
     },
   });
   const homeGround = { x: home.x, y: home.y, z: 0.8 };
+  const landingGround = { x: landing.x, y: landing.y, z: 0.8 };
   const homeLaunch = {
     x: home.x,
     y: home.y,
@@ -62,17 +64,27 @@ export function addHomeConnectorEntities({
   });
   const lastMissionPoint = getMissionEnd(mission);
   if (mission.returnHomeOnEnd && lastMissionPoint) {
+    const landingGeo = enuToLngLat(landing.x, landing.y, origin);
+    if (landing.x !== home.x || landing.y !== home.y) {
+      viewer.entities.add({
+        id: "ms-home-safe-landing",
+        name: "Safe return landing point",
+        position: Cesium.Cartesian3.fromDegrees(landingGeo.lng, landingGeo.lat, 0.8),
+        point: { pixelSize: 16, color: cssColor("--success", 1), outlineColor: Cesium.Color.WHITE, outlineWidth: 3, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+        label: { text: "LAND", font: "700 10px sans-serif", fillColor: Cesium.Color.WHITE, showBackground: true, backgroundColor: cssColor("--success", 0.92), backgroundPadding: new Cesium.Cartesian2(6, 3), pixelOffset: new Cesium.Cartesian2(0, -23), disableDepthTestDistance: Number.POSITIVE_INFINITY },
+      });
+    }
     const homeReturn = [
       { x: lastMissionPoint.x, y: lastMissionPoint.y, z: lastMissionPoint.z },
-      { x: home.x, y: home.y, z: lastMissionPoint.z },
-      homeGround,
+      { x: landing.x, y: landing.y, z: lastMissionPoint.z },
+      landingGround,
     ].flatMap((point) => {
       const geo = enuToLngLat(point.x, point.y, origin);
       return [geo.lng, geo.lat, point.z];
     });
     viewer.entities.add({
       id: "ms-home-return",
-      name: "Mission end to Home",
+      name: landing.x !== home.x || landing.y !== home.y ? "Mission end to safe landing point" : "Mission end to Home",
       polyline: {
         positions: Cesium.Cartesian3.fromDegreesArrayHeights(homeReturn),
         width: 2.5,

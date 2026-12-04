@@ -9,6 +9,7 @@ import {
   getMissionSequence,
   getMissionStart,
   generateAreaTraversal,
+  getMissionLandingPoint,
   isValidRing,
   normalizeMissionRoutes,
   type EnuVec,
@@ -97,6 +98,7 @@ export function buildSimPlan(
   // waypoint 1 or the first Area scan point after take-off and transit.
   const start = getMissionStart(norm);
   const homeGround = getMissionHome(norm);
+  const landingPoint = getMissionLandingPoint(norm) ?? norm.spawn;
   const homeAir: EnuVec = { ...homeGround, z: Math.max(0, norm.takeoffAltM) };
 
   events.push({
@@ -265,8 +267,8 @@ export function buildSimPlan(
 
   if (norm.returnHomeOnEnd) {
     const homeAtCruise: EnuVec = {
-      x: homeGround.x,
-      y: homeGround.y,
+      x: landingPoint.x,
+      y: landingPoint.y,
       z: prev.z,
     };
     events.push({ t: clock.t, kind: "rtl", label: "END — Return home" });
@@ -274,13 +276,13 @@ export function buildSimPlan(
     prev = homeAtCruise;
   }
   const landPosition: EnuVec = norm.returnHomeOnEnd
-    ? homeGround
+    ? { x: landingPoint.x, y: landingPoint.y, z: 0 }
     : { x: prev.x, y: prev.y, z: 0 };
   pushLeg(legs, clock, prev, landPosition, Math.max(defaultSpeed, 1), null, 0);
   events.push({
     t: clock.t,
     kind: "land",
-    label: norm.returnHomeOnEnd ? "Landed at Home" : "Landed at final position",
+    label: norm.returnHomeOnEnd && (landingPoint.x !== norm.spawn.x || landingPoint.y !== norm.spawn.y) ? "Landed at safe landing point" : norm.returnHomeOnEnd ? "Landed at Home" : "Landed at final position",
   });
   events.push({ t: clock.t, kind: "complete", label: "Mission run completed" });
 

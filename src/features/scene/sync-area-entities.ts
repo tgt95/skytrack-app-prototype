@@ -17,7 +17,7 @@ import {
   formatDistance,
 } from "@/shared/measurement-units";
 
-/** Add Area/Avoid boundaries, scan lanes, and selected Avoid height handles. */
+/** Add Area/zone boundaries, scan lanes, and selected vertical handles. */
 export function addAreaAndAvoidEntities({
   viewer,
   Cesium,
@@ -47,7 +47,7 @@ export function addAreaAndAvoidEntities({
       const g = enuToLngLat(p.x, p.y, origin);
       return [g.lng, g.lat];
     });
-    const isAvoid = kind === "avoid" && zoneKind === "exclusion";
+    const hasVerticalVolume = kind === "avoid" && zoneKind !== "noLanding";
     const colorToken = kind === "area" ? "--primary" : zoneKind === "inclusion" ? "--success" : zoneKind === "noLanding" ? "--warning" : "--destructive";
     const selected = selection?.kind === kind && selection.id === id;
     const height = Math.max(0, extrudeM ?? 0);
@@ -63,7 +63,7 @@ export function addAreaAndAvoidEntities({
         height: base > 0 ? base : 0.15,
         // Height 0 means zero height: render a flat footprint, never a
         // positive-volume prism. Saved height stays clamped >= 0.
-        extrudedHeight: isAvoid && height > 0 ? base + height : undefined,
+        extrudedHeight: hasVerticalVolume && height > 0 ? base + height : undefined,
         material: cssColor(colorToken, selected ? 0.4 : 0.18),
         outline: false,
       },
@@ -91,7 +91,7 @@ export function addAreaAndAvoidEntities({
         arcType: Cesium.ArcType.NONE,
       },
     });
-    if (isAvoid && height > 0) {
+    if (hasVerticalVolume && height > 0) {
       viewer.entities.add({
         id: `ms-${kind}-top-outline-${id}`,
         polyline: {
@@ -217,12 +217,12 @@ export function addAreaAndAvoidEntities({
     }
   }
 
-  // Avoid vertical Z affordance: ground-center line + top drag handle.
+  // Exclusion and Inclusion volumes expose a ground-center line + top handle.
   // The handle floats at a visual minimum so a zero-height volume stays
   // grabbable; the label always shows the saved height (>= 0). Line and
   // handle rise with the saved base altitude; drag edits height only.
   for (const avoid of mission.avoids) {
-    if (zoneKindOf(avoid) !== "exclusion") continue;
+    if (zoneKindOf(avoid) === "noLanding") continue;
     if (avoid.points.length < 3) continue;
     const center = avoid.points.reduce(
       (acc, p) => ({
@@ -233,9 +233,10 @@ export function addAreaAndAvoidEntities({
     );
     const g = enuToLngLat(center.x, center.y, origin);
     const base = Math.max(0, avoid.baseAltM ?? 0);
-    const height = Math.max(0, avoid.heightM ?? 15);
+    const height = Math.max(0, avoid.heightM ?? (zoneKindOf(avoid) === "inclusion" ? 120 : 15));
     const visualTop = Math.max(height, 2);
     const selected = selection?.kind === "avoid" && selection.id === avoid.id;
+    const heightColor = zoneKindOf(avoid) === "inclusion" ? "--success" : "--destructive";
     viewer.entities.add({
       id: `ms-avoid-z-${avoid.id}`,
       show: selected,
@@ -249,7 +250,7 @@ export function addAreaAndAvoidEntities({
           base + Math.max(visualTop, 0.2),
         ]),
         width: 2,
-        material: cssColor("--destructive", 0.9),
+        material: cssColor(heightColor, 0.9),
         arcType: Cesium.ArcType.NONE,
       },
     });
@@ -263,7 +264,7 @@ export function addAreaAndAvoidEntities({
       ),
       point: {
         pixelSize: 14,
-        color: cssColor("--destructive", 1),
+        color: cssColor(heightColor, 1),
         outlineColor: Cesium.Color.WHITE,
         outlineWidth: 2,
         disableDepthTestDistance: Number.POSITIVE_INFINITY,

@@ -1,4 +1,4 @@
-import { getMissionHome, type StudioMission } from "@/domain/mission-model";
+import { getMissionHome, getMissionLandingPoint, type StudioMission } from "@/domain/mission-model";
 import type { PreviewBuild } from "./mission-preview-model";
 
 interface MissionPreviewMapProps {
@@ -13,8 +13,10 @@ export default function MissionPreviewMap({
   dronePosition,
 }: MissionPreviewMapProps) {
   const home = getMissionHome(mission);
+  const landing = getMissionLandingPoint(mission) ?? mission.spawn;
   const boundsPoints = [
     home,
+    ...(mission.returnHomeOnEnd ? [landing] : []),
     ...mission.waypoints,
     ...mission.areas.flatMap((area) => area.points),
   ];
@@ -36,6 +38,7 @@ export default function MissionPreviewMap({
     ? project(dronePosition.x, dronePosition.y)
     : null;
   const homePosition = project(home.x, home.y);
+  const landingPosition = project(landing.x, landing.y);
   return (
     <div
       className="relative min-h-55 overflow-hidden border border-border rounded-(--radius) bg-[color-mix(in_srgb,var(--muted)_28%,var(--background))]"
@@ -140,6 +143,12 @@ export default function MissionPreviewMap({
             HOME
           </text>
         </g>
+        {mission.returnHomeOnEnd && (landing.x !== home.x || landing.y !== home.y) ? (
+          <g data-testid="ms-preview-safe-landing" transform={`translate(${landingPosition.x} ${landingPosition.y})`}>
+            <circle r="9" className="fill-(--success) stroke-(--background) stroke-2" />
+            <text x="12" y="4" className="fill-(--foreground) [font:700_0.625rem/1_system-ui,sans-serif] [paint-order:stroke] stroke-(--background) stroke-[3px]">LAND</text>
+          </g>
+        ) : null}
         {activePosition ? (
           <g
             data-testid="ms-preview-drone-marker"

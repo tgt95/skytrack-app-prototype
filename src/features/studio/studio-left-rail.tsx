@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useState } from "react";
 import {
   AirplaneTakeoffIcon,
   CaretDownIcon,
@@ -250,7 +250,6 @@ function ZoneModeMenu({
   onSelect: (mode: ZoneTool) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const active = tool === "avoid" || tool === "inclusion" || tool === "noLanding";
   const label = zoneMode === "avoid"
     ? "Exclusion zone"
@@ -263,21 +262,9 @@ function ZoneModeMenu({
       ? InclusionIcon
       : AirplaneLandingSplashIcon;
 
-  const clearCloseTimer = () => {
-    if (closeTimer.current) clearTimeout(closeTimer.current);
-    closeTimer.current = null;
-  };
-  const closeAfterPointerLeaves = () => {
-    clearCloseTimer();
-    closeTimer.current = setTimeout(() => setOpen(false), 180);
-  };
-
-  useEffect(() => () => clearCloseTimer(), []);
-
   const chooseMode = (value: string | null) => {
     if (value !== "avoid" && value !== "inclusion" && value !== "noLanding") return;
     onSelect(value);
-    setOpen(false);
   };
 
   return (
@@ -289,51 +276,47 @@ function ZoneModeMenu({
         data-testid="ms-tool-zone-menu"
         onPointerEnter={() => {
           if (disabled) return;
-          clearCloseTimer();
           setOpen(true);
         }}
-        onPointerLeave={closeAfterPointerLeaves}
         render={
           <ToolbarButton
             type="button"
             render={<Toggle variant="brand" pressed={active} />}
-            size="icon"
+            size="sm"
             isActivated={active}
-            className="relative"
+            className="h-auto min-h-15 w-12 flex-col gap-1 px-1 py-1.5"
           />
         }
       >
-        <ActiveIcon aria-hidden="true" />
-        <CaretDownIcon aria-hidden="true" className="absolute right-0.5 bottom-0.5 size-3" />
+        <ActiveIcon aria-hidden="true" weight={active ? "fill" : "regular"} />
+        <CaretDownIcon aria-hidden="true" className="size-3" />
       </MenuTrigger>
       <MenuPortal>
         <MenuPositioner side="right" align="start" sideOffset={4}>
           <MenuPopup
             className="w-52 p-1"
             aria-label="Zone type"
-            onPointerEnter={clearCloseTimer}
-            onPointerLeave={closeAfterPointerLeaves}
           >
             <MenuRadioGroup value={zoneMode} onValueChange={chooseMode}>
-              <MenuRadioItem value="avoid" inset data-testid="ms-zone-option-exclusion">
+              <MenuRadioItem value="avoid" inset closeOnClick={false} data-testid="ms-zone-option-exclusion">
                 <MenuRadioItemIndicator>
                   <CheckIcon weight="bold" aria-hidden="true" />
                 </MenuRadioItemIndicator>
-                <ExclusionIcon aria-hidden="true" />
+                <ExclusionIcon aria-hidden="true" weight={zoneMode === "avoid" ? "fill" : "regular"} />
                 Exclusion zone
               </MenuRadioItem>
-              <MenuRadioItem value="inclusion" inset data-testid="ms-zone-option-inclusion">
+              <MenuRadioItem value="inclusion" inset closeOnClick={false} data-testid="ms-zone-option-inclusion">
                 <MenuRadioItemIndicator>
                   <CheckIcon weight="bold" aria-hidden="true" />
                 </MenuRadioItemIndicator>
-                <InclusionIcon aria-hidden="true" />
+                <InclusionIcon aria-hidden="true" weight={zoneMode === "inclusion" ? "fill" : "regular"} />
                 Inclusion zone
               </MenuRadioItem>
-              <MenuRadioItem value="noLanding" inset data-testid="ms-zone-option-no-landing">
+              <MenuRadioItem value="noLanding" inset closeOnClick={false} data-testid="ms-zone-option-no-landing">
                 <MenuRadioItemIndicator>
                   <CheckIcon weight="bold" aria-hidden="true" />
                 </MenuRadioItemIndicator>
-                <AirplaneLandingSplashIcon aria-hidden="true" />
+                <AirplaneLandingSplashIcon aria-hidden="true" weight={zoneMode === "noLanding" ? "fill" : "regular"} />
                 No landing zone
               </MenuRadioItem>
             </MenuRadioGroup>

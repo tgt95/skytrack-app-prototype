@@ -6,7 +6,7 @@
    owned avoid polygon/handle properties in place. */
 
 import type { Cartesian2, Viewer } from 'cesium'
-import { missionOrigin, type StudioMission } from '@/domain/mission-model'
+import { missionOrigin, zoneKindOf, type StudioMission } from '@/domain/mission-model'
 import { avoidHandleId, enuToLngLat } from './mission-scene-helpers'
 import type { SceneDragPressRecord, ScenePickCallbacks } from './scene-edit-gestures'
 import type { DrillPickCandidate } from './scene-point-drag'
@@ -44,7 +44,7 @@ export function createAvoidHeightDrag(deps: AvoidHeightDragDeps): AvoidHeightDra
     if (!zone || !position) return true
     dragState.avoidId = handle
     dragState.avoidStartY = screenPosition.y
-    dragState.avoidStartHeight = zone.heightM ?? 15
+    dragState.avoidStartHeight = zone.heightM ?? (zoneKindOf(zone) === 'inclusion' ? 120 : 15)
     dragState.avoidPosition = position
     dragState.dragged = true
     dragState.cameraInputs = viewer.scene.screenSpaceCameraController.enableInputs

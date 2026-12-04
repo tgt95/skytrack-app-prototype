@@ -1,6 +1,6 @@
 /* mission-preview-model.ts — deterministic preview timing and geometry. */
 
-import { getMissionHome, getMissionStart, type StudioMission, type Waypoint } from '@/domain/mission-model'
+import { getMissionHome, getMissionLandingPoint, getMissionStart, type StudioMission, type Waypoint } from '@/domain/mission-model'
 import { computeDerivedTransfers } from '@/domain/transfer-planner'
 import { buildSimPlan, samplePlan } from './simulation-model'
 
@@ -80,6 +80,7 @@ export function buildPreview(mission: StudioMission, showPhotoScanDemo: boolean)
   const first = waypoints[0]
   const speed = Math.max(1, mission.targetSpeedMS)
   const home = getMissionHome(mission)
+  const landing = getMissionLandingPoint(mission) ?? mission.spawn
   const launch = { ...home, z: Math.max(0, mission.takeoffAltM) }
   const missionStart = getMissionStart(mission)
   time += launch.z / speed
@@ -107,7 +108,7 @@ export function buildPreview(mission: StudioMission, showPhotoScanDemo: boolean)
 
   const last = waypoints[waypoints.length - 1]
   if (mission.returnHomeOnEnd) {
-    time += Math.hypot(last.x - home.x, last.y - home.y) / Math.max(1, mission.targetSpeedMS)
+    time += Math.hypot(last.x - landing.x, last.y - landing.y) / Math.max(1, mission.targetSpeedMS)
   }
   time += Math.max(0, last.z) / Math.max(1, mission.targetSpeedMS)
 
@@ -124,6 +125,7 @@ export function previewPositionAt(mission: StudioMission, seconds: number, showP
   const first = waypoints[0]
   const speed = Math.max(1, mission.targetSpeedMS)
   const home = getMissionHome(mission)
+  const landing = getMissionLandingPoint(mission) ?? mission.spawn
   const launch = { ...home, z: Math.max(0, mission.takeoffAltM) }
   const missionStart = getMissionStart(mission)
   const takeoffDuration = launch.z / speed
@@ -181,13 +183,13 @@ export function previewPositionAt(mission: StudioMission, seconds: number, showP
 
   if (mission.returnHomeOnEnd) {
     const last = waypoints[waypoints.length - 1]
-    const returnDuration = Math.hypot(last.x - home.x, last.y - home.y)
+    const returnDuration = Math.hypot(last.x - landing.x, last.y - landing.y)
       / Math.max(1, mission.targetSpeedMS)
     if (seconds < elapsed + returnDuration) {
       const progress = Math.max(0, (seconds - elapsed) / Math.max(returnDuration, 1e-9))
       return {
-        x: last.x + (home.x - last.x) * progress,
-        y: last.y + (home.y - last.y) * progress,
+        x: last.x + (landing.x - last.x) * progress,
+        y: last.y + (landing.y - last.y) * progress,
         z: last.z
       }
     }
@@ -195,7 +197,7 @@ export function previewPositionAt(mission: StudioMission, seconds: number, showP
   }
 
   const final = waypoints[waypoints.length - 1]
-  const destination = mission.returnHomeOnEnd ? { x: home.x, y: home.y, z: final.z } : final
+  const destination = mission.returnHomeOnEnd ? { x: landing.x, y: landing.y, z: final.z } : final
   const landingDuration = Math.max(0, destination.z) / Math.max(1, mission.targetSpeedMS)
   if (seconds < elapsed + landingDuration) {
     const progress = Math.max(0, (seconds - elapsed) / Math.max(landingDuration, 1e-9))

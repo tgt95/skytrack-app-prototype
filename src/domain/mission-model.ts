@@ -113,5 +113,7 @@ export {
 } from './avoid-detour'
 export { missionFromSnapshot, normalizeMissionMapSceneLayer, simGate, snapshotOf, validateMission } from './mission-validation'
 export { missionFromCode, missionToCode } from './mission-serialization'
+export { getMissionLandingPoint } from './mission-landing'
+export type { MissionLandingPoint } from './mission-landing'
 export { translateMissionGroup } from './mission-group-transform'
 export type { MissionGroupRef } from './mission-group-transform'

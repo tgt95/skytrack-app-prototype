@@ -158,7 +158,7 @@ export function useMissionDrawingCommands({
       const out = refreshAvoidDetours(next, mission);
       commit(
         out,
-        `Avoid height set to ${formatDistance(clamped, readMissionDesignPreferences().unitSystem)}.${detourNote(out)}`,
+        `Zone height set to ${formatDistance(clamped, readMissionDesignPreferences().unitSystem)}.${detourNote(out)}`,
       );
       if (keepSelection) setSelection(keepSelection);
       else setSelection({ kind: "avoid", id });
@@ -287,6 +287,7 @@ export function useMissionDrawingCommands({
             points,
             shape: zoneKind === "exclusion" ? shape : "polygon" as const,
             ...(zoneKind === "exclusion" ? { center: circleCenter, radiusM: circleRadiusM, ...draftAvoidSettings } : {}),
+            ...(zoneKind === "inclusion" ? { heightM: 120 } : {}),
             baseAltM: zoneKind === "exclusion" ? Math.round(Math.max(0, drawingAltM) * 10) / 10 : 0,
           };
           const next = refreshAvoidDetours(

@@ -6,6 +6,7 @@ import {
   type GeoOrigin,
   type StudioMission
 } from './mission-types'
+import { getMissionLandingPoint } from './mission-landing'
 import {
   getMissionRoutes,
   getMissionRouteWaypoints,
@@ -183,8 +184,9 @@ export function routeLengthM(mission: StudioMission): number {
   for (let i = 1; i < pts.length; i += 1) total += dist3(pts[i - 1], pts[i])
   if (mission.returnHomeOnEnd && mission.waypoints.length > 0) {
     const last = mission.waypoints[mission.waypoints.length - 1]
-    const homeAtCruise = { ...home, z: last.z }
-    total += dist3(last, homeAtCruise) + dist3(homeAtCruise, home)
+    const landing = getMissionLandingPoint(mission) ?? mission.spawn
+    const homeAtCruise = { x: landing.x, y: landing.y, z: last.z }
+    total += dist3(last, homeAtCruise) + dist3(homeAtCruise, { x: landing.x, y: landing.y, z: 0 })
   } else {
     const last = mission.waypoints[mission.waypoints.length - 1]
     total += Math.max(0, last.z)

@@ -221,7 +221,7 @@ export function syncDraftOverlay(
         polygon: {
           hierarchy: Cesium.Cartesian3.fromDegreesArray(geo),
           height: draftOutlineAlt,
-          extrudedHeight: draftTool === 'avoid' ? draftOutlineAlt + Math.max(1, avoidSettings.heightM ?? 15) : undefined,
+          extrudedHeight: draftTool === 'avoid' || draftTool === 'inclusion' ? draftOutlineAlt + Math.max(1, draftTool === 'inclusion' ? 120 : avoidSettings.heightM ?? 15) : undefined,
           material: cssColor(zoneColor, 0.1),
           outline: false
         }
