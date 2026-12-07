@@ -20,6 +20,8 @@ public/demo-assets/mapspace/
 │   ├── sample-scene-*.json         # Scene Landmark 81, Bitexco, Cầu Rồng, Dinh Độc Lập, Nhà thờ Đức Bà, Tháp Rùa, Chùa Một Cột
 │   ├── world-boundaries.geojson    # Ranh giới quốc gia toàn cầu (GeoJSON)
 │   ├── santorini/                  # Reusable OSM building + GEDTM30 elevation import sample
+│   ├── lucerne-valley/             # SR-18 Lucerne Valley GEDTM30 elevation sample
+│   ├── vinh-hao/                   # Vĩnh Hảo toll station GEDTM30 elevation sample
 │   └── boundaries/                 # Toàn bộ 35 file GeoJSON phân định địa giới Việt Nam
 │       ├── vietnam-provinces.geojson # Ranh giới 34 Tỉnh/Thành phố trực thuộc TW
 │       ├── VN-01.geojson           # Ranh giới Quận/Huyện Hà Nội (126 đơn vị)
@@ -112,6 +114,10 @@ indicates that imagery should come from the Mission Studio basemap control.
 derived GeoJSON and GeoPackage building features, and a clipped GEDTM30
 GeoTIFF elevation sample. [`data/dau-tieng-minh-thanh/`](data/dau-tieng-minh-thanh/)
 contains Microsoft's Vietnam building-footprint tile and a clipped GEDTM30
-GeoTIFF for Minh Thạnh, Dầu Tiếng. Use each folder's README to choose the
+GeoTIFF for Minh Thạnh, Dầu Tiếng. [`data/lucerne-valley/`](data/lucerne-valley/)
+contains a GEDTM30 elevation window along State Route 18 in Lucerne Valley,
+California, with no vector counterpart. [`data/vinh-hao/`](data/vinh-hao/)
+contains a coastline window at the Vĩnh Hảo toll station on the Cam Lâm – Vĩnh
+Hảo expressway in Bình Thuận, Vietnam, also with no vector counterpart. Use each folder's README to choose the
 supported files and review source, license, and coverage notes. These import
 samples are separate from the seven MapSpace scene JSON examples above.

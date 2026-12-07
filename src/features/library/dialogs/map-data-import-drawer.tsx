@@ -83,6 +83,10 @@ export function MapDataImportDrawer ({
     [includedFiles]
   )
   const previewFile = includedFiles[0] ?? null
+  const hasMapFeatureLayer = includedFiles.some(
+    file => file.type === 'scene' && file.featureCount > 0
+  )
+  const needsMapFeatureLayer = files.length > 0 && !hasMapFeatureLayer
 
   const reset = () => {
     setDatasetName('')
@@ -156,17 +160,7 @@ export function MapDataImportDrawer ({
   const submit = async () => {
     const cleanName = datasetName.trim()
     const selected = files.filter(file => file.included)
-    const hasMapFeatureLayer = selected.some(
-      file => file.type === 'scene' && file.featureCount > 0
-    )
     setNameError(cleanName ? '' : 'Enter a World name.')
-    setFileError(
-      selected.length === 0
-        ? 'Include at least one map layer.'
-        : hasMapFeatureLayer
-        ? ''
-        : 'Include at least one map feature file. Elevation can be added separately in Step 2.'
-    )
     setImportError('')
     if (!cleanName || selected.length === 0 || !hasMapFeatureLayer) return
     setImporting(true)
@@ -406,6 +400,16 @@ export function MapDataImportDrawer ({
                       ))}
                     </div>
                   )}
+                  {needsMapFeatureLayer ? (
+                    <FieldRoot invalid={true}>
+                      <FieldError match={true} role='alert'>
+                        Include a GeoJSON or GeoPackage with map scene features
+                        to import a dataset. This GeoTIFF contains elevation
+                        only. To use the TIFF by itself as terrain, cancel and
+                        add it under Elevation data in Step 2.
+                      </FieldError>
+                    </FieldRoot>
+                  ) : null}
                   <FieldRoot>
                     <FieldDescription>
                       {includedFiles.length} of {files.length} files included ·{' '}
@@ -514,6 +518,7 @@ export function MapDataImportDrawer ({
                   disabled={
                     importing ||
                     includedFiles.length === 0 ||
+                    !hasMapFeatureLayer ||
                     !datasetName.trim()
                   }
                   onClick={submit}

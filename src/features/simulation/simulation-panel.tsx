@@ -6,6 +6,7 @@ import {
   ArrowCounterClockwiseIcon,
   CaretDownIcon,
   CaretUpIcon,
+  GearIcon,
   PauseIcon,
   PlayIcon,
   QuestionIcon,
@@ -18,13 +19,22 @@ import {
   EmptyTitle,
 } from "skytrack-ui/empty";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "skytrack-ui/tabs";
+import { Switch, SwitchThumb } from "skytrack-ui/switch";
 import SimulationDetails from "./simulation-details";
 import { SimulationSettingsForm } from "./simulation-settings-form";
+import { InspectorField } from "@/features/design/controls/inspector-field";
+import { WindEnvironmentSettingsSubpage } from "@/features/design/panels/wind-environment-settings-subpage";
+import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import {
   formatMeasurementText,
   useMeasurementSystem,
 } from "@/shared/measurement-units";
-import type { StudioMission } from "@/domain/mission-model";
+import {
+  windEnvironmentOf,
+  type StudioMission,
+  type WindEnvironmentSettings,
+} from "@/domain/mission-model";
+import type { WindVisualizationMode } from "@/features/simulation/wind-visualization";
 import {
   type SimEventItem,
   type SimLogLine,
@@ -36,6 +46,10 @@ import {
 
 export interface SimulationPanelProps {
   mission: StudioMission;
+  onUpdateMission: (next: StudioMission, label?: string) => void;
+  onWindPreviewChange: (value: WindEnvironmentSettings | null) => void;
+  windVisualization: WindVisualizationMode;
+  onWindVisualizationChange: (mode: WindVisualizationMode) => void;
   plan: SimPlan | null;
   gateReason: string | null;
   telemetry: Telemetry | null;
@@ -70,6 +84,10 @@ export default function SimulationPanel(props: SimulationPanelProps) {
   const unitSystem = useMeasurementSystem();
   const {
     mission,
+    onUpdateMission,
+    onWindPreviewChange,
+    windVisualization,
+    onWindVisualizationChange,
     plan,
     gateReason,
     telemetry,
@@ -94,7 +112,9 @@ export default function SimulationPanel(props: SimulationPanelProps) {
     onSelectEvent,
   } = props;
   const [autoRestartIn, setAutoRestartIn] = useState<number | null>(null);
+  const [windSettingsOpen, setWindSettingsOpen] = useState(false);
   const activeTab = showConsole ? tab : tab === "console" ? "details" : tab;
+  const windEnvironment = windEnvironmentOf(mission);
 
   // Source parity: completed/failed runs auto-restart after a short
   // countdown unless the operator cancels. The countdown text lives inside
@@ -123,6 +143,32 @@ export default function SimulationPanel(props: SimulationPanelProps) {
   const paused = status === "paused";
   const ended =
     status === "completed" || status === "aborted" || status === "failed";
+
+  useEffect(() => {
+    if (!windSettingsOpen) return;
+    return () => onWindPreviewChange(null);
+  }, [windSettingsOpen, onWindPreviewChange]);
+
+  const openWindSettings = () => {
+    onWindPreviewChange(windEnvironmentOf(mission));
+    setWindSettingsOpen(true);
+  };
+
+  if (windSettingsOpen) {
+    return (
+      <WindEnvironmentSettingsSubpage
+        mission={mission}
+        onUpdateMission={onUpdateMission}
+        onWindPreviewChange={onWindPreviewChange}
+        windVisualization={windVisualization}
+        onWindVisualizationChange={onWindVisualizationChange}
+        onClose={() => {
+          onWindPreviewChange(null);
+          setWindSettingsOpen(false);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="ms-inspector flex flex-col gap-0" data-testid="ms-sim-panel">
@@ -194,6 +240,45 @@ export default function SimulationPanel(props: SimulationPanelProps) {
                     maxSeq={mission.waypoints.length}
                     onChange={onSettingsChange}
                   />
+                  <InspectorField
+                    label="Wind environment"
+                    labelId="ms-wind-enabled-label"
+                  >
+                    <div className="flex w-full items-center justify-between gap-3">
+                      <Switch
+                        checked={windEnvironment.enabled}
+                        size="sm"
+                        aria-labelledby="ms-wind-enabled-label"
+                        data-testid="ms-wind-enabled"
+                        onCheckedChange={(enabled: boolean) =>
+                          onUpdateMission(
+                            {
+                              ...mission,
+                              windEnvironment: {
+                                ...windEnvironment,
+                                enabled,
+                              },
+                            },
+                            `Wind environment ${enabled ? "enabled" : "disabled"}.`,
+                          )
+                        }
+                      >
+                        <SwitchThumb />
+                      </Switch>
+                      <SkyTooltip>
+                        <Button
+                          size="icon-sm"
+                          variant="ghost"
+                          aria-label="Wind environment settings"
+                          title="Wind environment settings"
+                          data-testid="ms-wind-settings-open"
+                          onClick={openWindSettings}
+                        >
+                          <GearIcon aria-hidden="true" />
+                        </Button>
+                      </SkyTooltip>
+                    </div>
+                  </InspectorField>
                 </div>
               ) : null}
             </section>

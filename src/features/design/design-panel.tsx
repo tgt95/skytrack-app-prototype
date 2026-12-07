@@ -8,16 +8,13 @@ import {
 } from "./panels/ai-model-manager-toast";
 import { DesignPanelTabs } from "./panels/design-panel-tabs";
 import {
-  windEnvironmentOf,
   zoneKindOf,
   type CameraActionKind,
   type SceneSelection,
   type StudioMission,
   type ValidationIssue,
-  type WindEnvironmentSettings,
 } from "@/domain/mission-model";
 import type { DerivedTransfer } from "@/domain/transfer-planner";
-import type { WindVisualizationMode } from "@/features/simulation/wind-visualization";
 import MissionPreview from "@/features/simulation/mission-preview";
 import { ReconSettingsPage } from "./panels/reconnaissance-inspector";
 import { DesignSequenceBlocks } from "./sequence/design-sequence-blocks";
@@ -30,7 +27,6 @@ import type { AIModelCardModel } from "@/ui/components/ai-model-card";
 import AvoidInspectorCard from "./panels/avoid-inspector-card";
 import type { SequenceDropPosition } from "./sequence/sequence-drag";
 import useDesignPanelState from "./use-design-panel-state";
-import { WindEnvironmentSettingsSubpage } from "./panels/wind-environment-settings-subpage";
 import { AreaEditPanel } from "./panels/area-edit-panel";
 import { useAreaEditActions } from "./use-area-edit-actions";
 import { FlightZoneCard } from "./panels/flight-zone-card";
@@ -64,9 +60,6 @@ export interface DesignPanelProps {
   onExportJson: () => void;
   onSelect: (sel: SceneSelection | null) => void;
   onUpdateMission: (next: StudioMission, label?: string) => void;
-  onWindPreviewChange: (value: WindEnvironmentSettings | null) => void;
-  windVisualization: WindVisualizationMode;
-  onWindVisualizationChange: (mode: WindVisualizationMode) => void;
   onPreviewMission: (next: StudioMission, options?: { skipRoutingRefresh?: boolean }) => void;
   onCommitPreview: (next: StudioMission, label?: string) => void;
   onCancelPreview: () => void;
@@ -121,9 +114,6 @@ function DesignPanel(props: DesignPanelProps) {
     onExportJson,
     onSelect,
     onUpdateMission,
-    onWindPreviewChange,
-    windVisualization,
-    onWindVisualizationChange,
     onPreviewMission,
     onCommitPreview,
     onCancelPreview,
@@ -180,7 +170,6 @@ function DesignPanel(props: DesignPanelProps) {
     cancelPreviewWaypoint,
   } = useDesignPanelState(props);
   const [settingsOpen, setSettingsOpen] = useState(true);
-  const [windSettingsOpen, setWindSettingsOpen] = useState(false);
   const { startAreaEdit, previewAreaDraft, cancelAreaEdit, commitAreaEdit } = useAreaEditActions({
     mission,
     editingAvoidId,
@@ -193,11 +182,6 @@ function DesignPanel(props: DesignPanelProps) {
     setAreaDraft,
     setAvoidDraft,
   });
-
-  const openWindSettings = () => {
-    onWindPreviewChange(windEnvironmentOf(mission));
-    setWindSettingsOpen(true);
-  };
 
   if (reconTarget !== null) {
     return (
@@ -213,22 +197,6 @@ function DesignPanel(props: DesignPanelProps) {
           onSave={commitReconSettings}
         />
       </>
-    );
-  }
-
-  if (windSettingsOpen) {
-    return (
-      <WindEnvironmentSettingsSubpage
-        mission={mission}
-        onUpdateMission={onUpdateMission}
-        onWindPreviewChange={onWindPreviewChange}
-        windVisualization={windVisualization}
-        onWindVisualizationChange={onWindVisualizationChange}
-        onClose={() => {
-          onWindPreviewChange(null);
-          setWindSettingsOpen(false);
-        }}
-      />
     );
   }
 
@@ -278,7 +246,6 @@ function DesignPanel(props: DesignPanelProps) {
                 onOpenChange={setSettingsOpen}
                 onUpdateMission={onUpdateMission}
                 onAnnounce={onAnnounce}
-                onOpenWindSettings={openWindSettings}
               />
             )}
         </div>

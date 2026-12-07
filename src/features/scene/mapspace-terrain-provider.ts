@@ -67,6 +67,21 @@ function sampleHeight(
   return layer.baseElevationM + relativeHeight * edgeBlend;
 }
 
+/** Sample the imported DEM with the same interpolation used by its provider. */
+export function sampleMissionTerrainElevation(
+  Cesium: CesiumNS,
+  layer: MissionTerrainLayer,
+  longitudeDegrees: number,
+  latitudeDegrees: number,
+): number {
+  return sampleHeight(
+    layer,
+    terrainRectangle(Cesium, layer),
+    Cesium.Math.toRadians(longitudeDegrees),
+    Cesium.Math.toRadians(latitudeDegrees),
+  );
+}
+
 function createImportedTerrainProvider(
   Cesium: CesiumNS,
   layer: MissionTerrainLayer,

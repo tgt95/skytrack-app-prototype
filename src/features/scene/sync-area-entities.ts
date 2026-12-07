@@ -10,6 +10,7 @@ import {
   ROUTE_DISTANCE_LABEL_DETAIL_DISTANCE_M,
 } from "./mission-scene-helpers";
 import type { AreaEntityContext } from "./committed-entity-context";
+import { missionGroundElevation } from "./mission-ground-elevation";
 import { readMissionDesignPreferences } from "@/shared/mission-design-preferences";
 import {
   distanceToDisplay,
@@ -55,12 +56,38 @@ export function addAreaAndAvoidEntities({
     // previous 0.15 m mock-floor look). Avoid prisms extrude upward from
     // the base; height 0 still renders a flat footprint.
     const base = Math.max(0, baseM ?? 0);
+    // Sample ground heights for No landing zones; terrain-clamped entities
+    // can blank the scene when this polygon is committed.
+    const followsGround = kind === "avoid" && zoneKind === "noLanding";
+    const groundHeight = (point: { x: number; y: number }) => {
+      return missionGroundElevation(viewer, Cesium, mission, origin, point) + 0.02;
+    };
+    const groundRingHeights = () => {
+      const flat = ring.flatMap((point) => {
+        const geo = enuToLngLat(point.x, point.y, origin);
+        return [geo.lng, geo.lat, groundHeight(point)];
+      });
+      const first = ring[0];
+      const firstGeo = enuToLngLat(first.x, first.y, origin);
+      flat.push(firstGeo.lng, firstGeo.lat, groundHeight(first));
+      return Cesium.Cartesian3.fromDegreesArrayHeights(flat);
+    };
+    const polygonHierarchy = followsGround
+      ? Cesium.Cartesian3.fromDegreesArrayHeights(
+          ring.flatMap((point) => {
+            const geo = enuToLngLat(point.x, point.y, origin);
+            return [geo.lng, geo.lat, groundHeight(point)];
+          }),
+        )
+      : Cesium.Cartesian3.fromDegreesArray(deg);
     viewer.entities.add({
       id: `ms-${kind}-${id}`,
       name: label,
       polygon: {
-        hierarchy: Cesium.Cartesian3.fromDegreesArray(deg),
-        height: base > 0 ? base : 0.15,
+        hierarchy: polygonHierarchy,
+        ...(followsGround
+          ? { perPositionHeight: true }
+          : { height: base > 0 ? base : 0.15 }),
         // Height 0 means zero height: render a flat footprint, never a
         // positive-volume prism. Saved height stays clamped >= 0.
         extrudedHeight: hasVerticalVolume && height > 0 ? base + height : undefined,
@@ -82,7 +109,9 @@ export function addAreaAndAvoidEntities({
     viewer.entities.add({
       id: `ms-${kind}-outline-${id}`,
       polyline: {
-        positions: ringHeights(base > 0 ? base : 0.15),
+        positions: followsGround
+          ? groundRingHeights()
+          : ringHeights(base > 0 ? base : 0.15),
         width: selected ? 3 : 1.5,
         material: outlineColor,
         depthFailMaterial: new Cesium.PolylineDashMaterialProperty({

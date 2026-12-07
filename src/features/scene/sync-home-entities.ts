@@ -1,6 +1,7 @@
 import { getMissionEnd, getMissionLandingPoint, getMissionStart } from "@/domain/mission-model";
 import { enuToLngLat } from "./mission-scene-helpers";
 import type { CommittedEntityContext } from "./committed-entity-context";
+import { missionGroundElevation } from "./mission-ground-elevation";
 
 /** Add the Home point and its departure/return connectors. */
 export function addHomeConnectorEntities({
@@ -13,10 +14,21 @@ export function addHomeConnectorEntities({
   const home = mission.spawn;
   const landing = getMissionLandingPoint(mission) ?? home;
   const homeGeo = enuToLngLat(home.x, home.y, origin);
+  const homeElevation = missionGroundElevation(
+    viewer,
+    Cesium,
+    mission,
+    origin,
+    home,
+  );
   viewer.entities.add({
     id: "ms-home-point",
     name: "Drone Home point",
-    position: Cesium.Cartesian3.fromDegrees(homeGeo.lng, homeGeo.lat, 0.8),
+    position: Cesium.Cartesian3.fromDegrees(
+      homeGeo.lng,
+      homeGeo.lat,
+      homeElevation + 0.8,
+    ),
     point: {
       pixelSize: 18,
       color: cssColor("--primary", 1),

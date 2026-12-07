@@ -26,8 +26,8 @@ export function GimbalBlueprintCanvas({ angles }: { angles: GimbalAngles }) {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 3);
-    const target = new THREE.Vector3(0, 0.102, 0);
-    camera.position.set(0.28, 0.282, 0.45);
+    const target = new THREE.Vector3(0, 0.08, 0);
+    camera.position.set(0.24, 0.215, 0.38);
     camera.lookAt(target);
     const rig = buildGimbalCameraBlueprintRig();
     scene.add(rig.root);
@@ -40,45 +40,32 @@ export function GimbalBlueprintCanvas({ angles }: { angles: GimbalAngles }) {
       depthTest: true,
       side: THREE.FrontSide,
       polygonOffset: true,
-      polygonOffsetFactor: 1.5,
-      polygonOffsetUnits: 2.5,
+      polygonOffsetFactor: 2.5,
+      polygonOffsetUnits: 5.0,
     });
-    const glassOcclusion = new THREE.MeshBasicMaterial({
-      colorWrite: false,
-      depthWrite: false,
-      depthTest: true,
-      side: THREE.DoubleSide,
-    });
-    const isGlassPart = (node: THREE.Object3D) => {
-      let parent: THREE.Object3D | null = node;
-      while (parent) {
-        if (parent.name === "optical-lenses") return true;
-        parent = parent.parent;
-      }
-      return false;
-    };
     rig.root.traverse((node) => {
       if (!(node instanceof THREE.Mesh) || node instanceof LineSegments2)
         return;
-      const edgeGeometry = new THREE.EdgesGeometry(node.geometry, 22);
+      const edgeGeometry = new THREE.EdgesGeometry(node.geometry, 14);
       const lineGeometry = new LineSegmentsGeometry();
       lineGeometry.setPositions(
         Array.from(edgeGeometry.attributes.position.array as ArrayLike<number>),
       );
       const lineMaterial = new LineMaterial({
         color: ink,
-        linewidth: 0.35,
+        linewidth: 0.65,
         worldUnits: false,
         transparent: true,
-        opacity: 0.94,
+        opacity: 0.88,
         depthTest: true,
         depthWrite: false,
       });
       lineMaterials.push(lineMaterial);
       const lines = new LineSegments2(lineGeometry, lineMaterial);
       lines.renderOrder = 2;
+      lines.frustumCulled = false;
       node.add(lines);
-      node.material = isGlassPart(node) ? glassOcclusion : occlusion;
+      node.material = occlusion;
       edgeGeometry.dispose();
     });
 
@@ -86,6 +73,7 @@ export function GimbalBlueprintCanvas({ angles }: { angles: GimbalAngles }) {
       minFilter: THREE.NearestFilter,
       magFilter: THREE.NearestFilter,
       format: THREE.RGBAFormat,
+      type: THREE.UnsignedByteType,
       depthBuffer: true,
     });
     normalTarget.depthTexture = new THREE.DepthTexture(
@@ -93,35 +81,113 @@ export function GimbalBlueprintCanvas({ angles }: { angles: GimbalAngles }) {
       1,
       THREE.UnsignedIntType,
     );
-    const normalMaterial = new THREE.MeshNormalMaterial({
-      side: THREE.FrontSide,
+    const normalMaterial = new THREE.ShaderMaterial({
+      side: THREE.DoubleSide,
+      vertexShader: `
+        varying vec3 vViewNormal;
+        void main() {
+          vViewNormal = normalize(normalMatrix * normal);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }`,
+      fragmentShader: `
+        varying vec3 vViewNormal;
+        void main() {
+          vec3 n = normalize(vViewNormal);
+          if (!gl_FrontFacing) n = -n;
+          gl_FragColor = vec4(n * 0.5 + 0.5, 1.0);
+        }`,
     });
     const contourMaterial = new THREE.ShaderMaterial({
       transparent: true,
       depthTest: false,
       depthWrite: false,
+      toneMapped: false,
       uniforms: {
         uNormals: { value: normalTarget.texture },
         uDepth: { value: normalTarget.depthTexture },
-        uTexel: { value: new THREE.Vector2(1, 1) },
+        uResolution: { value: new THREE.Vector2(1, 1) },
         uColor: { value: new THREE.Color(ink) },
-        uDepthThresh: { value: 0.0015 },
-        uNormalThresh: { value: 0.2 },
+        uNear: { value: camera.near },
+        uFar: { value: camera.far },
+        uBoundRadius: { value: 0.12 },
+        uDepthThresh: { value: 0.65 },
+        uNormalThresh: { value: 0.38 },
+        uStepPx: { value: 1.0 },
       },
       vertexShader: `varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}`,
       fragmentShader: `
-        uniform sampler2D uNormals; uniform sampler2D uDepth; uniform vec2 uTexel;
-        uniform vec3 uColor; uniform float uDepthThresh; uniform float uNormalThresh; varying vec2 vUv;
-        void main(){
-          float d=texture2D(uDepth,vUv).r; vec3 n=texture2D(uNormals,vUv).rgb;
-          vec2 o=uTexel*0.5; float edge=0.0;
-          for(int i=0;i<4;i++){
-            vec2 uv=vUv+(i==0?vec2(o.x,0.0):i==1?vec2(-o.x,0.0):i==2?vec2(0.0,o.y):vec2(0.0,-o.y));
-            float nd=texture2D(uDepth,uv).r; vec3 nn=texture2D(uNormals,uv).rgb;
-            edge=max(edge,step(uDepthThresh,abs(d-nd)));
-            edge=max(edge,step(uNormalThresh,length(n-nn))*(1.0-step(0.9999,d))*(1.0-step(0.9999,nd)));
+        uniform sampler2D uNormals;
+        uniform sampler2D uDepth;
+        uniform vec2 uResolution;
+        uniform vec3 uColor;
+        uniform float uNear;
+        uniform float uFar;
+        uniform float uBoundRadius;
+        uniform float uDepthThresh;
+        uniform float uNormalThresh;
+        uniform float uStepPx;
+        varying vec2 vUv;
+
+        float linearize(float fragZ) {
+          float denom = (uFar - uNear) * fragZ - uFar;
+          return abs(denom) > 1e-6 ? -(uNear * uFar) / denom : uFar;
+        }
+
+        void main() {
+          vec4 c = texture2D(uNormals, vUv);
+          if (c.a < 0.5) discard;
+
+          vec2 invRes = 1.0 / max(uResolution, vec2(1.0));
+          float stepTexels = max(1.0, floor(uStepPx + 0.5));
+          vec2 skyPx = vec2(stepTexels) * invRes;
+          vec2 skyOffsets[4];
+          skyOffsets[0] = vec2(skyPx.x, 0.0);
+          skyOffsets[1] = vec2(-skyPx.x, 0.0);
+          skyOffsets[2] = vec2(0.0, skyPx.y);
+          skyOffsets[3] = vec2(0.0, -skyPx.y);
+          for (int i = 0; i < 4; i++) {
+            if (texture2D(uNormals, vUv + skyOffsets[i]).a < 0.5) {
+              gl_FragColor = vec4(uColor, 0.86);
+              return;
+            }
           }
-          if(edge<0.5) discard; gl_FragColor=vec4(uColor,0.62);
+
+          vec2 seamPx = vec2(stepTexels) * invRes;
+          float dC = linearize(texture2D(uDepth, vUv).r);
+          vec3 nC = normalize(c.rgb * 2.0 - 1.0);
+          float depthUnit = max(0.008, uBoundRadius * 0.05);
+
+          vec2 seamOffsets[4];
+          seamOffsets[0] = vec2(seamPx.x, 0.0);
+          seamOffsets[1] = vec2(-seamPx.x, 0.0);
+          seamOffsets[2] = vec2(0.0, seamPx.y);
+          seamOffsets[3] = vec2(0.0, -seamPx.y);
+          for (int i = 0; i < 4; i++) {
+            vec2 stepUv = seamOffsets[i];
+            vec2 nextUv = vUv + stepUv;
+            vec2 prevUv = vUv - stepUv;
+            vec4 nNext = texture2D(uNormals, nextUv);
+            if (nNext.a < 0.5) {
+              gl_FragColor = vec4(uColor, 0.86);
+              return;
+            }
+            float dNext = linearize(texture2D(uDepth, nextUv).r);
+            vec4 nPrev = texture2D(uNormals, prevUv);
+            float dPrev = nPrev.a < 0.5 ? dC : linearize(texture2D(uDepth, prevUv).r);
+            // Draw 1px contour on foreground side of true depth discontinuities (2nd-deriv ignores slanted planes).
+            float curvatureJump = abs(dNext + dPrev - 2.0 * dC) / depthUnit;
+            float depthStep = (dNext - dC) / depthUnit;
+            vec3 nN = normalize(nNext.rgb * 2.0 - 1.0);
+            float nDiff = 1.0 - max(-1.0, dot(nC, nN));
+            if (
+              (depthStep > uDepthThresh && curvatureJump > uDepthThresh * 0.55) ||
+              ((i == 0 || i == 2) && nDiff > uNormalThresh)
+            ) {
+              gl_FragColor = vec4(uColor, 0.86);
+              return;
+            }
+          }
+          discard;
         }`,
     });
     const contourScene = new THREE.Scene();
@@ -130,6 +196,7 @@ export function GimbalBlueprintCanvas({ angles }: { angles: GimbalAngles }) {
       new THREE.PlaneGeometry(2, 2),
       contourMaterial,
     );
+    contourQuad.frustumCulled = false;
     contourScene.add(contourQuad);
 
     const refreshTheme = () => {
@@ -152,21 +219,16 @@ export function GimbalBlueprintCanvas({ angles }: { angles: GimbalAngles }) {
       rig.pivots.roll.rotation.z = THREE.MathUtils.degToRad(value.roll);
       rig.pivots.pitch.rotation.x = -THREE.MathUtils.degToRad(value.pitch);
     };
+    const prevClearColor = new THREE.Color();
     const draw = () => {
       applyAngles(anglesRef.current);
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      renderer.setRenderTarget(normalTarget);
-      renderer.setSize(rect.width, rect.height, false);
-      normalTarget.setSize(
-        renderer.domElement.width,
-        renderer.domElement.height,
-      );
-      contourMaterial.uniforms.uTexel.value.set(
-        1 / renderer.domElement.width,
-        1 / renderer.domElement.height,
-      );
-      scene.overrideMaterial = normalMaterial;
+      const backingW = renderer.domElement.width;
+      const backingH = renderer.domElement.height;
+      if (!backingW || !backingH) return;
+
+      contourMaterial.uniforms.uResolution.value.set(backingW, backingH);
+      contourMaterial.uniforms.uStepPx.value = 1.0;
+
       const hiddenLines: THREE.Object3D[] = [];
       rig.root.traverse((node) => {
         if (node instanceof LineSegments2) {
@@ -174,12 +236,21 @@ export function GimbalBlueprintCanvas({ angles }: { angles: GimbalAngles }) {
           node.visible = false;
         }
       });
+
+      renderer.getClearColor(prevClearColor);
+      const prevClearAlpha = renderer.getClearAlpha();
+      scene.overrideMaterial = normalMaterial;
+      renderer.setRenderTarget(normalTarget);
+      renderer.setClearColor(0x8080ff, 0);
       renderer.clear(true, true, true);
       renderer.render(scene, camera);
-      hiddenLines.forEach((node) => (node.visible = true));
       scene.overrideMaterial = null;
-
       renderer.setRenderTarget(null);
+      renderer.setClearColor(prevClearColor, prevClearAlpha);
+      hiddenLines.forEach((node) => {
+        node.visible = true;
+      });
+
       renderer.clear(true, true, true);
       renderer.render(scene, camera);
       renderer.autoClear = false;
@@ -190,14 +261,16 @@ export function GimbalBlueprintCanvas({ angles }: { angles: GimbalAngles }) {
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
+      renderer.setRenderTarget(null);
       renderer.setSize(rect.width, rect.height, false);
+      normalTarget.setSize(
+        Math.max(1, renderer.domElement.width),
+        Math.max(1, renderer.domElement.height),
+      );
       camera.aspect = rect.width / rect.height;
       camera.updateProjectionMatrix();
       lineMaterials.forEach((material) =>
-        material.resolution.set(
-          renderer.domElement.width,
-          renderer.domElement.height,
-        ),
+        material.resolution.set(rect.width, rect.height),
       );
       draw();
     };
@@ -215,7 +288,6 @@ export function GimbalBlueprintCanvas({ angles }: { angles: GimbalAngles }) {
       });
       lineMaterials.forEach((material) => material.dispose());
       occlusion.dispose();
-      glassOcclusion.dispose();
       normalMaterial.dispose();
       normalTarget.dispose();
       contourMaterial.dispose();

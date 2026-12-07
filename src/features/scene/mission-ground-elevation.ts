@@ -1,0 +1,28 @@
+import type { Viewer } from "cesium";
+import type { StudioMission } from "@/domain/mission-model";
+import { enuToLngLat } from "./mission-scene-helpers";
+import { sampleMissionTerrainElevation } from "./mapspace-terrain-provider";
+
+type CesiumNS = typeof import("cesium");
+
+/** Resolve the scene's ground elevation from the imported DEM or active globe. */
+export function missionGroundElevation(
+  viewer: Viewer,
+  Cesium: CesiumNS,
+  mission: StudioMission,
+  origin: { lat: number; lng: number },
+  point: { x: number; y: number },
+): number {
+  const geo = enuToLngLat(point.x, point.y, origin);
+  const sampled = mission.terrainLayer
+    ? sampleMissionTerrainElevation(
+        Cesium,
+        mission.terrainLayer,
+        geo.lng,
+        geo.lat,
+      )
+    : viewer.scene.globe.getHeight(
+        Cesium.Cartographic.fromDegrees(geo.lng, geo.lat),
+      );
+  return sampled != null && Number.isFinite(sampled) ? sampled : 0;
+}

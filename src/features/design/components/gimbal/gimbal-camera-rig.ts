@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { gimbalCameraDefinition } from "../../../../../vendor/3d-model-studio/src/objects/gimbal-camera";
+import { gimbalCameraCompactDefinition } from "./gimbal-camera-compact";
 
 export function buildGimbalCameraBlueprintRig() {
   const resources: Array<{ dispose: () => void }> = [];
@@ -19,7 +19,7 @@ export function buildGimbalCameraBlueprintRig() {
     dispose: () => resources.forEach((resource) => resource.dispose()),
   };
   const slots = new Map(
-    gimbalCameraDefinition.materialSlots.map((slot) => [
+    gimbalCameraCompactDefinition.materialSlots.map((slot) => [
       slot.id,
       tracker.m(
         new THREE.MeshStandardMaterial({
@@ -32,7 +32,7 @@ export function buildGimbalCameraBlueprintRig() {
       ),
     ]),
   );
-  const built = gimbalCameraDefinition.build({
+  const built = gimbalCameraCompactDefinition.build({
     params: { rollDeg: 0, pitchDeg: 0, yawDeg: 0 },
     tracker,
     mat: (slotId) => slots.get(slotId) ?? slots.values().next().value!,

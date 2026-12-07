@@ -195,9 +195,6 @@ export default function StudioInspectorContainer({
       }}
       design={{
         mission,
-        onWindPreviewChange,
-        windVisualization,
-        onWindVisualizationChange,
         previewPositionRef: scene.previewPositionRef,
         previewCaptureRef: scene.previewCaptureRef,
         worldType: mission.worldType ?? "3D",
@@ -248,6 +245,10 @@ export default function StudioInspectorContainer({
       onInspectorWidthChange={onInspectorWidthChange}
       simulation={{
         mission,
+        onUpdateMission: commands.updateMissionFromPanel,
+        onWindPreviewChange,
+        windVisualization,
+        onWindVisualizationChange,
         plan: simulation.plan,
         gateReason: simulation.gate.reason,
         telemetry: simulation.telemetry,
