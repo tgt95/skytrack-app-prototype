@@ -172,12 +172,28 @@ test("syncCaptureEntities sweeps surface below cutoff, stays airborne above cuto
     const footprint = viewer.entities.values.find(
       (e) => e.id === "ms-photo-hover-footprint-wp-1",
     );
+    const arrowTip = arrow.polyline.positions[1];
+    const rayEndHeights = rays.map((ray) => ray.polyline.positions[1].height);
+    const maxRayZ = Math.max(...rayEndHeights);
+    const minRayZ = Math.min(...rayEndHeights);
+    assert.ok(
+      arrowTip.height >= minRayZ - 1e-6 && arrowTip.height <= maxRayZ + 1e-6,
+      `arrow tip Z (${arrowTip.height}) stays inside beam vertical bounds [${minRayZ}, ${maxRayZ}] at pitch ${pitchDeg}`,
+    );
+
     if (expectGround) {
       assert.ok(footprint && footprint.show === true, `pitch ${pitchDeg} sweeps onto surface`);
-      for (const ray of rays) {
-        assert.equal(ray.polyline.positions[1].height, 2);
+      for (const pos of footprint.polygon.hierarchy.positions) {
+        assert.equal(pos.height, 2);
       }
-      assert.equal(arrow.polyline.positions[1].height, 2);
+      if (pitchDeg <= -28) {
+        assert.equal(arrowTip.height, 2);
+      } else {
+        assert.ok(
+          arrowTip.height > 2 && arrowTip.height < maxRayZ,
+          `shallow downward pitch ${pitchDeg} keeps center axis inside beam height`,
+        );
+      }
     } else {
       assert.equal(footprint, undefined, `pitch ${pitchDeg} stays airborne`);
       const cap = viewer.entities.values.find(
@@ -260,4 +276,168 @@ test("doesGimbalActionAffectWaypoint preserves downstream photo selection until 
   assert.equal(doesGimbalActionAffectWaypoint(mission, "act-g1", "wp-6"), false);
   assert.equal(doesGimbalActionAffectWaypoint(mission, "act-g6", "wp-5"), false);
   assert.equal(doesGimbalActionAffectWaypoint(mission, "act-g6", "wp-6"), true);
+});
+
+function pointOnOrInsideQuad(point, quad) {
+  let pos = 0;
+  let neg = 0;
+  for (let i = 0; i < quad.length; i += 1) {
+    const a = quad[i];
+    const b = quad[(i + 1) % quad.length];
+    const cross =
+      (b.lng - a.lng) * (point.lat - a.lat) -
+      (b.lat - a.lat) * (point.lng - a.lng);
+    if (cross > 1e-9) pos += 1;
+    else if (cross < -1e-9) neg += 1;
+  }
+  return pos === 0 || neg === 0;
+}
+
+test("syncCaptureEntities keeps center arrow inside clipped beam across shallow, rolled, and nadir angles", () => {
+  for (const [pitchDeg, rollDeg, yawDeg] of [
+    [-4, 0, 0],
+    [-11, 0, 0],
+    [-15, 0, 0],
+    [-15, 25, 0],
+    [-28, 25, 35],
+    [-90, 0, 0],
+  ]) {
+    const mission = {
+      ...emptyMission("m-quad", "Quad containment"),
+      waypoints: [
+        {
+          id: "wp-1",
+          seq: 1,
+          x: 0,
+          y: 0,
+          z: 50,
+          routeId: "route-1",
+          actions: [
+            {
+              id: "act-g1",
+              kind: "gimbal-angle",
+              label: "Gimbal angle",
+              gimbalRollDeg: rollDeg,
+              gimbalPitchDeg: pitchDeg,
+              gimbalYawDeg: yawDeg,
+            },
+          ],
+        },
+      ],
+    };
+    const viewer = createFakeViewer();
+    syncCaptureEntities({
+      viewer,
+      Cesium,
+      mission,
+      focusedPhotoWaypointId: null,
+      selectedWaypointId: "wp-1",
+      showPhotoMarkers: true,
+      showCameraFootprint: false,
+      footprintOpacity: 20,
+    });
+    const footprint = viewer.entities.values.find(
+      (e) => e.id === "ms-photo-hover-footprint-wp-1",
+    );
+    const cap = viewer.entities.values.find(
+      (e) => e.id === "ms-photo-focus-cap-wp-1",
+    );
+    const arrow = viewer.entities.values.find(
+      (e) => e.id === "ms-photo-focus-arrow-wp-1",
+    );
+    const rays = viewer.entities.values.filter((e) =>
+      e.id.startsWith("ms-photo-focus-ray-wp-1-"),
+    );
+    assert.ok(arrow && rays.length === 4);
+    const tip = arrow.polyline.positions[1];
+    const heights = rays.map((ray) => ray.polyline.positions[1].height);
+    assert.ok(
+      tip.height >= Math.min(...heights) - 1e-6 &&
+        tip.height <= Math.max(...heights) + 1e-6,
+      `center arrow height stays within beam bounds at pitch=${pitchDeg}, roll=${rollDeg}, yaw=${yawDeg}`,
+    );
+    if (footprint && tip.height <= 2 + 1e-6) {
+      const quad = footprint.polygon.hierarchy.positions;
+      assert.ok(
+        pointOnOrInsideQuad(tip, quad),
+        `ground center arrow stays inside/on footprint at pitch=${pitchDeg}, roll=${rollDeg}, yaw=${yawDeg}`,
+      );
+    } else {
+      assert.ok(cap, `far cap closes non-ground beam at pitch=${pitchDeg}, roll=${rollDeg}, yaw=${yawDeg}`);
+      const capPts = cap.polygon.hierarchy.positions;
+      const minCapZ = Math.min(...capPts.map((pt) => pt.height));
+      const maxCapZ = Math.max(...capPts.map((pt) => pt.height));
+      assert.ok(
+        tip.height > minCapZ - 1e-6 && tip.height < maxCapZ + 1e-6,
+        `far-cap center arrow stays strictly between top/bottom edges at pitch=${pitchDeg}, roll=${rollDeg}, yaw=${yawDeg}`,
+      );
+    }
+  }
+});
+
+test("hover expanded frustum rays stay collinear with compact resting beam rays", () => {
+  for (const pitchDeg of [-90, -28, -11]) {
+    const mission = {
+      ...emptyMission("m-uniform", "Uniform beam"),
+      waypoints: [
+        {
+          id: "wp-1",
+          seq: 1,
+          x: 0,
+          y: 0,
+          z: 30,
+          routeId: "route-1",
+          actions: [
+            {
+              id: "act-g1",
+              kind: "gimbal-angle",
+              label: "Gimbal angle",
+              gimbalRollDeg: 0,
+              gimbalPitchDeg: pitchDeg,
+              gimbalYawDeg: 0,
+            },
+            { id: "act-p1", kind: "photo", label: "Photo capture" },
+          ],
+        },
+      ],
+    };
+    const viewer = createFakeViewer();
+    const geomMap = syncCaptureEntities({
+      viewer,
+      Cesium,
+      mission,
+      focusedPhotoWaypointId: null,
+      selectedWaypointId: null,
+      showPhotoMarkers: true,
+      showCameraFootprint: false,
+      footprintOpacity: 20,
+    });
+    const geom = geomMap.get("wp-1");
+    assert.ok(geom);
+    assert.equal(geom.compactRays.length, 8);
+    assert.equal(geom.expandedRays.length, 8);
+    assert.equal(geom.compactBase.length, 5, "compact base closes 4-edge loop");
+    assert.ok(geom.expandedBase.length >= 4, "expanded base forms closed loop");
+
+    for (let i = 0; i < 8; i += 2) {
+      const origin = geom.compactRays[i];
+      const cEnd = geom.compactRays[i + 1];
+      const eEnd = geom.expandedRays[i + 1];
+      const cx = cEnd.lng - origin.lng;
+      const cy = cEnd.lat - origin.lat;
+      const cz = cEnd.height - origin.height;
+      const ex = eEnd.lng - origin.lng;
+      const ey = eEnd.lat - origin.lat;
+      const ez = eEnd.height - origin.height;
+      const crossX = cy * ez - cz * ey;
+      const crossY = cz * ex - cx * ez;
+      const crossZ = cx * ey - cy * ex;
+      const normCross = Math.hypot(crossX, crossY, crossZ);
+      const normProd = Math.hypot(cx, cy, cz) * Math.hypot(ex, ey, ez);
+      assert.ok(
+        normCross / normProd < 1e-6 && cx * ex + cy * ey + cz * ez > 0,
+        `compact and expanded ray ${i / 2} must be collinear at pitch=${pitchDeg}`,
+      );
+    }
+  }
 });
