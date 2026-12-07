@@ -1,10 +1,15 @@
 import type { Viewer } from 'cesium'
-import { getEffectiveGimbalAnglesByAction, getMissionRouteWaypoints, getMissionRoutes, missionOrigin, MOCK_RECON_CAMERA_PROFILE, projectMockReconFootprintToGround, type StudioMission } from '@/domain/mission-model'
+import { getEffectiveGimbalAnglesByAction, getMissionRouteWaypoints, getMissionRoutes, getMockCameraRayEnu, getMockReconPreviewRangeM, missionOrigin, MOCK_RECON_CAMERA_PROFILE, projectMockReconFootprintToGround, type StudioMission } from '@/domain/mission-model'
 import { MOCK_FOOTPRINT_RENDER_LIFT_M, enuToLngLat } from './mission-scene-helpers'
 import { resolveCaptureGimbalAngles } from './resolve-capture-gimbal-angles'
 import { removeSceneEntitiesInLayer } from './scene-entity-ownership'
 
 type CesiumNS = typeof import('cesium')
+
+function getGimbalPreviewRangeM(altitudeM: number): number {
+  return getMockReconPreviewRangeM(altitudeM)
+}
+
 export type FrustumGeometry = {
   compactBase: import('cesium').Cartesian3[]
   expandedBase: import('cesium').Cartesian3[]
@@ -35,6 +40,7 @@ export function syncCaptureEntities({ viewer, Cesium, mission, focusedPhotoWaypo
       const photos = waypoint.actions.filter((action) => action.kind === 'photo')
       if (photos.length === 0) continue
       const geo = enuToLngLat(waypoint.x, waypoint.y, geoOrigin)
+      const cameraOrigin = Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, waypoint.z)
       const routeId = waypoint.routeId ?? routes[0]?.id
       const photoWaypoints = waypoint.generatedByArea
         ? mission.waypoints.filter((item) => item.generatedByArea === waypoint.generatedByArea).sort((a, b) => a.seq - b.seq)
@@ -61,7 +67,7 @@ export function syncCaptureEntities({ viewer, Cesium, mission, focusedPhotoWaypo
         waypoint,
         { x: forwardX, y: forwardY },
         pitchDeg,
-        0,
+        MOCK_FOOTPRINT_RENDER_LIFT_M,
         { rollDeg: gimbalAngles.roll, yawDeg: gimbalAngles.yaw }
       )
       const footprintGround = footprintEnu?.map((point) => {
@@ -69,6 +75,59 @@ export function syncCaptureEntities({ viewer, Cesium, mission, focusedPhotoWaypo
         // Match the selected-photo projection while lifting it clear of the ground.
         return Cesium.Cartesian3.fromDegrees(ground.lng, ground.lat, MOCK_FOOTPRINT_RENDER_LIFT_M)
       }) ?? null
+      if (showThisPhotoMarker && selectedPhoto) {
+        const boresight = getMockCameraRayEnu(
+          { x: forwardX, y: forwardY },
+          gimbalAngles.pitch,
+          0,
+          0,
+          { rollDeg: gimbalAngles.roll, yawDeg: gimbalAngles.yaw },
+        )
+        if (!boresight) continue
+        const maximumAxisRangeM = getGimbalPreviewRangeM(waypoint.z)
+        const groundIntersectionM = boresight.z < -0.01
+          ? Math.max(0, waypoint.z - MOCK_FOOTPRINT_RENDER_LIFT_M) / -boresight.z
+          : maximumAxisRangeM
+        const axisRangeM = Math.min(maximumAxisRangeM, groundIntersectionM)
+        const axisEnd = enuToLngLat(
+          waypoint.x + boresight.x * axisRangeM,
+          waypoint.y + boresight.y * axisRangeM,
+          geoOrigin,
+        )
+        const axisEndHeightM = Math.max(
+          MOCK_FOOTPRINT_RENDER_LIFT_M,
+          waypoint.z + boresight.z * axisRangeM,
+        )
+        const center = Cesium.Cartesian3.fromDegrees(axisEnd.lng, axisEnd.lat, axisEndHeightM)
+        const axisColor = Cesium.Color.fromCssColorString('#25d885').withAlpha(0.9)
+        viewer.entities.add({
+          id: `ms-photo-footprint-axis-${waypoint.id}`,
+          polyline: {
+            positions: [cameraOrigin, center],
+            width: 2,
+            material: new Cesium.PolylineDashMaterialProperty({
+              color: axisColor,
+              dashLength: 12,
+            }),
+            arcType: Cesium.ArcType.NONE,
+          },
+        })
+        const arrowStart = Cesium.Cartesian3.lerp(
+          cameraOrigin,
+          center,
+          0.78,
+          new Cesium.Cartesian3(),
+        )
+        viewer.entities.add({
+          id: `ms-photo-footprint-axis-arrow-${waypoint.id}`,
+          polyline: {
+            positions: [arrowStart, center],
+            width: 10,
+            material: new Cesium.PolylineArrowMaterialProperty(axisColor),
+            arcType: Cesium.ArcType.NONE,
+          },
+        })
+      }
       if (showThisPhotoMarker && footprintGround) {
         // Keep the ground footprint visually distinct from the red frustum.
         const hoverColor = Cesium.Color.fromCssColorString('#25d885')
@@ -84,72 +143,58 @@ export function syncCaptureEntities({ viewer, Cesium, mission, focusedPhotoWaypo
           }
         })
       }
-      if (showThisPhotoMarker && selectedPhoto) {
-        frustumGeomMap.set(waypoint.id, {
-          compactBase: [],
-          expandedBase: [],
-          compactRays: [],
-          expandedRays: [],
-          compactFaces: [],
-          expandedFaces: []
-        })
-      }
-      if (showThisPhotoMarker && !selectedPhoto) {
-        /* Planner-style wireframe camera (map-3d-layers photo frustums):
-           base rectangle + four rays from the capture pose, plus four
-           translucent side faces so the sensor reads as a volume. Compact
-           depth follows Planner's altitude-scaled formula (expanded is the
-           hover size); direction follows the route with the resolved gimbal
-           pitch. Cyan matches Planner's photoCamera overlay (owner
-           direction; Cesium takes Cesium.Color, not CSS tokens). */
-        const buildFrustum = (depth: number) => {
-          const pitch = -pitchDeg * Math.PI / 180
-          const roll = gimbalAngles.roll * Math.PI / 180
-          const yaw = gimbalAngles.yaw * Math.PI / 180
-          const cosPitch = Math.cos(pitch)
-          const sinPitch = Math.sin(pitch)
-          const cosRoll = Math.cos(roll)
-          const sinRoll = Math.sin(roll)
-          const cosYaw = Math.cos(yaw)
-          const sinYaw = Math.sin(yaw)
-          const halfImageSpan = depth * MOCK_RECON_CAMERA_PROFILE.sensorWidthMm / (2 * MOCK_RECON_CAMERA_PROFILE.focalLengthMm)
+      if (showThisPhotoMarker) {
+        /* Render the camera beam even when its rays reach the ground. The end
+           plane and ground polygon both use the same camera-ray transform, so
+           their corners stay perpendicular to and centered on the boresight. */
+        const buildFrustum = (range: number) => {
           const origin = Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, waypoint.z)
-          /* Build the image plane perpendicular to the camera boresight.
-             Pitch is negative downward: at -90° the plane is horizontal, and
-             at 0° it is vertical. The prior construction kept the image plane
-             vertical at every pitch, which made nadir cameras look edge-on. */
-          const pointOnImagePlane = (rightSign: number, upSign: number) => {
-            const localX = halfImageSpan * rightSign
-            const localY = halfImageSpan * upSign
-            const pitchedY = cosPitch * localY - sinPitch * depth
-            const pitchedZ = sinPitch * localY + cosPitch * depth
-            const rolledX = cosRoll * localX - sinRoll * pitchedY
-            const rolledY = sinRoll * localX + cosRoll * pitchedY
-            const localRight = cosYaw * rolledX + sinYaw * pitchedZ
-            const localForward = -sinYaw * rolledX + cosYaw * pitchedZ
-            const x = waypoint.x + forwardY * localRight + forwardX * localForward
-            const y = waypoint.y - forwardX * localRight + forwardY * localForward
-            const z = Math.max(0.5, waypoint.z + rolledY)
-            const position = enuToLngLat(x, y, geoOrigin)
-            return Cesium.Cartesian3.fromDegrees(position.lng, position.lat, z)
+          const halfImageSlope = MOCK_RECON_CAMERA_PROFILE.sensorWidthMm / (2 * MOCK_RECON_CAMERA_PROFILE.focalLengthMm)
+          const corners = [
+            { right: -1, up: -1 },
+            { right: 1, up: -1 },
+            { right: 1, up: 1 },
+            { right: -1, up: 1 },
+          ] as const
+          const base: import('cesium').Cartesian3[] = []
+          for (const corner of corners) {
+            const ray = getMockCameraRayEnu(
+              { x: forwardX, y: forwardY },
+              pitchDeg,
+              corner.right * halfImageSlope,
+              corner.up * halfImageSlope,
+              { rollDeg: gimbalAngles.roll, yawDeg: gimbalAngles.yaw },
+            )
+            if (!ray) continue
+            const groundHit = ray.z < -0.01
+              ? Math.max(0, waypoint.z - MOCK_FOOTPRINT_RENDER_LIFT_M) / -ray.z
+              : range
+            // Downward rays must reach the ground footprint even when its
+            // distance exceeds the preview cap. The cap only bounds rays that
+            // do not intersect the reference ground (level or sky-facing).
+            const rayDistance = ray.z < -0.01 ? groundHit : range
+            const position = enuToLngLat(
+              waypoint.x + ray.x * rayDistance,
+              waypoint.y + ray.y * rayDistance,
+              geoOrigin,
+            )
+            const heightM = Math.max(
+              MOCK_FOOTPRINT_RENDER_LIFT_M,
+              waypoint.z + ray.z * rayDistance,
+            )
+            base.push(Cesium.Cartesian3.fromDegrees(position.lng, position.lat, heightM))
           }
-          const base = [
-            pointOnImagePlane(-1, -1),
-            pointOnImagePlane(1, -1),
-            pointOnImagePlane(1, 1),
-            pointOnImagePlane(-1, 1)
-          ]
           const rays = base.flatMap((corner) => [origin, corner])
           return { origin, base, rays }
         }
         const compactDepth = Math.max(1.2, Math.min(4.5, Math.abs(waypoint.z) * 0.035))
-        const compact = buildFrustum(compactDepth)
-        const expanded = footprintGround
-          ? {
-              base: footprintGround,
-              rays: footprintGround.flatMap((corner) => [compact.origin, corner])
-            }
-          : buildFrustum(Math.max(6, Math.min(24, Math.abs(waypoint.z) * 0.16)))
+        // Keep camera volume from implying sky rays hit the ground. Selected
+        // captures keep a bounded 3D beam whether its rays meet ground or sky.
+        const selectedFrustumRangeM = getGimbalPreviewRangeM(waypoint.z)
+        const compact = buildFrustum(selectedPhoto ? selectedFrustumRangeM : compactDepth)
+        const expanded = buildFrustum(selectedPhoto
+          ? selectedFrustumRangeM
+          : Math.max(6, Math.min(24, Math.abs(waypoint.z) * 0.16)))
         const facesFor = (base: import('cesium').Cartesian3[]) =>
           base.map((corner, face) => [compact.origin, corner, base[(face + 1) % base.length]])
         const compactFaces = facesFor(compact.base)
@@ -162,7 +207,9 @@ export function syncCaptureEntities({ viewer, Cesium, mission, focusedPhotoWaypo
           compactFaces,
           expandedFaces
         })
-        const frustumColor = Cesium.Color.fromCssColorString('#68d7e2').withAlpha(0.92)
+        const frustumColor = Cesium.Color.fromCssColorString(
+          selectedPhoto ? '#ea4335' : '#68d7e2',
+        ).withAlpha(0.92)
         viewer.entities.add({
           id: `ms-photo-base-${waypoint.id}`,
           polyline: {
@@ -187,33 +234,13 @@ export function syncCaptureEntities({ viewer, Cesium, mission, focusedPhotoWaypo
             polygon: {
               hierarchy: new Cesium.PolygonHierarchy(compactFaces[face]),
               perPositionHeight: true,
-              material: Cesium.Color.fromCssColorString('#68d7e2').withAlpha(0.16)
+              material: frustumColor.withAlpha(0.16)
             }
           })
         }
       }
       if (showThisPhotoMarker && selectedPhoto && footprintGround) {
-        const origin = Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, waypoint.z)
         const red = Cesium.Color.fromCssColorString('#ea4335').withAlpha(0.96)
-        footprintGround.forEach((corner, index) => {
-          viewer.entities.add({
-            id: `ms-photo-focus-ray-${waypoint.id}-${index}`,
-            polyline: {
-              positions: [origin, corner],
-              width: 2.4,
-              material: red,
-              arcType: Cesium.ArcType.NONE
-            }
-          })
-          viewer.entities.add({
-            id: `ms-photo-focus-face-${waypoint.id}-${index}`,
-            polygon: {
-              hierarchy: new Cesium.PolygonHierarchy([origin, corner, footprintGround[(index + 1) % footprintGround.length]]),
-              perPositionHeight: true,
-              material: red.withAlpha(0.1)
-            }
-          })
-        })
         viewer.entities.add({
           id: `ms-photo-focus-ground-${waypoint.id}`,
           polyline: {

@@ -5,6 +5,7 @@
 
 import AreaInspectorCard from "./area-inspector-card";
 import RouteSequenceCard from "./route-sequence-card";
+import { ensureAreaReconGimbalAction } from "@/domain/mission-model";
 import type {
   CameraActionKind,
   MissionArea,
@@ -89,7 +90,10 @@ export function DesignSequenceBlocks({
     recon: ReconFlightSettings,
   ) => void;
   onUpdateMission: (next: StudioMission, label?: string) => void;
-  onPreviewMission: (next: StudioMission, options?: { skipRoutingRefresh?: boolean }) => void;
+  onPreviewMission: (
+    next: StudioMission,
+    options?: { skipRoutingRefresh?: boolean },
+  ) => void;
   onCommitPreview: (next: StudioMission, label?: string) => void;
   onSelect: (selection: SceneSelection | null) => void;
   onDeleteRoute: (routeId: string) => void;
@@ -215,25 +219,30 @@ export function DesignSequenceBlocks({
             onEdit={() => onStartAreaEdit(area)}
             onDelete={() => onDeleteZone("area", area.id)}
             onToggleCollapsed={() => toggleCollapsed(`area:${area.id}`)}
-            onToggleRecon={() =>
+            onToggleRecon={() => {
+              const enabled = !recon.enabled;
+              const next = {
+                ...mission,
+                areas: mission.areas.map((entry) =>
+                  entry.id === area.id
+                    ? {
+                        ...entry,
+                        reconnaissance: { ...recon, enabled },
+                      }
+                    : entry,
+                ),
+              };
               onUpdateMission(
-                {
-                  ...mission,
-                  areas: mission.areas.map((entry) =>
-                    entry.id === area.id
-                      ? {
-                          ...entry,
-                          reconnaissance: {
-                            ...recon,
-                            enabled: !recon.enabled,
-                          },
-                        }
-                      : entry,
-                  ),
-                },
-                `${area.label} reconnaissance ${recon.enabled ? "off" : "on"}.`,
-              )
-            }
+                enabled
+                  ? ensureAreaReconGimbalAction(
+                      next,
+                      area.id,
+                      recon.gimbalPitchDeg,
+                    )
+                  : next,
+                `${area.label} reconnaissance ${enabled ? "on" : "off"}.`,
+              );
+            }}
             onOpenRecon={() => onOpenRecon("area", area.id, recon)}
             onUpdateMission={onUpdateMission}
             onPreviewMission={onPreviewMission}

@@ -64,7 +64,7 @@ export function SharedAccountsPage({
         data-testid="ms-lib-sharelist"
       >
         <li
-          className=" flex items-center gap-2.5 border border-border rounded-(--radius) bg-(--card) py-2.5 px-3"
+          className=" flex items-center gap-2.5 border border-border rounded-(--radius) bg-card py-2.5 px-3"
           data-testid="ms-lib-share-row"
         >
           <span

@@ -1128,7 +1128,7 @@ export function FlightPathTab({
   return (
     <div className="flex min-w-0 flex-col gap-6">
       <section
-        className="grid min-w-0 grid-cols-1 overflow-hidden rounded-(--radius) border border-border bg-(--card) shadow-xs xl:grid-cols-[minmax(0,1fr)_30rem]"
+        className="grid min-w-0 grid-cols-1 overflow-hidden rounded-(--radius) border border-border bg-card shadow-xs xl:grid-cols-[minmax(0,1fr)_30rem]"
         aria-label="Flight path map and summary"
       >
         <FlightPathMap

@@ -326,7 +326,7 @@ export default function LibraryMainContent({
       ) : (
         <LibraryPageLayout
           titleId="ms-lib-placeholder-title"
-          sectionClassName="ms-placeholder max-w-130 border border-border rounded-(--radius) bg-(--card) py-5 px-5.5 flex flex-col gap-2"
+          sectionClassName="ms-placeholder max-w-130 border border-border rounded-(--radius) bg-card py-5 px-5.5 flex flex-col gap-2"
           header={
             <PageHeader
               className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 px-6 pb-4 pt-5"

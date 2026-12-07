@@ -174,7 +174,7 @@ export function NotificationsPage() {
                   <h2 className="sub-heading mb-2 mt-0 text-xs">
                     {period}
                   </h2>
-                  <div className="overflow-hidden rounded-(--radius) border border-(--border) bg-(--card)">
+                  <div className="overflow-hidden rounded-(--radius) border border-(--border) bg-card">
                     {groupItems.map((item) => (
                       <button
                         key={item.id}

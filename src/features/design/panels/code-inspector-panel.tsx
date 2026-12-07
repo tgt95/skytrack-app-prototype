@@ -54,7 +54,7 @@ export default function CodeInspectorPanel({
 }: CodeInspectorPanelProps) {
   return (
     <section
-      className="ms-code-inspector flex flex-[1_1_auto] min-h-0 h-full min-w-0 overflow-hidden bg-(--card)"
+      className="ms-code-inspector flex flex-[1_1_auto] min-h-0 h-full min-w-0 overflow-hidden bg-card"
       aria-label="Mission script"
     >
       <CodeBlock className="flex-[1_1_auto] min-h-0 min-w-0">
@@ -125,7 +125,7 @@ export default function CodeInspectorPanel({
             <>
               <textarea
                 id="ms-json-editor"
-                className="w-full box-border font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-base text-foreground bg-(--card) border border-border rounded-(--radius) p-2 resize-y outline-none"
+                className="w-full box-border font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-base text-foreground bg-card border border-border rounded-(--radius) p-2 resize-y outline-none"
                 aria-label="Mission JSON draft"
                 aria-describedby="ms-json-hint"
                 aria-invalid={jsonError ? true : undefined}
@@ -136,7 +136,7 @@ export default function CodeInspectorPanel({
               />
               {jsonError ? (
                 <p
-                  className="ms-issue m-0 text-xs leading-[1.5] border border-border rounded-(--radius) py-1.5 px-2 bg-(--card) [&.is-error]:border-(--destructive) [&.is-error]:text-(--destructive) [&.is-warning]:border-(--border) [&.is-warning]:text-muted-foreground [&.is-ok]:border-(--primary) is-error"
+                  className="ms-issue m-0 text-xs leading-[1.5] border border-border rounded-(--radius) py-1.5 px-2 bg-card [&.is-error]:border-(--destructive) [&.is-error]:text-(--destructive) [&.is-warning]:border-(--border) [&.is-warning]:text-muted-foreground [&.is-ok]:border-(--primary) is-error"
                   role="alert"
                   id="ms-json-error"
                 >

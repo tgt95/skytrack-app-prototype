@@ -279,7 +279,7 @@ export default function SimulationPanel(props: SimulationPanelProps) {
       ) : null}
 
       {status === "completed" ? (
-        <p className="ms-issue m-0 text-xs leading-[1.5] border border-border rounded-(--radius) py-1.5 px-2 bg-(--card) [&.is-error]:border-(--destructive) [&.is-error]:text-(--destructive) [&.is-warning]:border-(--border) [&.is-warning]:text-muted-foreground [&.is-ok]:border-(--primary) is-ok" role="status">
+        <p className="ms-issue m-0 text-xs leading-[1.5] border border-border rounded-(--radius) py-1.5 px-2 bg-card [&.is-error]:border-(--destructive) [&.is-error]:text-(--destructive) [&.is-warning]:border-(--border) [&.is-warning]:text-muted-foreground [&.is-ok]:border-(--primary) is-ok" role="status">
           Mission run completed. Restart to replay.{" "}
           {autoRestartIn !== null ? (
             <>
@@ -297,7 +297,7 @@ export default function SimulationPanel(props: SimulationPanelProps) {
         </p>
       ) : null}
       {status === "failed" ? (
-        <p className="ms-issue m-0 text-xs leading-[1.5] border border-border rounded-(--radius) py-1.5 px-2 bg-(--card) [&.is-error]:border-(--destructive) [&.is-error]:text-(--destructive) [&.is-warning]:border-(--border) [&.is-warning]:text-muted-foreground [&.is-ok]:border-(--primary) is-error" role="alert">
+        <p className="ms-issue m-0 text-xs leading-[1.5] border border-border rounded-(--radius) py-1.5 px-2 bg-card [&.is-error]:border-(--destructive) [&.is-error]:text-(--destructive) [&.is-warning]:border-(--border) [&.is-warning]:text-muted-foreground [&.is-ok]:border-(--primary) is-error" role="alert">
           Run failed — design preserved. Adjust settings or Restart.{" "}
           {autoRestartIn !== null ? (
             <>
@@ -315,13 +315,13 @@ export default function SimulationPanel(props: SimulationPanelProps) {
         </p>
       ) : null}
       {status === "aborted" ? (
-        <p className="ms-issue m-0 text-xs leading-[1.5] border border-border rounded-(--radius) py-1.5 px-2 bg-(--card) [&.is-error]:border-(--destructive) [&.is-error]:text-(--destructive) [&.is-warning]:border-(--border) [&.is-warning]:text-muted-foreground [&.is-ok]:border-(--primary) is-warning" role="status">
+        <p className="ms-issue m-0 text-xs leading-[1.5] border border-border rounded-(--radius) py-1.5 px-2 bg-card [&.is-error]:border-(--destructive) [&.is-error]:text-(--destructive) [&.is-warning]:border-(--border) [&.is-warning]:text-muted-foreground [&.is-ok]:border-(--primary) is-warning" role="status">
           Run aborted by operator — not completed. Restart to replay.
         </p>
       ) : null}
 
       <div
-        className=" flex flex-wrap gap-1.5 py-2.5 px-3 border-t border-t-border bg-(--card) sticky bottom-0"
+        className=" flex flex-wrap gap-1.5 py-2.5 px-3 border-t border-t-border bg-card sticky bottom-0"
         data-testid="ms-run-footer"
       >
         {!running && !paused ? (

@@ -67,7 +67,7 @@ export default function MissionStudioApp() {
             data-testid="ms-public-demo-content"
           >
             <div
-              className="relative flex w-[min(100%,25rem)] flex-col items-center gap-7 p-8 border border-border rounded-(--radius) bg-(--card) text-(--card-foreground) [@media_(max-width:_30rem)]:gap-6 [@media_(max-width:_30rem)]:p-6"
+              className="relative flex w-[min(100%,25rem)] flex-col items-center gap-7 p-8 border border-border rounded-(--radius) bg-card text-(--card-foreground) [@media_(max-width:_30rem)]:gap-6 [@media_(max-width:_30rem)]:p-6"
               data-testid="ms-public-demo-card"
             >
               <LoginDrone

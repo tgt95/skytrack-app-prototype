@@ -28,7 +28,7 @@ export default function RouteDraftPanel({
       aria-label="New route"
     >
       <header
-        className="sticky top-0 z-2 w-full min-w-0 border-b border-border bg-(--card) p-4"
+        className="sticky top-0 z-2 w-full min-w-0 border-b border-border bg-card p-4"
         data-testid="ms-route-draft-head"
       >
         <h2 className="m-0 flex items-center gap-2 text-lg font-semibold">

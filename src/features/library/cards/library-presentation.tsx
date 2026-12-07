@@ -133,7 +133,7 @@ export function LibraryCardFrame({
                 type="button"
                 variant="outline"
                 size="icon-sm"
-                className="bg-(--card) dark:bg-(--card) dark:hover:bg-(--card)"
+                className="bg-card dark:bg-card dark:hover:bg-card"
                 data-testid={testId ? `${testId}-star` : undefined}
                 aria-label={`${starred ? "Unstar" : "Star"} ${label}`}
                 aria-pressed={starred}
@@ -158,7 +158,7 @@ export function LibraryCardFrame({
                       type="button"
                       variant="outline"
                       size="icon-sm"
-                      className="bg-(--card) dark:bg-(--card) dark:hover:bg-(--card)"
+                      className="bg-card dark:bg-card dark:hover:bg-card"
                     />
                   }
                 >

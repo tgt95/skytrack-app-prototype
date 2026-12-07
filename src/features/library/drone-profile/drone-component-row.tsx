@@ -50,7 +50,7 @@ export function DroneComponentRow({
 }) {
   return (
     <div
-      className="ms-drone-component-row grid grid-cols-[2rem_minmax(9.0625rem,1.1fr)_minmax(9.6875rem,1.3fr)_minmax(9.6875rem,1.3fr)_2rem] [align-items:end] gap-2 p-2.5 border border-border rounded-(--radius) bg-(--card) [@media_(max-width:_45rem)]:grid-cols-[1.75rem_minmax(0,1fr)_2rem]"
+      className="ms-drone-component-row grid grid-cols-[2rem_minmax(9.0625rem,1.1fr)_minmax(9.6875rem,1.3fr)_minmax(9.6875rem,1.3fr)_2rem] [align-items:end] gap-2 p-2.5 border border-border rounded-(--radius) bg-card [@media_(max-width:_45rem)]:grid-cols-[1.75rem_minmax(0,1fr)_2rem]"
       key={component.id}
     >
       <span

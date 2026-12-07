@@ -59,7 +59,7 @@ export function ZoneDraftPanel({
       aria-label={`${kind === "area" ? "Area" : kind === "avoid" ? "Exclusion zone" : kind === "inclusion" ? "Inclusion zone" : "No landing zone"} drawing settings`}
       data-testid="ms-zone-draft-panel"
     >
-      <header className="sticky top-0 z-2 w-full min-w-0 border-b border-border bg-(--card) p-4">
+      <header className="sticky top-0 z-2 w-full min-w-0 border-b border-border bg-card p-4">
         <h2 className="m-0 flex items-center gap-2 text-lg font-semibold">
           {kind === "area" ? <AreaIcon aria-hidden="true" className="ms-route-icon w-4 h-4 text-foreground shrink-0" /> : <AvoidZoneIcon aria-hidden="true" className="ms-route-icon w-4 h-4 text-foreground shrink-0" />}
           {kind === "area" ? "New area" : kind === "avoid" ? "New exclusion zone" : kind === "inclusion" ? "New inclusion zone" : "New no landing zone"}

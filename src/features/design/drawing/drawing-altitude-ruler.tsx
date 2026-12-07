@@ -189,7 +189,7 @@ export function DrawingAltitudeRuler({
         </div>
         <div
           ref={trackRef}
-          className=" relative grow-0 shrink-0 basis-6 min-h-16 pointer-events-auto cursor-ns-resize touch-none bg-(--card) border-l border-l-border"
+          className=" relative grow-0 shrink-0 basis-6 min-h-16 pointer-events-auto cursor-ns-resize touch-none bg-card border-l border-l-border"
           data-testid="ms-alt-ruler-track"
           style={
             {

@@ -121,12 +121,12 @@ export function AIModelPickerPanel({
 
   return (
     <aside
-      className="flex min-h-0 min-w-0 grow-0 shrink-0 basis-100 flex-col overflow-hidden border-l border-border bg-(--card) max-md:[border-left:none] max-md:border-b max-md:border-b-border"
+      className="flex min-h-0 min-w-0 grow-0 shrink-0 basis-100 flex-col overflow-hidden border-l border-border bg-card max-md:[border-left:none] max-md:border-b max-md:border-b-border"
       style={{ flexBasis: panelWidth, width: panelWidth }}
       aria-label="AI models"
       data-testid="ms-code-ai-models"
     >
-      <header className="flex shrink-0 items-center justify-between gap-3 px-3 min-h-16 bg-(--card) border-b border-border">
+      <header className="flex shrink-0 items-center justify-between gap-3 px-3 min-h-16 bg-card border-b border-border">
         <h2 className="h6">AI models</h2>
         <div className="flex items-center gap-1.5">
           <Button size="sm" variant="outline" onClick={onImport}>
@@ -227,7 +227,7 @@ export function AIModelPickerPanel({
               return (
                 <article
                   key={model.id}
-                  className={`group ms-lib-card relative flex w-full flex-col overflow-hidden rounded-(--radius) border border-border bg-(--card) p-0 text-left text-foreground focus-visible:outline-2 focus-visible:outline-(--sidebar-ring) focus-visible:outline-offset-1 ${
+                  className={`group ms-lib-card relative flex w-full flex-col overflow-hidden rounded-(--radius) border border-border bg-card p-0 text-left text-foreground focus-visible:outline-2 focus-visible:outline-(--sidebar-ring) focus-visible:outline-offset-1 ${
                     selected ? "border-primary" : ""
                   } ${canChangeSelection ? "cursor-pointer hover:border-primary" : "cursor-default"} ${draggingModelId === model.id ? "cursor-grabbing opacity-60" : ""}`}
                   aria-disabled={!canChangeSelection}

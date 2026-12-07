@@ -1,6 +1,7 @@
 import {
   actionLabel,
   type StudioMission,
+  uid,
   type WaypointAction,
 } from "./mission-types";
 import {
@@ -42,6 +43,38 @@ export function createReconCaptureActions(
     label: actionLabel("photo"),
   });
   return actions;
+}
+
+export function ensureAreaReconGimbalAction(
+  mission: StudioMission,
+  areaId: string,
+  pitch: number,
+): StudioMission {
+  if (
+    !mission.areas.some(
+      (area) => area.id === areaId && area.reconnaissance?.enabled,
+    )
+  ) {
+    return mission;
+  }
+  const firstWaypoint = mission.waypoints
+    .filter((waypoint) => waypoint.generatedByArea === areaId)
+    .sort((left, right) => left.seq - right.seq)[0];
+  if (
+    !firstWaypoint ||
+    firstWaypoint.actions.some((action) => action.kind === "gimbal-angle")
+  ) {
+    return mission;
+  }
+  const setup = createGimbalAngleAction(uid("act"), pitch);
+  return {
+    ...mission,
+    waypoints: mission.waypoints.map((waypoint) =>
+      waypoint.id === firstWaypoint.id
+        ? { ...waypoint, actions: [setup, ...waypoint.actions] }
+        : waypoint,
+    ),
+  };
 }
 
 /** Resolve the active gimbal state at each ordered action in the mission. */

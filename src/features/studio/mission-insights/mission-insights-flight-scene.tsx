@@ -306,14 +306,14 @@ export function MissionInsightsFlightScene({
 
   return (
     <div
-      className={`relative ${fullscreen ? "min-h-0 flex-1" : "h-[clamp(28rem,45vw,30rem)]"} min-w-0 overflow-hidden rounded-tl-(--radius) rounded-tr-(--radius) border border-border bg-(--card) xl:rounded-tr-none`}
+      className={`relative ${fullscreen ? "min-h-0 flex-1" : "h-[clamp(28rem,45vw,30rem)]"} min-w-0 overflow-hidden rounded-tl-(--radius) rounded-tr-(--radius) border border-border bg-card xl:rounded-tr-none`}
       role="img"
       aria-label="Three-dimensional flight path, position, waypoint and depth observation replay"
       data-testid="ms-insights-flight-scene"
     >
       <div ref={mountRef} className="h-full w-full" />
       {renderError ? (
-        <p className="absolute inset-x-4 bottom-4 m-0 rounded-(--radius) border border-border bg-(--card) p-3 text-muted-foreground">
+        <p className="absolute inset-x-4 bottom-4 m-0 rounded-(--radius) border border-border bg-card p-3 text-muted-foreground">
           The 3D scene could not start in this browser. Replay controls, values,
           charts, and planner events remain available below.
         </p>

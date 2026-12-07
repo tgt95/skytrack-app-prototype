@@ -28,7 +28,7 @@ export function DroneStep({ drones, droneId, onDroneSelect }: DroneStepProps) {
             {drones.map((drone) => (
               <label
                 key={drone.id}
-                className="ms-wizard-radio-row flex items-center gap-2.5 w-full box-border py-2.5 px-3 border border-border rounded-(--radius) bg-(--card) cursor-pointer text-[0.8125rem] hover:border-(--primary) focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-1 focus-within:outline-2 focus-within:outline-(--primary) focus-within:outline-offset-1"
+                className="ms-wizard-radio-row flex items-center gap-2.5 w-full box-border py-2.5 px-3 border border-border rounded-(--radius) bg-card cursor-pointer text-[0.8125rem] hover:border-(--primary) focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-1 focus-within:outline-2 focus-within:outline-(--primary) focus-within:outline-offset-1"
               >
                 <span
                   className="ms-wizard-thumb flex-[0_0_auto] w-10 h-10 rounded-none bg-(--muted) overflow-hidden"

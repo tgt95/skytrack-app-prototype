@@ -7,6 +7,7 @@ import {
 import {
   appendMissionSequenceItem,
   circleFootprint,
+  DEFAULT_AREA_RECON_FLIGHT_SETTINGS,
   generateAreaScan,
   isZoneTool,
   isValidRing,
@@ -254,6 +255,11 @@ export function useMissionDrawingCommands({
             center: circleCenter,
             radiusM: circleRadiusM,
             ...draftAreaSettings,
+            ...(mission.worldType === "2D"
+              ? {
+                  reconnaissance: { ...DEFAULT_AREA_RECON_FLIGHT_SETTINGS },
+                }
+              : {}),
             baseAltM,
           };
           area.scanLines = generateAreaScan(area);

@@ -135,7 +135,7 @@ export default function LidarPreview({
     <div
       className={[
         `ms-lidar${expanded ? " is-expanded" : ""}`,
-        "absolute left-3 bottom-3 z-1 flex flex-col w-[min(18.75rem,calc(100%-5.375rem))] h-[min(12.25rem,calc(100%-1.5rem))] overflow-hidden border border-border rounded-(--radius) bg-(--card) [.ms-lidar&:where(.is-expanded)]:w-[min(35rem,calc(100%-5.375rem))] [.ms-lidar&:where(.is-expanded)]:h-[min(21.25rem,calc(100%-1.5rem))]",
+        "absolute left-3 bottom-3 z-1 flex flex-col w-[min(18.75rem,calc(100%-5.375rem))] h-[min(12.25rem,calc(100%-1.5rem))] overflow-hidden border border-border rounded-(--radius) bg-card [.ms-lidar&:where(.is-expanded)]:w-[min(35rem,calc(100%-5.375rem))] [.ms-lidar&:where(.is-expanded)]:h-[min(21.25rem,calc(100%-1.5rem))]",
       ]
         .filter(Boolean)
         .join(" ")}

@@ -276,7 +276,7 @@ export function MissionCompassCube({
               <button
                 key={face}
                 type="button"
-                className={`ms-cube-face absolute inset-0 flex items-center justify-center text-[0.625rem] font-bold tracking-[0.03em] text-foreground bg-(--card) border border-border rounded-(--radius) cursor-pointer [user-select:none] backface-hidden transform-(--ms-cube-face-transform) [pointer-events:var(--ms-cube-face-pointer-events)] [visibility:var(--ms-cube-face-visibility)] hover:bg-(--accent) hover:text-(--primary) hover:border-(--primary) focus-visible:outline-2 focus-visible:outline-(--ring) focus-visible:outline-offset-1 focus-visible:z-10 ${face === "TOP" ? "text-(--primary)! border-(--primary)!" : ""}`}
+                className={`ms-cube-face absolute inset-0 flex items-center justify-center text-[0.625rem] font-bold tracking-[0.03em] text-foreground bg-card border border-border rounded-(--radius) cursor-pointer [user-select:none] backface-hidden transform-(--ms-cube-face-transform) [pointer-events:var(--ms-cube-face-pointer-events)] [visibility:var(--ms-cube-face-visibility)] hover:bg-(--accent) hover:text-(--primary) hover:border-(--primary) focus-visible:outline-2 focus-visible:outline-(--ring) focus-visible:outline-offset-1 focus-visible:z-10 ${face === "TOP" ? "text-(--primary)! border-(--primary)!" : ""}`}
                 style={
                   {
                     "--ms-cube-face-transform": st.transform,
@@ -301,7 +301,7 @@ export function MissionCompassCube({
             );
           })}
           <div
-            className="ms-cube-face absolute inset-0 flex items-center justify-center text-[0.625rem] font-bold tracking-[0.03em] text-foreground bg-(--card) border border-border rounded-(--radius) cursor-pointer [user-select:none] backface-hidden transform-(--ms-cube-face-transform) [pointer-events:var(--ms-cube-face-pointer-events)] [visibility:var(--ms-cube-face-visibility)] hover:bg-(--accent) hover:text-(--primary) hover:border-(--primary) focus-visible:outline-2 focus-visible:outline-(--ring) focus-visible:outline-offset-1 focus-visible:z-10"
+            className="ms-cube-face absolute inset-0 flex items-center justify-center text-[0.625rem] font-bold tracking-[0.03em] text-foreground bg-card border border-border rounded-(--radius) cursor-pointer [user-select:none] backface-hidden transform-(--ms-cube-face-transform) [pointer-events:var(--ms-cube-face-pointer-events)] [visibility:var(--ms-cube-face-visibility)] hover:bg-(--accent) hover:text-(--primary) hover:border-(--primary) focus-visible:outline-2 focus-visible:outline-(--ring) focus-visible:outline-offset-1 focus-visible:z-10"
             style={
               {
                 "--ms-cube-face-transform": `rotateX(180deg) translateZ(${HALF_SIZE}px)`,
@@ -316,7 +316,7 @@ export function MissionCompassCube({
           that pointer users reach via face regions. Revealed on focus only,
           so waypoint editing focus order is otherwise untouched. */}
       <div
-        className="ms-cube-kb absolute top-[calc(100%+0.25rem)] right-0 flex flex-col gap-0.5 p-1 bg-(--card) border border-border rounded-(--radius) not-focus-within:w-px not-focus-within:h-px not-focus-within:p-0 not-focus-within:overflow-hidden not-focus-within:[clip:rect(0_0_0_0)] not-focus-within:whitespace-nowrap not-focus-within:[border:0]"
+        className="ms-cube-kb absolute top-[calc(100%+0.25rem)] right-0 flex flex-col gap-0.5 p-1 bg-card border border-border rounded-(--radius) not-focus-within:w-px not-focus-within:h-px not-focus-within:p-0 not-focus-within:overflow-hidden not-focus-within:[clip:rect(0_0_0_0)] not-focus-within:whitespace-nowrap not-focus-within:[border:0]"
         aria-label="Keyboard view controls"
       >
         {MISSION_CUBE_SNAPS.map((snap) => (

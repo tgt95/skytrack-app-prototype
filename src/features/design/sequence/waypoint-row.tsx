@@ -142,7 +142,7 @@ export function WaypointRow(props: {
   return (
     <li
       className={[
-        `${SEQUENCE_LIST_ITEM_CLASS} flex flex-wrap items-center gap-2 bg-(--card) min-w-0 border-b border-border`,
+        `${SEQUENCE_LIST_ITEM_CLASS} flex flex-wrap items-center gap-2 bg-card min-w-0 border-b border-border`,
         selected ? "z-1 border-(--primary) bg-(--accent)" : "",
         grabbed ? "border-(--primary) border-dashed" : "",
         dropPosition === "before"

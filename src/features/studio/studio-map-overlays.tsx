@@ -82,7 +82,7 @@ export default function StudioMapOverlays({
           className={
             isReport
               ? "ms-report flex min-w-0 flex-col w-full max-w-none"
-              : "ms-placeholder max-w-130 border border-border rounded-(--radius) bg-(--card) py-5 px-5.5 flex flex-col gap-2"
+              : "ms-placeholder max-w-130 border border-border rounded-(--radius) bg-card py-5 px-5.5 flex flex-col gap-2"
           }
           role="region"
           aria-label={isReport ? "Report" : title}
@@ -114,7 +114,7 @@ export default function StudioMapOverlays({
       aria-label="3D scene and run controls"
     >
       <div
-        className="ms-stage-minibar flex-[0_0_auto] flex items-stretch bg-(--card) border-b border-b-border py-0 px-4 [@media_(max-width:_61.25rem)]:py-0 [@media_(max-width:_61.25rem)]:px-2"
+        className="ms-stage-minibar flex-[0_0_auto] flex items-stretch bg-card border-b border-b-border py-0 px-4 [@media_(max-width:_61.25rem)]:py-0 [@media_(max-width:_61.25rem)]:px-2"
         data-testid="ms-stage-minibar"
       >
         <ToggleGroup
@@ -220,7 +220,7 @@ export default function StudioMapOverlays({
       </div>
       {drawing && stage === "design" && (tool === "avoid" || tool === "inclusion" || tool === "noLanding") ? (
         <div
-          className=" flex-[0_0_auto] flex items-center justify-between gap-2.5 py-1.5 px-3 border-b border-b-border bg-(--card) text-xs"
+          className=" flex-[0_0_auto] flex items-center justify-between gap-2.5 py-1.5 px-3 border-b border-b-border bg-card text-xs"
           role="status"
           data-testid="ms-drawbar"
         >
@@ -285,7 +285,7 @@ export default function StudioMapOverlays({
       ) : null}
       {/* {simActive ? (
         <div
-          className=" flex-[0_0_auto] flex items-center justify-between gap-2.5 py-1.5 px-3 border-b border-b-border bg-(--card) text-xs [@media_(max-width:_61.25rem)]:flex-wrap"
+          className=" flex-[0_0_auto] flex items-center justify-between gap-2.5 py-1.5 px-3 border-b border-b-border bg-card text-xs [@media_(max-width:_61.25rem)]:flex-wrap"
           role="status"
           data-testid="ms-simbar"
         >

@@ -65,7 +65,7 @@ function DetailSection({
 
   return (
     <section
-      className={`flex min-w-0 flex-col gap-4 rounded-(--radius) border border-border bg-(--card) p-6 ${className}`}
+      className={`flex min-w-0 flex-col gap-4 rounded-(--radius) border border-border bg-card p-6 ${className}`}
       aria-labelledby={headingId}
     >
       <header className="flex min-w-0 flex-wrap items-center justify-between gap-3">

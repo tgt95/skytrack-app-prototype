@@ -46,7 +46,7 @@ export function MissionContextCards({
       aria-label="Mission context"
     >
       <div
-        className="ms-drone-card flex items-center gap-0 bg-(--card) border border-border rounded-(--radius) p-0.5 pointer-events-auto pointer-events-auto"
+        className="ms-drone-card flex items-center gap-0 bg-card border border-border rounded-(--radius) p-0.5 pointer-events-auto pointer-events-auto"
         data-testid="ms-drone-card"
       >
         <Select<string>
@@ -115,7 +115,7 @@ export function MissionContextCards({
         </SkyTooltip>
       </div>
       <div
-        className="ms-drone-card flex items-center gap-0 bg-(--card) border border-border rounded-(--radius) p-0.5 pointer-events-auto  pointer-events-auto"
+        className="ms-drone-card flex items-center gap-0 bg-card border border-border rounded-(--radius) p-0.5 pointer-events-auto  pointer-events-auto"
         data-testid="ms-drone-card"
       >
         <Button

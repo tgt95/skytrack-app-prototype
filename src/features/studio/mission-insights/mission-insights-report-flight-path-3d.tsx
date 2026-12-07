@@ -507,7 +507,7 @@ export function MissionInsightsReportFlightPath3D({
   }, [report, coordinateOrigin]);
 
   return (
-    <div className="relative min-w-0 overflow-hidden rounded-(--radius) bg-(--card)">
+    <div className="relative min-w-0 overflow-hidden rounded-(--radius) bg-card">
       <div
         ref={containerRef}
         className="h-[520px] w-full"
@@ -515,7 +515,7 @@ export function MissionInsightsReportFlightPath3D({
       />
       {state !== "ready" ? (
         <div
-          className="absolute inset-0 flex items-center justify-center bg-(--card) p-6 text-center text-sm text-muted-foreground"
+          className="absolute inset-0 flex items-center justify-center bg-card p-6 text-center text-sm text-muted-foreground"
           role="status"
         >
           {state === "loading"

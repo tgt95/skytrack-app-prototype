@@ -65,7 +65,7 @@ export function MissionSceneStatus({
   if (without3d && status !== "ready") {
     return (
       <div
-        className=" absolute left-3 bottom-3 flex items-center gap-1 text-xs text-muted-foreground bg-(--card) border border-border rounded-(--radius) py-1 px-2"
+        className=" absolute left-3 bottom-3 flex items-center gap-1 text-xs text-muted-foreground bg-card border border-border rounded-(--radius) py-1 px-2"
         role="status"
         data-testid="ms-scene-fallback"
       >

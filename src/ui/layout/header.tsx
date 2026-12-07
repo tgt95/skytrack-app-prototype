@@ -51,7 +51,7 @@ function StudioTopbar({
 }: StudioTopbarProps) {
   return (
     <header
-      className=" [@media_(max-width:_61.25rem)]:flex-wrap flex items-center justify-between gap-3 min-h-12 py-[7.5px] px-3 border-b border-b-border bg-(--card) flex-[0_0_auto]"
+      className=" [@media_(max-width:_61.25rem)]:flex-wrap flex items-center justify-between gap-3 min-h-12 py-[7.5px] px-3 border-b border-b-border bg-card flex-[0_0_auto]"
       data-testid="ms-top"
     >
       <Breadcrumb

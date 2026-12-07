@@ -99,7 +99,7 @@ function StudioLeftRail({
 
   return (
     <aside
-      className=" [@media_(max-width:_61.25rem)]:flex-[0_0_auto] [@media_(max-width:_61.25rem)]:flex-col [@media_(max-width:_61.25rem)]:items-stretch [@media_(max-width:_61.25rem)]:gap-2 [@media_(max-width:_61.25rem)]:[border-right:none] [@media_(max-width:_61.25rem)]:border-b [@media_(max-width:_61.25rem)]:border-b-border [@media_(max-width:_61.25rem)]:py-2 [@media_(max-width:_61.25rem)]:px-2.5 [@media_(max-width:_61.25rem)]:overflow-visible grow-0 shrink-0 basis-14 flex flex-col items-center gap-3 py-2 px-0 border-r border-r-border bg-(--card) overflow-y-auto"
+      className=" [@media_(max-width:_61.25rem)]:flex-[0_0_auto] [@media_(max-width:_61.25rem)]:flex-col [@media_(max-width:_61.25rem)]:items-stretch [@media_(max-width:_61.25rem)]:gap-2 [@media_(max-width:_61.25rem)]:[border-right:none] [@media_(max-width:_61.25rem)]:border-b [@media_(max-width:_61.25rem)]:border-b-border [@media_(max-width:_61.25rem)]:py-2 [@media_(max-width:_61.25rem)]:px-2.5 [@media_(max-width:_61.25rem)]:overflow-visible grow-0 shrink-0 basis-14 flex flex-col items-center gap-3 py-2 px-0 border-r border-r-border bg-card overflow-y-auto"
       aria-label="Mission navigation and tools"
     >
       <Tabs

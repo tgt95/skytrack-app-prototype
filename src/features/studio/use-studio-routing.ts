@@ -9,6 +9,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import {
+  ensureAreaReconGimbalAction,
   missionFromSnapshot,
   normalizeMissionMapSceneLayer,
   type SceneSelection,
@@ -258,6 +259,18 @@ export function useStudioRouting({
           }
         : {}),
     };
+
+    restored = restored.areas.reduce(
+      (mission, area) =>
+        area.reconnaissance?.enabled
+          ? ensureAreaReconGimbalAction(
+              mission,
+              area.id,
+              area.reconnaissance.gimbalPitchDeg,
+            )
+          : mission,
+      restored,
+    );
 
     setLibraryEntry(entry);
     if (record.mission.basemapStyle) {

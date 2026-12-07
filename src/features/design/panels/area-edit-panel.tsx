@@ -76,7 +76,7 @@ export function AreaEditPanel({
         onCommit();
       }}
     >
-      <header className="sticky top-0 z-2 w-full min-w-0 border-b border-border bg-(--card) p-4">
+      <header className="sticky top-0 z-2 w-full min-w-0 border-b border-border bg-card p-4">
         <h2 className="m-0 flex items-center gap-2 text-lg font-semibold">
           <AreaIcon
             aria-hidden="true"

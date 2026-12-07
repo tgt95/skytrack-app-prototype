@@ -285,7 +285,7 @@ export function AccountMenuDialogs ({
                 data-testid='ms-lib-account-switch-content'
               >
                 <div
-                  className=' flex items-center gap-3 min-w-0 p-3 border border-(--primary) rounded-(--radius) bg-(--card)'
+                  className=' flex items-center gap-3 min-w-0 p-3 border border-(--primary) rounded-(--radius) bg-card'
                   data-testid='ms-lib-account-current'
                 >
                   <span

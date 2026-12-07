@@ -30,6 +30,7 @@ export {
 export {
   createGimbalAngleAction,
   createReconCaptureActions,
+  ensureAreaReconGimbalAction,
   getEffectiveGimbalAnglesByAction,
 } from "./mission-gimbal";
 export type { GimbalAngles } from "./mission-gimbal";
@@ -103,10 +104,14 @@ export {
   getAreaScanSpacingM,
   getMockReconGsdCmPerPx,
   getMockReconNadirFootprintM,
+  getMockReconPreviewRangeM,
   getReconOverlapSpacingM,
   isValidRing,
-  projectMockReconFootprintToGround,
 } from "./area-scan";
+export {
+  getMockCameraRayEnu,
+  projectMockReconFootprintToGround,
+} from "./camera-projection";
 export type { AreaCapturePathPoint } from "./area-scan";
 export {
   avoidBaseM,

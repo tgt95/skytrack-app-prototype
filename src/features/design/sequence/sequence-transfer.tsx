@@ -51,7 +51,7 @@ export function TransferRow({
         {transfer.hasDetour ? " · detour" : ""}
       </span>
       {transfer.errorMessage ? (
-        <span className="m-0 text-xs leading-[1.5] border border-(--border) rounded-(--radius) py-1.5 px-2 bg-(--card) text-muted-foreground">
+        <span className="m-0 text-xs leading-[1.5] border border-(--border) rounded-(--radius) py-1.5 px-2 bg-card text-muted-foreground">
           {formatMeasurementText(transfer.errorMessage, unitSystem)}
         </span>
       ) : null}

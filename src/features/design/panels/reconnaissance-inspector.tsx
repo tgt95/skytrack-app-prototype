@@ -47,7 +47,7 @@ export function ReconSettingsPage({
       aria-label="Reconnaissance flight settings"
       data-testid="ms-design-panel"
     >
-      <header className="sticky top-0 z-2 w-full min-w-0 border-b border-border bg-(--card) p-4">
+      <header className="sticky top-0 z-2 w-full min-w-0 border-b border-border bg-card p-4">
         <div className="flex min-w-0 items-center gap-2">
           <SkyTooltip>
             <Button

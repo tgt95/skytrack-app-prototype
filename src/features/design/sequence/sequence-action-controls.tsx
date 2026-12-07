@@ -80,7 +80,7 @@ export function ActionInsertAffordance(props: {
       <Menu>
         <SkyTooltip>
           <MenuTrigger
-            className="absolute top-0 left-3 z-3 w-4 h-4 p-0 transform-[translate(0,-25%)] rounded-(--radius) bg-(--card) text-(--primary) border-[1.5px] border-(--primary) inline-flex items-center justify-center opacity-[0] cursor-pointer [transition:opacity_120ms_ease,transform_120ms_ease] group-hover/insert-action-zone:opacity-[1] group-hover/insert-action-zone:transform-[scale(1.08)] group-focus-within/insert-action-zone:opacity-[1] group-focus-within/insert-action-zone:transform-[scale(1.08)]"
+            className="absolute top-0 left-3 z-3 w-4 h-4 p-0 transform-[translate(0,-25%)] rounded-(--radius) bg-card text-(--primary) border-[1.5px] border-(--primary) inline-flex items-center justify-center opacity-[0] cursor-pointer [transition:opacity_120ms_ease,transform_120ms_ease] group-hover/insert-action-zone:opacity-[1] group-hover/insert-action-zone:transform-[scale(1.08)] group-focus-within/insert-action-zone:opacity-[1] group-focus-within/insert-action-zone:transform-[scale(1.08)]"
             aria-label={`Insert drone action at waypoint ${wpSeq} position ${
               actionIndex + 1
             }`}
@@ -247,7 +247,7 @@ export function SequenceActionRow(props: {
   return (
     <li
       className={[
-        `${SEQUENCE_LIST_ITEM_CLASS} flex flex-wrap items-center gap-2 bg-(--card) text-xs [list-style:none] border-b border-border`,
+        `${SEQUENCE_LIST_ITEM_CLASS} flex flex-wrap items-center gap-2 bg-card text-xs [list-style:none] border-b border-border`,
         dragging ? "border-(--primary) border-dashed" : "",
         dropPosition === "before"
           ? "[box-shadow:inset_0_0.125rem_0_var(--primary)]"

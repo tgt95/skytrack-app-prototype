@@ -67,7 +67,7 @@ export function GimbalBlueprintCanvas({ angles }: { angles: GimbalAngles }) {
       );
       const lineMaterial = new LineMaterial({
         color: ink,
-        linewidth: 0.212,
+        linewidth: 0.35,
         worldUnits: false,
         transparent: true,
         opacity: 0.94,

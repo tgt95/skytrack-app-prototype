@@ -257,7 +257,7 @@ function DesignPanel(props: DesignPanelProps) {
     >
       <div className="ms-inspector-main flex min-h-0 flex-1 flex-col">
         {/* Pane tabs: Design, Code and the photogrammetry route Preview. */}
-        <div className="ms-pane-head sticky top-0 bg-(--card) z-2 in-[.ms-inspector]:bg-(--card)">
+        <div className="ms-pane-head sticky top-0 bg-card z-2 in-[.ms-inspector]:bg-card">
           <DesignPanelTabs
             codeView={codeView}
             previewView={previewView}

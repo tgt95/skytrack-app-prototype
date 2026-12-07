@@ -161,7 +161,7 @@ export function WindEnvironmentSettingsPage ({
       aria-label='Wind environment settings'
       data-testid='ms-wind-settings-page'
     >
-      <header className='sticky top-0 z-2 w-full min-w-0 border-b border-border bg-(--card) p-4'>
+      <header className='sticky top-0 z-2 w-full min-w-0 border-b border-border bg-card p-4'>
         <h2 className='m-0 text-lg font-semibold'>Wind environment settings</h2>
       </header>
       <div className='flex min-h-0 w-full min-w-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto p-4'>
