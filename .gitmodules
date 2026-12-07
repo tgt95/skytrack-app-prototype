@@ -1,0 +1,3 @@
+[submodule "vendor/3d-model-studio"]
+	path = vendor/3d-model-studio
+	url = https://github.com/tuantrinhatskytrack/3d-model-studio.git

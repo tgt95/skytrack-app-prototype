@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { gimbalCameraDefinition } from "./model/objects/gimbal-camera";
+import { gimbalCameraDefinition } from "../../../../../vendor/3d-model-studio/src/objects/gimbal-camera";
 
 export function buildGimbalCameraBlueprintRig() {
   const resources: Array<{ dispose: () => void }> = [];
