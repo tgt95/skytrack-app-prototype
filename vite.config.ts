@@ -153,6 +153,10 @@ export default defineConfig({
     __SINGLES__: !!singlesEntry
   },
   resolve: {
+    // The gimbal blueprint imports model code from the sibling 3D Object Studio
+    // workspace. Force both source trees to share this app's Three.js instance
+    // so Object3D subclass checks (and other instanceof checks) remain valid.
+    dedupe: ['three'],
     alias: {
       '@zip.js/zip.js/lib/zip-no-worker.js': '@zip.js/zip.js',
       '@content': resolve(process.cwd(), 'content'),
