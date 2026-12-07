@@ -201,6 +201,7 @@ export function SequenceActionRow(props: {
   ) => void;
   onReorderWaypoint: (id: string, toIndex: number) => void;
   onDeleteAction: (wpId: string, actionId: string) => void;
+  onFocusWaypoint?: (wpId: string, actionId: string) => void;
   onPreviewGimbalAngles: (
     wpId: string,
     actionId: string,
@@ -222,6 +223,7 @@ export function SequenceActionRow(props: {
     onMoveAction,
     onReorderWaypoint,
     onDeleteAction,
+    onFocusWaypoint,
     onPreviewGimbalAngles,
     onCommitGimbalAngles,
   } = props;
@@ -314,7 +316,10 @@ export function SequenceActionRow(props: {
                 variant="ghost"
                 aria-expanded={!gimbalCollapsed}
                 aria-label={`${gimbalCollapsed ? "Expand" : "Collapse"} Gimbal angle at waypoint ${wpSeq}`}
-                onClick={() => setGimbalCollapsed((collapsed) => !collapsed)}
+                onClick={() => {
+                  if (gimbalCollapsed) onFocusWaypoint?.(wpId, action.id);
+                  setGimbalCollapsed((collapsed) => !collapsed);
+                }}
               >
                 {gimbalCollapsed ? (
                   <CaretDownIcon aria-hidden="true" />
@@ -343,6 +348,7 @@ export function SequenceActionRow(props: {
                 pitch: action.gimbalPitchDeg ?? 0,
                 yaw: action.gimbalYawDeg ?? 0,
               }}
+              onFocus={() => onFocusWaypoint?.(wpId, action.id)}
               onPreview={(angles) =>
                 onPreviewGimbalAngles(wpId, action.id, angles)
               }

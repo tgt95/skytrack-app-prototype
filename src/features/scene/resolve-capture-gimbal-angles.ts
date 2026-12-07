@@ -38,3 +38,30 @@ export function resolveFirstCaptureGimbalAngles(
     ? resolveCaptureGimbalAngles(mission, waypoint, photoAction.id)
     : null;
 }
+
+/** Resolve live preview angles for a waypoint, preferring its own Gimbal angle
+ * action when present so adjusting sliders updates the 3D beam immediately. */
+export function resolveWaypointPreviewGimbalAngles(
+  mission: StudioMission,
+  waypoint: Waypoint,
+  anglesByAction = getEffectiveGimbalAnglesByAction(mission),
+): GimbalAngles | null {
+  const gimbalAction = [...waypoint.actions]
+    .reverse()
+    .find((action) => action.kind === "gimbal-angle");
+  if (gimbalAction) {
+    return (
+      anglesByAction.get(gimbalAction.id) ?? {
+        roll: gimbalAction.gimbalRollDeg ?? 0,
+        pitch: gimbalAction.gimbalPitchDeg ?? 0,
+        yaw: gimbalAction.gimbalYawDeg ?? 0,
+      }
+    );
+  }
+  const photoAction = waypoint.actions.find(
+    (action) => action.kind === "photo",
+  );
+  return photoAction
+    ? resolveCaptureGimbalAngles(mission, waypoint, photoAction.id, anglesByAction)
+    : null;
+}

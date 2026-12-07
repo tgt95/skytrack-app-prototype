@@ -18,7 +18,10 @@ import {
 } from "./sequence-action-controls";
 import { WaypointRow } from "./waypoint-row";
 import { createAIWorkflowAt } from "./ai-workflow-utils";
-import { withGimbalAngles } from "./gimbal-action-preview";
+import {
+  shouldSelectGimbalWaypoint,
+  withGimbalAngles,
+} from "./gimbal-action-preview";
 import {
   SEQUENCE_LIST_ITEM_CLASS,
   type SequenceDropPosition,
@@ -347,6 +350,11 @@ export function RouteWaypointList({
                   onMoveAction={onMoveAction}
                   onReorderWaypoint={onReorderWaypoint}
                   onDeleteAction={onDeleteAction}
+                  onFocusWaypoint={(waypointId, actionId) => {
+                    if (shouldSelectGimbalWaypoint(mission, selected, waypointId, actionId)) {
+                      onSelect({ kind: "waypoint", id: waypointId });
+                    }
+                  }}
                   onPreviewGimbalAngles={(waypointId, actionId, angles) => {
                     const next = withGimbalAngles(
                       mission,

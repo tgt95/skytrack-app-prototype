@@ -422,8 +422,11 @@ export function useMissionWaypointCommands({
         },
         `${actionLabel(kind)} added.`,
       );
+      if (kind === "gimbal-angle") {
+        setSelection({ kind: "waypoint", id: wpId });
+      }
     },
-    [commit, mission],
+    [commit, mission, setSelection],
   );
   return {
     addWaypointAt,

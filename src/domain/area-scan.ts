@@ -3,7 +3,8 @@ import {
   MOCK_RECON_CAMERA_PROFILE,
   round2,
   type EnuPoint,
-  type MissionArea
+  type MissionArea,
+  type Waypoint
 } from './mission-types'
 
 /* Segment (a,b) intersects polygon ring (2D) — used for avoid-zone checks. */
@@ -80,13 +81,100 @@ export function getMockReconGsdCmPerPx(altitudeM: number): number {
     / (MOCK_RECON_CAMERA_PROFILE.focalLengthMm * MOCK_RECON_CAMERA_PROFILE.resolutionWidthPx)
 }
 
-/** Bounded range for oblique map previews. Scale with altitude, then cap the
-    visible scene so near-horizontal and upward camera views stay inspectable. */
-export function getMockReconPreviewRangeM(altitudeM: number): number {
-  const safeAltitudeM = Number.isFinite(altitudeM)
-    ? Math.max(1, altitudeM)
-    : DEFAULT_RECON_FLIGHT_SETTINGS.altitudeM
-  return Math.min(90, Math.max(45, safeAltitudeM * 2))
+export interface CameraRayEnu {
+  x: number
+  y: number
+  z: number
+}
+
+/** Transform a camera-local ray into mission ENU following yaw(Z) -> roll(Y) -> pitch(X).
+    Pitch 0° is horizontal forward, negative Pitch points down, positive Pitch points up.
+    Positive Yaw turns clockwise (right) from above; positive Roll banks clockwise forward. */
+export function getMockCameraRayEnu(
+  forwardDirection: EnuPoint,
+  pitchDeg: number,
+  imageRight = 0,
+  imageUp = 0,
+  gimbalRotation: { rollDeg?: number; yawDeg?: number } = {}
+): CameraRayEnu | null {
+  const rollDeg = gimbalRotation.rollDeg ?? 0
+  const yawDeg = gimbalRotation.yawDeg ?? 0
+  if (![forwardDirection.x, forwardDirection.y, pitchDeg, imageRight, imageUp, rollDeg, yawDeg].every(Number.isFinite)) return null
+
+  const directionLength = Math.hypot(forwardDirection.x, forwardDirection.y)
+  const forwardX = directionLength > 0.001 ? forwardDirection.x / directionLength : 0
+  const forwardY = directionLength > 0.001 ? forwardDirection.y / directionLength : 1
+  const rightX = forwardY
+  const rightY = -forwardX
+
+  const pitch = (pitchDeg * Math.PI) / 180
+  const roll = (rollDeg * Math.PI) / 180
+  const yaw = (yawDeg * Math.PI) / 180
+  const cosPitch = Math.cos(pitch)
+  const sinPitch = Math.sin(pitch)
+  const cosRoll = Math.cos(roll)
+  const sinRoll = Math.sin(roll)
+  const cosYaw = Math.cos(yaw)
+  const sinYaw = Math.sin(yaw)
+
+  const pitchedUp = cosPitch * imageUp + sinPitch
+  const pitchedForward = -sinPitch * imageUp + cosPitch
+  const rolledRight = cosRoll * imageRight + sinRoll * pitchedUp
+  const rolledUp = -sinRoll * imageRight + cosRoll * pitchedUp
+  const localRight = cosYaw * rolledRight + sinYaw * pitchedForward
+  const localForward = -sinYaw * rolledRight + cosYaw * pitchedForward
+
+  return {
+    x: rightX * localRight + forwardX * localForward,
+    y: rightY * localRight + forwardY * localForward,
+    z: rolledUp
+  }
+}
+
+/** Project a mock square camera image onto the flat z=0 reference plane.
+    `pitchDeg` follows Mission Studio convention: -90° is nadir and 0° is
+    horizontal. Return null when any image corner points above or too close to
+    the horizon. The single sensor dimension is used for both FOV axes. */
+export function projectMockReconFootprintToGround(
+  waypoint: Pick<Waypoint, 'x' | 'y' | 'z'>,
+  forwardDirection: EnuPoint,
+  pitchDeg: number,
+  groundElevationM = 0,
+  gimbalRotation: { rollDeg?: number; yawDeg?: number } = {}
+): EnuPoint[] | null {
+  const rollDeg = gimbalRotation.rollDeg ?? 0
+  const yawDeg = gimbalRotation.yawDeg ?? 0
+  if (![waypoint.x, waypoint.y, waypoint.z, forwardDirection.x, forwardDirection.y, pitchDeg, groundElevationM, rollDeg, yawDeg].every(Number.isFinite)) return null
+  const heightM = waypoint.z - groundElevationM
+  if (heightM <= 0.1) return null
+
+  const tanHalfFov = MOCK_RECON_CAMERA_PROFILE.sensorWidthMm / (2 * MOCK_RECON_CAMERA_PROFILE.focalLengthMm)
+  const corners = [
+    { right: -1, imageUp: 1 },
+    { right: 1, imageUp: 1 },
+    { right: 1, imageUp: -1 },
+    { right: -1, imageUp: -1 }
+  ] as const
+
+  const projected: EnuPoint[] = []
+  for (const corner of corners) {
+    const ray = getMockCameraRayEnu(
+      forwardDirection,
+      pitchDeg,
+      corner.right * tanHalfFov,
+      corner.imageUp * tanHalfFov,
+      gimbalRotation
+    )
+    if (!ray) return null
+    const downwardComponent = -ray.z
+    if (downwardComponent < 0.05) return null
+    const distance = heightM / downwardComponent
+    projected.push({
+      x: waypoint.x + ray.x * distance,
+      y: waypoint.y + ray.y * distance
+    })
+  }
+  return projected
 }
 
 /** Capture interval from a nadir-equivalent mock image footprint and overlap. */

@@ -77,13 +77,10 @@ export function ensureAreaReconGimbalAction(
   };
 }
 
-/** Resolve the active gimbal state at each ordered action in the mission. */
-export function getEffectiveGimbalAnglesByAction(
+function forEachMissionAction(
   mission: StudioMission,
-): Map<string, GimbalAngles> {
-  const anglesByAction = new Map<string, GimbalAngles>();
-  let activeAngles: GimbalAngles | null = null;
-
+  visit: (waypoint: StudioMission["waypoints"][number], action: WaypointAction) => void,
+) {
   for (const item of getMissionSequence(mission)) {
     const waypoints =
       item.type === "route"
@@ -94,19 +91,57 @@ export function getEffectiveGimbalAnglesByAction(
 
     for (const waypoint of waypoints) {
       for (const action of waypoint.actions) {
-        if (action.kind === "gimbal-angle") {
-          activeAngles = {
-            roll: action.gimbalRollDeg ?? 0,
-            pitch: action.gimbalPitchDeg ?? 0,
-            yaw: action.gimbalYawDeg ?? 0,
-          };
-        }
-        if (activeAngles) {
-          anglesByAction.set(action.id, { ...activeAngles });
-        }
+        visit(waypoint, action);
       }
     }
   }
+}
+
+/** Resolve the active gimbal state at each ordered action in the mission. */
+export function getEffectiveGimbalAnglesByAction(
+  mission: StudioMission,
+): Map<string, GimbalAngles> {
+  const anglesByAction = new Map<string, GimbalAngles>();
+  let activeAngles: GimbalAngles | null = null;
+
+  forEachMissionAction(mission, (_waypoint, action) => {
+    if (action.kind === "gimbal-angle") {
+      activeAngles = {
+        roll: action.gimbalRollDeg ?? 0,
+        pitch: action.gimbalPitchDeg ?? 0,
+        yaw: action.gimbalYawDeg ?? 0,
+      };
+    }
+    if (activeAngles) {
+      anglesByAction.set(action.id, { ...activeAngles });
+    }
+  });
 
   return anglesByAction;
+}
+
+/** True when `targetWaypointId` renders a capture/gimbal beam governed by `gimbalActionId`. */
+export function doesGimbalActionAffectWaypoint(
+  mission: StudioMission,
+  gimbalActionId: string,
+  targetWaypointId: string,
+): boolean {
+  let activeGimbalActionId: string | null = null;
+  let affected = false;
+
+  forEachMissionAction(mission, (waypoint, action) => {
+    if (affected) return;
+    if (action.kind === "gimbal-angle") {
+      activeGimbalActionId = action.id;
+    }
+    if (
+      waypoint.id === targetWaypointId &&
+      (action.kind === "photo" || action.kind === "gimbal-angle") &&
+      activeGimbalActionId === gimbalActionId
+    ) {
+      affected = true;
+    }
+  });
+
+  return affected;
 }

@@ -102,7 +102,7 @@ export function photoWaypointId(raw: unknown): string | null {
   }
   const indexedEntity = /^ms-photo-(?:face|focus-ray|focus-face)-(.+)-\d+$/.exec(raw)
   if (indexedEntity) return indexedEntity[1]
-  const groundProjection = /^ms-photo-focus-ground-(.+)$/.exec(raw)
+  const groundProjection = /^ms-photo-focus-(?:ground|cap|axis|arrow)-(.+)$/.exec(raw)
   return groundProjection ? groundProjection[1] : null
 }
 

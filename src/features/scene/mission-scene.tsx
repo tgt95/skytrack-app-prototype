@@ -738,13 +738,9 @@ const MissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
       if (!viewer || !Cesium || viewer.isDestroyed()) return;
       hoveredPhotoRef.current = null;
       frustumGeomRef.current = syncCaptureEntities({
-        viewer,
-        Cesium,
-        mission,
-        focusedPhotoWaypointId,
-        showPhotoMarkers,
-        showCameraFootprint,
-        footprintOpacity,
+        viewer, Cesium, mission, focusedPhotoWaypointId,
+        selectedWaypointId: selection?.kind === "waypoint" ? selection.id : null,
+        showPhotoMarkers, showCameraFootprint, footprintOpacity,
       });
       settleRef.current = 90;
       viewer.scene.requestRender();

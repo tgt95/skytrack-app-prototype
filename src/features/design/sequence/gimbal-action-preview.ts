@@ -1,4 +1,9 @@
-import type { GimbalAngles, StudioMission } from "@/domain/mission-model";
+import {
+  doesGimbalActionAffectWaypoint,
+  type GimbalAngles,
+  type SceneSelection,
+  type StudioMission,
+} from "@/domain/mission-model";
 
 export function withGimbalAngles(
   mission: StudioMission,
@@ -29,4 +34,15 @@ export function withGimbalAngles(
           },
     ),
   };
+}
+
+export function shouldSelectGimbalWaypoint(
+  mission: StudioMission,
+  selection: SceneSelection | null,
+  waypointId: string,
+  actionId: string,
+): boolean {
+  if (selection?.kind !== "waypoint") return true;
+  if (selection.id === waypointId) return false;
+  return !doesGimbalActionAffectWaypoint(mission, actionId, selection.id);
 }

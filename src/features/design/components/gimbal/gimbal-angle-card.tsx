@@ -18,10 +18,12 @@ const AXES = [
 
 export function GimbalAngleCard({
   angles,
+  onFocus,
   onPreview,
   onCommit,
 }: {
   angles: GimbalAngles;
+  onFocus?: () => void;
   onPreview: (angles: GimbalAngles) => void;
   onCommit: (angles: GimbalAngles) => void;
 }) {
@@ -41,6 +43,7 @@ export function GimbalAngleCard({
     };
     draftRef.current = next;
     setDraft(next);
+    onFocus?.();
     onPreview(next);
   };
   const commit = () => onCommit(draftRef.current);
@@ -49,6 +52,8 @@ export function GimbalAngleCard({
     <div
       className="mx-2 mb-2 rounded-(--radius) bg-card"
       data-testid="ms-gimbal-angle-card"
+      onPointerDown={() => onFocus?.()}
+      onFocusCapture={() => onFocus?.()}
     >
       <div className="grid grid-cols-[minmax(8rem,0.85fr)_minmax(0,1.5fr)] items-center gap-3 max-sm:grid-cols-1">
         <div className="aspect-[0.82] min-h-36 overflow-hidden rounded-(--radius) bg-card">
@@ -95,12 +100,20 @@ export function GimbalAngleCard({
                       setAxis(axis.key, value);
                   }}
                 >
-                  <NumberFieldInput
-                    id={`${inputId}-${axis.key}`}
-                    className="h-9 text-right"
-                    aria-label={`${axis.label} angle in degrees`}
-                    onBlur={commit}
-                  />
+                  <div className="relative flex items-center">
+                    <NumberFieldInput
+                      id={`${inputId}-${axis.key}`}
+                      className="h-9 w-18 pr-5 text-right"
+                      aria-label={`${axis.label} angle in degrees`}
+                      onBlur={commit}
+                    />
+                    <span
+                      className="pointer-events-none absolute right-2 z-20 text-xs text-muted-foreground"
+                      aria-hidden="true"
+                    >
+                      °
+                    </span>
+                  </div>
                 </NumberField>
               </div>
             </div>

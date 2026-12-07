@@ -101,17 +101,13 @@ export function installCameraGestures(deps: {
     setOrientation({ heading: h, pitch: p })
   }
   const resolvePivot = (forSnap: boolean): import('cesium').Cartesian3 => {
-    // Stable pivot: the mission centroid. A raw screen-center pick goes
-    // arbitrarily far on grazing rays (near-horizontal views), which can
-    // throw snaps/orbits off populated missions. Empty missions have no
-    // geometry to constrain the pick, so orbit stays anchored to the view.
+    // Compass snaps stay anchored to mission geometry. User orbit gestures
+    // follow the location at the current screen center, including locations
+    // away from mission waypoints.
     const snap = missionRef.current
     const pts = snap.waypoints.map((w) => ({ x: w.x, y: w.y }))
     for (const a of snap.areas) for (const p of a.points) pts.push(p)
     for (const a of snap.avoids) for (const p of a.points) pts.push(p)
-    const hasMissionGeometry = pts.length > 0
-    // Compass snaps remain Home-centered when no sequence geometry exists
-    // (T-021 AC11). Orbit drags use the current view center in that case.
     if (pts.length === 0) pts.push({ x: snap.spawn.x, y: snap.spawn.y })
     let x = 0
     let y = 0
@@ -127,7 +123,6 @@ export function installCameraGestures(deps: {
     const home = Cesium.Cartesian3.fromDegrees(g.lng, g.lat, 0)
     if (forSnap) return home
     const fallbackPivot = () => {
-      if (hasMissionGeometry) return home
       const viewDistance = Math.max(cam.range, 150)
       const viewTarget = Cesium.Cartesian3.multiplyByScalar(
         viewer.camera.directionWC,
@@ -146,17 +141,11 @@ export function installCameraGestures(deps: {
     if (ray) {
       const hit = viewer.scene.globe.pick(ray, viewer.scene)
       if (hit && Number.isFinite(hit.x)) {
-        const limit = Math.max(150, cam.range * 0.75)
-        if (!hasMissionGeometry || Cesium.Cartesian3.distance(hit, home) <= limit) return hit
-        return home
+        return hit
       }
     }
     const ellipsoid = viewer.camera.pickEllipsoid(center, viewer.scene.globe.ellipsoid)
-    if (ellipsoid && Number.isFinite(ellipsoid.x)) {
-      const limit = Math.max(150, cam.range * 0.75)
-      if (!hasMissionGeometry || Cesium.Cartesian3.distance(ellipsoid, home) <= limit) return ellipsoid
-      return home
-    }
+    if (ellipsoid && Number.isFinite(ellipsoid.x)) return ellipsoid
     return fallbackPivot()
   }
   const orbitSensitivity = () => (2 * Math.PI) / Math.max(viewer.canvas.clientHeight, 1)

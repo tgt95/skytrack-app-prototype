@@ -147,7 +147,8 @@ export function GimbalBlueprintCanvas({ angles }: { angles: GimbalAngles }) {
     });
 
     const applyAngles = (value: GimbalAngles) => {
-      rig.pivots.yaw.rotation.y = THREE.MathUtils.degToRad(value.yaw);
+      // Negative yaw turns toward -X (camera-right) so positive Yaw matches clockwise ENU pan.
+      rig.pivots.yaw.rotation.y = -THREE.MathUtils.degToRad(value.yaw);
       rig.pivots.roll.rotation.z = THREE.MathUtils.degToRad(value.roll);
       rig.pivots.pitch.rotation.x = -THREE.MathUtils.degToRad(value.pitch);
     };
