@@ -53,6 +53,30 @@ export interface DroneHardwareSpecification {
   value: string;
 }
 
+export interface DroneCameraProfile {
+  id: string;
+  name: string;
+  sensorFormat?: string;
+  effectivePixelsMp?: number;
+  sensorWidthMm: number;
+  sensorHeightMm: number;
+  focalLengthMm: number;
+  equivalentFocalLength35mm?: number;
+  fovDeg?: {
+    diagonal?: number;
+    horizontal?: number;
+    vertical?: number;
+  };
+  aperture?: string;
+  shutter?: string;
+  maxDigitalZoom?: number;
+  resolutionWidthPx?: number;
+  resolutionHeightPx?: number;
+  dataStatus?: string;
+  sourceNote?: string;
+  sourceUrls?: string[];
+}
+
 export interface DroneHardwareComponent {
   id: string;
   group: DroneComponentGroup;
@@ -99,6 +123,7 @@ export interface WorkspaceDroneProfile {
   referenceBuildNote: string;
   legacyLabels: string[];
   components: DroneHardwareComponent[];
+  cameraProfiles?: DroneCameraProfile[];
   thumbnailDataUrl?: string;
   appearanceMode?: DroneAppearanceMode;
   appearanceGlbThumbnailDataUrl?: string;

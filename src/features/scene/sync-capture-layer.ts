@@ -11,10 +11,13 @@ import {
   type StudioMission,
   type Waypoint,
 } from '@/domain/mission-model'
+import {
+  computeCameraBeamTanHalfFov,
+  resolveDroneCameraProfile,
+} from '@/features/library/database/drone-camera-catalog'
+import type { DroneCameraProfile } from '@/features/library/database/drone-store-types'
 import { MOCK_FOOTPRINT_RENDER_LIFT_M, enuToLngLat } from './mission-scene-helpers'
 import {
-  BEAM_TAN_HALF_HFOV,
-  BEAM_TAN_HALF_VFOV,
   clipRayEndpoint,
   computeClippedSweepEnu,
   normalizeRay3D,
@@ -40,6 +43,10 @@ interface SyncCaptureEntitiesParams {
   viewer: Viewer
   Cesium: CesiumNS
   mission: StudioMission
+  cameraProfile?: Pick<
+    DroneCameraProfile,
+    'sensorWidthMm' | 'sensorHeightMm' | 'focalLengthMm'
+  >
   focusedPhotoWaypointId: string | null
   selectedWaypointId?: string | null
   showPhotoMarkers: boolean
@@ -72,6 +79,7 @@ function buildBeamGeometry(
   waypoint: Waypoint,
   forward: EnuPoint,
   gimbalAngles: GimbalAngles,
+  beamFov: { tanHalfHfov: number; tanHalfVfov: number },
   maxGroundLengthM: number | null,
   airborneLengthM = maxGroundLengthM ?? 2.4,
 ) {
@@ -98,8 +106,8 @@ function buildBeamGeometry(
     const ray = getMockCameraRayEnu(
       forward,
       gimbalAngles.pitch,
-      corner.right * BEAM_TAN_HALF_HFOV,
-      corner.imageUp * BEAM_TAN_HALF_VFOV,
+      corner.right * beamFov.tanHalfHfov,
+      corner.imageUp * beamFov.tanHalfVfov,
       gimbalRot,
     )
     if (ray) cornerRays.push(normalizeRay3D(ray))
@@ -204,6 +212,7 @@ export function syncCaptureEntities({
   viewer,
   Cesium,
   mission,
+  cameraProfile,
   focusedPhotoWaypointId,
   selectedWaypointId = null,
   showPhotoMarkers,
@@ -211,6 +220,9 @@ export function syncCaptureEntities({
   footprintOpacity,
 }: SyncCaptureEntitiesParams): Map<string, FrustumGeometry> {
   const geoOrigin = missionOrigin(mission)
+  const beamFov = computeCameraBeamTanHalfFov(
+    cameraProfile ?? resolveDroneCameraProfile(mission.droneId, mission.vehicle),
+  )
   const frustumGeomMap = new Map<string, FrustumGeometry>()
   const gimbalAnglesByAction = getEffectiveGimbalAnglesByAction(mission)
   removeSceneEntitiesInLayer(viewer.entities, 'capture')
@@ -286,6 +298,7 @@ export function syncCaptureEntities({
         waypoint,
         forward,
         gimbalAngles,
+        beamFov,
         beamLengthM,
         beamLengthM,
       )
@@ -386,6 +399,7 @@ export function syncCaptureEntities({
         waypoint,
         forward,
         gimbalAngles,
+        beamFov,
         null,
       )
       const expanded = buildBeamGeometry(
@@ -394,6 +408,7 @@ export function syncCaptureEntities({
         waypoint,
         forward,
         gimbalAngles,
+        beamFov,
         beamLengthM,
         beamLengthM,
       )

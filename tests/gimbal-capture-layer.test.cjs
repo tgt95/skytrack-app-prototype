@@ -8,6 +8,14 @@ const {
 const {
   syncCaptureEntities,
 } = require("../src/features/scene/sync-capture-layer.ts");
+const {
+  DEFAULT_BEAM_CAMERA_PROFILE,
+  computeCameraBeamTanHalfFov,
+  resolveDroneCameraProfile,
+} = require("../src/features/library/database/drone-camera-catalog.ts");
+const {
+  seedDroneCatalogProfiles,
+} = require("../src/features/library/database/drone-catalog-seed.ts");
 
 function color(value, alpha = 1) {
   return {
@@ -440,4 +448,79 @@ test("hover expanded frustum rays stay collinear with compact resting beam rays"
       );
     }
   }
+});
+
+test("drone seed catalog covers all 7 drones and drives distinct beam FOV per camera", () => {
+  const catalog = seedDroneCatalogProfiles();
+  assert.equal(catalog.length, 7);
+
+  const byId = new Map(catalog.map((d) => [d.id, d]));
+  assert.equal(byId.get("tiny-whoop").cameraProfiles.length, 0);
+  assert.equal(byId.get("matrice-4e").cameraProfiles.length, 3);
+  assert.equal(byId.get("mavic-3-enterprise").cameraProfiles.length, 2);
+
+  const x500 = resolveDroneCameraProfile("x500-livox", "Drone x500 Livox Mid 360");
+  const air2s = resolveDroneCameraProfile("dji-air-2s", "DJI Air 2S");
+  const miniPro = resolveDroneCameraProfile("mini-pro-v6", "Mini-Pro");
+  const matrice4e = resolveDroneCameraProfile("matrice-4e", "DJI Matrice 4 Series");
+  const fallback = resolveDroneCameraProfile("unknown-drone", "Unknown Vehicle");
+
+  assert.equal(fallback.id, DEFAULT_BEAM_CAMERA_PROFILE.id);
+  const x500Fov = computeCameraBeamTanHalfFov(x500);
+  const air2sFov = computeCameraBeamTanHalfFov(air2s);
+  const miniProFov = computeCameraBeamTanHalfFov(miniPro);
+  const m4eFov = computeCameraBeamTanHalfFov(matrice4e);
+
+  assert.ok(Math.abs(x500Fov.tanHalfHfov - 0.36) < 0.005);
+  assert.ok(air2sFov.tanHalfHfov > m4eFov.tanHalfHfov);
+  assert.ok(miniProFov.tanHalfHfov > air2sFov.tanHalfHfov);
+  assert.ok(m4eFov.tanHalfHfov > x500Fov.tanHalfHfov);
+
+  const baseMission = {
+    ...emptyMission("m-focal", "Focal beam scaling"),
+    waypoints: [
+      {
+        id: "wp-1",
+        seq: 1,
+        x: 0,
+        y: 0,
+        z: 50,
+        routeId: "route-1",
+        actions: [
+          {
+            id: "act-g1",
+            kind: "gimbal-angle",
+            label: "Gimbal angle",
+            gimbalRollDeg: 0,
+            gimbalPitchDeg: -90,
+            gimbalYawDeg: 0,
+          },
+        ],
+      },
+    ],
+  };
+
+  const renderSpanLng = (droneId, vehicle) => {
+    const viewer = createFakeViewer();
+    syncCaptureEntities({
+      viewer,
+      Cesium,
+      mission: { ...baseMission, droneId, vehicle },
+      focusedPhotoWaypointId: null,
+      selectedWaypointId: "wp-1",
+      showPhotoMarkers: true,
+      showCameraFootprint: false,
+      footprintOpacity: 20,
+    });
+    const fp = viewer.entities.values.find(
+      (e) => e.id === "ms-photo-hover-footprint-wp-1",
+    );
+    const lngs = fp.polygon.hierarchy.positions.map((p) => p.lng);
+    return Math.max(...lngs) - Math.min(...lngs);
+  };
+
+  const spanX500 = renderSpanLng("x500-livox", "Drone x500 Livox Mid 360");
+  const spanM4E = renderSpanLng("matrice-4e", "DJI Matrice 4 Series");
+  const spanAir2S = renderSpanLng("dji-air-2s", "DJI Air 2S");
+  assert.ok(spanX500 < spanM4E && spanM4E < spanAir2S);
 });

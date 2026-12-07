@@ -6,6 +6,10 @@ import {
 import { normalizeDroneOnboardingData } from "@/domain/drone-onboarding";
 import { STORAGE_KEYS } from "@/shared/storage-keys";
 import {
+  isDroneCameraProfile,
+  normalizeCameraProfiles,
+} from "./drone-camera-catalog";
+import {
   DRONE_COMPONENT_GROUPS,
   DRONE_COMPONENT_INSTALL_STATES,
   DRONE_APPEARANCE_MODES,
@@ -182,6 +186,9 @@ function isProfile(value: unknown): value is WorkspaceDroneProfile {
     profile.legacyLabels.every((label) => typeof label === "string") &&
     Array.isArray(profile.components) &&
     profile.components.every(isComponent) &&
+    (profile.cameraProfiles === undefined ||
+      (Array.isArray(profile.cameraProfiles) &&
+        profile.cameraProfiles.every(isDroneCameraProfile))) &&
     isOptionalDroneThumbnail(profile.thumbnailDataUrl)
   );
 }
@@ -213,6 +220,9 @@ function withGeometryDefaults(
       manufacturer: profile.manufacturer ?? "",
       model: profile.model ?? "",
       profileCode: profile.profileCode ?? "",
+      ...(profile.cameraProfiles !== undefined
+        ? { cameraProfiles: normalizeCameraProfiles(profile.cameraProfiles) }
+        : {}),
       geometry: {
         ...normalizedGeometry,
         payload: primaryPayload,
@@ -330,6 +340,13 @@ function mergeSeedDroneSeeds(
         : {}),
       ...(seed.thumbnailDataUrl && !profile.thumbnailDataUrl
         ? { thumbnailDataUrl: seed.thumbnailDataUrl }
+        : {}),
+      ...(seed.cameraProfiles?.length &&
+      (normalizeCameraProfiles(profile.cameraProfiles).length === 0 ||
+        normalizeCameraProfiles(profile.cameraProfiles).every((item) =>
+          item.sourceNote?.includes("Locked 39.6x21.5 deg beam seed profile"),
+        ))
+        ? { cameraProfiles: seed.cameraProfiles }
         : {}),
     };
   });

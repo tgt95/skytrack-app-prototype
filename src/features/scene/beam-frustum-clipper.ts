@@ -6,9 +6,6 @@ export interface Enu3D {
   z: number
 }
 
-export const BEAM_TAN_HALF_HFOV = 0.36
-export const BEAM_TAN_HALF_VFOV = 0.19
-
 /** Clip a convex 3D polygon against a linear half-space where signedDistance >= 0. */
 function clipPolygonByHalfSpace(
   polygon: Enu3D[],
