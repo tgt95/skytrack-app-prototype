@@ -67,7 +67,7 @@ export interface DesignPanelProps {
   onWindPreviewChange: (value: WindEnvironmentSettings | null) => void;
   windVisualization: WindVisualizationMode;
   onWindVisualizationChange: (mode: WindVisualizationMode) => void;
-  onPreviewMission: (next: StudioMission) => void;
+  onPreviewMission: (next: StudioMission, options?: { skipRoutingRefresh?: boolean }) => void;
   onCommitPreview: (next: StudioMission, label?: string) => void;
   onCancelPreview: () => void;
   onDetailEditStateChange: (active: boolean) => void;
@@ -172,7 +172,6 @@ function DesignPanel(props: DesignPanelProps) {
     routeRecon,
     areaRecon,
     toggleRouteRecon,
-    updateActionPitch,
     grabValid,
     orderedWaypoints,
     pickUpWaypoint,
@@ -326,6 +325,8 @@ function DesignPanel(props: DesignPanelProps) {
                 onToggleRouteRecon={toggleRouteRecon}
                 onOpenRecon={openReconSettings}
                 onUpdateMission={onUpdateMission}
+                onPreviewMission={onPreviewMission}
+                onCommitPreview={onCommitPreview}
                 onSelect={onSelect}
                 onDeleteRoute={onDeleteRoute}
                 onDeleteWaypoint={onDeleteWaypoint}
@@ -342,7 +343,6 @@ function DesignPanel(props: DesignPanelProps) {
                 onPreviewMoveWaypoint={previewMoveWaypoint}
                 onDropPreviewWaypoint={dropPreviewWaypoint}
                 onCancelPreviewWaypoint={cancelPreviewWaypoint}
-                updateActionPitch={updateActionPitch}
                 onStartAreaEdit={startAreaEdit}
                 onPreviewAreaDraft={previewAreaDraft}
                 onCancelAreaEdit={cancelAreaEdit}

@@ -63,10 +63,10 @@ export function useMissionPanelEdits({
     return out
   }, [])
 
-  const previewMissionFromPanel = useCallback((next: StudioMission) => {
+  const previewMissionFromPanel = useCallback((next: StudioMission, options?: { skipRoutingRefresh?: boolean }) => {
     const base = panelPreviewBaseRef.current ?? mission
     panelPreviewBaseRef.current ??= mission
-    dispatchDocument({ type: 'set', next: preparePanelPreview(next, base) })
+    dispatchDocument({ type: 'set', next: options?.skipRoutingRefresh ? next : preparePanelPreview(next, base) })
   }, [dispatchDocument, mission, panelPreviewBaseRef, preparePanelPreview])
 
   const previewGroupMove = useCallback((next: StudioMission) => {

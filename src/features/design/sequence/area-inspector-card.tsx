@@ -71,7 +71,8 @@ export interface AreaInspectorCardProps {
   onToggleRecon: () => void;
   onOpenRecon: () => void;
   onUpdateMission: (next: StudioMission, label?: string) => void;
-  onSetActionPitch: (wpId: string, actionId: string, pitch: number) => void;
+  onPreviewMission: (next: StudioMission, options?: { skipRoutingRefresh?: boolean }) => void;
+  onCommitPreview: (next: StudioMission, label?: string) => void;
   onSelect: (selection: SceneSelection | null) => void;
   onInsertActionAt: (
     wpId: string,
@@ -120,7 +121,8 @@ export default function AreaInspectorCard({
   onToggleRecon,
   onOpenRecon,
   onUpdateMission,
-  onSetActionPitch,
+  onPreviewMission,
+  onCommitPreview,
   onSelect,
   onInsertActionAt,
   aiModels,
@@ -160,7 +162,6 @@ export default function AreaInspectorCard({
       0,
     );
 
-  const previewArea = (next: MissionArea) => onPreviewDraft(next);
   const addAIWorkflow = () => {
     if (!latestAreaWaypoint) return;
     const workflow = createAIWorkflowAt({
@@ -178,7 +179,6 @@ export default function AreaInspectorCard({
       `${workflow.label} added.`,
     );
   };
-
   return (
     <section
       className={`border border-border rounded-(--radius) bg-(--background) p-0 gap-3 [&:has([data-selected=true])]:border-(--primary)${editing ? " border-(--primary)" : ""}`}
@@ -343,6 +343,7 @@ export default function AreaInspectorCard({
       {worldType === "2D" && recon.enabled && !editing ? (
         <>
           <ReconCaptureSummary
+            mission={mission}
             waypoints={waypoints}
             settings={recon}
             pathLength={pathLength}
@@ -396,7 +397,7 @@ export default function AreaInspectorCard({
                   step={unitSystem === "imperial" ? 0.5 : 0.25}
                   unit={distanceUnit(unitSystem)}
                   onChange={(value) =>
-                    previewArea({
+                    onPreviewDraft({
                       ...draft,
                       lineSpacingM: distanceFromDisplay(value, unitSystem),
                     })
@@ -411,7 +412,7 @@ export default function AreaInspectorCard({
                 step={1}
                 unit="°"
                 onChange={(value) =>
-                  previewArea({ ...draft, orientationDeg: value })
+                  onPreviewDraft({ ...draft, orientationDeg: value })
                 }
               />
               <SliderField
@@ -422,7 +423,7 @@ export default function AreaInspectorCard({
                 step={unitSystem === "imperial" ? 1 : 0.5}
                 unit={distanceUnit(unitSystem)}
                 onChange={(value) =>
-                  previewArea({
+                  onPreviewDraft({
                     ...draft,
                     paddingM: distanceFromDisplay(value, unitSystem),
                   })
@@ -457,13 +458,14 @@ export default function AreaInspectorCard({
                 routeWaypoints={waypoints}
                 orderedWaypoints={orderedWaypoints}
                 mission={mission}
-                recon={recon}
                 grabbedWaypointId={grabbedWaypointId}
                 selected={selected}
                 transfer={transfer}
                 generatedWaypoints
                 onSelect={onSelect}
                 onUpdateMission={onUpdateMission}
+                onPreviewMission={onPreviewMission}
+                onCommitPreview={onCommitPreview}
                 onInsertActionAt={onInsertActionAt}
                 aiModels={aiModels}
                 onManageAIModels={onManageAIModels}
@@ -476,7 +478,6 @@ export default function AreaInspectorCard({
                 onMoveAction={onMoveAction}
                 onDeleteWaypoint={onDeleteWaypoint}
                 onDeleteAction={onDeleteAction}
-                onSetActionPitch={onSetActionPitch}
                 onAnnounce={onAnnounce}
               />
               {isFinalSequenceItem && !transfer ? (

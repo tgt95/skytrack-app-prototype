@@ -20,6 +20,7 @@ import {
   themeColor,
 } from "./mission-scene-helpers";
 import { removeSceneEntitiesInLayer } from "./scene-entity-ownership";
+import { resolveFirstCaptureGimbalAngles } from "./resolve-capture-gimbal-angles";
 import {
   createEditGestures,
   type EditGestureHooks,
@@ -391,19 +392,16 @@ export function startMissionSceneRuntime(
                   ? waypoint.y - prior.y
                   : 1;
               const length = Math.max(0.001, Math.hypot(dx, dy));
-              const pitchDeg =
-                waypoint.actions.find((action) => action.kind === "photo")
-                  ?.gimbalPitchDeg ??
-                currentMission.areas.find(
-                  (item) => item.id === waypoint.generatedByArea,
-                )?.reconnaissance?.gimbalPitchDeg ??
-                routes.find((item) => item.id === routeId)?.reconnaissance
-                  ?.gimbalPitchDeg ??
-                -65;
+              const gimbalAngles = resolveFirstCaptureGimbalAngles(
+                currentMission,
+                waypoint,
+              )!;
               const groundEnu = projectMockReconFootprintToGround(
                 waypoint,
                 { x: dx / length, y: dy / length },
-                pitchDeg,
+                gimbalAngles.pitch,
+                0,
+                { rollDeg: gimbalAngles.roll, yawDeg: gimbalAngles.yaw },
               );
               if (groundEnu) {
                 const ground = groundEnu.map((point) => {

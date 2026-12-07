@@ -15,16 +15,17 @@
      into the Route/Area block sequence and renumbered.
    - Avoid detours are recomputed after the Area pass and reuse prior detour
      IDs per Avoid zone.
-   - A default photo action is minted only for 2D Areas with Recon enabled;
-     existing actions are preserved at capture points, while non-capture
-     connectors keep only their non-photo actions.
+   - A default Gimbal setup is minted at the first waypoint for 2D Areas with
+     Recon enabled, using Recon pitch and neutral Roll/Yaw. A default photo
+     action is minted only at capture points; existing actions are preserved,
+     while non-capture connectors keep only their non-photo actions.
 
    ID generation is unchanged by default: identifiers come from the shared
    `uid` in mission-model.ts. `MissionGenerationOptions.idFactory` only exists
    so deterministic fixtures can pin the identifiers minted *by this module*
-   (Area waypoints and photo actions). It does not reach the Avoid detour
-   pass, which is owned by `withAvoidDetours` in mission-model.ts and always
-   uses the shared `uid`. */
+   (Area waypoints, photo actions, and the first Recon Gimbal action). It does
+   not reach the Avoid detour pass, which is owned by `withAvoidDetours` in
+   mission-model.ts and always uses the shared `uid`. */
 
 import {
   actionLabel,
@@ -40,6 +41,7 @@ import {
   renumber
 } from './mission-sequence'
 import { generateAreaCapturePath, generateAreaScan } from './area-scan'
+import { createGimbalAngleAction } from './mission-gimbal'
 import { withAvoidDetours } from './avoid-detour'
 
 /** Mints identifiers for generated waypoints and camera actions. */
@@ -143,6 +145,13 @@ export function regenerateAreaWaypoints(
           : p.capturePhoto
             ? matchedActions
             : matchedActions.filter((action) => action.kind !== 'photo')
+        const hasGimbalSetup = matchedActions.some((action) => action.kind === 'gimbal-angle')
+        const finalActions = index === 0 && autoAddPhotoCapture && !hasGimbalSetup
+          ? [createGimbalAngleAction(
+            idFactory('act'),
+            area.reconnaissance?.gimbalPitchDeg ?? -90
+          ), ...actions]
+          : actions
         const waypoint: Waypoint = {
           id: reusedId ?? idFactory('wp'),
           seq: 0,
@@ -150,7 +159,7 @@ export function regenerateAreaWaypoints(
           y,
           z: hasAltitudeOverride ? (altitudeOverrideM as number) : areaFlightAltM,
           ...(hasAltitudeOverride ? { altitudeOverrideM: altitudeOverrideM as number } : {}),
-          actions,
+          actions: finalActions,
           generatedByArea: area.id
         }
         return waypoint

@@ -89,9 +89,12 @@ export function projectMockReconFootprintToGround(
   waypoint: Pick<Waypoint, 'x' | 'y' | 'z'>,
   forwardDirection: EnuPoint,
   pitchDeg: number,
-  groundElevationM = 0
+  groundElevationM = 0,
+  gimbalRotation: { rollDeg?: number; yawDeg?: number } = {}
 ): EnuPoint[] | null {
-  if (![waypoint.x, waypoint.y, waypoint.z, forwardDirection.x, forwardDirection.y, pitchDeg, groundElevationM].every(Number.isFinite)) return null
+  const rollDeg = gimbalRotation.rollDeg ?? 0
+  const yawDeg = gimbalRotation.yawDeg ?? 0
+  if (![waypoint.x, waypoint.y, waypoint.z, forwardDirection.x, forwardDirection.y, pitchDeg, groundElevationM, rollDeg, yawDeg].every(Number.isFinite)) return null
   const heightM = waypoint.z - groundElevationM
   if (heightM <= 0.1) return null
 
@@ -99,9 +102,17 @@ export function projectMockReconFootprintToGround(
   const forwardX = directionLength > 0.001 ? forwardDirection.x / directionLength : 0
   const forwardY = directionLength > 0.001 ? forwardDirection.y / directionLength : 1
 
-  const downAngle = Math.min(90, Math.max(0, Math.abs(pitchDeg))) * Math.PI / 180
-  const sinDown = Math.sin(downAngle)
-  const cosDown = Math.cos(downAngle)
+  // Match the preview rig's yaw(Y) -> roll(Z) -> pitch(X) pivots. In ENU,
+  // local camera +Z is route-forward and local +Y is world-up.
+  const pitch = -pitchDeg * Math.PI / 180
+  const roll = rollDeg * Math.PI / 180
+  const yaw = yawDeg * Math.PI / 180
+  const sinPitch = Math.sin(pitch)
+  const cosPitch = Math.cos(pitch)
+  const sinRoll = Math.sin(roll)
+  const cosRoll = Math.cos(roll)
+  const sinYaw = Math.sin(yaw)
+  const cosYaw = Math.cos(yaw)
   const rightX = forwardY
   const rightY = -forwardX
   const tanHalfFov = MOCK_RECON_CAMERA_PROFILE.sensorWidthMm / (2 * MOCK_RECON_CAMERA_PROFILE.focalLengthMm)
@@ -114,9 +125,17 @@ export function projectMockReconFootprintToGround(
 
   const projected: EnuPoint[] = []
   for (const corner of corners) {
-    const rayX = forwardX * cosDown + rightX * corner.right * tanHalfFov + forwardX * sinDown * corner.imageUp * tanHalfFov
-    const rayY = forwardY * cosDown + rightY * corner.right * tanHalfFov + forwardY * sinDown * corner.imageUp * tanHalfFov
-    const rayZ = -sinDown + cosDown * corner.imageUp * tanHalfFov
+    const localX = corner.right * tanHalfFov
+    const localY = corner.imageUp * tanHalfFov
+    const pitchedY = cosPitch * localY - sinPitch
+    const pitchedZ = sinPitch * localY + cosPitch
+    const rolledX = cosRoll * localX - sinRoll * pitchedY
+    const rolledY = sinRoll * localX + cosRoll * pitchedY
+    const localRight = cosYaw * rolledX + sinYaw * pitchedZ
+    const localForward = -sinYaw * rolledX + cosYaw * pitchedZ
+    const rayX = rightX * localRight + forwardX * localForward
+    const rayY = rightY * localRight + forwardY * localForward
+    const rayZ = rolledY
     const downwardComponent = -rayZ
     if (downwardComponent < 0.05) return null
     const distance = heightM / downwardComponent

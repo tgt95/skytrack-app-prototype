@@ -6,7 +6,6 @@ import { Fragment } from "react";
 import { Badge } from "skytrack-ui/badge";
 import type {
   CameraActionKind,
-  ReconFlightSettings,
   SceneSelection,
   StudioMission,
 } from "@/domain/mission-model";
@@ -19,6 +18,7 @@ import {
 } from "./sequence-action-controls";
 import { WaypointRow } from "./waypoint-row";
 import { createAIWorkflowAt } from "./ai-workflow-utils";
+import { withGimbalAngles } from "./gimbal-action-preview";
 import {
   SEQUENCE_LIST_ITEM_CLASS,
   type SequenceDropPosition,
@@ -33,12 +33,13 @@ export function RouteWaypointList({
   routeWaypoints,
   orderedWaypoints,
   mission,
-  recon,
   grabbedWaypointId,
   selected,
   transfer,
   onSelect,
   onUpdateMission,
+  onPreviewMission,
+  onCommitPreview,
   onInsertActionAt,
   onPickUpWaypoint,
   onPreviewMoveWaypoint,
@@ -48,7 +49,6 @@ export function RouteWaypointList({
   onMoveAction,
   onDeleteWaypoint,
   onDeleteAction,
-  onSetActionPitch,
   onAnnounce,
   generatedWaypoints = false,
   aiModels,
@@ -60,12 +60,16 @@ export function RouteWaypointList({
   routeWaypoints: Waypoint[];
   orderedWaypoints: Waypoint[];
   mission: StudioMission;
-  recon: ReconFlightSettings;
   grabbedWaypointId: string | null;
   selected: SceneSelection | null;
   transfer?: DerivedTransfer;
   onSelect: (selection: SceneSelection | null) => void;
   onUpdateMission: (next: StudioMission, label?: string) => void;
+  onPreviewMission: (
+    next: StudioMission,
+    options?: { skipRoutingRefresh?: boolean },
+  ) => void;
+  onCommitPreview: (next: StudioMission, label?: string) => void;
   onInsertActionAt: (
     wpId: string,
     actionIndex: number,
@@ -85,7 +89,6 @@ export function RouteWaypointList({
   ) => void;
   onDeleteWaypoint: (id: string) => void;
   onDeleteAction: (wpId: string, actionId: string) => void;
-  onSetActionPitch: (wpId: string, actionId: string, pitch: number) => void;
   onAnnounce: (message: string) => void;
   generatedWaypoints?: boolean;
   aiModels: AIModelCardModel[];
@@ -344,8 +347,28 @@ export function RouteWaypointList({
                   onMoveAction={onMoveAction}
                   onReorderWaypoint={onReorderWaypoint}
                   onDeleteAction={onDeleteAction}
-                  inheritedPitch={recon.gimbalPitchDeg}
-                  onSetPitch={onSetActionPitch}
+                  onPreviewGimbalAngles={(waypointId, actionId, angles) => {
+                    const next = withGimbalAngles(
+                      mission,
+                      waypointId,
+                      actionId,
+                      angles,
+                    );
+                    if (next) {
+                      onPreviewMission(next, { skipRoutingRefresh: true });
+                    }
+                  }}
+                  onCommitGimbalAngles={(waypointId, actionId, angles) => {
+                    const next = withGimbalAngles(
+                      mission,
+                      waypointId,
+                      actionId,
+                      angles,
+                    );
+                    if (next) {
+                      onCommitPreview(next, "Gimbal angle updated.");
+                    }
+                  }}
                 />
                 <ActionInsertAffordance
                   wpId={waypoint.id}

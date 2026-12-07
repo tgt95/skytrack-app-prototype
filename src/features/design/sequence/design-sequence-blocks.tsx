@@ -40,6 +40,8 @@ export function DesignSequenceBlocks({
   onToggleRouteRecon,
   onOpenRecon,
   onUpdateMission,
+  onPreviewMission,
+  onCommitPreview,
   onSelect,
   onDeleteRoute,
   onDeleteWaypoint,
@@ -56,7 +58,6 @@ export function DesignSequenceBlocks({
   onPreviewMoveWaypoint,
   onDropPreviewWaypoint,
   onCancelPreviewWaypoint,
-  updateActionPitch,
   onStartAreaEdit,
   onPreviewAreaDraft,
   onCancelAreaEdit,
@@ -81,16 +82,15 @@ export function DesignSequenceBlocks({
     id: string,
   ) => DerivedTransfer | undefined;
   isFinalSequenceItem: (kind: "route" | "area", id: string) => boolean;
-  onToggleRouteRecon: (
-    routeId: string,
-    recon: ReconFlightSettings,
-  ) => void;
+  onToggleRouteRecon: (routeId: string, recon: ReconFlightSettings) => void;
   onOpenRecon: (
     kind: "route" | "area",
     id: string,
     recon: ReconFlightSettings,
   ) => void;
   onUpdateMission: (next: StudioMission, label?: string) => void;
+  onPreviewMission: (next: StudioMission, options?: { skipRoutingRefresh?: boolean }) => void;
+  onCommitPreview: (next: StudioMission, label?: string) => void;
   onSelect: (selection: SceneSelection | null) => void;
   onDeleteRoute: (routeId: string) => void;
   onDeleteWaypoint: (id: string) => void;
@@ -117,11 +117,6 @@ export function DesignSequenceBlocks({
   onPreviewMoveWaypoint: (id: string, dir: -1 | 1) => void;
   onDropPreviewWaypoint: (id: string) => void;
   onCancelPreviewWaypoint: (id: string) => void;
-  updateActionPitch: (
-    waypointId: string,
-    actionId: string,
-    value: number,
-  ) => void;
   onStartAreaEdit: (area: MissionArea) => void;
   onPreviewAreaDraft: (areaId: string, draft: MissionArea) => void;
   onCancelAreaEdit: () => void;
@@ -179,6 +174,8 @@ export function DesignSequenceBlocks({
                 onOpenRecon("route", route.id, routeRecon(route.id))
               }
               onUpdateMission={onUpdateMission}
+              onPreviewMission={onPreviewMission}
+              onCommitPreview={onCommitPreview}
               onDeleteRoute={onDeleteRoute}
               onInsertActionAt={onInsertActionAt}
               aiModels={aiModels}
@@ -193,7 +190,6 @@ export function DesignSequenceBlocks({
               onMoveAction={onMoveAction}
               onDeleteWaypoint={onDeleteWaypoint}
               onDeleteAction={onDeleteAction}
-              onSetActionPitch={updateActionPitch}
               onAnnounce={onAnnounce}
             />
           );
@@ -240,7 +236,8 @@ export function DesignSequenceBlocks({
             }
             onOpenRecon={() => onOpenRecon("area", area.id, recon)}
             onUpdateMission={onUpdateMission}
-            onSetActionPitch={updateActionPitch}
+            onPreviewMission={onPreviewMission}
+            onCommitPreview={onCommitPreview}
             onSelect={onSelect}
             onInsertActionAt={onInsertActionAt}
             aiModels={aiModels}

@@ -1,0 +1,115 @@
+import { useEffect, useId, useRef, useState } from "react";
+import type { GimbalAngles } from "@/domain/mission-model";
+import { NumberField, NumberFieldInput } from "skytrack-ui/number-field";
+import {
+  Slider,
+  SliderControl,
+  SliderIndicator,
+  SliderThumb,
+  SliderTrack,
+} from "skytrack-ui/slider";
+import { GimbalBlueprintCanvas } from "./gimbal-blueprint-canvas";
+
+const AXES = [
+  { key: "roll", label: "Roll", min: -45, max: 45 },
+  { key: "pitch", label: "Pitch", min: -90, max: 45 },
+  { key: "yaw", label: "Yaw", min: -180, max: 180 },
+] as const;
+
+export function GimbalAngleCard({
+  angles,
+  onPreview,
+  onCommit,
+}: {
+  angles: GimbalAngles;
+  onPreview: (angles: GimbalAngles) => void;
+  onCommit: (angles: GimbalAngles) => void;
+}) {
+  const inputId = useId();
+  const [draft, setDraft] = useState(angles);
+  const draftRef = useRef(draft);
+  useEffect(() => {
+    draftRef.current = angles;
+    setDraft(angles);
+  }, [angles.roll, angles.pitch, angles.yaw]);
+
+  const setAxis = (key: keyof GimbalAngles, value: number) => {
+    const axis = AXES.find((item) => item.key === key)!;
+    const next = {
+      ...draftRef.current,
+      [key]: Math.round(Math.min(axis.max, Math.max(axis.min, value))),
+    };
+    draftRef.current = next;
+    setDraft(next);
+    onPreview(next);
+  };
+  const commit = () => onCommit(draftRef.current);
+
+  return (
+    <div
+      className="mx-2 mb-2 rounded-(--radius) bg-card"
+      data-testid="ms-gimbal-angle-card"
+    >
+      <div className="grid grid-cols-[minmax(8rem,0.85fr)_minmax(0,1.5fr)] items-center gap-3 max-sm:grid-cols-1">
+        <div className="aspect-[0.82] min-h-36 overflow-hidden rounded-(--radius) bg-card">
+          <GimbalBlueprintCanvas angles={draft} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          {AXES.map((axis) => (
+            <div
+              key={axis.key}
+              className="flex flex-col gap-1.5 max-sm:gap-0.5"
+            >
+              <label
+                className="col-span-2 text-sm font-medium text-muted-foreground"
+                htmlFor={`${inputId}-${axis.key}`}
+              >
+                {axis.label}
+              </label>
+              <div className="flex flex-row items-center gap-3">
+                <Slider
+                  value={draft[axis.key]}
+                  min={axis.min}
+                  max={axis.max}
+                  step={1}
+                  onValueChange={(value) => {
+                    const next = Array.isArray(value) ? value[0] : value;
+                    if (typeof next === "number") setAxis(axis.key, next);
+                  }}
+                  onValueCommitted={commit}
+                >
+                  <SliderControl>
+                    <SliderTrack>
+                      <SliderIndicator />
+                      <SliderThumb aria-label={`${axis.label} angle`} />
+                    </SliderTrack>
+                  </SliderControl>
+                </Slider>
+                <NumberField
+                  value={draft[axis.key]}
+                  min={axis.min}
+                  max={axis.max}
+                  step={1}
+                  onValueChange={(value) => {
+                    if (typeof value === "number" && Number.isFinite(value))
+                      setAxis(axis.key, value);
+                  }}
+                >
+                  <NumberFieldInput
+                    id={`${inputId}-${axis.key}`}
+                    className="h-9 text-right"
+                    aria-label={`${axis.label} angle in degrees`}
+                    onBlur={commit}
+                  />
+                </NumberField>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <p className="mb-2 px-3 pt-3 text-sm text-muted-foreground">
+        Applies to following mission actions until another Gimbal angle step.
+      </p>
+    </div>
+  );
+}

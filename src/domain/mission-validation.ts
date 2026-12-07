@@ -118,7 +118,7 @@ export function snapshotOf(mission: StudioMission): string {
   return JSON.stringify(snapshot)
 }
 
-const cameraActionKinds = new Set<CameraActionKind>(['photo', 'video-start', 'video-stop', 'lidar-scan'])
+const cameraActionKinds = new Set<CameraActionKind>(['photo', 'video-start', 'video-stop', 'lidar-scan', 'gimbal-angle'])
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -137,7 +137,10 @@ function isAction(value: unknown): value is WaypointAction {
     typeof value.id === 'string' &&
     typeof value.label === 'string' &&
     cameraActionKinds.has(value.kind as CameraActionKind) &&
-    (value.gimbalPitchDeg === undefined || isFiniteNumber(value.gimbalPitchDeg))
+    (value.gimbalPitchDeg === undefined || isFiniteNumber(value.gimbalPitchDeg)) &&
+    (value.gimbalRollDeg === undefined || (isFiniteNumber(value.gimbalRollDeg) && value.gimbalRollDeg >= -45 && value.gimbalRollDeg <= 45)) &&
+    (value.gimbalYawDeg === undefined || (isFiniteNumber(value.gimbalYawDeg) && value.gimbalYawDeg >= -180 && value.gimbalYawDeg <= 180)) &&
+    (value.kind !== "gimbal-angle" || (isFiniteNumber(value.gimbalPitchDeg) && value.gimbalPitchDeg >= -90 && value.gimbalPitchDeg <= 45))
 }
 
 const aiWorkflowActionKinds = new Set(["camera-trigger", "spray"]);

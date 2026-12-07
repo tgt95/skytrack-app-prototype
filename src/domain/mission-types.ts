@@ -96,7 +96,7 @@ export const DEFAULT_MISSION_ORIGIN: GeoOrigin = {
 };
 
 export type CameraActionKind =
-  "photo" | "video-start" | "video-stop" | "lidar-scan";
+  "photo" | "video-start" | "video-stop" | "lidar-scan" | "gimbal-angle";
 
 export interface ReconFlightSettings {
   enabled: boolean;
@@ -137,8 +137,8 @@ export interface WaypointAction {
   id: string;
   kind: CameraActionKind;
   label: string;
-  /** Camera pitch override for this action, degrees; absence inherits flight settings. */
-  gimbalPitchDeg?: number;
+  /** Legacy per-action pitch, retained when hydrating older snapshots. */
+  gimbalPitchDeg?: number; gimbalRollDeg?: number; gimbalYawDeg?: number;
 }
 
 export type AIWorkflowActionKind = "camera-trigger" | "spray";
@@ -469,8 +469,8 @@ export function actionLabel(kind: CameraActionKind): string {
       return "Camera Start recording";
     case "video-stop":
       return "Camera Stop recording";
-    case "lidar-scan":
-      return "LiDAR scan";
+    case "lidar-scan": return "LiDAR scan";
+    case "gimbal-angle": return "Gimbal angle";
   }
 }
 

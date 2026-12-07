@@ -21,12 +21,18 @@ export {
   uid,
   vehicleSpecOf,
   zoneKindForTool,
-  zoneKindOf
-} from './mission-types'
+  zoneKindOf,
+} from "./mission-types";
 export {
   enuPushToAzimuthToMeteorologicalFrom,
   meteorologicalFromAzimuthToEnuPushTo,
-} from './wind-direction'
+} from "./wind-direction";
+export {
+  createGimbalAngleAction,
+  createReconCaptureActions,
+  getEffectiveGimbalAnglesByAction,
+} from "./mission-gimbal";
+export type { GimbalAngles } from "./mission-gimbal";
 export {
   appendMissionSequenceItem,
   getMissionRouteWaypoints,
@@ -36,8 +42,8 @@ export {
   normalizeMissionRoutes,
   reorderWaypoints,
   removeMissionSequenceItem,
-  renumber
-} from './mission-sequence'
+  renumber,
+} from "./mission-sequence";
 export type {
   AIWorkflowActionKind,
   AIWorkflowBranch,
@@ -71,8 +77,8 @@ export type {
   WaypointAction,
   WindControlMode,
   WindEnvironmentSettings,
-  ZoneTool
-} from './mission-types'
+  ZoneTool,
+} from "./mission-types";
 
 export {
   actionCount,
@@ -86,8 +92,8 @@ export {
   missionOrigin,
   polygonAreaM2,
   routeLengthM,
-  withMissionOrigin
-} from './geo-math'
+  withMissionOrigin,
+} from "./geo-math";
 export {
   circleFootprint,
   generateAreaCapturePath,
@@ -99,9 +105,9 @@ export {
   getMockReconNadirFootprintM,
   getReconOverlapSpacingM,
   isValidRing,
-  projectMockReconFootprintToGround
-} from './area-scan'
-export type { AreaCapturePathPoint } from './area-scan'
+  projectMockReconFootprintToGround,
+} from "./area-scan";
+export type { AreaCapturePathPoint } from "./area-scan";
 export {
   avoidBaseM,
   avoidHasVolume,
@@ -109,11 +115,17 @@ export {
   countDetours,
   detourAroundAvoid,
   isAuthoredWaypoint,
-  withAvoidDetours
-} from './avoid-detour'
-export { missionFromSnapshot, normalizeMissionMapSceneLayer, simGate, snapshotOf, validateMission } from './mission-validation'
-export { missionFromCode, missionToCode } from './mission-serialization'
-export { getMissionLandingPoint } from './mission-landing'
-export type { MissionLandingPoint } from './mission-landing'
-export { translateMissionGroup } from './mission-group-transform'
-export type { MissionGroupRef } from './mission-group-transform'
+  withAvoidDetours,
+} from "./avoid-detour";
+export {
+  missionFromSnapshot,
+  normalizeMissionMapSceneLayer,
+  simGate,
+  snapshotOf,
+  validateMission,
+} from "./mission-validation";
+export { missionFromCode, missionToCode } from "./mission-serialization";
+export { getMissionLandingPoint } from "./mission-landing";
+export type { MissionLandingPoint } from "./mission-landing";
+export { translateMissionGroup } from "./mission-group-transform";
+export type { MissionGroupRef } from "./mission-group-transform";

@@ -1,8 +1,4 @@
-import {
-  ArrowLeftIcon,
-  CaretRightIcon,
-  InfoIcon,
-} from "@phosphor-icons/react";
+import { ArrowLeftIcon, CaretRightIcon, InfoIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import {
   Collapsible,
@@ -10,7 +6,9 @@ import {
   CollapsibleTrigger,
 } from "skytrack-ui/collapsible";
 import {
+  getEffectiveGimbalAnglesByAction,
   type ReconFlightSettings,
+  type StudioMission,
   type Waypoint,
   getMockReconGsdCmPerPx,
 } from "@/domain/mission-model";
@@ -92,11 +90,13 @@ export function ReconSettingsPage({
 }
 
 export function ReconCaptureSummary({
+  mission,
   waypoints,
   settings,
   pathLength,
   altitudeAgl = false,
 }: {
+  mission: StudioMission;
   waypoints: Waypoint[];
   settings: ReconFlightSettings;
   pathLength: number;
@@ -114,12 +114,17 @@ export function ReconCaptureSummary({
   );
   const batteryPct = Math.min(99, Math.round((minutes / 27) * 100));
   const gsd = getMockReconGsdCmPerPx(settings.altitudeM);
+  const gimbalAnglesByAction = getEffectiveGimbalAnglesByAction(mission);
   const pitches = Array.from(
     new Set(
       waypoints.flatMap((waypoint) =>
         waypoint.actions
           .filter((action) => action.kind === "photo")
-          .map((action) => action.gimbalPitchDeg ?? settings.gimbalPitchDeg),
+          .map(
+            (action) =>
+              gimbalAnglesByAction.get(action.id)?.pitch ??
+              settings.gimbalPitchDeg,
+          ),
       ),
     ),
   );
@@ -168,17 +173,13 @@ export function ReconCaptureSummary({
         </div>
       </div>
       <div className="flex flex-col gap-1 min-w-0">
-        <span className="text-sm text-muted-foreground">
-          Segment estimate
-        </span>
+        <span className="text-sm text-muted-foreground">Segment estimate</span>
         <div className="overflow-hidden text-foreground text-base tabular-nums font-medium text-ellipsis whitespace-nowrap">
           {Math.ceil(minutes)} min
         </div>
       </div>
       <div className="flex flex-col gap-1 min-w-0">
-        <span className="text-sm text-muted-foreground">
-          Battery segment*
-        </span>
+        <span className="text-sm text-muted-foreground">Battery segment*</span>
         <div className="overflow-hidden text-foreground text-base tabular-nums font-medium text-ellipsis whitespace-nowrap">
           Spend {batteryPct}%
         </div>

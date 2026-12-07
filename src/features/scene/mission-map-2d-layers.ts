@@ -1,6 +1,7 @@
 import L from "leaflet";
 import {
   enuToLngLat,
+  getEffectiveGimbalAnglesByAction,
   getMissionRoutes,
   lngLatToEnu,
   projectMockReconFootprintToGround,
@@ -11,6 +12,7 @@ import {
   type SceneTool,
   type StudioMission,
 } from "@/domain/mission-model";
+import { resolveCaptureGimbalAngles } from "./resolve-capture-gimbal-angles";
 
 type EnuPoint = { x: number; y: number };
 export type { EnuPoint };
@@ -128,6 +130,7 @@ export function drawMissionMapLayers({
     .addTo(group);
 
   const routes = getMissionRoutes(mission);
+  const gimbalAnglesByAction = getEffectiveGimbalAnglesByAction(mission);
   const firstMissionPoint = mission.waypoints[0];
   if (firstMissionPoint) {
     L.polyline(
@@ -165,9 +168,10 @@ export function drawMissionMapLayers({
         .addTo(group);
     }
     points.forEach((waypoint, waypointIndex) => {
-      const captures = waypoint.actions.some(
+      const photoAction = waypoint.actions.find(
         (action) => action.kind === "photo",
       );
+      const captures = Boolean(photoAction);
       const marker = L.marker(enuToLatLng(waypoint, origin), {
         icon: waypointIcon(
           waypoint.seq,
@@ -184,15 +188,18 @@ export function drawMissionMapLayers({
       marker.on("click keypress", () => onWaypointSelect(waypoint.id));
       marker.addTo(group);
       if (showCameraFootprint && captures) {
-        const pitchDeg =
-          waypoint.actions.find((action) => action.kind === "photo")
-            ?.gimbalPitchDeg ??
-          route.reconnaissance?.gimbalPitchDeg ??
-          -65;
+        const gimbalAngles = resolveCaptureGimbalAngles(
+          mission,
+          waypoint,
+          photoAction!.id,
+          gimbalAnglesByAction,
+        );
         const footprint = projectMockReconFootprintToGround(
           waypoint,
           waypointForwardDirection(points, waypointIndex),
-          pitchDeg,
+          gimbalAngles.pitch,
+          0,
+          { rollDeg: gimbalAngles.roll, yawDeg: gimbalAngles.yaw },
         );
         if (footprint)
           L.polygon(
@@ -271,9 +278,10 @@ export function drawMissionMapLayers({
     }
 
     scanWaypoints.forEach((waypoint, waypointIndex) => {
-      const captures = waypoint.actions.some(
+      const photoAction = waypoint.actions.find(
         (action) => action.kind === "photo",
       );
+      const captures = Boolean(photoAction);
       if (!captures) return;
       if (showPhotoMarkers) {
         L.circleMarker(enuToLatLng(waypoint, origin), {
@@ -286,15 +294,18 @@ export function drawMissionMapLayers({
         }).addTo(group);
       }
       if (showCameraFootprint) {
-        const pitchDeg =
-          waypoint.actions.find((action) => action.kind === "photo")
-            ?.gimbalPitchDeg ??
-          area.reconnaissance?.gimbalPitchDeg ??
-          -65;
+        const gimbalAngles = resolveCaptureGimbalAngles(
+          mission,
+          waypoint,
+          photoAction!.id,
+          gimbalAnglesByAction,
+        );
         const footprint = projectMockReconFootprintToGround(
           waypoint,
           waypointForwardDirection(scanWaypoints, waypointIndex),
-          pitchDeg,
+          gimbalAngles.pitch,
+          0,
+          { rollDeg: gimbalAngles.roll, yawDeg: gimbalAngles.yaw },
         );
         if (footprint)
           L.polygon(

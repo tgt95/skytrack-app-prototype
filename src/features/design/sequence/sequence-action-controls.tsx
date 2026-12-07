@@ -2,6 +2,9 @@
    parent route/Design owner; this file only renders and raises callbacks. */
 
 import {
+  CaretDownIcon,
+  CaretUpIcon,
+  CameraRotateIcon,
   CameraIcon,
   DotsSixVerticalIcon,
   PlusIcon,
@@ -20,7 +23,8 @@ import {
   MenuPositioner,
   MenuTrigger,
 } from "skytrack-ui/menu";
-import { NumberField, NumberFieldInput } from "skytrack-ui/number-field";
+import type { GimbalAngles } from "@/domain/mission-model";
+import { GimbalAngleCard } from "../components/gimbal/gimbal-angle-card";
 import {
   Tooltip,
   TooltipArrow,
@@ -47,6 +51,7 @@ export const ACTION_OPTIONS: { value: CameraActionKind; label: string }[] = [
   { value: "video-start", label: "Camera Start recording" },
   { value: "video-stop", label: "Camera Stop recording" },
   { value: "lidar-scan", label: "LiDAR scan" },
+  { value: "gimbal-angle", label: "Gimbal angle" },
 ];
 
 export function ActionInsertAffordance(props: {
@@ -102,6 +107,11 @@ export function ActionInsertAffordance(props: {
                         aria-hidden="true"
                         className="w-3.5 h-3.5 [vertical-align:-2px]"
                       />
+                    ) : option.value === "gimbal-angle" ? (
+                      <CameraRotateIcon
+                        aria-hidden="true"
+                        className="w-3.5 h-3.5 [vertical-align:-2px]"
+                      />
                     ) : (
                       <CameraIcon
                         aria-hidden="true"
@@ -128,21 +138,26 @@ export function ActionInsertAffordance(props: {
 
 export function SequenceActionBadge({ kind }: { kind: CameraActionKind }) {
   const isLidar = kind === "lidar-scan";
+  const isGimbal = kind === "gimbal-angle";
   const description = {
     photo: "Captures a photo.",
     "video-start": "Starts camera recording.",
     "video-stop": "Stops camera recording.",
     "lidar-scan": "Scans the area with LiDAR.",
+    "gimbal-angle": "Sets the gimbal roll, pitch, and yaw angles.",
   }[kind];
 
   return (
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger render={<span className="inline-flex" tabIndex={0} />}>
-          <Badge className="rounded-(--radius)"
+          <Badge
+            className="rounded-(--radius)"
             count={
               isLidar ? (
                 <ScanIcon aria-hidden="true" />
+              ) : isGimbal ? (
+                <CameraRotateIcon aria-hidden="true" />
               ) : (
                 <CameraIcon aria-hidden="true" />
               )
@@ -169,13 +184,14 @@ export function SequenceActionRow(props: {
     kind: CameraActionKind;
     label: string;
     gimbalPitchDeg?: number;
+    gimbalRollDeg?: number;
+    gimbalYawDeg?: number;
   };
   wpId: string;
   wpSeq: number;
   sequenceId: string;
   index: number;
   isLastSequenceRow: boolean;
-  inheritedPitch: number;
   onMoveAction: (
     fromWpId: string,
     actionId: string,
@@ -185,7 +201,16 @@ export function SequenceActionRow(props: {
   ) => void;
   onReorderWaypoint: (id: string, toIndex: number) => void;
   onDeleteAction: (wpId: string, actionId: string) => void;
-  onSetPitch: (wpId: string, actionId: string, pitch: number) => void;
+  onPreviewGimbalAngles: (
+    wpId: string,
+    actionId: string,
+    angles: GimbalAngles,
+  ) => void;
+  onCommitGimbalAngles: (
+    wpId: string,
+    actionId: string,
+    angles: GimbalAngles,
+  ) => void;
 }) {
   const {
     action,
@@ -194,16 +219,17 @@ export function SequenceActionRow(props: {
     sequenceId,
     index,
     isLastSequenceRow,
-    inheritedPitch,
     onMoveAction,
     onReorderWaypoint,
     onDeleteAction,
-    onSetPitch,
+    onPreviewGimbalAngles,
+    onCommitGimbalAngles,
   } = props;
   const [dropPosition, setDropPosition] = useState<SequenceDropPosition | null>(
     null,
   );
   const [dragging, setDragging] = useState(false);
+  const [gimbalCollapsed, setGimbalCollapsed] = useState(false);
 
   const handleDrop = (event: DragEvent<HTMLLIElement>) => {
     event.preventDefault();
@@ -221,7 +247,7 @@ export function SequenceActionRow(props: {
   return (
     <li
       className={[
-        `${SEQUENCE_LIST_ITEM_CLASS} flex items-center gap-2 bg-(--card) text-xs [list-style:none] border-b border-border`,
+        `${SEQUENCE_LIST_ITEM_CLASS} flex flex-wrap items-center gap-2 bg-(--card) text-xs [list-style:none] border-b border-border`,
         dragging ? "border-(--primary) border-dashed" : "",
         dropPosition === "before"
           ? "[box-shadow:inset_0_0.125rem_0_var(--primary)]"
@@ -279,37 +305,66 @@ export function SequenceActionRow(props: {
       <span className="flex-[1_1_auto] text-foreground font-medium">
         {action.label}
       </span>
-      {action.kind === "photo" ? (
-        <label className="flex items-center gap-1 whitespace-nowrap">
-          <span className="text-muted-foreground">Pitch</span>
-          <NumberField
-            value={action.gimbalPitchDeg ?? inheritedPitch}
-            min={-90}
-            max={0}
-            step={1}
-            onValueChange={(value) => {
-              if (typeof value === "number" && Number.isFinite(value))
-                onSetPitch(wpId, action.id, value);
-            }}
+      {action.kind === "gimbal-angle" ? (
+        <>
+          <div className="ml-auto flex items-center gap-1">
+            <SkyTooltip>
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                aria-expanded={!gimbalCollapsed}
+                aria-label={`${gimbalCollapsed ? "Expand" : "Collapse"} Gimbal angle at waypoint ${wpSeq}`}
+                onClick={() => setGimbalCollapsed((collapsed) => !collapsed)}
+              >
+                {gimbalCollapsed ? (
+                  <CaretDownIcon aria-hidden="true" />
+                ) : (
+                  <CaretUpIcon aria-hidden="true" />
+                )}
+              </Button>
+            </SkyTooltip>
+            <SkyTooltip>
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                aria-label={`Remove ${action.label} from waypoint ${wpSeq}`}
+                onClick={() => onDeleteAction(wpId, action.id)}
+              >
+                <TrashIcon aria-hidden="true" />
+              </Button>
+            </SkyTooltip>
+          </div>
+          <div
+            className={`basis-full min-w-0 ${gimbalCollapsed ? "hidden" : ""}`}
           >
-            <NumberFieldInput
-              className="h-5.5 text-right"
-              aria-label={`Gimbal pitch at waypoint ${wpSeq}`}
+            <GimbalAngleCard
+              angles={{
+                roll: action.gimbalRollDeg ?? 0,
+                pitch: action.gimbalPitchDeg ?? 0,
+                yaw: action.gimbalYawDeg ?? 0,
+              }}
+              onPreview={(angles) =>
+                onPreviewGimbalAngles(wpId, action.id, angles)
+              }
+              onCommit={(angles) =>
+                onCommitGimbalAngles(wpId, action.id, angles)
+              }
             />
-          </NumberField>
-          {/* <span>°</span> */}
-        </label>
+          </div>
+        </>
       ) : null}
-      <SkyTooltip>
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          aria-label={`Remove ${action.label} from waypoint ${wpSeq}`}
-          onClick={() => onDeleteAction(wpId, action.id)}
-        >
-          <TrashIcon aria-hidden="true" />
-        </Button>
-      </SkyTooltip>
+      {action.kind !== "gimbal-angle" ? (
+        <SkyTooltip>
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label={`Remove ${action.label} from waypoint ${wpSeq}`}
+            onClick={() => onDeleteAction(wpId, action.id)}
+          >
+            <TrashIcon aria-hidden="true" />
+          </Button>
+        </SkyTooltip>
+      ) : null}
     </li>
   );
 }

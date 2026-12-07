@@ -45,6 +45,8 @@ export interface RouteSequenceCardProps {
   onToggleRecon: () => void;
   onOpenRecon: () => void;
   onUpdateMission: (next: StudioMission, label?: string) => void;
+  onPreviewMission: (next: StudioMission, options?: { skipRoutingRefresh?: boolean }) => void;
+  onCommitPreview: (next: StudioMission, label?: string) => void;
   onDeleteRoute: (routeId: string) => void;
   onInsertActionAt: (
     wpId: string,
@@ -69,7 +71,6 @@ export interface RouteSequenceCardProps {
   ) => void;
   onDeleteWaypoint: (id: string) => void;
   onDeleteAction: (wpId: string, actionId: string) => void;
-  onSetActionPitch: (wpId: string, actionId: string, pitch: number) => void;
   onAnnounce: (message: string) => void;
 }
 
@@ -89,6 +90,8 @@ export default function RouteSequenceCard({
   onToggleRecon,
   onOpenRecon,
   onUpdateMission,
+  onPreviewMission,
+  onCommitPreview,
   onDeleteRoute,
   onInsertActionAt,
   aiModels,
@@ -103,7 +106,6 @@ export default function RouteSequenceCard({
   onMoveAction,
   onDeleteWaypoint,
   onDeleteAction,
-  onSetActionPitch,
   onAnnounce,
 }: RouteSequenceCardProps) {
   const unitSystem = useMeasurementSystem();
@@ -248,6 +250,7 @@ export default function RouteSequenceCard({
       ) : null}
       {worldType === "2D" && recon.enabled ? (
         <ReconCaptureSummary
+          mission={mission}
           waypoints={routeWaypoints}
           settings={recon}
           pathLength={routeLength}
@@ -262,12 +265,13 @@ export default function RouteSequenceCard({
             routeWaypoints={routeWaypoints}
             orderedWaypoints={orderedWaypoints}
             mission={mission}
-            recon={recon}
             grabbedWaypointId={grabbedWaypointId}
             selected={selected}
             transfer={transfer}
             onSelect={onSelect}
             onUpdateMission={onUpdateMission}
+            onPreviewMission={onPreviewMission}
+            onCommitPreview={onCommitPreview}
             onInsertActionAt={onInsertActionAt}
             aiModels={aiModels}
             onManageAIModels={onManageAIModels}
@@ -280,7 +284,6 @@ export default function RouteSequenceCard({
             onMoveAction={onMoveAction}
             onDeleteWaypoint={onDeleteWaypoint}
             onDeleteAction={onDeleteAction}
-            onSetActionPitch={onSetActionPitch}
             onAnnounce={onAnnounce}
           />
           {isFinalSequenceItem && !transfer ? (

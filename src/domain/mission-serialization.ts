@@ -36,6 +36,7 @@ interface CodeWaypoint {
   z: number
   actions?: string[]
   actionCameraPitchDeg?: (number | null)[]
+  actionGimbalAnglesDeg?: Array<{ roll: number; pitch: number; yaw: number } | null>
   routeId?: string
   /** Export key of the Area that generated this waypoint (opaque, remapped on import). */
   generatedByArea?: string
@@ -115,6 +116,7 @@ const ACTION_ALIASES: Record<string, CameraActionKind> = {
   'video-start': 'video-start',
   'video-stop': 'video-stop',
   'lidar-scan': 'lidar-scan',
+  'gimbal-angle': 'gimbal-angle',
   video_start: 'video-start',
   video_stop: 'video-stop',
   lidar: 'lidar-scan'
@@ -194,9 +196,10 @@ export function missionToCode(mission: StudioMission): string {
       y: Math.round(w.y * 100) / 100,
       z: Math.round(w.z * 100) / 100,
       actions: w.actions.map((a) => a.kind),
-      ...(w.actions.some((a) => typeof a.gimbalPitchDeg === 'number')
-        ? { actionCameraPitchDeg: w.actions.map((a) => typeof a.gimbalPitchDeg === 'number' ? a.gimbalPitchDeg : null) }
+      ...(w.actions.some((a) => a.kind !== 'gimbal-angle' && typeof a.gimbalPitchDeg === 'number')
+        ? { actionCameraPitchDeg: w.actions.map((a) => a.kind !== 'gimbal-angle' && typeof a.gimbalPitchDeg === 'number' ? a.gimbalPitchDeg : null) }
         : {}),
+      ...(w.actions.some((a) => a.kind === 'gimbal-angle') ? { actionGimbalAnglesDeg: w.actions.map((a) => a.kind === 'gimbal-angle' ? { roll: a.gimbalRollDeg ?? 0, pitch: a.gimbalPitchDeg ?? 0, yaw: a.gimbalYawDeg ?? 0 } : null) } : {}),
       ...(w.routeId ? { routeId: w.routeId } : {}),
       ...(w.generatedByArea ? { generatedByArea: w.generatedByArea } : {}),
       ...(w.generatedByAvoid ? { generatedByAvoid: w.generatedByAvoid } : {}),
@@ -381,11 +384,12 @@ export function missionFromCode(
       const kind = ACTION_ALIASES[String(raw)]
       if (!kind) return { mission: null, error: `Waypoint ${i + 1}: unknown action “${String(raw)}”.` }
       const cameraPitch = w.actionCameraPitchDeg?.[actions.length]
+      const gimbalAngles = w.actionGimbalAnglesDeg?.[actions.length]
       actions.push({
         id: uid('act'),
         kind,
         label: actionLabel(kind),
-        ...(typeof cameraPitch === 'number' && Number.isFinite(cameraPitch) ? { gimbalPitchDeg: Math.min(0, Math.max(-90, cameraPitch)) } : {})
+        ...(kind === 'gimbal-angle' ? { gimbalRollDeg: typeof gimbalAngles?.roll === 'number' && Number.isFinite(gimbalAngles.roll) ? Math.min(45, Math.max(-45, gimbalAngles.roll)) : 0, gimbalPitchDeg: typeof gimbalAngles?.pitch === 'number' && Number.isFinite(gimbalAngles.pitch) ? Math.min(45, Math.max(-90, gimbalAngles.pitch)) : 0, gimbalYawDeg: typeof gimbalAngles?.yaw === 'number' && Number.isFinite(gimbalAngles.yaw) ? Math.min(180, Math.max(-180, gimbalAngles.yaw)) : 0 } : typeof cameraPitch === 'number' && Number.isFinite(cameraPitch) ? { gimbalPitchDeg: Math.min(0, Math.max(-90, cameraPitch)) } : {})
       })
     }
     const rawAreaKey = codeZoneKey((w as CodeWaypoint | null)?.generatedByArea)

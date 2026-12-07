@@ -1,7 +1,9 @@
 import { useCallback, type Dispatch, type SetStateAction } from "react";
 import {
   actionLabel,
+  createReconCaptureActions,
   appendMissionSequenceItem,
+  getMissionRouteWaypoints,
   getMissionRoutes,
   getMissionStart,
   removeMissionSequenceItem,
@@ -15,10 +17,7 @@ import {
 } from "@/domain/mission-model";
 import { refreshAvoidDetours } from "@/domain/mission-generation";
 import { readMissionDesignPreferences } from "@/shared/mission-design-preferences";
-import {
-  distanceToDisplay,
-  distanceUnit,
-} from "@/shared/measurement-units";
+import { distanceToDisplay, distanceUnit } from "@/shared/measurement-units";
 
 interface UseMissionWaypointCommandsArgs {
   mission: StudioMission;
@@ -40,6 +39,8 @@ export function useMissionWaypointCommands({
       const routes = getMissionRoutes(mission);
       const routeId = requestedRouteId ?? routes[0]?.id ?? "route-1";
       const route = routes.find((item) => item.id === routeId);
+      const isFirstRouteWaypoint =
+        getMissionRouteWaypoints(mission, routeId).length === 0;
       const nextRoutes = route
         ? mission.routes?.length
           ? mission.routes
@@ -59,13 +60,11 @@ export function useMissionWaypointCommands({
         y: Math.round(p.y * 10) / 10,
         z: mission.takeoffAltM,
         actions: route?.reconnaissance?.enabled
-          ? [
-              {
-                id: uid("act"),
-                kind: "photo" as const,
-                label: actionLabel("photo"),
-              },
-            ]
+          ? createReconCaptureActions(
+              uid,
+              route.reconnaissance.gimbalPitchDeg,
+              isFirstRouteWaypoint,
+            )
           : [],
         routeId,
       };
@@ -96,17 +95,18 @@ export function useMissionWaypointCommands({
         mission.waypoints[beforeIndex]?.routeId ??
         mission.waypoints[beforeIndex - 1]?.routeId ??
         getMissionRoutes(mission)[0]?.id;
-      const routeReconEnabled = getMissionRoutes(mission).find(
+      const routeSettings = getMissionRoutes(mission).find(
         (route) => route.id === routeId,
-      )?.reconnaissance?.enabled;
+      )?.reconnaissance;
+      const isFirstRouteWaypoint =
+        getMissionRouteWaypoints(mission, routeId ?? "").length === 0;
+      const routeReconEnabled = routeSettings?.enabled;
       const actions = routeReconEnabled
-        ? [
-            {
-              id: uid("act"),
-              kind: "photo" as const,
-              label: actionLabel("photo"),
-            },
-          ]
+        ? createReconCaptureActions(
+            uid,
+            routeSettings?.gimbalPitchDeg ?? -90,
+            isFirstRouteWaypoint,
+          )
         : [];
       const wp = {
         id: uid("wp"),
@@ -413,6 +413,9 @@ export function useMissionWaypointCommands({
               id: uid("act"),
               kind,
               label: actionLabel(kind),
+              ...(kind === "gimbal-angle"
+                ? { gimbalRollDeg: 0, gimbalPitchDeg: 0, gimbalYawDeg: 0 }
+                : {}),
             });
             return { ...w, actions };
           }),

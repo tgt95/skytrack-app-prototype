@@ -1,6 +1,7 @@
 import type { Viewer } from 'cesium'
-import { getMissionRouteWaypoints, getMissionRoutes, missionOrigin, MOCK_RECON_CAMERA_PROFILE, projectMockReconFootprintToGround, type StudioMission } from '@/domain/mission-model'
+import { getEffectiveGimbalAnglesByAction, getMissionRouteWaypoints, getMissionRoutes, missionOrigin, MOCK_RECON_CAMERA_PROFILE, projectMockReconFootprintToGround, type StudioMission } from '@/domain/mission-model'
 import { MOCK_FOOTPRINT_RENDER_LIFT_M, enuToLngLat } from './mission-scene-helpers'
+import { resolveCaptureGimbalAngles } from './resolve-capture-gimbal-angles'
 import { removeSceneEntitiesInLayer } from './scene-entity-ownership'
 
 type CesiumNS = typeof import('cesium')
@@ -27,6 +28,7 @@ interface SyncCaptureEntitiesParams {
 export function syncCaptureEntities({ viewer, Cesium, mission, focusedPhotoWaypointId, showPhotoMarkers, showCameraFootprint, footprintOpacity }: SyncCaptureEntitiesParams): Map<string, FrustumGeometry> {
   const geoOrigin = missionOrigin(mission)
   const frustumGeomMap = new Map<string, FrustumGeometry>()
+  const gimbalAnglesByAction = getEffectiveGimbalAnglesByAction(mission)
   removeSceneEntitiesInLayer(viewer.entities, 'capture')
     const routes = getMissionRoutes(mission)
     for (const waypoint of mission.waypoints) {
@@ -45,11 +47,23 @@ export function syncCaptureEntities({ viewer, Cesium, mission, focusedPhotoWaypo
       const length = Math.max(0.001, Math.hypot(dx, dy))
       const forwardX = dx / length
       const forwardY = dy / length
-      const pitchDeg = photos[0].gimbalPitchDeg ?? mission.areas.find((item) => item.id === waypoint.generatedByArea)?.reconnaissance?.gimbalPitchDeg ?? routes.find((item) => item.id === routeId)?.reconnaissance?.gimbalPitchDeg ?? -65
+      const gimbalAngles = resolveCaptureGimbalAngles(
+        mission,
+        waypoint,
+        photos[0].id,
+        gimbalAnglesByAction
+      )
+      const pitchDeg = gimbalAngles.pitch
       const selectedPhoto = focusedPhotoWaypointId === waypoint.id
       const showThisPhotoMarker = showPhotoMarkers
         && (focusedPhotoWaypointId === null || selectedPhoto)
-      const footprintEnu = projectMockReconFootprintToGround(waypoint, { x: forwardX, y: forwardY }, pitchDeg)
+      const footprintEnu = projectMockReconFootprintToGround(
+        waypoint,
+        { x: forwardX, y: forwardY },
+        pitchDeg,
+        0,
+        { rollDeg: gimbalAngles.roll, yawDeg: gimbalAngles.yaw }
+      )
       const footprintGround = footprintEnu?.map((point) => {
         const ground = enuToLngLat(point.x, point.y, geoOrigin)
         // Match the selected-photo projection while lifting it clear of the ground.
@@ -89,35 +103,33 @@ export function syncCaptureEntities({ viewer, Cesium, mission, focusedPhotoWaypo
            pitch. Cyan matches Planner's photoCamera overlay (owner
            direction; Cesium takes Cesium.Color, not CSS tokens). */
         const buildFrustum = (depth: number) => {
-          const pitch = pitchDeg * Math.PI / 180
+          const pitch = -pitchDeg * Math.PI / 180
+          const roll = gimbalAngles.roll * Math.PI / 180
+          const yaw = gimbalAngles.yaw * Math.PI / 180
           const cosPitch = Math.cos(pitch)
           const sinPitch = Math.sin(pitch)
+          const cosRoll = Math.cos(roll)
+          const sinRoll = Math.sin(roll)
+          const cosYaw = Math.cos(yaw)
+          const sinYaw = Math.sin(yaw)
           const halfImageSpan = depth * MOCK_RECON_CAMERA_PROFILE.sensorWidthMm / (2 * MOCK_RECON_CAMERA_PROFILE.focalLengthMm)
           const origin = Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, waypoint.z)
           /* Build the image plane perpendicular to the camera boresight.
              Pitch is negative downward: at -90° the plane is horizontal, and
              at 0° it is vertical. The prior construction kept the image plane
              vertical at every pitch, which made nadir cameras look edge-on. */
-          const boresight = {
-            x: forwardX * cosPitch,
-            y: forwardY * cosPitch,
-            z: sinPitch
-          }
-          const right = { x: forwardY, y: -forwardX, z: 0 }
-          const imageUp = {
-            x: -forwardX * sinPitch,
-            y: -forwardY * sinPitch,
-            z: cosPitch
-          }
-          const center = {
-            x: waypoint.x + boresight.x * depth,
-            y: waypoint.y + boresight.y * depth,
-            z: waypoint.z + boresight.z * depth
-          }
           const pointOnImagePlane = (rightSign: number, upSign: number) => {
-            const x = center.x + right.x * halfImageSpan * rightSign + imageUp.x * halfImageSpan * upSign
-            const y = center.y + right.y * halfImageSpan * rightSign + imageUp.y * halfImageSpan * upSign
-            const z = Math.max(0.5, center.z + imageUp.z * halfImageSpan * upSign)
+            const localX = halfImageSpan * rightSign
+            const localY = halfImageSpan * upSign
+            const pitchedY = cosPitch * localY - sinPitch * depth
+            const pitchedZ = sinPitch * localY + cosPitch * depth
+            const rolledX = cosRoll * localX - sinRoll * pitchedY
+            const rolledY = sinRoll * localX + cosRoll * pitchedY
+            const localRight = cosYaw * rolledX + sinYaw * pitchedZ
+            const localForward = -sinYaw * rolledX + cosYaw * pitchedZ
+            const x = waypoint.x + forwardY * localRight + forwardX * localForward
+            const y = waypoint.y - forwardX * localRight + forwardY * localForward
+            const z = Math.max(0.5, waypoint.z + rolledY)
             const position = enuToLngLat(x, y, geoOrigin)
             return Cesium.Cartesian3.fromDegrees(position.lng, position.lat, z)
           }
