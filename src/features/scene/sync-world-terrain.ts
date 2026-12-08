@@ -7,7 +7,10 @@ import {
   themeColor,
   type SceneToken,
 } from "./mission-scene-helpers";
-import { syncMapSpaceTerrainProvider } from "./mapspace-terrain-provider";
+import {
+  sampleMissionTerrainElevation,
+  syncMapSpaceTerrainProvider,
+} from "./mapspace-terrain-provider";
 import { WORLD_TERRAIN_FIXTURES } from "./world-terrain-fixtures";
 
 type CesiumNS = typeof import("cesium");
@@ -42,13 +45,15 @@ function drawImportedTerrain(
       const x = centerX - terrain.widthM / 2 + column * sampleSpacing;
       const y = centerY + terrain.widthM / 2 - row * sampleSpacing;
       const geo = enuToLngLat(x, y, origin);
+      const groundElevation = sampleMissionTerrainElevation(
+        Cesium,
+        terrain,
+        geo.lng,
+        geo.lat,
+      );
       return {
         elevation,
-        point: Cesium.Cartesian3.fromDegrees(
-          geo.lng,
-          geo.lat,
-          terrain.baseElevationM + elevation,
-        ),
+        point: Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, groundElevation),
       };
     }),
   );

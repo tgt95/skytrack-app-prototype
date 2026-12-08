@@ -41,6 +41,7 @@ import { RouteWaypointList } from "./route-waypoint-list";
 import { ACTION_OPTIONS } from "./sequence-action-controls";
 import { createAIWorkflowAt } from "./ai-workflow-utils";
 import type { AIModelCardModel } from "@/ui/components/ai-model-card";
+import { resolveDroneCameraProfile } from "@/features/library/database/drone-camera-catalog";
 import type { SequenceDropPosition } from "./sequence-drag";
 import {
   distanceFromDisplay,
@@ -151,7 +152,7 @@ export default function AreaInspectorCard({
     (sum, waypoint) => sum + waypoint.actions.length,
     0,
   );
-  const spacingM = getAreaScanSpacingM(area);
+  const spacingM = getAreaScanSpacingM(area, resolveDroneCameraProfile(mission.droneId, mission.vehicle));
   const spacingLabel = area.reconnaissance?.enabled
     ? distanceToDisplay(spacingM, unitSystem).toFixed(1)
     : String(distanceToDisplay(spacingM, unitSystem));
@@ -381,10 +382,7 @@ export default function AreaInspectorCard({
               {draft.reconnaissance?.enabled ? (
                 <p className="m-0 text-xs text-muted-foreground leading-[1.5] p-3">
                   Lane spacing follows Side overlap (
-                  {distanceToDisplay(
-                    getAreaScanSpacingM(draft),
-                    unitSystem,
-                  ).toFixed(1)}{" "}
+                  {distanceToDisplay(getAreaScanSpacingM(draft, resolveDroneCameraProfile(mission.droneId, mission.vehicle)), unitSystem).toFixed(1)}{" "}
                   {distanceUnit(unitSystem)}) while Recon is on. Turn Recon off
                   to edit manual line spacing.
                 </p>

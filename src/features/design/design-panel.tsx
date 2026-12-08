@@ -30,6 +30,7 @@ import useDesignPanelState from "./use-design-panel-state";
 import { AreaEditPanel } from "./panels/area-edit-panel";
 import { useAreaEditActions } from "./use-area-edit-actions";
 import { FlightZoneCard } from "./panels/flight-zone-card";
+import { resolveDroneCameraProfile } from "@/features/library/database/drone-camera-catalog";
 export { ZoneDraftPanel } from "./drawing/zone-draft-panel";
 
 export interface DesignPanelProps {
@@ -191,6 +192,7 @@ function DesignPanel(props: DesignPanelProps) {
           codeView={codeView}
           target={reconTarget}
           value={reconDraft}
+          cameraProfile={resolveDroneCameraProfile(mission.droneId, mission.vehicle)}
           onChange={updateReconDraft}
           onBack={cancelReconSettings}
           onCancel={cancelReconSettings}
@@ -206,6 +208,7 @@ function DesignPanel(props: DesignPanelProps) {
         <MissionSettingsToastHost />
         <AreaEditPanel
           draft={areaDraft}
+          cameraProfile={resolveDroneCameraProfile(mission.droneId, mission.vehicle)}
           onDraftChange={(nextDraft) =>
             previewAreaDraft(areaDraft.id, nextDraft)
           }

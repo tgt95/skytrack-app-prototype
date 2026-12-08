@@ -32,6 +32,7 @@ import {
   recomputeGeneratedMission,
   refreshAvoidDetours,
 } from "@/domain/mission-generation";
+import { resolveDroneCameraProfile } from "@/features/library/database/drone-camera-catalog";
 import type {
   DraftAreaSettings,
   DraftAvoidSettings,
@@ -262,7 +263,11 @@ export function useMissionDrawingCommands({
               : {}),
             baseAltM,
           };
-          area.scanLines = generateAreaScan(area);
+          const cameraProfile = resolveDroneCameraProfile(
+            mission.droneId,
+            mission.vehicle,
+          );
+          area.scanLines = generateAreaScan(area, cameraProfile);
           if (area.scanLines.length === 0) {
             say(
               "Area created no scan lanes. Make area larger or reduce spacing/padding.",
@@ -279,6 +284,7 @@ export function useMissionDrawingCommands({
               }),
             },
             mission,
+            { cameraProfile },
           );
           commit(
             next,

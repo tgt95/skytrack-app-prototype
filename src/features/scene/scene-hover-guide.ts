@@ -22,6 +22,7 @@ import {
   WAYPOINT_GROUND_GUIDE_ID,
   WAYPOINT_GROUND_LABEL_ID,
 } from "./mission-scene-helpers";
+import { missionRenderedHeight } from "./mission-ground-elevation";
 
 type CesiumNS = typeof import("cesium");
 type MutableRef<T> = { current: T };
@@ -155,12 +156,18 @@ export function createHoverGuide(deps: HoverGuideDeps): HoverGuide {
     const point =
       markerPosition ??
       (() => {
+        const mission = missionRef.current;
+        const origin = missionOrigin(mission);
         const geo = enuToLngLat(
           waypoint.x,
           waypoint.y,
-          missionOrigin(missionRef.current),
+          origin,
         );
-        return Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, waypoint.z);
+        return Cesium.Cartesian3.fromDegrees(
+          geo.lng,
+          geo.lat,
+          missionRenderedHeight(viewer, Cesium, mission, origin, waypoint),
+        );
       })();
     const cartographic = Cesium.Cartographic.fromCartesian(point);
     if (

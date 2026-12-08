@@ -17,6 +17,7 @@ import {
 import type { RouteEntityContext } from "./committed-entity-context";
 import { readMissionDesignPreferences } from "@/shared/mission-design-preferences";
 import { formatDistance } from "@/shared/measurement-units";
+import { missionRenderedHeight } from "./mission-ground-elevation";
 
 /** Add Route lines, derived transfers, waypoints, labels, insert markers, and vehicle. */
 export function addRouteEntities({
@@ -30,6 +31,8 @@ export function addRouteEntities({
   focusedPhotoWaypointId,
 }: RouteEntityContext): void {
   const preferences = readMissionDesignPreferences();
+  const renderedHeight = (point: { x: number; y: number; z: number }) =>
+    missionRenderedHeight(viewer, Cesium, mission, origin, point);
   const legLabelStyle = {
     style: Cesium.LabelStyle.FILL_AND_OUTLINE,
     outlineColor: Cesium.Color.BLACK.withAlpha(0.9),
@@ -49,7 +52,7 @@ export function addRouteEntities({
       const flat: number[] = [];
       for (const p of pts) {
         const g = enuToLngLat(p.x, p.y, origin);
-        flat.push(g.lng, g.lat, p.z);
+        flat.push(g.lng, g.lat, renderedHeight(p));
       }
       viewer.entities.add({
         id: `ms-route-${r.id}`,
@@ -71,7 +74,7 @@ export function addRouteEntities({
       const flat: number[] = [];
       for (const p of transfer.points) {
         const g = enuToLngLat(p.x, p.y, origin);
-        flat.push(g.lng, g.lat, p.z);
+        flat.push(g.lng, g.lat, renderedHeight(p));
       }
       viewer.entities.add({
         id: `ms-transfer-${transfer.id}`,
@@ -97,7 +100,11 @@ export function addRouteEntities({
       const g = enuToLngLat(mid.x, mid.y, origin);
       viewer.entities.add({
         id: `ms-transfer-len-${transfer.id}`,
-        position: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, mid.z),
+        position: Cesium.Cartesian3.fromDegrees(
+          g.lng,
+          g.lat,
+          renderedHeight(mid),
+        ),
         label: {
           ...legLabelStyle,
           text: `${formatDistance(transfer.distanceM, preferences.unitSystem)} · Transfer`,
@@ -156,7 +163,11 @@ export function addRouteEntities({
       id: `ms-wp-${wp.id}`,
       name: isDetour ? `Generated detour ${wp.seq}` : `Waypoint ${wp.seq}`,
       show: !isHiddenPhotoWaypoint,
-      position: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, wp.z),
+      position: Cesium.Cartesian3.fromDegrees(
+        g.lng,
+        g.lat,
+        renderedHeight(wp),
+      ),
       point: {
         pixelSize: selected ? 16 : 11,
         color: selected
@@ -216,7 +227,11 @@ export function addRouteEntities({
       const g = enuToLngLat(mid.x, mid.y, origin);
       viewer.entities.add({
         id: `ms-route-len-${r.id}-${i}`,
-        position: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, mid.z),
+        position: Cesium.Cartesian3.fromDegrees(
+          g.lng,
+          g.lat,
+          renderedHeight(mid),
+        ),
         label: {
           ...legLabelStyle,
           text: formatDistance(lengthM, preferences.unitSystem),
@@ -257,7 +272,11 @@ export function addRouteEntities({
     viewer.entities.add({
       id: `ms-route-insert-${j}`,
       show: false,
-      position: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, mid.z),
+      position: Cesium.Cartesian3.fromDegrees(
+        g.lng,
+        g.lat,
+        renderedHeight(mid),
+      ),
       billboard: {
         image: plusMarkerImage(plusCss),
         width: 22,
@@ -277,7 +296,7 @@ export function addRouteEntities({
     position: Cesium.Cartesian3.fromDegrees(
       vg.lng,
       vg.lat,
-      Math.max(startXy.z, 0.5),
+      renderedHeight({ ...startXy, z: Math.max(startXy.z, 0.5) }),
     ),
     billboard: {
       image: droneMarkerImage(

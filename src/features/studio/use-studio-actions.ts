@@ -12,6 +12,7 @@ import { recomputeGeneratedMission } from "@/domain/mission-generation";
 import { seedMission } from "@/domain/mission-data";
 import { createBlankMissionWithDefaults } from "./mission-defaults";
 import { saveMissionSnapshot } from "@/features/library/database/store";
+import { resolveDroneCameraProfile } from "@/features/library/database/drone-camera-catalog";
 import type { LibraryEntry } from "@/features/library/library";
 import type { MissionWorldOption } from "./studio-dialogs";
 import type { StudioMissionDocumentAction } from "./mission-document";
@@ -256,9 +257,20 @@ export function useStudioActions({
           ? { droneId: draft.droneId }
           : { droneId: undefined }),
       };
+      const droneChanged =
+        updatedMission.droneId !== mission.droneId ||
+        updatedMission.vehicle !== mission.vehicle;
       const nextMission =
-        draft.worldType !== (mission.worldType ?? "3D")
-          ? recomputeGeneratedMission(updatedMission, mission)
+        draft.worldType !== (mission.worldType ?? "3D") ||
+        (updatedMission.worldType === "2D" &&
+          droneChanged &&
+          updatedMission.areas.length > 0)
+          ? recomputeGeneratedMission(updatedMission, mission, {
+              cameraProfile: resolveDroneCameraProfile(
+                updatedMission.droneId,
+                updatedMission.vehicle,
+              ),
+            })
           : updatedMission;
       commit(nextMission, "Mission properties saved locally.");
     },

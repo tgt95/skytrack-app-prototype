@@ -15,9 +15,16 @@ building file from another sample.
   apply the scale to get metres. Extent is
   `108.661,11.2405,108.789,11.3685` (west, south, east, north), about 14 km on
   a side. Horizontal CRS is EPSG:4326; vertical reference is EPSG:3855.
-- `prepare-import-sample.py` rebuilds the clip from the global source COG using
-  HTTP range reads, so the full ~30 GB raster is never downloaded. It is a
-  maintenance script, not an import file.
+- `gedtm30-vinh-hao-window-10km.tif` is the earlier 360 × 360 window over
+  `108.68,11.2595,108.77,11.3495`, about 10 km on a side. Same int32 decimetre
+  encoding with the 0.1 scale tag. Choose this one when the smaller extent
+  matters; choose the 14 km file for more of the ridge and coastline.
+- `gedtm30-vinh-hao-window-meters.tif` covers the same 14 km extent as float32
+  metres, scale 1.0, NoData `-9999`. Use it when a reader ignores the GeoTIFF
+  scale tag and you want the stored numbers to already be metres.
+- `prepare-import-sample.py` rebuilds all three clips from the global source COG
+  using HTTP range reads, so the full ~30 GB raster is never downloaded. It is
+  a maintenance script, not an import file.
 
 The toll station pixel is 27.0 m. Within 1 km the ground stays between 21.5 m
 and 31.9 m, a flat coastal shelf. Within 3 km it rises to 227.1 m on the hills
@@ -27,7 +34,8 @@ the ridge behind the station rises toward the Vĩnh Hảo pass.
 
 The window contains 13,616 NoData pixels (5.2%) along the seaward edge. Inland
 sea pixels that do carry a value sit at 0.0 m. GEDTM30 has no bathymetry, so a
-flat zero is the expected sea surface, not a measured seabed.
+flat zero is the expected sea surface, not a measured seabed. The 10 km variant
+runs from 0.0 m to 598.0 m with a mean of 96.1 m and holds 963 NoData pixels.
 
 ## Location check
 

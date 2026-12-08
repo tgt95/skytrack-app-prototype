@@ -27,6 +27,10 @@ import { removeSceneEntitiesInLayer } from "./scene-entity-ownership";
 import { syncDraftOverlay } from "./scene-draft-sync";
 import { syncCommittedMissionEntities } from "./sync-committed-layer";
 import { syncCaptureEntities } from "./sync-capture-layer";
+import {
+  missionGroundElevation,
+  missionRenderedHeight,
+} from "./mission-ground-elevation";
 import { createMissionSceneHandle } from "./mission-scene-handle";
 import { startMissionSceneRuntime } from "./scene-viewer-runtime";
 import { fitMission } from "./scene-fit-mission";
@@ -45,6 +49,7 @@ type CesiumNS = typeof import("cesium");
 import {
   enuToLngLat,
   getSelectedPhotoId,
+  lngLatToEnu,
   syncSearchMarkerEntities,
 } from "./mission-scene-helpers";
 
@@ -90,9 +95,6 @@ const MissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
       onPendingAltitudeChange,
       onInsertPendingPoint,
       onRemovePendingPoint,
-      onGroupMovePreview,
-      onGroupMoveCommit,
-      onGroupMoveCancel,
       onReadinessChange,
     },
     ref,
@@ -158,9 +160,6 @@ const MissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
       onPendingAltitudeChange,
       onInsertPendingPoint,
       onRemovePendingPoint,
-      onGroupMovePreview,
-      onGroupMoveCommit,
-      onGroupMoveCancel,
     });
     pickRef.current = {
       onPickWaypoint,
@@ -178,9 +177,6 @@ const MissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
       onPendingAltitudeChange,
       onInsertPendingPoint,
       onRemovePendingPoint,
-      onGroupMovePreview,
-      onGroupMoveCommit,
-      onGroupMoveCancel,
     };
     const readinessRef = useRef(onReadinessChange);
     readinessRef.current = onReadinessChange;
@@ -302,7 +298,17 @@ const MissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
         const pos = entity?.position as unknown as
           { setValue?: (v: import("cesium").Cartesian3) => void } | undefined;
         if (pos && typeof pos.setValue === "function") {
-          pos.setValue(Cesium.Cartesian3.fromDegrees(g.lng, g.lat, wp.z));
+          pos.setValue(Cesium.Cartesian3.fromDegrees(
+            g.lng,
+            g.lat,
+            missionRenderedHeight(
+              viewer,
+              Cesium,
+              missionRef.current,
+              missionOrigin(missionRef.current),
+              { ...wp, z: wp.z },
+            ),
+          ));
         }
       }
       hoverRef.current = { insert: null, pendingInsert: null };
@@ -329,7 +335,17 @@ const MissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
       const pos = entity?.position as unknown as
         { setValue?: (v: import("cesium").Cartesian3) => void } | undefined;
       if (pos && typeof pos.setValue === "function") {
-        pos.setValue(Cesium.Cartesian3.fromDegrees(g.lng, g.lat, wd.startZ));
+        pos.setValue(Cesium.Cartesian3.fromDegrees(
+          g.lng,
+          g.lat,
+          missionRenderedHeight(
+            viewer,
+            Cesium,
+            missionRef.current,
+            missionOrigin(missionRef.current),
+            { x: wd.startX, y: wd.startY, z: wd.startZ },
+          ),
+        ));
       }
       viewer.scene.requestRender();
     };
@@ -349,7 +365,17 @@ const MissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
       const pos = entity?.position as unknown as
         { setValue?: (v: import("cesium").Cartesian3) => void } | undefined;
       if (pos && typeof pos.setValue === "function") {
-        pos.setValue(Cesium.Cartesian3.fromDegrees(g.lng, g.lat, pd.startZ));
+        pos.setValue(Cesium.Cartesian3.fromDegrees(
+          g.lng,
+          g.lat,
+          missionRenderedHeight(
+            viewer,
+            Cesium,
+            missionRef.current,
+            missionOrigin(missionRef.current),
+            { x: pd.startX, y: pd.startY, z: pd.startZ },
+          ),
+        ));
       }
       const lineEntity = viewer.entities.getById("ms-pending-line");
       if (lineEntity && pendingPointsRef.current.length >= 2) {
@@ -362,7 +388,17 @@ const MissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
         pendingPointsRef.current.forEach((p) => {
           const pz = typeof p.z === "number" ? p.z : defAlt;
           const ptG = enuToLngLat(p.x, p.y, missionOrigin(missionRef.current));
-          flat.push(ptG.lng, ptG.lat, pz);
+          flat.push(
+            ptG.lng,
+            ptG.lat,
+            missionRenderedHeight(
+              viewer,
+              Cesium,
+              missionRef.current,
+              missionOrigin(missionRef.current),
+              { x: p.x, y: p.y, z: pz },
+            ),
+          );
         });
         const poly = lineEntity.polyline as unknown as
           | {
@@ -525,8 +561,15 @@ const MissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
       const Cesium = cesiumRef.current;
       if (!viewer || !Cesium || viewer.isDestroyed() || status !== "ready")
         return;
-      syncSearchMarkerEntities(viewer, Cesium, searchMarker);
-    }, [status, searchMarker]);
+      const origin = missionOrigin(mission);
+      const markerPoint = searchMarker
+        ? lngLatToEnu(searchMarker.longitude, searchMarker.latitude, origin)
+        : null;
+      const groundElevation = markerPoint
+        ? missionGroundElevation(viewer, Cesium, mission, origin, markerPoint)
+        : undefined;
+      syncSearchMarkerEntities(viewer, Cesium, searchMarker, groundElevation);
+    }, [status, searchMarker, mission]);
     /* Compass cube orientation updates on camera change, gestures, and snaps. */
     const [orientation, setOrientation] = useState({
       heading: 0.6,

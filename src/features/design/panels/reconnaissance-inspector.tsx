@@ -7,11 +7,14 @@ import {
 } from "skytrack-ui/collapsible";
 import {
   getEffectiveGimbalAnglesByAction,
+  resolveReconCameraSpec,
+  type ReconCameraProfile,
   type ReconFlightSettings,
   type StudioMission,
   type Waypoint,
   getMockReconGsdCmPerPx,
 } from "@/domain/mission-model";
+import { resolveDroneCameraProfile } from "@/features/library/database/drone-camera-catalog";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import {
   distanceToDisplay,
@@ -28,6 +31,7 @@ export function ReconSettingsPage({
   codeView,
   target,
   value,
+  cameraProfile,
   onChange,
   onBack,
   onCancel,
@@ -36,6 +40,7 @@ export function ReconSettingsPage({
   codeView: boolean;
   target: ReconTarget;
   value: ReconFlightSettings;
+  cameraProfile?: ReconCameraProfile;
   onChange: (settings: ReconFlightSettings) => void;
   onBack: () => void;
   onCancel: () => void;
@@ -72,6 +77,7 @@ export function ReconSettingsPage({
         </p>
         <ReconnaissanceSettingsForm
           value={value}
+          cameraProfile={cameraProfile}
           onChange={onChange}
           showFlightPattern={target.kind === "area"}
           altitudeReference={target.kind === "area" ? "AGL" : undefined}
@@ -112,8 +118,11 @@ export function ReconCaptureSummary({
     0,
     (pathLength / Math.max(0.5, settings.flightSpeedMS) + captureCount) / 60,
   );
+  const resolvedCamera = resolveReconCameraSpec(
+    resolveDroneCameraProfile(mission.droneId, mission.vehicle),
+  );
   const batteryPct = Math.min(99, Math.round((minutes / 27) * 100));
-  const gsd = getMockReconGsdCmPerPx(settings.altitudeM);
+  const gsd = getMockReconGsdCmPerPx(settings.altitudeM, resolvedCamera);
   const gimbalAnglesByAction = getEffectiveGimbalAnglesByAction(mission);
   const pitches = Array.from(
     new Set(
@@ -132,8 +141,9 @@ export function ReconCaptureSummary({
     pitches.length > 1
       ? "Mixed"
       : `${(pitches[0] ?? settings.gimbalPitchDeg).toFixed(0)}°`;
+  const formatCameraMm = (num: number) => Number(num.toFixed(2));
   const estimateNote = formatMeasurementText(
-    `* Payload (17.3 mm sensor, 12.3 mm focal length, 5280 px) and fixed 27-minute battery. This segment estimate excludes Home launch, transfers, and return; Preview includes the full route at planned mission speed.${altitudeAgl ? " Area AGL uses flat z=0; terrain is omitted." : ""} Planning estimates only.`,
+    `* Payload (${formatCameraMm(resolvedCamera.sensorWidthMm)} mm sensor, ${formatCameraMm(resolvedCamera.focalLengthMm)} mm focal length, ${Math.round(resolvedCamera.resolutionWidthPx)} px) and fixed 27-minute battery. This segment estimate excludes Home launch, transfers, and return; Preview includes the full route at planned mission speed.${altitudeAgl ? " Area AGL uses flat z=0; terrain is omitted." : ""} Planning estimates only.`,
     unitSystem,
   );
 

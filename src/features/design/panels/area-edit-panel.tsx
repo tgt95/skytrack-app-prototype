@@ -10,7 +10,7 @@ import {
   SliderTrack,
 } from "skytrack-ui/slider";
 import { AreaIcon } from "@/ui/components/icons";
-import { getAreaScanSpacingM, type MissionArea } from "@/domain/mission-model";
+import { getAreaScanSpacingM, type MissionArea, type ReconCameraProfile } from "@/domain/mission-model";
 import {
   distanceFromDisplay,
   distanceToDisplay,
@@ -20,6 +20,7 @@ import {
 
 interface AreaEditPanelProps {
   draft: MissionArea;
+  cameraProfile?: ReconCameraProfile;
   onDraftChange: (draft: MissionArea) => void;
   onCancel: () => void;
   onCommit: () => void;
@@ -27,6 +28,7 @@ interface AreaEditPanelProps {
 
 export function AreaEditPanel({
   draft,
+  cameraProfile,
   onDraftChange,
   onCancel,
   onCommit,
@@ -92,7 +94,7 @@ export function AreaEditPanel({
         {draft.reconnaissance?.enabled ? (
           <p className="m-0 text-sm text-muted-foreground leading-[1.5]">
             Lane spacing follows Side overlap (
-            {distanceToDisplay(getAreaScanSpacingM(draft), unitSystem).toFixed(
+            {distanceToDisplay(getAreaScanSpacingM(draft, cameraProfile), unitSystem).toFixed(
               1,
             )}{" "}
             {distanceUnit(unitSystem)}) while Recon is on. Turn Recon off to

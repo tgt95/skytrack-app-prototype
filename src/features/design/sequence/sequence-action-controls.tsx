@@ -231,7 +231,7 @@ export function SequenceActionRow(props: {
     null,
   );
   const [dragging, setDragging] = useState(false);
-  const [gimbalCollapsed, setGimbalCollapsed] = useState(false);
+  const [gimbalCollapsed, setGimbalCollapsed] = useState(true);
 
   const handleDrop = (event: DragEvent<HTMLLIElement>) => {
     event.preventDefault();

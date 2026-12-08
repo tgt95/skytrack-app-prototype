@@ -3,6 +3,7 @@ import type { SceneSelection, StudioMission } from '@/domain/mission-model'
 import { regenerateAreaWaypoints, refreshAvoidDetours } from '@/domain/mission-generation'
 import { snapshotOf } from '@/domain/mission-model'
 import type { StudioMissionDocumentAction } from './mission-document'
+import { resolveDroneCameraProfile } from '@/features/library/database/drone-camera-catalog'
 
 interface UseMissionPanelEditsArgs {
   mission: StudioMission
@@ -24,7 +25,11 @@ export function useMissionPanelEdits({
   say
 }: UseMissionPanelEditsArgs) {
   const updateMissionFromPanel = useCallback((next: StudioMission, label?: string) => {
-    const areasChanged = JSON.stringify(mission.areas) !== JSON.stringify(next.areas)
+    const droneChanged =
+      mission.droneId !== next.droneId || mission.vehicle !== next.vehicle
+    const areasChanged =
+      JSON.stringify(mission.areas) !== JSON.stringify(next.areas) ||
+      (next.worldType === '2D' && droneChanged && next.areas.length > 0)
     const routingChanged = areasChanged
       || JSON.stringify(mission.avoids) !== JSON.stringify(next.avoids)
       || JSON.stringify(mission.waypoints) !== JSON.stringify(next.waypoints)
@@ -36,7 +41,11 @@ export function useMissionPanelEdits({
       : null
     const keepSelection = selection
     let out = next
-    if (areasChanged) out = regenerateAreaWaypoints(out)
+    if (areasChanged) {
+      out = regenerateAreaWaypoints(out, {
+        cameraProfile: resolveDroneCameraProfile(next.droneId, next.vehicle),
+      })
+    }
     if (shiftGeneratedAlt && priorGeneratedIds) {
       out = {
         ...out,
@@ -53,12 +62,20 @@ export function useMissionPanelEdits({
   }, [commit, mission, selection, setSelection])
 
   const preparePanelPreview = useCallback((next: StudioMission, base: StudioMission): StudioMission => {
-    const areasChanged = JSON.stringify(base.areas) !== JSON.stringify(next.areas)
+    const droneChanged =
+      base.droneId !== next.droneId || base.vehicle !== next.vehicle
+    const areasChanged =
+      JSON.stringify(base.areas) !== JSON.stringify(next.areas) ||
+      (next.worldType === '2D' && droneChanged && next.areas.length > 0)
     const routingChanged = areasChanged
       || JSON.stringify(base.avoids) !== JSON.stringify(next.avoids)
       || JSON.stringify(base.waypoints) !== JSON.stringify(next.waypoints)
       || base.takeoffAltM !== next.takeoffAltM
-    let out = areasChanged ? regenerateAreaWaypoints(next) : next
+    let out = areasChanged
+      ? regenerateAreaWaypoints(next, {
+          cameraProfile: resolveDroneCameraProfile(next.droneId, next.vehicle),
+        })
+      : next
     if (routingChanged) out = refreshAvoidDetours(out, base)
     return out
   }, [])
@@ -68,23 +85,6 @@ export function useMissionPanelEdits({
     panelPreviewBaseRef.current ??= mission
     dispatchDocument({ type: 'set', next: options?.skipRoutingRefresh ? next : preparePanelPreview(next, base) })
   }, [dispatchDocument, mission, panelPreviewBaseRef, preparePanelPreview])
-
-  const previewGroupMove = useCallback((next: StudioMission) => {
-    panelPreviewBaseRef.current ??= mission
-    dispatchDocument({ type: 'set', next })
-  }, [dispatchDocument, mission, panelPreviewBaseRef])
-
-  const commitGroupMove = useCallback((next: StudioMission, label?: string) => {
-    const base = panelPreviewBaseRef.current ?? mission
-    panelPreviewBaseRef.current = null
-    if (snapshotOf(base) === snapshotOf(next)) {
-      dispatchDocument({ type: 'set', next })
-      return
-    }
-    dispatchDocument({ type: 'commit', next, from: snapshotOf(base) })
-    if (selection) setSelection(selection)
-    if (label) say(label)
-  }, [dispatchDocument, mission, panelPreviewBaseRef, say, selection, setSelection])
 
   const commitPanelPreview = useCallback((next: StudioMission, label?: string) => {
     const base = panelPreviewBaseRef.current ?? mission
@@ -106,5 +106,5 @@ export function useMissionPanelEdits({
     if (base) dispatchDocument({ type: 'set', next: base })
   }, [dispatchDocument, panelPreviewBaseRef])
 
-  return { updateMissionFromPanel, previewMissionFromPanel, commitPanelPreview, previewGroupMove, commitGroupMove, cancelPanelPreview }
+  return { updateMissionFromPanel, previewMissionFromPanel, commitPanelPreview, cancelPanelPreview }
 }

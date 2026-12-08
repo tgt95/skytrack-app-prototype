@@ -110,7 +110,12 @@ export {
   getReconOverlapSpacingM,
   isValidRing,
 } from "./area-scan";
-export type { AreaCapturePathPoint, CameraRayEnu } from "./area-scan";
+export type {
+  AreaCapturePathPoint,
+  CameraRayEnu,
+  ReconCameraProfile,
+} from "./area-scan";
+export { resolveReconCameraSpec } from "./recon-camera";
 export {
   avoidBaseM,
   avoidHasVolume,

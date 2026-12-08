@@ -8,6 +8,7 @@
 import type { Cartesian2, Viewer } from 'cesium'
 import { missionOrigin, zoneKindOf, type StudioMission } from '@/domain/mission-model'
 import { avoidHandleId, enuToLngLat } from './mission-scene-helpers'
+import { missionGroundElevation, missionRenderedHeight } from './mission-ground-elevation'
 import type { SceneDragPressRecord, ScenePickCallbacks } from './scene-edit-gestures'
 import type { DrillPickCandidate } from './scene-point-drag'
 
@@ -35,6 +36,19 @@ export interface AvoidHeightDrag {
 
 export function createAvoidHeightDrag(deps: AvoidHeightDragDeps): AvoidHeightDrag {
   const { viewer, Cesium, dragState, missionRef, pickRef, canvasPosition } = deps
+  const centerOf = (zone: StudioMission['avoids'][number]) => zone.points.reduce(
+    (acc, point) => ({
+      x: acc.x + point.x / zone.points.length,
+      y: acc.y + point.y / zone.points.length,
+    }),
+    { x: 0, y: 0 },
+  )
+  const terrainBaseAt = (zone: StudioMission['avoids'][number]) => {
+    const mission = missionRef.current
+    const origin = missionOrigin(mission)
+    const center = centerOf(zone)
+    return missionGroundElevation(viewer, Cesium, mission, origin, center)
+  }
 
   const begin = (screenPosition: Cartesian2, picked: DrillPickCandidate[]): boolean => {
     const handle = picked.map((item) => avoidHandleId(item?.id?.id)).find((id): id is string => !!id)
@@ -61,7 +75,8 @@ export function createAvoidHeightDrag(deps: AvoidHeightDragDeps): AvoidHeightDra
     // Height is measured upward from the zone's saved base altitude.
     const zone = missionRef.current.avoids.find((item) => item.id === dragState.avoidId)
     const base = zone ? Math.max(0, zone.baseAltM ?? 0) : 0
-    const extruded = base + nextHeight
+    const groundBase = zone ? terrainBaseAt(zone) : 0
+    const extruded = groundBase + base + nextHeight
     const zoneEntity = viewer.entities.getById(`ms-avoid-${dragState.avoidId}`)
     const polygon = zoneEntity?.polygon
     if (polygon?.extrudedHeight && 'setValue' in polygon.extrudedHeight) {
@@ -72,9 +87,18 @@ export function createAvoidHeightDrag(deps: AvoidHeightDragDeps): AvoidHeightDra
     const handle = viewer.entities.getById(`ms-avoid-height-${dragState.avoidId}`)
     if (handle?.position && 'setValue' in handle.position) {
       if (zone) {
-        const center = zone.points.reduce((acc, p) => ({ x: acc.x + p.x / zone.points.length, y: acc.y + p.y / zone.points.length }), { x: 0, y: 0 })
-        const g = enuToLngLat(center.x, center.y, missionOrigin(missionRef.current))
-        ;(handle.position as unknown as { setValue: (value: import('cesium').Cartesian3) => void }).setValue(Cesium.Cartesian3.fromDegrees(g.lng, g.lat, base + Math.max(nextHeight, 0.4)))
+        const center = centerOf(zone)
+        const mission = missionRef.current
+        const origin = missionOrigin(mission)
+        const g = enuToLngLat(center.x, center.y, origin)
+        ;(handle.position as unknown as { setValue: (value: import('cesium').Cartesian3) => void }).setValue(Cesium.Cartesian3.fromDegrees(
+          g.lng,
+          g.lat,
+          missionRenderedHeight(viewer, Cesium, mission, origin, {
+            ...center,
+            z: base + Math.max(nextHeight, 0.4),
+          }),
+        ))
       }
     }
     viewer.scene.requestRender()
@@ -89,7 +113,10 @@ export function createAvoidHeightDrag(deps: AvoidHeightDragDeps): AvoidHeightDra
       // Extruded height is stored base-relative: subtract the saved base.
       const zone = missionRef.current.avoids.find((item) => item.id === id)
       const base = zone ? Math.max(0, zone.baseAltM ?? 0) : 0
-      pickRef.current.onAvoidHeightChange(id, Math.max(0, value - base))
+      pickRef.current.onAvoidHeightChange(
+        id,
+        Math.max(0, value - (zone ? terrainBaseAt(zone) : 0) - base),
+      )
     }
     viewer.scene.screenSpaceCameraController.enableInputs = dragState.cameraInputs
     dragState.avoidId = null
@@ -104,7 +131,7 @@ export function createAvoidHeightDrag(deps: AvoidHeightDragDeps): AvoidHeightDra
     const zone = missionRef.current.avoids.find((item) => item.id === id)
     const base = zone ? Math.max(0, zone.baseAltM ?? 0) : 0
     const polygon = viewer.entities.getById(`ms-avoid-${id}`)?.polygon
-    const originalExtrusion = base + dragState.avoidStartHeight
+    const originalExtrusion = (zone ? terrainBaseAt(zone) : 0) + base + dragState.avoidStartHeight
     if (polygon?.extrudedHeight && 'setValue' in polygon.extrudedHeight) {
       (polygon.extrudedHeight as unknown as { setValue: (value: number) => void }).setValue(originalExtrusion)
     } else if (polygon) {

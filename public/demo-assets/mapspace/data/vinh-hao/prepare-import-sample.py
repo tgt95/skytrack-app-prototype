@@ -1,9 +1,12 @@
-"""Rebuild the GEDTM30 elevation window for the Vĩnh Hảo toll station sample.
+"""Rebuild the GEDTM30 elevation windows for the Vĩnh Hảo toll station sample.
 
 The source is a single global Cloud Optimized GeoTIFF. This script reads only the
-needed 512 x 512 pixel window over HTTP range requests, so no full download is
-required. Output keeps the native int32 decimeter values plus the 0.1 scale tag,
-matching the other import samples.
+needed windows over HTTP range requests, so no full download is required.
+
+Three outputs are written:
+  - decimetre int32 with a 0.1 scale tag (the format used by the other samples),
+    14 km and 10 km wide;
+  - the same 14 km window as float32 metres with a 1.0 scale and -9999 NoData.
 
 Requires rasterio (GDAL). Usage:
     python prepare-import-sample.py
@@ -19,60 +22,104 @@ SOURCE = (
     "https://s3.opengeohub.org/global/edtm/"
     "gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v20250611.tif"
 )
-OUTPUT = Path(__file__).with_name("gedtm30-vinh-hao-window.tif")
+HERE = Path(__file__).parent
 
 # Toll booth node "Trạm Thu phí Vĩnh Hảo" on the Cam Lâm - Vĩnh Hảo expressway.
 CENTER_LAT = 11.3044
 CENTER_LON = 108.725
-SIZE_PX = 512  # 512 x 0.00025 deg = 0.128 deg, about 14 km; twice the area of 360 px
-NODATA = -2147483648
-SCALE = 0.1  # source stores decimeters
+SOURCE_NODATA = -2147483648
+SOURCE_SCALE = 0.1
+
+VARIANTS = (
+    ("gedtm30-vinh-hao-window.tif", 512, "decimetre"),
+    ("gedtm30-vinh-hao-window-10km.tif", 360, "decimetre"),
+    ("gedtm30-vinh-hao-window-meters.tif", 512, "metre"),
+)
+
+
+def read_window(src, size_px: int):
+    res = src.res[0]
+    half = size_px * res / 2
+    left = round((CENTER_LON - half) / res) * res
+    top = round((CENTER_LAT + half) / res) * res
+    window = Window(
+        col_off=round((left - src.bounds.left) / res),
+        row_off=round((src.bounds.top - top) / res),
+        width=size_px,
+        height=size_px,
+    )
+    data = src.read(1, window=window, boundless=True, fill_value=SOURCE_NODATA)
+    return data, left, top
+
+
+def write_decimetre(path: Path, data, left: float, top: float, res: float, size_px: int) -> None:
+    profile = {
+        "driver": "GTiff",
+        "dtype": "int32",
+        "count": 1,
+        "width": size_px,
+        "height": size_px,
+        "crs": "EPSG:4326",
+        "transform": from_origin(left, top, res, res),
+        "nodata": SOURCE_NODATA,
+        "compress": "deflate",
+        "tiled": True,
+        "blockxsize": 2048,
+        "blockysize": 2048,
+    }
+    with rasterio.open(path, "w", **profile) as dst:
+        dst.write(data, 1)
+        dst.scales = (SOURCE_SCALE,)
+        dst.offsets = (0.0,)
+        dst.descriptions = ("GEDTM30 terrain height (decimetre)",)
+
+
+def write_metre(path: Path, data, left: float, top: float, res: float, size_px: int) -> None:
+    nodata = -9999.0
+    metres = data.astype("float32") * SOURCE_SCALE
+    metres[data == SOURCE_NODATA] = nodata
+    profile = {
+        "driver": "GTiff",
+        "dtype": "float32",
+        "count": 1,
+        "width": size_px,
+        "height": size_px,
+        "crs": "EPSG:4326",
+        "transform": from_origin(left, top, res, res),
+        "nodata": nodata,
+        "compress": "deflate",
+        "tiled": True,
+        "blockxsize": 2048,
+        "blockysize": 2048,
+    }
+    with rasterio.open(path, "w", **profile) as dst:
+        dst.write(metres, 1)
+        dst.scales = (1.0,)
+        dst.offsets = (0.0,)
+        dst.descriptions = ("GEDTM30 terrain height (metre)",)
 
 
 def main() -> None:
     src = rasterio.open(f"/vsicurl/{SOURCE}")
     res = src.res[0]
 
-    half = SIZE_PX * res / 2
-    left = round((CENTER_LON - half) / res) * res
-    top = round((CENTER_LAT + half) / res) * res
+    for name, size_px, mode in VARIANTS:
+        data, left, top = read_window(src, size_px)
+        path = HERE / name
+        if mode == "metre":
+            write_metre(path, data, left, top, res, size_px)
+            values = data[data != SOURCE_NODATA] * SOURCE_SCALE
+        else:
+            write_decimetre(path, data, left, top, res, size_px)
+            values = data[data != SOURCE_NODATA] * SOURCE_SCALE
 
-    window = Window(
-        col_off=round((left - src.bounds.left) / res),
-        row_off=round((src.bounds.top - top) / res),
-        width=SIZE_PX,
-        height=SIZE_PX,
-    )
-    data = src.read(1, window=window, boundless=True, fill_value=NODATA)
-
-    profile = {
-        "driver": "GTiff",
-        "dtype": "int32",
-        "count": 1,
-        "width": SIZE_PX,
-        "height": SIZE_PX,
-        "crs": src.crs,
-        "transform": from_origin(left, top, res, res),
-        "nodata": NODATA,
-        "compress": "deflate",
-        "tiled": True,
-        "blockxsize": 2048,
-        "blockysize": 2048,
-    }
-    with rasterio.open(OUTPUT, "w", **profile) as dst:
-        dst.write(data, 1)
-        dst.scales = (SCALE,)
-        dst.offsets = (0.0,)
-        dst.descriptions = ("GEDTM30 terrain height (decimetre)",)
-
-    valid = data[data != NODATA] * SCALE
-    print(f"wrote {OUTPUT.name} {SIZE_PX}x{SIZE_PX}")
-    print(f"bounds {left:.5f},{top - SIZE_PX * res:.5f},{left + SIZE_PX * res:.5f},{top:.5f}")
-    print(
-        "elevation m: "
-        f"min {valid.min():.1f} max {valid.max():.1f} mean {valid.mean():.1f} "
-        f"n {valid.size} nodata {data.size - valid.size}"
-    )
+        print(f"{name}: {size_px}x{size_px} {mode}")
+        print(f"  bounds {left:.5f},{top - size_px * res:.5f},{left + size_px * res:.5f},{top:.5f}")
+        print(
+            "  elevation m: "
+            f"min {values.min():.1f} max {values.max():.1f} mean {values.mean():.1f} "
+            f"n {values.size} nodata {data.size - values.size}"
+        )
 
 
 if __name__ == "__main__":

@@ -40,7 +40,11 @@ import {
   normalizeMissionRoutes,
   renumber
 } from './mission-sequence'
-import { generateAreaCapturePath, generateAreaScan } from './area-scan'
+import {
+  generateAreaCapturePath,
+  generateAreaScan,
+  type ReconCameraProfile,
+} from './area-scan'
 import { createGimbalAngleAction } from './mission-gimbal'
 import { withAvoidDetours } from './avoid-detour'
 
@@ -50,6 +54,8 @@ export type MissionIdFactory = (prefix: string) => string
 export interface MissionGenerationOptions {
   /** Identifier factory for IDs minted by this module. Defaults to `uid`. */
   idFactory?: MissionIdFactory
+  /** Active drone payload camera specs used for Area scan spacing & capture interval. */
+  cameraProfile?: ReconCameraProfile
 }
 
 /** Cells are 0.1 m wide; a prior waypoint matches a capture point when both
@@ -113,14 +119,18 @@ export function regenerateAreaWaypoints(
   options?: MissionGenerationOptions
 ): StudioMission {
   const idFactory = resolveIdFactory(options)
-  const areas = next.areas.map((area) => ({ ...area, scanLines: generateAreaScan(area) }))
+  const cameraProfile = options?.cameraProfile
+  const areas = next.areas.map((area) => ({
+    ...area,
+    scanLines: generateAreaScan(area, cameraProfile),
+  }))
   const routeBase = normalizeMissionRoutes({ ...next, areas })
   const authored = routeBase.waypoints.filter((wp) => !wp.generatedByArea && !wp.generatedByAvoid)
   const generatedByArea = new Map<string, Waypoint[]>(
     areas.map((area) => {
       const lines = area.scanLines ?? []
       const prior = next.waypoints.filter((wp) => wp.generatedByArea === area.id)
-      const points = generateAreaCapturePath(area, lines)
+      const points = generateAreaCapturePath(area, lines, cameraProfile)
       const autoAddPhotoCapture =
         routeBase.worldType === '2D' && area.reconnaissance?.enabled === true
       const reusedPriorIds = new Set<string>()

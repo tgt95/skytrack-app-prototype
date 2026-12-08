@@ -13,6 +13,7 @@ import {
   type StudioMission,
 } from "@/domain/mission-model";
 import { resolveCaptureGimbalAngles } from "./resolve-capture-gimbal-angles";
+import { resolveDroneCameraProfile } from "@/features/library/database/drone-camera-catalog";
 
 type EnuPoint = { x: number; y: number };
 export type { EnuPoint };
@@ -130,6 +131,7 @@ export function drawMissionMapLayers({
     .addTo(group);
 
   const routes = getMissionRoutes(mission);
+  const cameraProfile = resolveDroneCameraProfile(mission.droneId, mission.vehicle);
   const gimbalAnglesByAction = getEffectiveGimbalAnglesByAction(mission);
   const firstMissionPoint = mission.waypoints[0];
   if (firstMissionPoint) {
@@ -200,6 +202,7 @@ export function drawMissionMapLayers({
           gimbalAngles.pitch,
           0,
           { rollDeg: gimbalAngles.roll, yawDeg: gimbalAngles.yaw },
+          cameraProfile,
         );
         if (footprint)
           L.polygon(
@@ -306,6 +309,7 @@ export function drawMissionMapLayers({
           gimbalAngles.pitch,
           0,
           { rollDeg: gimbalAngles.roll, yawDeg: gimbalAngles.yaw },
+          cameraProfile,
         );
         if (footprint)
           L.polygon(

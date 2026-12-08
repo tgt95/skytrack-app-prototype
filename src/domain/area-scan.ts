@@ -1,11 +1,18 @@
 import {
   DEFAULT_RECON_FLIGHT_SETTINGS,
-  MOCK_RECON_CAMERA_PROFILE,
   round2,
   type EnuPoint,
   type MissionArea,
   type Waypoint
 } from './mission-types'
+import {
+  computeReconTanHalfFov,
+  getMockReconGsdCmPerPx,
+  getMockReconNadirFootprintM,
+  type ReconCameraProfile
+} from './recon-camera'
+export { getMockReconGsdCmPerPx, getMockReconNadirFootprintM }
+export type { ReconCameraProfile }
 
 /* Segment (a,b) intersects polygon ring (2D) — used for avoid-zone checks. */
 export function segIntersectsSeg(a: EnuPoint, b: EnuPoint, c: EnuPoint, d: EnuPoint): boolean {
@@ -60,26 +67,7 @@ export function circleFootprint(center: EnuPoint, radiusM: number, vertices = 48
   })
 }
 
-/** Nominal square nadir footprint derived from the mock payload already shown
-    by the Recon summary. Only one sensor dimension is specified in the mock,
-    so both image axes use it; this is a prototype estimate, not a calibrated
-    camera footprint. */
-export function getMockReconNadirFootprintM(altitudeM: number): number {
-  const safeAltitudeM = Number.isFinite(altitudeM)
-    ? Math.max(1, altitudeM)
-    : DEFAULT_RECON_FLIGHT_SETTINGS.altitudeM
-  return safeAltitudeM * MOCK_RECON_CAMERA_PROFILE.sensorWidthMm / MOCK_RECON_CAMERA_PROFILE.focalLengthMm
-}
-
-/** Mock ground-sample-distance estimate for the same sensor profile used by
-    the nominal footprint. This remains a flat-ground prototype estimate. */
-export function getMockReconGsdCmPerPx(altitudeM: number): number {
-  const safeAltitudeM = Number.isFinite(altitudeM)
-    ? Math.max(1, altitudeM)
-    : DEFAULT_RECON_FLIGHT_SETTINGS.altitudeM
-  return safeAltitudeM * 100 * MOCK_RECON_CAMERA_PROFILE.sensorWidthMm
-    / (MOCK_RECON_CAMERA_PROFILE.focalLengthMm * MOCK_RECON_CAMERA_PROFILE.resolutionWidthPx)
-}
+export { computeReconTanHalfFov }
 
 export interface CameraRayEnu {
   x: number
@@ -140,7 +128,8 @@ export function projectMockReconFootprintToGround(
   forwardDirection: EnuPoint,
   pitchDeg: number,
   groundElevationM = 0,
-  gimbalRotation: { rollDeg?: number; yawDeg?: number } = {}
+  gimbalRotation: { rollDeg?: number; yawDeg?: number } = {},
+  cameraProfile?: ReconCameraProfile
 ): EnuPoint[] | null {
   const rollDeg = gimbalRotation.rollDeg ?? 0
   const yawDeg = gimbalRotation.yawDeg ?? 0
@@ -148,7 +137,7 @@ export function projectMockReconFootprintToGround(
   const heightM = waypoint.z - groundElevationM
   if (heightM <= 0.1) return null
 
-  const tanHalfFov = MOCK_RECON_CAMERA_PROFILE.sensorWidthMm / (2 * MOCK_RECON_CAMERA_PROFILE.focalLengthMm)
+  const { tanHalfHfov, tanHalfVfov } = computeReconTanHalfFov(cameraProfile)
   const corners = [
     { right: -1, imageUp: 1 },
     { right: 1, imageUp: 1 },
@@ -161,8 +150,8 @@ export function projectMockReconFootprintToGround(
     const ray = getMockCameraRayEnu(
       forwardDirection,
       pitchDeg,
-      corner.right * tanHalfFov,
-      corner.imageUp * tanHalfFov,
+      corner.right * tanHalfHfov,
+      corner.imageUp * tanHalfVfov,
       gimbalRotation
     )
     if (!ray) return null
@@ -181,22 +170,29 @@ export function projectMockReconFootprintToGround(
 export function getReconOverlapSpacingM(
   altitudeM: number,
   overlapPct: number,
-  fallbackOverlapPct = DEFAULT_RECON_FLIGHT_SETTINGS.frontOverlapPct
+  fallbackOverlapPct = DEFAULT_RECON_FLIGHT_SETTINGS.frontOverlapPct,
+  cameraProfile?: ReconCameraProfile,
+  axis: 'width' | 'height' = 'width'
 ): number {
   const safeOverlapPct = Number.isFinite(overlapPct)
     ? Math.min(95, Math.max(50, overlapPct))
     : fallbackOverlapPct
-  return Math.max(0.25, getMockReconNadirFootprintM(altitudeM) * (1 - safeOverlapPct / 100))
+  return Math.max(0.25, getMockReconNadirFootprintM(altitudeM, cameraProfile, axis) * (1 - safeOverlapPct / 100))
 }
 
 /** Effective cross-track lane spacing. Recon uses its Side overlap target;
     legacy/manual Area scans keep their explicit line spacing. */
-export function getAreaScanSpacingM(area: Pick<MissionArea, 'lineSpacingM' | 'reconnaissance'>): number {
+export function getAreaScanSpacingM(
+  area: Pick<MissionArea, 'lineSpacingM' | 'reconnaissance'>,
+  cameraProfile?: ReconCameraProfile
+): number {
   if (area.reconnaissance?.enabled) {
     return getReconOverlapSpacingM(
       area.reconnaissance.altitudeM,
       area.reconnaissance.sideOverlapPct,
-      DEFAULT_RECON_FLIGHT_SETTINGS.sideOverlapPct
+      DEFAULT_RECON_FLIGHT_SETTINGS.sideOverlapPct,
+      cameraProfile,
+      'width'
     )
   }
   const spacingRaw = area.lineSpacingM ?? 6
@@ -204,20 +200,28 @@ export function getAreaScanSpacingM(area: Pick<MissionArea, 'lineSpacingM' | 're
 }
 
 /** Effective along-track photo spacing for an enabled Area Recon scan. */
-export function getAreaPhotoSpacingM(area: Pick<MissionArea, 'reconnaissance'>): number {
+export function getAreaPhotoSpacingM(
+  area: Pick<MissionArea, 'reconnaissance'>,
+  cameraProfile?: ReconCameraProfile
+): number {
   const reconnaissance = area.reconnaissance ?? DEFAULT_RECON_FLIGHT_SETTINGS
   return getReconOverlapSpacingM(
     reconnaissance.altitudeM,
     reconnaissance.frontOverlapPct,
-    DEFAULT_RECON_FLIGHT_SETTINGS.frontOverlapPct
+    DEFAULT_RECON_FLIGHT_SETTINGS.frontOverlapPct,
+    cameraProfile,
+    'height'
   )
 }
 
 /** Build straight scan lanes clipped to a simple polygon in local ENU meters. */
-export function generateAreaScan(area: Pick<MissionArea, 'points' | 'lineSpacingM' | 'orientationDeg' | 'paddingM' | 'reconnaissance'>): EnuPoint[][] {
+export function generateAreaScan(
+  area: Pick<MissionArea, 'points' | 'lineSpacingM' | 'orientationDeg' | 'paddingM' | 'reconnaissance'>,
+  cameraProfile?: ReconCameraProfile
+): EnuPoint[][] {
   if (!isValidRing(area.points)) return []
   const paddingRaw = area.paddingM ?? 0
-  const spacing = getAreaScanSpacingM(area)
+  const spacing = getAreaScanSpacingM(area, cameraProfile)
   const padding = Math.max(0, Number.isFinite(paddingRaw) ? paddingRaw : 0)
   const origin = area.points.reduce((acc, p) => ({ x: acc.x + p.x / area.points.length, y: acc.y + p.y / area.points.length }), { x: 0, y: 0 })
   const generatePass = (orientationDeg: number): EnuPoint[][] => {
@@ -388,7 +392,8 @@ export interface AreaCapturePathPoint extends EnuPoint {
     Turn/connectors stay in the route but do not create photo markers. */
 export function generateAreaCapturePath(
   area: Pick<MissionArea, 'points' | 'lineSpacingM' | 'orientationDeg' | 'paddingM' | 'reconnaissance'>,
-  scanLines = generateAreaScan(area)
+  scanLines = generateAreaScan(area),
+  cameraProfile?: ReconCameraProfile
 ): AreaCapturePathPoint[] {
   if (!area.reconnaissance?.enabled) {
     return generateAreaTraversal(area, scanLines).map((point) => ({ ...point, capturePhoto: true }))
@@ -406,7 +411,7 @@ export function generateAreaCapturePath(
     path.push({ ...roundedPoint, capturePhoto })
   }
 
-  const photoSpacingM = getAreaPhotoSpacingM(area)
+  const photoSpacingM = getAreaPhotoSpacingM(area, cameraProfile)
   for (const line of scanLines) {
     if (line.length < 2) continue
     const start = line[0]

@@ -17,6 +17,7 @@ import type { AvoidHeightDrag } from './scene-avoid-height-drag'
 import type { HoverGuide, SceneFrustumGeometry } from './scene-hover-guide'
 import type { PointDrag } from './scene-point-drag'
 import { closestSegmentToRay, type SurfacePick } from './scene-surface-pick'
+import { missionRenderedHeight } from './mission-ground-elevation'
 
 type CesiumNS = typeof import('cesium')
 type MutableRef<T> = { current: T }
@@ -151,10 +152,20 @@ export function createHoverFlow(deps: HoverFlowDeps): (movement: { endPosition: 
         const ray = viewer.camera.getPickRay(endPosition)
         if (ray) {
           const pts = pendingPointsRef.current
+          const mission = missionRef.current
+          const origin = missionOrigin(mission)
           const defAlt = Math.max(drawAltRef.current, missionRef.current.takeoffAltM, 0.5)
           const segPoint = (p: { x: number; y: number; z?: number }): Cartesian3 => {
-            const g = enuToLngLat(p.x, p.y, missionOrigin(missionRef.current))
-            return Cesium.Cartesian3.fromDegrees(g.lng, g.lat, typeof p.z === 'number' ? p.z : defAlt)
+            const g = enuToLngLat(p.x, p.y, origin)
+            return Cesium.Cartesian3.fromDegrees(
+              g.lng,
+              g.lat,
+              missionRenderedHeight(viewer, Cesium, mission, origin, {
+                x: p.x,
+                y: p.y,
+                z: typeof p.z === 'number' ? p.z : defAlt,
+              }),
+            )
           }
           // Hover threshold is 3 m, strict closest-approach comparison.
           hoverPendingInsert = closestSegmentToRay(Cesium, ray, pts.length, (index) => {
@@ -167,11 +178,17 @@ export function createHoverFlow(deps: HoverFlowDeps): (movement: { endPosition: 
         const ray = viewer.camera.getPickRay(endPosition)
         if (ray) {
           const wps = missionRef.current.waypoints
+          const mission = missionRef.current
+          const origin = missionOrigin(mission)
           // Closest approach between pick ray and each authored 3D
           // segment (Ericson 5.1.9, clamped to the segment).
           const segPoint = (w: { x: number; y: number; z: number }): Cartesian3 => {
-            const g = enuToLngLat(w.x, w.y, missionOrigin(missionRef.current))
-            return Cesium.Cartesian3.fromDegrees(g.lng, g.lat, w.z)
+            const g = enuToLngLat(w.x, w.y, origin)
+            return Cesium.Cartesian3.fromDegrees(
+              g.lng,
+              g.lat,
+              missionRenderedHeight(viewer, Cesium, mission, origin, w),
+            )
           }
           hoverInsert = closestSegmentToRay(Cesium, ray, wps.length, (index) => {
             const w = wps[index]

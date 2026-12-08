@@ -8,6 +8,7 @@
 import type { Cartesian2, Cartesian3, Viewer } from 'cesium'
 import { missionOrigin, type SceneTool, type StudioMission } from '@/domain/mission-model'
 import { enuToLngLat, isWaypointGroundGuideEntity, photoWaypointId, waypointId } from './mission-scene-helpers'
+import { missionGroundElevation } from './mission-ground-elevation'
 import type { SceneDragPressRecord, ScenePickCallbacks } from './scene-edit-gestures'
 import type { SurfacePick } from './scene-surface-pick'
 
@@ -112,6 +113,23 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
     zHeldRef, zdragRef, zdragInputsRef, wpDragRef, pendingDragRef, pendingDownRef, pendingClickArmRef, wpDownRef
   } = state
   const { wpMetersPerPixel, wpXyFromScreen, visibleGroundHeightAt } = surface
+  const groundElevation = (point: { x: number; y: number }) => {
+    const mission = missionRef.current
+    if (mission.terrainLayer) {
+      return missionGroundElevation(
+        viewer,
+        Cesium,
+        mission,
+        missionOrigin(mission),
+        point,
+      )
+    }
+    const geo = enuToLngLat(point.x, point.y, missionOrigin(mission))
+    const worldPoint = Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, 0)
+    return visibleGroundHeightAt(worldPoint)
+  }
+  const renderedHeight = (point: { x: number; y: number; z: number }) =>
+    groundElevation(point) + point.z
 
   const beginPendingPress = (e: PointerEvent, index: number, point: { x: number; y: number; z?: number }) => {
     pendingDownRef.current = { index, x: e.clientX, y: e.clientY, tool: toolRef.current }
@@ -186,8 +204,7 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
     if (wd.mode === 'z') {
       const g = enuToLngLat(wd.startX, wd.startY, missionOrigin(missionRef.current))
       const desiredZ = wd.startZ + (wd.startClientY - e.clientY) * wpMetersPerPixel()
-      const groundPoint = Cesium.Cartesian3.fromDegrees(g.lng, g.lat, Math.max(0, desiredZ))
-      const previewZ = Math.max(visibleGroundHeightAt(groundPoint), desiredZ, 0)
+      const previewZ = renderedHeight({ x: wd.startX, y: wd.startY, z: Math.max(0, desiredZ) })
       const entity = viewer.entities.getById(`ms-wp-${wd.id}`)
       const pos = entity?.position as unknown as { setValue?: (v: Cartesian3) => void } | undefined
       if (pos && typeof pos.setValue === 'function') {
@@ -195,7 +212,11 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
         updateWaypointGroundGuide(wd.id)
       }
     } else {
-      const enu = wpXyFromScreen(e.clientX, e.clientY, wd.startZ)
+      const enu = wpXyFromScreen(
+        e.clientX,
+        e.clientY,
+        renderedHeight({ x: wd.startX, y: wd.startY, z: wd.startZ }),
+      )
       if (enu && Number.isFinite(enu.x) && Number.isFinite(enu.y)) {
         // XY preview clamps to ±2000 m without rounding.
         const cx = Math.max(-2000, Math.min(2000, enu.x))
@@ -204,7 +225,11 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
         const entity = viewer.entities.getById(`ms-wp-${wd.id}`)
         const pos = entity?.position as unknown as { setValue?: (v: Cartesian3) => void } | undefined
         if (pos && typeof pos.setValue === 'function') {
-          pos.setValue(Cesium.Cartesian3.fromDegrees(g.lng, g.lat, wd.startZ))
+          pos.setValue(Cesium.Cartesian3.fromDegrees(
+            g.lng,
+            g.lat,
+            renderedHeight({ x: cx, y: cy, z: wd.startZ }),
+          ))
         }
       }
     }
@@ -223,12 +248,18 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
       let z = wd.startZ
       if (pos) {
         const carto = Cesium.Cartographic.fromCartesian(pos)
-        if (Number.isFinite(carto.height)) z = Math.max(0, carto.height, visibleGroundHeightAt(pos))
+        if (Number.isFinite(carto.height)) {
+          z = Math.max(0, carto.height - groundElevation({ x: wd.startX, y: wd.startY }))
+        }
       }
       hoverRef.current = { insert: null, pendingInsert: null }
       pickRef.current.onWaypointAltitudeChange(wd.id, z)
     } else {
-      const enu = wpXyFromScreen(clientX, clientY, wd.startZ)
+      const enu = wpXyFromScreen(
+        clientX,
+        clientY,
+        renderedHeight({ x: wd.startX, y: wd.startY, z: wd.startZ }),
+      )
       if (enu && Number.isFinite(enu.x) && Number.isFinite(enu.y)) {
         hoverRef.current = { insert: null, pendingInsert: null }
         pickRef.current.onWaypointPositionChange(wd.id, enu.x, enu.y)
@@ -249,10 +280,18 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
       const entity = viewer.entities.getById(`ms-pending-${pd.index}`)
       const pos = entity?.position as unknown as { setValue?: (v: Cartesian3) => void } | undefined
       if (pos && typeof pos.setValue === 'function') {
-        pos.setValue(Cesium.Cartesian3.fromDegrees(g.lng, g.lat, previewZ))
+        pos.setValue(Cesium.Cartesian3.fromDegrees(
+          g.lng,
+          g.lat,
+          renderedHeight({ x: pd.startX, y: pd.startY, z: previewZ }),
+        ))
       }
     } else {
-      const enu = wpXyFromScreen(e.clientX, e.clientY, pd.startZ)
+      const enu = wpXyFromScreen(
+        e.clientX,
+        e.clientY,
+        renderedHeight({ x: pd.startX, y: pd.startY, z: pd.startZ }),
+      )
       if (enu && Number.isFinite(enu.x) && Number.isFinite(enu.y)) {
         // Pending XY preview clamps to ±2000 m and rounds to 0.1 m.
         const cx = Math.max(-2000, Math.min(2000, Math.round(enu.x * 10) / 10))
@@ -263,7 +302,11 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
         const entity = viewer.entities.getById(`ms-pending-${pd.index}`)
         const pos = entity?.position as unknown as { setValue?: (v: Cartesian3) => void } | undefined
         if (pos && typeof pos.setValue === 'function') {
-          pos.setValue(Cesium.Cartesian3.fromDegrees(g.lng, g.lat, pd.startZ))
+          pos.setValue(Cesium.Cartesian3.fromDegrees(
+            g.lng,
+            g.lat,
+            renderedHeight({ x: cx, y: cy, z: pd.startZ }),
+          ))
         }
       }
     }
@@ -276,7 +319,7 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
         const py = idx === pd.index ? pd.currentY : p.y
         const pz = idx === pd.index ? pd.currentZ : (typeof p.z === 'number' ? p.z : defAlt)
         const g = enuToLngLat(px, py, missionOrigin(missionRef.current))
-        flat.push(g.lng, g.lat, pz)
+        flat.push(g.lng, g.lat, renderedHeight({ x: px, y: py, z: pz }))
       })
       const poly = lineEntity.polyline as unknown as { positions?: { setValue?: (v: Cartesian3[]) => void } } | undefined
       if (poly && poly.positions && typeof poly.positions.setValue === 'function') {
@@ -296,11 +339,20 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
       let z = pd.startZ
       if (pos) {
         const carto = Cesium.Cartographic.fromCartesian(pos)
-        if (Number.isFinite(carto.height)) z = Math.max(0, Math.round(carto.height * 100) / 100)
+        if (Number.isFinite(carto.height)) {
+          z = Math.max(
+            0,
+            Math.round((carto.height - groundElevation({ x: pd.startX, y: pd.startY })) * 100) / 100,
+          )
+        }
       }
       pickRef.current.onPendingAltitudeChange?.(pd.index, z)
     } else {
-      const enu = wpXyFromScreen(clientX, clientY, pd.startZ)
+      const enu = wpXyFromScreen(
+        clientX,
+        clientY,
+        renderedHeight({ x: pd.startX, y: pd.startY, z: pd.startZ }),
+      )
       if (enu && Number.isFinite(enu.x) && Number.isFinite(enu.y)) {
         // Pending commit rounds to 0.1 m after the ±2000 m clamp.
         const cx = Math.max(-2000, Math.min(2000, Math.round(enu.x * 10) / 10))
@@ -320,8 +372,7 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
     const wp = missionRef.current.waypoints.find((w) => w.id === zdrag.id)
     if (wp) {
       const g = enuToLngLat(wp.x, wp.y, missionOrigin(missionRef.current))
-      const groundPoint = Cesium.Cartesian3.fromDegrees(g.lng, g.lat, Math.max(0, desiredZ))
-      const previewZ = Math.max(visibleGroundHeightAt(groundPoint), desiredZ, 0)
+      const previewZ = renderedHeight({ x: wp.x, y: wp.y, z: Math.max(0, desiredZ) })
       const entity = viewer.entities.getById(`ms-wp-${zdrag.id}`)
       const pos = entity?.position as unknown as { setValue?: (v: Cartesian3) => void } | undefined
       if (pos && typeof pos.setValue === 'function') {
@@ -346,7 +397,10 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
       let z = zdrag.startZ
       if (pos) {
         const carto = Cesium.Cartographic.fromCartesian(pos)
-        if (Number.isFinite(carto.height)) z = Math.max(0, carto.height, visibleGroundHeightAt(pos))
+        const waypoint = missionRef.current.waypoints.find((w) => w.id === zdrag.id)
+        if (Number.isFinite(carto.height) && waypoint) {
+          z = Math.max(0, carto.height - groundElevation({ x: waypoint.x, y: waypoint.y }))
+        }
       }
       hoverRef.current = { insert: null, pendingInsert: null }
       pickRef.current.onWaypointAltitudeChange(zdrag.id, z)
@@ -357,7 +411,11 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
         const entity = viewer.entities.getById(`ms-wp-${zdrag.id}`)
         const wpos = entity?.position as unknown as { setValue?: (v: Cartesian3) => void } | undefined
         if (wpos && typeof wpos.setValue === 'function') {
-          wpos.setValue(Cesium.Cartesian3.fromDegrees(g.lng, g.lat, wp.z))
+          wpos.setValue(Cesium.Cartesian3.fromDegrees(
+            g.lng,
+            g.lat,
+            renderedHeight({ x: wp.x, y: wp.y, z: wp.z }),
+          ))
         }
       }
     }

@@ -16,6 +16,7 @@ import {
   type StudioMission,
 } from "@/domain/mission-model";
 import { computeDerivedTransfers } from "@/domain/transfer-planner";
+import { resolveDroneCameraProfile } from "@/features/library/database/drone-camera-catalog";
 import type { SimEventItem, SimLeg, SimPlan } from "./simulation-types";
 
 const DWELL_S: Record<string, number> = {
@@ -78,10 +79,11 @@ export function buildSimPlan(
   const authored = norm.waypoints.filter(
     (w) => !w.generatedByArea && !w.generatedByAvoid,
   );
+  const cameraProfile = resolveDroneCameraProfile(norm.droneId, norm.vehicle);
   const areas = (norm.areas ?? [])
     .filter((a) => isValidRing(a.points))
     .filter(
-      (area) => (area.scanLines ?? generateAreaScan(area)).flat().length > 0,
+      (area) => (area.scanLines ?? generateAreaScan(area, cameraProfile)).flat().length > 0,
     );
   const routeById = new Map(routes.map((route) => [route.id, route]));
   const areaById = new Map(areas.map((area) => [area.id, area]));
@@ -199,7 +201,7 @@ export function buildSimPlan(
     if (area) {
       const scanPoints = generateAreaTraversal(
         area,
-        area.scanLines ?? generateAreaScan(area),
+        area.scanLines ?? generateAreaScan(area, cameraProfile),
       );
       if (scanPoints.length === 0) continue;
       const generatedWaypoints = norm.waypoints

@@ -226,14 +226,22 @@ const SEARCH_RESULT_ENTITY_ID = 'ms-search-result'
 export function syncSearchMarkerEntities(
   viewer: Viewer,
   Cesium: CesiumNS,
-  marker: { latitude: number; longitude: number; label: string } | null | undefined
+  marker: { latitude: number; longitude: number; label: string } | null | undefined,
+  groundElevationM?: number,
 ): void {
   if (viewer.isDestroyed()) return
   viewer.entities.removeById(SEARCH_RESULT_ENTITY_ID)
   if (!marker) return
+  const groundElevation = groundElevationM ?? viewer.scene.globe.getHeight(
+    Cesium.Cartographic.fromDegrees(marker.longitude, marker.latitude),
+  ) ?? 0
   viewer.entities.add({
     id: SEARCH_RESULT_ENTITY_ID,
-    position: Cesium.Cartesian3.fromDegrees(marker.longitude, marker.latitude, 1.5),
+    position: Cesium.Cartesian3.fromDegrees(
+      marker.longitude,
+      marker.latitude,
+      groundElevation + 1.5,
+    ),
     point: {
       pixelSize: 13,
       color: safeColor(Cesium, themeColor('--primary'), '--primary', 1),

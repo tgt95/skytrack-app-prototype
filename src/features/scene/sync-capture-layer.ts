@@ -17,6 +17,7 @@ import {
 } from '@/features/library/database/drone-camera-catalog'
 import type { DroneCameraProfile } from '@/features/library/database/drone-store-types'
 import { MOCK_FOOTPRINT_RENDER_LIFT_M, enuToLngLat } from './mission-scene-helpers'
+import { missionRenderedHeight } from './mission-ground-elevation'
 import {
   clipRayEndpoint,
   computeClippedSweepEnu,
@@ -65,16 +66,24 @@ const IMAGE_CORNERS = [
 const SURFACE_SWEEP_MIN_DOWNWARD = 0.05
 
 function toCartesian(
+  viewer: Viewer,
   Cesium: CesiumNS,
+  mission: StudioMission,
   geoOrigin: ReturnType<typeof missionOrigin>,
   point: Enu3D,
 ) {
   const pos = enuToLngLat(point.x, point.y, geoOrigin)
-  return Cesium.Cartesian3.fromDegrees(pos.lng, pos.lat, point.z)
+  return Cesium.Cartesian3.fromDegrees(
+    pos.lng,
+    pos.lat,
+    missionRenderedHeight(viewer, Cesium, mission, geoOrigin, point),
+  )
 }
 
 function buildBeamGeometry(
+  viewer: Viewer,
   Cesium: CesiumNS,
+  mission: StudioMission,
   geoOrigin: ReturnType<typeof missionOrigin>,
   waypoint: Waypoint,
   forward: EnuPoint,
@@ -85,7 +94,11 @@ function buildBeamGeometry(
 ) {
   const geo = enuToLngLat(waypoint.x, waypoint.y, geoOrigin)
   const originEnu: Enu3D = { x: waypoint.x, y: waypoint.y, z: waypoint.z }
-  const origin = Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, waypoint.z)
+  const origin = Cesium.Cartesian3.fromDegrees(
+    geo.lng,
+    geo.lat,
+    missionRenderedHeight(viewer, Cesium, mission, geoOrigin, waypoint),
+  )
   const groundZ = MOCK_FOOTPRINT_RENDER_LIFT_M
   const gimbalRot = { rollDeg: gimbalAngles.roll, yawDeg: gimbalAngles.yaw }
   const rawCenterRay = getMockCameraRayEnu(forward, gimbalAngles.pitch, 0, 0, gimbalRot)
@@ -128,15 +141,19 @@ function buildBeamGeometry(
         groundZ,
         maxGroundLengthM,
       )
-      rayEnds = clipped.rayEnds.map((pt) => toCartesian(Cesium, geoOrigin, pt))
+      rayEnds = clipped.rayEnds.map((pt) =>
+        toCartesian(viewer, Cesium, mission, geoOrigin, pt),
+      )
       base = rayEnds
       faces = clipped.faces.map((face) =>
-        face.map((pt) => toCartesian(Cesium, geoOrigin, pt)),
+        face.map((pt) => toCartesian(viewer, Cesium, mission, geoOrigin, pt)),
       )
       groundFootprint = clipped.groundFootprint.map((pt) =>
-        toCartesian(Cesium, geoOrigin, pt),
+        toCartesian(viewer, Cesium, mission, geoOrigin, pt),
       )
-      farCap = clipped.farCap.map((pt) => toCartesian(Cesium, geoOrigin, pt))
+      farCap = clipped.farCap.map((pt) =>
+        toCartesian(viewer, Cesium, mission, geoOrigin, pt),
+      )
     } else {
       const dist =
         maxGroundLengthM === null
@@ -147,7 +164,9 @@ function buildBeamGeometry(
         y: waypoint.y + ray.y * dist,
         z: Math.max(0.5, waypoint.z + ray.z * dist),
       }))
-      base = baseEnu.map((pt) => toCartesian(Cesium, geoOrigin, pt))
+      base = baseEnu.map((pt) =>
+        toCartesian(viewer, Cesium, mission, geoOrigin, pt),
+      )
       rayEnds = base
       faces = base.map((corner, face) => [
         origin,
@@ -189,9 +208,17 @@ function buildBeamGeometry(
     centerAxisStart = Cesium.Cartesian3.fromDegrees(
       splitGeo.lng,
       splitGeo.lat,
-      waypoint.z + dz * splitT,
+      missionRenderedHeight(viewer, Cesium, mission, geoOrigin, {
+        x: waypoint.x + dx * splitT,
+        y: waypoint.y + dy * splitT,
+        z: waypoint.z + dz * splitT,
+      }),
+    );
+    centerAxisEnd = Cesium.Cartesian3.fromDegrees(
+      endGeo.lng,
+      endGeo.lat,
+      missionRenderedHeight(viewer, Cesium, mission, geoOrigin, endEnu),
     )
-    centerAxisEnd = Cesium.Cartesian3.fromDegrees(endGeo.lng, endGeo.lat, endEnu.z)
   }
 
   return {
@@ -220,9 +247,8 @@ export function syncCaptureEntities({
   footprintOpacity,
 }: SyncCaptureEntitiesParams): Map<string, FrustumGeometry> {
   const geoOrigin = missionOrigin(mission)
-  const beamFov = computeCameraBeamTanHalfFov(
-    cameraProfile ?? resolveDroneCameraProfile(mission.droneId, mission.vehicle),
-  )
+  const resolvedCameraProfile = cameraProfile ?? resolveDroneCameraProfile(mission.droneId, mission.vehicle)
+  const beamFov = computeCameraBeamTanHalfFov(resolvedCameraProfile)
   const frustumGeomMap = new Map<string, FrustumGeometry>()
   const gimbalAnglesByAction = getEffectiveGimbalAnglesByAction(mission)
   removeSceneEntitiesInLayer(viewer.entities, 'capture')
@@ -270,11 +296,8 @@ export function syncCaptureEntities({
       showPhotoMarkers &&
       (focusedPhotoWaypointId === null || selectedCapture)
     const footprintEnu = projectMockReconFootprintToGround(
-      waypoint,
-      forward,
-      gimbalAngles.pitch,
-      0,
-      { rollDeg: gimbalAngles.roll, yawDeg: gimbalAngles.yaw },
+      waypoint, forward, gimbalAngles.pitch, 0,
+      { rollDeg: gimbalAngles.roll, yawDeg: gimbalAngles.yaw }, resolvedCameraProfile,
     )
     const footprintGround =
       footprintEnu?.map((point) => {
@@ -282,7 +305,10 @@ export function syncCaptureEntities({
         return Cesium.Cartesian3.fromDegrees(
           ground.lng,
           ground.lat,
-          MOCK_FOOTPRINT_RENDER_LIFT_M,
+          missionRenderedHeight(viewer, Cesium, mission, geoOrigin, {
+            ...point,
+            z: MOCK_FOOTPRINT_RENDER_LIFT_M,
+          }),
         )
       }) ?? null
 
@@ -293,7 +319,9 @@ export function syncCaptureEntities({
 
     if (selectedCapture) {
       const beam = buildBeamGeometry(
+        viewer,
         Cesium,
+        mission,
         geoOrigin,
         waypoint,
         forward,
@@ -394,7 +422,9 @@ export function syncCaptureEntities({
       })
     } else if (showThisPhotoMarker) {
       const compact = buildBeamGeometry(
+        viewer,
         Cesium,
+        mission,
         geoOrigin,
         waypoint,
         forward,
@@ -403,7 +433,9 @@ export function syncCaptureEntities({
         null,
       )
       const expanded = buildBeamGeometry(
+        viewer,
         Cesium,
+        mission,
         geoOrigin,
         waypoint,
         forward,

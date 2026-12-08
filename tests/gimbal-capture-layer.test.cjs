@@ -3,7 +3,10 @@ const assert = require("node:assert/strict");
 const {
   doesGimbalActionAffectWaypoint,
   emptyMission,
+  getAreaScanSpacingM,
   getMockCameraRayEnu,
+  getMockReconGsdCmPerPx,
+  projectMockReconFootprintToGround,
 } = require("../src/domain/mission-model.ts");
 const {
   syncCaptureEntities,
@@ -52,6 +55,11 @@ const Cesium = {
       return { lng, lat, height };
     },
   },
+  Cartographic: {
+    fromDegrees(lng, lat) {
+      return { longitude: lng, latitude: lat, height: 0 };
+    },
+  },
   Color: {
     fromCssColorString(value) {
       return color(value);
@@ -65,6 +73,13 @@ const Cesium = {
 function createFakeViewer() {
   const list = [];
   return {
+    scene: {
+      globe: {
+        getHeight() {
+          return 0;
+        },
+      },
+    },
     entities: {
       values: list,
       add(entity) {
@@ -523,4 +538,41 @@ test("drone seed catalog covers all 7 drones and drives distinct beam FOV per ca
   const spanM4E = renderSpanLng("matrice-4e", "DJI Matrice 4 Series");
   const spanAir2S = renderSpanLng("dji-air-2s", "DJI Air 2S");
   assert.ok(spanX500 < spanM4E && spanM4E < spanAir2S);
+});
+
+test("GSD, Area scan spacing, and 2D ground footprint use active drone camera profile specs", () => {
+  const x500Cam = resolveDroneCameraProfile("x500-livox", "Drone x500 Livox Mid 360");
+  const m4eCam = resolveDroneCameraProfile("matrice-4e", "DJI Matrice 4 Series");
+  const air2sCam = resolveDroneCameraProfile("dji-air-2s", "DJI Air 2S");
+
+  assert.equal(x500Cam.sensorWidthMm, 17.3);
+  assert.equal(x500Cam.focalLengthMm, 24.03);
+  assert.equal(x500Cam.resolutionWidthPx, 1920);
+  // 30m * 100 * 17.3 / (24.03 * 1920) ≈ 1.125 cm/px
+  assert.ok(Math.abs(getMockReconGsdCmPerPx(30, x500Cam) - 1.125) < 0.01);
+  // 30m * 100 * 17.3 / (12.29 * 5280) ≈ 0.800 cm/px
+  assert.ok(Math.abs(getMockReconGsdCmPerPx(30, m4eCam) - 0.8) < 0.01);
+  // 30m * 100 * 13.2 / (8.38 * 5472) ≈ 0.864 cm/px
+  assert.ok(Math.abs(getMockReconGsdCmPerPx(30, air2sCam) - 0.864) < 0.01);
+
+  const area = {
+    lineSpacingM: 6,
+    reconnaissance: { enabled: true, altitudeM: 30, sideOverlapPct: 50, frontOverlapPct: 50 },
+  };
+  const spacingX500 = getAreaScanSpacingM(area, x500Cam);
+  const spacingM4E = getAreaScanSpacingM(area, m4eCam);
+  assert.ok(spacingX500 < spacingM4E);
+
+  // Non-square sensor profile projects a rectangular footprint matching 3D beam FOV aspect.
+  const fp = projectMockReconFootprintToGround(
+    { x: 0, y: 0, z: 30 },
+    { x: 0, y: 1 },
+    -90,
+    0,
+    {},
+    x500Cam,
+  );
+  const widthM = Math.abs(fp[1].x - fp[0].x);
+  const heightM = Math.abs(fp[0].y - fp[3].y);
+  assert.ok(Math.abs(widthM / heightM - x500Cam.sensorWidthMm / x500Cam.sensorHeightMm) < 1e-3);
 });

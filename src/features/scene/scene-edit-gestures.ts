@@ -14,7 +14,13 @@
    idempotent. Viewer creation/destruction stays with MissionScene. */
 
 import type { Cartesian2, Viewer } from 'cesium'
-import { getMissionRoutes, type SceneSelection, type SceneTool, type StudioMission } from '@/domain/mission-model'
+import {
+  getMissionRoutes,
+  type MissionGroupRef,
+  type SceneSelection,
+  type SceneTool,
+  type StudioMission,
+} from '@/domain/mission-model'
 import {
   avoidHandleId, isWaypointGroundGuideEntity, pendingPointIndex, photoWaypointId, waypointId
 } from './mission-scene-helpers'
@@ -28,7 +34,6 @@ import {
   type WaypointDownState, type WaypointDragState, type ZDragState
 } from './scene-point-drag'
 import { createSurfacePick } from './scene-surface-pick'
-import { translateMissionGroup, type MissionGroupRef } from '@/domain/mission-model'
 import { SCENE_POINTER_DRAG_THRESHOLD_PX } from './scene-gesture-thresholds'
 
 type CesiumNS = typeof import('cesium')
@@ -66,9 +71,6 @@ export interface ScenePickCallbacks {
   onPendingAltitudeChange?: (index: number, z: number) => void
   onInsertPendingPoint?: (index: number, point: { x: number; y: number; z: number }) => void
   onRemovePendingPoint?: (index: number) => void
-  onGroupMovePreview: (mission: StudioMission) => void
-  onGroupMoveCommit: (mission: StudioMission, label: string) => void
-  onGroupMoveCancel: () => void
 }
 
 interface SceneEditStateRefs {
@@ -149,7 +151,6 @@ export function createEditGestures(deps: {
     worldTerrainTrianglesRef,
     abortZdrag, abortWpDrag, abortPendingDrag
   } = deps.state
-
   /* Extracted owners. Each receives ref objects (never ref.current) and the
      stable Viewer/Cesium pair; they hold no listeners or lifecycle. */
   const surfacePick = createSurfacePick({
@@ -200,10 +201,6 @@ export function createEditGestures(deps: {
     surface: surfacePick
   })
 
-  let groupDrag: {
-    group: MissionGroupRef; base: StudioMission; startX: number; startY: number;
-    startClientX: number; startClientY: number; moved: boolean
-  } | null = null
   const groupFromEntity = (raw: string): MissionGroupRef | null => {
     const route = /^ms-route-(?!len-|insert-|transfer-)(.+)$/.exec(raw)
     if (route) return { kind: 'route', id: route[1] }
@@ -237,7 +234,7 @@ export function createEditGestures(deps: {
 
   const hooks: EditGestureHooks = {
     isZPressActive: () => zdragRef.current !== null,
-    hasActiveEditDrag: () => zdragRef.current !== null || wpDragRef.current !== null || pendingDragRef.current !== null || groupDrag !== null || avoidHeightDrag.isActive(),
+    hasActiveEditDrag: () => zdragRef.current !== null || wpDragRef.current !== null || pendingDragRef.current !== null || avoidHeightDrag.isActive(),
     classifyCandidatePress: (e, raw) => {
       // Background-only allowlist: grid, route line,
       // leg labels and the drawing plane. Every other mission entity
@@ -255,15 +252,9 @@ export function createEditGestures(deps: {
         } else {
           pickRef.current.onPickZone(group.kind, group.id)
         }
-        // Area and Route geometry remains selectable, but its outline must
-        // never start a whole-group move. Claim the press so native camera
-        // gestures stay frozen; the existing LEFT_CLICK selection still runs.
-        if (group.kind === 'area' || group.kind === 'route') return 'hold'
-        const start = surfacePick.wpXyFromScreen(e.clientX, e.clientY, 0)
-        if (start) {
-          groupDrag = { group, base: missionRef.current, startX: start.x, startY: start.y, startClientX: e.clientX, startClientY: e.clientY, moved: false }
-          return 'hold'
-        }
+        // Keep group selection, but claim the press so its outline cannot
+        // start a whole-group map drag. Point and height handles own editing.
+        return 'hold'
       }
       const pendingPressIdx = toolRef.current === 'route' ? pendingPointIndex(raw) : null
       if (pendingPressIdx !== null && pendingPointsRef.current[pendingPressIdx]) {
@@ -298,21 +289,6 @@ export function createEditGestures(deps: {
       wpDownRef.current = null
     },
     advanceEditDrag: (e) => {
-      if (groupDrag) {
-        if (!groupDrag.moved) {
-          const dx = e.clientX - groupDrag.startClientX
-          const dy = e.clientY - groupDrag.startClientY
-          if (dx * dx + dy * dy < 16) return
-          groupDrag.moved = true
-          dragState.dragged = true
-          try { viewer.canvas.setPointerCapture(e.pointerId) } catch { /* ignore */ }
-          viewer.canvas.style.cursor = 'move'
-        }
-        const point = surfacePick.wpXyFromScreen(e.clientX, e.clientY, 0)
-        if (!point) return
-        pickRef.current.onGroupMovePreview(translateMissionGroup(groupDrag.base, groupDrag.group, { x: point.x - groupDrag.startX, y: point.y - groupDrag.startY }))
-        return
-      }
       // Drag mode was captured at pointer-down and stays stable even if
       // the parent switches tools mid-gesture.
       // Edit-press: native camera stays frozen. A waypoint press either
@@ -359,21 +335,6 @@ export function createEditGestures(deps: {
       pointDrag.previewWpDrag(e)
     },
     resolveEditPointer: (e) => {
-      if (groupDrag) {
-        const drag = groupDrag
-        groupDrag = null
-        if (drag.moved) {
-          const point = surfacePick.wpXyFromScreen(e.clientX, e.clientY, 0)
-          if (!point) {
-            pickRef.current.onGroupMoveCancel()
-            return
-          }
-          const next = translateMissionGroup(drag.base, drag.group, { x: point.x - drag.startX, y: point.y - drag.startY })
-          const name = drag.group.kind === 'area' ? 'Area' : drag.group.kind === 'avoid' ? 'Avoidance zone' : 'Route'
-          pickRef.current.onGroupMoveCommit(next, `${name} moved in XY; altitude and members preserved.`)
-        }
-        return
-      }
       // Waypoint or pending drag resolves on pointerup.
       if (pendingDragRef.current) {
         if (pendingDragRef.current.moved) pointDrag.commitPendingDrag(e.clientX, e.clientY)
@@ -388,8 +349,6 @@ export function createEditGestures(deps: {
       // Pointer cancel: never commit a partial drag; restore preview.
       abortPendingDrag()
       abortWpDrag()
-      if (groupDrag?.moved) pickRef.current.onGroupMoveCancel()
-      groupDrag = null
       abortZdrag()
       avoidHeightDrag.cancel()
       zHeldRef.current = false
@@ -397,8 +356,6 @@ export function createEditGestures(deps: {
     escAbortEdits: () => {
       abortPendingDrag()
       abortWpDrag()
-      if (groupDrag?.moved) pickRef.current.onGroupMoveCancel()
-      groupDrag = null
       abortZdrag()
       avoidHeightDrag.cancel()
       zHeldRef.current = false
@@ -407,8 +364,6 @@ export function createEditGestures(deps: {
     abortForBlur: () => {
       abortPendingDrag()
       abortWpDrag()
-      if (groupDrag?.moved) pickRef.current.onGroupMoveCancel()
-      groupDrag = null
       abortZdrag()
       avoidHeightDrag.cancel()
       zHeldRef.current = false

@@ -12,6 +12,7 @@ import {
   type SceneTool, type StudioMission
 } from '@/domain/mission-model'
 import { enuToLngLat, lngLatToEnu } from './mission-scene-helpers'
+import { missionGroundElevation, missionRenderedHeight } from './mission-ground-elevation'
 
 type CesiumNS = typeof import('cesium')
 type MutableRef<T> = { current: T }
@@ -104,7 +105,16 @@ export function createSurfacePick(deps: SurfacePickDeps): SurfacePick {
     const ray = viewer.camera.getPickRay(position)
     if (!ray) return undefined
     const originGeo = missionOrigin(missionRef.current)
-    const planePoint = Cesium.Cartesian3.fromDegrees(originGeo.lng, originGeo.lat, drawingPlaneAltitude(activeTool))
+    const mission = missionRef.current
+    const planePoint = Cesium.Cartesian3.fromDegrees(
+      originGeo.lng,
+      originGeo.lat,
+      missionRenderedHeight(viewer, Cesium, mission, originGeo, {
+        x: 0,
+        y: 0,
+        z: drawingPlaneAltitude(activeTool),
+      }),
+    )
     const normal = Cesium.Ellipsoid.WGS84.geodeticSurfaceNormal(planePoint, new Cesium.Cartesian3())
     const plane = new Cesium.Plane(normal, -Cesium.Cartesian3.dot(normal, planePoint))
     const hit = Cesium.IntersectionTests.rayPlane(ray, plane, new Cesium.Cartesian3())
@@ -113,7 +123,18 @@ export function createSurfacePick(deps: SurfacePickDeps): SurfacePick {
   const visibleGroundHeightAt = (point: Cartesian3): number => {
     const cartographic = Cesium.Cartographic.fromCartesian(point)
     if (!cartographic || !Number.isFinite(cartographic.longitude) || !Number.isFinite(cartographic.latitude)) return 0
-    let groundHeight = viewer.scene.globe.getHeight(cartographic) ?? 0
+    const geo = {
+      lng: (cartographic.longitude * 180) / Math.PI,
+      lat: (cartographic.latitude * 180) / Math.PI,
+    }
+    const enu = lngLatToEnu(geo.lng, geo.lat, missionOrigin(missionRef.current))
+    let groundHeight = missionGroundElevation(
+      viewer,
+      Cesium,
+      missionRef.current,
+      missionOrigin(missionRef.current),
+      enu,
+    )
     // Local terrain fixtures are mesh overlays rather than Cesium
     // terrain tiles, so include their radial surface intersection.
     const normal = Cesium.Ellipsoid.WGS84.geodeticSurfaceNormal(point, new Cesium.Cartesian3())

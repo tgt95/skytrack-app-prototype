@@ -1,7 +1,7 @@
 import { getMissionEnd, getMissionLandingPoint, getMissionStart } from "@/domain/mission-model";
 import { enuToLngLat } from "./mission-scene-helpers";
 import type { CommittedEntityContext } from "./committed-entity-context";
-import { missionGroundElevation } from "./mission-ground-elevation";
+import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-elevation";
 
 /** Add the Home point and its departure/return connectors. */
 export function addHomeConnectorEntities({
@@ -21,6 +21,9 @@ export function addHomeConnectorEntities({
     origin,
     home,
   );
+  const landingGeo = enuToLngLat(landing.x, landing.y, origin);
+  const renderedHeight = (point: { x: number; y: number; z: number }) =>
+    missionRenderedHeight(viewer, Cesium, mission, origin, point);
   viewer.entities.add({
     id: "ms-home-point",
     name: "Drone Home point",
@@ -58,7 +61,7 @@ export function addHomeConnectorEntities({
   const departurePoints = [homeGround, homeLaunch, missionStart].flatMap(
     (point) => {
       const geo = enuToLngLat(point.x, point.y, origin);
-      return [geo.lng, geo.lat, point.z];
+      return [geo.lng, geo.lat, renderedHeight(point)];
     },
   );
   viewer.entities.add({
@@ -76,12 +79,15 @@ export function addHomeConnectorEntities({
   });
   const lastMissionPoint = getMissionEnd(mission);
   if (mission.returnHomeOnEnd && lastMissionPoint) {
-    const landingGeo = enuToLngLat(landing.x, landing.y, origin);
     if (landing.x !== home.x || landing.y !== home.y) {
       viewer.entities.add({
         id: "ms-home-safe-landing",
         name: "Safe return landing point",
-        position: Cesium.Cartesian3.fromDegrees(landingGeo.lng, landingGeo.lat, 0.8),
+        position: Cesium.Cartesian3.fromDegrees(
+          landingGeo.lng,
+          landingGeo.lat,
+          renderedHeight({ x: landing.x, y: landing.y, z: 0.8 }),
+        ),
         point: { pixelSize: 16, color: cssColor("--success", 1), outlineColor: Cesium.Color.WHITE, outlineWidth: 3, disableDepthTestDistance: Number.POSITIVE_INFINITY },
         label: { text: "LAND", font: "700 10px sans-serif", fillColor: Cesium.Color.WHITE, showBackground: true, backgroundColor: cssColor("--success", 0.92), backgroundPadding: new Cesium.Cartesian2(6, 3), pixelOffset: new Cesium.Cartesian2(0, -23), disableDepthTestDistance: Number.POSITIVE_INFINITY },
       });
@@ -92,7 +98,7 @@ export function addHomeConnectorEntities({
       landingGround,
     ].flatMap((point) => {
       const geo = enuToLngLat(point.x, point.y, origin);
-      return [geo.lng, geo.lat, point.z];
+      return [geo.lng, geo.lat, renderedHeight(point)];
     });
     viewer.entities.add({
       id: "ms-home-return",

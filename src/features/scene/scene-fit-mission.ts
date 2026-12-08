@@ -1,6 +1,7 @@
 import type { Viewer } from "cesium";
 import { missionOrigin, type StudioMission } from "@/domain/mission-model";
 import { enuToLngLat } from "./mission-scene-helpers";
+import { missionRenderedHeight } from "./mission-ground-elevation";
 
 type CesiumNS = typeof import("cesium");
 
@@ -18,7 +19,11 @@ export function fitMission(
   ];
   const pts = missionPoints.map((point) => {
     const geo = enuToLngLat(point.x, point.y, snapOrigin);
-    const height = "z" in point && typeof point.z === "number" ? point.z : 0;
+    const height = missionRenderedHeight(viewer, Cesium, missionSnap, snapOrigin, {
+      x: point.x,
+      y: point.y,
+      z: "z" in point && typeof point.z === "number" ? point.z : 0,
+    });
     return Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, height);
   });
 

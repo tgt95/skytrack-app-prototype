@@ -16,6 +16,8 @@ import {
   type AvoidZone, type MissionArea, type SceneTool, type StudioMission
 } from '@/domain/mission-model'
 import { checkMarkerImage, enuToLngLat, plusMarkerImage, safeColor, themeColor, type SceneToken } from './mission-scene-helpers'
+import { missionRenderedHeight } from './mission-ground-elevation'
+import { resolveDroneCameraProfile } from '@/features/library/database/drone-camera-catalog'
 
 type CesiumNS = typeof import('cesium')
 
@@ -34,6 +36,8 @@ export function syncDraftOverlay(
   showPlane: boolean
 ) {
   const origin = missionOrigin(missionSnap)
+  const renderedHeight = (point: { x: number; y: number; z: number }) =>
+    missionRenderedHeight(viewer, Cesium, missionSnap, origin, point)
   const cssColor = (varName: SceneToken, alpha: number): import('cesium').Color =>
     safeColor(Cesium, themeColor(varName), varName, alpha)
   /* Called separately by mission-scene.tsx (draft effect): the draft effect
@@ -56,17 +60,21 @@ export function syncDraftOverlay(
     }
     const half = 60
     const corners = [
-      enuToLngLat(cx - half, cy - half, origin),
-      enuToLngLat(cx + half, cy - half, origin),
-      enuToLngLat(cx + half, cy + half, origin),
-      enuToLngLat(cx - half, cy + half, origin)
+      { x: cx - half, y: cy - half },
+      { x: cx + half, y: cy - half },
+      { x: cx + half, y: cy + half },
+      { x: cx - half, y: cy + half }
     ]
+    const cornerGeo = corners.map((point) => ({
+      ...enuToLngLat(point.x, point.y, origin),
+      height: renderedHeight({ ...point, z: Math.max(0, rulerAlt) }),
+    }))
     viewer.entities.add({
       id: 'ms-draw-plane',
       name: 'Drawing plane',
       polygon: {
-        hierarchy: Cesium.Cartesian3.fromDegreesArray(corners.flatMap((g) => [g.lng, g.lat])),
-        height: Math.max(0, rulerAlt),
+        hierarchy: Cesium.Cartesian3.fromDegreesArrayHeights(cornerGeo.flatMap((g) => [g.lng, g.lat, g.height])),
+        perPositionHeight: true,
         material: cssColor('--primary', 0.1),
         outline: true,
         outlineColor: cssColor('--primary', 0.5),
@@ -84,11 +92,11 @@ export function syncDraftOverlay(
     const draftOutlineAlt = draftTool === 'route' ? defaultDraftAlt : defaultDraftAlt + 1
     const zoneColor: SceneToken = draftTool === 'inclusion' ? '--success' : draftTool === 'noLanding' ? '--warning' : draftTool === 'avoid' ? '--destructive' : '--primary'
     draftPoints.forEach((p, index) => {
-      const g = enuToLngLat(p.x, p.y, origin)
       const alt = typeof p.z === 'number' ? p.z : defaultDraftAlt
+      const g = enuToLngLat(p.x, p.y, origin)
       viewer.entities.add({
         id: `ms-pending-${index}`,
-        position: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, alt),
+        position: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, renderedHeight({ ...p, z: alt })),
         point: (draftTool !== 'route' && shape === 'polygon' && closeAtStart && index === 0) ? undefined : {
           pixelSize: 9,
           color: Cesium.Color.WHITE,
@@ -110,7 +118,7 @@ export function syncDraftOverlay(
       for (const p of draftPoints) {
         const g = enuToLngLat(p.x, p.y, origin)
         const alt = typeof p.z === 'number' ? p.z : draftOutlineAlt
-        flat.push(g.lng, g.lat, alt)
+        flat.push(g.lng, g.lat, renderedHeight({ ...p, z: alt }))
       }
       viewer.entities.add({
         id: 'ms-pending-line',
@@ -138,7 +146,7 @@ export function syncDraftOverlay(
           viewer.entities.add({
             id: `ms-pending-insert-${j}`,
             show: false,
-            position: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, mid.z),
+            position: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, renderedHeight(mid)),
             billboard: {
               image: plusMarkerImage(plusCss),
               width: 22,
@@ -160,7 +168,7 @@ export function syncDraftOverlay(
       const g = enuToLngLat(checkPoint.x, checkPoint.y, origin)
       viewer.entities.add({
         id: 'ms-pending-check',
-        position: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, defaultDraftAlt),
+        position: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, renderedHeight({ ...checkPoint, z: defaultDraftAlt })),
         billboard: { image: checkMarkerImage(checkCss), width: 28, height: 28, disableDepthTestDistance: Number.POSITIVE_INFINITY }
       })
     }
@@ -172,7 +180,10 @@ export function syncDraftOverlay(
       viewer.entities.add({
         id: 'ms-pending-preview-edge',
         polyline: {
-          positions: Cesium.Cartesian3.fromDegreesArrayHeights([a.lng, a.lat, draftOutlineAlt, b.lng, b.lat, draftOutlineAlt]),
+          positions: Cesium.Cartesian3.fromDegreesArrayHeights([
+            a.lng, a.lat, renderedHeight({ x: last.x, y: last.y, z: draftOutlineAlt }),
+            b.lng, b.lat, renderedHeight({ x: cursor.x, y: cursor.y, z: draftOutlineAlt }),
+          ]),
           width: 2,
           material: cssColor('--primary', 0.95),
           depthFailMaterial: new Cesium.PolylineDashMaterialProperty({ color: cssColor('--primary', 0.95) }),
@@ -186,11 +197,15 @@ export function syncDraftOverlay(
         const ring = circleFootprint(center, radius)
         const flat = ring.flatMap((p) => {
           const g = enuToLngLat(p.x, p.y, origin)
-          return [g.lng, g.lat, draftOutlineAlt]
+          return [g.lng, g.lat, renderedHeight({ ...p, z: draftOutlineAlt })]
         })
         const first = ring[0]
         const fg = enuToLngLat(first.x, first.y, origin)
-        flat.push(fg.lng, fg.lat, draftOutlineAlt)
+        flat.push(
+          fg.lng,
+          fg.lat,
+          renderedHeight({ ...first, z: draftOutlineAlt }),
+        )
         viewer.entities.add({
           id: 'ms-pending-circle-preview',
           polyline: {
@@ -212,28 +227,41 @@ export function syncDraftOverlay(
       if (radius >= 0.5) ring = circleFootprint(draftPoints[0], radius)
     }
     if (ring.length >= 3) {
-      const geo = ring.flatMap((p) => {
-        const g = enuToLngLat(p.x, p.y, origin)
-        return [g.lng, g.lat]
-      })
+      const ringCenter = ring.reduce(
+        (center, point) => ({
+          x: center.x + point.x / ring.length,
+          y: center.y + point.y / ring.length,
+        }),
+        { x: 0, y: 0 },
+      )
       viewer.entities.add({
         id: 'ms-pending-zone-fill',
         polygon: {
-          hierarchy: Cesium.Cartesian3.fromDegreesArray(geo),
-          height: draftOutlineAlt,
-          extrudedHeight: draftTool === 'avoid' || draftTool === 'inclusion' ? draftOutlineAlt + Math.max(1, draftTool === 'inclusion' ? 120 : avoidSettings.heightM ?? 15) : undefined,
+        hierarchy: Cesium.Cartesian3.fromDegreesArrayHeights(
+          ring.flatMap((point) => {
+            const g = enuToLngLat(point.x, point.y, origin)
+            return [g.lng, g.lat, renderedHeight({ ...point, z: draftOutlineAlt })]
+          }),
+        ),
+        perPositionHeight: true,
+        extrudedHeight: draftTool === 'avoid' || draftTool === 'inclusion'
+          ? renderedHeight({ ...ringCenter, z: draftOutlineAlt }) + Math.max(1, draftTool === 'inclusion' ? 120 : avoidSettings.heightM ?? 15)
+          : undefined,
           material: cssColor(zoneColor, 0.1),
           outline: false
         }
       })
       if (draftTool === 'area') {
         const previewArea = { points: ring, ...areaSettings }
-        const lanes = generateAreaScan(previewArea)
+        const lanes = generateAreaScan(
+          previewArea,
+          resolveDroneCameraProfile(missionSnap.droneId, missionSnap.vehicle),
+        )
         const traversal = generateAreaTraversal(previewArea, lanes)
         if (traversal.length >= 2) {
           const flat = traversal.flatMap((point) => {
             const g = enuToLngLat(point.x, point.y, origin)
-            return [g.lng, g.lat, draftOutlineAlt + 0.1]
+            return [g.lng, g.lat, renderedHeight({ ...point, z: draftOutlineAlt + 0.1 })]
           })
           viewer.entities.add({
             id: 'ms-pending-area-traversal',

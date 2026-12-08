@@ -120,6 +120,13 @@ rotorCenters.forEach(([x, z], index) => {
   );
 });
 
+// Cesium's minimumPixelSize scales around the model origin. Put that origin at
+// the lowest vertex so zoom-driven scaling grows upward from the mission pose
+// instead of pushing the lower half of the drone through the terrain.
+drone.updateMatrixWorld(true);
+drone.position.y = -new THREE.Box3().setFromObject(drone).min.y;
+drone.updateMatrixWorld(true);
+
 const scene = new THREE.Scene();
 scene.add(drone);
 const exporter = new GLTFExporter();

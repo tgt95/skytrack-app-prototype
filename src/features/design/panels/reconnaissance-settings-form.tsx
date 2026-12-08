@@ -11,6 +11,7 @@ import {
 import { Tabs, TabsList, TabsPanel, TabsTab } from "skytrack-ui/tabs";
 import {
   getMockReconGsdCmPerPx,
+  type ReconCameraProfile,
   type ReconFlightSettings,
 } from "@/domain/mission-model";
 import {
@@ -26,6 +27,7 @@ import {
 
 interface ReconnaissanceSettingsFormProps {
   value: ReconFlightSettings;
+  cameraProfile?: ReconCameraProfile;
   onChange: (value: ReconFlightSettings) => void;
   showFlightPattern?: boolean;
   altitudeReference?: "AGL";
@@ -213,6 +215,7 @@ function ReconSlider({
 
 export function ReconnaissanceSettingsForm({
   value,
+  cameraProfile,
   onChange,
   showFlightPattern = false,
   altitudeReference,
@@ -296,7 +299,7 @@ export function ReconnaissanceSettingsForm({
                 : label;
             const fieldHint =
               key === "altitudeM"
-                ? `Resolution estimate: GSD ${formatResolution(getMockReconGsdCmPerPx(value.altitudeM), unitSystem)}`
+                ? `Resolution estimate: GSD ${formatResolution(getMockReconGsdCmPerPx(value.altitudeM, cameraProfile), unitSystem)}`
                 : hint;
             return (
               <ReconSlider

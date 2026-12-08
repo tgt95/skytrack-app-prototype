@@ -19,8 +19,10 @@ import {
   safeColor,
   themeColor,
 } from "./mission-scene-helpers";
+import { missionRenderedHeight } from "./mission-ground-elevation";
 import { removeSceneEntitiesInLayer } from "./scene-entity-ownership";
 import { resolveFirstCaptureGimbalAngles } from "./resolve-capture-gimbal-angles";
+import { resolveDroneCameraProfile } from "@/features/library/database/drone-camera-catalog";
 import {
   createEditGestures,
   type EditGestureHooks,
@@ -329,6 +331,7 @@ export function startMissionSceneRuntime(
 
       let lastVehiclePosition: { x: number; y: number; z: number } | null =
         null;
+      let lastVehicleCartesian: import("cesium").Cartesian3 | null = null;
       let lastVehicleHeading: number | null = null;
       let lastVehicleVisible = false;
       let lastDroneModelState: MissionDroneModelState = droneModelState;
@@ -397,11 +400,9 @@ export function startMissionSceneRuntime(
                 waypoint,
               )!;
               const groundEnu = projectMockReconFootprintToGround(
-                waypoint,
-                { x: dx / length, y: dy / length },
-                gimbalAngles.pitch,
-                0,
+                waypoint, { x: dx / length, y: dy / length }, gimbalAngles.pitch, 0,
                 { rollDeg: gimbalAngles.roll, yawDeg: gimbalAngles.yaw },
+                resolveDroneCameraProfile(currentMission.droneId, currentMission.vehicle),
               );
               if (groundEnu) {
                 const ground = groundEnu.map((point) => {
@@ -413,7 +414,13 @@ export function startMissionSceneRuntime(
                   return Cesium.Cartesian3.fromDegrees(
                     geo.lng,
                     geo.lat,
-                    MOCK_FOOTPRINT_RENDER_LIFT_M,
+                    missionRenderedHeight(
+                      viewer,
+                      Cesium,
+                      missionRef.current,
+                      missionOrigin(missionRef.current),
+                      { ...point, z: MOCK_FOOTPRINT_RENDER_LIFT_M },
+                    ),
                   );
                 });
                 const originGeo = enuToLngLat(
@@ -424,7 +431,13 @@ export function startMissionSceneRuntime(
                 const origin = Cesium.Cartesian3.fromDegrees(
                   originGeo.lng,
                   originGeo.lat,
-                  Math.max(0.5, waypoint.z),
+                  missionRenderedHeight(
+                    viewer,
+                    Cesium,
+                    missionRef.current,
+                    missionOrigin(missionRef.current),
+                    { ...waypoint, z: Math.max(0.5, waypoint.z) },
+                  ),
                 );
                 const scanColor = Cesium.Color.fromCssColorString("#ea4335");
                 ground.forEach((corner, cornerIndex) => {
@@ -551,7 +564,13 @@ export function startMissionSceneRuntime(
         const cartesian = Cesium.Cartesian3.fromDegrees(
           g.lng,
           g.lat,
-          Math.max(position.z, 0.3),
+          missionRenderedHeight(
+            viewer,
+            Cesium,
+            missionRef.current,
+            missionOrigin(missionRef.current),
+            { ...position, z: Math.max(position.z, 0.3) },
+          ),
         );
         const homeCartesian = homePoint?.position?.getValue(
           viewer.clock.currentTime,
@@ -576,10 +595,22 @@ export function startMissionSceneRuntime(
             position.y - lastVehiclePosition.y,
             position.z - lastVehiclePosition.z,
           ) > 0.01;
+        // Terrain sampling can resolve after the mission pose is first read.
+        // Compare the final ECEF pose too, so a terrain-height change refreshes
+        // the entity and model even when the authored ENU pose is stationary.
+        const renderedPositionChanged =
+          !lastVehicleCartesian ||
+          Cesium.Cartesian3.distance(cartesian, lastVehicleCartesian) > 0.01;
         const turned =
           lastVehicleHeading === null ||
           Math.abs(heading - lastVehicleHeading) > 0.001;
-        if (!moved && !turned && !visibilityChanged && !modelStateChanged)
+        if (
+          !moved &&
+          !renderedPositionChanged &&
+          !turned &&
+          !visibilityChanged &&
+          !modelStateChanged
+        )
           return;
         const prop = entity.position as unknown as {
           setValue?: (v: import("cesium").Cartesian3) => void;
@@ -593,6 +624,7 @@ export function startMissionSceneRuntime(
           vehicleVisible && droneModelState === "ready",
         );
         lastVehiclePosition = position;
+        lastVehicleCartesian = Cesium.Cartesian3.clone(cartesian);
         lastVehicleHeading = heading;
         lastVehicleVisible = vehicleVisible;
         lastDroneModelState = droneModelState;

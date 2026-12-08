@@ -2,6 +2,7 @@ import type { Viewer } from 'cesium'
 import { getMissionStart, missionOrigin, type StudioMission } from '@/domain/mission-model'
 import { samplePlan, type SimPlan } from '@/features/simulation/simulation'
 import { enuToLngLat } from './mission-scene-helpers'
+import { missionRenderedHeight } from './mission-ground-elevation'
 import type { MissionSceneHandle } from './mission-scene-types'
 import { fitMission } from './scene-fit-mission'
 import { zoomSceneCameraSafely } from './scene-camera-zoom'
@@ -45,7 +46,15 @@ export function createMissionSceneHandle({ viewerRef, cesiumRef, fitRef, mission
       const points = mission.waypoints.length > 0 ? mission.waypoints : [mission.spawn]
       const projected = points.flatMap((point) => {
         const geo = enuToLngLat(point.x, point.y, origin)
-        const world = Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, 0)
+        const world = Cesium.Cartesian3.fromDegrees(
+          geo.lng,
+          geo.lat,
+          missionRenderedHeight(viewer, Cesium, mission, origin, {
+            x: point.x,
+            y: point.y,
+            z: 'z' in point && typeof point.z === 'number' ? point.z : 0,
+          }),
+        )
         const screen = viewer.scene.cartesianToCanvasCoordinates(world)
         return screen && Number.isFinite(screen.x) && Number.isFinite(screen.y)
           && screen.x >= 0 && screen.x <= viewer.canvas.clientWidth
@@ -70,7 +79,11 @@ export function createMissionSceneHandle({ viewerRef, cesiumRef, fitRef, mission
       const origin = missionOrigin(missionRef.current)
       return points.map((point) => {
         const geo = enuToLngLat(point.x, point.y, origin)
-        const world = Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, point.z)
+        const world = Cesium.Cartesian3.fromDegrees(
+          geo.lng,
+          geo.lat,
+          missionRenderedHeight(viewer, Cesium, missionRef.current, origin, point),
+        )
         const screen = viewer.scene.cartesianToCanvasCoordinates(world)
         return screen && Number.isFinite(screen.x) && Number.isFinite(screen.y)
           ? { x: screen.x, y: screen.y }
@@ -156,8 +169,17 @@ export function createMissionSceneHandle({ viewerRef, cesiumRef, fitRef, mission
         gz = Math.max(start.z, 0.5)
       }
       const g = enuToLngLat(gx, gy, missionOrigin(missionRef.current))
+      const origin = missionOrigin(missionRef.current)
       viewer.camera.flyTo({
-        destination: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, gz + 55),
+        destination: Cesium.Cartesian3.fromDegrees(
+          g.lng,
+          g.lat,
+          missionRenderedHeight(viewer, Cesium, missionRef.current, origin, {
+            x: gx,
+            y: gy,
+            z: gz + 55,
+          }),
+        ),
         orientation: { heading: 0, pitch: -Math.PI / 2.6, roll: 0 },
         duration: reducedRef.current ? 0 : 0.9
       })
@@ -168,8 +190,16 @@ export function createMissionSceneHandle({ viewerRef, cesiumRef, fitRef, mission
       const Cesium = cesiumRef.current
       if (!viewer || !Cesium || viewer.isDestroyed()) return
       const g = enuToLngLat(pt.x, pt.y, missionOrigin(missionRef.current))
+      const origin = missionOrigin(missionRef.current)
       viewer.camera.flyTo({
-        destination: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, pt.z + 45),
+        destination: Cesium.Cartesian3.fromDegrees(
+          g.lng,
+          g.lat,
+          missionRenderedHeight(viewer, Cesium, missionRef.current, origin, {
+            ...pt,
+            z: pt.z + 45,
+          }),
+        ),
         orientation: { heading: 0, pitch: -Math.PI / 2.8, roll: 0 },
         duration: reducedRef.current ? 0 : 0.9
       })

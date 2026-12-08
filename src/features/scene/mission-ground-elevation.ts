@@ -26,3 +26,14 @@ export function missionGroundElevation(
       );
   return sampled != null && Number.isFinite(sampled) ? sampled : 0;
 }
+
+/** Convert a mission-relative altitude (AGL/ground offset) to Cesium height. */
+export function missionRenderedHeight(
+  viewer: Viewer,
+  Cesium: CesiumNS,
+  mission: StudioMission,
+  origin: { lat: number; lng: number },
+  point: { x: number; y: number; z: number },
+): number {
+  return missionGroundElevation(viewer, Cesium, mission, origin, point) + point.z;
+}

@@ -20,6 +20,7 @@
 import type { Viewer } from 'cesium'
 import { missionOrigin, type SceneTool, type StudioMission } from '@/domain/mission-model'
 import { enuToLngLat } from './mission-scene-helpers'
+import { missionRenderedHeight } from './mission-ground-elevation'
 import { SCENE_POINTER_DRAG_THRESHOLD_PX } from './scene-gesture-thresholds'
 import type { MissionCubeSnap } from './mission-compass-model'
 import type { EditGestureHooks, SceneDragPressRecord } from './scene-edit-gestures'
@@ -120,7 +121,16 @@ export function installCameraGestures(deps: {
       y /= pts.length
     }
     const g = enuToLngLat(x, y, missionOrigin(missionRef.current))
-    const home = Cesium.Cartesian3.fromDegrees(g.lng, g.lat, 0)
+    const origin = missionOrigin(missionRef.current)
+    const home = Cesium.Cartesian3.fromDegrees(
+      g.lng,
+      g.lat,
+      missionRenderedHeight(viewer, Cesium, missionRef.current, origin, {
+        x,
+        y,
+        z: 0,
+      }),
+    )
     if (forSnap) return home
     const fallbackPivot = () => {
       const viewDistance = Math.max(cam.range, 150)
