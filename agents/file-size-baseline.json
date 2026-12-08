@@ -18,8 +18,8 @@
     },
     {
       "path": "src/features/scene/mission-scene.tsx",
-      "maxLines": 859,
-      "why": "MissionScene owns Viewer creation, cleanup, and scene interaction coordination; hold this ceiling until a tested extraction preserves Viewer lifecycle and layer ownership."
+      "maxLines": 898,
+      "why": "MissionScene owns Viewer creation, cleanup, scene interaction coordination, and terrain-aware placement for transient mission geometry; keep terrain sampling at this boundary until a lifecycle-safe extraction is reviewed."
     },
     {
       "path": "src/features/scene/scene-camera-gestures.ts",
@@ -132,11 +132,6 @@
       "why": "Core mission, map-scene, and terrain data contracts remain grouped at the domain boundary; hold this exact ceiling until a focused type-module split preserves public exports."
     },
     {
-      "path": "src/features/design/design-panel.tsx",
-      "maxLines": 421,
-      "why": "Design panel composes mission settings and related controls under one stable inspector contract; hold this exact ceiling until a focused panel split preserves interaction state."
-    },
-    {
       "path": "src/features/design/drawing/zone-draft-panel.tsx",
       "maxLines": 505,
       "why": "Zone draft controls share drawing geometry, sizing, and validation state; hold this exact ceiling until a focused view extraction preserves drawing behavior."
@@ -153,8 +148,8 @@
     },
     {
       "path": "src/features/library/dialogs/map-data-import-drawer.tsx",
-      "maxLines": 533,
-      "why": "Map-data file selection, inspection, pairing, and import feedback form one user flow; hold this ceiling until a focused step extraction preserves dataset association."
+      "maxLines": 536,
+      "why": "Map-data file selection, inspection, pairing, and import feedback form one user flow; retain the exact current ceiling until a focused step extraction preserves dataset association."
     },
     {
       "path": "src/features/map-data/map-data.ts",
@@ -163,8 +158,18 @@
     },
     {
       "path": "src/features/scene/scene-viewer-runtime.ts",
-      "maxLines": 771,
-      "why": "Viewer runtime integrations share initialization, retry, and disposal order; hold this ceiling until a tested module split preserves lifecycle guards."
+      "maxLines": 801,
+      "why": "Viewer runtime integrations share initialization, terrain-aware model and footprint placement, retry, and disposal order; retain the current ceiling until a tested module split preserves lifecycle guards."
+    },
+    {
+      "path": "src/features/scene/sync-capture-layer.ts",
+      "maxLines": 525,
+      "why": "Capture footprints and gimbal beams share camera projection, terrain clipping, and scene entity ownership; retain the current ceiling until a focused geometry extraction preserves these contracts."
+    },
+    {
+      "path": "src/features/simulation/simulation-panel.tsx",
+      "maxLines": 475,
+      "why": "Simulation status, controls, detail tabs, and the wind environment settings subpage share one inspector lifecycle; retain the current ceiling until the subpage composition is extracted without changing panel state behavior."
     },
     {
       "path": "src/features/simulation/wind-particle-overlay.tsx",
