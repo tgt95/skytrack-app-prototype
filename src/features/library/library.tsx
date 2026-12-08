@@ -180,6 +180,9 @@ export default function StudioLibrary({
   const cloudSIMAccessNotGranted = useDevScenarioEnabled(
     DEV_SCENARIO_IDS.cloudSimAccessNotGranted,
   );
+  const libraryEmptyStateEnabled = useDevScenarioEnabled(
+    DEV_SCENARIO_IDS.libraryEmptyState,
+  );
   const canUseCloudSIM =
     activeWorkspace.role === "Admin" && !cloudSIMAccessNotGranted;
   useEffect(() => {
@@ -407,13 +410,25 @@ export default function StudioLibrary({
           onEnvironmentChange={setRunEnvironment}
           onAnnounce={onAnnounce}
           onNavigate={goto}
-          projectName={activeProject?.name ?? null}
-          templateName={activeTemplate?.title ?? null}
-          sharedProjectName={activeSharedProject?.name ?? null}
-          droneEditorName={droneEditorBreadcrumbName(droneEditor)}
-          worldView={worldView}
+          projectName={
+            libraryEmptyStateEnabled ? null : (activeProject?.name ?? null)
+          }
+          templateName={
+            libraryEmptyStateEnabled ? null : (activeTemplate?.title ?? null)
+          }
+          sharedProjectName={
+            libraryEmptyStateEnabled
+              ? null
+              : (activeSharedProject?.name ?? null)
+          }
+          droneEditorName={
+            libraryEmptyStateEnabled
+              ? null
+              : droneEditorBreadcrumbName(droneEditor)
+          }
+          worldView={libraryEmptyStateEnabled ? null : worldView}
           worldName={
-            worldView
+            !libraryEmptyStateEnabled && worldView
               ? ([...workspaceWorlds, ...SHARED_WORKSPACE_WORLDS].find(
                   (world) => world.id === worldView.worldId,
                 )?.name ?? null)
@@ -427,9 +442,10 @@ export default function StudioLibrary({
           data-testid="ms-lib-body"
         >
           <LibrarySidebar
-            hidden={Boolean(droneEditor)}
+            hidden={Boolean(droneEditor) && !libraryEmptyStateEnabled}
             section={section}
             hasStarredItems={
+              !libraryEmptyStateEnabled &&
               starredMissions.length + starredProjects.length > 0
             }
             isSharedAccountsDetail={sharedView !== null}
@@ -445,35 +461,43 @@ export default function StudioLibrary({
 
           <LibraryMainContent
             section={section}
-            worldView={worldView}
-            sharedView={sharedView}
-            activeSharedProject={activeSharedProject}
-            activeProject={activeProject}
+            worldView={libraryEmptyStateEnabled ? null : worldView}
+            sharedView={libraryEmptyStateEnabled ? null : sharedView}
+            activeSharedProject={
+              libraryEmptyStateEnabled ? null : activeSharedProject
+            }
+            activeProject={libraryEmptyStateEnabled ? null : activeProject}
             workspaceName={activeWorkspace.name}
             workspaceId={activeWorkspace.id}
             canEditSharedModels={activeWorkspace.role === "Admin"}
             currentUserName={accountProfile.name}
-            workspaceProjects={workspaceProjects}
-            workspaceWorlds={workspaceWorlds}
-            workspaceDrones={workspaceDrones}
+            workspaceProjects={
+              libraryEmptyStateEnabled ? [] : workspaceProjects
+            }
+            workspaceWorlds={libraryEmptyStateEnabled ? [] : workspaceWorlds}
+            workspaceDrones={libraryEmptyStateEnabled ? [] : workspaceDrones}
             droneProfileEditor={{
-              editor: droneEditor,
+              editor: libraryEmptyStateEnabled ? null : droneEditor,
               onCancel: closeDroneEditor,
               onSave: saveDroneProfile,
             }}
-            skytrackAIModels={skytrackAIModels}
-            workspaceAIModels={workspaceAIModels}
-            uploadedAIModels={uploadedAIModels}
-            sharedProjects={SHARED_PROJECTS}
+            skytrackAIModels={libraryEmptyStateEnabled ? [] : skytrackAIModels}
+            workspaceAIModels={
+              libraryEmptyStateEnabled ? [] : workspaceAIModels
+            }
+            uploadedAIModels={libraryEmptyStateEnabled ? [] : uploadedAIModels}
+            sharedProjects={libraryEmptyStateEnabled ? [] : SHARED_PROJECTS}
             category={aiModelCategory}
             onCategoryChange={setAIModelCategory}
-            homeMissions={homeMissions}
-            recentMissions={recentMissions}
-            starredMissions={starredMissions}
-            starredProjects={starredProjects}
-            templates={TEMPLATES}
-            activeTemplate={activeTemplate}
-            filteredTemplates={filteredTemplates}
+            homeMissions={libraryEmptyStateEnabled ? [] : homeMissions}
+            recentMissions={libraryEmptyStateEnabled ? [] : recentMissions}
+            starredMissions={libraryEmptyStateEnabled ? [] : starredMissions}
+            starredProjects={libraryEmptyStateEnabled ? [] : starredProjects}
+            templates={libraryEmptyStateEnabled ? [] : TEMPLATES}
+            activeTemplate={libraryEmptyStateEnabled ? null : activeTemplate}
+            filteredTemplates={
+              libraryEmptyStateEnabled ? [] : filteredTemplates
+            }
             query={query}
             debouncedQuery={debouncedQuery}
             onQueryChange={setQuery}

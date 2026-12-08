@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PlusIcon } from "@phosphor-icons/react";
+import { UploadSimpleIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
 import { PageHeader } from "skytrack-ui/page-header";
@@ -143,7 +143,7 @@ export function AIModelsPage({
                   data-testid="ms-ai-model-header-actions"
                 >
                   <Button size="default" variant="default" onClick={onImport}>
-                    <PlusIcon aria-hidden="true" /> Import model
+                    <UploadSimpleIcon aria-hidden="true" /> Import model
                   </Button>
                 </div>
               </div>
@@ -165,8 +165,11 @@ export function AIModelsPage({
         >
           {visibleModels.length === 0 ? (
             <Empty>
-              <EmptyMedia className="w-full max-w-[600px] bg-transparent p-0">
-                <LibraryEmptyThumbnail kind="ai-model" transparentBackground />
+              <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
+                <LibraryEmptyThumbnail
+                  kind="ai-model"
+                  transparentBackground
+                />
               </EmptyMedia>
               <EmptyTitle
                 data-testid="ms-lib-empty-title"

@@ -1,6 +1,5 @@
 import {
   ArchiveIcon,
-  DroneIcon,
   MagnifyingGlassIcon,
   PlusIcon,
 } from "@phosphor-icons/react";
@@ -51,6 +50,7 @@ import {
   LibraryCardFrame,
   LibraryPageLayout,
 } from "@/features/library/cards/library-presentation.tsx";
+import { LibraryEmptyThumbnail } from "@/features/library/cards/library-empty-thumbnail";
 
 type DroneListCategory = "all" | "members" | "me";
 type DroneSourceFilter = "all" | "skytrack" | "members" | "me";
@@ -334,7 +334,9 @@ export function DronesPage({
           </div>
           {visibleDrones.length === 0 ? (
             <Empty>
-              <EmptyMedia icon={DroneIcon} />
+              <EmptyMedia className="w-full max-w-[600px] bg-transparent p-0">
+                <LibraryEmptyThumbnail kind="drone" transparentBackground />
+              </EmptyMedia>
               <EmptyTitle
                 data-testid="ms-lib-empty-title"
                 role="heading"

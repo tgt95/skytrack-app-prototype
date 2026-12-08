@@ -45,7 +45,7 @@ export default function DevScenarioTool() {
           >
             <DrawerPopup
               side="right"
-              className="pointer-events-auto w-[min(32rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)]"
+              className="pointer-events-auto w-[min(36rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)]"
             >
               <DevScenarioDrawer />
             </DrawerPopup>

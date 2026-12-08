@@ -6,7 +6,6 @@ import {
 } from '@phosphor-icons/react'
 import {
   Empty,
-  EmptyContent,
   EmptyDescription,
   EmptyMedia,
   EmptyTitle
@@ -71,11 +70,11 @@ export function ProjectsPage ({
     >
       {projects.length === 0 ? (
         <Empty className='min-h-[60vh]' aria-label={`${workspaceName} Projects`}>
-          <EmptyMedia
-            aria-hidden='true'
-            className='size-16 rounded-(--radius) bg-muted p-3'
-          >
-            <LibraryEmptyThumbnail kind='folder' className='size-full' />
+          <EmptyMedia className='w-full max-w-[400px] bg-transparent p-0'>
+            <LibraryEmptyThumbnail
+              kind='folder'
+              transparentBackground
+            />
           </EmptyMedia>
           <EmptyTitle role='heading' aria-level={2}>
             No projects yet
@@ -83,11 +82,6 @@ export function ProjectsPage ({
           <EmptyDescription>
             Create a project to manage your missions.
           </EmptyDescription>
-          <EmptyContent>
-            <Button onClick={onCreateProject}>
-              <PlusIcon aria-hidden='true' /> New Project
-            </Button>
-          </EmptyContent>
         </Empty>
       ) : (
         <div

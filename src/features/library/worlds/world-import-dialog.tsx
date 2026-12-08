@@ -185,7 +185,7 @@ export function WorldImportDialog({
           <div className="flex flex-col gap-4">
             <Dropzone
               accept=".glb,model/gltf-binary"
-              hint=".glb · Runs on this computer · no upload"
+              hint="Drop .glb file to upload"
               buttonLabel="Browse files"
               onFilesSelected={(files) => void chooseFile(files[0])}
             />
@@ -199,6 +199,7 @@ export function WorldImportDialog({
               <FieldControl
                 value={name}
                 onChange={(event) => setName(event.target.value)}
+                placeholder="Enter world name"
               />
             </FieldRoot>
             {busy ? <p role="status">Inspecting GLB…</p> : null}

@@ -1,5 +1,6 @@
 import {
   Fragment,
+  useLayoutEffect,
   useRef,
   useState,
   type FormEvent,
@@ -47,7 +48,6 @@ import {
   SidebarMenuItem
 } from 'skytrack-ui/sidebar'
 import { Badge } from 'skytrack-ui/badge'
-import { Separator } from 'skytrack-ui/separator'
 import { SkyTooltip } from '@/ui/components/sky-tooltip'
 import {
   createWorkspace,
@@ -92,11 +92,52 @@ export function LibraryWorkspaceSwitcher ({
   const [focusedWorkspaceId, setFocusedWorkspaceId] = useState<string | null>(
     null
   )
+  const [activeWorkspaceIndicator, setActiveWorkspaceIndicator] = useState<{
+    top: number
+    height: number
+  } | null>(null)
   const [deleteWorkspaceError, setDeleteWorkspaceError] = useState<
     string | null
   >(null)
   const [isDeletingWorkspace, setIsDeletingWorkspace] = useState(false)
-  const [, setWorkspaceRevision] = useState(0)
+  const [workspaceRevision, setWorkspaceRevision] = useState(0)
+
+  useLayoutEffect(() => {
+    const root = switcherRef.current
+    if (!root) return
+
+    const updateIndicator = () => {
+      const activeGroup = root.querySelector<HTMLElement>(
+        '[data-active-workspace="true"]'
+      )
+      if (!activeGroup) return
+
+      const rootBounds = root.getBoundingClientRect()
+      const activeBounds = activeGroup.getBoundingClientRect()
+      const next = {
+        top: activeBounds.top - rootBounds.top + root.scrollTop,
+        height: activeBounds.height
+      }
+
+      setActiveWorkspaceIndicator(current =>
+        current?.top === next.top && current.height === next.height
+          ? current
+          : next
+      )
+    }
+
+    updateIndicator()
+    if (typeof ResizeObserver === 'undefined') return
+
+    const observer = new ResizeObserver(updateIndicator)
+    observer.observe(root)
+    const activeGroup = root.querySelector<HTMLElement>(
+      '[data-active-workspace="true"]'
+    )
+    if (activeGroup) observer.observe(activeGroup)
+
+    return () => observer.disconnect()
+  }, [activeWorkspace.id, workspaceRevision, WORKSPACES.length])
 
   const switchWorkspace = (id: string) => {
     const updateWorkspace = () => onSwitchWorkspace(id, false)
@@ -231,8 +272,23 @@ export function LibraryWorkspaceSwitcher ({
               }
             />
           </SidebarGroupLabel>
-          <div data-testid='ms-lib-workspace-switcher' ref={switcherRef}>
-            {WORKSPACES.map((workspace, index) => {
+          <div
+            className='relative'
+            data-testid='ms-lib-workspace-switcher'
+            ref={switcherRef}
+          >
+            {activeWorkspaceIndicator ? (
+              <span
+                aria-hidden='true'
+                className='pointer-events-none absolute left-0 z-20 w-[3px] bg-primary transition-[left,top,width,height] duration-200 ease-out motion-reduce:transition-none'
+                data-testid='ms-lib-active-workspace-indicator'
+                style={{
+                  top: `${activeWorkspaceIndicator.top}px`,
+                  height: `${activeWorkspaceIndicator.height}px`
+                }}
+              />
+            ) : null}
+            {WORKSPACES.map(workspace => {
               const isActive = workspace.id === activeWorkspace.id
               const isSettingsMenuOpen =
                 openSettingsWorkspaceId === workspace.id
@@ -250,7 +306,10 @@ export function LibraryWorkspaceSwitcher ({
               return (
                 <Fragment key={workspace.id}>
                   <div
-                    className={`border-l-2 ${isActive ? 'isolate border-primary bg-(--canvas) pb-2 inset-shadow-xs' : 'border-transparent'}`}
+                    className={`relative isolate border-b border-b-border first:border-t-border first:border-t ${
+                      isActive ? 'pb-2' : ''
+                    }`}
+                    data-active-workspace={isActive ? 'true' : undefined}
                   >
                     <SidebarMenu
                       aria-label={`${workspace.name} navigation`}
@@ -259,7 +318,7 @@ export function LibraryWorkspaceSwitcher ({
                       <SidebarMenuItem
                         className={`relative isolate ${
                           isActive
-                            ? 'border-t border-border first:border-t-0'
+                            ? ''
                             : ''
                         }`}
                         onMouseEnter={() => setHoveredWorkspaceId(workspace.id)}
@@ -319,7 +378,11 @@ export function LibraryWorkspaceSwitcher ({
                               >
                                 {workspace.name}
                               </span>
-                              {isActive && <div className='font-normal text-sm text-muted-foreground'>Free plan</div>}
+                              {isActive && (
+                                <div className='font-medium text-xs text-muted-foreground'>
+                                  {workspace.plan} plan
+                                </div>
+                              )}
                             </div>
                           </SidebarMenuButton>
                           <div className='relative ml-auto flex shrink-0 items-center gap-1'>
@@ -333,7 +396,7 @@ export function LibraryWorkspaceSwitcher ({
                                   ? '[@media_(hover:_none)]:opacity-100'
                                   : ''
                               }`}
-                              status='outline'
+                              status={workspace.role === 'Admin' ? 'outline' : 'outline'}
                               count={workspace.role}
                             />
                             {isAdmin ? (
@@ -445,7 +508,6 @@ export function LibraryWorkspaceSwitcher ({
                       {isActive ? children : null}
                     </SidebarMenu>
                   </div>
-                  {index < WORKSPACES.length - 1 ? <Separator /> : null}
                 </Fragment>
               )
             })}

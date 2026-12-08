@@ -1,5 +1,5 @@
 import { Fragment, useMemo, useState } from "react";
-import { CaretDownIcon, FolderOpenIcon } from "@phosphor-icons/react";
+import { CaretDownIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import { Badge } from "skytrack-ui/badge";
 import {
@@ -124,8 +124,11 @@ export default function RecentPage({
       </div>
       {missions.length === 0 ? (
         <Empty>
-          <EmptyMedia className="w-full max-w-[600px] bg-transparent p-0">
-            <LibraryEmptyThumbnail kind="mission" transparentBackground />
+          <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
+            <LibraryEmptyThumbnail
+              kind="mission"
+              transparentBackground
+            />
           </EmptyMedia>
           <EmptyTitle
             data-testid="ms-lib-empty-title"
@@ -140,7 +143,9 @@ export default function RecentPage({
         </Empty>
       ) : filteredMissions.length === 0 ? (
         <Empty>
-          <EmptyMedia icon={FolderOpenIcon} />
+          <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
+            <LibraryEmptyThumbnail kind="mission" transparentBackground />
+          </EmptyMedia>
           <EmptyTitle role="heading" aria-level={2}>
             No missions match these filters
           </EmptyTitle>

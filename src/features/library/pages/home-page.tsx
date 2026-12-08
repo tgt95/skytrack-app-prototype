@@ -1,5 +1,9 @@
 import { Fragment, useState } from "react";
-import { CaretRightIcon, PlusIcon } from "@phosphor-icons/react";
+import {
+  CaretRightIcon,
+  FolderOpenIcon,
+  PlusIcon,
+} from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import {
   Empty,
@@ -128,8 +132,11 @@ export function HomePage({
         </div>
         {missions.length === 0 ? (
           <Empty className="rounded-(--radius) border border-border bg-card">
-            <EmptyMedia className="w-full max-w-[600px] bg-transparent p-0">
-              <LibraryEmptyThumbnail kind="mission" transparentBackground />
+            <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
+              <LibraryEmptyThumbnail
+                kind="mission"
+                transparentBackground
+              />
             </EmptyMedia>
             <EmptyTitle role="heading" aria-level={2}>
               No recent missions
@@ -157,31 +164,45 @@ export function HomePage({
           <div id="ms-lib-templates-title" className="h4">
             Mission templates
           </div>
-          <button
-            type="button"
-            className=" focus-visible:outline-2 focus-visible:outline-(--sidebar-ring) focus-visible:outline-offset-1 inline-flex items-center gap-1 [border:0] bg-transparent text-foreground text-[0.8125rem] font-semibold cursor-pointer p-1 [&:hover]:text-(--primary)"
-            data-testid="ms-lib-view-all"
-            onClick={onViewAll}
+          {templates.length > 0 ? (
+            <button
+              type="button"
+              className=" focus-visible:outline-2 focus-visible:outline-(--sidebar-ring) focus-visible:outline-offset-1 inline-flex items-center gap-1 [border:0] bg-transparent text-foreground text-[0.8125rem] font-semibold cursor-pointer p-1 [&:hover]:text-(--primary)"
+              data-testid="ms-lib-view-all"
+              onClick={onViewAll}
+            >
+              View all <CaretRightIcon aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
+        {templates.length === 0 ? (
+          <Empty className="rounded-(--radius) border border-border bg-card">
+            <EmptyMedia icon={FolderOpenIcon} />
+            <EmptyTitle role="heading" aria-level={2}>
+              No templates available
+            </EmptyTitle>
+            <EmptyDescription>
+              Mission templates will appear here.
+            </EmptyDescription>
+          </Empty>
+        ) : (
+          <div
+            className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5"
+            role="list"
+            aria-label="Mission templates preview"
           >
-            View all <CaretRightIcon aria-hidden="true" />
-          </button>
-        </div>
-        <div
-          className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5"
-          role="list"
-          aria-label="Mission templates preview"
-        >
-          {templates.slice(0, 6).map((template) => (
-            <Fragment key={template.id}>
-              {renderTemplate(
-                template,
-                `ms-lib-template-${template.id}`,
-                () => onOpenTemplate(template.id),
-                true,
-              )}
-            </Fragment>
-          ))}
-        </div>
+            {templates.slice(0, 6).map((template) => (
+              <Fragment key={template.id}>
+                {renderTemplate(
+                  template,
+                  `ms-lib-template-${template.id}`,
+                  () => onOpenTemplate(template.id),
+                  true,
+                )}
+              </Fragment>
+            ))}
+          </div>
+        )}
       </section>
     </LibraryPageLayout>
   );

@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { FolderOpenIcon, MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
+import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
 import { Input } from "skytrack-ui/input";
@@ -7,6 +7,7 @@ import { PageHeader } from "skytrack-ui/page-header";
 import {
   LibraryPageLayout,
 } from "@/features/library/cards/library-presentation.tsx";
+import { LibraryEmptyThumbnail } from "@/features/library/cards/library-empty-thumbnail";
 import { getTemplateThumbnail } from "@/features/library/cards/template-thumbnails.ts";
 import type { LibTemplate } from "@/features/library/database/store";
 
@@ -165,7 +166,9 @@ export default function TemplatesPage({
       ) : null}
       {templates.length === 0 ? (
         <Empty>
-          <EmptyMedia icon={FolderOpenIcon} />
+          <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
+            <LibraryEmptyThumbnail kind="folder" transparentBackground />
+          </EmptyMedia>
           <EmptyTitle
             data-testid="ms-lib-empty-title"
             role="heading"

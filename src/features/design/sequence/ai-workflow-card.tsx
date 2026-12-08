@@ -439,7 +439,7 @@ export function AIWorkflowCard ({
             <TrashIcon aria-hidden='true' />
           </Button>
         </div>
-        <CollapsiblePanel className='min-w-0 relative flex flex-col gap-3 p-3 bg-muted/80 border-t border-border'>
+        <CollapsiblePanel className='min-w-0 relative flex flex-col gap-3 p-3 bg-(--canvas) border-t border-border'>
           <span
             className='pointer-events-none absolute bottom-5 left-1/2 top-5 w-px -translate-x-1/2 bg-border'
             aria-hidden='true'

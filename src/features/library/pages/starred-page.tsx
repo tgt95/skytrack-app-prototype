@@ -1,5 +1,4 @@
 import { Fragment } from "react";
-import { FolderOpenIcon } from "@phosphor-icons/react";
 import {
   Empty,
   EmptyDescription,
@@ -7,6 +6,7 @@ import {
   EmptyTitle,
 } from "skytrack-ui/empty";
 import { PageHeader } from "skytrack-ui/page-header";
+import { LibraryEmptyThumbnail } from "@/features/library/cards/library-empty-thumbnail";
 import { LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
 import type { LibMission } from "@/features/library/database/store";
 import type { LibProject } from "@/features/library/database/store";
@@ -53,7 +53,12 @@ export default function StarredPage({
     >
       {missions.length + projects.length === 0 ? (
         <Empty>
-          <EmptyMedia icon={FolderOpenIcon} />
+          <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
+            <LibraryEmptyThumbnail
+              kind="starred-folder"
+              transparentBackground
+            />
+          </EmptyMedia>
           <EmptyTitle
             data-testid="ms-lib-empty-title"
             role="heading"

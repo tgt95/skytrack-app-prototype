@@ -13,6 +13,7 @@ export const DEV_SCENARIO_IDS = {
   restartToUpdateMajor: "restart-to-update-major",
   cloudSimAccessNotGranted: "cloud-sim-access-not-granted",
   partnershipBranding: "partnership-branding",
+  libraryEmptyState: "library-empty-state",
 } as const;
 
 export const DEV_SCENARIO_TOOL_ENABLED =

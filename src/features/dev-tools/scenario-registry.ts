@@ -2,6 +2,7 @@ import restartToUpdateScenario from "./scenarios/restart-to-update/definition";
 import restartToUpdateMajorScenario from "./scenarios/restart-to-update-major/definition";
 import cloudSimAccessScenario from "./scenarios/cloud-sim-access/definition";
 import partnershipBrandingScenario from "./scenarios/partnership-branding/definition";
+import libraryEmptyStateScenario from "./scenarios/library-empty-state/definition";
 import worldReconstructNoEntitlement from "./scenarios/world-reconstruct-no-entitlement/definition";
 import worldReconstructSignedOut from "./scenarios/world-reconstruct-signed-out/definition";
 import worldReconstructVideoTooLong from "./scenarios/world-reconstruct-video-too-long/definition";
@@ -38,6 +39,7 @@ export const GLOBAL_DEV_SCENARIOS = registerScenarios([
   restartToUpdateMajorScenario,
   cloudSimAccessScenario,
   partnershipBrandingScenario,
+  libraryEmptyStateScenario,
 ]);
 
 export const ROUTE_DEV_SCENARIOS = registerScenarios([

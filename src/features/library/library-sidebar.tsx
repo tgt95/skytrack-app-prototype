@@ -29,6 +29,10 @@ import type { AccountProfile } from "./account/account-menu-state.ts";
 import type { AccountMenuPanel } from "@/ui/components/account-menu";
 import type { WorkspaceDefinition } from "./workspace/workspace-data.ts";
 import type { LibrarySection } from "./library-types";
+import {
+  DEV_SCENARIO_IDS,
+  useDevScenarioEnabled,
+} from "@/shared/dev-scenario-state";
 
 type NavItem = { id: LibrarySection; label: string; icon: typeof HouseIcon };
 const NAV_MAIN: NavItem[] = [
@@ -65,6 +69,9 @@ export default function LibrarySidebar({
   onOpenAccountPanel: (panel: AccountMenuPanel) => void;
   onUpdateThemePreference: (preference: "light" | "dark" | "system") => void;
 }) {
+  const libraryEmptyStateEnabled = useDevScenarioEnabled(
+    DEV_SCENARIO_IDS.libraryEmptyState,
+  );
   if (hidden) return null;
 
   const renderNavItem = (item: NavItem) => {
@@ -129,9 +136,14 @@ export default function LibrarySidebar({
                     href={LEARN_URL}
                     target="_blank"
                     rel="noreferrer"
-                    onClick={() =>
-                      onAnnounce("Learning opens SkyTrack help in a new tab.")
-                    }
+                    onClick={(event) => {
+                      if (libraryEmptyStateEnabled) {
+                        event.preventDefault();
+                        onNavigateSection("learn");
+                        return;
+                      }
+                      onAnnounce("Learning opens SkyTrack help in a new tab.");
+                    }}
                   />
                 }
                 isActive={section === "learn"}
@@ -143,11 +155,13 @@ export default function LibrarySidebar({
                   weight={section === "learn" ? "fill" : "regular"}
                 />
                 <span>Learning</span>
-                <ArrowSquareOutIcon
-                  aria-hidden="true"
-                  className="ml-auto"
-                  data-testid="ms-lib-external"
-                />
+                {!libraryEmptyStateEnabled ? (
+                  <ArrowSquareOutIcon
+                    aria-hidden="true"
+                    className="ml-auto"
+                    data-testid="ms-lib-external"
+                  />
+                ) : null}
               </SidebarMenuButton>
             </SidebarMenuItem>
             {renderSectionItem(
@@ -229,7 +243,10 @@ export default function LibrarySidebar({
           </LibraryWorkspaceSwitcher>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="border-t border-border" data-testid="ms-lib-side-foot">
+      <SidebarFooter
+        className="border-t border-border"
+        data-testid="ms-lib-side-foot"
+      >
         <LibraryAccountFooter
           accountProfile={accountProfile}
           themePreference={themePreference}

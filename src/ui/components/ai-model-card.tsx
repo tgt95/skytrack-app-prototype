@@ -67,7 +67,7 @@ export function AIModelCardContent({
   ) : layout === "picker" ? (
     <PackageIcon aria-hidden="true" className={placeholderIconSize} />
   ) : (
-    <LibraryEmptyThumbnail kind="ai-model" />
+    <LibraryEmptyThumbnail kind="ai-model-card" />
   );
   const attributionContent = (
     <span className="inline-flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">

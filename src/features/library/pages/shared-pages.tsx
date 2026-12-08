@@ -1,7 +1,14 @@
 import { Fragment } from "react";
 import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { Badge } from "skytrack-ui/badge";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyMedia,
+  EmptyTitle,
+} from "skytrack-ui/empty";
 import { PageHeader } from "skytrack-ui/page-header";
+import { LibraryEmptyThumbnail } from "@/features/library/cards/library-empty-thumbnail";
 import { LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
 import type {
   SharedMission,
@@ -172,14 +179,32 @@ export function SharedWithMePage({
         />
       }
     >
-      <div
-        className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5"
-        aria-label="Projects shared with me"
-      >
-        {projects.map((project) => (
-          <Fragment key={project.id}>{renderProject(project)}</Fragment>
-        ))}
-      </div>
+      {projects.length === 0 ? (
+        <Empty>
+          <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
+            <LibraryEmptyThumbnail kind="folder" transparentBackground />
+          </EmptyMedia>
+          <EmptyTitle
+            data-testid="ms-lib-empty-title"
+            role="heading"
+            aria-level={2}
+          >
+            No projects shared with you yet
+          </EmptyTitle>
+          <EmptyDescription>
+            Projects shared with you will appear here.
+          </EmptyDescription>
+        </Empty>
+      ) : (
+        <div
+          className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5"
+          aria-label="Projects shared with me"
+        >
+          {projects.map((project) => (
+            <Fragment key={project.id}>{renderProject(project)}</Fragment>
+          ))}
+        </div>
+      )}
     </LibraryPageLayout>
   );
 }

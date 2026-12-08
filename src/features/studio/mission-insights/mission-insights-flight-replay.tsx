@@ -11,7 +11,6 @@ import {
   CaretDownIcon,
   CaretRightIcon,
   CaretUpIcon,
-  InfoIcon,
 } from "@phosphor-icons/react";
 import {
   MissionInsightsFlightScene,

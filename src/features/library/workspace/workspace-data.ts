@@ -8,13 +8,20 @@ export interface WorkspaceWorld {
   location: string;
 }
 
+export type WorkspacePlan = "Free" | "Pro";
+
 export interface WorkspaceDefinition {
   id: string;
   slug: string;
   name: string;
   role: "Admin" | "Member";
+  plan: WorkspacePlan;
   worlds: WorkspaceWorld[];
 }
+
+type WorkspaceRegistryRecord = Omit<WorkspaceDefinition, "plan"> & {
+  plan?: WorkspacePlan;
+};
 
 export interface SharedMissionFixture {
   id: string;
@@ -45,6 +52,7 @@ const DEFAULT_WORKSPACES: WorkspaceDefinition[] = [
     slug: "tuan-workspace",
     name: "Tuan’s workspace",
     role: "Admin",
+    plan: "Pro",
     worlds: [
       {
         id: "blank-space",
@@ -59,6 +67,7 @@ const DEFAULT_WORKSPACES: WorkspaceDefinition[] = [
     slug: "survey-operations",
     name: "Survey operations",
     role: "Member",
+    plan: "Free",
     worlds: [
       {
         id: "blank-space",
@@ -81,13 +90,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value && typeof value === "object" && !Array.isArray(value));
 }
 
-function isWorkspaceDefinition(value: unknown): value is WorkspaceDefinition {
+function isWorkspaceDefinition(value: unknown): value is WorkspaceRegistryRecord {
   return (
     isRecord(value) &&
     typeof value.id === "string" &&
     typeof value.slug === "string" &&
     typeof value.name === "string" &&
     (value.role === "Admin" || value.role === "Member") &&
+    (value.plan === undefined || value.plan === "Free" || value.plan === "Pro") &&
     Array.isArray(value.worlds) &&
     value.worlds.every(
       (world) =>
@@ -100,6 +110,18 @@ function isWorkspaceDefinition(value: unknown): value is WorkspaceDefinition {
   );
 }
 
+function withWorkspacePlan(
+  workspace: WorkspaceRegistryRecord,
+): WorkspaceDefinition {
+  return {
+    ...workspace,
+    plan:
+      workspace.plan ??
+      DEFAULT_WORKSPACE_BY_ID.get(workspace.id)?.plan ??
+      "Free",
+  };
+}
+
 function readWorkspaceRegistry(): WorkspaceDefinition[] {
   try {
     const serialized = localStorage.getItem(WORKSPACES_STORAGE_KEY);
@@ -110,7 +132,9 @@ function readWorkspaceRegistry(): WorkspaceDefinition[] {
       return [...DEFAULT_WORKSPACES];
     }
 
-    const workspaceRecords = stored.workspaces.filter(isWorkspaceDefinition);
+    const workspaceRecords = stored.workspaces
+      .filter(isWorkspaceDefinition)
+      .map(withWorkspacePlan);
 
     if (stored.version === 1) {
       const ids = new Set(DEFAULT_WORKSPACES.map((workspace) => workspace.id));
@@ -234,6 +258,7 @@ export function createWorkspace(name: string): WorkspaceDefinition {
     slug,
     name: trimmedName,
     role: "Admin",
+    plan: "Free",
     worlds: [
       {
         id: "blank-space",

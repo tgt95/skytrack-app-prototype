@@ -172,6 +172,7 @@ export function WorldReconstructDialog({
               <FieldControl
                 value={name}
                 onChange={(event) => setName(event.target.value)}
+                placeholder="Enter world name"
               />
             </FieldRoot>
             <Dropzone
@@ -182,7 +183,7 @@ export function WorldReconstructDialog({
               }
               multiple={lane === "images"}
               onFilesSelected={choose}
-              hint={lane === "video" ? "MP4 or MOV video" : "JPG or PNG images"}
+              hint={lane === "video" ? "Drop MP4 or MOV video to upload" : "Drop JPG or PNG images to upload"}
               buttonLabel="Browse files"
             />
             {file ? (

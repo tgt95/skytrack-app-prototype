@@ -186,7 +186,7 @@ export default function StudioShell({
     onSelectImportedWorld: commands.onSelectImportedWorld,
     announce: say,
   });
-  const { gate, plan, sim, totalT, telemetry } = simulation;
+  const { gate } = simulation;
   const { onSelectWorld, onSelectWorldType } = commands;
   const { saveLocal, openEdit, saveEdit } = actions;
   const {
@@ -344,11 +344,7 @@ export default function StudioShell({
       </ReportViewTabsShell>
       {!hideStudioChrome && appTab !== "report" ? (
         <StudioStatusFooter
-          mission={mission}
-          dirty={dirty}
           ui={{ stage, selection, rightOpen }}
-          drawing={{ tool, pending }}
-          simulation={{ plan, sim, totalT, telemetry }}
           onAnnounce={say}
           onOpenShortcuts={() =>
             dialogFocus.openWithFocusReturn(() => setShortcutsOpen(true))
