@@ -36,17 +36,12 @@ test("inspector adapter accepts focused hook slices and retains draft commit rul
   assert.match(inspector, /visible=\{ui\.appTab === "plan" && ui\.rightOpen\}/);
 });
 
-test("status footer preserves its live status and accessible actions", () => {
+test("status footer keeps accessible actions without the removed status summary", () => {
   const footer = source("src/ui/layout/footer.tsx");
 
-  assert.match(footer, /data-testid="ms-status"/);
-  assert.match(footer, /data-testid="ms-status-line"/);
-  assert.match(footer, /data-testid="ms-status-actions"/);
-  assert.match(footer, /aria-label="Keyboard shortcuts"/);
-  assert.match(footer, /aria-label="Toggle inspector panel"/);
-  assert.match(footer, /formatDistance\(simulation\.telemetry\.homeDistM, unitSystem, 0\)/);
-  assert.match(footer, /const wind = windEnvironmentOf\(mission\)/);
-  assert.match(footer, /equivalentWindSpeedFromForce\(wind\.forceN\)/);
-  assert.match(footer, /speedToDisplay\(windSpeedMS, unitSystem\)/);
-  assert.match(footer, /dirty \? " · unsaved" : " · saved"/);
+  assert.match(footer, /data-testid=['"]ms-status['"]/);
+  assert.doesNotMatch(footer, /ms-status-line|formatDistance\(/);
+  assert.match(footer, /data-testid=['"]ms-status-actions['"]/);
+  assert.match(footer, /aria-label=['"]Keyboard shortcuts['"]/);
+  assert.match(footer, /aria-label=['"]Toggle inspector panel['"]/);
 });

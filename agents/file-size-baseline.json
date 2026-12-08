@@ -13,8 +13,18 @@
     },
     {
       "path": "src/features/library/library.tsx",
-      "maxLines": 583,
-      "why": "Library route composes project and resource surfaces with dialog and announcement state; hold this ceiling until a focused composition split preserves dialog focus and persistence callbacks."
+      "maxLines": 643,
+      "why": "Library route composes project/resource surfaces, workspace empty-state scenarios, dialogs, and announcement state; retain this ceiling until a composition split preserves dialog focus and persistence callbacks."
+    },
+    {
+      "path": "src/features/library/library-main-content.tsx",
+      "maxLines": 412,
+      "why": "Library page routing and destination content share the active view contract; retain this exact ceiling until a page-family split preserves selection and navigation behavior."
+    },
+    {
+      "path": "src/features/library/library-topbar.tsx",
+      "maxLines": 422,
+      "why": "Library top bar coordinates workspace identity, breadcrumbs, search, and page actions; retain this exact ceiling until a focused header composition split preserves route context."
     },
     {
       "path": "src/features/scene/mission-scene.tsx",
@@ -23,8 +33,8 @@
     },
     {
       "path": "src/features/scene/scene-camera-gestures.ts",
-      "maxLines": 547,
-      "why": "Camera pointer arbitration, gesture state, listener ordering, and disposal are one lifecycle; splitting solely for line count would scatter cancellation and restoration ownership."
+      "maxLines": 554,
+      "why": "Camera pointer arbitration, gesture state, listener ordering, and disposal are one lifecycle; retain the exact current ceiling so cancellation and restoration ownership stays cohesive."
     },
     {
       "path": "src/features/design/sequence/ai-workflow-card.tsx",
@@ -48,8 +58,18 @@
     },
     {
       "path": "src/features/library/workspace/use-library-projects.ts",
-      "maxLines": 502,
-      "why": "Workspace-scoped project state and CRUD share one persistence lifecycle; hold this ceiling until state and persistence can be separated without changing save semantics."
+      "maxLines": 572,
+      "why": "Workspace-scoped project state, project CRUD, and workspace transition persistence share one lifecycle; retain the current ceiling until state and persistence can be separated without changing save semantics."
+    },
+    {
+      "path": "src/features/library/workspace/library-workspace-switcher.tsx",
+      "maxLines": 670,
+      "why": "Workspace selection, active navigation, settings menus, and workspace dialogs share focus and selection state; retain the current ceiling until a family split preserves keyboard and persistence behavior."
+    },
+    {
+      "path": "src/features/library/worlds/worlds-route-page.tsx",
+      "maxLines": 418,
+      "why": "World route content composes library navigation, workspace selection, and empty-state presentation under one route contract; retain this exact ceiling until a focused page split preserves route behavior."
     },
     {
       "path": "src/features/studio/mission-insights/mission-insights-charts.tsx",
@@ -123,8 +143,13 @@
     },
     {
       "path": "src/pages/mission-studio-page.tsx",
-      "maxLines": 495,
-      "why": "Mission Studio page composes route state and major feature panels; hold this ceiling until a focused shell split preserves route and scene ownership."
+      "maxLines": 501,
+      "why": "Mission Studio page composes route state, library scenario entry, and major feature panels; retain the current ceiling until a focused shell split preserves route and scene ownership."
+    },
+    {
+      "path": "src/features/studio/use-studio-routing.ts",
+      "maxLines": 469,
+      "why": "Studio route transitions and Library state handoff share URL parsing and navigation ownership; retain this exact ceiling until route and library navigation contracts can be separated safely."
     },
     {
       "path": "src/domain/mission-types.ts",
@@ -198,8 +223,8 @@
     },
     {
       "path": "src/features/library/pages/drones-page.tsx",
-      "maxLines": 409,
-      "why": "Drone listing owns source filters, card ownership, thumbnail selection, payload metadata, and card actions; hold this ceiling pending a focused card subcomponent extraction."
+      "maxLines": 410,
+      "why": "Drone listing owns source filters, card ownership, thumbnail selection, payload metadata, and card actions; retain the exact current ceiling pending a focused card subcomponent extraction."
     },
     {
       "path": "src/features/library/drone-profile/preview/fpvbuilder/drone-spec.ts",

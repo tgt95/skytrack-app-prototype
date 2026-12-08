@@ -353,6 +353,7 @@ test("versioned stores and preference/workspace records round-trip through their
         STORAGE_KEYS.missionDesignPreferences,
         STORAGE_KEYS.themePreference,
         STORAGE_KEYS.workspaceResources,
+        STORAGE_KEYS.workspaces,
       ].sort(),
     );
   } finally {

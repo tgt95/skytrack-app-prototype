@@ -6,7 +6,7 @@ import cocoCommonObjectsImage from "@/assets/ai-models/coco-common-objects.jpg";
 import fireExplosionImage from "@/assets/ai-models/fire-explosion-detection.jpg";
 import skytrackLogo from "@/assets/skytrack-logo.svg";
 import visdroneObjectsImage from "@/assets/ai-models/visdrone-objects.jpg";
-import { LibraryEmptyThumbnail } from "@/features/library/cards/library-empty-thumbnail";
+import { LibraryEmptyThumbnail } from "@/ui/components/library-empty-thumbnail";
 
 const sampleModelImages: Record<string, string> = {
   "Common Objects Detection": cocoCommonObjectsImage,
