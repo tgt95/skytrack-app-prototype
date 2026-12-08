@@ -5,6 +5,7 @@ import RestartToUpdateAction from "./action";
 
 const restartToUpdateScenario = {
   id: DEV_SCENARIO_IDS.restartToUpdate,
+  scope: { kind: "global" },
   name: "Restart to update · Minor",
   description: "Show the restart action in the Library top bar.",
   keywords: ["update", "restart", "button", "minor"],

@@ -1,54 +1,57 @@
-import { useState } from 'react'
-import { createPortal } from 'react-dom'
-import { Button } from 'skytrack-ui/button'
+import { useState } from "react";
+import { createPortal } from "react-dom";
+import { Button } from "skytrack-ui/button";
 import {
   Drawer,
   DrawerBackdrop,
   DrawerPopup,
   DrawerPortal,
-  DrawerViewport
-} from 'skytrack-ui/drawer'
-import DevScenarioDrawer from './dev-scenario-drawer'
-import skyTrackUiLogo from '@/assets/skytrack-logo-outline.svg?raw'
+  DrawerViewport,
+} from "skytrack-ui/drawer";
+import DevScenarioDrawer from "./dev-scenario-drawer";
+import skyTrackUiLogo from "@/assets/skytrack-logo-outline.svg?raw";
 
-export default function DevScenarioTool () {
-  const [open, setOpen] = useState(false)
+export default function DevScenarioTool() {
+  const [open, setOpen] = useState(false);
 
   return (
     <>
       {createPortal(
         <Button
-          className='fixed right-1 bottom-1 z-2147483646 max-sm:right-0.5 max-sm:bottom-0.5'
-          size='icon'
-          variant='secondary'
-          aria-label='Open Dev Tool'
-          aria-haspopup='dialog'
+          className="fixed right-1 bottom-1 z-2147483646 max-sm:right-0.5 max-sm:bottom-0.5"
+          size="icon"
+          variant="secondary"
+          aria-label="Open Dev Tool"
+          aria-haspopup="dialog"
           aria-expanded={open}
-          title='Dev Tool'
+          title="Dev Tool"
           onClick={() => setOpen(true)}
         >
           <span
-            className='grid size-5 place-items-center [&>svg]:block [&>svg]:size-full'
-            aria-hidden='true'
+            className="grid size-5 place-items-center [&>svg]:block [&>svg]:size-full"
+            aria-hidden="true"
             dangerouslySetInnerHTML={{ __html: skyTrackUiLogo }}
           />
         </Button>,
-        document.body
+        document.body,
       )}
 
-      <Drawer open={open} onOpenChange={setOpen} swipeDirection='right'>
-        <DrawerPortal className='fixed inset-0 z-2147483647'>
-          <DrawerBackdrop className='z-2147483646' />
+      <Drawer open={open} onOpenChange={setOpen} swipeDirection="right">
+        <DrawerPortal className="fixed inset-0 z-2147483647">
+          <DrawerBackdrop className="z-2147483646" />
           <DrawerViewport
-            side='right'
-            className='z-2147483647 pointer-events-none'
+            side="right"
+            className="z-2147483647 pointer-events-none"
           >
-            <DrawerPopup side='right' className='pointer-events-auto'>
+            <DrawerPopup
+              side="right"
+              className="pointer-events-auto w-[min(32rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)]"
+            >
               <DevScenarioDrawer />
             </DrawerPopup>
           </DrawerViewport>
         </DrawerPortal>
       </Drawer>
     </>
-  )
+  );
 }

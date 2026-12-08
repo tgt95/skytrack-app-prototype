@@ -1,5 +1,17 @@
 import { useMemo, useState } from "react";
-import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
+import { MagnifyingGlassIcon, TrashIcon, XIcon } from "@phosphor-icons/react";
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogPopup,
+  AlertDialogPortal,
+  AlertDialogTitle,
+} from "skytrack-ui/alert-dialog";
+import { Button } from "skytrack-ui/button";
 import {
   DrawerClose,
   DrawerContent,
@@ -8,13 +20,17 @@ import {
 } from "skytrack-ui/drawer";
 import { Input } from "skytrack-ui/input";
 import { Switch, SwitchThumb } from "skytrack-ui/switch";
-import { useDevScenarioControls } from "@/shared/dev-scenario-state";
-import { DEV_SCENARIOS } from "./scenario-registry";
+import {
+  useDevRouteScenarioControls,
+  useDevScenarioControls,
+} from "@/shared/dev-scenario-state";
+import {
+  GLOBAL_DEV_SCENARIOS,
+  getRouteDevScenarios,
+} from "./scenario-registry";
+import type { DevScenarioDefinition } from "./types";
 
-function scenarioMatchesSearch(
-  scenario: (typeof DEV_SCENARIOS)[number],
-  query: string,
-): boolean {
+function scenarioMatchesSearch(scenario: DevScenarioDefinition, query: string) {
   const searchableText = [
     scenario.name,
     scenario.description,
@@ -26,18 +42,107 @@ function scenarioMatchesSearch(
   return searchableText.includes(query);
 }
 
+function ScenarioRows({
+  scenarios,
+  enabledScenarioIds,
+  setScenarioEnabled,
+  emptyMessage,
+  ariaLabel,
+}: {
+  scenarios: readonly DevScenarioDefinition[];
+  enabledScenarioIds: ReadonlySet<string>;
+  setScenarioEnabled: (scenarioId: string, enabled: boolean) => void;
+  emptyMessage: string;
+  ariaLabel: string;
+}) {
+  if (scenarios.length === 0) {
+    return (
+      <p className="text-muted-foreground py-4" role="status">
+        {emptyMessage}
+      </p>
+    );
+  }
+
+  return (
+    <div className="flex flex-col" role="list" aria-label={ariaLabel}>
+      {scenarios.map((scenario) => {
+        const checked = enabledScenarioIds.has(scenario.id);
+
+        return (
+          <div
+            className="flex items-center justify-between gap-4 border-b border-solid border-(--border) py-3.5"
+            key={scenario.id}
+            role="listitem"
+            data-testid={`dev-scenario-${scenario.id}`}
+          >
+            <div className="flex min-w-0 flex-col gap-1">
+              <span className="text-foreground font-medium">
+                {scenario.name}
+              </span>
+              <span className="text-muted-foreground text-[0.8125rem] leading-[1.4]">
+                {scenario.description}
+              </span>
+            </div>
+            <Switch
+              checked={checked}
+              onCheckedChange={(nextChecked) =>
+                setScenarioEnabled(scenario.id, nextChecked)
+              }
+              aria-label={`${checked ? "Turn off" : "Turn on"} ${scenario.name}`}
+              data-testid={`dev-scenario-toggle-${scenario.id}`}
+            >
+              <SwitchThumb />
+            </Switch>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function DevScenarioDrawer() {
   const [query, setQuery] = useState("");
-  const { enabledScenarioIds, setScenarioEnabled } = useDevScenarioControls();
+  const [clearStorageOpen, setClearStorageOpen] = useState(false);
+  const [clearStorageError, setClearStorageError] = useState<string | null>(
+    null,
+  );
+  const globalControls = useDevScenarioControls();
+  const routeControls = useDevRouteScenarioControls();
   const normalizedQuery = query.trim().toLowerCase();
 
-  const scenarios = useMemo(
+  const globalScenarios = useMemo(
     () =>
-      DEV_SCENARIOS.filter((scenario) =>
+      GLOBAL_DEV_SCENARIOS.filter((scenario) =>
         scenarioMatchesSearch(scenario, normalizedQuery),
       ),
     [normalizedQuery],
   );
+  const routeDefinitions = useMemo(
+    () => getRouteDevScenarios(routeControls.routeId),
+    [routeControls.routeId],
+  );
+  const routeScenarios = useMemo(
+    () =>
+      routeDefinitions.filter((scenario) =>
+        scenarioMatchesSearch(scenario, normalizedQuery),
+      ),
+    [normalizedQuery, routeDefinitions],
+  );
+  const visibleScenarioCount = globalScenarios.length + routeScenarios.length;
+
+  const clearLocalStorage = () => {
+    setClearStorageError(null);
+    try {
+      window.localStorage.clear();
+    } catch {
+      setClearStorageError(
+        "Could not clear localStorage in this browser. Check browser storage access and try again.",
+      );
+      return;
+    }
+
+    window.location.reload();
+  };
 
   return (
     <DrawerContent className="h-full min-h-0 overflow-hidden">
@@ -73,52 +178,112 @@ export default function DevScenarioDrawer() {
         className="text-muted-foreground flex-none text-xs"
         aria-live="polite"
       >
-        {scenarios.length} {scenarios.length === 1 ? "scenario" : "scenarios"}
+        {visibleScenarioCount}{" "}
+        {visibleScenarioCount === 1 ? "scenario" : "scenarios"}
+        {` · ${globalScenarios.length} global · ${routeScenarios.length} for this route`}
       </div>
 
-      <div
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
-        role="list"
-        aria-label="Scenarios"
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+        <section className="pb-4" aria-labelledby="dev-tool-global-scenarios">
+          <h3 id="dev-tool-global-scenarios" className="h5 mb-1">
+            Global
+          </h3>
+          <ScenarioRows
+            scenarios={globalScenarios}
+            enabledScenarioIds={globalControls.enabledScenarioIds}
+            setScenarioEnabled={globalControls.setScenarioEnabled}
+            emptyMessage={
+              GLOBAL_DEV_SCENARIOS.length === 0
+                ? "No global scenarios registered."
+                : "No matching global scenarios."
+            }
+            ariaLabel="Global scenarios"
+          />
+        </section>
+
+        <section
+          className="border-t border-solid border-(--border) pt-4"
+          aria-labelledby="dev-tool-route-scenarios"
+        >
+          <h3 id="dev-tool-route-scenarios" className="h5 mb-1">
+            Current route · {routeControls.routeId ?? "Unknown route"}
+          </h3>
+          <ScenarioRows
+            scenarios={routeScenarios}
+            enabledScenarioIds={routeControls.enabledScenarioIds}
+            setScenarioEnabled={routeControls.setScenarioEnabled}
+            emptyMessage={
+              routeDefinitions.length === 0
+                ? "No route-specific scenarios registered for this route yet."
+                : "No matching scenarios for this route."
+            }
+            ariaLabel={`Scenarios for ${routeControls.routeId ?? "unknown route"}`}
+          />
+        </section>
+      </div>
+
+      <section className="flex flex-none flex-col gap-2 border-t border-solid border-(--border) pt-4">
+        <p className="text-muted-foreground m-0">
+          Reset app data saved in this browser.
+        </p>
+        <Button
+          variant="destructive"
+          className="w-full"
+          onClick={() => {
+            setClearStorageError(null);
+            setClearStorageOpen(true);
+          }}
+        >
+          <TrashIcon aria-hidden="true" />
+          Clear localStorage
+        </Button>
+      </section>
+
+      <AlertDialog
+        open={clearStorageOpen}
+        onOpenChange={(open) => {
+          setClearStorageOpen(open);
+          if (open) setClearStorageError(null);
+        }}
       >
-        {scenarios.map((scenario) => {
-          const checked = enabledScenarioIds.has(scenario.id);
-
-          return (
-            <div
-              className="flex items-center justify-between gap-4 border-b border-solid border-(--border) py-3.5"
-              key={scenario.id}
-              role="listitem"
-              data-testid={`dev-scenario-${scenario.id}`}
-            >
-              <div className="flex min-w-0 flex-col gap-1">
-                <span className="text-foreground font-medium">
-                  {scenario.name}
-                </span>
-                <span className="text-muted-foreground text-[0.8125rem] leading-[1.4]">
-                  {scenario.description}
-                </span>
-              </div>
-              <Switch
-                checked={checked}
-                onCheckedChange={(nextChecked) =>
-                  setScenarioEnabled(scenario.id, nextChecked)
-                }
-                aria-label={`${checked ? "Turn off" : "Turn on"} ${scenario.name}`}
-                data-testid={`dev-scenario-toggle-${scenario.id}`}
+        <AlertDialogPortal
+          container={document.body}
+          className="relative z-[2147483647]"
+        >
+          <AlertDialogBackdrop className="z-40" />
+          <AlertDialogPopup>
+            <AlertDialogHeader>
+              <AlertDialogTitle>
+                Clear this browser&apos;s app data?
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                This removes all localStorage data for this app, including saved
+                projects, missions, drone profiles, preferences, and sign-in
+                state. This cannot be undone. IndexedDB data is not affected.
+              </AlertDialogDescription>
+              {clearStorageError ? (
+                <p className="text-destructive m-0" role="alert">
+                  {clearStorageError}
+                </p>
+              ) : null}
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogClose
+                render={<Button variant="outline" size="default" />}
               >
-                <SwitchThumb />
-              </Switch>
-            </div>
-          );
-        })}
-
-        {scenarios.length === 0 && (
-          <p className="text-muted-foreground py-4" role="status">
-            No matching scenarios.
-          </p>
-        )}
-      </div>
+                Cancel
+              </AlertDialogClose>
+              <Button
+                variant="destructive"
+                size="default"
+                onClick={clearLocalStorage}
+              >
+                Clear localStorage
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogPopup>
+        </AlertDialogPortal>
+      </AlertDialog>
     </DrawerContent>
   );
 }

@@ -1,26 +1,31 @@
-import { useDevScenarioControls } from '@/shared/dev-scenario-state'
-import { DEV_SCENARIOS } from './scenario-registry'
-import type { DevScenarioSlotId } from './types'
+import {
+  useDevRouteScenarioControls,
+  useDevScenarioControls,
+} from "@/shared/dev-scenario-state";
+import { DEV_SCENARIOS } from "./scenario-registry";
+import type { DevScenarioSlotId } from "./types";
 
 export default function DevScenarioSlot({
   name,
   onAnnounce,
 }: {
-  name: DevScenarioSlotId
-  onAnnounce: (message: string) => void
+  name: DevScenarioSlotId;
+  onAnnounce: (message: string) => void;
 }) {
-  const { enabledScenarioIds } = useDevScenarioControls()
+  const globalControls = useDevScenarioControls();
+  const routeControls = useDevRouteScenarioControls();
 
   return DEV_SCENARIOS.map((scenario) => {
-    if (
-      scenario.slot !== name ||
-      !enabledScenarioIds.has(scenario.id) ||
-      !scenario.action
-    ) {
-      return null
+    const isEnabled =
+      scenario.scope.kind === "global"
+        ? globalControls.enabledScenarioIds.has(scenario.id)
+        : scenario.scope.routeId === routeControls.routeId &&
+          routeControls.enabledScenarioIds.has(scenario.id);
+    if (scenario.slot !== name || !isEnabled || !scenario.action) {
+      return null;
     }
 
-    const ScenarioAction = scenario.action
-    return <ScenarioAction key={scenario.id} onAnnounce={onAnnounce} />
-  })
+    const ScenarioAction = scenario.action;
+    return <ScenarioAction key={scenario.id} onAnnounce={onAnnounce} />;
+  });
 }

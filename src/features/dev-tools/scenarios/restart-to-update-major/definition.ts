@@ -5,6 +5,7 @@ import RestartToUpdateMajorAction from "./action";
 
 const restartToUpdateMajorScenario = {
   id: DEV_SCENARIO_IDS.restartToUpdateMajor,
+  scope: { kind: "global" },
   name: "Restart to update · Major",
   description: "Require a restart to install the update and continue.",
   keywords: ["update", "restart", "required", "major"],
