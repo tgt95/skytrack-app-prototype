@@ -209,11 +209,11 @@ export function LibraryWorkspaceSwitcher ({
         }}
       >
         <div
-          className='ms-lib-workspace-list min-w-0 px-0.5'
+          className='ms-lib-workspace-list min-w-0'
           data-testid='ms-lib-workspace-head'
         >
           <SidebarGroupLabel
-            className='flex w-full items-center justify-between pr-0'
+            className='flex w-full items-center justify-between pl-4 pr-2'
             data-testid='ms-lib-navhead'
           >
             <span>Workspaces</span>
@@ -249,22 +249,12 @@ export function LibraryWorkspaceSwitcher ({
 
               return (
                 <Fragment key={workspace.id}>
-                  <div className={`relative isolate ${isActive ? 'pb-2' : ''}`}>
-                    {isActive ? (
-                      <span
-                        aria-hidden='true'
-                        className='pointer-events-none absolute inset-y-0 -left-2.5 -right-2.5 z-0 bg-(--canvas)'
-                      />
-                    ) : null}
-                    {isActive ? (
-                      <span
-                        aria-hidden='true'
-                        className='pointer-events-none absolute inset-y-0 -left-2 z-20 border-l-2 border-primary'
-                      />
-                    ) : null}
+                  <div
+                    className={`border-l-2 ${isActive ? 'isolate border-primary bg-(--canvas) pb-2 inset-shadow-xs' : 'border-transparent'}`}
+                  >
                     <SidebarMenu
                       aria-label={`${workspace.name} navigation`}
-                      className={isActive ? 'relative z-10' : undefined}
+                      className='[&_[data-sidebar=menu-item]]:px-2'
                     >
                       <SidebarMenuItem
                         className={`relative isolate ${
@@ -293,17 +283,12 @@ export function LibraryWorkspaceSwitcher ({
                             setFocusedWorkspaceId(null)
                           }
                         }}
+                        style={{
+                          backgroundImage: isWorkspaceHighlighted
+                            ? 'linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--sidebar-accent) 5%, transparent) 100%)'
+                            : undefined
+                        }}
                       >
-                        <span
-                          aria-hidden='true'
-                          className={`pointer-events-none absolute inset-y-0 -left-2.5 -right-2.5 z-0 transition-opacity duration-150 ${
-                            isWorkspaceHighlighted ? 'opacity-100' : 'opacity-0'
-                          } [@media_(hover:_none)]:opacity-100`}
-                          style={{
-                            backgroundImage:
-                              'linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--sidebar-accent) 5%, transparent) 100%)'
-                          }}
-                        />
                         <div
                           className='relative z-10 flex min-w-0 items-center gap-1'
                           onClick={() => {
@@ -334,7 +319,7 @@ export function LibraryWorkspaceSwitcher ({
                               >
                                 {workspace.name}
                               </span>
-                              {isActive && <div className='text-sm text-muted-foreground'>Free</div>}
+                              {isActive && <div className='font-normal text-sm text-muted-foreground'>Free plan</div>}
                             </div>
                           </SidebarMenuButton>
                           <div className='relative ml-auto flex shrink-0 items-center gap-1'>

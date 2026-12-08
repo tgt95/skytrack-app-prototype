@@ -23,6 +23,7 @@ import {
 } from 'skytrack-ui/menu'
 import { SkyTooltip } from '@/ui/components/sky-tooltip'
 import { LibraryPageLayout } from './cards/library-presentation.tsx'
+import { LibraryEmptyThumbnail } from './cards/library-empty-thumbnail.tsx'
 import type { LibMission, LibProject } from './database/store'
 
 export function ProjectsPage ({
@@ -70,7 +71,12 @@ export function ProjectsPage ({
     >
       {projects.length === 0 ? (
         <Empty className='min-h-[60vh]' aria-label={`${workspaceName} Projects`}>
-          <EmptyMedia icon={FolderOpenIcon} />
+          <EmptyMedia
+            aria-hidden='true'
+            className='size-16 rounded-(--radius) bg-muted p-3'
+          >
+            <LibraryEmptyThumbnail kind='folder' className='size-full' />
+          </EmptyMedia>
           <EmptyTitle role='heading' aria-level={2}>
             No projects yet
           </EmptyTitle>

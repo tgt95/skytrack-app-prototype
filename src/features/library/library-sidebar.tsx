@@ -196,7 +196,7 @@ export default function LibrarySidebar({
           </SidebarMenu>
         </SidebarGroup>
         <Separator className="bg-secondary h-2 border-t-2 border-border" />
-        <SidebarGroup>
+        <SidebarGroup className="p-0">
           <LibraryWorkspaceSwitcher
             activeWorkspace={activeWorkspace}
             onSwitchWorkspace={onSwitchWorkspace}
