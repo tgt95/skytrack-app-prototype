@@ -1,4 +1,4 @@
-import { FolderSimpleIcon } from "@phosphor-icons/react";
+import { CaretRightIcon, FolderSimpleIcon } from "@phosphor-icons/react";
 import { Badge } from "skytrack-ui/badge";
 import { Avatar, AvatarFallback } from "skytrack-ui/avatar";
 import {
@@ -89,9 +89,11 @@ function MissionCardCore({
   mission,
   username,
   projectName,
+  workspaceName,
   projectHref,
   worldAssetId,
   testId,
+  onSelectWorkspace,
   actions = [],
   onToggleStar,
   onOpen,
@@ -101,7 +103,9 @@ function MissionCardCore({
   mission: MissionCardRecord;
   username: string;
   projectName?: string;
+  workspaceName?: string;
   projectHref?: string;
+  onSelectWorkspace?: () => void;
   worldAssetId?: string;
   testId?: string;
   actions?: LibraryCardAction[];
@@ -134,29 +138,53 @@ function MissionCardCore({
         </div>
         {variant !== "shared" ? <MissionCardSummary mission={mission} /> : null}
         {variant === "recent" && projectName ? (
-          <a
-            href={projectHref}
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground hover:underline"
-            data-testid="ms-lib-card-project"
-            aria-label={`Open project ${projectName}`}
-            onClick={(event) => {
-              event.stopPropagation();
-              if (
-                event.metaKey ||
-                event.ctrlKey ||
-                event.shiftKey ||
-                event.altKey ||
-                event.button !== 0
-              ) {
-                return;
-              }
-              event.preventDefault();
-              onOpenProject?.();
-            }}
-          >
+          <div className="inline-flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
             <FolderSimpleIcon aria-hidden="true" className="size-4" />
-            {projectName}
-          </a>
+            <span className="flex min-w-0 items-center gap-1">
+              {workspaceName && onSelectWorkspace ? (
+                <>
+                  <button
+                    type="button"
+                    className="max-w-40 truncate border-0 bg-transparent p-0 text-left text-inherit cursor-pointer hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-(--sidebar-ring) focus-visible:outline-offset-1"
+                    data-testid="ms-lib-card-workspace"
+                    aria-label={`Open workspace ${workspaceName}`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onSelectWorkspace();
+                    }}
+                  >
+                    {workspaceName}
+                  </button>
+                  <CaretRightIcon
+                    aria-hidden="true"
+                    className="size-3 shrink-0"
+                  />
+                </>
+              ) : null}
+              <a
+                href={projectHref}
+                className="min-w-0 truncate text-inherit hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-(--sidebar-ring) focus-visible:outline-offset-1"
+                data-testid="ms-lib-card-project"
+                aria-label={`Open project ${projectName}`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  if (
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey ||
+                    event.button !== 0
+                  ) {
+                    return;
+                  }
+                  event.preventDefault();
+                  onOpenProject?.();
+                }}
+              >
+                {projectName}
+              </a>
+            </span>
+          </div>
         ) : null}
       </div>
       <MissionCardFooter username={username} updatedAt={mission.updatedAt} />
@@ -242,6 +270,8 @@ export function MissionCard({
 
 export function RecentMissionCard({
   projectName,
+  workspaceName,
+  onSelectWorkspace,
   projectHref,
   mission,
   worldAssetId,
@@ -253,6 +283,8 @@ export function RecentMissionCard({
   onOpenProject,
 }: {
   projectName: string;
+  workspaceName?: string;
+  onSelectWorkspace?: () => void;
   projectHref: string;
   mission: LibMission;
   worldAssetId?: string;
@@ -270,6 +302,8 @@ export function RecentMissionCard({
       worldAssetId={worldAssetId}
       username={username}
       projectName={projectName}
+      workspaceName={workspaceName}
+      onSelectWorkspace={onSelectWorkspace}
       projectHref={projectHref}
       testId={testId}
       actions={actions}

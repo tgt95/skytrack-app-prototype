@@ -1,20 +1,49 @@
 import type { LibrarySection } from "./library";
+import { getWorkspaceBySlug } from "./workspace/workspace-data";
 
 export type DroneProfileEditorRoute =
   { mode: "create" } | { mode: "edit"; droneId: string };
+export type WorldRouteView =
+  | { mode: "detail"; worldId: string }
+  | {
+      mode: "edit";
+      worldId: string;
+      step?: "ground" | "spawn" | "scale" | "location" | "preview";
+    }
+  | { mode: "reconstruct"; worldId: string };
 
 export type MissionStudioRoute =
   | {
       kind: "library";
       section: LibrarySection;
+      workspaceSlug?: string;
       projectId?: string;
       templateId?: string;
       sharedMissionId?: string;
       sharedProjectId?: string;
       droneEditor?: DroneProfileEditorRoute;
+      worldView?: WorldRouteView;
     }
-  | { kind: "mission"; missionId: string }
+  | { kind: "mission"; missionId: string; workspaceSlug?: string }
   | { kind: "not-found"; pathname: string };
+
+const WORKSPACE_SCOPED_SECTIONS = new Set<LibrarySection>([
+  "projects",
+  "worlds",
+  "drones",
+  "aimodels",
+]);
+
+export function isWorkspaceScopedSection(section: LibrarySection): boolean {
+  return WORKSPACE_SCOPED_SECTIONS.has(section);
+}
+
+function isWorkspaceScopedRoute(route: MissionStudioRoute): boolean {
+  return (
+    route.kind === "mission" ||
+    (route.kind === "library" && isWorkspaceScopedSection(route.section))
+  );
+}
 
 export function missionStudioRouteKey(route: MissionStudioRoute): string {
   if (route.kind === "not-found") return "not-found";
@@ -23,6 +52,8 @@ export function missionStudioRouteKey(route: MissionStudioRoute): string {
   if (route.sharedProjectId) return "library.shared-project";
   if (route.droneEditor?.mode === "create") return "library.drones.create";
   if (route.droneEditor?.mode === "edit") return "library.drones.edit";
+  if (route.kind === "library" && route.worldView)
+    return `library.worlds.${route.worldView.mode}`;
   if (route.templateId) return "library.template-detail";
   if (route.projectId) return "library.project-detail";
   return `library.${route.section}`;
@@ -60,7 +91,7 @@ function decodeSegment(segment: string): string | null {
   }
 }
 
-export function parseMissionStudioRoute(
+function parseRouteWithoutWorkspace(
   pathname: string,
   basePath = "/",
 ): MissionStudioRoute {
@@ -82,6 +113,29 @@ export function parseMissionStudioRoute(
     return { kind: "library", section: "recent" };
   if (first === "worlds" && !second)
     return { kind: "library", section: "worlds" };
+  if (first === "worlds" && second && segments.length === 2)
+    return {
+      kind: "library",
+      section: "worlds",
+      worldView: { mode: "detail", worldId: second },
+    };
+  if (first === "worlds" && second && third === "edit" && segments.length === 3)
+    return {
+      kind: "library",
+      section: "worlds",
+      worldView: { mode: "edit", worldId: second },
+    };
+  if (
+    first === "worlds" &&
+    second &&
+    third === "reconstruct" &&
+    segments.length === 3
+  )
+    return {
+      kind: "library",
+      section: "worlds",
+      worldView: { mode: "reconstruct", worldId: second },
+    };
   if (
     first === "drones" &&
     second === "new" &&
@@ -108,8 +162,6 @@ export function parseMissionStudioRoute(
   }
   if (first === "drones" && !second)
     return { kind: "library", section: "drones" };
-  if (first === "notifications" && !second)
-    return { kind: "library", section: "notifications" };
   if (first === "download" && !second)
     return { kind: "library", section: "download" };
   if (first === "starred-missions" && !second)
@@ -145,7 +197,35 @@ export function parseMissionStudioRoute(
   return { kind: "not-found", pathname: appPathname };
 }
 
-export function missionStudioRoutePath(
+export function parseMissionStudioRoute(
+  pathname: string,
+  basePath = "/",
+): MissionStudioRoute {
+  const appPathname = stripBasePath(pathname, basePath);
+  const segments = appPathname.split("/").filter(Boolean);
+  if (segments[0] !== "workspaces") {
+    return parseRouteWithoutWorkspace(pathname, basePath);
+  }
+
+  const workspaceSlug = segments[1] ? decodeSegment(segments[1]) : null;
+  const workspace = workspaceSlug ? getWorkspaceBySlug(workspaceSlug) : null;
+  if (!workspace) return { kind: "not-found", pathname: appPathname };
+
+  const nestedPath = segments.slice(2).map(decodeSegment);
+  if (nestedPath.some((segment) => segment === null))
+    return { kind: "not-found", pathname: appPathname };
+  const parsed = parseRouteWithoutWorkspace(
+    `/${(nestedPath as string[]).join("/")}`,
+    "/",
+  );
+  if (parsed.kind === "not-found")
+    return { kind: "not-found", pathname: appPathname };
+  return isWorkspaceScopedRoute(parsed)
+    ? { ...parsed, workspaceSlug: workspace.slug }
+    : parsed;
+}
+
+function routePathWithoutWorkspace(
   route: MissionStudioRoute,
   basePath = "/",
 ): string {
@@ -183,6 +263,12 @@ export function missionStudioRoutePath(
       basePath,
     );
   }
+  if (route.kind === "library" && route.worldView) {
+    const worldPath = `/worlds/${encodeURIComponent(route.worldView.worldId)}`;
+    const suffix =
+      route.worldView.mode === "detail" ? "" : `/${route.worldView.mode}`;
+    return addBasePath(`${worldPath}${suffix}`, basePath);
+  }
 
   const paths: Record<LibrarySection, string> = {
     home: "/home",
@@ -197,8 +283,25 @@ export function missionStudioRoutePath(
     docs: "/docs",
     aimodels: "/ai-models",
     logs: "/logs",
-    notifications: "/notifications",
     download: "/download",
   };
   return addBasePath(paths[route.section], basePath);
+}
+
+export function missionStudioRoutePath(
+  route: MissionStudioRoute,
+  basePath = "/",
+): string {
+  const path = routePathWithoutWorkspace(route, basePath);
+  const workspaceSlug =
+    route.kind !== "not-found" && isWorkspaceScopedRoute(route)
+      ? route.workspaceSlug
+      : undefined;
+  if (!workspaceSlug) return path;
+
+  const appPath = stripBasePath(path, basePath);
+  return addBasePath(
+    `/workspaces/${encodeURIComponent(workspaceSlug)}${appPath === "/" ? "" : appPath}`,
+    basePath,
+  );
 }

@@ -27,7 +27,6 @@ export type LibrarySection =
   | "docs"
   | "aimodels"
   | "logs"
-  | "notifications"
   | "download";
 
 export type AIModelCategory = "all" | "members" | "me";

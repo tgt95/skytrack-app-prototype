@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from "react";
-import { FolderOpenIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import {
   Dialog,
@@ -12,12 +11,6 @@ import {
   DialogPortal,
   DialogTitle,
 } from "skytrack-ui/dialog";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyMedia,
-  EmptyTitle,
-} from "skytrack-ui/empty";
 import { PageHeader } from "skytrack-ui/page-header";
 import type { LibMission, LibProject, LibTemplate } from "./database/store";
 import type { WorkspaceDroneProfile } from "./database/drone-store";
@@ -38,27 +31,36 @@ import { HomePage } from "./pages/home-page";
 import RecentPage from "./pages/recent-page";
 import StarredPage from "./pages/starred-page";
 import TemplatesPage from "./pages/templates-page";
-import { NotificationsPage } from "./pages/notifications-page";
 import {
   SharedAccountsPage,
   SharedProjectPage,
   SharedWithMePage,
 } from "./pages/shared-pages";
-import { AIModelsPage, WorldsPage } from "./workspace-resource-pages";
+import { AIModelsPage } from "./workspace-resource-pages";
+import { WorldsRoutePage } from "./worlds/worlds-route-page";
 import { ProjectDetailPage, ProjectsPage } from "./project-pages";
 import DownloadPage from "./pages/download-page";
 import LearnPage from "./pages/learn-page";
+import { LogAnalysisPageContent } from "./pages/log-analysis-page-content";
 import { DronesRoutePage } from "./pages/drones-route-page";
 import type { AIModelCategory, LibrarySection } from "./library-types";
-
-type MissionEntry = { projectId: string; project: string; mission: LibMission };
+import type { WorldRouteView } from "./router";
+type MissionEntry = {
+  projectId: string;
+  project: string;
+  mission: LibMission;
+  workspaceId?: string;
+  workspaceName?: string;
+};
 
 interface LibraryMainContentProps {
   section: LibrarySection;
+  worldView?: WorldRouteView | null;
   sharedView: { project: string; mission: string } | null;
   activeSharedProject: SharedProject | null;
   activeProject: LibProject | null;
   workspaceName: string;
+  workspaceId: string;
   canEditSharedModels: boolean;
   currentUserName: string;
   workspaceProjects: LibProject[];
@@ -76,7 +78,14 @@ interface LibraryMainContentProps {
   category: AIModelCategory;
   onCategoryChange: (category: AIModelCategory) => void;
   homeMissions: MissionEntry[];
+  recentMissions: Array<
+    MissionEntry & {
+      workspaceId: string;
+      workspaceName: string;
+    }
+  >;
   starredMissions: MissionEntry[];
+  starredProjects: LibProject[];
   templates: LibTemplate[];
   activeTemplate: LibTemplate | null;
   filteredTemplates: LibTemplate[];
@@ -106,9 +115,12 @@ interface LibraryMainContentProps {
   onDeleteProject: (project: LibProject) => void;
   onOpenSharedAccounts: (missionId: string | null) => void;
   onUseTemplate: (template: LibTemplate) => void;
-  onCreateWorld: () => void;
-  onEditWorld: (world: WorkspaceWorldRecord) => void;
   onDeleteWorld: (worldId: string) => void;
+  onPersistWorld: (
+    world: WorkspaceWorldRecord,
+    mode: "create" | "edit",
+  ) => boolean;
+  onAnnounce: (message: string) => void;
   onCreateDrone: () => void;
   onEditDrone: (drone: WorkspaceDroneProfile) => void;
   onDeleteDrone: (droneId: string) => void;
@@ -127,6 +139,7 @@ export default function LibraryMainContent({
   activeSharedProject,
   activeProject,
   workspaceName,
+  workspaceId,
   canEditSharedModels,
   currentUserName,
   workspaceProjects,
@@ -140,7 +153,9 @@ export default function LibraryMainContent({
   category,
   onCategoryChange,
   homeMissions,
+  recentMissions,
   starredMissions,
+  starredProjects,
   templates,
   activeTemplate,
   filteredTemplates,
@@ -154,15 +169,16 @@ export default function LibraryMainContent({
   renderSharedProject,
   renderSharedMission,
   onNavigate,
+  worldView,
   onCreateMission,
   onCreateProject,
   onRenameProject,
   onDeleteProject,
   onOpenSharedAccounts,
   onUseTemplate,
-  onCreateWorld,
-  onEditWorld,
   onDeleteWorld,
+  onPersistWorld,
+  onAnnounce,
   onCreateDrone,
   onEditDrone,
   onDeleteDrone,
@@ -219,15 +235,17 @@ export default function LibraryMainContent({
         <HomePage
           missions={homeMissions}
           templates={templates}
+          currentUserName={currentUserName}
           renderRecent={renderRecent}
           renderTemplate={renderTemplate}
           onViewAll={() => onNavigate("templates", null)}
           onOpenTemplate={setPreviewTemplateId}
+          onCreateMission={() => onCreateMission()}
         />
       ) : section === "download" ? (
         <DownloadPage />
       ) : section === "recent" ? (
-        <RecentPage missions={homeMissions} renderMission={renderRecent} />
+        <RecentPage missions={recentMissions} renderMission={renderRecent} />
       ) : section === "projects" ? (
         <ProjectsPage
           workspaceName={workspaceName}
@@ -236,12 +254,16 @@ export default function LibraryMainContent({
           onCreateProject={onCreateProject}
         />
       ) : section === "worlds" ? (
-        <WorldsPage
+        <WorldsRoutePage
+          worldView={worldView}
           workspaceName={workspaceName}
+          workspaceId={workspaceId}
+          currentUserName={currentUserName}
           worlds={workspaceWorlds}
-          onCreate={onCreateWorld}
-          onEdit={onEditWorld}
-          onDelete={onDeleteWorld}
+          persistWorld={onPersistWorld}
+          removeWorld={onDeleteWorld}
+          onAnnounce={onAnnounce}
+          onNavigate={onNavigate}
         />
       ) : section === "drones" ? (
         <DronesRoutePage
@@ -256,7 +278,12 @@ export default function LibraryMainContent({
           onSave={droneProfileEditor.onSave}
         />
       ) : section === "starred" ? (
-        <StarredPage missions={starredMissions} renderMission={renderRecent} />
+        <StarredPage
+          projects={starredProjects}
+          missions={starredMissions}
+          renderProject={renderProjectCard}
+          renderMission={renderRecent}
+        />
       ) : section === "shared" ? (
         <SharedWithMePage
           projects={sharedProjects}
@@ -301,28 +328,14 @@ export default function LibraryMainContent({
                   id="ms-lib-logs-title"
                   data-testid="ms-lib-page-header-copy"
                 >
-                  Logs
+                  Log analysis
                 </span>
               }
             />
           }
         >
-          <Empty>
-            <EmptyMedia icon={FolderOpenIcon} />
-            <EmptyTitle
-              data-testid="ms-lib-empty-title"
-              role="heading"
-              aria-level={2}
-            >
-              No logs yet
-            </EmptyTitle>
-            <EmptyDescription>
-              Flight and build activity will appear here.
-            </EmptyDescription>
-          </Empty>
+          <LogAnalysisPageContent />
         </LibraryPageLayout>
-      ) : section === "notifications" ? (
-        <NotificationsPage />
       ) : (
         <LibraryPageLayout
           titleId="ms-lib-placeholder-title"

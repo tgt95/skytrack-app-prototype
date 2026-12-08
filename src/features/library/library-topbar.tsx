@@ -35,10 +35,17 @@ import {
 } from "skytrack-ui/toast";
 import { Separator } from "skytrack-ui/separator";
 import skytrackLogoFull from "@/assets/skytrack-logo-full.svg?raw";
+import partnershipLogo from "@/assets/logoipsum-395.svg?raw";
+import partnershipSymbol from "@/assets/logoipsum-395-symbol.svg?raw";
+import {
+  useDevScenarioEnabled,
+  DEV_SCENARIO_IDS,
+} from "@/shared/dev-scenario-state";
 import DevScenarioSlot from "@/features/dev-tools/dev-scenario-slot";
 import { DEV_SCENARIO_SLOTS } from "@/features/dev-tools/scenario-slots";
 import { libraryToastManager } from "./library-toast-manager";
 import type { LibrarySection } from "./library-types";
+import type { WorldRouteView } from "./router";
 
 export function droneEditorBreadcrumbName(
   editor: { mode: "create" | "edit"; profile: { name: string } } | null,
@@ -73,6 +80,8 @@ export default function LibraryTopbar({
   templateName,
   sharedProjectName,
   droneEditorName,
+  worldView,
+  worldName,
   onOpenTemplates,
 }: {
   runEnvironment: "local" | "cloud";
@@ -84,10 +93,27 @@ export default function LibraryTopbar({
   templateName: string | null;
   sharedProjectName: string | null;
   droneEditorName: string | null;
+  worldView?: WorldRouteView | null;
+  worldName?: string | null;
   onOpenTemplates: () => void;
 }) {
+  const isPartnershipBrandingEnabled = useDevScenarioEnabled(
+    DEV_SCENARIO_IDS.partnershipBranding,
+  );
+  const worldViewName = worldView
+    ? worldName ||
+      {
+        detail: "World details",
+        edit: "Edit world",
+        reconstruct: "Reconstruct world",
+      }[worldView.mode]
+    : null;
   const detailName =
-    projectName ?? templateName ?? sharedProjectName ?? droneEditorName;
+    projectName ??
+    templateName ??
+    sharedProjectName ??
+    droneEditorName ??
+    worldViewName;
   const breadcrumbTestId = sharedProjectName
     ? "ms-lib-shared-project-breadcrumb"
     : droneEditorName
@@ -111,6 +137,10 @@ export default function LibraryTopbar({
     parentLabel = "Drones";
     parentTestId = "ms-lib-drone-breadcrumb-link";
     onNavigateParent = () => onNavigate("drones");
+  } else if (worldView) {
+    parentLabel = "World Library";
+    parentTestId = "ms-lib-world-breadcrumb-link";
+    onNavigateParent = () => onNavigate("worlds");
   }
 
   const logoMark = (
@@ -151,7 +181,16 @@ export default function LibraryTopbar({
                   data-testid="ms-lib-logo-home"
                   onClick={() => onNavigate("home")}
                 >
-                  {logoMark}
+                  {isPartnershipBrandingEnabled ? (
+                    <span
+                      className="inline-flex h-6 w-6 items-center [&_svg]:block [&_svg]:h-6 [&_svg]:w-6"
+                      aria-hidden="true"
+                      data-testid="ms-lib-partnership-symbol"
+                      dangerouslySetInnerHTML={{ __html: partnershipSymbol }}
+                    />
+                  ) : (
+                    logoMark
+                  )}
                 </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator className="text-muted-foreground" />
@@ -182,7 +221,27 @@ export default function LibraryTopbar({
             data-testid="ms-lib-logo-home"
             onClick={() => onNavigate("home")}
           >
-            {logoMark}
+            {isPartnershipBrandingEnabled ? (
+              <>
+                <span
+                  className="inline-flex h-6 items-center [&_svg]:block [&_svg]:h-6 [&_svg]:w-auto"
+                  aria-label="Partnership logo"
+                  role="img"
+                  data-testid="ms-lib-partnership-logo"
+                  dangerouslySetInnerHTML={{ __html: partnershipLogo }}
+                />
+                <div className="flex flex-col gap-0 justify-center items-start">
+                  <span className="sub-heading text-[8.5px] font-semibold">
+                    Powerd by
+                  </span>
+                  <span className="heading text-xs font-bold tracking-tighter">
+                    SkyTrack
+                  </span>
+                </div>
+              </>
+            ) : (
+              logoMark
+            )}
           </button>
         )}
         <span

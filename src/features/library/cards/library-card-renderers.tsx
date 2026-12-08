@@ -20,6 +20,7 @@ import {
 import { type LibraryCardAction } from "./library-presentation.tsx";
 import { resolveMissionWorldAssetId } from "./mission-world-asset.ts";
 import { missionStudioRoutePath } from "@/features/library/router";
+import { getWorkspace } from "@/features/library/workspace/workspace-data";
 
 interface LibraryCardRenderersOptions {
   username: string;
@@ -31,6 +32,7 @@ interface LibraryCardRenderersOptions {
   ) => void;
   openProject: (projectId: string) => void;
   toggleStar: (projectId: string, missionId: string) => void;
+  toggleProjectStar: (projectId: string) => void;
   setMissionDlg: (
     value: {
       mode: "rename";
@@ -56,6 +58,7 @@ interface LibraryCardRenderersOptions {
   ) => void;
   setCloneTarget: (value: { missionId: string; name: string } | null) => void;
   onOpenSharedProject: (projectId: string) => void;
+  onSwitchWorkspace: (workspaceId: string) => void;
 }
 
 export function useLibraryCardRenderers({
@@ -64,6 +67,7 @@ export function useLibraryCardRenderers({
   openMission,
   openProject,
   toggleStar,
+  toggleProjectStar,
   setMissionDlg,
   setProjectDlg,
   setShareDlg,
@@ -71,6 +75,7 @@ export function useLibraryCardRenderers({
   setDeleteProject,
   setCloneTarget,
   onOpenSharedProject,
+  onSwitchWorkspace,
 }: LibraryCardRenderersOptions) {
   const worldAssetForMission = (mission: LibMission) =>
     resolveMissionWorldAssetId(mission, worlds);
@@ -168,6 +173,7 @@ export function useLibraryCardRenderers({
       <ProjectCard
         project={project}
         onOpen={handleOpen}
+        onToggleStar={() => toggleProjectStar(project.id)}
         actions={[
           { id: "open", label: "Open", group: "primary", onSelect: handleOpen },
           {
@@ -217,11 +223,24 @@ export function useLibraryCardRenderers({
     projectName: string,
     mission: LibMission,
     testId: string,
+    workspaceName?: string,
+    workspaceId?: string,
   ): ReactNode => (
     <RecentMissionCard
       projectName={projectName}
+      workspaceName={workspaceName}
+      onSelectWorkspace={
+        workspaceId ? () => onSwitchWorkspace(workspaceId) : undefined
+      }
       projectHref={missionStudioRoutePath(
-        { kind: "library", section: "projects", projectId },
+        {
+          kind: "library",
+          section: "projects",
+          projectId,
+          ...(workspaceId
+            ? { workspaceSlug: getWorkspace(workspaceId).slug }
+            : {}),
+        },
         import.meta.env.BASE_URL,
       )}
       mission={mission}

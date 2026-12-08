@@ -31,7 +31,10 @@ import {
   loadDroneProfiles,
   type WorkspaceDroneProfile,
 } from "@/features/library/database/drone-store";
-import { getSharedProject } from "@/features/library/workspace/workspace-data.ts";
+import {
+  getSharedProject,
+  getWorkspace,
+} from "@/features/library/workspace/workspace-data.ts";
 import {
   missionStudioRoutePath,
   parseMissionStudioRoute,
@@ -51,14 +54,13 @@ const PAGE_TITLES: Record<LibrarySection, string> = {
   projects: "Projects",
   worlds: "Worlds",
   drones: "Drones",
-  starred: "Starred missions",
+  starred: "Starred",
   shared: "Shared with me",
   learn: "Learn",
   templates: "Mission templates",
   docs: "Documentation",
   aimodels: "AI models",
-  logs: "Logs",
-  notifications: "Notifications",
+  logs: "Log analysis",
   download: "Download",
 };
 
@@ -139,7 +141,7 @@ export function useStudioRouting({
     [],
   );
   const navigateRoute = useCallback(
-    (nextRoute: MissionStudioRoute, replace = false) => {
+    (nextRoute: MissionStudioRoute, replace = false, animate = true) => {
       const nextPath = missionStudioRoutePath(
         nextRoute,
         import.meta.env.BASE_URL,
@@ -151,7 +153,7 @@ export function useStudioRouting({
         else window.history.pushState({}, "", nextPath);
       };
 
-      updateRoute(nextRoute, updateHistory, pathChanged && !replace);
+      updateRoute(nextRoute, updateHistory, pathChanged && !replace && animate);
     },
     [updateRoute],
   );
@@ -174,7 +176,7 @@ export function useStudioRouting({
   }, [updateRoute]);
 
   useEffect(() => {
-    if (route.kind !== "mission") return;
+    if (route.kind === "not-found") return;
     const canonicalPath = missionStudioRoutePath(
       route,
       import.meta.env.BASE_URL,
@@ -389,7 +391,11 @@ export function useStudioRouting({
 
   const openLibraryMission = useCallback(
     (entry: LibraryEntry) => {
-      navigateRoute({ kind: "mission", missionId: entry.missionId });
+      navigateRoute({
+        kind: "mission",
+        missionId: entry.missionId,
+        workspaceSlug: getWorkspace(entry.workspaceId).slug,
+      });
     },
     [navigateRoute],
   );
@@ -411,8 +417,15 @@ export function useStudioRouting({
     (missionId: string | null) => {
       navigateRoute(
         missionId
-          ? { kind: "library", section: "home", sharedMissionId: missionId }
-          : { kind: "library", section: "home" },
+          ? {
+              kind: "library",
+              section: "home",
+              sharedMissionId: missionId,
+            }
+          : {
+              kind: "library",
+              section: "home",
+            },
       );
     },
     [navigateRoute],
@@ -421,8 +434,15 @@ export function useStudioRouting({
     (projectId: string | null) => {
       navigateRoute(
         projectId
-          ? { kind: "library", section: "shared", sharedProjectId: projectId }
-          : { kind: "library", section: "shared" },
+          ? {
+              kind: "library",
+              section: "shared",
+              sharedProjectId: projectId,
+            }
+          : {
+              kind: "library",
+              section: "shared",
+            },
       );
     },
     [navigateRoute],

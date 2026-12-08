@@ -224,7 +224,10 @@ export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
 
   const backToLibrary = useCallback(() => {
     closeAddressSearch();
-    navigateRoute({ kind: "library", section: "home" });
+    navigateRoute({
+      kind: "library",
+      section: "home",
+    });
     setAnnounce("Library home.");
   }, [closeAddressSearch, navigateRoute]);
   const openCrumbProject = useCallback(() => {
@@ -232,6 +235,9 @@ export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
     navigateRoute({
       kind: "library",
       section: "projects",
+      ...(libraryEntry
+        ? { workspaceSlug: getWorkspace(libraryEntry.workspaceId).slug }
+        : {}),
       ...(libraryEntry?.projectId ? { projectId: libraryEntry.projectId } : {}),
     });
     setAnnounce(

@@ -155,7 +155,7 @@ export function ReconCaptureSummary({
     >
       <div className="flex flex-col gap-1 min-w-0">
         <span className="text-sm text-muted-foreground">GSD estimate*</span>
-        <div className="overflow-hidden text-foreground text-base tabular-nums font-medium text-ellipsis whitespace-nowrap">
+        <div className="overflow-hidden text-foreground text-sm tabular-nums font-medium text-ellipsis whitespace-nowrap">
           {formatResolution(gsd, unitSystem)}
         </div>
       </div>
@@ -163,7 +163,7 @@ export function ReconCaptureSummary({
         <span className="text-sm text-muted-foreground">
           {altitudeAgl ? "Altitude AGL" : "Altitude"}
         </span>
-        <div className="overflow-hidden text-foreground text-base tabular-nums font-medium text-ellipsis whitespace-nowrap">
+        <div className="overflow-hidden text-foreground text-sm tabular-nums font-medium text-ellipsis whitespace-nowrap">
           {distanceToDisplay(settings.altitudeM, unitSystem)}{" "}
           {distanceUnit(unitSystem)}
         </div>
@@ -172,25 +172,25 @@ export function ReconCaptureSummary({
         <span className="text-sm text-muted-foreground">
           Front / Side overlap
         </span>
-        <div className="overflow-hidden text-foreground text-base tabular-nums font-medium text-ellipsis whitespace-nowrap">
+        <div className="overflow-hidden text-foreground text-sm tabular-nums font-medium text-ellipsis whitespace-nowrap">
           {settings.frontOverlapPct}% / {settings.sideOverlapPct}%
         </div>
       </div>
       <div className="flex flex-col gap-1 min-w-0">
         <span className="text-sm text-muted-foreground">Gimbal pitch</span>
-        <div className="overflow-hidden text-foreground text-base tabular-nums font-medium text-ellipsis whitespace-nowrap">
+        <div className="overflow-hidden text-foreground text-sm tabular-nums font-medium text-ellipsis whitespace-nowrap">
           {pitchSummary}
         </div>
       </div>
       <div className="flex flex-col gap-1 min-w-0">
         <span className="text-sm text-muted-foreground">Segment estimate</span>
-        <div className="overflow-hidden text-foreground text-base tabular-nums font-medium text-ellipsis whitespace-nowrap">
+        <div className="overflow-hidden text-foreground text-sm tabular-nums font-medium text-ellipsis whitespace-nowrap">
           {Math.ceil(minutes)} min
         </div>
       </div>
       <div className="flex flex-col gap-1 min-w-0">
         <span className="text-sm text-muted-foreground">Battery segment*</span>
-        <div className="overflow-hidden text-foreground text-base tabular-nums font-medium text-ellipsis whitespace-nowrap">
+        <div className="overflow-hidden text-foreground text-sm tabular-nums font-medium text-ellipsis whitespace-nowrap">
           Spend {batteryPct}%
         </div>
       </div>

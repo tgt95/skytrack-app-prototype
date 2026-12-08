@@ -63,6 +63,7 @@ export interface LibProject {
   id: string;
   name: string;
   workspaceId?: string;
+  starred?: boolean;
   missions: LibMission[];
 }
 
@@ -164,6 +165,7 @@ function isProject(value: unknown): value is LibProject {
     typeof p.id === "string" &&
     typeof p.name === "string" &&
     (p.workspaceId === undefined || typeof p.workspaceId === "string") &&
+    (p.starred === undefined || typeof p.starred === "boolean") &&
     Array.isArray(p.missions) &&
     p.missions.every(isMission)
   );

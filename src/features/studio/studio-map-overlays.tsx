@@ -20,13 +20,13 @@ import type { PendingMissionShape } from "./use-drawing-session";
 export type Stage = "design" | "simulation";
 
 const stageToggleClassName = [
-  "group relative inline-flex items-center gap-2 h-auto py-2.5 px-3.5 rounded-none bg-transparent text-muted-foreground text-[0.8125rem] font-semibold whitespace-nowrap",
+  "group relative inline-flex items-center gap-2 h-auto py-2.5 px-3.5 rounded-none bg-transparent text-muted-foreground text-sm font-semibold whitespace-nowrap",
   "hover:bg-transparent hover:text-foreground disabled:opacity-[0.55] aria-disabled:opacity-[0.55] aria-disabled:cursor-not-allowed",
   "data-[active]:bg-transparent data-[active]:text-primary data-[active]:hover:text-primary aria-pressed:bg-transparent aria-pressed:text-primary",
   '[&[data-pressed="true"]::after]:[content:""] [&[data-pressed="true"]::after]:absolute [&[data-pressed="true"]::after]:left-2.5 [&[data-pressed="true"]::after]:right-2.5 [&[data-pressed="true"]::after]:-bottom-0.25 [&[data-pressed="true"]::after]:h-0.5 [&[data-pressed="true"]::after]:rounded-(--radius) [&[data-pressed="true"]::after]:bg-(--primary)',
   '[&[aria-pressed="true"]::after]:[content:""] [&[aria-pressed="true"]::after]:absolute [&[aria-pressed="true"]::after]:left-2.5 [&[aria-pressed="true"]::after]:right-2.5 [&[aria-pressed="true"]::after]:-bottom-0.25 [&[aria-pressed="true"]::after]:h-0.5 [&[aria-pressed="true"]::after]:rounded-(--radius) [&[aria-pressed="true"]::after]:bg-(--primary)',
   '[&[data-active]::after]:[content:""] [&[data-active]::after]:absolute [&[data-active]::after]:left-2.5 [&[data-active]::after]:right-2.5 [&[data-active]::after]:-bottom-0.25 [&[data-active]::after]:h-0.5 [&[data-active]::after]:rounded-(--radius) [&[data-active]::after]:bg-(--primary)',
-  "[@media_(max-width:_61.25rem)]:py-2 [@media_(max-width:_61.25rem)]:px-2.5 [@media_(max-width:_61.25rem)]:text-xs",
+  "[@media_(max-width:_61.25rem)]:py-2 [@media_(max-width:_61.25rem)]:px-2.5 [@media_(max-width:_61.25rem)]:text-sm",
 ].join(" ");
 
 const stageNumberClassName =
@@ -283,75 +283,6 @@ export default function StudioMapOverlays({
           </div>
         </div>
       ) : null}
-      {/* {simActive ? (
-        <div
-          className=" flex-[0_0_auto] flex items-center justify-between gap-2.5 py-1.5 px-3 border-b border-b-border bg-card text-xs [@media_(max-width:_61.25rem)]:flex-wrap"
-          role="status"
-          data-testid="ms-simbar"
-        >
-          <span
-            className=" flex items-center gap-1.5 min-w-0"
-            data-testid="ms-sim-state"
-          >
-            {sim.status === "idle" &&
-              "Ready — Run Simulation to follow the mission timeline."}
-            {sim.status === "running" &&
-              `Running simulation… t=${sim.simT.toFixed(1)}s / ${totalT.toFixed(
-                0,
-              )}s (Space aborts · P pauses).`}
-            {sim.status === "paused" &&
-              `Paused at t=${sim.simT.toFixed(1)}s (Space aborts · P resumes).`}
-            {sim.status === "completed" && "Completed."}
-            {sim.status === "aborted" && "Aborted — design preserved."}
-            {sim.status === "failed" && "Failed — design preserved."}
-          </span>
-          <span
-            className=" flex items-center gap-1.5 min-w-0"
-            data-testid="ms-simbar-actions"
-          >
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={onOpenSimulationSettings}
-              aria-label="Open simulation settings"
-            >
-              Settings
-            </Button>
-            {sim.status === "idle" && (
-              <Button
-                size="sm"
-                variant="default"
-                onClick={sim.start}
-                disabled={!plan}
-              >
-                <PlayIcon aria-hidden="true" /> Run
-              </Button>
-            )}
-            {sim.status === "running" && (
-              <Button size="sm" variant="secondary" onClick={sim.pause}>
-                <PauseIcon aria-hidden="true" /> Pause
-              </Button>
-            )}
-            {sim.status === "paused" && (
-              <Button size="sm" variant="default" onClick={sim.resume}>
-                <PlayIcon aria-hidden="true" /> Resume
-              </Button>
-            )}
-            {(sim.status === "completed" ||
-              sim.status === "aborted" ||
-              sim.status === "failed") && (
-              <Button size="sm" variant="default" onClick={sim.restart}>
-                <PlayIcon aria-hidden="true" /> Restart
-              </Button>
-            )}
-            {(sim.status === "running" || sim.status === "paused") && (
-              <Button size="sm" variant="outline" onClick={sim.abort}>
-                <SquareIcon aria-hidden="true" /> Abort
-              </Button>
-            )}
-          </span>
-        </div>
-      ) : null} */}
       {children}
     </section>
   );

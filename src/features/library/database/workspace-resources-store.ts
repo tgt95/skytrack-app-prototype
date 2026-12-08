@@ -1,4 +1,13 @@
 import { STORAGE_KEYS, STORAGE_VERSIONS } from "@/shared/storage-keys";
+import type {
+  WorldGlbMetrics,
+  WorldLane,
+  WorldReconstructionJob,
+  WorldReportUsage,
+  WorldRevision,
+  WorldSyncStatus,
+  WorldWeight,
+} from "@/domain/world-management";
 import aiModelSeeds from "./seeds/ai-models.json";
 import {
   bundledSampleWorlds,
@@ -26,6 +35,19 @@ export interface WorkspaceWorldRecord {
   glbAssetId?: string;
   glbFileName?: string;
   glbFileSize?: number;
+  worldCode?: string;
+  lane?: WorldLane;
+  weight?: WorldWeight;
+  syncStatus?: WorldSyncStatus;
+  sharedToWorkspace?: boolean;
+  ownerName?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  metrics?: WorldGlbMetrics;
+  revisions?: WorldRevision[];
+  activeRevision?: number;
+  reconstructionJob?: WorldReconstructionJob;
+  usedInReports?: WorldReportUsage[];
 }
 
 export interface WorkspaceMapDatasetRecord {
@@ -79,6 +101,46 @@ const statuses: ResourceStatus[] = [
   "Archived",
 ];
 const sourceTypes: WorldSourceType[] = ["none", "mission", "flight-reference"];
+const lanes: WorldLane[] = ["glb", "video", "images", "bundled"];
+const weights: WorldWeight[] = ["light", "medium", "heavy"];
+const syncStatuses: WorldSyncStatus[] = ["local", "syncing", "synced", "failed"];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value && typeof value === "object" && !Array.isArray(value));
+}
+
+function isVec3(value: unknown): boolean {
+  return isRecord(value) && [value.x, value.y, value.z].every((item) => typeof item === "number" && Number.isFinite(item));
+}
+
+function isWorldMetrics(value: unknown): value is WorldGlbMetrics {
+  if (!isRecord(value)) return false;
+  const numbers = ["fileSizeBytes", "gltfVersion", "triangles", "vertices", "meshes", "materials", "textures", "maxTextureWidth", "maxTextureHeight", "estimatedTextureMemoryMb", "nodes", "collisionTriangles", "animationCount", "cameraCount", "lightCount", "emptyPrimitiveCount"];
+  return numbers.every((key) => typeof value[key] === "number" && Number.isFinite(value[key])) &&
+    typeof value.generator === "string" && isVec3(value.bboxM) &&
+    typeof value.hasEmbeddedScripts === "boolean" && Array.isArray(value.decoderExtensions) && value.decoderExtensions.every((item) => typeof item === "string");
+}
+
+function isWorldRevision(value: unknown): value is WorldRevision {
+  if (!isRecord(value) || !isRecord(value.params)) return false;
+  const params = value.params;
+  const geo = params.geo;
+  const geoValid = geo === undefined || (isRecord(geo) && ["lat", "lon", "altM", "northDeg"].every((key) => typeof geo[key] === "number" && Number.isFinite(geo[key])));
+  return typeof value.revision === "number" && Number.isFinite(value.revision) && typeof value.savedAt === "string" && typeof value.savedBy === "string" && typeof value.summary === "string" &&
+    typeof params.groundOffsetZ === "number" && Number.isFinite(params.groundOffsetZ) && typeof params.groundTiltDeg === "number" && Number.isFinite(params.groundTiltDeg) &&
+    (params.selectedCandidateId === undefined || typeof params.selectedCandidateId === "string") && isVec3(params.spawnM) && typeof params.spawnHasCollision === "boolean" &&
+    typeof params.scale === "number" && Number.isFinite(params.scale) && isVec3(params.bboxM) && geoValid && typeof params.flatGroundCollisionOnly === "boolean";
+}
+
+function isReconstructionJob(value: unknown): value is WorldReconstructionJob {
+  if (!isRecord(value) || !Array.isArray(value.stages)) return false;
+  const stageStatuses = ["complete", "running", "pending", "failed"];
+  return typeof value.jobId === "string" && (value.sourceType === "video" || value.sourceType === "images") && typeof value.fileName === "string" && typeof value.fileSizeBytes === "number" &&
+    (value.durationLabel === undefined || typeof value.durationLabel === "string") && (value.frameCount === undefined || typeof value.frameCount === "number") &&
+    ["running", "failed", "ready"].includes(value.status as string) && typeof value.overallProgress === "number" && typeof value.stageLabel === "string" && typeof value.etaLabel === "string" &&
+    value.stages.every((stage) => isRecord(stage) && typeof stage.id === "string" && typeof stage.label === "string" && typeof stage.progress === "number" && stageStatuses.includes(stage.status as string)) &&
+    (value.errorMessage === undefined || typeof value.errorMessage === "string") && (value.retryCount === undefined || typeof value.retryCount === "number");
+}
 
 function appendSeededAIModels(
   state: WorkspaceResourceState,
@@ -163,7 +225,20 @@ function isWorld(value: unknown): value is WorkspaceWorldRecord {
     (world.glbAssetId === undefined || typeof world.glbAssetId === "string") &&
     (world.glbFileName === undefined ||
       typeof world.glbFileName === "string") &&
-    (world.glbFileSize === undefined || typeof world.glbFileSize === "number")
+    (world.glbFileSize === undefined || typeof world.glbFileSize === "number") &&
+    (world.worldCode === undefined || typeof world.worldCode === "string") &&
+    (world.lane === undefined || lanes.includes(world.lane)) &&
+    (world.weight === undefined || weights.includes(world.weight)) &&
+    (world.syncStatus === undefined || syncStatuses.includes(world.syncStatus)) &&
+    (world.sharedToWorkspace === undefined || typeof world.sharedToWorkspace === "boolean") &&
+    (world.ownerName === undefined || typeof world.ownerName === "string") &&
+    (world.createdAt === undefined || typeof world.createdAt === "string") &&
+    (world.updatedAt === undefined || typeof world.updatedAt === "string") &&
+    (world.metrics === undefined || isWorldMetrics(world.metrics)) &&
+    (world.revisions === undefined || (Array.isArray(world.revisions) && world.revisions.every(isWorldRevision))) &&
+    (world.activeRevision === undefined || (typeof world.activeRevision === "number" && Number.isFinite(world.activeRevision))) &&
+    (world.reconstructionJob === undefined || isReconstructionJob(world.reconstructionJob)) &&
+    (world.usedInReports === undefined || (Array.isArray(world.usedInReports) && world.usedInReports.every((item) => isRecord(item) && typeof item.id === "string" && typeof item.title === "string" && typeof item.revision === "number")))
   );
 }
 

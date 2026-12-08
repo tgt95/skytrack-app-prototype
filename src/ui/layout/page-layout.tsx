@@ -349,6 +349,7 @@ export default function StudioShell({
           ui={{ stage, selection, rightOpen }}
           drawing={{ tool, pending }}
           simulation={{ plan, sim, totalT, telemetry }}
+          onAnnounce={say}
           onOpenShortcuts={() =>
             dialogFocus.openWithFocusReturn(() => setShortcutsOpen(true))
           }

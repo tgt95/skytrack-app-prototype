@@ -608,7 +608,7 @@ export function MissionInsightsFlightReplay({
 
         <div className="flex flex-col gap-1">
           <ul
-            className="m-0 flex list-none flex-wrap gap-x-4 gap-y-2 p-0 text-xs text-muted-foreground"
+            className="m-0 flex list-none flex-wrap gap-x-4 gap-y-2 p-0 text-sm text-muted-foreground"
             aria-label="Replay scene legend"
           >
             {replayLegend.map(({ label, color, title }) => (
@@ -619,13 +619,13 @@ export function MissionInsightsFlightReplay({
               >
                 <span
                   aria-hidden="true"
-                  className={`size-2.5 shrink-0 rounded-sm ${color}`}
+                  className={`size-3 shrink-0 rounded-sm ${color}`}
                 />
                 {label}
               </li>
             ))}
           </ul>
-          <details className="group text-xs text-muted-foreground">
+          {/* <details className="group text-sm text-muted-foreground">
             <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 select-none [&::-webkit-details-marker]:hidden">
               <InfoIcon aria-hidden="true" className="size-3.5" />
               <span>How this scene is reconstructed</span>
@@ -642,7 +642,7 @@ export function MissionInsightsFlightReplay({
               error. Exact obstacle geometry needs the planner recording or
               scenario world file.
             </p>
-          </details>
+          </details> */}
         </div>
       </div>
 

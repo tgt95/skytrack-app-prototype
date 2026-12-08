@@ -85,7 +85,7 @@ export function LibraryCardFrame({
 }) {
   const isInteractive = Boolean(onOpen || onToggleStar || actions.length > 0);
   const cardClassName = [
-    "ms-lib-card relative isolate flex flex-col w-full p-0 border border-border rounded-(--radius) bg-card text-foreground text-left overflow-hidden",
+    "ms-lib-card relative isolate flex flex-col w-full p-0 border border-border rounded-(--radius) bg-card text-foreground text-left overflow-hidden shadow-xs",
     isInteractive
       ? "cursor-pointer hover:border-(--primary) focus-visible:outline-2 focus-visible:outline-(--sidebar-ring) focus-visible:outline-offset-1"
       : "cursor-default",

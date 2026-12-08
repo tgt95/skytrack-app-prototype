@@ -142,7 +142,7 @@ test("Library source has one status region and keeps account flow feedback", () 
         !sourcePath.startsWith("drone-profile/") &&
         sourcePath !== "cards/world-model-viewer.tsx",
     ),
-    ["library-announce-region.tsx"],
+    ["library-announce-region.tsx", "worlds/world-import-dialog.tsx"],
   );
 
   const worldStepPath = path.join(

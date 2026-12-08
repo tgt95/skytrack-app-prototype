@@ -1,12 +1,15 @@
 import type { LibProject, LibTemplate } from "../database/store";
 import { getWorkspace, saveActiveWorkspaceId } from "./workspace-data.ts";
 import type { LibrarySection } from "../library-types";
-import type { DroneProfileEditorRoute } from "../router";
+import type { DroneProfileEditorRoute, WorldRouteView } from "../router";
 
 export type LibraryNavigate = (
   section: LibrarySection,
   projectId: string | null,
   droneEditor?: DroneProfileEditorRoute,
+  worldView?: WorldRouteView,
+  animateRoute?: boolean,
+  workspaceSlug?: string,
 ) => void;
 
 export function useLibraryNavigationActions({
@@ -29,11 +32,18 @@ export function useLibraryNavigationActions({
     onAnnounce(`${next === "home" ? "Home" : next} opened.`);
   };
 
-  const switchWorkspace = (id: string) => {
+  const switchWorkspace = (id: string, animateRoute = true) => {
     const nextWorkspace = getWorkspace(id);
     setActiveWorkspaceId(nextWorkspace.id);
     saveActiveWorkspaceId(nextWorkspace.id);
-    onNavigate("projects", null);
+    onNavigate(
+      "projects",
+      null,
+      undefined,
+      undefined,
+      animateRoute,
+      nextWorkspace.slug,
+    );
     onAnnounce(`${nextWorkspace.name} selected. Workspace resources updated.`);
   };
 

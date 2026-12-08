@@ -25,6 +25,11 @@ import { TabsList, TabsTab } from "skytrack-ui/tabs";
 import type { LibraryEntry } from "@/features/library/library";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import skytrackLogo from "@/assets/skytrack-logo.svg";
+import partnershipSymbol from "@/assets/logoipsum-395-symbol.svg?raw";
+import {
+  DEV_SCENARIO_IDS,
+  useDevScenarioEnabled,
+} from "@/shared/dev-scenario-state";
 
 interface StudioTopbarProps {
   missionName: string;
@@ -49,6 +54,10 @@ function StudioTopbar({
   onOpenEdit,
   onSaveLocal,
 }: StudioTopbarProps) {
+  const isPartnershipBrandingEnabled = useDevScenarioEnabled(
+    DEV_SCENARIO_IDS.partnershipBranding,
+  );
+
   return (
     <header
       className=" [@media_(max-width:_61.25rem)]:flex-wrap flex items-center justify-between gap-3 min-h-12 py-[7.5px] px-3 border-b border-b-border bg-card flex-[0_0_auto]"
@@ -73,13 +82,22 @@ function StudioTopbar({
                 aria-label="Back to library home"
                 title="Back to library home"
               >
-                <img
-                  src={skytrackLogo}
-                  alt=""
-                  aria-hidden="true"
-                  className=" flex-[0_0_auto] block w-6 h-6"
-                  data-testid="ms-crumb-logo"
-                />
+                {isPartnershipBrandingEnabled ? (
+                  <span
+                    className="inline-flex h-6 w-6 items-center [&_svg]:block [&_svg]:h-6 [&_svg]:w-6"
+                    aria-hidden="true"
+                    data-testid="ms-crumb-partnership-symbol"
+                    dangerouslySetInnerHTML={{ __html: partnershipSymbol }}
+                  />
+                ) : (
+                  <img
+                    src={skytrackLogo}
+                    alt=""
+                    aria-hidden="true"
+                    className=" flex-[0_0_auto] block w-6 h-6"
+                    data-testid="ms-crumb-logo"
+                  />
+                )}
               </BreadcrumbLink>
             </SkyTooltip>
           </BreadcrumbItem>

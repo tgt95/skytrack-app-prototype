@@ -6,6 +6,7 @@ import {
 } from '@phosphor-icons/react'
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyMedia,
   EmptyTitle
@@ -67,14 +68,31 @@ export function ProjectsPage ({
         />
       }
     >
-      <div
-        className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5'
-        aria-label={`${workspaceName} Projects`}
-      >
-        {projects.map(project => (
-          <Fragment key={project.id}>{renderProjectCard(project)}</Fragment>
-        ))}
-      </div>
+      {projects.length === 0 ? (
+        <Empty className='min-h-[60vh]' aria-label={`${workspaceName} Projects`}>
+          <EmptyMedia icon={FolderOpenIcon} />
+          <EmptyTitle role='heading' aria-level={2}>
+            No projects yet
+          </EmptyTitle>
+          <EmptyDescription>
+            Create a project to manage your missions.
+          </EmptyDescription>
+          <EmptyContent>
+            <Button onClick={onCreateProject}>
+              <PlusIcon aria-hidden='true' /> New Project
+            </Button>
+          </EmptyContent>
+        </Empty>
+      ) : (
+        <div
+          className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5'
+          aria-label={`${workspaceName} Projects`}
+        >
+          {projects.map(project => (
+            <Fragment key={project.id}>{renderProjectCard(project)}</Fragment>
+          ))}
+        </div>
+      )}
     </LibraryPageLayout>
   )
 }

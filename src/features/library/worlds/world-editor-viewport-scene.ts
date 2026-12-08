@@ -1,0 +1,233 @@
+import * as THREE from "three";
+import type {
+  WorldGroundCandidate,
+  WorldRevisionParams,
+  WorldVec3,
+} from "@/domain/world-management";
+
+export type Mode = "detail" | "edit";
+export type Step = "ground" | "spawn" | "scale" | "location" | "preview";
+export type ViewState = {
+  params: WorldRevisionParams;
+  mode: Mode;
+  step: Step;
+  collision: boolean;
+  scalePoints: WorldVec3[];
+  onSpawn?: (point: WorldVec3, hasCollision: boolean) => void;
+  onPickPoint?: (point: WorldVec3) => void;
+};
+export type ViewRuntime = {
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
+  renderer: THREE.WebGLRenderer;
+  controls: import("three/examples/jsm/controls/OrbitControls.js").OrbitControls;
+  loaded: THREE.Object3D;
+  fallback: THREE.Object3D;
+  overlays: THREE.Group;
+  materials: Map<THREE.Material, boolean>;
+};
+
+export function syncView(
+  view: ViewRuntime,
+  current: ViewState,
+  candidates: WorldGroundCandidate[],
+) {
+  const { params, step, scalePoints, collision } = current;
+  if (view.loaded === view.fallback) {
+    const mesh = view.fallback as THREE.Mesh;
+    mesh.geometry.dispose();
+    mesh.geometry = new THREE.BoxGeometry(
+      Math.max(1, params.bboxM.x),
+      Math.max(1, params.bboxM.y),
+      Math.max(1, params.bboxM.z),
+    );
+  }
+  view.loaded.rotation.set(
+    THREE.MathUtils.degToRad(90 + params.groundTiltDeg),
+    0,
+    THREE.MathUtils.degToRad(params.geo?.northDeg ?? 0),
+  );
+  view.loaded.position.set(0, 0, params.groundOffsetZ);
+  view.loaded.scale.setScalar(params.scale);
+  applyCollisionMode(view, collision);
+  clearGroup(view.overlays);
+  if (candidates.length && step === "ground")
+    addGroundBands(view.overlays, params, candidates);
+  if (scalePoints.length && step === "scale")
+    addScaleOverlay(view.overlays, scalePoints);
+  if (step === "scale" || step === "preview") {
+    view.loaded.updateMatrixWorld(true);
+    const bounds = new THREE.Box3().setFromObject(view.loaded);
+    if (!bounds.isEmpty())
+      view.overlays.add(new THREE.Box3Helper(bounds, 0xf2c14e));
+  }
+  if (step === "location")
+    addNorthArrow(view.overlays, params.geo?.northDeg ?? 0);
+  if (step === "preview") addDroneSilhouette(view.overlays, params.spawnM);
+}
+
+export function captureMaterials(view: ViewRuntime) {
+  view.loaded.traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    for (const material of asMaterials(mesh.material)) {
+      if (!isWireframeMaterial(material)) continue;
+      if (!view.materials.has(material))
+        view.materials.set(material, material.wireframe);
+    }
+  });
+}
+
+function applyCollisionMode(view: ViewRuntime, collision: boolean) {
+  view.loaded.traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    for (const material of asMaterials(mesh.material)) {
+      if (!isWireframeMaterial(material)) continue;
+      if (!view.materials.has(material))
+        view.materials.set(material, material.wireframe);
+      material.wireframe = collision || view.materials.get(material) === true;
+      material.needsUpdate = true;
+    }
+  });
+}
+
+function asMaterials(material: THREE.Material | THREE.Material[]) {
+  return Array.isArray(material) ? material : [material];
+}
+
+function clearGroup(group: THREE.Group) {
+  for (const child of group.children.slice()) {
+    group.remove(child);
+    disposeTree(child);
+  }
+}
+
+function addGroundBands(
+  group: THREE.Group,
+  params: WorldRevisionParams,
+  candidates: WorldGroundCandidate[],
+) {
+  for (const candidate of candidates) {
+    const material = new THREE.MeshBasicMaterial({
+      color: candidate.id === params.selectedCandidateId ? 0x42d9ae : 0x6c94a7,
+      transparent: true,
+      opacity: candidate.id === params.selectedCandidateId ? 0.3 : 0.12,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const plane = new THREE.Mesh(
+      new THREE.PlaneGeometry(
+        Math.max(params.bboxM.x * params.scale, 2),
+        Math.max(params.bboxM.y * params.scale, 2),
+      ),
+      material,
+    );
+    plane.rotation.set(
+      THREE.MathUtils.degToRad(params.groundTiltDeg),
+      0,
+      THREE.MathUtils.degToRad(params.geo?.northDeg ?? 0),
+    );
+    plane.position.set(
+      0,
+      0,
+      candidate.offsetZ * params.scale + params.groundOffsetZ,
+    );
+    group.add(plane);
+  }
+}
+
+function addScaleOverlay(group: THREE.Group, points: WorldVec3[]) {
+  const material = new THREE.MeshStandardMaterial({ color: 0xf2c14e });
+  for (const point of points) {
+    const marker = new THREE.Mesh(
+      new THREE.SphereGeometry(0.55, 16, 12),
+      material.clone(),
+    );
+    marker.position.set(point.x, point.y, point.z + 0.35);
+    group.add(marker);
+  }
+  if (points.length > 1) {
+    const geometry = new THREE.BufferGeometry().setFromPoints(
+      points
+        .slice(0, 2)
+        .map((point) => new THREE.Vector3(point.x, point.y, point.z + 0.35)),
+    );
+    group.add(
+      new THREE.Line(
+        geometry,
+        new THREE.LineBasicMaterial({ color: 0xf2c14e, linewidth: 2 }),
+      ),
+    );
+  }
+  material.dispose();
+}
+
+function addNorthArrow(group: THREE.Group, northDeg: number) {
+  const arrow = new THREE.ArrowHelper(
+    new THREE.Vector3(
+      Math.sin(THREE.MathUtils.degToRad(northDeg)),
+      Math.cos(THREE.MathUtils.degToRad(northDeg)),
+      0,
+    ),
+    new THREE.Vector3(0, 0, 0.2),
+    8,
+    0x41d9aa,
+    2,
+    1,
+  );
+  group.add(arrow);
+}
+
+function addDroneSilhouette(group: THREE.Group, spawn: WorldVec3) {
+  const drone = new THREE.Group();
+  const dark = new THREE.MeshStandardMaterial({ color: 0xd9e5eb });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.1, 0.35), dark);
+  drone.add(body);
+  for (const [x, y] of [
+    [-2, -1.5],
+    [2, -1.5],
+    [-2, 1.5],
+    [2, 1.5],
+  ]) {
+    const arm = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.08, 0.08, 2.7, 8),
+      dark,
+    );
+    arm.position.set(x * 0.45, y * 0.45, 0);
+    arm.rotation.z = -Math.atan2(y, x);
+    drone.add(arm);
+    const rotor = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.72, 0.72, 0.08, 18),
+      new THREE.MeshBasicMaterial({ color: 0x41d9aa, wireframe: true }),
+    );
+    rotor.position.set(x, y, 0.16);
+    drone.add(rotor);
+  }
+  drone.position.set(spawn.x, spawn.y, spawn.z + 2);
+  group.add(drone);
+}
+
+export function disposeTree(root: THREE.Object3D) {
+  root.traverse((node) => {
+    const renderable = node as THREE.Object3D & {
+      geometry?: { dispose?: () => void };
+      material?: THREE.Material | THREE.Material[];
+    };
+    renderable.geometry?.dispose?.();
+    if (!renderable.material) return;
+    for (const material of asMaterials(renderable.material)) {
+      for (const value of Object.values(material)) {
+        const texture = value as THREE.Texture;
+        if (texture?.isTexture) texture.dispose();
+      }
+      material.dispose();
+    }
+  });
+}
+
+function isWireframeMaterial(
+  material: THREE.Material,
+): material is THREE.Material & { wireframe: boolean } {
+  return "wireframe" in material && typeof material.wireframe === "boolean";
+}

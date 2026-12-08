@@ -58,8 +58,8 @@ type DroneSourceFilter = "all" | "skytrack" | "members" | "me";
 const SOURCE_ITEMS: { value: DroneSourceFilter; label: string }[] = [
   { value: "all", label: "All sources" },
   { value: "skytrack", label: "SkyTrack" },
-  { value: "members", label: "Members" },
-  { value: "me", label: "Me" },
+  { value: "members", label: "Shared" },
+  { value: "me", label: "My drones" },
 ];
 
 function DroneCardOwner({ name }: { name: string }) {
@@ -279,8 +279,8 @@ export function DronesPage({
           >
             <TabsList aria-label="Drone ownership" className="border-b-0">
               <TabsTab value="all">All ({drones.length})</TabsTab>
-              <TabsTab value="members">Members ({memberDroneCount})</TabsTab>
-              <TabsTab value="me">Me ({myDroneCount})</TabsTab>
+              <TabsTab value="members">Shared ({memberDroneCount})</TabsTab>
+              <TabsTab value="me">My drones ({myDroneCount})</TabsTab>
             </TabsList>
           </PageHeader>
         }

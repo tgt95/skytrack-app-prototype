@@ -10,6 +10,7 @@ import {
   type WorkspaceResourceState,
   type WorkspaceWorldRecord,
 } from "@/features/library/database/workspace-resources-store";
+import { resolveWorldDetails } from "@/features/library/database/world-management-store";
 
 export function useStudioWorldOptions({
   mission,
@@ -22,7 +23,7 @@ export function useStudioWorldOptions({
 }) {
   const [worldsRevision, setWorldsRevision] = useState(0);
   const selectableMissionWorlds = useMemo<WorkspaceWorldRecord[]>(
-    () => selectableWorldsForWorkspace(workspaceId),
+    () => selectableWorldsForWorkspace(workspaceId).map(resolveWorldDetails),
     [workspaceId, route, worldsRevision],
   );
   const missionWorldOptions = useMemo<MissionWorldOption[]>(() => {

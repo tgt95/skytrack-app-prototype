@@ -71,14 +71,14 @@ export function MissionContextCards({
             <span className="ms-drone-thumb flex-[0_0_auto] inline-flex items-center justify-center w-10 h-10 text-[1.375rem] border border-border rounded-(--radius) bg-(--background) text-muted-foreground [@media_(max-width:_61.25rem)]:w-8 [@media_(max-width:_61.25rem)]:h-8 [@media_(max-width:_61.25rem)]:text-lg" aria-hidden="true">
               <DroneIcon />
             </span>
-            <span className="ms-drone-meta flex-[1_1_auto] flex flex-col justify-center gap-px min-w-0">
+            <span className="ms-drone-meta flex-[1_1_auto] flex flex-col justify-center gap-1 min-w-0">
               <span className="ms-drone-name-row flex items-center gap-1.5 min-w-0">
-                <span className="ms-drone-name flex-[0_1_auto] text-[0.8125rem] font-bold overflow-hidden text-ellipsis whitespace-nowrap min-w-0 max-w-55 [@media_(max-width:_61.25rem)]:max-w-35" title={mission.vehicle}>
+                <span className="ms-drone-name flex-[0_1_auto] text-sm font-semibold overflow-hidden text-ellipsis whitespace-nowrap min-w-0 max-w-55 [@media_(max-width:_61.25rem)]:max-w-35" title={mission.vehicle}>
                   {mission.vehicle}
                 </span>
                 <CaretDownIcon aria-hidden="true" className="ms-drone-caret flex-[0_0_auto] text-sm text-muted-foreground" />
               </span>
-              <span className="ms-drone-routes text-[0.6875rem] text-muted-foreground">All routes</span>
+              <span className="ms-drone-routes text-xs text-muted-foreground">All routes</span>
             </span>
           </SelectTrigger>
           <SelectPortal>
@@ -129,14 +129,14 @@ export function MissionContextCards({
           <span className="ms-drone-thumb flex-[0_0_auto] inline-flex items-center justify-center w-10 h-10 text-[1.375rem] border border-border rounded-(--radius) bg-(--background) text-muted-foreground [@media_(max-width:_61.25rem)]:w-8 [@media_(max-width:_61.25rem)]:h-8 [@media_(max-width:_61.25rem)]:text-lg" aria-hidden="true">
             <GlobeHemisphereWestIcon />
           </span>
-          <span className="ms-drone-meta flex-[1_1_auto] flex flex-col justify-center gap-px min-w-0 justify-center">
+          <span className="ms-drone-meta flex-[1_1_auto] flex flex-col justify-center gap-1 min-w-0 justify-center">
             <span className="ms-drone-name-row flex items-center gap-1.5 min-w-0">
-              <span className="ms-drone-name flex-[0_1_auto] text-[0.8125rem] font-bold overflow-hidden text-ellipsis whitespace-nowrap min-w-0 max-w-55 [@media_(max-width:_61.25rem)]:max-w-35" title={mission.world}>
+              <span className="ms-drone-name flex-[0_1_auto] text-sm font-semibold overflow-hidden text-ellipsis whitespace-nowrap min-w-0 max-w-55 [@media_(max-width:_61.25rem)]:max-w-35" title={mission.world}>
                 {mission.world}
               </span>
               <CaretDownIcon aria-hidden="true" className="ms-drone-caret flex-[0_0_auto] text-sm text-muted-foreground" />
             </span>
-            <span className="ms-drone-routes text-[0.6875rem] text-muted-foreground">{mission.worldType ?? "3D"}</span>
+            <span className="ms-drone-routes text-xs text-muted-foreground">{mission.worldType ?? "3D"}</span>
           </span>
         </Button>
       </div>

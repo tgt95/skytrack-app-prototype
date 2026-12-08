@@ -15,6 +15,7 @@ export function loadWorldGlbModel({
   blob,
   missionRef,
   onState,
+  worldTransform,
 }: {
   viewer: Viewer;
   Cesium: CesiumNS;
@@ -22,14 +23,39 @@ export function loadWorldGlbModel({
   blob: Blob;
   missionRef: MutableRefObject<StudioMission>;
   onState: (state: WorldGlbSceneState, message?: string) => void;
+  worldTransform?: {
+    groundOffsetZ: number;
+    groundTiltDeg: number;
+    scale: number;
+    northDeg: number;
+  };
 }): () => void {
   let cancelled = false;
   let primitive: Model | null = null;
   let removeReadyListener: (() => void) | null = null;
   let urlRevoked = false;
   const url = URL.createObjectURL(blob);
-  const anchor = Cesium.Cartesian3.fromDegrees(origin.lng, origin.lat, 0);
-  const modelMatrix = Cesium.Transforms.eastNorthUpToFixedFrame(anchor);
+  const anchor = Cesium.Cartesian3.fromDegrees(
+    origin.lng,
+    origin.lat,
+    worldTransform?.groundOffsetZ ?? 0,
+  );
+  const modelMatrix = worldTransform
+    ? Cesium.Transforms.headingPitchRollToFixedFrame(
+        anchor,
+        new Cesium.HeadingPitchRoll(
+          Cesium.Math.toRadians(worldTransform.northDeg),
+          Cesium.Math.toRadians(worldTransform.groundTiltDeg),
+          0,
+        ),
+      )
+    : Cesium.Transforms.eastNorthUpToFixedFrame(anchor);
+  if (worldTransform)
+    Cesium.Matrix4.multiplyByUniformScale(
+      modelMatrix,
+      Math.max(0.000001, worldTransform.scale),
+      modelMatrix,
+    );
   const revokeUrl = () => {
     if (urlRevoked) return;
     URL.revokeObjectURL(url);
@@ -74,7 +100,8 @@ export function loadWorldGlbModel({
             const geo = enuToLngLat(point.x, point.y, missionOriginValue);
             return Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, 0);
           });
-          const geometrySphere = Cesium.BoundingSphere.fromPoints(missionPoints);
+          const geometrySphere =
+            Cesium.BoundingSphere.fromPoints(missionPoints);
           const sceneSphere = Cesium.BoundingSphere.union(
             model.boundingSphere,
             geometrySphere,
@@ -96,7 +123,8 @@ export function loadWorldGlbModel({
         }
       };
       if (model.ready) fitLoadedModel();
-      else removeReadyListener = model.readyEvent.addEventListener(fitLoadedModel);
+      else
+        removeReadyListener = model.readyEvent.addEventListener(fitLoadedModel);
       viewer.scene.requestRender();
     })
     .catch(() => {

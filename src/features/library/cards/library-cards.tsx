@@ -7,6 +7,7 @@ import {
 } from "./library-presentation.tsx";
 import { getTemplateThumbnail } from "./template-thumbnails.ts";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
+import sharpFolderProjectThumbnail from "@/assets/sharp-folder-project-thumbnail.svg?raw";
 import skytrackLogo from "@/assets/skytrack-logo.svg";
 import type {
   LibProject,
@@ -15,6 +16,16 @@ import type {
 import { SHARED_PROJECTS } from "@/features/library/workspace/workspace-data.ts";
 import { getNameInitials } from "@/shared/name-initials";
 import { CompactTimestamp } from "./compact-timestamp.tsx";
+
+const sharpFolderProjectThumbnailSvg = sharpFolderProjectThumbnail.replace(
+  /<svg\b([^>]*)>/u,
+  (_tag, attributes: string) => {
+    const responsiveAttributes = attributes
+      .replace(/\swidth="[^"]*"/u, "")
+      .replace(/\sheight="[^"]*"/u, "");
+    return `<svg${responsiveAttributes} class="block size-full" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">`;
+  },
+);
 
 export {
   MissionCard,
@@ -26,10 +37,12 @@ export function ProjectCard({
   project,
   actions,
   onOpen,
+  onToggleStar,
 }: {
   project: LibProject;
   actions: LibraryCardAction[];
   onOpen: () => void;
+  onToggleStar?: () => void;
 }) {
   return (
     <LibraryCardFrame
@@ -37,6 +50,8 @@ export function ProjectCard({
       label={project.name}
       testId={`ms-lib-project-${project.id}`}
       actions={actions}
+      starred={project.starred}
+      onToggleStar={onToggleStar}
       onOpen={onOpen}
     >
       <button
@@ -46,7 +61,12 @@ export function ProjectCard({
         aria-label={`Open ${project.name}`}
         onClick={onOpen}
       >
-        <FolderIcon aria-hidden="true" className="w-9 h-9" />
+        <span
+          className="pointer-events-none absolute inset-0 block"
+          aria-hidden="true"
+          data-testid="ms-lib-project-thumbnail-art"
+          dangerouslySetInnerHTML={{ __html: sharpFolderProjectThumbnailSvg }}
+        />
       </button>
       <div className="ms-lib-card-body flex flex-col gap-1 p-3">
         <span className="text-sm font-medium">{project.name}</span>

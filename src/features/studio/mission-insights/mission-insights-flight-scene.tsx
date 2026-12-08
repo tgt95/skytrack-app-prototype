@@ -306,7 +306,7 @@ export function MissionInsightsFlightScene({
 
   return (
     <div
-      className={`relative ${fullscreen ? "min-h-0 flex-1" : "h-[clamp(28rem,45vw,30rem)]"} min-w-0 overflow-hidden rounded-tl-(--radius) rounded-tr-(--radius) border border-border bg-card xl:rounded-tr-none`}
+      className={`relative ${fullscreen ? "min-h-0 flex-1" : "h-[clamp(28rem,45vw,40rem)]"} min-w-0 overflow-hidden rounded-tl-(--radius) rounded-tr-(--radius) border border-border bg-card xl:rounded-tr-none`}
       role="img"
       aria-label="Three-dimensional flight path, position, waypoint and depth observation replay"
       data-testid="ms-insights-flight-scene"

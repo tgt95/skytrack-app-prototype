@@ -4,6 +4,8 @@ import type { MissionWorldOption } from "./studio-dialogs";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 import { useWorldGlbAsset } from "./use-world-glb-asset";
 import { useWorldGlbImport } from "@/features/library/use-world-glb-import";
+import { worldRevisionFor } from "@/features/library/database/world-management-store";
+import { worldTransformFromRevision } from "@/domain/world-management";
 
 export function useStudioWorldGlb({
   mission,
@@ -24,6 +26,8 @@ export function useStudioWorldGlb({
     worldOptions.find((world) => world.id === mission.worldId) ??
     worldOptions.find((world) => world.name === mission.world)
   )?.glbAssetId;
+  const selectedWorld = worldOptions.find((world) => world.id === mission.worldId) ?? worldOptions.find((world) => world.name === mission.world);
+  const selectedRevision = selectedWorld ? worldRevisionFor({ ...selectedWorld, status: selectedWorld.status === "Legacy" ? "Draft" : selectedWorld.status }) : null;
   const worldAsset = useWorldGlbAsset(selectedAssetId);
   const importer = useWorldGlbImport({ workspaceId, persistWorld });
   const onImportWorld = useCallback(
@@ -42,6 +46,7 @@ export function useStudioWorldGlb({
       blob: worldAsset.asset?.model ?? null,
       error: worldAsset.error,
       loading: worldAsset.loading,
+      worldTransform: selectedRevision ? worldTransformFromRevision(selectedRevision.params) : undefined,
     },
   };
 }

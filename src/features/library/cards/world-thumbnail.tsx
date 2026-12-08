@@ -1,6 +1,6 @@
-import { GlobeHemisphereWestIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { Button } from "skytrack-ui/button";
+import { LibraryEmptyThumbnail } from "./library-empty-thumbnail";
 
 export function WorldThumbnail({
   assetId,
@@ -59,7 +59,7 @@ export function WorldThumbnail({
       {previewUrl ? (
         <img src={previewUrl} alt="" aria-hidden="true" />
       ) : (
-        <GlobeHemisphereWestIcon aria-hidden="true" className="size-9" />
+        <LibraryEmptyThumbnail kind="world" />
       )}
       <span className="ms-world-thumb-action absolute right-2 bottom-2 rounded-(--radius) border border-border bg-(--background) px-2 py-1 text-xs text-foreground opacity-0 [transition:opacity_120ms_ease] [@media(hover:none)]:opacity-100 [.ms-world-thumb:hover_&]:opacity-100 [.ms-world-thumb:focus-visible_&]:opacity-100">
         Open 3D preview

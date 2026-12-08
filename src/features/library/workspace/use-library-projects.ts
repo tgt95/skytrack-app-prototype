@@ -8,20 +8,23 @@ import {
   type SharedMissionRole,
 } from "@/features/library/database/store";
 import { readAccountProfile } from "@/features/library/account/account-menu-state";
-import { DEFAULT_WORKSPACE_ID } from "./workspace-data.ts";
+import {
+  DEFAULT_WORKSPACE_ID,
+  getWorkspace,
+  saveActiveWorkspaceId,
+} from "./workspace-data.ts";
+import type { LibraryNavigate } from "./use-library-navigation-actions";
 import { libraryToastManager } from "@/features/library/library-toast-manager";
 import type { WizardResult } from "@/features/library/create-wizard";
-import type {
-  LibraryEntry,
-  LibrarySection,
-} from "@/features/library/library-types";
+import type { LibraryEntry } from "@/features/library/library-types";
 
 interface UseLibraryProjectsOptions {
   activeWorkspaceId: string;
   projectId: string | null;
-  onNavigate: (section: LibrarySection, projectId: string | null) => void;
+  onNavigate: LibraryNavigate;
   onOpenMission: (entry: LibraryEntry) => void;
   onAnnounce: (text: string) => void;
+  setActiveWorkspaceId: (id: string) => void;
 }
 let localId = 100;
 const nextId = (prefix: string) =>
@@ -32,6 +35,7 @@ export function useLibraryProjects({
   onNavigate,
   onOpenMission,
   onAnnounce,
+  setActiveWorkspaceId,
 }: UseLibraryProjectsOptions) {
   const [projects, setProjects] = useState<LibProject[]>(loadProjects);
   const projectsRef = useRef(projects);
@@ -103,18 +107,56 @@ export function useLibraryProjects({
 
   const homeMissions = useMemo(
     () =>
-      workspaceProjects.flatMap((project) =>
-        project.missions.map((mission) => ({
+      projects.flatMap((project) =>
+        project.missions.map((mission) => {
+          const workspace = getWorkspace(
+            project.workspaceId ?? DEFAULT_WORKSPACE_ID,
+          );
+          return {
+            projectId: project.id,
+            project: project.name,
+            mission,
+            workspaceId: workspace.id,
+            workspaceName: workspace.name,
+          };
+        }),
+      ),
+    [projects],
+  );
+  const recentMissions = useMemo(
+    () =>
+      projects.flatMap((project) => {
+        const workspaceId = project.workspaceId ?? DEFAULT_WORKSPACE_ID;
+        const workspace = getWorkspace(workspaceId);
+        return project.missions.map((mission) => ({
           projectId: project.id,
           project: project.name,
           mission,
-        })),
-      ),
-    [workspaceProjects],
+          workspaceId: workspace.id,
+          workspaceName: workspace.name,
+        }));
+      }),
+    [projects],
   );
   const starredMissions = useMemo(
-    () => homeMissions.filter((entry) => entry.mission.starred),
-    [homeMissions],
+    () =>
+      projects.flatMap((owner) =>
+        owner.missions
+          .filter((mission) => mission.starred)
+          .map((mission) => ({
+            projectId: owner.id,
+            project: owner.name,
+            mission,
+            workspaceName: getWorkspace(
+              owner.workspaceId ?? DEFAULT_WORKSPACE_ID,
+            ).name,
+          })),
+      ),
+    [projects],
+  );
+  const starredProjects = useMemo(
+    () => projects.filter((project) => project.starred),
+    [projects],
   );
 
   const openCreateWizard = (
@@ -127,11 +169,33 @@ export function useLibraryProjects({
   };
 
   const openProject = (id: string) => {
-    onNavigate("projects", id);
     const project = projects.find((item) => item.id === id);
+    if (!project) return;
+    const workspace = getWorkspace(project.workspaceId ?? DEFAULT_WORKSPACE_ID);
+    setActiveWorkspaceId(workspace.id);
+    saveActiveWorkspaceId(workspace.id);
+    onNavigate("projects", id, undefined, undefined, true, workspace.slug);
     onAnnounce(
       `Project ${project?.name ?? ""} opened. ${project?.missions.length ?? 0} missions.`,
     );
+  };
+
+  const toggleProjectStar = (projectId: string) => {
+    const target = projectsRef.current.find(
+      (project) => project.id === projectId,
+    );
+    if (!target) return;
+    const saved = commitProjects(
+      projectsRef.current.map((project) =>
+        project.id === projectId
+          ? { ...project, starred: !project.starred }
+          : project,
+      ),
+    );
+    if (saved)
+      onAnnounce(
+        `${target.starred ? "Removed from" : "Added to"} Starred: ${target.name}.`,
+      );
   };
 
   const openMission = (
@@ -142,12 +206,15 @@ export function useLibraryProjects({
     const owner = projectsRef.current.find((project) => project.id === ownerId);
     const mission = owner?.missions.find((entry) => entry.id === missionId);
     if (!owner || !mission) return;
+    const workspace = getWorkspace(owner.workspaceId ?? DEFAULT_WORKSPACE_ID);
+    setActiveWorkspaceId(workspace.id);
+    saveActiveWorkspaceId(workspace.id);
     onOpenMission({
       missionId: mission.id,
       projectId: ownerId,
       project: projectName,
       mission: mission.name,
-      workspaceId: owner.workspaceId ?? DEFAULT_WORKSPACE_ID,
+      workspaceId: workspace.id,
       droneId: mission.droneId,
       vehicle: mission.vehicle,
       world: mission.world,
@@ -467,7 +534,9 @@ export function useLibraryProjects({
     projectsRef,
     commitProjects,
     homeMissions,
+    recentMissions,
     starredMissions,
+    starredProjects,
     missionDlg,
     setMissionDlg,
     projectDlg,
@@ -491,6 +560,7 @@ export function useLibraryProjects({
     openProject,
     openMission,
     toggleStar,
+    toggleProjectStar,
     submitMissionDlg,
     submitProjectDlg,
     confirmDeleteMission,

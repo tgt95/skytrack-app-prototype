@@ -1,6 +1,5 @@
 import {
   ArrowSquareOutIcon,
-  BellIcon,
   BookOpenIcon,
   ClockIcon,
   DroneIcon,
@@ -42,7 +41,7 @@ const LEARN_URL = "https://getskytrack.com/help/category/get-builders-insights";
 export default function LibrarySidebar({
   hidden = false,
   section,
-  hasStarredMissions,
+  hasStarredItems,
   isSharedAccountsDetail,
   activeWorkspace,
   accountProfile,
@@ -55,7 +54,7 @@ export default function LibrarySidebar({
 }: {
   hidden?: boolean;
   section: LibrarySection;
-  hasStarredMissions: boolean;
+  hasStarredItems: boolean;
   isSharedAccountsDetail: boolean;
   activeWorkspace: WorkspaceDefinition;
   accountProfile: AccountProfile;
@@ -157,6 +156,12 @@ export default function LibrarySidebar({
               SquaresFourIcon,
               "ms-lib-nav-templates",
             )}
+            {renderSectionItem(
+              "logs",
+              "Log analysis",
+              NotepadIcon,
+              "ms-lib-nav-logs",
+            )}
           </SidebarMenu>
         </SidebarGroup>
         <Separator />
@@ -165,10 +170,10 @@ export default function LibrarySidebar({
             Starred
           </SidebarGroupLabel>
           <SidebarMenu>
-            {hasStarredMissions ? (
+            {hasStarredItems ? (
               renderSectionItem(
                 "starred",
-                "Starred missions",
+                "Starred",
                 StarIcon,
                 "ms-lib-nav-starred",
               )
@@ -176,7 +181,7 @@ export default function LibrarySidebar({
               <SidebarMenuItem>
                 <SidebarMenuButton
                   isActive={section === "starred"}
-                  tooltip="No projects/missions"
+                  tooltip="No starred items"
                   data-testid="ms-lib-nav-empty"
                   onClick={() => onNavigateSection("starred")}
                 >
@@ -184,20 +189,19 @@ export default function LibrarySidebar({
                     aria-hidden="true"
                     weight={section === "starred" ? "fill" : "regular"}
                   />
-                  <span>No projects/missions</span>
+                  <span>No starred items</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             )}
           </SidebarMenu>
         </SidebarGroup>
-        <Separator />
+        <Separator className="bg-secondary h-2 border-t-2 border-border" />
         <SidebarGroup>
           <LibraryWorkspaceSwitcher
             activeWorkspace={activeWorkspace}
             onSwitchWorkspace={onSwitchWorkspace}
             onAnnounce={onAnnounce}
-          />
-          <SidebarMenu>
+          >
             {renderSectionItem(
               "projects",
               "Projects",
@@ -222,19 +226,10 @@ export default function LibrarySidebar({
               PackageIcon,
               "ms-lib-nav-aimodels",
             )}
-          </SidebarMenu>
+          </LibraryWorkspaceSwitcher>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter data-testid="ms-lib-side-foot">
-        <SidebarMenu>
-          {renderSectionItem("logs", "Logs", NotepadIcon, "ms-lib-nav-logs")}
-          {renderSectionItem(
-            "notifications",
-            "Notifications",
-            BellIcon,
-            "ms-lib-nav-notifications",
-          )}
-        </SidebarMenu>
+      <SidebarFooter className="border-t border-border" data-testid="ms-lib-side-foot">
         <LibraryAccountFooter
           accountProfile={accountProfile}
           themePreference={themePreference}

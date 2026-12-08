@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FolderOpenIcon, PlusIcon } from "@phosphor-icons/react";
+import { PlusIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
 import { PageHeader } from "skytrack-ui/page-header";
@@ -22,6 +22,7 @@ import {
   LibraryCardFrame,
   LibraryPageLayout,
 } from "@/features/library/cards/library-presentation.tsx";
+import { LibraryEmptyThumbnail } from "@/features/library/cards/library-empty-thumbnail";
 import type { AIModelCategory } from "@/features/library/library-types";
 
 export function AIModelsPage({
@@ -94,7 +95,7 @@ export function AIModelsPage({
   const emptyState =
     category === "members"
       ? {
-          title: "No member models available",
+          title: "No shared models available",
           description:
             "Models uploaded by other Workspace members will appear here.",
         }
@@ -151,9 +152,9 @@ export function AIModelsPage({
             <TabsList aria-label="AI model categories" className="border-b-0">
               <TabsTab value="all">All ({allModels.length})</TabsTab>
               <TabsTab value="members">
-                Members ({workspaceModels.length})
+                Shared ({workspaceModels.length})
               </TabsTab>
-              <TabsTab value="me">Me ({uploadedModels.length})</TabsTab>
+              <TabsTab value="me">My models ({uploadedModels.length})</TabsTab>
             </TabsList>
           </PageHeader>
         }
@@ -164,7 +165,9 @@ export function AIModelsPage({
         >
           {visibleModels.length === 0 ? (
             <Empty>
-              <EmptyMedia icon={FolderOpenIcon} />
+              <EmptyMedia className="w-full max-w-[600px] bg-transparent p-0">
+                <LibraryEmptyThumbnail kind="ai-model" transparentBackground />
+              </EmptyMedia>
               <EmptyTitle
                 data-testid="ms-lib-empty-title"
                 role="heading"

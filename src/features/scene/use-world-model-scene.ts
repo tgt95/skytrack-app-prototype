@@ -46,6 +46,7 @@ export function useWorldModelScene({
       origin: { lat: originLat, lng: originLng },
       blob: source.blob,
       missionRef,
+      worldTransform: source.worldTransform,
       onState: (nextState, message) => {
         setRenderState(nextState);
         setRenderError(message ?? null);
@@ -59,6 +60,10 @@ export function useWorldModelScene({
     missionRef,
     source?.assetId,
     source?.blob,
+    source?.worldTransform?.groundOffsetZ,
+    source?.worldTransform?.groundTiltDeg,
+    source?.worldTransform?.scale,
+    source?.worldTransform?.northDeg,
     status,
     viewerRef,
   ]);

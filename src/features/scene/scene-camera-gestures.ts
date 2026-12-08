@@ -5,7 +5,8 @@
    - pointerdown arbitration against mission entities (via EditGestureHooks,
      owned by scene-edit-gestures.ts — the camera side drives, it does not
      inspect entity picks beyond the drill it hands over),
-   - plain primary drag = orbit (heading + pitch), Meta/Shift/Ctrl = pan,
+   - plain primary drag = orbit (heading + pitch), secondary drag or
+     Meta/Shift/Ctrl + primary drag = pan,
      Option/Alt = pitch only, wheel stays native (SkyTrac mapping),
    - compass cube snaps (eased) and orbit steps, top-down snap,
    - the click-vs-drag suppression record and the shared pointerdown/up
@@ -236,46 +237,52 @@ export function installCameraGestures(deps: {
   }
   const startCamDrag = (e: PointerEvent): boolean => {
     if (viewer.isDestroyed() || !isMounted()) return false
-    if (!e.isPrimary || e.button !== 0) return false
+    if (!e.isPrimary || (e.button !== 0 && e.button !== 2)) return false
     if (cam.pointerId !== null) return false
     if (edit.isZPressActive()) return false
-    if (toolRef.current === 'home') {
+    if (toolRef.current === 'home' && e.button !== 2) {
       cancelSnap()
       cam.pointerId = e.pointerId
       cam.mode = 'edit'
       freezeCamInputs()
       return false
     }
-    const pos = canvasPositionFromClient(e.clientX, e.clientY)
-    let picked: unknown[] = []
-    try {
-      picked = viewer.scene.drillPick(pos, 6) ?? []
-    } catch {
-      picked = []
-    }
-    for (const item of picked) {
-      const raw = (item as { id?: { id?: unknown } })?.id?.id
-      if (typeof raw !== 'string') continue
-      // Arbitration: 'skip' keeps scanning (background-allowlist entity),
-      // 'blocked' ends the press untouched (avoid handle owns its drag
-      // flow), 'hold' claims the press for editing (already prepared by
-      // the edit side: drag refs + pointerdown records).
-      const verdict = edit.classifyCandidatePress(e, raw)
-      if (verdict === 'blocked') return false
-      if (verdict === 'skip') continue
-      // An edit press claims this press: freeze native camera
-      // drift until release, but let the release click through to the
-      // existing pick handlers (dragState.dragged stays false unless
-      // the pointer actually moves, exactly as before).
-      cancelSnap()
-      cam.pointerId = e.pointerId
-      cam.mode = 'edit'
-      freezeCamInputs()
-      return false
+    if (e.button !== 2) {
+      const pos = canvasPositionFromClient(e.clientX, e.clientY)
+      let picked: unknown[] = []
+      try {
+        picked = viewer.scene.drillPick(pos, 6) ?? []
+      } catch {
+        picked = []
+      }
+      for (const item of picked) {
+        const raw = (item as { id?: { id?: unknown } })?.id?.id
+        if (typeof raw !== 'string') continue
+        // Arbitration: 'skip' keeps scanning (background-allowlist entity),
+        // 'blocked' ends the press untouched (avoid handle owns its drag
+        // flow), 'hold' claims the press for editing (already prepared by
+        // the edit side: drag refs + pointerdown records).
+        const verdict = edit.classifyCandidatePress(e, raw)
+        if (verdict === 'blocked') return false
+        if (verdict === 'skip') continue
+        // An edit press claims this press: freeze native camera
+        // drift until release, but let the release click through to the
+        // existing pick handlers (dragState.dragged stays false unless
+        // the pointer actually moves, exactly as before).
+        cancelSnap()
+        cam.pointerId = e.pointerId
+        cam.mode = 'edit'
+        freezeCamInputs()
+        return false
+      }
     }
     cancelSnap()
     cam.pointerId = e.pointerId
-    cam.mode = e.altKey ? 'pitch' : e.metaKey || e.shiftKey || e.ctrlKey ? 'pan' : 'orbit'
+    cam.mode = e.button === 2 || e.metaKey || e.shiftKey || e.ctrlKey
+      ? 'pan'
+      : e.altKey
+        ? 'pitch'
+        : 'orbit'
     // Background press: never a waypoint click or drag.
     edit.clearWaypointDown()
     gestureModeRef.current = cam.mode
@@ -394,11 +401,13 @@ export function installCameraGestures(deps: {
       dragState.dragged = true
     }
   }
+  const onContextMenu = (e: MouseEvent) => e.preventDefault()
 
   let removedCamChanged: (() => void) | undefined
   let disposed = false
 
   const install = () => {
+    viewer.canvas.addEventListener('contextmenu', onContextMenu)
     viewer.canvas.addEventListener('pointerdown', startCamDrag)
     viewer.canvas.addEventListener('pointermove', moveCamDrag)
     viewer.canvas.addEventListener('pointerup', endCamPointer)
@@ -520,6 +529,7 @@ export function installCameraGestures(deps: {
     disposed = true
     abortGestures()
     if (!viewer.isDestroyed()) {
+      viewer.canvas.removeEventListener('contextmenu', onContextMenu)
       viewer.canvas.removeEventListener('pointerdown', startCamDrag)
       viewer.canvas.removeEventListener('pointermove', moveCamDrag)
       viewer.canvas.removeEventListener('pointerup', endCamPointer)

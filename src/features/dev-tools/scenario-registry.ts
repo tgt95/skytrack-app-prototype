@@ -1,6 +1,16 @@
 import restartToUpdateScenario from "./scenarios/restart-to-update/definition";
 import restartToUpdateMajorScenario from "./scenarios/restart-to-update-major/definition";
 import cloudSimAccessScenario from "./scenarios/cloud-sim-access/definition";
+import partnershipBrandingScenario from "./scenarios/partnership-branding/definition";
+import worldReconstructNoEntitlement from "./scenarios/world-reconstruct-no-entitlement/definition";
+import worldReconstructSignedOut from "./scenarios/world-reconstruct-signed-out/definition";
+import worldReconstructVideoTooLong from "./scenarios/world-reconstruct-video-too-long/definition";
+import worldReconstructFailed from "./scenarios/world-reconstruct-failed/definition";
+import worldSyncWafBlocked from "./scenarios/world-sync-waf-blocked/definition";
+import worldSyncStorageFull from "./scenarios/world-sync-storage-full/definition";
+import worldSyncCommunityPlan from "./scenarios/world-sync-community-plan/definition";
+import worldSyncFailed from "./scenarios/world-sync-failed/definition";
+import worldEditBadSpawn from "./scenarios/world-edit-bad-spawn/definition";
 import type { DevScenarioDefinition } from "./types";
 
 function registerScenarios(
@@ -27,9 +37,20 @@ export const GLOBAL_DEV_SCENARIOS = registerScenarios([
   restartToUpdateScenario,
   restartToUpdateMajorScenario,
   cloudSimAccessScenario,
+  partnershipBrandingScenario,
 ]);
 
-export const ROUTE_DEV_SCENARIOS = registerScenarios([]);
+export const ROUTE_DEV_SCENARIOS = registerScenarios([
+  worldReconstructNoEntitlement,
+  worldReconstructSignedOut,
+  worldReconstructVideoTooLong,
+  worldReconstructFailed,
+  worldSyncWafBlocked,
+  worldSyncStorageFull,
+  worldSyncCommunityPlan,
+  worldSyncFailed,
+  worldEditBadSpawn,
+]);
 
 export const DEV_SCENARIOS = registerScenarios([
   ...GLOBAL_DEV_SCENARIOS,

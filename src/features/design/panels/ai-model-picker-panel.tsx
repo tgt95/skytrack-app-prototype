@@ -47,8 +47,8 @@ type SourceFilter = "all" | "skytrack" | "members" | "me";
 const SOURCE_ITEMS = [
   { value: "all", label: "All sources" },
   { value: "skytrack", label: "SkyTrack" },
-  { value: "members", label: "Members" },
-  { value: "me", label: "Me" },
+  { value: "members", label: "Shared" },
+  { value: "me", label: "My models" },
 ] as const;
 
 export function AIModelPickerPanel({

@@ -13,6 +13,7 @@ test("browser storage keys and versioned payloads remain explicit compatibility 
     accountProfile: "skytrack-mission-studio-profile-v1",
     accountNotifications: "skytrack-mission-studio-notifications-v1",
     activeWorkspace: "ms-lib-active-workspace-v1",
+    workspaces: "ms-lib-workspaces-v1",
     libraryDatabase: "skytrack-library-db-v1",
     droneProfiles: "ms-lib-drone-profiles-v2",
     legacyDroneProfiles: "ms-lib-drone-profiles-v1",
@@ -24,6 +25,7 @@ test("browser storage keys and versioned payloads remain explicit compatibility 
     droneProfiles: 2,
     legacyDroneProfiles: 1,
     workspaceResources: 2,
+    workspaces: 2,
   });
 });
 
@@ -45,11 +47,25 @@ test("versioned stores and preference/workspace records round-trip through their
   global.localStorage = storage;
   global.window = { localStorage: storage };
   try {
+    const workspaceDataPath =
+      require.resolve("../src/features/library/workspace/workspace-data.ts");
+    const workspaceData = require(workspaceDataPath);
     const {
       DEFAULT_WORKSPACE_ID,
       readActiveWorkspaceId,
       saveActiveWorkspaceId,
-    } = require("../src/features/library/workspace/workspace-data.ts");
+    } = workspaceData;
+    const createdWorkspace = workspaceData.createWorkspace("Field team");
+    assert.equal(createdWorkspace.slug, "field-team");
+    assert.equal(
+      JSON.parse(values.get(STORAGE_KEYS.workspaces)).version,
+      STORAGE_VERSIONS.workspaces,
+    );
+    delete require.cache[workspaceDataPath];
+    assert.equal(
+      require(workspaceDataPath).getWorkspaceBySlug("field-team")?.id,
+      createdWorkspace.id,
+    );
     const library = require("../src/features/library/database/store.ts");
     const drone = require("../src/features/library/database/drone-store.ts");
     const bundledAssetsPath =
@@ -192,6 +208,102 @@ test("versioned stores and preference/workspace records round-trip through their
         "sample-model-survey-operations-objects-detection-by-drones",
         "sample-model-tuan-workspace-bridge-inspection-v1",
       ],
+    );
+
+    const enrichedWorld = {
+      ...worldResources.worlds[0],
+      worldCode: "wld_contract",
+      lane: "glb",
+      weight: "light",
+      syncStatus: "local",
+      sharedToWorkspace: false,
+      ownerName: "Contract Owner",
+      createdAt: "2026-12-08T00:00:00.000Z",
+      updatedAt: "2026-12-08T00:00:00.000Z",
+      metrics: {
+        fileSizeBytes: 100,
+        gltfVersion: 2,
+        generator: "Contract Test",
+        triangles: 12,
+        vertices: 8,
+        meshes: 1,
+        materials: 1,
+        textures: 0,
+        maxTextureWidth: 0,
+        maxTextureHeight: 0,
+        estimatedTextureMemoryMb: 0,
+        nodes: 1,
+        collisionTriangles: 0,
+        bboxM: { x: 1, y: 2, z: 3 },
+        animationCount: 0,
+        cameraCount: 0,
+        lightCount: 0,
+        hasEmbeddedScripts: false,
+        decoderExtensions: [],
+        emptyPrimitiveCount: 0,
+      },
+      revisions: [
+        {
+          revision: 1,
+          savedAt: "2026-12-08T00:00:00.000Z",
+          savedBy: "Contract Owner",
+          summary: "Initial",
+          params: {
+            groundOffsetZ: 0,
+            groundTiltDeg: 0,
+            spawnM: { x: 0, y: 0, z: 0 },
+            spawnHasCollision: false,
+            scale: 1,
+            bboxM: { x: 1, y: 2, z: 3 },
+            flatGroundCollisionOnly: true,
+          },
+        },
+      ],
+      activeRevision: 1,
+      reconstructionJob: {
+        jobId: "job_1",
+        sourceType: "images",
+        fileName: "survey.zip",
+        fileSizeBytes: 50,
+        status: "ready",
+        overallProgress: 100,
+        stageLabel: "Complete",
+        etaLabel: "Done",
+        stages: [
+          {
+            id: "mesh",
+            label: "Build mesh",
+            progress: 100,
+            status: "complete",
+          },
+        ],
+      },
+      usedInReports: [{ id: "report_1", title: "Inspection", revision: 1 }],
+    };
+    assert.equal(
+      resources.saveWorkspaceResources({
+        ...worldResources,
+        worlds: [worldResources.worlds[0], enrichedWorld],
+      }),
+      true,
+    );
+    const enrichedResources = resources.loadWorkspaceResources();
+    assert.deepEqual(enrichedResources.worlds.slice(-2), [
+      worldResources.worlds[0],
+      enrichedWorld,
+    ]);
+    assert.equal(
+      resources.saveWorkspaceResources({
+        ...worldResources,
+        worlds: [{ ...enrichedWorld, lane: "unknown" }],
+      }),
+      true,
+    );
+    assert.equal(
+      resources
+        .loadWorkspaceResources()
+        .worlds.some((world) => world.id === enrichedWorld.id),
+      false,
     );
 
     assert.equal(theme.saveThemePreference("dark"), true);
