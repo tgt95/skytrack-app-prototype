@@ -13,8 +13,8 @@
     },
     {
       "path": "src/features/library/library.tsx",
-      "maxLines": 643,
-      "why": "Library route composes project/resource surfaces, workspace empty-state scenarios, dialogs, and announcement state; retain this ceiling until a composition split preserves dialog focus and persistence callbacks."
+      "maxLines": 669,
+      "why": "Library route composes project/resource surfaces, global and route-scoped empty-state scenarios, dialogs, and announcement state; keep this exact ceiling until a composition split preserves dialog focus and persistence callbacks."
     },
     {
       "path": "src/features/library/library-main-content.tsx",
@@ -25,6 +25,16 @@
       "path": "src/features/library/library-topbar.tsx",
       "maxLines": 422,
       "why": "Library top bar coordinates workspace identity, breadcrumbs, search, and page actions; retain this exact ceiling until a focused header composition split preserves route context."
+    },
+    {
+      "path": "src/features/library/pages/drones-page.tsx",
+      "maxLines": 425,
+      "why": "Drone ownership/source filtering and the route-scoped no-results scenario share one controlled list state; keep this exact ceiling until a page extraction preserves those filter interactions."
+    },
+    {
+      "path": "src/features/library/worlds/worlds-route-page.tsx",
+      "maxLines": 409,
+      "why": "World route actions, persistence, and route-scoped search empty state share the same selected-world lifecycle; keep this exact ceiling until a composition split preserves those callbacks."
     },
     {
       "path": "src/features/scene/mission-scene.tsx",

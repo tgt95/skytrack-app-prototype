@@ -12,6 +12,16 @@ Module._load = function (request, ...args) {
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"></svg>';
   }
   if (/\.(svg|png|jpe?g|webp)$/.test(request)) return request;
+  if (request === "@/shared/dev-scenario-state") {
+    return {
+      DEV_SCENARIO_IDS: {
+        libraryEmptyState: "library-empty-state",
+        dronesNoSearchResults: "drones-no-search-results",
+      },
+      useDevRouteScenarioEnabled: () => false,
+      useDevScenarioEnabled: () => false,
+    };
+  }
   if (request === "@phosphor-icons/react") {
     const Icon = (props) => React.createElement("svg", props);
     return new Proxy(

@@ -196,7 +196,7 @@ test("Library source has one status region and keeps account flow feedback", () 
     librarySource,
     /onAnnounce\(\s*templateSearchAnnouncement\(filteredTemplates\.length,\s*searchTerm\),?\s*\)/,
   );
-  assert.match(templatesSource, /\{templates\.length\} result/);
+  assert.match(templatesSource, /\{visibleTemplates\.length\} result/);
   assert.match(accountsSource, /You’ll return to sign in/);
   assert.match(
     accountsSource,
