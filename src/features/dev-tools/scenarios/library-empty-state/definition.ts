@@ -4,9 +4,10 @@ import type { DevScenarioDefinition } from "@/features/dev-tools/types";
 const libraryEmptyStateScenario = {
   id: DEV_SCENARIO_IDS.libraryEmptyState,
   scope: { kind: "global" },
-  name: "Library · Empty state",
-  description: "Show empty collections across Library routes and workspaces.",
-  keywords: ["empty", "no data", "library", "workspace", "collections"],
+  showInCurrentRoute: true,
+  name: "State view · No items",
+  description: "Show routes and workspaces with no items in their collections.",
+  keywords: ["empty", "no items", "no data", "library", "workspace"],
 } satisfies DevScenarioDefinition;
 
 export default libraryEmptyStateScenario;

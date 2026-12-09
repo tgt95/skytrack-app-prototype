@@ -29,6 +29,11 @@ import {
 } from "@/features/library/cards/library-presentation.tsx";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 import type { AIModelCategory } from "@/features/library/library-types";
+import {
+  DEV_SCENARIO_IDS,
+  useDevRouteScenarioEnabled,
+  useDevScenarioEnabled,
+} from "@/shared/dev-scenario-state";
 
 export function AIModelsPage({
   workspaceName,
@@ -58,6 +63,18 @@ export function AIModelsPage({
   canEditSharedModels: boolean;
   currentUserName: string;
 }) {
+  const libraryEmptyStateEnabled = useDevScenarioEnabled(
+    DEV_SCENARIO_IDS.libraryEmptyState,
+  );
+  const routeNoCategoryResultsScenario = useDevRouteScenarioEnabled(
+    DEV_SCENARIO_IDS.aiModelsNoCategoryResults,
+  );
+  const noCategoryResultsScenario =
+    libraryEmptyStateEnabled && routeNoCategoryResultsScenario;
+  const effectiveCategory = noCategoryResultsScenario ? "members" : category;
+  const effectiveWorkspaceModels = noCategoryResultsScenario
+    ? []
+    : workspaceModels;
   const [activeModel, setActiveModel] = useState<WorkspaceAIModelRecord | null>(
     null,
   );
@@ -104,15 +121,19 @@ export function AIModelsPage({
         "The model could not be saved. Check the name and try again.",
       );
   };
-  const allModels = [...skytrackModels, ...workspaceModels, ...uploadedModels];
+  const allModels = [
+    ...skytrackModels,
+    ...effectiveWorkspaceModels,
+    ...uploadedModels,
+  ];
   const visibleModels =
-    category === "members"
-      ? workspaceModels
-      : category === "me"
+    effectiveCategory === "members"
+      ? effectiveWorkspaceModels
+      : effectiveCategory === "me"
         ? uploadedModels
         : allModels;
   const emptyState =
-    category === "members"
+    category === "members" || noCategoryResultsScenario
       ? {
           title: "No shared models available",
           description:
@@ -133,7 +154,7 @@ export function AIModelsPage({
   return (
     <Tabs
       className="w-full max-w-none gap-0"
-      value={category}
+      value={effectiveCategory}
       onValueChange={(value: unknown) => {
         if (value === "all" || value === "members" || value === "me") {
           onCategoryChange(value);
@@ -174,7 +195,7 @@ export function AIModelsPage({
             <TabsList aria-label="AI model categories" className="border-b-0">
               <TabsTab value="all">All ({allModels.length})</TabsTab>
               <TabsTab value="members">
-                Shared ({workspaceModels.length})
+                Shared ({effectiveWorkspaceModels.length})
               </TabsTab>
               <TabsTab value="me">My models ({uploadedModels.length})</TabsTab>
             </TabsList>
@@ -183,7 +204,7 @@ export function AIModelsPage({
       >
         <TabsPanel
           className="ms-ai-model-panel w-full p-0 border-0 rounded-none bg-transparent text-inherit shadow-none"
-          value={category}
+          value={effectiveCategory}
         >
           {visibleModels.length === 0 ? (
             <Empty>
@@ -202,7 +223,7 @@ export function AIModelsPage({
           ) : (
             <div
               className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5"
-              aria-label={`${workspaceName} AI models ${category}`}
+              aria-label={`${workspaceName} AI models ${effectiveCategory}`}
             >
               {visibleModels.map((model) => {
                 const canEdit = canManageAIModel(

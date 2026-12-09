@@ -14,6 +14,11 @@ export const DEV_SCENARIO_IDS = {
   cloudSimAccessNotGranted: "cloud-sim-access-not-granted",
   partnershipBranding: "partnership-branding",
   libraryEmptyState: "library-empty-state",
+  dronesNoSearchResults: "drones-no-search-results",
+  recentNoFilterResults: "recent-no-filter-results",
+  templatesNoSearchResults: "templates-no-search-results",
+  worldsNoSearchResults: "worlds-no-search-results",
+  aiModelsNoCategoryResults: "ai-models-no-category-results",
 } as const;
 
 export const DEV_SCENARIO_TOOL_ENABLED =

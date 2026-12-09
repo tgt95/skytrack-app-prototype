@@ -52,6 +52,12 @@ import {
   LibraryPageLayout,
 } from "@/features/library/cards/library-presentation.tsx";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
+import {
+  DEV_SCENARIO_IDS,
+  useDevRouteScenarioEnabled,
+  useDevScenarioEnabled,
+} from "@/shared/dev-scenario-state";
+import { seedDroneProfiles } from "@/features/library/database/drone-store-fixtures";
 
 type DroneListCategory = "all" | "members" | "me";
 type DroneSourceFilter = "all" | "skytrack" | "members" | "me";
@@ -62,6 +68,8 @@ const SOURCE_ITEMS: { value: DroneSourceFilter; label: string }[] = [
   { value: "members", label: "Shared" },
   { value: "me", label: "My drones" },
 ];
+const EMPTY_SEARCH_SCENARIO_DRONES = seedDroneProfiles();
+const EMPTY_SEARCH_SCENARIO_QUERY = "No matching drones";
 
 function DroneCardOwner({ name }: { name: string }) {
   const isSkyTrack = name === "SkyTrack";
@@ -201,12 +209,31 @@ export function DronesPage({
   onEdit: (drone: WorkspaceDroneProfile) => void;
   onDelete: (droneId: string) => void;
 }) {
+  const libraryEmptyStateEnabled = useDevScenarioEnabled(
+    DEV_SCENARIO_IDS.libraryEmptyState,
+  );
+  const routeNoSearchResultsScenario = useDevRouteScenarioEnabled(
+    DEV_SCENARIO_IDS.dronesNoSearchResults,
+  );
+  const noSearchResultsScenario =
+    libraryEmptyStateEnabled && routeNoSearchResultsScenario;
   const [category, setCategory] = useState<DroneListCategory>("all");
   const [query, setQuery] = useState("");
   const [source, setSource] = useState<DroneSourceFilter>("all");
+  const effectiveDrones = useMemo(() => {
+    if (!noSearchResultsScenario || drones.length > 0) return drones;
+    return EMPTY_SEARCH_SCENARIO_DRONES.map((drone) =>
+      drone.ownerName === "Tuan Trinh"
+        ? { ...drone, ownerName: currentUserName }
+        : drone,
+    );
+  }, [currentUserName, drones, noSearchResultsScenario]);
+  const effectiveQuery = noSearchResultsScenario
+    ? EMPTY_SEARCH_SCENARIO_QUERY
+    : query;
   const visibleDrones = useMemo(() => {
-    const normalizedQuery = query.trim().toLocaleLowerCase();
-    return drones.filter((drone) => {
+    const normalizedQuery = effectiveQuery.trim().toLocaleLowerCase();
+    return effectiveDrones.filter((drone) => {
       const matchesQuery = drone.name
         .toLocaleLowerCase()
         .includes(normalizedQuery);
@@ -218,11 +245,11 @@ export function DronesPage({
       const matchesSource = matchesOwnerFilter(drone, source, currentUserName);
       return matchesQuery && matchesCategory && matchesSource;
     });
-  }, [category, currentUserName, drones, query, source]);
-  const memberDroneCount = drones.filter((drone) =>
+  }, [category, currentUserName, effectiveDrones, effectiveQuery, source]);
+  const memberDroneCount = effectiveDrones.filter((drone) =>
     matchesOwnerFilter(drone, "members", currentUserName),
   ).length;
-  const myDroneCount = drones.filter(
+  const myDroneCount = effectiveDrones.filter(
     (drone) => droneOwnerName(drone) === currentUserName,
   ).length;
 
@@ -263,7 +290,7 @@ export function DronesPage({
             }
           >
             <TabsList aria-label="Drone ownership" className="border-b-0">
-              <TabsTab value="all">All ({drones.length})</TabsTab>
+              <TabsTab value="all">All ({effectiveDrones.length})</TabsTab>
               <TabsTab value="members">Shared ({memberDroneCount})</TabsTab>
               <TabsTab value="me">My drones ({myDroneCount})</TabsTab>
             </TabsList>
@@ -277,8 +304,9 @@ export function DronesPage({
           <div className="mb-4 flex flex-col justify-between gap-3 md:flex-row md:items-center">
             <Input
               startAdornment={<MagnifyingGlassIcon aria-hidden="true" />}
-              value={query}
+              value={effectiveQuery}
               onChange={(event) => setQuery(event.currentTarget.value)}
+              readOnly={noSearchResultsScenario}
               placeholder="Search name"
               aria-label="Search drone name"
               className="w-full min-w-0 md:max-w-70"
@@ -327,10 +355,12 @@ export function DronesPage({
                 role="heading"
                 aria-level={2}
               >
-                {drones.length === 0 ? "No drones yet" : "No matching drones"}
+                {effectiveDrones.length === 0
+                  ? "No drones yet"
+                  : "No matching drones"}
               </EmptyTitle>
               <EmptyDescription>
-                {drones.length === 0
+                {effectiveDrones.length === 0
                   ? `Add a drone to ${workspaceName}.`
                   : "Try another name or source filter."}
               </EmptyDescription>

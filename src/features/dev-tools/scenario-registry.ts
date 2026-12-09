@@ -3,6 +3,11 @@ import restartToUpdateMajorScenario from "./scenarios/restart-to-update-major/de
 import cloudSimAccessScenario from "./scenarios/cloud-sim-access/definition";
 import partnershipBrandingScenario from "./scenarios/partnership-branding/definition";
 import libraryEmptyStateScenario from "./scenarios/library-empty-state/definition";
+import dronesNoSearchResultsScenario from "./scenarios/drones-no-search-results/definition";
+import recentNoFilterResultsScenario from "./scenarios/recent-no-filter-results/definition";
+import templatesNoSearchResultsScenario from "./scenarios/templates-no-search-results/definition";
+import worldsNoSearchResultsScenario from "./scenarios/worlds-no-search-results/definition";
+import aiModelsNoCategoryResultsScenario from "./scenarios/ai-models-no-category-results/definition";
 import worldReconstructNoEntitlement from "./scenarios/world-reconstruct-no-entitlement/definition";
 import worldReconstructSignedOut from "./scenarios/world-reconstruct-signed-out/definition";
 import worldReconstructVideoTooLong from "./scenarios/world-reconstruct-video-too-long/definition";
@@ -52,6 +57,11 @@ export const ROUTE_DEV_SCENARIOS = registerScenarios([
   worldSyncCommunityPlan,
   worldSyncFailed,
   worldEditBadSpawn,
+  dronesNoSearchResultsScenario,
+  recentNoFilterResultsScenario,
+  templatesNoSearchResultsScenario,
+  worldsNoSearchResultsScenario,
+  aiModelsNoCategoryResultsScenario,
 ]);
 
 export const DEV_SCENARIOS = registerScenarios([

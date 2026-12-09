@@ -16,7 +16,7 @@ const CARD_ARTWORK_OCCUPANCY: Record<LibraryCardThumbnailArtworkKind, number> =
   {
     "ai-model-card": 0.7,
     drone: 0.85,
-    folder: 0.85,
+    folder: 0.5,
     mission: 0.85,
     world: 0.95,
   };
@@ -32,7 +32,7 @@ const CARD_ARTWORK = Object.fromEntries(
 ) as Record<LibraryCardThumbnailArtworkKind, string>;
 
 const BASE_CLASSES =
-  "ms-lib-thumb relative flex items-center justify-center aspect-4/3 overflow-hidden text-muted-foreground bg-muted border-b border-b-border";
+  "ms-lib-thumb relative flex items-center justify-center aspect-4/3 overflow-hidden bg-muted border-b border-b-border";
 
 type LibraryCardThumbnailProps<T extends ElementType> = {
   as?: T;

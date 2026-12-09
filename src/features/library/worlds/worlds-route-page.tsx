@@ -91,8 +91,16 @@ export function WorldsRoutePage({
   const libraryEmptyStateEnabled = useDevScenarioEnabled(
     DEV_SCENARIO_IDS.libraryEmptyState,
   );
+  const routeNoSearchResultsScenario = useDevRouteScenarioEnabled(
+    DEV_SCENARIO_IDS.worldsNoSearchResults,
+  );
+  const noSearchResultsScenario =
+    libraryEmptyStateEnabled && routeNoSearchResultsScenario;
+  const libraryWorldsEmpty =
+    libraryEmptyStateEnabled && !noSearchResultsScenario;
+  const effectiveQuery = noSearchResultsScenario ? "No matching worlds" : query;
   const badSpawn = useDevRouteScenarioEnabled("world-edit-bad-spawn");
-  const sharedWorlds = libraryEmptyStateEnabled
+  const sharedWorlds = libraryWorldsEmpty
     ? []
     : worldsForLibraryTab(worlds, "shared");
   const activeWorld = worldView
@@ -101,15 +109,15 @@ export function WorldsRoutePage({
       null)
     : null;
   const normalized = worlds.map(resolveWorldDetails);
-  const list = libraryEmptyStateEnabled ? [] : worldsForLibraryTab(worlds, tab);
+  const list = libraryWorldsEmpty ? [] : worldsForLibraryTab(worlds, tab);
   const filtered = useMemo(
     () =>
       list.filter((world) =>
         `${world.name} ${world.worldCode}`
           .toLowerCase()
-          .includes(query.trim().toLowerCase()),
+          .includes(effectiveQuery.trim().toLowerCase()),
       ),
-    [list, query],
+    [effectiveQuery, list],
   );
   const storage = computeWorkspaceWorldStorage(worlds);
   const routeTo = (id: string, mode: WorldRouteView["mode"]) =>
@@ -256,8 +264,9 @@ export function WorldsRoutePage({
       </div>
       <div className="mx-6">
         <Search
-          value={query}
+          value={effectiveQuery}
           onValueChange={setQuery}
+          readOnly={noSearchResultsScenario}
           placeholder="Search worlds"
           aria-label="Search worlds"
           className="w-full min-w-0 md:max-w-70"
@@ -337,7 +346,7 @@ export function WorldsRoutePage({
           ))}
         </div>
       ) : (
-        <WorldsEmptyState query={query} tab={tab} />
+        <WorldsEmptyState query={effectiveQuery} tab={tab} />
       )}
       <WorldImportDialog
         open={importOpen}

@@ -14,6 +14,8 @@ export interface DevScenarioDefinition {
   name: string;
   description: string;
   scope: DevScenarioScope;
+  requiresGlobalScenarioId?: string;
+  showInCurrentRoute?: boolean;
   keywords?: readonly string[];
   slot?: DevScenarioSlotId;
   action?: ComponentType<DevScenarioActionProps>;

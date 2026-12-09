@@ -147,15 +147,14 @@ export function useLibraryProjects({
             projectId: owner.id,
             project: owner.name,
             mission,
+            workspaceId: getWorkspace(
+              owner.workspaceId ?? DEFAULT_WORKSPACE_ID,
+            ).id,
             workspaceName: getWorkspace(
               owner.workspaceId ?? DEFAULT_WORKSPACE_ID,
             ).name,
           })),
       ),
-    [projects],
-  );
-  const starredProjects = useMemo(
-    () => projects.filter((project) => project.starred),
     [projects],
   );
 
@@ -178,24 +177,6 @@ export function useLibraryProjects({
     onAnnounce(
       `Project ${project?.name ?? ""} opened. ${project?.missions.length ?? 0} missions.`,
     );
-  };
-
-  const toggleProjectStar = (projectId: string) => {
-    const target = projectsRef.current.find(
-      (project) => project.id === projectId,
-    );
-    if (!target) return;
-    const saved = commitProjects(
-      projectsRef.current.map((project) =>
-        project.id === projectId
-          ? { ...project, starred: !project.starred }
-          : project,
-      ),
-    );
-    if (saved)
-      onAnnounce(
-        `${target.starred ? "Removed from" : "Added to"} Starred: ${target.name}.`,
-      );
   };
 
   const openMission = (
@@ -536,7 +517,6 @@ export function useLibraryProjects({
     homeMissions,
     recentMissions,
     starredMissions,
-    starredProjects,
     missionDlg,
     setMissionDlg,
     projectDlg,
@@ -560,7 +540,6 @@ export function useLibraryProjects({
     openProject,
     openMission,
     toggleStar,
-    toggleProjectStar,
     submitMissionDlg,
     submitProjectDlg,
     confirmDeleteMission,

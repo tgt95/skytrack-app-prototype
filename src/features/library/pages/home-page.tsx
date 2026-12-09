@@ -1,7 +1,6 @@
 import { Fragment, useState } from "react";
 import {
   CaretRightIcon,
-  FolderOpenIcon,
   PlusIcon,
 } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
@@ -131,7 +130,7 @@ export function HomePage({
           </div>
         </div>
         {missions.length === 0 ? (
-          <Empty className="rounded-(--radius) border border-border bg-card">
+          <Empty>
             <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
               <LibraryEmptyStateThumbnail kind="mission" />
             </EmptyMedia>
@@ -173,8 +172,10 @@ export function HomePage({
           ) : null}
         </div>
         {templates.length === 0 ? (
-          <Empty className="rounded-(--radius) border border-border bg-card">
-            <EmptyMedia icon={FolderOpenIcon} />
+          <Empty>
+            <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
+              <LibraryEmptyStateThumbnail kind="mission" />
+            </EmptyMedia>
             <EmptyTitle role="heading" aria-level={2}>
               No templates available
             </EmptyTitle>

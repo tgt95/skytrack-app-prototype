@@ -1,11 +1,10 @@
-import aiComputeCubeThumbnail from "@/assets/ai-compute-cube.svg?raw";
-import droneThumbnail from "@/assets/fpv-drone-custom.svg?raw";
-import projectsFolderThumbnail from "@/assets/sharp-folder.svg?raw";
-import folderThumbnail from "@/assets/sharp-folder.svg?raw";
-import starredFolderThumbnail from "@/assets/sharp-folder-starred.svg?raw";
-import missionThumbnail from "@/assets/drone-flight-path.svg?raw";
-import worldThumbnail from "@/assets/topo-diorama.svg?raw";
-import worldEmptyStateThumbnail from "@/assets/topo-diorama.svg?raw";
+import aiComputeCubeThumbnail from "@/assets/artworks/ai-compute-cube.svg?raw";
+import droneThumbnail from "@/assets/artworks/fpv-drone-custom.svg?raw";
+import projectsFolderThumbnail from "@/assets/artworks/sharp-folder.svg?raw";
+import folderThumbnail from "@/assets/artworks/sharp-folder.svg?raw";
+import starredFolderThumbnail from "@/assets/artworks/sharp-folder-starred.svg?raw";
+import missionThumbnail from "@/assets/artworks/drone-flight-path.svg?raw";
+import worldThumbnail from "@/assets/artworks/topo-diorama.svg?raw";
 import { normalizeEmptyStateSvg } from "@/shared/normalize-empty-state-svg";
 
 export const LIBRARY_THUMBNAIL_ARTWORKS = {
@@ -17,7 +16,7 @@ export const LIBRARY_THUMBNAIL_ARTWORKS = {
   mission: missionThumbnail,
   "starred-folder": starredFolderThumbnail,
   world: worldThumbnail,
-  "world-empty-state": worldEmptyStateThumbnail,
+  "world-empty-state": worldThumbnail,
 } as const;
 
 export type LibraryThumbnailArtworkKind =

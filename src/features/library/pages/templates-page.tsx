@@ -14,6 +14,11 @@ import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-
 import { LibraryCardThumbnail } from "@/ui/components/library-card-thumbnail";
 import { getTemplateThumbnail } from "@/features/library/cards/template-thumbnails.ts";
 import type { LibTemplate } from "@/features/library/database/store";
+import {
+  DEV_SCENARIO_IDS,
+  useDevRouteScenarioEnabled,
+  useDevScenarioEnabled,
+} from "@/shared/dev-scenario-state";
 
 export default function TemplatesPage({
   activeTemplate,
@@ -39,6 +44,22 @@ export default function TemplatesPage({
   onUseTemplate: (template: LibTemplate) => void;
   onOpenTemplate: (id: string) => void;
 }) {
+  const libraryEmptyStateEnabled = useDevScenarioEnabled(
+    DEV_SCENARIO_IDS.libraryEmptyState,
+  );
+  const routeNoSearchResultsScenario = useDevRouteScenarioEnabled(
+    DEV_SCENARIO_IDS.templatesNoSearchResults,
+  );
+  const noSearchResultsScenario =
+    libraryEmptyStateEnabled && routeNoSearchResultsScenario;
+  const effectiveQuery = noSearchResultsScenario
+    ? "No matching templates"
+    : query;
+  const effectiveDebouncedQuery = noSearchResultsScenario
+    ? effectiveQuery
+    : debouncedQuery;
+  const visibleTemplates = noSearchResultsScenario ? [] : templates;
+
   if (activeTemplate)
     return (
       <LibraryPageLayout
@@ -141,7 +162,7 @@ export default function TemplatesPage({
                   startAdornment={<MagnifyingGlassIcon aria-hidden="true" />}
                   endAdornment={
                     <>
-                      {query !== "" ? (
+                      {effectiveQuery !== "" && !noSearchResultsScenario ? (
                         <Button
                           type="button"
                           size="icon-xs"
@@ -154,8 +175,9 @@ export default function TemplatesPage({
                       ) : null}
                     </>
                   }
-                  value={query}
+                  value={effectiveQuery}
                   onChange={(event) => onQueryChange(event.currentTarget.value)}
+                  readOnly={noSearchResultsScenario}
                   placeholder="Search"
                   aria-label="Search"
                   className="w-full min-w-0 max-w-120"
@@ -175,13 +197,14 @@ export default function TemplatesPage({
         </div>
       }
     >
-      {debouncedQuery.trim() ? (
+      {effectiveDebouncedQuery.trim() ? (
         <p className="ms-lib-sub mt-1 mx-0 mb-0 text-sm text-muted-foreground">
-          {templates.length} result{templates.length === 1 ? "" : "s"} for
-          &ldquo;{debouncedQuery.trim()}&rdquo;
+          {visibleTemplates.length} result
+          {visibleTemplates.length === 1 ? "" : "s"} for &ldquo;
+          {effectiveDebouncedQuery.trim()}&rdquo;
         </p>
       ) : null}
-      {templates.length === 0 ? (
+      {visibleTemplates.length === 0 ? (
         <Empty>
           <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
             <LibraryEmptyStateThumbnail kind="folder" />
@@ -194,7 +217,7 @@ export default function TemplatesPage({
             No templates found
           </EmptyTitle>
           <EmptyDescription>
-            No templates match "{debouncedQuery.trim()}".
+            No templates match "{effectiveDebouncedQuery.trim()}".
           </EmptyDescription>
         </Empty>
       ) : (
@@ -202,7 +225,7 @@ export default function TemplatesPage({
           className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5"
           aria-label="Mission templates"
         >
-          {templates.map((template) => (
+          {visibleTemplates.map((template) => (
             <Fragment key={template.id}>
               {renderTemplate(template, `ms-lib-template-${template.id}`, () =>
                 onOpenTemplate(template.id),

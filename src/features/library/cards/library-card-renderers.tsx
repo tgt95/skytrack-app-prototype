@@ -32,7 +32,6 @@ interface LibraryCardRenderersOptions {
   ) => void;
   openProject: (projectId: string) => void;
   toggleStar: (projectId: string, missionId: string) => void;
-  toggleProjectStar: (projectId: string) => void;
   setMissionDlg: (
     value: {
       mode: "rename";
@@ -67,7 +66,6 @@ export function useLibraryCardRenderers({
   openMission,
   openProject,
   toggleStar,
-  toggleProjectStar,
   setMissionDlg,
   setProjectDlg,
   setShareDlg,
@@ -173,7 +171,6 @@ export function useLibraryCardRenderers({
       <ProjectCard
         project={project}
         onOpen={handleOpen}
-        onToggleStar={() => toggleProjectStar(project.id)}
         actions={[
           { id: "open", label: "Open", group: "primary", onSelect: handleOpen },
           {

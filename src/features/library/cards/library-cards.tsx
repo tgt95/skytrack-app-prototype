@@ -29,12 +29,10 @@ export function ProjectCard({
   project,
   actions,
   onOpen,
-  onToggleStar,
 }: {
   project: LibProject;
   actions: LibraryCardAction[];
   onOpen: () => void;
-  onToggleStar?: () => void;
 }) {
   return (
     <LibraryCardFrame
@@ -42,8 +40,6 @@ export function ProjectCard({
       label={project.name}
       testId={`ms-lib-project-${project.id}`}
       actions={actions}
-      starred={project.starred}
-      onToggleStar={onToggleStar}
       onOpen={onOpen}
     >
       <LibraryCardThumbnail

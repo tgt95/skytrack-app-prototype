@@ -14,6 +14,11 @@ import { LibraryPageLayout } from "@/features/library/cards/library-presentation
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 import type { LibMission } from "@/features/library/database/store";
 import { WORKSPACES } from "@/features/library/workspace/workspace-data";
+import {
+  DEV_SCENARIO_IDS,
+  useDevRouteScenarioEnabled,
+  useDevScenarioEnabled,
+} from "@/shared/dev-scenario-state";
 
 type MissionEntry = {
   projectId: string;
@@ -23,6 +28,8 @@ type MissionEntry = {
   workspaceName: string;
 };
 
+const NO_MATCHING_USER_FILTER = "__dev-no-matching-user__";
+
 export default function RecentPage({
   missions,
   renderMission,
@@ -30,6 +37,14 @@ export default function RecentPage({
   missions: MissionEntry[];
   renderMission: (entry: MissionEntry, testId: string) => React.ReactNode;
 }) {
+  const libraryEmptyStateEnabled = useDevScenarioEnabled(
+    DEV_SCENARIO_IDS.libraryEmptyState,
+  );
+  const routeNoFilterResultsScenario = useDevRouteScenarioEnabled(
+    DEV_SCENARIO_IDS.recentNoFilterResults,
+  );
+  const noFilterResultsScenario =
+    libraryEmptyStateEnabled && routeNoFilterResultsScenario;
   const [workspaceFilter, setWorkspaceFilter] = useState<string[]>([]);
   const [userFilter, setUserFilter] = useState<string[]>([]);
   const workspaceOptions = useMemo(
@@ -49,19 +64,29 @@ export default function RecentPage({
         .map((user) => ({ value: user, label: user })),
     [missions],
   );
+  const effectiveUserOptions = noFilterResultsScenario
+    ? [
+        ...userOptions,
+        { value: NO_MATCHING_USER_FILTER, label: "No matching user" },
+      ]
+    : userOptions;
+  const effectiveUserFilter = noFilterResultsScenario
+    ? [NO_MATCHING_USER_FILTER]
+    : userFilter;
   const filteredMissions = useMemo(
     () =>
       missions.filter(
         (entry) =>
           (workspaceFilter.length === 0 ||
             workspaceFilter.includes(entry.workspaceId)) &&
-          (userFilter.length === 0 ||
-            userFilter.some((user) =>
+          (effectiveUserFilter.length === 0 ||
+            effectiveUserFilter.some((user) =>
               entry.mission.sharedWith?.includes(user),
             )),
       ),
-    [missions, userFilter, workspaceFilter],
+    [effectiveUserFilter, missions, workspaceFilter],
   );
+  const visibleMissions = filteredMissions;
 
   return (
     <LibraryPageLayout
@@ -102,17 +127,22 @@ export default function RecentPage({
           )}
           <CaretDownIcon aria-hidden="true" className="size-3.5" />
         </FilterButton>
-        {userOptions.length > 0 ? (
+        {effectiveUserOptions.length > 0 ? (
           <FilterButton
             title="Filter by users"
-            value={userFilter}
+            value={effectiveUserFilter}
             onValueChange={setUserFilter}
-            options={userOptions}
+            options={effectiveUserOptions}
+            disabled={noFilterResultsScenario}
             size="sm"
           >
             Users
-            {userFilter.length > 0 && (
-              <Badge count={userFilter.length} status="processing" size="sm" />
+            {effectiveUserFilter.length > 0 && (
+              <Badge
+                count={effectiveUserFilter.length}
+                status="processing"
+                size="sm"
+              />
             )}
             <CaretDownIcon aria-hidden="true" className="size-3.5" />
           </FilterButton>
@@ -138,7 +168,7 @@ export default function RecentPage({
             Missions in your workspaces will appear here.
           </EmptyDescription>
         </Empty>
-      ) : filteredMissions.length === 0 ? (
+      ) : visibleMissions.length === 0 ? (
         <Empty>
           <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
             <LibraryEmptyStateThumbnail kind="mission" />
@@ -147,29 +177,33 @@ export default function RecentPage({
             No missions match these filters
           </EmptyTitle>
           <EmptyDescription>
-            Clear filters to see all recent missions.
+            {noFilterResultsScenario
+              ? "No recent missions match the selected workspace or user filters."
+              : "Clear filters to see all recent missions."}
           </EmptyDescription>
-          <Button
-            variant="outline"
-            onClick={() => {
-              setWorkspaceFilter([]);
-              setUserFilter([]);
-            }}
-          >
-            Clear filters
-          </Button>
+          {!noFilterResultsScenario ? (
+            <Button
+              variant="outline"
+              onClick={() => {
+                setWorkspaceFilter([]);
+                setUserFilter([]);
+              }}
+            >
+              Clear filters
+            </Button>
+          ) : null}
         </Empty>
       ) : (
         <>
           <div className="sr-only" role="status" aria-live="polite">
-            Showing {filteredMissions.length} of {missions.length} recent
+            Showing {visibleMissions.length} of {missions.length} recent
             missions
           </div>
           <div
             className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5"
             aria-label="Recent missions"
           >
-            {filteredMissions.map((entry) => (
+            {visibleMissions.map((entry) => (
               <Fragment key={entry.mission.id}>
                 {renderMission(entry, `ms-lib-recent-page-${entry.mission.id}`)}
               </Fragment>
