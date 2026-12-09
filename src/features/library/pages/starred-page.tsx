@@ -32,13 +32,10 @@ export default function StarredPage({
 }) {
   const [query, setQuery] = useState("");
   const [workspaceFilter, setWorkspaceFilter] = useState<string[]>([]);
-  const workspaceOptions = useMemo(
-    () =>
-      WORKSPACES.filter((workspace) =>
-        missions.some((entry) => entry.workspaceId === workspace.id),
-      ).map((workspace) => ({ value: workspace.id, label: workspace.name })),
-    [missions],
-  );
+  const workspaceOptions = WORKSPACES.map((workspace) => ({
+    value: workspace.id,
+    label: workspace.name,
+  }));
   const filteredMissions = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase();
     return missions.filter(
