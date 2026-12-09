@@ -84,7 +84,9 @@ interface LibraryMainContentProps {
       workspaceName: string;
     }
   >;
-  starredMissions: Array<MissionEntry & { workspaceId: string }>;
+  starredMissions: Array<
+    MissionEntry & { workspaceId: string; workspaceName: string }
+  >;
   templates: LibTemplate[];
   activeTemplate: LibTemplate | null;
   filteredTemplates: LibTemplate[];
