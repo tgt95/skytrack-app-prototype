@@ -8,7 +8,7 @@ import {
   EmptyTitle,
 } from "skytrack-ui/empty";
 import { PageHeader } from "skytrack-ui/page-header";
-import { LibraryEmptyThumbnail } from "@/features/library/cards/library-empty-thumbnail";
+import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 import { LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
 import type {
   SharedMission,
@@ -182,7 +182,7 @@ export function SharedWithMePage({
       {projects.length === 0 ? (
         <Empty>
           <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
-            <LibraryEmptyThumbnail kind="folder" transparentBackground />
+            <LibraryEmptyStateThumbnail kind="folder" />
           </EmptyMedia>
           <EmptyTitle
             data-testid="ms-lib-empty-title"

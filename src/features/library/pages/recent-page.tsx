@@ -11,7 +11,7 @@ import {
 import { FilterButton } from "skytrack-ui/filter-button";
 import { PageHeader } from "skytrack-ui/page-header";
 import { LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
-import { LibraryEmptyThumbnail } from "@/features/library/cards/library-empty-thumbnail";
+import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 import type { LibMission } from "@/features/library/database/store";
 import { WORKSPACES } from "@/features/library/workspace/workspace-data";
 
@@ -125,10 +125,7 @@ export default function RecentPage({
       {missions.length === 0 ? (
         <Empty>
           <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
-            <LibraryEmptyThumbnail
-              kind="mission"
-              transparentBackground
-            />
+            <LibraryEmptyStateThumbnail kind="mission" />
           </EmptyMedia>
           <EmptyTitle
             data-testid="ms-lib-empty-title"
@@ -144,7 +141,7 @@ export default function RecentPage({
       ) : filteredMissions.length === 0 ? (
         <Empty>
           <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
-            <LibraryEmptyThumbnail kind="mission" transparentBackground />
+            <LibraryEmptyStateThumbnail kind="mission" />
           </EmptyMedia>
           <EmptyTitle role="heading" aria-level={2}>
             No missions match these filters

@@ -13,7 +13,7 @@ import {
 } from "skytrack-ui/empty";
 import { PageHeader } from "skytrack-ui/page-header";
 import { LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
-import { LibraryEmptyThumbnail } from "@/features/library/cards/library-empty-thumbnail";
+import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 import type {
   LibMission,
   LibTemplate,
@@ -133,10 +133,7 @@ export function HomePage({
         {missions.length === 0 ? (
           <Empty className="rounded-(--radius) border border-border bg-card">
             <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
-              <LibraryEmptyThumbnail
-                kind="mission"
-                transparentBackground
-              />
+              <LibraryEmptyStateThumbnail kind="mission" />
             </EmptyMedia>
             <EmptyTitle role="heading" aria-level={2}>
               No recent missions

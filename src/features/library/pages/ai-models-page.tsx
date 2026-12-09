@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { UploadSimpleIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
-import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyMedia,
+  EmptyTitle,
+} from "skytrack-ui/empty";
 import { PageHeader } from "skytrack-ui/page-header";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "skytrack-ui/tabs";
 import {
@@ -22,7 +27,7 @@ import {
   LibraryCardFrame,
   LibraryPageLayout,
 } from "@/features/library/cards/library-presentation.tsx";
-import { LibraryEmptyThumbnail } from "@/features/library/cards/library-empty-thumbnail";
+import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 import type { AIModelCategory } from "@/features/library/library-types";
 
 export function AIModelsPage({
@@ -46,11 +51,16 @@ export function AIModelsPage({
   onCategoryChange: (category: AIModelCategory) => void;
   onImport: () => void;
   onDelete: (modelId: string) => void;
-  onSave: (modelId: string, details: { name: string; description: string }) => boolean;
+  onSave: (
+    modelId: string,
+    details: { name: string; description: string },
+  ) => boolean;
   canEditSharedModels: boolean;
   currentUserName: string;
 }) {
-  const [activeModel, setActiveModel] = useState<WorkspaceAIModelRecord | null>(null);
+  const [activeModel, setActiveModel] = useState<WorkspaceAIModelRecord | null>(
+    null,
+  );
   const [modelName, setModelName] = useState("");
   const [modelDescription, setModelDescription] = useState("");
   const [saveError, setSaveError] = useState("");
@@ -69,13 +79,19 @@ export function AIModelsPage({
   const saveModel = () => {
     if (!activeModel) return;
     const normalizedName = modelName.trim().toLowerCase();
-    const duplicate = [...skytrackModels, ...workspaceModels, ...uploadedModels].some(
+    const duplicate = [
+      ...skytrackModels,
+      ...workspaceModels,
+      ...uploadedModels,
+    ].some(
       (model) =>
         model.id !== activeModel.id &&
         model.name.trim().toLowerCase() === normalizedName,
     );
     if (duplicate) {
-      setSaveError("An AI model with this name already exists in the Workspace.");
+      setSaveError(
+        "An AI model with this name already exists in the Workspace.",
+      );
       return;
     }
     const saved = onSave(activeModel.id, {
@@ -83,7 +99,10 @@ export function AIModelsPage({
       description: modelDescription,
     });
     if (saved) closeModel();
-    else setSaveError("The model could not be saved. Check the name and try again.");
+    else
+      setSaveError(
+        "The model could not be saved. Check the name and try again.",
+      );
   };
   const allModels = [...skytrackModels, ...workspaceModels, ...uploadedModels];
   const visibleModels =
@@ -129,7 +148,10 @@ export function AIModelsPage({
             className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 px-6 pb-0 pt-5 has-tabs border-b"
             data-testid="ms-lib-page-header-row"
             title={
-              <span id="ms-lib-aimodels-title" data-testid="ms-lib-page-header-copy">
+              <span
+                id="ms-lib-aimodels-title"
+                data-testid="ms-lib-page-header-copy"
+              >
                 AI models
               </span>
             }
@@ -166,10 +188,7 @@ export function AIModelsPage({
           {visibleModels.length === 0 ? (
             <Empty>
               <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
-                <LibraryEmptyThumbnail
-                  kind="ai-model"
-                  transparentBackground
-                />
+                <LibraryEmptyStateThumbnail kind="ai-model-empty-state" />
               </EmptyMedia>
               <EmptyTitle
                 data-testid="ms-lib-empty-title"
@@ -236,7 +255,9 @@ export function AIModelsPage({
       >
         <DialogPortal>
           <DialogBackdrop />
-          <DialogPopup aria-label={editing ? "Edit AI model" : "AI model details"}>
+          <DialogPopup
+            aria-label={editing ? "Edit AI model" : "AI model details"}
+          >
             <DialogHeader>
               <DialogTitle className="heading">
                 {editing ? "Edit AI model" : "AI model details"}
@@ -260,11 +281,15 @@ export function AIModelsPage({
                 />
               </FieldRoot>
               <FieldRoot>
-                <FieldLabel htmlFor="ai-model-description">Description</FieldLabel>
+                <FieldLabel htmlFor="ai-model-description">
+                  Description
+                </FieldLabel>
                 <textarea
                   id="ai-model-description"
                   value={modelDescription}
-                  onChange={(event) => setModelDescription(event.currentTarget.value)}
+                  onChange={(event) =>
+                    setModelDescription(event.currentTarget.value)
+                  }
                   disabled={!editing}
                   rows={4}
                   className="flex w-full min-w-0 rounded-(--radius) border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-(--ring) disabled:cursor-not-allowed disabled:opacity-50"
@@ -277,10 +302,7 @@ export function AIModelsPage({
               ) : null}
             </div>
             <DialogFooter className="flex-row flex-wrap items-center justify-end">
-              <DialogClose
-                size="default"
-                className="w-auto flex-[0_0_auto]"
-              >
+              <DialogClose size="default" className="w-auto flex-[0_0_auto]">
                 {editing ? "Cancel" : "Close"}
               </DialogClose>
               {editing ? (

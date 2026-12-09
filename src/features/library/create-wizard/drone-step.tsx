@@ -3,6 +3,7 @@ import { FieldLabel, FieldRoot } from "skytrack-ui/field";
 import { TabsPanel } from "skytrack-ui/tabs";
 import type { WorkspaceDroneProfile } from "@/features/library/database/drone-store";
 import MissionThumbnail from "@/features/library/cards/mission-thumbnail.tsx";
+import { LibraryCardThumbnail } from "@/ui/components/library-card-thumbnail";
 
 type DroneStepProps = {
   drones: WorkspaceDroneProfile[];
@@ -30,12 +31,12 @@ export function DroneStep({ drones, droneId, onDroneSelect }: DroneStepProps) {
                 key={drone.id}
                 className="ms-wizard-radio-row flex items-center gap-2.5 w-full box-border py-2.5 px-3 border border-border rounded-(--radius) bg-card cursor-pointer text-[0.8125rem] hover:border-(--primary) focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-1 focus-within:outline-2 focus-within:outline-(--primary) focus-within:outline-offset-1"
               >
-                <span
-                  className="ms-wizard-thumb flex-[0_0_auto] w-10 h-10 rounded-none bg-(--muted) overflow-hidden"
+                <LibraryCardThumbnail
+                  className="ms-wizard-thumb size-10 flex-none aspect-square rounded-none [border:0]"
                   aria-hidden="true"
                 >
-                  <MissionThumbnail />
-                </span>
+                  <MissionThumbnail kind="drone" />
+                </LibraryCardThumbnail>
                 <span className="ms-wizard-row-text flex-[1_1_auto] min-w-0 font-medium">
                   {drone.name}
                   <span className="ms-wizard-tags flex gap-1.5 mt-1">

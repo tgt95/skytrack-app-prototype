@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
-import { PackageIcon } from "@phosphor-icons/react";
 import { Badge } from "skytrack-ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "skytrack-ui/avatar";
 import cocoCommonObjectsImage from "@/assets/ai-models/coco-common-objects.jpg";
 import fireExplosionImage from "@/assets/ai-models/fire-explosion-detection.jpg";
 import skytrackLogo from "@/assets/skytrack-logo.svg";
 import visdroneObjectsImage from "@/assets/ai-models/visdrone-objects.jpg";
-import { LibraryEmptyThumbnail } from "@/ui/components/library-empty-thumbnail";
+import {
+  LibraryCardThumbnail,
+  LibraryCardThumbnailArtwork,
+} from "@/ui/components/library-card-thumbnail";
 
 const sampleModelImages: Record<string, string> = {
   "Common Objects Detection": cocoCommonObjectsImage,
@@ -60,14 +62,13 @@ export function AIModelCardContent({
   const isSkyTrack = attribution === "SkyTrack";
   const thumbnail = model.thumbnailDataUrl || sampleModelImages[model.name];
   const description = model.description ?? (isUploadedByMe ? model.task : "");
-  const placeholderIconSize = layout === "picker" ? "w-5 h-5" : "w-10 h-10";
-
   const thumbnailContent = thumbnail ? (
     <img src={thumbnail} alt="" className="size-full object-cover" />
-  ) : layout === "picker" ? (
-    <PackageIcon aria-hidden="true" className={placeholderIconSize} />
   ) : (
-    <LibraryEmptyThumbnail kind="ai-model-card" />
+    <LibraryCardThumbnailArtwork
+      kind="ai-model-card"
+      className="h-full aspect-auto"
+    />
   );
   const attributionContent = (
     <span className="inline-flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
@@ -89,9 +90,9 @@ export function AIModelCardContent({
       <div className="flex min-w-0 flex-col">
         <div className="flex min-w-0 items-center gap-3 p-3">
           {showThumbnail ? (
-            <span className="flex aspect-video h-11.5 flex-none items-center justify-center overflow-hidden rounded-(--radius) bg-(--muted) text-muted-foreground">
+            <LibraryCardThumbnail className="h-11.5 aspect-video flex-none rounded-(--radius) [border:0]">
               {thumbnailContent}
-            </span>
+            </LibraryCardThumbnail>
           ) : null}
           <span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
             <span className="flex min-w-0 items-center gap-1">
@@ -122,7 +123,7 @@ export function AIModelCardContent({
   return (
     <>
       {showThumbnail ? (
-        <span className="ms-lib-resource-icon relative flex items-center justify-center w-full aspect-video border-b border-b-border bg-(--muted) text-muted-foreground overflow-hidden">
+        <LibraryCardThumbnail className="ms-lib-resource-icon aspect-video w-full">
           {thumbnail ? (
             <img
               src={thumbnail}
@@ -132,7 +133,7 @@ export function AIModelCardContent({
           ) : (
             thumbnailContent
           )}
-        </span>
+        </LibraryCardThumbnail>
       ) : null}
       <span className="ms-lib-card-body flex flex-col gap-1 p-3 min-w-0 flex-1">
         <span className="flex min-w-0 items-center gap-2">

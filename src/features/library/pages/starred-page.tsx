@@ -6,7 +6,7 @@ import {
   EmptyTitle,
 } from "skytrack-ui/empty";
 import { PageHeader } from "skytrack-ui/page-header";
-import { LibraryEmptyThumbnail } from "@/features/library/cards/library-empty-thumbnail";
+import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 import { LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
 import type { LibMission } from "@/features/library/database/store";
 import type { LibProject } from "@/features/library/database/store";
@@ -54,10 +54,7 @@ export default function StarredPage({
       {missions.length + projects.length === 0 ? (
         <Empty>
           <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
-            <LibraryEmptyThumbnail
-              kind="starred-folder"
-              transparentBackground
-            />
+            <LibraryEmptyStateThumbnail kind="starred-folder" />
           </EmptyMedia>
           <EmptyTitle
             data-testid="ms-lib-empty-title"

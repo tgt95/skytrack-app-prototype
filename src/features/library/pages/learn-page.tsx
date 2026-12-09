@@ -10,7 +10,8 @@ import {
   LibraryCardFrame,
   LibraryPageLayout,
 } from "@/features/library/cards/library-presentation.tsx";
-import { LibraryEmptyThumbnail } from "@/features/library/cards/library-empty-thumbnail";
+import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
+import { LibraryCardThumbnail } from "@/ui/components/library-card-thumbnail";
 import {
   DEV_SCENARIO_IDS,
   useDevScenarioEnabled,
@@ -61,7 +62,7 @@ export default function LearnPage() {
       {libraryEmptyStateEnabled ? (
         <Empty>
           <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
-            <LibraryEmptyThumbnail kind="folder" transparentBackground />
+            <LibraryEmptyStateThumbnail kind="folder" />
           </EmptyMedia>
           <EmptyTitle role="heading" aria-level={2}>
             No learning resources available
@@ -91,12 +92,12 @@ export default function LearnPage() {
               },
             ]}
           >
-            <span
-              className="ms-lib-thumb relative flex items-center justify-center aspect-4/3 overflow-hidden text-muted-foreground bg-(--background) bg-[repeating-linear-gradient(to_right,color-mix(in_srgb,var(--border)_55%,transparent)_0_0.0625rem,transparent_0_0.0625rem_1.75rem),repeating-linear-gradient(to_bottom,color-mix(in_srgb,var(--border)_55%,transparent)_0_0.0625rem,transparent_0_0.0625rem_1.75rem)] border-b border-b-border [&.is-template]:bg-none [&.is-project]:bg-none [&.is-project]:bg-(--muted) [&.tint-0]:bg-[color-mix(in_srgb,var(--primary)_26%,var(--card))] [&.tint-2]:bg-(--muted) [&.tint-4]:bg-[color-mix(in_srgb,var(--primary)_10%,var(--card))] [&.tint-5]:bg-[color-mix(in_srgb,var(--primary)_32%,var(--muted))] [&.is-learn]:bg-none [&.is-learn]:text-(--primary) is-learn tint-3 [.ms-lib-thumb&]:bg-[color-mix(in_srgb,var(--accent)_70%,var(--card))]"
+            <LibraryCardThumbnail
+              className="text-(--primary)"
               aria-hidden="true"
             >
               <BookOpenIcon className="w-11 h-11 opacity-[0.85]" />
-            </span>
+            </LibraryCardThumbnail>
             <span className="ms-lib-card-body flex flex-col gap-1 p-3">
               <a
                 className="border-0 p-0 bg-transparent text-inherit [font:inherit] text-sm font-medium text-left cursor-pointer rounded-(--radius) hover:text-(--primary) focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-1"
@@ -127,12 +128,12 @@ export default function LearnPage() {
               },
             ]}
           >
-            <span
-              className="ms-lib-thumb relative flex items-center justify-center aspect-4/3 overflow-hidden text-muted-foreground bg-(--background) bg-[repeating-linear-gradient(to_right,color-mix(in_srgb,var(--border)_55%,transparent)_0_0.0625rem,transparent_0_0.0625rem_1.75rem),repeating-linear-gradient(to_bottom,color-mix(in_srgb,var(--border)_55%,transparent)_0_0.0625rem,transparent_0_0.0625rem_1.75rem)] border-b border-b-border [&.is-template]:bg-none [&.is-project]:bg-none [&.is-project]:bg-(--muted) [&.tint-0]:bg-[color-mix(in_srgb,var(--primary)_26%,var(--card))] [&.tint-2]:bg-(--muted) [&.tint-4]:bg-[color-mix(in_srgb,var(--primary)_10%,var(--card))] [&.tint-5]:bg-[color-mix(in_srgb,var(--primary)_32%,var(--muted))] [&.is-learn]:bg-none [&.is-learn]:text-(--primary) is-learn tint-1 [.ms-lib-thumb&]:bg-[color-mix(in_srgb,var(--primary)_16%,var(--muted))]"
+            <LibraryCardThumbnail
+              className="text-(--primary)"
               aria-hidden="true"
             >
               <BookOpenIcon className="w-11 h-11 opacity-[0.85]" />
-            </span>
+            </LibraryCardThumbnail>
             <span className="ms-lib-card-body flex flex-col gap-1 p-3">
               <a
                 className="border-0 p-0 bg-transparent text-inherit [font:inherit] text-sm font-medium text-left cursor-pointer rounded-(--radius) hover:text-(--primary) focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-1"

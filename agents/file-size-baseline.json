@@ -67,11 +67,6 @@
       "why": "Workspace selection, active navigation, settings menus, and workspace dialogs share focus and selection state; retain the current ceiling until a family split preserves keyboard and persistence behavior."
     },
     {
-      "path": "src/features/library/worlds/worlds-route-page.tsx",
-      "maxLines": 418,
-      "why": "World route content composes library navigation, workspace selection, and empty-state presentation under one route contract; retain this exact ceiling until a focused page split preserves route behavior."
-    },
-    {
       "path": "src/features/studio/mission-insights/mission-insights-charts.tsx",
       "maxLines": 563,
       "why": "The report charts now share request-result selection and detection-class summaries, with their scales, legends, and interaction state kept together."
@@ -220,11 +215,6 @@
       "path": "src/features/library/drone-profile/preview/drone-preview.tsx",
       "maxLines": 520,
       "why": "Three.js interactive drone viewport controls orbit, zoom, preset views, and canvas lifecycle; it owns the FPVBuilder RoomEnvironment texture lifecycle for the blank model."
-    },
-    {
-      "path": "src/features/library/pages/drones-page.tsx",
-      "maxLines": 410,
-      "why": "Drone listing owns source filters, card ownership, thumbnail selection, payload metadata, and card actions; retain the exact current ceiling pending a focused card subcomponent extraction."
     },
     {
       "path": "src/features/library/drone-profile/preview/fpvbuilder/drone-spec.ts",

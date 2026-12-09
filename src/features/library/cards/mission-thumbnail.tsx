@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
-import missionThumbnailSvg from "@/assets/img-empty-thumbnail-4_3.svg?raw";
-
-const thumbnailSvg = missionThumbnailSvg.replace(
-  "<svg ",
-  '<svg class="w-full h-full block rounded-(--radius)" ',
-);
+import {
+  LibraryCardThumbnailArtwork,
+  type LibraryCardThumbnailArtworkKind,
+} from "@/ui/components/library-card-thumbnail";
 
 export default function MissionThumbnail({
   worldAssetId,
+  kind = "mission",
 }: {
   worldAssetId?: string;
+  kind?: LibraryCardThumbnailArtworkKind;
 }) {
   const [preview, setPreview] = useState<{
     assetId: string;
@@ -62,10 +62,6 @@ export default function MissionThumbnail({
   }
 
   return (
-    <span
-      className="block w-full h-full rounded-(--radius)"
-      aria-hidden="true"
-      dangerouslySetInnerHTML={{ __html: thumbnailSvg }}
-    />
+    <LibraryCardThumbnailArtwork kind={kind} className="h-full aspect-auto" />
   );
 }

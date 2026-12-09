@@ -1,0 +1,81 @@
+import type { ComponentPropsWithoutRef, ElementType, ReactNode } from "react";
+import {
+  normalizeLibraryThumbnailArtwork,
+  type LibraryThumbnailArtworkKind,
+} from "./library-thumbnail-artwork";
+
+export type LibraryCardThumbnailArtworkKind = Exclude<
+  LibraryThumbnailArtworkKind,
+  | "ai-model-empty-state"
+  | "projects-folder"
+  | "starred-folder"
+  | "world-empty-state"
+>;
+
+const CARD_ARTWORK_OCCUPANCY: Record<LibraryCardThumbnailArtworkKind, number> =
+  {
+    "ai-model-card": 0.7,
+    drone: 0.85,
+    folder: 0.85,
+    mission: 0.85,
+    world: 0.95,
+  };
+
+const CARD_ARTWORK = Object.fromEntries(
+  Object.entries(CARD_ARTWORK_OCCUPANCY).map(([kind, occupancy]) => [
+    kind,
+    normalizeLibraryThumbnailArtwork(
+      kind as LibraryCardThumbnailArtworkKind,
+      occupancy,
+    ),
+  ]),
+) as Record<LibraryCardThumbnailArtworkKind, string>;
+
+const BASE_CLASSES =
+  "ms-lib-thumb relative flex items-center justify-center aspect-4/3 overflow-hidden text-muted-foreground bg-muted border-b border-b-border";
+
+type LibraryCardThumbnailProps<T extends ElementType> = {
+  as?: T;
+  className?: string;
+  children?: ReactNode;
+} & Omit<ComponentPropsWithoutRef<T>, "as" | "children" | "className">;
+
+export function LibraryCardThumbnailArtwork({
+  kind,
+  className,
+}: {
+  kind: LibraryCardThumbnailArtworkKind;
+  className?: string;
+}) {
+  return (
+    <span
+      className={`block aspect-video w-full ${className ?? ""}`}
+      aria-hidden="true"
+      dangerouslySetInnerHTML={{ __html: CARD_ARTWORK[kind] }}
+    />
+  );
+}
+
+export function LibraryCardThumbnail<T extends ElementType = "span">({
+  as,
+  className: variantClassName,
+  children,
+  ...props
+}: LibraryCardThumbnailProps<T>) {
+  const Component = as ?? "span";
+  const className = [
+    BASE_CLASSES,
+    variantClassName,
+    as === "button"
+      ? "p-0 [border:0] appearance-none cursor-pointer"
+      : undefined,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <Component {...props} className={className}>
+      {children}
+    </Component>
+  );
+}

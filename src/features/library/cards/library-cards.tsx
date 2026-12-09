@@ -1,4 +1,3 @@
-import { FolderIcon } from "@phosphor-icons/react";
 import { Avatar, AvatarFallback, AvatarImage } from "skytrack-ui/avatar";
 import { Badge } from "skytrack-ui/badge";
 import {
@@ -6,8 +5,11 @@ import {
   type LibraryCardAction,
 } from "./library-presentation.tsx";
 import { getTemplateThumbnail } from "./template-thumbnails.ts";
+import {
+  LibraryCardThumbnail,
+  LibraryCardThumbnailArtwork,
+} from "@/ui/components/library-card-thumbnail";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
-import sharpFolderProjectThumbnail from "@/assets/sharp-folder-project-thumbnail.svg?raw";
 import skytrackLogo from "@/assets/skytrack-logo.svg";
 import type {
   LibProject,
@@ -16,16 +18,6 @@ import type {
 import { SHARED_PROJECTS } from "@/features/library/workspace/workspace-data.ts";
 import { getNameInitials } from "@/shared/name-initials";
 import { CompactTimestamp } from "./compact-timestamp.tsx";
-
-const sharpFolderProjectThumbnailSvg = sharpFolderProjectThumbnail.replace(
-  /<svg\b([^>]*)>/u,
-  (_tag, attributes: string) => {
-    const responsiveAttributes = attributes
-      .replace(/\swidth="[^"]*"/u, "")
-      .replace(/\sheight="[^"]*"/u, "");
-    return `<svg${responsiveAttributes} class="block size-full" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">`;
-  },
-);
 
 export {
   MissionCard,
@@ -54,9 +46,9 @@ export function ProjectCard({
       onToggleStar={onToggleStar}
       onOpen={onOpen}
     >
-      <button
+      <LibraryCardThumbnail
+        as="button"
         type="button"
-        className="ms-lib-thumb relative flex items-center justify-center aspect-4/3 overflow-hidden text-muted-foreground bg-background bg-[repeating-linear-gradient(to_right,color-mix(in_srgb,var(--border)_55%,transparent)_0_0.0625rem,transparent_0_0.0625rem_1.75rem),repeating-linear-gradient(to_bottom,color-mix(in_srgb,var(--border)_55%,transparent)_0_0.0625rem,transparent_0_0.0625rem_1.75rem)] border-b border-b-border [&.is-template]:bg-none [&.is-project]:bg-none [&.is-project]:bg-(--muted) [&.tint-0]:bg-[color-mix(in_srgb,var(--primary)_26%,var(--card))] [&.tint-2]:bg-(--muted) [&.tint-4]:bg-[color-mix(in_srgb,var(--primary)_10%,var(--card))] [&.tint-5]:bg-[color-mix(in_srgb,var(--primary)_32%,var(--muted))] [&.is-learn]:bg-none [&.is-learn]:text-(--primary) is-project cursor-pointer"
         data-testid={`ms-lib-project-${project.id}-open`}
         aria-label={`Open ${project.name}`}
         onClick={onOpen}
@@ -65,9 +57,13 @@ export function ProjectCard({
           className="pointer-events-none absolute inset-0 block"
           aria-hidden="true"
           data-testid="ms-lib-project-thumbnail-art"
-          dangerouslySetInnerHTML={{ __html: sharpFolderProjectThumbnailSvg }}
-        />
-      </button>
+        >
+          <LibraryCardThumbnailArtwork
+            kind="folder"
+            className="h-full aspect-auto"
+          />
+        </span>
+      </LibraryCardThumbnail>
       <div className="ms-lib-card-body flex flex-col gap-1 p-3">
         <span className="text-sm font-medium">{project.name}</span>
         <span className="text-sm text-muted-foreground">
@@ -90,7 +86,6 @@ export function TemplateCard({
   onOpen: () => void;
   hideMeta?: boolean;
 }) {
-  const tint = `tint-${template.id.charCodeAt(1) % 6}`;
   const thumbnail = getTemplateThumbnail(template.id);
   return (
     <LibraryCardFrame
@@ -102,14 +97,9 @@ export function TemplateCard({
       ]}
       onOpen={onOpen}
     >
-      <button
+      <LibraryCardThumbnail
+        as="button"
         type="button"
-        className={[
-          `ms-lib-thumb relative flex items-center justify-center aspect-4/3 overflow-hidden text-muted-foreground bg-(--background) bg-[repeating-linear-gradient(to_right,color-mix(in_srgb,var(--border)_55%,transparent)_0_0.0625rem,transparent_0_0.0625rem_1.75rem),repeating-linear-gradient(to_bottom,color-mix(in_srgb,var(--border)_55%,transparent)_0_0.0625rem,transparent_0_0.0625rem_1.75rem)] border-b border-b-border [&.is-template]:bg-none [&.is-project]:bg-none [&.is-project]:bg-(--muted) [&.tint-0]:bg-[color-mix(in_srgb,var(--primary)_26%,var(--card))] [&.tint-2]:bg-(--muted) [&.tint-4]:bg-[color-mix(in_srgb,var(--primary)_10%,var(--card))] [&.tint-5]:bg-[color-mix(in_srgb,var(--primary)_32%,var(--muted))] [&.is-learn]:bg-none [&.is-learn]:text-(--primary) is-template is-photo ${tint}`,
-          "[.ms-lib-thumb&]:bg-none [.ms-lib-thumb&]:bg-[linear-gradient(180deg,transparent_0_42%,color-mix(in_srgb,var(--primary)_14%,transparent)_42%_100%),linear-gradient(115deg,color-mix(in_srgb,var(--primary)_22%,var(--muted))_0_38%,var(--muted)_38%_62%,color-mix(in_srgb,var(--foreground)_10%,var(--muted))_62%_100%)]",
-        ]
-          .filter(Boolean)
-          .join(" ")}
         data-testid={`${testId}-open`}
         aria-label={`Open ${template.title}`}
         onClick={onOpen}
@@ -119,16 +109,15 @@ export function TemplateCard({
             src={thumbnail}
             alt=""
             aria-hidden="true"
-            className="ms-template-thumbnail absolute inset-0 block w-full h-full object-cover rounded-(--radius)"
+            className="absolute inset-0 block size-full object-cover rounded-(--radius)"
           />
         ) : (
-          <span
-            className=" block w-[72%] h-[56%] [border:0.0625rem_solid_color-mix(in_srgb,var(--foreground)_25%,transparent)] rounded-(--radius) bg-[repeating-linear-gradient(to_right,color-mix(in_srgb,var(--foreground)_18%,transparent)_0_0.0625rem,transparent_0.0625rem_1.375rem),repeating-linear-gradient(to_bottom,color-mix(in_srgb,var(--foreground)_18%,transparent)_0_0.0625rem,transparent_0.0625rem_1rem),color-mix(in_srgb,var(--foreground)_8%,transparent)] [.ms-lib-thumb.is-photo_&]:w-[34%] [.ms-lib-thumb.is-photo_&]:h-[30%] [.ms-lib-thumb.is-photo_&]:[border:0] [.ms-lib-thumb.is-photo_&]:rounded-full [.ms-lib-thumb.is-photo_&]:bg-[radial-gradient(circle_at_50%_42%,color-mix(in_srgb,var(--primary)_55%,transparent)_0_26%,transparent_27%),linear-gradient(180deg,transparent_46%,color-mix(in_srgb,var(--primary)_30%,transparent)_46%_54%,transparent_54%),linear-gradient(90deg,transparent_48%,color-mix(in_srgb,var(--primary)_30%,transparent)_48%_52%,transparent_52%)] [.ms-lib-thumb.is-photo_&]:opacity-[0.8]"
-            aria-hidden="true"
-            data-testid="ms-lib-thumb-art"
+          <LibraryCardThumbnailArtwork
+            kind="mission"
+            className="h-full aspect-auto"
           />
         )}
-      </button>
+      </LibraryCardThumbnail>
       <span className="ms-lib-card-body flex flex-col gap-1 p-3">
         <span className="text-sm font-medium">{template.title}</span>
         <span className="text-sm text-muted-foreground leading-[1.5]">
@@ -181,15 +170,18 @@ export function SharedProjectCard({
       ]}
       onOpen={onOpen}
     >
-      <button
+      <LibraryCardThumbnail
+        as="button"
         type="button"
-        className="ms-lib-thumb relative flex items-center justify-center aspect-4/3 overflow-hidden text-muted-foreground bg-(--background) bg-[repeating-linear-gradient(to_right,color-mix(in_srgb,var(--border)_55%,transparent)_0_0.0625rem,transparent_0_0.0625rem_1.75rem),repeating-linear-gradient(to_bottom,color-mix(in_srgb,var(--border)_55%,transparent)_0_0.0625rem,transparent_0_0.0625rem_1.75rem)] border-b border-b-border [&.is-template]:bg-none [&.is-project]:bg-none [&.is-project]:bg-(--muted) [&.tint-0]:bg-[color-mix(in_srgb,var(--primary)_26%,var(--card))] [&.tint-2]:bg-(--muted) [&.tint-4]:bg-[color-mix(in_srgb,var(--primary)_10%,var(--card))] [&.tint-5]:bg-[color-mix(in_srgb,var(--primary)_32%,var(--muted))] [&.is-learn]:bg-none [&.is-learn]:text-(--primary) is-project cursor-pointer"
         data-testid={`ms-lib-shared-project-${project.id}-open`}
         aria-label={`Open shared project ${project.name}`}
         onClick={onOpen}
       >
-        <FolderIcon aria-hidden="true" className="w-9 h-9" />
-      </button>
+        <LibraryCardThumbnailArtwork
+          kind="folder"
+          className="h-full aspect-auto"
+        />
+      </LibraryCardThumbnail>
       <div className="ms-lib-card-body flex flex-col gap-1 p-3 flex-1 justify-between">
         <div className="flex flex-col gap-2">
           <div className="flex items-start justify-between gap-2">

@@ -1,13 +1,17 @@
 import { Fragment } from "react";
 import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
-import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyMedia,
+  EmptyTitle,
+} from "skytrack-ui/empty";
 import { Input } from "skytrack-ui/input";
 import { PageHeader } from "skytrack-ui/page-header";
-import {
-  LibraryPageLayout,
-} from "@/features/library/cards/library-presentation.tsx";
-import { LibraryEmptyThumbnail } from "@/features/library/cards/library-empty-thumbnail";
+import { LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
+import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
+import { LibraryCardThumbnail } from "@/ui/components/library-card-thumbnail";
 import { getTemplateThumbnail } from "@/features/library/cards/template-thumbnails.ts";
 import type { LibTemplate } from "@/features/library/database/store";
 
@@ -47,12 +51,18 @@ export default function TemplatesPage({
             <PageHeader
               className="ms-lib-page-header flex flex-col gap-2 px-6 pb-0 pt-5 border-b-0"
               title={
-                <span id="ms-lib-template-title" data-testid="ms-lib-page-header-copy">
+                <span
+                  id="ms-lib-template-title"
+                  data-testid="ms-lib-page-header-copy"
+                >
                   {activeTemplate.title}
                 </span>
               }
               toolbar={
-                <div className="inline-flex items-center justify-end gap-2 shrink-0" data-testid="ms-lib-page-header-actions">
+                <div
+                  className="inline-flex items-center justify-end gap-2 shrink-0"
+                  data-testid="ms-lib-page-header-actions"
+                >
                   <Button
                     size="default"
                     variant="default"
@@ -63,7 +73,10 @@ export default function TemplatesPage({
                 </div>
               }
             />
-            <div className="px-6 pb-4" data-testid="ms-lib-page-header-description">
+            <div
+              className="px-6 pb-4"
+              data-testid="ms-lib-page-header-description"
+            >
               <p className="ms-lib-sub mt-1 mx-0 mb-0 text-sm text-muted-foreground">
                 {activeTemplate.byline} · full template content arrives with
                 backend templates
@@ -76,21 +89,16 @@ export default function TemplatesPage({
           className=" grid grid-cols-[minmax(17.5rem,30rem)_minmax(0,1fr)] gap-5 [align-items:start] [@media_(max-width:_61.25rem)]:grid-cols-[1fr]"
           data-testid="ms-lib-detail"
         >
-          <span
-            className={[
-              `ms-lib-thumb relative flex items-center justify-center aspect-4/3 overflow-hidden text-muted-foreground bg-background bg-[repeating-linear-gradient(to_right,color-mix(in_srgb,var(--border)_55%,transparent)_0_0.0625rem,transparent_0_0.0625rem_1.75rem),repeating-linear-gradient(to_bottom,color-mix(in_srgb,var(--border)_55%,transparent)_0_0.0625rem,transparent_0_0.0625rem_1.75rem)] border-b border-b-border [&.is-template]:bg-none [&.is-project]:bg-none [&.is-project]:bg-(--muted) [&.tint-0]:bg-[color-mix(in_srgb,var(--primary)_26%,var(--card))] [&.tint-2]:bg-(--muted) [&.tint-4]:bg-[color-mix(in_srgb,var(--primary)_10%,var(--card))] [&.tint-5]:bg-[color-mix(in_srgb,var(--primary)_32%,var(--muted))] [&.is-learn]:bg-none [&.is-learn]:text-(--primary) is-template large tint-${activeTemplate.id.charCodeAt(1) % 6}`,
-              "[.ms-lib-thumb&]:border [.ms-lib-thumb&]:border-border [.ms-lib-thumb&]:rounded-(--radius)",
-            ]
-              .filter(Boolean)
-              .join(" ")}
+          <LibraryCardThumbnail
+            className="border border-border rounded-(--radius)"
             aria-hidden="true"
           >
             <img
               src={getTemplateThumbnail(activeTemplate.id)}
               alt=""
-              className="ms-template-thumbnail absolute inset-0 block w-full h-full object-cover rounded-(--radius)"
+              className="absolute inset-0 block size-full object-cover rounded-(--radius)"
             />
-          </span>
+          </LibraryCardThumbnail>
           <div
             className=" flex flex-col gap-2 min-w-0"
             data-testid="ms-lib-detail-body"
@@ -117,12 +125,18 @@ export default function TemplatesPage({
           <PageHeader
             className="ms-lib-page-header flex flex-col gap-2 px-6 pb-0 pt-5 border-b-0"
             title={
-              <span id="ms-lib-templates-page-title" data-testid="ms-lib-page-header-copy">
+              <span
+                id="ms-lib-templates-page-title"
+                data-testid="ms-lib-page-header-copy"
+              >
                 Mission templates
               </span>
             }
             toolbar={
-              <div className="inline-flex items-center justify-end gap-2 shrink-0" data-testid="ms-lib-page-header-actions">
+              <div
+                className="inline-flex items-center justify-end gap-2 shrink-0"
+                data-testid="ms-lib-page-header-actions"
+              >
                 <Input
                   startAdornment={<MagnifyingGlassIcon aria-hidden="true" />}
                   endAdornment={
@@ -150,7 +164,10 @@ export default function TemplatesPage({
               </div>
             }
           />
-          <div className="px-6 pb-4" data-testid="ms-lib-page-header-description">
+          <div
+            className="px-6 pb-4"
+            data-testid="ms-lib-page-header-description"
+          >
             <p className="mt-1 mx-0 text-sm text-muted-foreground">
               Learn SkyTrack with Mission templates
             </p>
@@ -167,7 +184,7 @@ export default function TemplatesPage({
       {templates.length === 0 ? (
         <Empty>
           <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
-            <LibraryEmptyThumbnail kind="folder" transparentBackground />
+            <LibraryEmptyStateThumbnail kind="folder" />
           </EmptyMedia>
           <EmptyTitle
             data-testid="ms-lib-empty-title"

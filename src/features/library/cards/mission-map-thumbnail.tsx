@@ -41,7 +41,7 @@ export default function MissionMapThumbnail({
     <span
       role="img"
       aria-label={`Aerial map preview for ${missionName}`}
-      className="absolute inset-0 block overflow-hidden bg-(--muted)"
+      className="absolute inset-0 block overflow-hidden"
     >
       <SatelliteTile key={src} src={src} />
     </span>

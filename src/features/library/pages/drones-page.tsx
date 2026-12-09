@@ -45,12 +45,13 @@ import {
 import { resolveQuadArchetypeShape } from "@/features/library/drone-profile/quad-drone-archetypes";
 import { getNameInitials } from "@/shared/name-initials";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
+import { LibraryCardThumbnail } from "@/ui/components/library-card-thumbnail";
 import { canManageDroneProfile } from "../workspace/use-drone-profile-access";
 import {
   LibraryCardFrame,
   LibraryPageLayout,
 } from "@/features/library/cards/library-presentation.tsx";
-import { LibraryEmptyThumbnail } from "@/features/library/cards/library-empty-thumbnail";
+import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 
 type DroneListCategory = "all" | "members" | "me";
 type DroneSourceFilter = "all" | "skytrack" | "members" | "me";
@@ -118,52 +119,36 @@ function matchesOwnerFilter(
 function DroneCardThumbnail({ drone }: { drone: WorkspaceDroneProfile }) {
   const thumbnailDataUrl =
     drone.appearanceGlbThumbnailDataUrl ?? drone.thumbnailDataUrl;
-  if (thumbnailDataUrl) {
-    return (
-      <span className="ms-lib-resource-icon relative block aspect-4/3 w-full overflow-hidden border-b border-border bg-muted">
-        <img
-          src={thumbnailDataUrl}
-          alt={`${drone.name} thumbnail`}
-          className="absolute inset-0 size-full object-cover"
-        />
-      </span>
-    );
-  }
-
   const seedThumbnail =
     drone.id === "dji-matrice-t300" || drone.name === "DJI Matrice T300"
       ? djiMatriceT300SeedThumbnail
       : drone.id === "dji-air-2s" || drone.name === "DJI Air 2S"
         ? djiAir2sSeedThumbnail
         : null;
-  if (seedThumbnail) {
-    return (
-      <span className="ms-lib-resource-icon relative block aspect-4/3 w-full overflow-hidden border-b border-border bg-muted">
-        <img
-          src={seedThumbnail}
-          alt={`${drone.name} thumbnail`}
-          className="absolute inset-0 size-full scale-105 object-cover object-top"
-        />
-      </span>
-    );
-  }
-
   const shape = resolveQuadArchetypeShape(drone.profileCode) ?? "blank-legacy";
   const geometry: DroneGeometry = drone.geometry ?? DEFAULT_DRONE_GEOMETRY;
 
   return (
-    <span className="ms-lib-resource-icon block aspect-4/3 w-full overflow-hidden border-b border-border bg-muted">
-      <DroneArchetypeContext.Provider value={shape}>
-        <DronePreview
-          profile={geometry}
-          sensors={drone.onboarding?.sensors ?? []}
-          viewMode="isometric"
-          resetKey={0}
-          compact
-          interactive={false}
+    <LibraryCardThumbnail className="ms-lib-resource-icon w-full">
+      {thumbnailDataUrl || seedThumbnail ? (
+        <img
+          src={thumbnailDataUrl ?? seedThumbnail ?? undefined}
+          alt={`${drone.name} thumbnail`}
+          className={`absolute inset-0 size-full object-cover ${seedThumbnail && !thumbnailDataUrl ? "scale-105 object-top" : ""}`}
         />
-      </DroneArchetypeContext.Provider>
-    </span>
+      ) : (
+        <DroneArchetypeContext.Provider value={shape}>
+          <DronePreview
+            profile={geometry}
+            sensors={drone.onboarding?.sensors ?? []}
+            viewMode="isometric"
+            resetKey={0}
+            compact
+            interactive={false}
+          />
+        </DroneArchetypeContext.Provider>
+      )}
+    </LibraryCardThumbnail>
   );
 }
 
@@ -335,7 +320,7 @@ export function DronesPage({
           {visibleDrones.length === 0 ? (
             <Empty>
               <EmptyMedia className="w-full max-w-[600px] bg-transparent p-0">
-                <LibraryEmptyThumbnail kind="drone" transparentBackground />
+                <LibraryEmptyStateThumbnail kind="drone" />
               </EmptyMedia>
               <EmptyTitle
                 data-testid="ms-lib-empty-title"
