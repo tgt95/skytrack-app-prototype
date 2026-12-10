@@ -28,8 +28,8 @@
     },
     {
       "path": "src/features/library/pages/drones-page.tsx",
-      "maxLines": 425,
-      "why": "Drone ownership/source filtering and the route-scoped no-results scenario share one controlled list state; keep this exact ceiling until a page extraction preserves those filter interactions."
+      "maxLines": 428,
+      "why": "Drone ownership/source filtering and the route-scoped no-results scenario share one controlled list state; the default-thumbnail scenario adds a small route preview branch, so retain this reviewed ceiling until a page extraction preserves those filter interactions."
     },
     {
       "path": "src/features/library/worlds/worlds-route-page.tsx",

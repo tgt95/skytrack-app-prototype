@@ -17,6 +17,13 @@ Module._resolveFilename = function (request, ...args) {
 
 const loadModule = Module._load;
 Module._load = function (request, ...args) {
+  if (request === "@/shared/dev-scenario-state") {
+    return {
+      DEV_SCENARIO_IDS: { libraryEmptyState: "library-empty-state" },
+      useDevRouteScenarioEnabled: () => false,
+      useDevScenarioEnabled: () => false,
+    };
+  }
   if (request === "@phosphor-icons/react") {
     const Icon = (props) => React.createElement("svg", props);
     return new Proxy(
