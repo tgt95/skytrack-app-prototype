@@ -524,6 +524,7 @@ export function TimelineActionDetail({
           <Badge
             count={textValue(item.severity, "Issue")}
             status={statusVariant(item.severity)}
+            variant="subtle"
           />
           <code>{textValue(item.code)}</code>
           <span className="text-muted-foreground">

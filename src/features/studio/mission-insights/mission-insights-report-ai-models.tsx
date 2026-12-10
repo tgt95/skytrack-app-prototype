@@ -297,7 +297,8 @@ export function AIModelsTab({
         <Badge
           className="rounded-(--radius) whitespace-nowrap uppercase"
           count={row.original.result}
-          status={row.original.resultStatus}
+          status={row.original.resultStatus === "secondary" ? "default" : row.original.resultStatus}
+          variant="subtle"
         />
       ),
     },
@@ -401,7 +402,7 @@ export function AIModelsTab({
             <Badge
               className="shrink-0 rounded-(--radius)"
               count="Not invoked"
-              status="outline"
+              variant="outline"
             />
           ) : null}
         </div>
@@ -503,7 +504,7 @@ export function AIModelsTab({
               <Badge
                 className="rounded-(--radius)"
                 count={`${models.length} configured`}
-                status="secondary"
+                variant="subtle"
               />
             </div>
           }

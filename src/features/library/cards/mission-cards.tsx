@@ -76,7 +76,7 @@ function MissionWorldTypeBadge({ worldType }: { worldType: "2D" }) {
   return (
     <Badge
       count={worldType}
-      status="outline"
+      variant="outline"
       data-testid="ms-lib-card-world-type"
       className="inline-flex absolute top-1 left-1 rounded-(--radius)"
     />

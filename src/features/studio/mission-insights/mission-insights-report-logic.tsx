@@ -88,7 +88,7 @@ export function MissionLogicTab ({
                 ? 'Python script'
                 : 'JSON file'
             }
-            status='secondary'
+            variant='subtle'
           />
         </header>
         <CodeBlock size='sm' lineNumbers startLine={1}>

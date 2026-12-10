@@ -289,8 +289,9 @@ function buildColumns(
               ? "success"
               : row.original.status === "Failed"
                 ? "error"
-                : "secondary"
+                : "default"
           }
+          variant="subtle"
         />
       ),
     },

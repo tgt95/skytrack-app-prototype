@@ -221,7 +221,7 @@ export function AccountMenuDialogs ({
                   <Badge
                     className='rounded-(--radius)'
                     count='Active'
-                    status='outline'
+                    variant='outline'
                     size='sm'
                   />
                 </div>
@@ -273,7 +273,7 @@ export function AccountMenuDialogs ({
                     <div className='min-w-0 w-full text-sm font-medium'>
                       Email notifications
                     </div>
-                    <Badge count='Off' status='secondary' />
+                    <Badge count='Off' variant='subtle' />
                   </div>
                 </div>
               </div>

@@ -162,7 +162,7 @@ export function SequenceActionBadge({ kind }: { kind: CameraActionKind }) {
                 <CameraIcon aria-hidden="true" />
               )
             }
-            status="outline"
+            variant="outline"
           />
         </TooltipTrigger>
         <TooltipPortal>

@@ -269,6 +269,7 @@ function ActionsTable({
           className="rounded-(--radius) whitespace-nowrap"
           count={row.original.status}
           status={statusVariant(row.original.status)}
+          variant="subtle"
         />
       ),
     },
@@ -630,7 +631,8 @@ function EventStreamTable({
                     <span className="inline-flex items-center gap-2">
                       <Badge
                         count=""
-                        status={row.event.status}
+                        status={row.event.status === "secondary" ? "default" : row.event.status}
+                        variant="subtle"
                         className={`size-2 min-w-2 rounded-full p-0 ${
                           row.event.status === "secondary"
                             ? "bg-muted-foreground"

@@ -112,7 +112,7 @@ export function ShortcutsDialog({
                       data-testid="ms-shortcut-row"
                     >
                       <span>{shortcut.what}</span>
-                      <Badge count={shortcut.keys} status="outline" />
+                      <Badge count={shortcut.keys} variant="outline" />
                     </li>
                   ))}
                 </ul>

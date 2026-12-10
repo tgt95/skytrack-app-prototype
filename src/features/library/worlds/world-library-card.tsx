@@ -164,7 +164,7 @@ export function WorldLibraryCard({
       <span className="flex flex-1 flex-col gap-2 p-3">
         <span className="flex items-center justify-between gap-2">
           <strong className="truncate text-sm">{world.name}</strong>
-          <Badge count={lane} status="secondary" size="sm" />
+          <Badge count={lane} variant="subtle" size="sm" />
         </span>
         <span className="flex items-center justify-between text-xs text-muted-foreground">
           <code>{world.worldCode}</code>
@@ -183,8 +183,9 @@ export function WorldLibraryCard({
             <Badge
               count={sync}
               status={
-                failed ? "error" : processing ? "processing" : "secondary"
+                failed ? "error" : processing ? "processing" : "default"
               }
+              variant="subtle"
               size="sm"
             />
           </span>

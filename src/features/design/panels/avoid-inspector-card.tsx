@@ -61,7 +61,7 @@ export default function AvoidInspectorCard({
         <span className="ms-route-stats text-xs text-muted-foreground block flex-[1_1_0] ml-auto min-w-0 overflow-hidden text-right text-ellipsis whitespace-nowrap max-sm:ml-0 max-sm:text-left">
           <Badge className="rounded-(--radius)"
             count={zone.type === "privacy" ? "People / Privacy" : "Obstacle"}
-            status="secondary"
+            variant="subtle"
             size="sm"
           />
         </span>

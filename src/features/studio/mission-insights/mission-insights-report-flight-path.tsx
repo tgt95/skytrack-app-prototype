@@ -448,7 +448,7 @@ export function FlightPathMap({
             <Badge
               className="rounded-(--radius)"
               count="Reference image"
-              status="secondary"
+              variant="subtle"
             />
           ) : null}
         </div>

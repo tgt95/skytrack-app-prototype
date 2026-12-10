@@ -129,7 +129,7 @@ export function WorldsPage({
               {world.status !== "Sample" ? (
                 <Badge
                   count={world.status}
-                  status="secondary"
+                  variant="subtle"
                   size="sm"
                   className="self-start rounded-(--radius)"
                 />

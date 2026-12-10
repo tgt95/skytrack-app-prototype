@@ -53,7 +53,7 @@ function eventStatus(level: string) {
     case "SUCCESS":
       return "success" as const;
     default:
-      return "secondary" as const;
+      return "default" as const;
   }
 }
 
@@ -509,6 +509,7 @@ export function MissionInsightsPlannerEvents({
                         className="shrink-0 flex-none self-start w-fit"
                         count={event.tag.toLocaleUpperCase()}
                         status={eventStatus(event.lvl)}
+                        variant="subtle"
                       />
                       <span className="min-w-0 text-sm font-normal break-words">
                         {event.msg}

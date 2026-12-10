@@ -65,7 +65,7 @@ export function statusVariant(value: unknown) {
   if (raw.includes("fail") || raw.includes("error")) return "error";
   if (raw.includes("partial") || raw.includes("missing")) return "warning";
   if (raw.includes("completed") || raw.includes("succeeded")) return "success";
-  return "secondary";
+  return "default";
 }
 
 export function KeyValueList({

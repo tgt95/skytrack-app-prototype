@@ -116,7 +116,7 @@ export function AIModelCardContent({
         <div className="flex min-w-0 items-center justify-between gap-3 border-t border-border px-3 py-2">
           {attributionContent}
           {model.isReadOnly ? (
-            <Badge size="sm" count="View only" status="outline" />
+            <Badge size="sm" count="View only" variant="outline" />
           ) : null}
         </div>
       </div>

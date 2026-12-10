@@ -123,7 +123,7 @@ export function HitlMissionInsightsPreview() {
             <Badge
               className="rounded-(--radius)"
               count="HITL"
-              status="outline"
+              variant="outline"
             />
             <Badge
               className="rounded-(--radius)"
@@ -179,7 +179,7 @@ export function HitlMissionInsightsPreview() {
               <Badge
                 className="rounded-(--radius)"
                 count="5 / 5 verdicts"
-                status="secondary"
+                variant="subtle"
               />
             }
           >

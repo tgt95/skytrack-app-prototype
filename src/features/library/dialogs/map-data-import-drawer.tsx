@@ -305,7 +305,7 @@ export function MapDataImportDrawer ({
                     </h2>
                     <Badge
                       count={includedFiles.length}
-                      status='secondary'
+                      variant='subtle'
                       size='sm'
                       className='rounded-(--radius)'
                     />
@@ -445,7 +445,7 @@ export function MapDataImportDrawer ({
                         {previewFile.terrain ? (
                           <Badge
                             count='Elevation'
-                            status='secondary'
+                            variant='subtle'
                             size='sm'
                             className='rounded-(--radius)'
                           />

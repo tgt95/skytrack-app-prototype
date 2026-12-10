@@ -181,7 +181,7 @@ export default function MissionPreview({
           <div className="font-medium">Waypoints in flight order</div>
           <Badge
             count={`${preview.rows.length} waypoint${preview.rows.length === 1 ? "" : "s"}`}
-            status="outline"
+            variant="outline"
           />
         </div>
         <div

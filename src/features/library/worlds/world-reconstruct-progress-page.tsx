@@ -143,7 +143,7 @@ export function WorldReconstructProgressPage({
         <div>
           <h1 className="h3 m-0">{world.name}</h1>
           <div className="mt-2 flex gap-2">
-            <Badge count={job.sourceType} status="secondary" size="sm" />
+            <Badge count={job.sourceType} variant="subtle" size="sm" />
             <Badge
               count={job.status}
               status={

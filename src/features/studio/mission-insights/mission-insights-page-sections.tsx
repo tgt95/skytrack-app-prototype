@@ -59,7 +59,7 @@ export function DetailSection({
 function statusVariant(severity: InsightIssue["severity"]) {
   if (severity === "Error") return "error";
   if (severity === "Warning") return "warning";
-  return "secondary";
+  return "default";
 }
 
 const preflightChecklist = [
@@ -296,12 +296,13 @@ export function MissionInsightsTopIssues({
                 key={summary}
                 className="rounded-(--radius)"
                 count={summary}
+                variant="subtle"
                 status={
                   /error|mismatch/i.test(summary)
                     ? "error"
                     : /warning|gap|missing/i.test(summary)
                       ? "warning"
-                      : "secondary"
+                      : "default"
                 }
               />
             ))
@@ -355,6 +356,7 @@ export function MissionInsightsTopIssues({
                         <div className="w-20">
                           <Badge
                             count={issue.severity}
+                            variant="subtle"
                             status={statusVariant(issue.severity)}
                           />
                         </div>

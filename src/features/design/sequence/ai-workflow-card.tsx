@@ -173,12 +173,12 @@ export function AIWorkflowStopRow ({
       <Badge
         className='rounded-(--radius)'
         count={<SparkleIcon aria-hidden='true' />}
-        status='outline'
+        variant='outline'
       />
       <span className='flex-[1_1_auto] min-w-0 truncate font-medium text-foreground'>
         {workflow.label}
       </span>
-      <Badge className='rounded-(--radius)' count='STOP' status='outline' />
+      <Badge className='rounded-(--radius)' count='STOP' variant='outline' />
       <span className='sr-only'>
         Drop a drone action here to add it to waypoint {currentWaypoint?.seq}.
       </span>
@@ -245,7 +245,7 @@ export function AIWorkflowCard ({
           <Badge
             className='rounded-(--radius)'
             count={branch.toUpperCase()}
-            status='outline'
+            variant='outline'
           />
           <span className='text-sm text-muted-foreground'>
             {branch === 'if' ? 'Target detected' : 'Target not detected'}
@@ -407,7 +407,7 @@ export function AIWorkflowCard ({
               className='rounded-(--radius)'
               aria-label='AI workflow'
               count={<SparkleIcon aria-hidden='true' />}
-              status='outline'
+              variant='outline'
             />
           </SkyTooltip>
           <CollapsibleTrigger
@@ -425,7 +425,7 @@ export function AIWorkflowCard ({
             <Badge
               className='rounded-(--radius)'
               count='START'
-              status='outline'
+              variant='outline'
             />
           </CollapsibleTrigger>
           <Button

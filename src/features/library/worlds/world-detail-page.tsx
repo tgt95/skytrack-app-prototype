@@ -117,7 +117,7 @@ export function WorldDetailPage({
           <div className="mb-2 flex flex-wrap gap-2">
             <Badge
               count={world.lane?.toUpperCase() ?? "GLB"}
-              status="secondary"
+              variant="subtle"
               size="sm"
             />
             <WorldStatusBadge status={world.status} />
@@ -128,8 +128,9 @@ export function WorldDetailPage({
                   ? "error"
                   : world.syncStatus === "synced"
                     ? "success"
-                    : "outline"
+                    : "default"
               }
+              variant="subtle"
               size="sm"
             />
           </div>

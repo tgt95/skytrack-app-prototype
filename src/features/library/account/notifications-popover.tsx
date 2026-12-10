@@ -229,7 +229,7 @@ export function NotificationsPopover() {
                                       <Badge
                                         className="rounded-(--radius)"
                                         count={CATEGORY_LABELS[item.category]}
-                                        status="outline"
+                                        variant="outline"
                                       />
                                     </span>
                                   </span>

@@ -11,13 +11,12 @@ export function WorldStatusBadge({
       ? "success"
       : status === "Draft"
         ? "warning"
-        : status === "Archived"
-          ? "secondary"
-          : "outline";
+        : "default";
   return (
     <Badge
       count={status === "Registered" ? "Ready" : status}
       status={severity}
+      variant="subtle"
       size="sm"
     />
   );

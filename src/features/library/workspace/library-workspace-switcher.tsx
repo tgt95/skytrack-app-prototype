@@ -396,7 +396,7 @@ export function LibraryWorkspaceSwitcher ({
                                   ? '[@media_(hover:_none)]:opacity-100'
                                   : ''
                               }`}
-                              status={workspace.role === 'Admin' ? 'outline' : 'outline'}
+                              variant="outline"
                               count={workspace.role}
                             />
                             {isAdmin ? (
