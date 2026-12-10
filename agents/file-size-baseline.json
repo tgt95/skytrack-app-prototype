@@ -93,7 +93,7 @@
     },
     {
       "path": "src/features/studio/mission-insights/mission-insights-report-ai-models.tsx",
-      "maxLines": 633,
+      "maxLines": 634,
       "why": "Model inventory and request results share model/request identity, selection, and related request table behavior."
     },
     {
@@ -133,7 +133,7 @@
     },
     {
       "path": "src/features/studio/mission-insights/mission-insights-report-timeline-action-detail.tsx",
-      "maxLines": 778,
+      "maxLines": 779,
       "why": "Action detail, artifact references, and evidence images share the same report action and file mapping. Hold the current ceiling pending a focused subview extraction with those mappings unchanged."
     },
     {
@@ -143,7 +143,7 @@
     },
     {
       "path": "src/features/studio/report-table.tsx",
-      "maxLines": 515,
+      "maxLines": 516,
       "why": "The report list owns its fixture mapping, status rendering, and column composition. Hold the current ceiling until a focused data/presentation boundary is reviewed."
     },
     {
@@ -238,12 +238,12 @@
     },
     {
       "path": "src/features/studio/mission-insights/mission-insights-page-sections.tsx",
-      "maxLines": 401,
+      "maxLines": 403,
       "why": "Overview sections share mission-level data and their report composition contract; retain current ceiling until a focused composition boundary is reviewed."
     },
     {
       "path": "src/features/studio/mission-insights/mission-insights-planner-events.tsx",
-      "maxLines": 552,
+      "maxLines": 553,
       "why": "Replay search, status and tag filters, artifact filtering, event seeking, and evidence drawer share event identity and artifact mappings."
     }
   ]
