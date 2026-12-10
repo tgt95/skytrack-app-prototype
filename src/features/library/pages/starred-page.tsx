@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { CaretDownIcon } from "@phosphor-icons/react";
 import { Badge } from "skytrack-ui/badge";
 import {
@@ -65,9 +65,9 @@ export default function StarredPage({
         />
       }
     >
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-y border-border bg-muted/30 px-6 py-4 -mx-6">
+      <div className="mb-4 flex flex-col justify-between gap-3 md:flex-row md:items-center">
         <Search
-          className="w-full max-w-[280px]"
+          className="w-full min-w-0 md:max-w-70"
           value={query}
           onValueChange={setQuery}
           placeholder="Search name"
@@ -78,15 +78,11 @@ export default function StarredPage({
           value={workspaceFilter}
           onValueChange={setWorkspaceFilter}
           options={workspaceOptions}
-          size="sm"
+          className="w-full md:w-auto"
         >
           Workspace
           {workspaceFilter.length > 0 ? (
-            <Badge
-              count={workspaceFilter.length}
-              status="processing"
-              size="sm"
-            />
+            <Badge count={workspaceFilter.length} status="processing" size="sm" />
           ) : null}
           <CaretDownIcon aria-hidden="true" className="size-3.5" />
         </FilterButton>
@@ -94,7 +90,7 @@ export default function StarredPage({
       {missions.length === 0 ? (
         <Empty>
           <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
-            <LibraryEmptyStateThumbnail kind="mission" />
+            <LibraryEmptyStateThumbnail kind="starred-folder" />
           </EmptyMedia>
           <EmptyTitle
             data-testid="ms-lib-empty-title"
@@ -126,14 +122,9 @@ export default function StarredPage({
           aria-label="Starred missions"
         >
           {filteredMissions.map((entry) => (
-            <Fragment key={`mission-${entry.mission.id}`}>
-              <div className="flex flex-col gap-2">
-                <p className="text-xs text-muted-foreground">
-                  {entry.workspaceName}
-                </p>
-                {renderMission(entry, `ms-lib-starred-${entry.mission.id}`)}
-              </div>
-            </Fragment>
+            <div key={`mission-${entry.mission.id}`} role="listitem">
+              {renderMission(entry, `ms-lib-starred-${entry.mission.id}`)}
+            </div>
           ))}
         </div>
       )}

@@ -14,6 +14,7 @@ const EMPTY_STATE_ARTWORK_OCCUPANCY: Record<
 > = {
   "ai-model-empty-state": 0.85,
   drone: 0.85,
+  robot: 0.85,
   folder: 0.85,
   "projects-folder": 0.85,
   mission: 0.85,

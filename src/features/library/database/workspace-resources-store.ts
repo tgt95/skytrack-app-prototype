@@ -12,6 +12,7 @@ import aiModelSeeds from "./seeds/ai-models.json";
 import {
   bundledSampleWorlds,
   migrateLegacySampleWorlds,
+  removeBundledWorldSeedsFromUnseededWorkspaces,
 } from "./workspace-world-seeds";
 
 export type ResourceStatus = "Sample" | "Draft" | "Registered" | "Archived";
@@ -407,8 +408,11 @@ export function loadWorkspaceResources(): WorkspaceResourceState {
         );
         const migratedWorlds =
           migrateLegacySampleWorlds(migratedMapData) ?? migratedMapData;
+        const migratedUnseededWorlds =
+          removeBundledWorldSeedsFromUnseededWorkspaces(migratedWorlds) ??
+          migratedWorlds;
         const migrated = appendSeededAIModels(
-          appendBundledSampleWorlds(migratedWorlds),
+          appendBundledSampleWorlds(migratedUnseededWorlds),
         );
         if (
           parsed.version !== STORAGE_VERSIONS.workspaceResources ||

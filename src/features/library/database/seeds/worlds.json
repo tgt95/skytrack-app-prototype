@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "Bundled 3D World samples preloaded into each workspace.",
+  "description": "Bundled 3D World samples for the primary workspace.",
   "worlds": [
     {
       "id": "bundled-world-750-railroad-ave",

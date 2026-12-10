@@ -33,6 +33,7 @@ export function DroneStep({ drones, droneId, onDroneSelect }: DroneStepProps) {
               >
                 <LibraryCardThumbnail
                   className="ms-wizard-thumb size-10 flex-none aspect-square rounded-none [border:0]"
+                  fallbackArtworkKind="drone"
                   aria-hidden="true"
                 >
                   <MissionThumbnail kind="drone" />

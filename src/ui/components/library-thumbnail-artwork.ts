@@ -3,8 +3,9 @@ import droneThumbnail from "@/assets/artworks/fpv-drone-custom.svg?raw";
 import projectsFolderThumbnail from "@/assets/artworks/sharp-folder.svg?raw";
 import folderThumbnail from "@/assets/artworks/sharp-folder.svg?raw";
 import starredFolderThumbnail from "@/assets/artworks/sharp-folder-starred.svg?raw";
-import missionThumbnail from "@/assets/artworks/drone-flight-path.svg?raw";
+import missionThumbnail from "@/assets/artworks/drone-orbit-rth.svg?raw";
 import worldThumbnail from "@/assets/artworks/topo-diorama.svg?raw";
+import robotThumbnail from "@/assets/artworks/companion-bot.svg?raw";
 import { normalizeEmptyStateSvg } from "@/shared/normalize-empty-state-svg";
 
 export const LIBRARY_THUMBNAIL_ARTWORKS = {
@@ -16,6 +17,7 @@ export const LIBRARY_THUMBNAIL_ARTWORKS = {
   mission: missionThumbnail,
   "starred-folder": starredFolderThumbnail,
   world: worldThumbnail,
+  robot: robotThumbnail,
   "world-empty-state": worldThumbnail,
 } as const;
 

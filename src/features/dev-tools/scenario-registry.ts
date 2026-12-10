@@ -3,6 +3,7 @@ import restartToUpdateMajorScenario from "./scenarios/restart-to-update-major/de
 import cloudSimAccessScenario from "./scenarios/cloud-sim-access/definition";
 import partnershipBrandingScenario from "./scenarios/partnership-branding/definition";
 import libraryEmptyStateScenario from "./scenarios/library-empty-state/definition";
+import libraryDefaultThumbnailScenario from "./scenarios/library-default-thumbnail/definition";
 import dronesNoSearchResultsScenario from "./scenarios/drones-no-search-results/definition";
 import recentNoFilterResultsScenario from "./scenarios/recent-no-filter-results/definition";
 import templatesNoSearchResultsScenario from "./scenarios/templates-no-search-results/definition";
@@ -45,6 +46,7 @@ export const GLOBAL_DEV_SCENARIOS = registerScenarios([
   cloudSimAccessScenario,
   partnershipBrandingScenario,
   libraryEmptyStateScenario,
+  libraryDefaultThumbnailScenario,
 ]);
 
 export const ROUTE_DEV_SCENARIOS = registerScenarios([

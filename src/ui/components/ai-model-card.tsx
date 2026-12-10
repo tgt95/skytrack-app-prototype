@@ -90,7 +90,10 @@ export function AIModelCardContent({
       <div className="flex min-w-0 flex-col">
         <div className="flex min-w-0 items-center gap-3 p-3">
           {showThumbnail ? (
-            <LibraryCardThumbnail className="h-11.5 aspect-video flex-none rounded-(--radius) [border:0]">
+            <LibraryCardThumbnail
+              className="h-11.5 aspect-video flex-none rounded-(--radius) [border:0]"
+              fallbackArtworkKind="ai-model-card"
+            >
               {thumbnailContent}
             </LibraryCardThumbnail>
           ) : null}
@@ -123,7 +126,10 @@ export function AIModelCardContent({
   return (
     <>
       {showThumbnail ? (
-        <LibraryCardThumbnail className="ms-lib-resource-icon aspect-video w-full">
+        <LibraryCardThumbnail
+          className="ms-lib-resource-icon aspect-video w-full"
+          fallbackArtworkKind="ai-model-card"
+        >
           {thumbnail ? (
             <img
               src={thumbnail}

@@ -199,7 +199,7 @@ function MissionCardCore({
         className="ms-lib-card relative flex flex-col w-full p-0 border border-border rounded-(--radius) bg-card text-foreground text-left cursor-pointer overflow-hidden hover:border-primary focus-visible:outline-2 focus-visible:outline-sidebar-ring focus-visible:outline-offset-1 [&.is-readonly]:cursor-default is-readonly"
         aria-label={mission.name}
       >
-        <LibraryCardThumbnail aria-hidden="true">
+        <LibraryCardThumbnail fallbackArtworkKind="mission" aria-hidden="true">
           {thumbnail}
           {worldBadge}
         </LibraryCardThumbnail>
@@ -220,6 +220,7 @@ function MissionCardCore({
     >
       <LibraryCardThumbnail
         as="button"
+        fallbackArtworkKind="mission"
         type="button"
         data-testid={testId ? `${testId}-open` : undefined}
         aria-label={`Open ${mission.name}`}

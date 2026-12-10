@@ -121,12 +121,9 @@ export default function DevScenarioDrawer() {
       GLOBAL_DEV_SCENARIOS.filter(
         (scenario) =>
           scenario.showInCurrentRoute &&
-          routeDefinitions.some(
-            (routeScenario) =>
-              routeScenario.requiresGlobalScenarioId === scenario.id,
-          ),
+          routeControls.routeId?.startsWith("library."),
       ),
-    [routeDefinitions],
+    [routeControls.routeId],
   );
   const globalScenarios = useMemo(
     () =>

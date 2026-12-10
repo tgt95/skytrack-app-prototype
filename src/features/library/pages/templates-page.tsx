@@ -112,6 +112,7 @@ export default function TemplatesPage({
         >
           <LibraryCardThumbnail
             className="border border-border rounded-(--radius)"
+            fallbackArtworkKind="mission"
             aria-hidden="true"
           >
             <img

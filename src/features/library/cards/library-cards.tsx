@@ -44,6 +44,7 @@ export function ProjectCard({
     >
       <LibraryCardThumbnail
         as="button"
+        fallbackArtworkKind="folder"
         type="button"
         data-testid={`ms-lib-project-${project.id}-open`}
         aria-label={`Open ${project.name}`}
@@ -95,6 +96,7 @@ export function TemplateCard({
     >
       <LibraryCardThumbnail
         as="button"
+        fallbackArtworkKind="mission"
         type="button"
         data-testid={`${testId}-open`}
         aria-label={`Open ${template.title}`}
@@ -168,6 +170,7 @@ export function SharedProjectCard({
     >
       <LibraryCardThumbnail
         as="button"
+        fallbackArtworkKind="folder"
         type="button"
         data-testid={`ms-lib-shared-project-${project.id}-open`}
         aria-label={`Open shared project ${project.name}`}

@@ -14,6 +14,7 @@ export const DEV_SCENARIO_IDS = {
   cloudSimAccessNotGranted: "cloud-sim-access-not-granted",
   partnershipBranding: "partnership-branding",
   libraryEmptyState: "library-empty-state",
+  libraryDefaultThumbnail: "library-default-thumbnail",
   dronesNoSearchResults: "drones-no-search-results",
   recentNoFilterResults: "recent-no-filter-results",
   templatesNoSearchResults: "templates-no-search-results",

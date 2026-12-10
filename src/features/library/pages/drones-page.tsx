@@ -137,7 +137,10 @@ function DroneCardThumbnail({ drone }: { drone: WorkspaceDroneProfile }) {
   const geometry: DroneGeometry = drone.geometry ?? DEFAULT_DRONE_GEOMETRY;
 
   return (
-    <LibraryCardThumbnail className="ms-lib-resource-icon w-full">
+    <LibraryCardThumbnail
+      className="ms-lib-resource-icon w-full"
+      fallbackArtworkKind="drone"
+    >
       {thumbnailDataUrl || seedThumbnail ? (
         <img
           src={thumbnailDataUrl ?? seedThumbnail ?? undefined}

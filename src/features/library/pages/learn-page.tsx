@@ -94,6 +94,7 @@ export default function LearnPage() {
           >
             <LibraryCardThumbnail
               className="text-(--primary)"
+              fallbackArtworkKind="folder"
               aria-hidden="true"
             >
               <BookOpenIcon className="w-11 h-11 opacity-[0.85]" />
@@ -130,6 +131,7 @@ export default function LearnPage() {
           >
             <LibraryCardThumbnail
               className="text-(--primary)"
+              fallbackArtworkKind="folder"
               aria-hidden="true"
             >
               <BookOpenIcon className="w-11 h-11 opacity-[0.85]" />
