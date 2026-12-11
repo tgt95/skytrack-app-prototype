@@ -15,6 +15,19 @@ Module._resolveFilename = function (request, ...args) {
   );
 };
 
+const Fragment = ({ children }) =>
+  React.createElement(React.Fragment, null, children);
+const renderSlot = (props) => {
+  const { render, children, ...rest } = props;
+  return render
+    ? React.cloneElement(render, rest, children)
+    : React.createElement("span", rest, children);
+};
+const Button = ({ children, ...props }) =>
+  React.createElement("button", props, children);
+const MenuItem = ({ children, ...props }) =>
+  React.createElement("button", props, children);
+
 const loadModule = Module._load;
 Module._load = function (request, ...args) {
   if (request === "@/shared/dev-scenario-state") {
@@ -24,6 +37,9 @@ Module._load = function (request, ...args) {
       useDevScenarioEnabled: () => false,
     };
   }
+  if (request === "@/ui/components/sky-tooltip") {
+    return { SkyTooltip: Fragment };
+  }
   if (request === "@phosphor-icons/react") {
     const Icon = (props) => React.createElement("svg", props);
     return new Proxy(
@@ -32,6 +48,36 @@ Module._load = function (request, ...args) {
         get: (target, key) => (key === "__esModule" ? true : Icon),
       },
     );
+  }
+  if (request === "skytrack-ui/button") return { Button };
+  if (request === "skytrack-ui/card") {
+    return {
+      Card: ({ as: Tag = "div", children, ...props }) =>
+        React.createElement(Tag, props, children),
+    };
+  }
+  if (request === "skytrack-ui/context-menu") {
+    return {
+      ContextMenu: Fragment,
+      ContextMenuItem: MenuItem,
+      ContextMenuPopup: Fragment,
+      ContextMenuPortal: Fragment,
+      ContextMenuPositioner: Fragment,
+      ContextMenuSeparator: () => React.createElement("hr"),
+      ContextMenuTrigger: (props) =>
+        renderSlot({ ...props, "data-slot": "context-menu-trigger" }),
+    };
+  }
+  if (request === "skytrack-ui/menu") {
+    return {
+      Menu: Fragment,
+      MenuItem,
+      MenuPopup: Fragment,
+      MenuPortal: Fragment,
+      MenuPositioner: Fragment,
+      MenuSeparator: () => React.createElement("hr"),
+      MenuTrigger: renderSlot,
+    };
   }
   return loadModule.call(this, request, ...args);
 };
@@ -56,9 +102,16 @@ for (const extension of [".svg", ".jpg", ".png", ".webp", ".glb"]) {
   };
 }
 
-const missionCards = require("../src/features/library/cards/mission-cards.tsx");
-const libraryCards = require("../src/features/library/library-cards.tsx");
 const { emptyMission, snapshotOf } = require("../src/domain/mission-model.ts");
+const { MissionCardSummary } = require(
+  "../src/features/library/cards/mission-card-summary.tsx",
+);
+const { LibraryCardFrame } = require(
+  "../src/features/library/cards/library-presentation.tsx",
+);
+const { getMissionCardActions } = require(
+  "../src/features/library/cards/library-card-actions.ts",
+);
 const { getNameInitials } = require("../src/shared/name-initials.ts");
 
 function missionCard(missionData, worldType = "2D") {
@@ -75,20 +128,12 @@ function missionCard(missionData, worldType = "2D") {
   };
 }
 
-test("library card families retain compatibility exports without a cycle", () => {
-  assert.equal(libraryCards.MissionCard, missionCards.MissionCard);
-  assert.equal(libraryCards.RecentMissionCard, missionCards.RecentMissionCard);
-  assert.equal(libraryCards.SharedMissionCard, missionCards.SharedMissionCard);
-});
-
 test("shared owner initials handle names and blank values", () => {
   assert.equal(getNameInitials("  Maya Nguyen "), "M");
   assert.equal(getNameInitials(""), "?");
 });
 
-test("mission cards keep Star, More, and context-menu action wiring", () => {
-  const mission = emptyMission();
-  mission.worldType = "2D";
+test("LibraryCardFrame keeps Star, More, context-menu, and card content wiring", () => {
   const actions = [
     { id: "open", label: "Open", group: "primary", onSelect: () => {} },
     {
@@ -99,17 +144,14 @@ test("mission cards keep Star, More, and context-menu action wiring", () => {
       onSelect: () => {},
     },
   ];
-
   const markup = renderToStaticMarkup(
-    React.createElement(missionCards.MissionCard, {
-      projectName: "Project",
-      mission: {
-        ...missionCard(snapshotOf(mission)),
-        starred: true,
-      },
-      username: "Tuan",
+    React.createElement(LibraryCardFrame, {
+      label: "Card mission",
       testId: "ms-lib-mission-card-actions",
+      title: "Card mission",
+      metadata: React.createElement("span", null, "Mission details"),
       actions,
+      starred: true,
       onToggleStar: () => {},
       onOpen: () => {},
     }),
@@ -121,6 +163,7 @@ test("mission cards keep Star, More, and context-menu action wiring", () => {
   assert.match(markup, /data-testid="ms-lib-mission-card-actions-more"/);
   assert.match(markup, /aria-label="More actions for Card mission"/);
   assert.match(markup, /data-slot="context-menu-trigger"/);
+  assert.match(markup, /Mission details/);
 });
 
 test("mission summaries use Area metrics when Area geometry exists", () => {
@@ -152,13 +195,11 @@ test("mission summaries use Area metrics when Area geometry exists", () => {
   ];
 
   const markup = renderToStaticMarkup(
-    React.createElement(missionCards.MissionCard, {
-      projectName: "Project",
-      mission: missionCard(snapshotOf(mission)),
-      username: "Tuan",
-      testId: "ms-lib-mission-card-mission",
-      actions: [],
-      onOpen: () => {},
+    React.createElement(MissionCardSummary, {
+      mission: {
+        missionData: snapshotOf(mission),
+        worldType: "2D",
+      },
     }),
   );
 
@@ -170,7 +211,7 @@ test("mission summaries use Area metrics when Area geometry exists", () => {
   assert.match(markup, /aria-label="1 total photos captured"/);
 });
 
-test("mission summaries use rounded route length when no Area exists", () => {
+test("mission summaries use rounded route length without Area geometry", () => {
   const mission = emptyMission();
   mission.worldType = "3D";
   mission.spawn = { x: 0, y: 0 };
@@ -182,13 +223,11 @@ test("mission summaries use rounded route length when no Area exists", () => {
   ];
 
   const markup = renderToStaticMarkup(
-    React.createElement(missionCards.MissionCard, {
-      projectName: "Project",
-      mission: missionCard(snapshotOf(mission), "3D"),
-      username: "Tuan",
-      testId: "ms-lib-mission-card-mission",
-      actions: [],
-      onOpen: () => {},
+    React.createElement(MissionCardSummary, {
+      mission: {
+        missionData: snapshotOf(mission),
+        worldType: "3D",
+      },
     }),
   );
 
@@ -197,41 +236,51 @@ test("mission summaries use rounded route length when no Area exists", () => {
   assert.doesNotMatch(markup, /square meters/);
 });
 
-test("Recent and Shared mission variants retain titles, project links, read-only state, and fallback", () => {
-  const mission = missionCard("not a mission snapshot");
-  delete mission.missionData;
-
-  const recent = renderToStaticMarkup(
-    React.createElement(missionCards.RecentMissionCard, {
-      projectName: "Coastal mapping",
-      mission,
-      username: "Maya Nguyen",
-      testId: "ms-lib-recent-card-mission",
-      actions: [],
-      onOpen: () => {},
-    }),
+test("mission card action definitions keep open first and omit edits for view-only cards", () => {
+  const calls = [];
+  const mission = {
+    ...missionCard(undefined),
+    id: "mission-1",
+    viewOnly: false,
+  };
+  const handlers = {
+    openMission: (...args) => calls.push(["open", ...args]),
+    toggleStar: (...args) => calls.push(["star", ...args]),
+    renameMission: (...args) => calls.push(["rename", ...args]),
+    cloneMission: (...args) => calls.push(["clone", ...args]),
+    shareMission: (...args) => calls.push(["share", ...args]),
+    deleteMission: (...args) => calls.push(["delete", ...args]),
+  };
+  const actions = getMissionCardActions(
+    "project-1",
+    "Project",
+    mission,
+    handlers,
   );
-  assert.match(recent, /aria-label="Open project Coastal mapping"/);
-  assert.match(recent, /Coastal mapping/);
-  assert.match(recent, /Card mission/);
-  assert.doesNotMatch(recent, /data-testid="ms-lib-card-summary"/);
-  assert.match(recent, /data-testid="ms-lib-card-owner"/);
-  assert.match(recent, /2h/);
 
-  const shared = renderToStaticMarkup(
-    React.createElement(missionCards.SharedMissionCard, {
-      mission: {
-        id: "shared-mission",
-        name: "Harbor orthomosaic",
-        worldType: "2D",
-        world: "Blank space",
-        updatedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-      },
-      ownerName: "Maya Nguyen",
-    }),
+  assert.deepEqual(
+    actions.map(({ id, group }) => [id, group]),
+    [
+      ["open", "primary"],
+      ["star", "common"],
+      ["rename", "common"],
+      ["clone", "common"],
+      ["share", "common"],
+      ["delete", "destructive"],
+    ],
   );
-  assert.match(shared, /class="[^"]*\bms-lib-card\b[^"]*\bis-readonly\b[^"]*"/);
-  assert.match(shared, /Harbor orthomosaic/);
-  assert.match(shared, />View only</);
-  assert.doesNotMatch(shared, /data-testid="ms-lib-card-summary"/);
+  actions[0].onSelect();
+  actions[1].onSelect();
+  assert.deepEqual(calls, [
+    ["open", "project-1", "Project", "mission-1"],
+    ["star", "project-1", "mission-1"],
+  ]);
+
+  const readOnlyActions = getMissionCardActions(
+    "project-1",
+    "Project",
+    { ...mission, viewOnly: true },
+    handlers,
+  );
+  assert.deepEqual(readOnlyActions.map(({ id }) => id), ["open"]);
 });
