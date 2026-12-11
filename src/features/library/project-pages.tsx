@@ -60,7 +60,7 @@ export function ProjectsPage({
       titleId="ms-lib-projects-title"
       header={
         <PageHeader
-          className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 px-6 pb-4 pt-5"
+          className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 p-6"
           data-testid="ms-lib-page-header-row"
           title={
             <span
@@ -137,7 +137,12 @@ export function ProjectsPage({
               }
               title={project.name}
               titleSize="base"
-              metadata={`${project.missions.length} mission${project.missions.length === 1 ? "" : "s"}`}
+              titleAfter={
+                <span className="text-sm text-muted-foreground">
+                  {project.missions.length} mission
+                  {project.missions.length === 1 ? "" : "s"}
+                </span>
+              }
             />
           ))}
         </div>
@@ -168,7 +173,7 @@ export function ProjectDetailPage({
       titleId="ms-lib-project-title"
       header={
         <PageHeader
-          className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 px-6 pb-4 pt-5"
+          className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 p-6"
           data-testid="ms-lib-page-header-row"
           title={
             <span

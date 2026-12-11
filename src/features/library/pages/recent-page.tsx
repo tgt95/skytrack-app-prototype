@@ -109,7 +109,7 @@ export default function RecentPage({
       titleId="ms-lib-recent-page-title"
       header={
         <PageHeader
-          className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 px-6 pb-4 pt-5"
+          className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 p-6"
           data-testid="ms-lib-page-header-row"
           title={
             <span
@@ -273,13 +273,14 @@ export default function RecentPage({
                       ) : null}
                     </LibraryCardThumbnail>
                   }
+                  titleBefore={crumb}
                   title={mission.name}
                   titleAside={
                     mission.viewOnly ? (
                       <Badge className="rounded-(--radius)" count="View only" />
                     ) : null
                   }
-                  metadata={missionMetadata(mission, crumb)}
+                  metadata={missionMetadata(mission)}
                   footerClassName="ms-lib-card-footer mt-auto flex items-center justify-between gap-2 pt-1"
                   footer={missionFooter(currentUserName, mission.updatedAt)}
                 />

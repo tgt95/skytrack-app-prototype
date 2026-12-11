@@ -180,7 +180,7 @@ export function CategoryChart({
             ([status, count], index) => (
               <div
                 key={status}
-                className={`rounded-none ${index < rows.length - 1 ? "sm:border-r-0" : ""} ${onStatusSelect || onCategorySelect ? "transition-colors hover:bg-accent/40" : ""} bg-muted p-4 not-last:border-r border-border`}
+                className={`rounded-none ${index < rows.length - 1 ? "sm:border-r-0" : ""} ${onStatusSelect || onCategorySelect ? "transition-colors hover:bg-accent/40" : ""} bg-card-nested p-4 not-last:border-r border-border`}
               >
                 {onStatusSelect || onCategorySelect ? (
                   <button

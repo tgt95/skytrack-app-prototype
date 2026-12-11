@@ -302,7 +302,7 @@ export default function LibraryMainContent({
           titleId="ms-lib-logs-title"
           header={
             <PageHeader
-              className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 px-6 pb-4 pt-5"
+              className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 p-6"
               data-testid="ms-lib-page-header-row"
               title={
                 <span
@@ -323,7 +323,7 @@ export default function LibraryMainContent({
           sectionClassName="ms-placeholder max-w-130 border border-border rounded-(--radius) bg-card py-5 px-5.5 flex flex-col gap-2"
           header={
             <PageHeader
-              className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 px-6 pb-4 pt-5"
+              className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 p-6"
               data-testid="ms-lib-page-header-row"
               title={
                 <span

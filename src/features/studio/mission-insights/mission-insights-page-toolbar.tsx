@@ -40,13 +40,12 @@ export function MissionInsightsPageToolbar({
       className="max-w-full border-0 bg-transparent p-0"
     >
       <ToolbarGroup className="flex flex-wrap gap-2">
-        <Button variant="outline" size="sm" onClick={onCopyUrl}>
+        <Button variant="outline" onClick={onCopyUrl}>
           <LinkSimpleIcon aria-hidden="true" />
           Copy URL
         </Button>
         <Button
           variant="outline"
-          size="sm"
           onClick={() =>
             downloadReport(run, sample.key, {
               selectedRun: run,

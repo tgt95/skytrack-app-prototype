@@ -115,7 +115,7 @@ export function HomePage({
       titleId="ms-lib-home-title"
       header={
         <PageHeader
-          className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 px-6 pb-4 pt-5 is-plain"
+          className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 p-6"
           data-testid="ms-lib-page-header-row"
           title={
             <span id="ms-lib-home-title" data-testid="ms-lib-page-header-copy">
@@ -210,13 +210,14 @@ export function HomePage({
                       ) : null}
                     </LibraryCardThumbnail>
                   }
+                  titleBefore={crumb}
                   title={mission.name}
                   titleAside={
                     mission.viewOnly ? (
                       <Badge className="rounded-(--radius)" count="View only" />
                     ) : null
                   }
-                  metadata={missionMetadata(mission, crumb)}
+                  metadata={missionMetadata(mission)}
                   footerClassName="ms-lib-card-footer mt-auto flex items-center justify-between gap-2 pt-1"
                   footer={missionFooter(currentUserName, mission.updatedAt)}
                 />
@@ -302,8 +303,11 @@ export function HomePage({
                     </LibraryCardThumbnail>
                   }
                   title={template.title}
-                  metadata={template.desc}
-                  metadataClassName="ms-lib-card-metadata text-sm text-muted-foreground leading-[1.5]"
+                  titleAfter={
+                    <span className="ms-lib-card-metadata text-sm text-muted-foreground leading-[1.5]">
+                      {template.desc}
+                    </span>
+                  }
                 />
               );
             })}

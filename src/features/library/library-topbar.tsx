@@ -160,10 +160,7 @@ export default function LibraryTopbar ({
           </ToastViewport>
         </ToastPortal>
       </ToastProvider>
-      <header
-        className='sticky top-0 z-20 flex-[0_0_auto] flex items-center justify-between gap-3 min-h-12 py-2 px-3 border-b border-b-border bg-card [@media_(max-width:_61.25rem)]:flex-wrap'
-        data-testid='ms-lib-top'
-      >
+      <header className='sticky top-0 z-20 flex-[0_0_auto] flex items-center justify-between gap-3 min-h-12 py-2 px-4 pl-4.5 border-b border-b-border bg-card [@media_(max-width:_61.25rem)]:flex-wrap'>
         <SidebarTrigger className='md:hidden' />
         {detailName ? (
           <Breadcrumb

@@ -60,7 +60,7 @@ function StudioTopbar({
 
   return (
     <header
-      className=" [@media_(max-width:_61.25rem)]:flex-wrap flex items-center justify-between gap-3 min-h-12 py-[7.5px] px-3 border-b border-b-border bg-card flex-[0_0_auto]"
+      className="[@media_(max-width:_61.25rem)]:flex-wrap flex items-center justify-between gap-3 min-h-12 py-[7.5px] px-4 border-b border-b-border bg-card flex-[0_0_auto]"
       data-testid="ms-top"
     >
       <Breadcrumb
@@ -153,7 +153,7 @@ function StudioTopbar({
               </BreadcrumbItem>
               <BreadcrumbSeparator className="ms-crumb-separator text-muted-foreground" />
               <BreadcrumbItem className="min-w-0">
-                <BreadcrumbPage className="ms-crumb-name font-semibold overflow-hidden text-ellipsis whitespace-nowrap max-w-80 [@media_(max-width:_73.75rem)]:max-w-45">
+                <BreadcrumbPage className="overflow-hidden text-ellipsis whitespace-nowrap max-w-80 [@media_(max-width:_73.75rem)]:max-w-45">
                   Mission Insights
                 </BreadcrumbPage>
               </BreadcrumbItem>
@@ -178,7 +178,7 @@ function StudioTopbar({
               </BreadcrumbItem>
               <BreadcrumbSeparator className="ms-crumb-separator text-muted-foreground" />
               <BreadcrumbItem className="min-w-0">
-                <BreadcrumbPage className="ms-crumb-name font-semibold overflow-hidden text-ellipsis whitespace-nowrap max-w-80 [@media_(max-width:_73.75rem)]:max-w-45">
+                <BreadcrumbPage className="overflow-hidden text-ellipsis whitespace-nowrap max-w-80 [@media_(max-width:_73.75rem)]:max-w-45">
                   {libraryEntry.mission}
                 </BreadcrumbPage>
               </BreadcrumbItem>
@@ -192,7 +192,7 @@ function StudioTopbar({
               </BreadcrumbItem>
               <BreadcrumbSeparator className="ms-crumb-separator text-muted-foreground" />
               <BreadcrumbItem className="min-w-0">
-                <BreadcrumbPage className="ms-crumb-name font-semibold overflow-hidden text-ellipsis whitespace-nowrap max-w-80 [@media_(max-width:_73.75rem)]:max-w-45">
+                <BreadcrumbPage className="overflow-hidden text-ellipsis whitespace-nowrap max-w-80 [@media_(max-width:_73.75rem)]:max-w-45">
                   {missionName}
                 </BreadcrumbPage>
               </BreadcrumbItem>
@@ -205,7 +205,6 @@ function StudioTopbar({
           aria-label="Mission report views"
           data-testid="ms-report-view-nav"
           variant="filled"
-          size="sm"
           showIndicator={false}
           className="shrink-0"
         >
@@ -228,11 +227,10 @@ function StudioTopbar({
           className=" flex items-center gap-1.5 flex-[0_0_auto]"
           data-testid="ms-top-actions"
         >
-          <Button size="sm" variant="outline" onClick={onOpenEdit}>
+          <Button variant="outline" onClick={onOpenEdit}>
             <PencilSimpleIcon aria-hidden="true" /> Edit
           </Button>
           <Button
-            size="sm"
             onClick={onSaveLocal}
             disabled={!dirty}
             aria-label="Save local state (Ctrl+S)"

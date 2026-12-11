@@ -72,6 +72,8 @@ export function LibraryCardFrame({
   headerClassName,
   titleClassName,
   titleSize = "base",
+  titleBefore,
+  titleAfter,
   metadataClassName,
   footerClassName,
   thumbnail,
@@ -97,6 +99,8 @@ export function LibraryCardFrame({
   headerClassName?: string;
   titleClassName?: string;
   titleSize?: "sm" | "base";
+  titleBefore?: ReactNode;
+  titleAfter?: ReactNode;
   metadataClassName?: string;
   footerClassName?: string;
   thumbnail?: ReactNode;
@@ -117,9 +121,13 @@ export function LibraryCardFrame({
   dragging?: boolean;
 }) {
   const hasStructuredContent =
-    title != null || titleAside != null || metadata != null || footer != null;
+    title != null ||
+    titleAside != null ||
+    titleAfter != null ||
+    metadata != null ||
+    footer != null;
   const hasHeaderContent =
-    title != null || titleAside != null || metadata != null;
+    title != null || titleAside != null || titleAfter != null || metadata != null;
   const content = (
     <>
       {thumbnail}
@@ -127,7 +135,7 @@ export function LibraryCardFrame({
         <div
           className={
             bodyClassName ??
-            "ms-lib-card-body flex min-w-0 flex-1 flex-col gap-3 p-4"
+            "ms-lib-card-body flex min-w-0 flex-1 flex-col gap-4 p-6"
           }
         >
           {hasHeaderContent ? (
@@ -137,6 +145,7 @@ export function LibraryCardFrame({
                 "ms-lib-card-header flex min-w-0 flex-col gap-1"
               }
             >
+              {titleBefore}
               {title != null ? (
                 <div
                   className={
@@ -148,6 +157,7 @@ export function LibraryCardFrame({
                   {titleAside}
                 </div>
               ) : null}
+              {titleAfter}
             </div>
           ) : null}
           {metadata != null ? (

@@ -59,7 +59,7 @@ export function WorldsPage({
       titleId="ms-lib-worlds-title"
       header={
         <PageHeader
-          className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 px-6 pb-4 pt-5"
+          className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 p-6"
           data-testid="ms-lib-page-header-row"
           title={
             <span

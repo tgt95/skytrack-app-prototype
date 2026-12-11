@@ -355,6 +355,7 @@ export function LibraryWorkspaceSwitcher ({
                           }}
                         >
                           <SidebarMenuButton
+                            size='default'
                             className='py-3 h-auto flex-1 mb-0 hover:bg-transparent active:bg-transparent data-active:bg-transparent'
                             isActive={isActive}
                             aria-label={`${workspace.name}, ${workspace.role}${

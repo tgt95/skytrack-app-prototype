@@ -1,5 +1,4 @@
-import type { ReactNode } from "react";
-import { CaretRightIcon, FolderSimpleIcon } from "@phosphor-icons/react";
+import { CaretRightIcon } from "@phosphor-icons/react";
 import { CompactTimestamp } from "./compact-timestamp.tsx";
 import { MissionCardSummary } from "./mission-card-summary";
 import MissionThumbnail from "./mission-thumbnail.tsx";
@@ -58,13 +57,9 @@ export function missionFooter(username: string, updatedAt: string | null) {
 
 export function missionMetadata(
   mission: LibMission,
-  projectCrumb?: ReactNode,
 ) {
   return (
-    <div className="flex flex-col gap-2">
-      <MissionCardSummary mission={mission} />
-      {projectCrumb}
-    </div>
+    <MissionCardSummary mission={mission} />
   );
 }
 
@@ -83,7 +78,6 @@ export function projectCrumb({
 }) {
   return (
     <div className="inline-flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
-      <FolderSimpleIcon aria-hidden="true" className="size-4" />
       <span className="flex min-w-0 items-center gap-1">
         {workspaceName && onSelectWorkspace ? (
           <>

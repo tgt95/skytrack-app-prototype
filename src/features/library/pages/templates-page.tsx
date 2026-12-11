@@ -266,7 +266,7 @@ export default function TemplatesPage({
                   </LibraryCardThumbnail>
                 }
                 title={template.title}
-                metadata={template.desc}
+                titleAfter={<span className="text-muted-foreground">{template.desc}</span>}
                 metadataClassName="ms-lib-card-metadata text-sm text-muted-foreground leading-[1.5]"
                 footer={<TemplateAttribution byline={template.byline} />}
               />

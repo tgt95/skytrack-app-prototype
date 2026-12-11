@@ -88,6 +88,7 @@ export function MediaBrowserFilters({
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.value}>
                     <SidebarMenuButton
+                      size='default'
                       isActive={selection === item.value}
                       onClick={() => {
                         onChange(item.value);
