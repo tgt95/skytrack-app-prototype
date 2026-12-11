@@ -85,7 +85,7 @@ import {
   type LibraryNavigate,
 } from "./workspace/use-library-navigation-actions.ts";
 import { useLibraryAccountSettings } from "./account/use-library-account-settings.ts";
-import { useLibraryCardRenderers } from "./cards/library-card-renderers.tsx";
+import { createLibraryCardActionHandlers } from "./cards/library-card-actions";
 import { SHARED_WORKSPACE_WORLDS } from "./database/world-management-store";
 import {
   DEV_SCENARIO_IDS,
@@ -392,27 +392,18 @@ export default function StudioLibrary({
     onAIModelImported: () => setAIModelCategory("me"),
   });
 
-  const {
-    missionCard,
-    projectCard,
-    templateCard,
-    recentCard,
-    sharedProjectCard,
-    sharedMissionCard,
-  } = useLibraryCardRenderers({
-    username: accountProfile.name,
-    worlds: workspaceWorlds,
+  const cardHandlers = createLibraryCardActionHandlers({
     openMission,
     openProject,
     toggleStar,
-    setMissionDlg,
-    setProjectDlg,
-    setShareDlg,
-    setDeleteMission,
-    setDeleteProject,
+    switchWorkspace,
+    openSharedProject: onOpenSharedProject,
+    setMissionDialog: setMissionDlg,
     setCloneTarget,
-    onOpenSharedProject,
-    onSwitchWorkspace: switchWorkspace,
+    setShareDialog: setShareDlg,
+    setDeleteMission,
+    setProjectDialog: setProjectDlg,
+    setDeleteProject,
   });
   return (
     <div
@@ -465,8 +456,7 @@ export default function StudioLibrary({
             hidden={Boolean(droneEditor) && !libraryEmptyStateEnabled}
             section={section}
             hasStarredItems={
-              !libraryEmptyStateEnabled &&
-              starredMissions.length > 0
+              !libraryEmptyStateEnabled && starredMissions.length > 0
             }
             isSharedAccountsDetail={sharedView !== null}
             activeWorkspace={activeWorkspace}
@@ -527,23 +517,7 @@ export default function StudioLibrary({
             query={query}
             debouncedQuery={debouncedQuery}
             onQueryChange={setQuery}
-            renderMissionCard={(pid, name, mission, key) =>
-              missionCard(pid, name, mission, key)
-            }
-            renderRecent={(entry, testId) =>
-              recentCard(
-                entry.projectId,
-                entry.project,
-                entry.mission,
-                testId,
-                entry.workspaceName,
-                entry.workspaceId,
-              )
-            }
-            renderProjectCard={projectCard}
-            renderTemplate={templateCard}
-            renderSharedProject={sharedProjectCard}
-            renderSharedMission={sharedMissionCard}
+            cardHandlers={cardHandlers}
             onNavigate={onNavigate}
             onCreateMission={openCreateWizard}
             onCreateProject={() => setProjectDlg({ mode: "create" })}

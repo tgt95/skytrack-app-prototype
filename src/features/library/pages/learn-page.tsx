@@ -91,15 +91,16 @@ export default function LearnPage() {
                   ),
               },
             ]}
-          >
-            <LibraryCardThumbnail
-              className="text-(--primary)"
-              fallbackArtworkKind="folder"
-              aria-hidden="true"
-            >
-              <BookOpenIcon className="w-11 h-11 opacity-[0.85]" />
-            </LibraryCardThumbnail>
-            <span className="ms-lib-card-body flex flex-col gap-1 p-3">
+            thumbnail={
+              <LibraryCardThumbnail
+                className="text-(--primary)"
+                fallbackArtworkKind="folder"
+                aria-hidden="true"
+              >
+                <BookOpenIcon className="w-11 h-11 opacity-[0.85]" />
+              </LibraryCardThumbnail>
+            }
+            title={
               <a
                 className="border-0 p-0 bg-transparent text-inherit [font:inherit] text-sm font-medium text-left cursor-pointer rounded-(--radius) hover:text-(--primary) focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-1"
                 href={LEARN_FEATURED.url}
@@ -112,11 +113,10 @@ export default function LearnPage() {
                   className="w-3 h-3 align-[-1px]"
                 />
               </a>
-              <span className="text-xs text-muted-foreground leading-[1.5]">
-                {LEARN_FEATURED.desc}
-              </span>
-            </span>
-          </LibraryCardFrame>
+            }
+            metadata={LEARN_FEATURED.desc}
+            metadataClassName="ms-lib-card-metadata text-xs text-muted-foreground leading-[1.5]"
+          />
           <LibraryCardFrame
             label="SkyTrack help center"
             actions={[
@@ -128,15 +128,16 @@ export default function LearnPage() {
                   window.open(LEARN_URL, "_blank", "noopener,noreferrer"),
               },
             ]}
-          >
-            <LibraryCardThumbnail
-              className="text-(--primary)"
-              fallbackArtworkKind="folder"
-              aria-hidden="true"
-            >
-              <BookOpenIcon className="w-11 h-11 opacity-[0.85]" />
-            </LibraryCardThumbnail>
-            <span className="ms-lib-card-body flex flex-col gap-1 p-3">
+            thumbnail={
+              <LibraryCardThumbnail
+                className="text-(--primary)"
+                fallbackArtworkKind="folder"
+                aria-hidden="true"
+              >
+                <BookOpenIcon className="w-11 h-11 opacity-[0.85]" />
+              </LibraryCardThumbnail>
+            }
+            title={
               <a
                 className="border-0 p-0 bg-transparent text-inherit [font:inherit] text-sm font-medium text-left cursor-pointer rounded-(--radius) hover:text-(--primary) focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-1"
                 href={LEARN_URL}
@@ -149,11 +150,10 @@ export default function LearnPage() {
                   className="w-3 h-3 align-[-1px]"
                 />
               </a>
-              <span className="text-xs text-muted-foreground leading-[1.5]">
-                Browse guides for planning and flying missions.
-              </span>
-            </span>
-          </LibraryCardFrame>
+            }
+            metadata="Browse guides for planning and flying missions."
+            metadataClassName="ms-lib-card-metadata text-xs text-muted-foreground leading-[1.5]"
+          />
         </div>
       )}
     </LibraryPageLayout>

@@ -39,10 +39,8 @@ import { displayLocalPath } from "./mission-insights-report-media-path";
 import type { ReplayEvent } from "./replay-sample";
 import { replayTimeline } from "./replay-sample";
 import type { MissionInsightSample } from "./mission-insights-data";
-
-function formatClock(seconds: number) {
-  return `${seconds.toFixed(1)} s`;
-}
+import { formatDecimalSeconds } from "@/shared/date-time";
+import { formatCompactBytes } from "@/shared/file-size";
 
 function eventStatus(level: string) {
   switch (level.toUpperCase()) {
@@ -66,10 +64,7 @@ function fileName(artifact: JsonRecord) {
 }
 
 function formatSize(value: unknown) {
-  const bytes = numberValue(value);
-  if (bytes === null) return "—";
-  if (bytes < 1024) return `${bytes.toLocaleString()} B`;
-  return `${(bytes / 1024).toLocaleString(undefined, { maximumFractionDigits: 1 })} KB`;
+  return formatCompactBytes(numberValue(value));
 }
 
 function eventArtifactRows(artifacts: JsonRecord[]) {
@@ -323,7 +318,7 @@ export function MissionInsightsPlannerEvents({
             availableArtifactIds.has(artifactId),
           );
         const haystack = [
-          formatClock(event.t),
+          formatDecimalSeconds(event.t),
           event.lvl,
           event.seg,
           event.tag,
@@ -502,7 +497,7 @@ export function MissionInsightsPlannerEvents({
                     }}
                   >
                     <span className="w-12 shrink-0">
-                      {formatClock(event.t)}
+                      {formatDecimalSeconds(event.t)}
                     </span>
                     <div className="w-full flex flex-col gap-1">
                       <Badge
@@ -523,7 +518,7 @@ export function MissionInsightsPlannerEvents({
                       size="sm"
                       className="ml-14 h-auto px-2 py-1 text-primary"
                       onClick={() => setOpenArtifacts(artifacts)}
-                      aria-label={`${artifacts.length} ${artifacts.length === 1 ? "artifact" : "artifacts"} for ${event.tag} at ${formatClock(event.t)}`}
+                      aria-label={`${artifacts.length} ${artifacts.length === 1 ? "artifact" : "artifacts"} for ${event.tag} at ${formatDecimalSeconds(event.t)}`}
                     >
                       {artifacts.length}{" "}
                       {artifacts.length === 1 ? "artifact" : "artifacts"}

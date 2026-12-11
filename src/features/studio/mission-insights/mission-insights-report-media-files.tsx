@@ -31,6 +31,7 @@ import {
 } from "./mission-insights-report-media-metadata";
 import { statusLabel } from "./mission-insights-report-shared";
 import { MissionInsightsEmptyState } from "./mission-insights-empty-state";
+import { formatByteCount } from "@/shared/file-size";
 
 type FileEntry = {
   artifact: JsonRecord;
@@ -377,7 +378,7 @@ export function FileDetailsPanel({
           </span>,
         ],
         ["Availability", fileAvailability(file)],
-        ["Size", `${numberValue(file.size_bytes)?.toLocaleString() ?? "—"} B`],
+        ["Size", formatByteCount(numberValue(file.size_bytes), "— B")],
       ]
     : [];
 

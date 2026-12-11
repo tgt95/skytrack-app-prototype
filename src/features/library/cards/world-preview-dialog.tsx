@@ -10,11 +10,12 @@ import {
   DialogTitle,
 } from "skytrack-ui/dialog";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
+import { formatMegabytes } from "@/shared/file-size";
 import { WorldModelViewer } from "./world-model-viewer";
 
 function formatWorldSize(size: number | undefined): string {
   return typeof size === "number" && size > 0
-    ? `${(size / 1_000_000).toFixed(1)} MB`
+    ? formatMegabytes(size, 1000)
     : "—";
 }
 
@@ -61,9 +62,7 @@ export function WorldPreviewDialog({
               ) : null}
             </div>
             <aside className="ms-world-preview-details min-w-0 border-l border-border pl-4 [@media_(max-width:_48rem)]:border-l-0 [@media_(max-width:_48rem)]:border-t [@media_(max-width:_48rem)]:border-border [@media_(max-width:_48rem)]:pt-3 [@media_(max-width:_48rem)]:pl-0">
-              <div className="h6">
-                World details
-              </div>
+              <div className="h6">World details</div>
               <dl className="ms-world-preview-meta mt-3 mb-0 grid gap-3 [&_div]:min-w-0 [&_dt]:text-xs [&_dt]:text-muted-foreground [&_dd]:mt-0.5 [&_dd]:mb-0 [&_dd]:break-words [&_dd]:text-sm [&_dd]:text-foreground">
                 <div>
                   <dt>Location</dt>

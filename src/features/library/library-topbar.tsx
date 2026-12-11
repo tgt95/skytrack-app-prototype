@@ -284,7 +284,7 @@ export default function LibraryTopbar ({
               >
                 <TabsList
                   variant='filled'
-                  size='sm'
+                  size='default'
                   aria-label='Running environment'
                 >
                   <Tooltip>
@@ -381,7 +381,7 @@ export default function LibraryTopbar ({
           />
 
           <Button
-            size='sm'
+            size='default'
             variant='outline'
             data-testid='ms-lib-download-app'
             title='Download'
@@ -393,7 +393,7 @@ export default function LibraryTopbar ({
           <Tooltip>
             <TooltipTrigger render={<span className='inline-flex' />}>
               <Button
-                size='icon-sm'
+                size='icon'
                 variant='outline'
                 data-testid='ms-lib-discord'
                 title='Join Discord'

@@ -178,12 +178,6 @@ export function computeWorkspaceWorldStorage(worlds: WorkspaceWorldRecord[]) {
   };
 }
 
-export function formatWorldBytes(bytes: number): string {
-  if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toFixed(1)} GB`;
-  if (bytes >= 1024 ** 2) return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
-  return `${(bytes / 1024).toFixed(0)} KB`;
-}
-
 export function createWorldIdentity(
   id: string,
   name: string,

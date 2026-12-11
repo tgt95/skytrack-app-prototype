@@ -21,7 +21,7 @@ import {
 } from "skytrack-ui/dialog";
 import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
 import type { WorkspaceAIModelRecord } from "@/features/library/database/workspace-resources-store";
-import { AIModelCardContent } from "@/ui/components/ai-model-card";
+import { getAIModelLibraryCardContent } from "@/ui/components/ai-model-card";
 import { canManageAIModel } from "../workspace/use-ai-model-access";
 import {
   LibraryCardFrame,
@@ -231,7 +231,7 @@ export function AIModelsPage({
                   canEditSharedModels,
                   currentUserName,
                 );
-                const modelContent = <AIModelCardContent model={model} />;
+                const modelContent = getAIModelLibraryCardContent(model);
 
                 return (
                   <LibraryCardFrame
@@ -259,9 +259,9 @@ export function AIModelsPage({
                         : []
                     }
                     onOpen={canEdit ? () => openModel(model, true) : undefined}
-                  >
-                    {modelContent}
-                  </LibraryCardFrame>
+                    {...modelContent}
+                    footerClassName="ms-lib-card-footer mt-auto pt-1"
+                  />
                 );
               })}
             </div>

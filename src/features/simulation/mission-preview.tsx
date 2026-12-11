@@ -3,6 +3,7 @@ import { Badge } from "skytrack-ui/badge";
 import MissionPreviewControls from "./mission-preview-controls";
 import MissionPreviewMap from "./mission-preview-map";
 import type { StudioMission } from "@/domain/mission-model";
+import { formatDurationClock } from "@/shared/date-time";
 import {
   buildPreview,
   previewPhotoCaptureAt,
@@ -12,13 +13,6 @@ export {
   previewPhotoCaptureAt,
   previewPositionAt,
 } from "./mission-preview-model";
-
-function formatTime(seconds: number): string {
-  const safeSeconds = Math.max(0, Math.floor(seconds));
-  const minutes = Math.floor(safeSeconds / 60);
-  const remainder = safeSeconds % 60;
-  return `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
-}
 
 export interface MissionPreviewProps {
   mission: StudioMission;
@@ -128,8 +122,8 @@ export default function MissionPreview({
           <h2 className='sub-heading ms-preview-title'>Flight preview</h2>
           <p className='ms-preview-note'>Approximate route playback · no drone control</p>
         </div>
-        <span className='ms-preview-duration' aria-label={`Estimated duration ${formatTime(preview.duration)}`}>
-          {formatTime(time)} / {formatTime(preview.duration)}
+        <span className='ms-preview-duration' aria-label={`Estimated duration ${formatDurationClock(preview.duration, { padMinutes: true })}`}>
+          {formatDurationClock(time, { padMinutes: true })} / {formatDurationClock(preview.duration, { padMinutes: true })}
         </span>
       </header> */}
 
@@ -149,8 +143,10 @@ export default function MissionPreview({
         speed={speed}
         onScrubChange={scrubToTime}
         onSpeedChange={setSpeed}
-        formattedTime={formatTime(time)}
-        formattedDuration={formatTime(preview.duration)}
+        formattedTime={formatDurationClock(time, { padMinutes: true })}
+        formattedDuration={formatDurationClock(preview.duration, {
+          padMinutes: true,
+        })}
       />
 
       <p
@@ -287,7 +283,9 @@ export default function MissionPreview({
                             .join(" · ")
                         : "Fly to point"}
                     </td>
-                    <td className={cellClassName}>{formatTime(arrivalTime)}</td>
+                    <td className={cellClassName}>
+                      {formatDurationClock(arrivalTime, { padMinutes: true })}
+                    </td>
                   </tr>
                 );
               })}

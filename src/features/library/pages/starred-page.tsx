@@ -14,6 +14,18 @@ import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-
 import { LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
 import type { LibMission } from "@/features/library/database/store";
 import { WORKSPACES } from "@/features/library/workspace/workspace-data.ts";
+import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
+import type { LibraryCardActionHandlers } from "@/features/library/cards/library-card-actions";
+import { getMissionCardActions } from "@/features/library/cards/library-card-actions";
+import {
+  missionFooter,
+  missionMetadata,
+  missionProjectCrumb,
+  missionThumbnail,
+} from "@/features/library/cards/mission-card-content";
+import { resolveMissionWorldAssetId } from "@/features/library/cards/mission-world-asset";
+import { LibraryCardThumbnail } from "@/ui/components/library-card-thumbnail";
+import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 
 type MissionEntry = {
   projectId: string;
@@ -25,10 +37,14 @@ type MissionEntry = {
 
 export default function StarredPage({
   missions,
-  renderMission,
+  cardHandlers,
+  currentUserName,
+  worlds,
 }: {
   missions: MissionEntry[];
-  renderMission: (entry: MissionEntry, testId: string) => React.ReactNode;
+  cardHandlers: LibraryCardActionHandlers;
+  currentUserName: string;
+  worlds: WorkspaceWorldRecord[];
 }) {
   const [query, setQuery] = useState("");
   const [workspaceFilter, setWorkspaceFilter] = useState<string[]>([]);
@@ -82,7 +98,11 @@ export default function StarredPage({
         >
           Workspace
           {workspaceFilter.length > 0 ? (
-            <Badge count={workspaceFilter.length} status="processing" size="sm" />
+            <Badge
+              count={workspaceFilter.length}
+              status="processing"
+              size="sm"
+            />
           ) : null}
           <CaretDownIcon aria-hidden="true" className="size-3.5" />
         </FilterButton>
@@ -121,11 +141,73 @@ export default function StarredPage({
           role="list"
           aria-label="Starred missions"
         >
-          {filteredMissions.map((entry) => (
-            <div key={`mission-${entry.mission.id}`} role="listitem">
-              {renderMission(entry, `ms-lib-starred-${entry.mission.id}`)}
-            </div>
-          ))}
+          {filteredMissions.map((entry) => {
+            const mission = entry.mission;
+            const testId = `ms-lib-starred-${mission.id}`;
+            const onOpen = () =>
+              cardHandlers.openMission(
+                entry.projectId,
+                entry.project,
+                mission.id,
+              );
+            const worldAssetId = resolveMissionWorldAssetId(mission, worlds);
+            const crumb = missionProjectCrumb(
+              entry,
+              cardHandlers.switchWorkspace,
+              () => cardHandlers.openProject(entry.projectId),
+            );
+            return (
+              <div key={`mission-${mission.id}`} role="listitem">
+                <LibraryCardFrame
+                  label={mission.name}
+                  testId={testId}
+                  actions={getMissionCardActions(
+                    entry.projectId,
+                    entry.project,
+                    mission,
+                    cardHandlers,
+                  )}
+                  starred={mission.starred}
+                  onToggleStar={
+                    mission.viewOnly
+                      ? undefined
+                      : () =>
+                          cardHandlers.toggleStar(entry.projectId, mission.id)
+                  }
+                  onOpen={onOpen}
+                  thumbnail={
+                    <LibraryCardThumbnail
+                      as="button"
+                      fallbackArtworkKind="mission"
+                      type="button"
+                      data-testid={`${testId}-open`}
+                      aria-label={`Open ${mission.name}`}
+                      onClick={onOpen}
+                    >
+                      {missionThumbnail(mission, worldAssetId)}
+                      {mission.worldType === "2D" ? (
+                        <Badge
+                          count="2D"
+                          variant="outline"
+                          data-testid="ms-lib-card-world-type"
+                          className="inline-flex absolute top-1 left-1 rounded-(--radius)"
+                        />
+                      ) : null}
+                    </LibraryCardThumbnail>
+                  }
+                  title={mission.name}
+                  titleAside={
+                    mission.viewOnly ? (
+                      <Badge className="rounded-(--radius)" count="View only" />
+                    ) : null
+                  }
+                  metadata={missionMetadata(mission, crumb)}
+                  footerClassName="ms-lib-card-footer mt-auto flex items-center justify-between gap-2 pt-1"
+                  footer={missionFooter(currentUserName, mission.updatedAt)}
+                />
+              </div>
+            );
+          })}
         </div>
       )}
     </LibraryPageLayout>

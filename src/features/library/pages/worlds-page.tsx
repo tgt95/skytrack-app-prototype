@@ -16,6 +16,7 @@ import {
   LibraryCardFrame,
   LibraryPageLayout,
 } from "@/features/library/cards/library-presentation.tsx";
+import { formatMegabytes } from "@/shared/file-size";
 
 function worldSourceSummary(world: WorkspaceWorldRecord): string {
   if (world.sourceType === "mission") {
@@ -107,45 +108,49 @@ export function WorldsPage({
                 onSelect: () => onDelete(world.id),
               },
             ]}
-          >
-            <WorldThumbnail
-              assetId={world.glbAssetId}
-              worldName={world.name}
-              onPreview={() => setSelectedWorld(world)}
-            />
-            <span className="ms-lib-card-body flex flex-col gap-1 p-3 flex-1">
-              <span className="text-sm font-medium">{world.name}</span>
-              <span className="text-xs text-muted-foreground leading-[1.5]">
-                {`3D reconstruction · ${world.location && world.location !== "Sample terrain" ? world.location : "Survey data"}`}
-              </span>
-              {world.glbFileName ? (
+            thumbnail={
+              <WorldThumbnail
+                assetId={world.glbAssetId}
+                worldName={world.name}
+                onPreview={() => setSelectedWorld(world)}
+              />
+            }
+            title={world.name}
+            metadataClassName="ms-lib-card-metadata flex flex-col gap-1 text-xs text-muted-foreground leading-[1.5]"
+            metadata={
+              <>
                 <span className="text-xs text-muted-foreground leading-[1.5]">
-                  {world.glbFileName}
-                  {world.glbFileSize
-                    ? ` · ${(world.glbFileSize / 1_000_000).toFixed(1)} MB`
-                    : ""}
+                  {`3D reconstruction · ${world.location && world.location !== "Sample terrain" ? world.location : "Survey data"}`}
                 </span>
-              ) : null}
-              {world.status !== "Sample" ? (
-                <Badge
-                  count={world.status}
-                  variant="subtle"
-                  size="sm"
-                  className="self-start rounded-(--radius)"
-                />
-              ) : null}
-              {worldSourceSummary(world) ? (
-                <span className="text-sm text-muted-foreground">
-                  {worldSourceSummary(world)}
-                </span>
-              ) : null}
-              {worldReconstructionSummary(world) ? (
-                <span className="text-sm text-muted-foreground">
-                  {worldReconstructionSummary(world)}
-                </span>
-              ) : null}
-            </span>
-          </LibraryCardFrame>
+                {world.glbFileName ? (
+                  <span className="text-xs text-muted-foreground leading-[1.5]">
+                    {world.glbFileName}
+                    {world.glbFileSize
+                      ? ` · ${formatMegabytes(world.glbFileSize, 1000)}`
+                      : ""}
+                  </span>
+                ) : null}
+                {world.status !== "Sample" ? (
+                  <Badge
+                    count={world.status}
+                    variant="subtle"
+                    size="sm"
+                    className="self-start rounded-(--radius)"
+                  />
+                ) : null}
+                {worldSourceSummary(world) ? (
+                  <span className="text-sm text-muted-foreground">
+                    {worldSourceSummary(world)}
+                  </span>
+                ) : null}
+                {worldReconstructionSummary(world) ? (
+                  <span className="text-sm text-muted-foreground">
+                    {worldReconstructionSummary(world)}
+                  </span>
+                ) : null}
+              </>
+            }
+          />
         ))}
       </div>
       {worlds.length === 0 ? (

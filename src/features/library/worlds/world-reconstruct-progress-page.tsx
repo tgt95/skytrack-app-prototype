@@ -21,6 +21,7 @@ import { Badge } from "skytrack-ui/badge";
 import type { WorkspaceWorldRecord } from "../database/workspace-resources-store";
 import { resolveWorldDetails } from "../database/world-management-store";
 import { useDevRouteScenarioEnabled } from "@/shared/dev-scenario-state";
+import { formatMegabytes } from "@/shared/file-size";
 
 export function WorldReconstructProgressPage({
   world,
@@ -213,7 +214,7 @@ export function WorldReconstructProgressPage({
         <section className="rounded-(--radius) border border-border bg-card p-5">
           <h2 className="h4">Capture preview</h2>
           <p>
-            {job.fileName} · {(job.fileSizeBytes / 1024 ** 2).toFixed(1)} MB
+            {job.fileName} · {formatMegabytes(job.fileSizeBytes)}
           </p>
           <div className="grid min-h-48 place-items-center rounded-(--radius) bg-muted text-muted-foreground">
             {job.sourceType === "video" ? "Video capture" : "Image captures"}

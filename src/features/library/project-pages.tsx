@@ -1,4 +1,3 @@
-import { Fragment, type ReactNode } from "react";
 import {
   FolderOpenIcon,
   DotsThreeVerticalIcon,
@@ -21,19 +20,39 @@ import {
   MenuTrigger,
 } from "skytrack-ui/menu";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
-import { LibraryPageLayout } from "./cards/library-presentation.tsx";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
-import type { LibMission, LibProject } from "./database/store";
+import {
+  LibraryCardFrame,
+  LibraryPageLayout,
+} from "./cards/library-presentation.tsx";
+import {
+  getMissionCardActions,
+  getProjectCardActions,
+  type LibraryCardActionHandlers as CardActionHandlers,
+} from "./cards/library-card-actions";
+import {
+  missionFooter,
+  missionMetadata,
+  missionThumbnail,
+} from "./cards/mission-card-content";
+import {
+  LibraryCardThumbnail,
+  LibraryCardThumbnailArtwork,
+} from "@/ui/components/library-card-thumbnail";
+import { Badge } from "skytrack-ui/badge";
+import type { LibProject } from "./database/store";
+import type { WorkspaceWorldRecord } from "./database/workspace-resources-store";
+import { resolveMissionWorldAssetId } from "./cards/mission-world-asset";
 
 export function ProjectsPage({
   workspaceName,
   projects,
-  renderProjectCard,
+  cardHandlers,
   onCreateProject,
 }: {
   workspaceName: string;
   projects: LibProject[];
-  renderProjectCard: (project: LibProject) => ReactNode;
+  cardHandlers: CardActionHandlers;
   onCreateProject: () => void;
 }) {
   return (
@@ -89,7 +108,37 @@ export function ProjectsPage({
           aria-label={`${workspaceName} Projects`}
         >
           {projects.map((project) => (
-            <Fragment key={project.id}>{renderProjectCard(project)}</Fragment>
+            <LibraryCardFrame
+              key={project.id}
+              label={project.name}
+              testId={`ms-lib-project-${project.id}`}
+              actions={getProjectCardActions(project, cardHandlers)}
+              onOpen={() => cardHandlers.openProject(project.id)}
+              thumbnail={
+                <LibraryCardThumbnail
+                  as="button"
+                  fallbackArtworkKind="folder"
+                  type="button"
+                  data-testid={`ms-lib-project-${project.id}-open`}
+                  aria-label={`Open ${project.name}`}
+                  onClick={() => cardHandlers.openProject(project.id)}
+                >
+                  <span
+                    className="pointer-events-none absolute inset-0 block"
+                    aria-hidden="true"
+                    data-testid="ms-lib-project-thumbnail-art"
+                  >
+                    <LibraryCardThumbnailArtwork
+                      kind="folder"
+                      className="h-full aspect-auto"
+                    />
+                  </span>
+                </LibraryCardThumbnail>
+              }
+              title={project.name}
+              titleSize="base"
+              metadata={`${project.missions.length} mission${project.missions.length === 1 ? "" : "s"}`}
+            />
           ))}
         </div>
       )}
@@ -102,18 +151,17 @@ export function ProjectDetailPage({
   onCreateMission,
   onRenameProject,
   onDeleteProject,
-  renderMissionCard,
+  cardHandlers,
+  currentUserName,
+  worlds,
 }: {
   project: LibProject;
   onCreateMission: (projectId: string) => void;
   onRenameProject: (project: LibProject) => void;
   onDeleteProject: (project: LibProject) => void;
-  renderMissionCard: (
-    projectId: string,
-    projectName: string,
-    mission: LibMission,
-    key: string,
-  ) => ReactNode;
+  cardHandlers: CardActionHandlers;
+  currentUserName: string;
+  worlds: WorkspaceWorldRecord[];
 }) {
   return (
     <LibraryPageLayout
@@ -135,10 +183,7 @@ export function ProjectDetailPage({
               className="inline-flex items-center justify-end gap-2 shrink-0"
               data-testid="ms-lib-page-header-actions"
             >
-              <span
-                className=" inline-flex items-center gap-1.5 flex-[0_0_auto]"
-                data-testid="ms-lib-row-actions"
-              >
+              <span className="inline-flex items-center gap-2 flex-[0_0_auto]">
                 <Button
                   data-testid="ms-lib-new-mission"
                   onClick={() => onCreateMission(project.id)}
@@ -189,16 +234,61 @@ export function ProjectDetailPage({
           className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5"
           aria-label="Missions in this project"
         >
-          {project.missions.map((mission) => (
-            <Fragment key={mission.id}>
-              {renderMissionCard(
-                project.id,
-                project.name,
-                mission,
-                `ms-lib-mission-${project.id}-${mission.id}`,
-              )}
-            </Fragment>
-          ))}
+          {project.missions.map((mission) => {
+            const onOpen = () =>
+              cardHandlers.openMission(project.id, project.name, mission.id);
+            const testId = `ms-lib-mission-${project.id}-${mission.id}`;
+            const worldAssetId = resolveMissionWorldAssetId(mission, worlds);
+            return (
+              <LibraryCardFrame
+                key={mission.id}
+                label={mission.name}
+                testId={testId}
+                actions={getMissionCardActions(
+                  project.id,
+                  project.name,
+                  mission,
+                  cardHandlers,
+                )}
+                starred={mission.starred}
+                onToggleStar={
+                  mission.viewOnly
+                    ? undefined
+                    : () => cardHandlers.toggleStar(project.id, mission.id)
+                }
+                onOpen={onOpen}
+                thumbnail={
+                  <LibraryCardThumbnail
+                    as="button"
+                    fallbackArtworkKind="mission"
+                    type="button"
+                    data-testid={`${testId}-open`}
+                    aria-label={`Open ${mission.name}`}
+                    onClick={onOpen}
+                  >
+                    {missionThumbnail(mission, worldAssetId)}
+                    {mission.worldType === "2D" ? (
+                      <Badge
+                        count="2D"
+                        variant="outline"
+                        data-testid="ms-lib-card-world-type"
+                        className="inline-flex absolute top-1 left-1 rounded-(--radius)"
+                      />
+                    ) : null}
+                  </LibraryCardThumbnail>
+                }
+                title={mission.name}
+                titleAside={
+                  mission.viewOnly ? (
+                    <Badge className="rounded-(--radius)" count="View only" />
+                  ) : null
+                }
+                metadata={missionMetadata(mission)}
+                footerClassName="ms-lib-card-footer mt-auto flex items-center justify-between gap-2 pt-1"
+                footer={missionFooter(currentUserName, mission.updatedAt)}
+              />
+            );
+          })}
         </div>
       )}
     </LibraryPageLayout>

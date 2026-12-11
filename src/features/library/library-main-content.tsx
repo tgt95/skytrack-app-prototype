@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Button } from "skytrack-ui/button";
 import {
   Dialog,
@@ -21,11 +21,8 @@ import type {
   WorkspaceWorldRecord,
 } from "./database/workspace-resources-store";
 import { LibraryPageLayout } from "./cards/library-presentation.tsx";
-import {
-  TemplateAttribution,
-  type SharedProject,
-  type SharedMission,
-} from "./library-cards";
+import { TemplateAttribution } from "./cards/template-attribution";
+import type { SharedProjectFixture } from "./workspace/workspace-data";
 import { getTemplateThumbnail } from "./cards/template-thumbnails.ts";
 import { HomePage } from "./pages/home-page";
 import RecentPage from "./pages/recent-page";
@@ -39,6 +36,7 @@ import {
 import { AIModelsPage } from "./workspace-resource-pages";
 import { WorldsRoutePage } from "./worlds/worlds-route-page";
 import { ProjectDetailPage, ProjectsPage } from "./project-pages";
+import type { LibraryCardActionHandlers } from "./cards/library-card-actions";
 import DownloadPage from "./pages/download-page";
 import LearnPage from "./pages/learn-page";
 import { LogAnalysisPageContent } from "./pages/log-analysis-page-content";
@@ -57,7 +55,7 @@ interface LibraryMainContentProps {
   section: LibrarySection;
   worldView?: WorldRouteView | null;
   sharedView: { project: string; mission: string } | null;
-  activeSharedProject: SharedProject | null;
+  activeSharedProject: SharedProjectFixture | null;
   activeProject: LibProject | null;
   workspaceName: string;
   workspaceId: string;
@@ -74,7 +72,7 @@ interface LibraryMainContentProps {
   skytrackAIModels: WorkspaceAIModelRecord[];
   workspaceAIModels: WorkspaceAIModelRecord[];
   uploadedAIModels: WorkspaceAIModelRecord[];
-  sharedProjects: SharedProject[];
+  sharedProjects: SharedProjectFixture[];
   category: AIModelCategory;
   onCategoryChange: (category: AIModelCategory) => void;
   homeMissions: MissionEntry[];
@@ -93,22 +91,7 @@ interface LibraryMainContentProps {
   query: string;
   debouncedQuery: string;
   onQueryChange: (query: string) => void;
-  renderMissionCard: (
-    projectId: string,
-    projectName: string,
-    mission: LibMission,
-    key: string,
-  ) => ReactNode;
-  renderRecent: (entry: MissionEntry, testId: string) => ReactNode;
-  renderProjectCard: (project: LibProject) => ReactNode;
-  renderTemplate: (
-    template: LibTemplate,
-    testId: string,
-    onOpen: () => void,
-    hideMeta?: boolean,
-  ) => ReactNode;
-  renderSharedProject: (project: SharedProject) => ReactNode;
-  renderSharedMission: (mission: SharedMission, ownerName: string) => ReactNode;
+  cardHandlers: LibraryCardActionHandlers;
   onNavigate: LibraryNavigate;
   onCreateMission: (projectId?: string, title?: string) => void;
   onCreateProject: () => void;
@@ -162,12 +145,7 @@ export default function LibraryMainContent({
   query,
   debouncedQuery,
   onQueryChange,
-  renderMissionCard,
-  renderRecent,
-  renderProjectCard,
-  renderTemplate,
-  renderSharedProject,
-  renderSharedMission,
+  cardHandlers,
   onNavigate,
   worldView,
   onCreateMission,
@@ -219,25 +197,24 @@ export default function LibraryMainContent({
           onBack={() => onOpenSharedAccounts(null)}
         />
       ) : activeSharedProject ? (
-        <SharedProjectPage
-          project={activeSharedProject}
-          renderMission={renderSharedMission}
-        />
+        <SharedProjectPage project={activeSharedProject} />
       ) : activeProject ? (
         <ProjectDetailPage
           project={activeProject}
           onCreateMission={onCreateMission}
           onRenameProject={onRenameProject}
           onDeleteProject={onDeleteProject}
-          renderMissionCard={renderMissionCard}
+          cardHandlers={cardHandlers}
+          currentUserName={currentUserName}
+          worlds={workspaceWorlds}
         />
       ) : section === "home" ? (
         <HomePage
           missions={homeMissions}
           templates={templates}
           currentUserName={currentUserName}
-          renderRecent={renderRecent}
-          renderTemplate={renderTemplate}
+          cardHandlers={cardHandlers}
+          worlds={workspaceWorlds}
           onViewAll={() => onNavigate("templates", null)}
           onOpenTemplate={setPreviewTemplateId}
           onCreateMission={() => onCreateMission()}
@@ -245,12 +222,17 @@ export default function LibraryMainContent({
       ) : section === "download" ? (
         <DownloadPage />
       ) : section === "recent" ? (
-        <RecentPage missions={recentMissions} renderMission={renderRecent} />
+        <RecentPage
+          missions={recentMissions}
+          cardHandlers={cardHandlers}
+          currentUserName={currentUserName}
+          worlds={workspaceWorlds}
+        />
       ) : section === "projects" ? (
         <ProjectsPage
           workspaceName={workspaceName}
           projects={workspaceProjects}
-          renderProjectCard={renderProjectCard}
+          cardHandlers={cardHandlers}
           onCreateProject={onCreateProject}
         />
       ) : section === "worlds" ? (
@@ -280,12 +262,14 @@ export default function LibraryMainContent({
       ) : section === "starred" ? (
         <StarredPage
           missions={starredMissions}
-          renderMission={renderRecent}
+          cardHandlers={cardHandlers}
+          currentUserName={currentUserName}
+          worlds={workspaceWorlds}
         />
       ) : section === "shared" ? (
         <SharedWithMePage
           projects={sharedProjects}
-          renderProject={renderSharedProject}
+          cardHandlers={cardHandlers}
         />
       ) : section === "templates" ? (
         <TemplatesPage
@@ -293,7 +277,6 @@ export default function LibraryMainContent({
           templates={filteredTemplates}
           query={query}
           debouncedQuery={debouncedQuery}
-          renderTemplate={renderTemplate}
           onQueryChange={onQueryChange}
           onUseTemplate={onUseTemplate}
           onOpenTemplate={setPreviewTemplateId}

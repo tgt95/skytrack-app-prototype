@@ -22,6 +22,7 @@ import { MissionInsightsPlannerEvents } from "./mission-insights-planner-events"
 import { MissionInsightsReplayControls } from "./mission-insights-replay-controls";
 import type { MissionInsightSample } from "./mission-insights-data";
 import { replayTimeline } from "./replay-sample";
+import { formatDecimalSeconds } from "@/shared/date-time";
 import {
   reportArtifacts,
   reportForSample,
@@ -61,10 +62,6 @@ const replayLegend = [
     title: "Drone position at each EXPLORE stop or detection.",
   },
 ] as const;
-
-function formatClock(seconds: number) {
-  return `${seconds.toFixed(1)} s`;
-}
 
 function compassDirection(heading: number) {
   const directions = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
@@ -516,7 +513,7 @@ export function MissionInsightsFlightReplay({
                       </div>
                       <div className="grid min-w-0 flex-1 grid-cols-2 gap-x-3 gap-y-1 text-xs">
                         <span className="col-span-2 truncate font-medium">
-                          {formatClock(time)} · {current.seg}
+                          {formatDecimalSeconds(time)} · {current.seg}
                         </span>
                         <span className="text-muted-foreground">Altitude</span>
                         <span className="font-medium text-right tabular-nums">

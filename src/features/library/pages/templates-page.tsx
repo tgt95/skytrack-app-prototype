@@ -1,4 +1,3 @@
-import { Fragment } from "react";
 import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import {
@@ -11,8 +10,13 @@ import { Input } from "skytrack-ui/input";
 import { PageHeader } from "skytrack-ui/page-header";
 import { LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
-import { LibraryCardThumbnail } from "@/ui/components/library-card-thumbnail";
+import {
+  LibraryCardThumbnail,
+  LibraryCardThumbnailArtwork,
+} from "@/ui/components/library-card-thumbnail";
 import { getTemplateThumbnail } from "@/features/library/cards/template-thumbnails.ts";
+import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
+import { TemplateAttribution } from "@/features/library/cards/template-attribution";
 import type { LibTemplate } from "@/features/library/database/store";
 import {
   DEV_SCENARIO_IDS,
@@ -25,7 +29,6 @@ export default function TemplatesPage({
   templates,
   query,
   debouncedQuery,
-  renderTemplate,
   onQueryChange,
   onUseTemplate,
   onOpenTemplate,
@@ -34,12 +37,6 @@ export default function TemplatesPage({
   templates: LibTemplate[];
   query: string;
   debouncedQuery: string;
-  renderTemplate: (
-    template: LibTemplate,
-    testId: string,
-    onOpen: () => void,
-    hideMeta?: boolean,
-  ) => React.ReactNode;
   onQueryChange: (query: string) => void;
   onUseTemplate: (template: LibTemplate) => void;
   onOpenTemplate: (id: string) => void;
@@ -226,13 +223,55 @@ export default function TemplatesPage({
           className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5"
           aria-label="Mission templates"
         >
-          {visibleTemplates.map((template) => (
-            <Fragment key={template.id}>
-              {renderTemplate(template, `ms-lib-template-${template.id}`, () =>
-                onOpenTemplate(template.id),
-              )}
-            </Fragment>
-          ))}
+          {visibleTemplates.map((template) => {
+            const testId = `ms-lib-template-${template.id}`;
+            const onOpen = () => onOpenTemplate(template.id);
+            const thumbnail = getTemplateThumbnail(template.id);
+            return (
+              <LibraryCardFrame
+                key={template.id}
+                label={template.title}
+                testId={testId}
+                actions={[
+                  {
+                    id: "open",
+                    label: "Open",
+                    group: "primary",
+                    onSelect: onOpen,
+                  },
+                ]}
+                onOpen={onOpen}
+                thumbnail={
+                  <LibraryCardThumbnail
+                    as="button"
+                    fallbackArtworkKind="mission"
+                    type="button"
+                    data-testid={`${testId}-open`}
+                    aria-label={`Open ${template.title}`}
+                    onClick={onOpen}
+                  >
+                    {thumbnail ? (
+                      <img
+                        src={thumbnail}
+                        alt=""
+                        aria-hidden="true"
+                        className="absolute inset-0 block size-full object-cover rounded-(--radius)"
+                      />
+                    ) : (
+                      <LibraryCardThumbnailArtwork
+                        kind="mission"
+                        className="h-full aspect-auto"
+                      />
+                    )}
+                  </LibraryCardThumbnail>
+                }
+                title={template.title}
+                metadata={template.desc}
+                metadataClassName="ms-lib-card-metadata text-sm text-muted-foreground leading-[1.5]"
+                footer={<TemplateAttribution byline={template.byline} />}
+              />
+            );
+          })}
         </div>
       )}
     </LibraryPageLayout>

@@ -4,7 +4,6 @@ import {
   PlusIcon,
 } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
-import { Avatar, AvatarFallback, AvatarImage } from "skytrack-ui/avatar";
 import { Button } from "skytrack-ui/button";
 import {
   Empty,
@@ -43,7 +42,7 @@ import {
   DronePreview,
 } from "@/features/library/drone-profile/preview/drone-preview";
 import { resolveQuadArchetypeShape } from "@/features/library/drone-profile/quad-drone-archetypes";
-import { getNameInitials } from "@/shared/name-initials";
+import { AvatarLabel } from "@/ui/components/avatar-label";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import { LibraryCardThumbnail } from "@/ui/components/library-card-thumbnail";
 import { canManageDroneProfile } from "../workspace/use-drone-profile-access";
@@ -72,26 +71,13 @@ const EMPTY_SEARCH_SCENARIO_DRONES = seedDroneProfiles();
 const EMPTY_SEARCH_SCENARIO_QUERY = "No matching drones";
 
 function DroneCardOwner({ name }: { name: string }) {
-  const isSkyTrack = name === "SkyTrack";
-  const avatar = isSkyTrack
-    ? skytrackLogo
-    : name === "Jensen Huynh"
-      ? jensenHuynhAvatar
-      : undefined;
-  return (
-    <span className="inline-flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
-      <Avatar aria-hidden="true" className="size-6">
-        {avatar ? (
-          <AvatarImage src={avatar} alt="" />
-        ) : (
-          <AvatarFallback className="text-[0.625rem] font-bold">
-            {getNameInitials(name)}
-          </AvatarFallback>
-        )}
-      </Avatar>
-      <span className="truncate">{name}</span>
-    </span>
-  );
+  const imageSrc =
+    name === "SkyTrack"
+      ? skytrackLogo
+      : name === "Jensen Huynh"
+        ? jensenHuynhAvatar
+        : undefined;
+  return <AvatarLabel label={name} imageSrc={imageSrc} />;
 }
 
 function isSkyTrackDroneProfile(drone: WorkspaceDroneProfile) {
@@ -403,20 +389,12 @@ export function DronesPage({
                     }
                     onOpen={canEdit ? () => onEdit(drone) : undefined}
                     testId={`ms-lib-drone-profile-card-${drone.id}`}
-                  >
-                    <DroneCardThumbnail drone={drone} />
-                    <span className="ms-lib-card-body flex min-w-0 flex-1 flex-col gap-1 p-3">
-                      <span className="truncate text-sm font-medium">
-                        {drone.name}
-                      </span>
-                      <span className="text-sm text-muted-foreground">
-                        {droneMeta(drone)}
-                      </span>
-                      <span className="mt-auto pt-1">
-                        <DroneCardOwner name={ownerName} />
-                      </span>
-                    </span>
-                  </LibraryCardFrame>
+                    thumbnail={<DroneCardThumbnail drone={drone} />}
+                    title={<span className="truncate">{drone.name}</span>}
+                    metadata={droneMeta(drone)}
+                    footerClassName="ms-lib-card-footer mt-auto pt-1"
+                    footer={<DroneCardOwner name={ownerName} />}
+                  />
                 );
               })}
             </div>

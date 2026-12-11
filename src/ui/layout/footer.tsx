@@ -7,7 +7,7 @@ import {
   MouseScrollIcon,
   SidebarIcon
 } from '@phosphor-icons/react'
-import { Button } from 'skytrack-ui/button'
+import { Button, buttonVariants } from 'skytrack-ui/button'
 import type { useStudioUiState } from '@/features/studio/use-studio-ui-state'
 
 type FooterUiState = Pick<
@@ -92,21 +92,16 @@ export default function StudioStatusFooter ({
         >
           <DiscordLogoIcon aria-hidden='true' className='size-4' />
         </Button>
-        <Button
-          size='icon-sm'
-          variant='ghost'
+        <a
+          href='https://github.com/tgt95/skytrack-app-prototype'
+          target='_blank'
+          rel='noreferrer'
           aria-label='GitHub repository'
           title='GitHub repository'
-          render={
-            <a
-              href='https://github.com/tgt95/skytrack-app-prototype'
-              target='_blank'
-              rel='noreferrer'
-            />
-          }
+          className={buttonVariants({ size: 'icon-sm', variant: 'ghost' })}
         >
           <GithubLogoIcon aria-hidden='true' className='size-4' />
-        </Button>
+        </a>
         <span
           className='mx-1 h-5 shrink-0 border-l border-border'
           aria-hidden='true'

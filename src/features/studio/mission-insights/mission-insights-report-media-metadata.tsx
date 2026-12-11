@@ -25,7 +25,7 @@ import {
 import { MediaPathActions } from "./mission-insights-report-media-path-actions";
 import { capturePoseSummary } from "./mission-insights-report-flight-path";
 import type { MissionInsightsReportTab } from "@/features/studio/mission-report-url";
-
+import { formatByteCount } from "@/shared/file-size";
 export type MetadataRow = readonly [label: string, value: ReactNode];
 
 export function MetadataSection({
@@ -211,7 +211,7 @@ export function MediaMetadataPanel({
       "File size",
       selected.syntheticPreview
         ? "Not supplied"
-        : `${selected.sizeBytes?.toLocaleString() ?? "—"} B`,
+        : formatByteCount(selected.sizeBytes, "— B"),
     ],
     [
       "Dimensions",

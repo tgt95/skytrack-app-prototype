@@ -20,6 +20,7 @@ import {
 } from "skytrack-ui/field";
 import { Dropzone } from "skytrack-ui/dropzone";
 import { RequiredMarker } from "@/ui/components/required-marker";
+import { formatKilobytesOrMegabytes } from "@/shared/file-size";
 
 export interface ImportedAIModelPackage {
   name: string;
@@ -58,11 +59,6 @@ async function createThumbnailDataUrl(file: File): Promise<string> {
   } finally {
     URL.revokeObjectURL(sourceUrl);
   }
-}
-
-function formatFileSize(size: number): string {
-  if (size < 1024 * 1024) return `${Math.max(1, Math.round(size / 1024))} KB`;
-  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 function nameFromFile(fileName: string): string {
@@ -248,7 +244,7 @@ export function ImportAIModelDialog({
             />
             {file ? (
               <FieldDescription>
-                Selected: {file.name} ({formatFileSize(file.size)}){" "}
+                Selected: {file.name} ({formatKilobytesOrMegabytes(file.size)}){" "}
                 <Button
                   type="button"
                   size="sm"
@@ -288,7 +284,7 @@ export function ImportAIModelDialog({
             {thumbnailFile ? (
               <FieldDescription>
                 Selected: {thumbnailFile.name} (
-                {formatFileSize(thumbnailFile.size)}){" "}
+                {formatKilobytesOrMegabytes(thumbnailFile.size)}){" "}
                 <Button
                   type="button"
                   size="sm"
@@ -307,7 +303,9 @@ export function ImportAIModelDialog({
             ) : null}
           </FieldRoot>
           <DialogFooter className="flex-row flex-wrap items-center justify-end">
-            <DialogClose className="w-auto flex-[0_0_auto]" size="default">Cancel</DialogClose>
+            <DialogClose className="w-auto flex-[0_0_auto]" size="default">
+              Cancel
+            </DialogClose>
             <Button
               size="default"
               variant="default"

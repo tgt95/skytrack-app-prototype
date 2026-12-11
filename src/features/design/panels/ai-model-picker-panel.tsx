@@ -7,11 +7,7 @@ import {
 } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "skytrack-ui/button";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyTitle,
-} from "skytrack-ui/empty";
+import { Empty, EmptyDescription, EmptyTitle } from "skytrack-ui/empty";
 import { CheckboxIndicator, CheckboxRoot } from "skytrack-ui/checkbox";
 import { Input } from "skytrack-ui/input";
 import {
@@ -41,6 +37,7 @@ import {
   getAIModelPath,
   type AIModelCardModel,
 } from "@/ui/components/ai-model-card";
+import { LibraryCardFrame } from "@/features/library/cards/library-presentation";
 
 type SourceFilter = "all" | "skytrack" | "members" | "me";
 
@@ -225,22 +222,18 @@ export function AIModelPickerPanel({
                 );
               };
               return (
-                <article
+                <LibraryCardFrame
                   key={model.id}
-                  className={`group ms-lib-card relative flex w-full flex-col overflow-hidden rounded-(--radius) border border-border bg-card p-0 text-left text-foreground focus-visible:outline-2 focus-visible:outline-(--sidebar-ring) focus-visible:outline-offset-1 ${
+                  label={model.name}
+                  className={`group focus-visible:outline-2 focus-visible:outline-(--sidebar-ring) focus-visible:outline-offset-1 ${
                     selected ? "border-primary" : ""
-                  } ${canChangeSelection ? "cursor-pointer hover:border-primary" : "cursor-default"} ${draggingModelId === model.id ? "cursor-grabbing opacity-60" : ""}`}
-                  aria-disabled={!canChangeSelection}
-                  onClick={(event) => {
-                    if (!canChangeSelection) return;
-                    if (
-                      event.target instanceof Element &&
-                      event.target.closest('button, [role="checkbox"]')
-                    ) {
-                      return;
-                    }
-                    updateSelection(!selected);
-                  }}
+                  } ${canChangeSelection ? "hover:border-primary" : ""} ${draggingModelId === model.id ? "cursor-grabbing opacity-60" : ""}`}
+                  actions={[]}
+                  onOpen={
+                    canChangeSelection
+                      ? () => updateSelection(!selected)
+                      : undefined
+                  }
                   draggable
                   onDragStart={(event) => {
                     setDraggingModelId(model.id);
@@ -251,8 +244,9 @@ export function AIModelPickerPanel({
                     );
                   }}
                   onDragEnd={() => setDraggingModelId(null)}
-                  data-dragging={draggingModelId === model.id || undefined}
-                  data-testid={`ms-code-ai-model-${model.id}`}
+                  ariaDisabled={!canChangeSelection}
+                  dragging={draggingModelId === model.id}
+                  testId={`ms-code-ai-model-${model.id}`}
                 >
                   <AIModelCardContent
                     model={model}
@@ -301,7 +295,7 @@ export function AIModelPickerPanel({
                       </span>
                     }
                   />
-                </article>
+                </LibraryCardFrame>
               );
             })}
           </div>

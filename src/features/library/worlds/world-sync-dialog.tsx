@@ -20,10 +20,10 @@ import { useDevRouteScenarioEnabled } from "@/shared/dev-scenario-state";
 import type { WorkspaceWorldRecord } from "../database/workspace-resources-store";
 import {
   computeWorkspaceWorldStorage,
-  formatWorldBytes,
   updateWorldSyncStatus,
 } from "../database/world-management-store";
 import { libraryToastManager } from "../library-toast-manager";
+import { formatWorldBytes } from "@/shared/file-size";
 
 export function WorldSyncDialog({
   open,

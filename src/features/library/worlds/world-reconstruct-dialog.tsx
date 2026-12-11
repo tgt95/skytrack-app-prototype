@@ -15,6 +15,7 @@ import { Dropzone } from "skytrack-ui/dropzone";
 import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
 import { Tabs, TabsList, TabsTab } from "skytrack-ui/tabs";
 import { useDevRouteScenarioEnabled } from "@/shared/dev-scenario-state";
+import { formatMegabytes } from "@/shared/file-size";
 import type { WorkspaceWorldRecord } from "../database/workspace-resources-store";
 
 const stages = [
@@ -183,14 +184,18 @@ export function WorldReconstructDialog({
               }
               multiple={lane === "images"}
               onFilesSelected={choose}
-              hint={lane === "video" ? "Drop MP4 or MOV video to upload" : "Drop JPG or PNG images to upload"}
+              hint={
+                lane === "video"
+                  ? "Drop MP4 or MOV video to upload"
+                  : "Drop JPG or PNG images to upload"
+              }
               buttonLabel="Browse files"
             />
             {file ? (
               <p className="text-sm text-muted-foreground">
                 Selected:{" "}
                 {lane === "images" ? `${frameCount ?? 0} files · ` : ""}
-                {file.name} · {(file.size / 1024 ** 2).toFixed(1)} MB
+                {file.name} · {formatMegabytes(file.size)}
               </p>
             ) : null}
             {error ? (

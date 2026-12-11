@@ -1,6 +1,7 @@
-import { type MouseEvent, type ReactNode } from "react";
+import { type DragEvent, type MouseEvent, type ReactNode } from "react";
 import { DotsThreeIcon, StarIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
+import { Card } from "skytrack-ui/card";
 import {
   ContextMenu,
   ContextMenuItem,
@@ -67,25 +68,113 @@ function renderLibraryCardActions(
 export function LibraryCardFrame({
   label,
   className,
+  bodyClassName,
+  headerClassName,
+  titleClassName,
+  titleSize = "base",
+  metadataClassName,
+  footerClassName,
+  thumbnail,
+  title,
+  titleAside,
+  metadata,
+  footer,
   children,
   actions,
   testId,
   starred,
   onToggleStar,
   onOpen,
+  draggable,
+  onDragStart,
+  onDragEnd,
+  ariaDisabled,
+  dragging,
 }: {
   label: string;
   className?: string;
-  children: ReactNode;
+  bodyClassName?: string;
+  headerClassName?: string;
+  titleClassName?: string;
+  titleSize?: "sm" | "base";
+  metadataClassName?: string;
+  footerClassName?: string;
+  thumbnail?: ReactNode;
+  title?: ReactNode;
+  titleAside?: ReactNode;
+  metadata?: ReactNode;
+  footer?: ReactNode;
+  children?: ReactNode;
   actions: LibraryCardAction[];
   testId?: string;
   starred?: boolean;
   onToggleStar?: () => void;
   onOpen?: () => void;
+  draggable?: boolean;
+  onDragStart?: (event: DragEvent<HTMLElement>) => void;
+  onDragEnd?: (event: DragEvent<HTMLElement>) => void;
+  ariaDisabled?: boolean;
+  dragging?: boolean;
 }) {
+  const hasStructuredContent =
+    title != null || titleAside != null || metadata != null || footer != null;
+  const hasHeaderContent =
+    title != null || titleAside != null || metadata != null;
+  const content = (
+    <>
+      {thumbnail}
+      {hasStructuredContent ? (
+        <div
+          className={
+            bodyClassName ??
+            "ms-lib-card-body flex min-w-0 flex-1 flex-col gap-3 p-4"
+          }
+        >
+          {hasHeaderContent ? (
+            <div
+              className={
+                headerClassName ??
+                "ms-lib-card-header flex min-w-0 flex-col gap-1"
+              }
+            >
+              {title != null ? (
+                <div
+                  className={
+                    titleClassName ??
+                    `ms-lib-card-title flex min-w-0 items-start justify-between gap-2 ${titleSize === "base" ? "text-base" : "text-sm"} font-medium`
+                  }
+                >
+                  <span className="min-w-0">{title}</span>
+                  {titleAside}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+          {metadata != null ? (
+            <div
+              className={
+                metadataClassName ??
+                "ms-lib-card-metadata text-sm text-muted-foreground"
+              }
+            >
+              {metadata}
+            </div>
+          ) : null}
+          {children}
+          {footer != null ? (
+            <div className={footerClassName ?? "ms-lib-card-footer"}>
+              {footer}
+            </div>
+          ) : null}
+        </div>
+      ) : (
+        children
+      )}
+    </>
+  );
   const isInteractive = Boolean(onOpen || onToggleStar || actions.length > 0);
   const cardClassName = [
-    "ms-lib-card relative isolate flex flex-col w-full p-0 border border-border rounded-(--radius) bg-card text-foreground text-left overflow-hidden shadow-xs",
+    "ms-lib-card relative isolate flex flex-col w-full gap-0 p-0 border border-border rounded-(--radius) bg-card text-foreground text-left overflow-hidden shadow-xs",
     isInteractive
       ? "cursor-pointer hover:border-(--primary) focus-visible:outline-2 focus-visible:outline-(--sidebar-ring) focus-visible:outline-offset-1"
       : "cursor-default",
@@ -96,16 +185,30 @@ export function LibraryCardFrame({
   const handleCardClick = (event: MouseEvent<HTMLElement>) => {
     if (!onOpen) return;
     const target = event.target as Element;
-    if (target.closest('button, a, input, textarea, select, [role="button"]'))
+    if (
+      target.closest(
+        'button, a, input, textarea, select, [role="button"], [role="checkbox"]',
+      )
+    )
       return;
     onOpen();
   };
 
   if (!isInteractive) {
     return (
-      <article className={cardClassName} aria-label={label}>
-        {children}
-      </article>
+      <Card
+        as="article"
+        className={cardClassName}
+        aria-label={label}
+        data-testid={testId}
+        aria-disabled={ariaDisabled}
+        draggable={draggable}
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
+        data-dragging={dragging || undefined}
+      >
+        {content}
+      </Card>
     );
   }
 
@@ -113,9 +216,16 @@ export function LibraryCardFrame({
     <ContextMenu>
       <ContextMenuTrigger
         render={
-          <article
+          <Card
+            as="article"
             className={cardClassName}
             aria-label={label}
+            data-testid={testId}
+            aria-disabled={ariaDisabled}
+            draggable={draggable}
+            onDragStart={onDragStart}
+            onDragEnd={onDragEnd}
+            data-dragging={dragging || undefined}
             onClick={handleCardClick}
           />
         }
@@ -175,7 +285,7 @@ export function LibraryCardFrame({
             </Menu>
           ) : null}
         </span>
-        {children}
+        {content}
       </ContextMenuTrigger>
       {actions.length > 0 ? (
         <ContextMenuPortal>

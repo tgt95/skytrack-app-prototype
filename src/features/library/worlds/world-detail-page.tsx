@@ -13,10 +13,7 @@ import {
 import { Tabs, TabsList, TabsTab } from "skytrack-ui/tabs";
 import { libraryToastManager } from "../library-toast-manager";
 import type { WorkspaceWorldRecord } from "../database/workspace-resources-store";
-import {
-  formatWorldBytes,
-  resolveWorldDetails,
-} from "../database/world-management-store";
+import { resolveWorldDetails } from "../database/world-management-store";
 import {
   applyUniformScaleToBbox,
   createDefaultWorldRevision,
@@ -27,6 +24,8 @@ import { WorldEditorViewport } from "./world-editor-viewport";
 import { WorldSyncDialog } from "./world-sync-dialog";
 import { WorldStatusBadge } from "./world-status-badge";
 import { ShareWorldButton } from "./share-world-button";
+import { formatLocalDate } from "@/shared/date-time";
+import { formatWorldBytes } from "@/shared/file-size";
 
 export function WorldDetailPage({
   world: input,
@@ -138,7 +137,7 @@ export function WorldDetailPage({
           <p className="mt-2 text-sm text-muted-foreground">
             World ID {world.worldCode} · Revision {world.activeRevision} ·{" "}
             {world.reconstructionReference || "Local import"} ·{" "}
-            {new Date(world.createdAt ?? 0).toLocaleDateString()}
+            {formatLocalDate(world.createdAt ?? 0)}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -222,7 +221,7 @@ export function WorldDetailPage({
               />
               <Row
                 label="Imported"
-                value={new Date(world.createdAt ?? 0).toLocaleDateString()}
+                value={formatLocalDate(world.createdAt ?? 0)}
               />
               <Row label="Weight" value={world.weight ?? "light"} />
             </dl>
@@ -308,7 +307,7 @@ export function WorldDetailPage({
                   .map((item) => (
                     <tr key={item.revision}>
                       <td>Revision {item.revision}</td>
-                      <td>{new Date(item.savedAt).toLocaleDateString()}</td>
+                      <td>{formatLocalDate(item.savedAt)}</td>
                       <td>{item.summary}</td>
                       <td>
                         <Button

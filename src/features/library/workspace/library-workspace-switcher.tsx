@@ -369,7 +369,7 @@ export function LibraryWorkspaceSwitcher ({
                           >
                             <div className='flex flex-col gap-0.5'>
                               <span
-                                className='min-w-0 flex-1 truncate font-medium'
+                                className={`min-w-0 flex-1 truncate ${isActive ? 'font-semibold text-base' : 'font-medium'}`}
                                 data-testid={
                                   isActive
                                     ? 'ms-lib-workspace-name'
@@ -379,7 +379,7 @@ export function LibraryWorkspaceSwitcher ({
                                 {workspace.name}
                               </span>
                               {isActive && (
-                                <div className='font-medium text-xs text-muted-foreground'>
+                                <div className='text-sm text-muted-foreground'>
                                   {workspace.plan} plan
                                 </div>
                               )}

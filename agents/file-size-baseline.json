@@ -17,11 +17,6 @@
       "why": "Library route composes project/resource surfaces, global and route-scoped empty-state scenarios, dialogs, and announcement state; keep this exact ceiling until a composition split preserves dialog focus and persistence callbacks."
     },
     {
-      "path": "src/features/library/library-main-content.tsx",
-      "maxLines": 412,
-      "why": "Library page routing and destination content share the active view contract; retain this exact ceiling until a page-family split preserves selection and navigation behavior."
-    },
-    {
       "path": "src/features/library/library-topbar.tsx",
       "maxLines": 422,
       "why": "Library top bar coordinates workspace identity, breadcrumbs, search, and page actions; retain this exact ceiling until a focused header composition split preserves route context."
@@ -30,11 +25,6 @@
       "path": "src/features/library/pages/drones-page.tsx",
       "maxLines": 428,
       "why": "Drone ownership/source filtering and the route-scoped no-results scenario share one controlled list state; the default-thumbnail scenario adds a small route preview branch, so retain this reviewed ceiling until a page extraction preserves those filter interactions."
-    },
-    {
-      "path": "src/features/library/worlds/worlds-route-page.tsx",
-      "maxLines": 409,
-      "why": "World route actions, persistence, and route-scoped search empty state share the same selected-world lifecycle; keep this exact ceiling until a composition split preserves those callbacks."
     },
     {
       "path": "src/features/scene/mission-scene.tsx",

@@ -1,0 +1,108 @@
+import type { LibraryCardAction } from "../cards/library-presentation.tsx";
+import type { WorkspaceWorldRecord } from "../database/workspace-resources-store";
+
+export function getWorldCardActions({
+  world,
+  processing,
+  failed,
+  shared,
+  onOpen,
+  onProgress,
+  onRetry,
+  onCancel,
+  onDuplicate,
+  onExport,
+  onEdit,
+  onSync,
+  onShare,
+  onDelete,
+}: {
+  world: WorkspaceWorldRecord;
+  processing: boolean;
+  failed: boolean;
+  shared: boolean;
+  onOpen: () => void;
+  onProgress: () => void;
+  onRetry: () => void;
+  onCancel: () => void;
+  onDuplicate: () => void;
+  onExport: () => void;
+  onEdit: () => void;
+  onSync: () => void;
+  onShare: () => void;
+  onDelete: () => void;
+}): LibraryCardAction[] {
+  if (processing || failed) {
+    return [
+      {
+        id: "progress",
+        label: "View progress",
+        group: "primary",
+        onSelect: onProgress,
+      },
+      ...(failed
+        ? [
+            {
+              id: "retry",
+              label: "Retry",
+              group: "common" as const,
+              onSelect: onRetry,
+            },
+          ]
+        : []),
+      {
+        id: "cancel",
+        label: "Cancel reconstruction",
+        group: "destructive",
+        destructive: true,
+        onSelect: onCancel,
+      },
+    ];
+  }
+
+  if (shared) {
+    return [
+      { id: "open", label: "Open detail", group: "primary", onSelect: onOpen },
+      {
+        id: "duplicate",
+        label: "Duplicate to My Worlds",
+        group: "common",
+        onSelect: onDuplicate,
+      },
+      { id: "export", label: "Export", group: "common", onSelect: onExport },
+    ];
+  }
+
+  return [
+    { id: "open", label: "Open detail", group: "primary", onSelect: onOpen },
+    { id: "edit", label: "Edit world", group: "primary", onSelect: onEdit },
+    ...(world.syncStatus === "synced"
+      ? []
+      : [
+          {
+            id: "sync",
+            label: "Sync to cloud",
+            group: "common" as const,
+            onSelect: onSync,
+          },
+        ]),
+    ...(!world.sharedToWorkspace && world.syncStatus === "synced"
+      ? [
+          {
+            id: "share",
+            label: "Share to Workspace",
+            group: "common" as const,
+            onSelect: onShare,
+          },
+        ]
+      : []),
+    { id: "export", label: "Export", group: "common", onSelect: onExport },
+    {
+      id: "delete",
+      label: "Delete",
+      group: "destructive",
+      destructive: true,
+      onSelect: onDelete,
+    },
+  ];
+}

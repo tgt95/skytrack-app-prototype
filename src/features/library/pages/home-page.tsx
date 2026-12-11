@@ -1,8 +1,5 @@
-import { Fragment, useState } from "react";
-import {
-  CaretRightIcon,
-  PlusIcon,
-} from "@phosphor-icons/react";
+import { useState } from "react";
+import { CaretRightIcon, PlusIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import {
   Empty,
@@ -13,6 +10,23 @@ import {
 import { PageHeader } from "skytrack-ui/page-header";
 import { LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
+import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
+import type { LibraryCardActionHandlers } from "@/features/library/cards/library-card-actions";
+import { getMissionCardActions } from "@/features/library/cards/library-card-actions";
+import {
+  missionFooter,
+  missionMetadata,
+  missionProjectCrumb,
+  missionThumbnail,
+} from "@/features/library/cards/mission-card-content";
+import { resolveMissionWorldAssetId } from "@/features/library/cards/mission-world-asset";
+import {
+  LibraryCardThumbnail,
+  LibraryCardThumbnailArtwork,
+} from "@/ui/components/library-card-thumbnail";
+import { Badge } from "skytrack-ui/badge";
+import { getTemplateThumbnail } from "@/features/library/cards/template-thumbnails.ts";
+import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 import type {
   LibMission,
   LibTemplate,
@@ -78,8 +92,8 @@ function getHomeGreeting(username: string) {
 export function HomePage({
   missions,
   templates,
-  renderRecent,
-  renderTemplate,
+  cardHandlers,
+  worlds,
   onViewAll,
   onOpenTemplate,
   onCreateMission,
@@ -87,13 +101,8 @@ export function HomePage({
 }: {
   missions: MissionEntry[];
   templates: LibTemplate[];
-  renderRecent: (entry: MissionEntry, testId: string) => React.ReactNode;
-  renderTemplate: (
-    template: LibTemplate,
-    testId: string,
-    onOpen: () => void,
-    hideMeta: boolean,
-  ) => React.ReactNode;
+  cardHandlers: LibraryCardActionHandlers;
+  worlds: WorkspaceWorldRecord[];
   onViewAll: () => void;
   onOpenTemplate: (id: string) => void;
   onCreateMission: () => void;
@@ -147,11 +156,72 @@ export function HomePage({
             role="list"
             aria-label="Recent missions"
           >
-            {missions.slice(0, 5).map((entry) => (
-              <Fragment key={entry.mission.id}>
-                {renderRecent(entry, `ms-lib-recent-${entry.mission.id}`)}
-              </Fragment>
-            ))}
+            {missions.slice(0, 5).map((entry) => {
+              const mission = entry.mission;
+              const testId = `ms-lib-recent-${mission.id}`;
+              const onOpen = () =>
+                cardHandlers.openMission(
+                  entry.projectId,
+                  entry.project,
+                  mission.id,
+                );
+              const worldAssetId = resolveMissionWorldAssetId(mission, worlds);
+              const crumb = missionProjectCrumb(
+                entry,
+                cardHandlers.switchWorkspace,
+                () => cardHandlers.openProject(entry.projectId),
+              );
+              return (
+                <LibraryCardFrame
+                  key={mission.id}
+                  label={mission.name}
+                  testId={testId}
+                  actions={getMissionCardActions(
+                    entry.projectId,
+                    entry.project,
+                    mission,
+                    cardHandlers,
+                  )}
+                  starred={mission.starred}
+                  onToggleStar={
+                    mission.viewOnly
+                      ? undefined
+                      : () =>
+                          cardHandlers.toggleStar(entry.projectId, mission.id)
+                  }
+                  onOpen={onOpen}
+                  thumbnail={
+                    <LibraryCardThumbnail
+                      as="button"
+                      fallbackArtworkKind="mission"
+                      type="button"
+                      data-testid={`${testId}-open`}
+                      aria-label={`Open ${mission.name}`}
+                      onClick={onOpen}
+                    >
+                      {missionThumbnail(mission, worldAssetId)}
+                      {mission.worldType === "2D" ? (
+                        <Badge
+                          count="2D"
+                          variant="outline"
+                          data-testid="ms-lib-card-world-type"
+                          className="inline-flex absolute top-1 left-1 rounded-(--radius)"
+                        />
+                      ) : null}
+                    </LibraryCardThumbnail>
+                  }
+                  title={mission.name}
+                  titleAside={
+                    mission.viewOnly ? (
+                      <Badge className="rounded-(--radius)" count="View only" />
+                    ) : null
+                  }
+                  metadata={missionMetadata(mission, crumb)}
+                  footerClassName="ms-lib-card-footer mt-auto flex items-center justify-between gap-2 pt-1"
+                  footer={missionFooter(currentUserName, mission.updatedAt)}
+                />
+              );
+            })}
           </div>
         )}
       </section>
@@ -189,16 +259,54 @@ export function HomePage({
             role="list"
             aria-label="Mission templates preview"
           >
-            {templates.slice(0, 6).map((template) => (
-              <Fragment key={template.id}>
-                {renderTemplate(
-                  template,
-                  `ms-lib-template-${template.id}`,
-                  () => onOpenTemplate(template.id),
-                  true,
-                )}
-              </Fragment>
-            ))}
+            {templates.slice(0, 6).map((template) => {
+              const testId = `ms-lib-template-${template.id}`;
+              const onOpen = () => onOpenTemplate(template.id);
+              const thumbnail = getTemplateThumbnail(template.id);
+              return (
+                <LibraryCardFrame
+                  key={template.id}
+                  label={template.title}
+                  testId={testId}
+                  actions={[
+                    {
+                      id: "open",
+                      label: "Open",
+                      group: "primary",
+                      onSelect: onOpen,
+                    },
+                  ]}
+                  onOpen={onOpen}
+                  thumbnail={
+                    <LibraryCardThumbnail
+                      as="button"
+                      fallbackArtworkKind="mission"
+                      type="button"
+                      data-testid={`${testId}-open`}
+                      aria-label={`Open ${template.title}`}
+                      onClick={onOpen}
+                    >
+                      {thumbnail ? (
+                        <img
+                          src={thumbnail}
+                          alt=""
+                          aria-hidden="true"
+                          className="absolute inset-0 block size-full object-cover rounded-(--radius)"
+                        />
+                      ) : (
+                        <LibraryCardThumbnailArtwork
+                          kind="mission"
+                          className="h-full aspect-auto"
+                        />
+                      )}
+                    </LibraryCardThumbnail>
+                  }
+                  title={template.title}
+                  metadata={template.desc}
+                  metadataClassName="ms-lib-card-metadata text-sm text-muted-foreground leading-[1.5]"
+                />
+              );
+            })}
           </div>
         )}
       </section>

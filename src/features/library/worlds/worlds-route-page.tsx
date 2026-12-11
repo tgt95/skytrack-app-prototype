@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { ArrowCircleUpIcon } from "@phosphor-icons/react";
+import { Badge } from "skytrack-ui/badge";
 import { Separator } from "skytrack-ui/separator";
 import { Button } from "skytrack-ui/button";
 import { Alert, AlertDescription, AlertTitle } from "skytrack-ui/alert";
@@ -19,33 +20,22 @@ import {
   buildWorldFallbackSdfDownload,
   computeWorkspaceWorldStorage,
   duplicateSharedWorldRecord,
-  formatWorldBytes,
   resolveWorldDetails,
   worldsForLibraryTab,
 } from "../database/world-management-store";
-import { WorldImportDialog } from "./world-import-dialog";
-import { WorldLibraryCard } from "./world-library-card";
-import { WorldReconstructDialog } from "./world-reconstruct-dialog";
-import { WorldReconstructProgressPage } from "./world-reconstruct-progress-page";
-import { WorldDetailPage } from "./world-detail-page";
-import { WorldEditPage } from "./world-edit-page";
+import { formatWorldBytes } from "@/shared/file-size";
+import { WorldsRouteDialogs } from "./worlds-route-dialogs";
+import { WorldRouteDestination } from "./world-route-destination";
 import { WorldLibraryPageHeader } from "./world-library-page-header";
+import { WorldThumbnail } from "../cards/world-thumbnail";
+import { LibraryCardFrame } from "../cards/library-presentation.tsx";
+import { getWorldCardActions } from "./world-card-actions";
 import { WorldsEmptyState } from "./worlds-empty-state";
 import {
   DEV_SCENARIO_IDS,
   useDevRouteScenarioEnabled,
   useDevScenarioEnabled,
 } from "@/shared/dev-scenario-state";
-import {
-  AlertDialog,
-  AlertDialogBackdrop,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogPopup,
-  AlertDialogPortal,
-  AlertDialogTitle,
-} from "skytrack-ui/alert-dialog";
 import { loadWorldGlbAssetBlob } from "../database/world-glb-assets";
 
 type Navigate = (
@@ -82,9 +72,6 @@ export function WorldsRoutePage({
   const [query, setQuery] = useState("");
   const [importOpen, setImportOpen] = useState(false);
   const [reconstructOpen, setReconstructOpen] = useState(false);
-  const [selectedRevision, setSelectedRevision] = useState<
-    number | undefined
-  >();
   const [cancelWorld, setCancelWorld] = useState<WorkspaceWorldRecord | null>(
     null,
   );
@@ -141,63 +128,20 @@ export function WorldsRoutePage({
     anchor.click();
     URL.revokeObjectURL(url);
   };
-  if (worldView?.mode === "reconstruct" && activeWorld)
+  if (worldView && activeWorld)
     return (
-      <WorldReconstructProgressPage
-        world={activeWorld}
-        onSave={update}
-        onNavigate={(mode) =>
-          mode === "library"
-            ? onNavigate("worlds", null)
-            : routeTo(activeWorld.id, mode)
-        }
-      />
-    );
-  if (worldView?.mode === "detail" && activeWorld)
-    return (
-      <WorldDetailPage
-        world={activeWorld}
+      <WorldRouteDestination
+        worldView={worldView}
         worlds={worlds}
+        workspaceId={workspaceId}
+        currentUserName={currentUserName}
+        persistWorld={persistWorld}
+        onNavigate={routeTo}
+        onBackToLibrary={() => onNavigate("worlds", null)}
+        badSpawn={badSpawn}
         shared={
           tab === "shared" ||
-          !worlds.some((world) => world.id === activeWorld.id)
-        }
-        persist={update}
-        onNavigate={(mode) => {
-          if (mode === "library") onNavigate("worlds", null);
-          else {
-            setSelectedRevision(undefined);
-            routeTo(activeWorld.id, "edit");
-          }
-        }}
-        onOpenRevision={(revision) => {
-          setSelectedRevision(revision);
-          routeTo(activeWorld.id, "edit");
-        }}
-        onDuplicate={() => {
-          const copy = duplicateSharedWorldRecord(
-            activeWorld,
-            workspaceId,
-            currentUserName,
-            `world-${crypto.randomUUID()}`,
-          );
-          if (persistWorld(copy, "create")) routeTo(copy.id, "detail");
-        }}
-      />
-    );
-  if (worldView?.mode === "edit" && activeWorld)
-    return (
-      <WorldEditPage
-        world={activeWorld}
-        key={`${activeWorld.id}:${selectedRevision ?? "active"}`}
-        persist={(next) => persistWorld(next, "edit")}
-        initialStep={worldView.step}
-        revision={selectedRevision}
-        badSpawn={badSpawn}
-        onNavigate={(mode) =>
-          mode === "library"
-            ? onNavigate("worlds", null)
-            : routeTo(activeWorld.id, "detail")
+          !worlds.some((world) => world.id === worldView.worldId)
         }
       />
     );
@@ -283,45 +227,21 @@ export function WorldsRoutePage({
       ) : null}
       {filtered.length ? (
         <div className="mx-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-          {filtered.map((world) => (
-            <WorldLibraryCard
-              key={world.id}
-              world={world}
-              shared={tab === "shared"}
-              onOpen={() => routeTo(world.id, "detail")}
-              onEdit={() => (
-                setSelectedRevision(undefined),
-                routeTo(world.id, "edit")
-              )}
-              onDelete={() => removeWorld(world.id)}
-              onSync={() => {
-                onAnnounce(`${world.name} opened for cloud sync.`);
-                routeTo(world.id, "detail");
-              }}
-              onShare={() => {
-                if (
-                  update({
-                    ...world,
-                    sharedToWorkspace: true,
-                    syncStatus: "synced",
-                  })
-                )
-                  onAnnounce(`${world.name} shared to ${workspaceName}.`);
-              }}
-              onExport={() => void exportWorld(world)}
-              onDuplicate={() => {
-                const copy = duplicateSharedWorldRecord(
-                  world,
-                  workspaceId,
-                  currentUserName,
-                  `world-${crypto.randomUUID()}`,
-                );
-                persistWorld(copy, "create");
-                onAnnounce(`${copy.name} added to My Worlds.`);
-                setTab("mine");
-              }}
-              onProgress={() => routeTo(world.id, "reconstruct")}
-              onRetry={() =>
+          {filtered.map((rawWorld) => {
+            const world = resolveWorldDetails(rawWorld);
+            const processing = world.reconstructionJob?.status === "running";
+            const failed = world.reconstructionJob?.status === "failed";
+            const shared = tab === "shared";
+            const onOpen = () => routeTo(world.id, "detail");
+            const onProgress = () => routeTo(world.id, "reconstruct");
+            const actions = getWorldCardActions({
+              world,
+              processing,
+              failed,
+              shared,
+              onOpen,
+              onProgress,
+              onRetry: () =>
                 update({
                   ...world,
                   reconstructionJob: world.reconstructionJob
@@ -339,71 +259,126 @@ export function WorldsRoutePage({
                         ),
                       }
                     : undefined,
-                })
-              }
-              onCancel={() => setCancelWorld(world)}
-            />
-          ))}
+                }),
+              onCancel: () => setCancelWorld(world),
+              onDuplicate: () => {
+                const copy = duplicateSharedWorldRecord(
+                  world,
+                  workspaceId,
+                  currentUserName,
+                  `world-${crypto.randomUUID()}`,
+                );
+                persistWorld(copy, "create");
+                onAnnounce(`${copy.name} added to My Worlds.`);
+                setTab("mine");
+              },
+              onExport: () => void exportWorld(world),
+              onEdit: () => routeTo(world.id, "edit"),
+              onSync: () => {
+                onAnnounce(`${world.name} opened for cloud sync.`);
+                onOpen();
+              },
+              onShare: () => {
+                if (
+                  update({
+                    ...world,
+                    sharedToWorkspace: true,
+                    syncStatus: "synced",
+                  })
+                ) {
+                  onAnnounce(`${world.name} shared to ${workspaceName}.`);
+                }
+              },
+              onDelete: () => removeWorld(world.id),
+            });
+            const lane = (
+              {
+                glb: "GLB",
+                video: "Video",
+                images: "Images",
+                bundled: "Sample",
+              } as const
+            )[world.lane ?? "bundled"];
+            const sync = processing
+              ? "Processing"
+              : failed
+                ? "Failed"
+                : world.syncStatus === "synced"
+                  ? "Synced"
+                  : world.syncStatus === "failed"
+                    ? "Sync failed"
+                    : "Local only";
+            const size = world.glbFileSize ?? world.metrics?.fileSizeBytes ?? 0;
+
+            return (
+              <LibraryCardFrame
+                key={world.id}
+                label={world.name}
+                className="min-h-52"
+                testId={`ms-lib-world-${world.id}`}
+                actions={actions}
+                onOpen={processing || failed ? onProgress : onOpen}
+                thumbnail={
+                  <WorldThumbnail
+                    assetId={world.glbAssetId}
+                    worldName={world.name}
+                    onPreview={processing || failed ? onProgress : onOpen}
+                  />
+                }
+                title={<strong className="truncate">{world.name}</strong>}
+                titleAside={<Badge count={lane} variant="subtle" size="sm" />}
+                metadataClassName="ms-lib-card-metadata flex flex-col gap-1 text-xs text-muted-foreground"
+                metadata={
+                  <>
+                    <span className="flex items-center justify-between text-xs text-muted-foreground">
+                      <code>{world.worldCode}</code>
+                      <span>
+                        {processing
+                          ? `${world.reconstructionJob?.overallProgress ?? 0}%`
+                          : formatWorldBytes(size)}
+                      </span>
+                    </span>
+                    <span className="flex items-center justify-between text-xs text-muted-foreground">
+                      <span>{world.weight} weight</span>
+                      <span className="flex items-center gap-1">
+                        {world.sharedToWorkspace ? (
+                          <Badge count="Shared" status="success" size="sm" />
+                        ) : null}
+                        <Badge
+                          count={sync}
+                          status={
+                            failed
+                              ? "error"
+                              : processing
+                                ? "processing"
+                                : "default"
+                          }
+                          variant="subtle"
+                          size="sm"
+                        />
+                      </span>
+                    </span>
+                  </>
+                }
+              />
+            );
+          })}
         </div>
       ) : (
         <WorldsEmptyState query={effectiveQuery} tab={tab} />
       )}
-      <WorldImportDialog
-        open={importOpen}
+      <WorldsRouteDialogs
         workspaceId={workspaceId}
         persistWorld={persistWorld}
-        onClose={() => setImportOpen(false)}
+        updateWorld={update}
+        onNavigate={routeTo}
+        importOpen={importOpen}
+        reconstructOpen={reconstructOpen}
+        cancelWorld={cancelWorld}
+        onImportOpenChange={setImportOpen}
+        onReconstructOpenChange={setReconstructOpen}
+        onCancelWorldChange={setCancelWorld}
       />
-      <WorldReconstructDialog
-        open={reconstructOpen}
-        workspaceId={workspaceId}
-        persistWorld={persistWorld}
-        onClose={() => setReconstructOpen(false)}
-        onNavigate={(path) => {
-          const id = path.split("/")[2];
-          routeTo(id, "reconstruct");
-        }}
-      />
-      <AlertDialog
-        open={cancelWorld !== null}
-        onOpenChange={(open) => {
-          if (!open) setCancelWorld(null);
-        }}
-      >
-        <AlertDialogPortal>
-          <AlertDialogBackdrop />
-          <AlertDialogPopup aria-label="Cancel reconstruction">
-            <AlertDialogHeader>
-              <AlertDialogTitle>Cancel reconstruction?</AlertDialogTitle>
-              <AlertDialogDescription>
-                This will stop processing for {cancelWorld?.name}.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <Button variant="outline" onClick={() => setCancelWorld(null)}>
-                Keep running
-              </Button>
-              <Button
-                variant="destructive"
-                onClick={() => {
-                  if (cancelWorld?.reconstructionJob)
-                    update({
-                      ...cancelWorld,
-                      reconstructionJob: {
-                        ...cancelWorld.reconstructionJob,
-                        status: "failed",
-                        errorMessage: "Reconstruction cancelled.",
-                      },
-                    });
-                  setCancelWorld(null);
-                }}
-              >
-                Cancel reconstruction
-              </Button>
-            </AlertDialogFooter>
-          </AlertDialogPopup>
-        </AlertDialogPortal>
-      </AlertDialog>
     </div>
   );
 }

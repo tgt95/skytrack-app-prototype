@@ -1,28 +1,5 @@
 import { useEffect, useState } from "react";
-
-export function formatCompactUpdatedAt(
-  value: string | null,
-  now: number,
-): string {
-  if (!value) return "—";
-  const timestamp = Date.parse(value);
-  if (!Number.isFinite(timestamp)) return "—";
-
-  const elapsed = Math.max(0, now - timestamp);
-  if (elapsed < 60_000) return "Now";
-  if (elapsed < 3_600_000) return `${Math.floor(elapsed / 60_000)}m`;
-  if (elapsed < 86_400_000) return `${Math.floor(elapsed / 3_600_000)}h`;
-  if (elapsed < 7 * 86_400_000) return `${Math.floor(elapsed / 86_400_000)}d`;
-
-  return new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-    year:
-      timestamp < new Date(now).setFullYear(new Date(now).getFullYear() - 1)
-        ? "numeric"
-        : undefined,
-  }).format(timestamp);
-}
+import { formatCompactTimestamp } from "@/shared/date-time";
 
 export function CompactTimestamp({ updatedAt }: { updatedAt: string | null }) {
   const [now, setNow] = useState(() => Date.now());
@@ -47,7 +24,7 @@ export function CompactTimestamp({ updatedAt }: { updatedAt: string | null }) {
       title={fullDate}
       className="whitespace-nowrap text-right text-sm text-muted-foreground"
     >
-      {formatCompactUpdatedAt(updatedAt, now)}
+      {formatCompactTimestamp(updatedAt, now)}
     </time>
   );
 }

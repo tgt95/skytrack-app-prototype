@@ -24,12 +24,10 @@ import {
   statusVariant,
 } from "./mission-insights-report-shared.tsx";
 import { type MissionInsightsReportTab } from "@/features/studio/mission-report-url";
+import { formatByteCount, formatCompactBytes } from "@/shared/file-size";
 
 function formatBytes(value: unknown): string {
-  const bytes = numberValue(value);
-  if (bytes === null) return "—";
-  if (bytes < 1024) return `${bytes.toLocaleString()} B`;
-  return `${(bytes / 1024).toLocaleString(undefined, { maximumFractionDigits: 1 })} KB`;
+  return formatCompactBytes(numberValue(value));
 }
 
 function fileName(artifact: JsonRecord): string {
@@ -53,7 +51,7 @@ function formatBytesWithExact(value: unknown): string {
   if (bytes === null) return "—";
   return bytes < 1024
     ? formatBytes(bytes)
-    : `${formatBytes(bytes)} (${bytes.toLocaleString()} B)`;
+    : `${formatBytes(bytes)} (${formatByteCount(bytes)})`;
 }
 
 function compactArtifactIds(ids: string[]): string {

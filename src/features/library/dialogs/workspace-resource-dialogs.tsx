@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "skytrack-ui/button";
 import { Dropzone } from "skytrack-ui/dropzone";
+import { formatMegabytes } from "@/shared/file-size";
 import {
   Dialog,
   DialogBackdrop,
@@ -71,7 +72,10 @@ function TextField({
   error?: string;
 }) {
   return (
-    <FieldRoot className="ms-field flex flex-col gap-1" invalid={Boolean(error)}>
+    <FieldRoot
+      className="ms-field flex flex-col gap-1"
+      invalid={Boolean(error)}
+    >
       <FieldLabel>
         {label}
         {required ? (
@@ -361,7 +365,7 @@ export function WorldProfileDialog({
                     <FieldDescription>
                       Current file: {draft.glbFileName}
                       {draft.glbFileSize
-                        ? ` · ${(draft.glbFileSize / 1_000_000).toFixed(1)} MB`
+                        ? ` · ${formatMegabytes(draft.glbFileSize, 1000)}`
                         : ""}
                     </FieldDescription>
                   ) : null}
@@ -457,7 +461,8 @@ export function WorldProfileDialog({
             <DialogClose
               disabled={submitting}
               className="w-auto flex-[0_0_auto]"
-              size="default">
+              size="default"
+            >
               Cancel
             </DialogClose>
             <Button

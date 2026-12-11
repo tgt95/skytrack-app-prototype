@@ -23,6 +23,7 @@ import {
 import { inspectWorldGlbBuffer } from "../database/world-glb-inspector";
 import { useWorldGlbImport } from "../use-world-glb-import";
 import { libraryToastManager } from "../library-toast-manager";
+import { formatMegabytes } from "@/shared/file-size";
 
 const metricRows: [keyof WorldGlbMetrics, string][] = [
   ["fileSizeBytes", "File size"],
@@ -43,7 +44,7 @@ const fmt = (
   value: WorldGlbMetrics[keyof WorldGlbMetrics],
 ) =>
   key === "fileSizeBytes"
-    ? `${(Number(value) / 1024 ** 2).toFixed(1)} MB`
+    ? formatMegabytes(Number(value))
     : typeof value === "number"
       ? value.toLocaleString()
       : String(value || "—");
@@ -191,7 +192,7 @@ export function WorldImportDialog({
             />
             {file ? (
               <p className="text-sm text-muted-foreground">
-                Selected: {file.name} · {(file.size / 1024 ** 2).toFixed(1)} MB
+                Selected: {file.name} · {formatMegabytes(file.size)}
               </p>
             ) : null}
             <FieldRoot>

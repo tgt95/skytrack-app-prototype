@@ -43,6 +43,7 @@ import {
   TooltipTrigger,
 } from "skytrack-ui/tooltip";
 import type { MissionInsightsReportTab } from "@/features/studio/mission-report-url";
+import { formatDurationClock } from "@/shared/date-time";
 import type { InsightMedia, JsonRecord } from "./mission-insights-report-data";
 import {
   asRecord,
@@ -91,11 +92,6 @@ type VideoPlaybackFrame = {
   offset: number;
   imageUrl: string;
 };
-
-function formatVideoTime(seconds: number) {
-  const total = Math.max(0, Math.floor(seconds));
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
-}
 
 function VideoPreview({
   selected,
@@ -403,7 +399,7 @@ function VideoPreview({
         <canvas
           ref={canvasRef}
           role="img"
-          aria-label={`${selected.name} playback showing ${playbackFrames.filter((frame) => frame.offset <= time).at(-1)?.name ?? playbackFrames[0]?.name ?? "preview frame"} at ${formatVideoTime(time)}`}
+          aria-label={`${selected.name} playback showing ${playbackFrames.filter((frame) => frame.offset <= time).at(-1)?.name ?? playbackFrames[0]?.name ?? "preview frame"} at ${formatDurationClock(time)}`}
           className="size-full"
         />
       </div>
@@ -467,7 +463,7 @@ function VideoPreview({
               <FastForwardIcon aria-hidden="true" />
             </Button>
             <span className="ml-1 whitespace-nowrap text-xs tabular-nums sm:text-sm">
-              {formatVideoTime(time)} / {formatVideoTime(duration)}
+              {formatDurationClock(time)} / {formatDurationClock(duration)}
             </span>
           </div>
           <div className="flex shrink-0 items-center gap-1">
@@ -661,7 +657,7 @@ function VideoPreview({
             </div>
             <div className="flex items-center justify-between text-[0.6875rem] tabular-nums text-muted-foreground">
               <span>0:00</span>
-              <span>{formatVideoTime(duration)}</span>
+              <span>{formatDurationClock(duration)}</span>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

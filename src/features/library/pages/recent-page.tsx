@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { CaretDownIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import { Badge } from "skytrack-ui/badge";
@@ -12,6 +12,18 @@ import { FilterButton } from "skytrack-ui/filter-button";
 import { PageHeader } from "skytrack-ui/page-header";
 import { LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
+import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
+import type { LibraryCardActionHandlers } from "@/features/library/cards/library-card-actions";
+import { getMissionCardActions } from "@/features/library/cards/library-card-actions";
+import {
+  missionFooter,
+  missionMetadata,
+  missionProjectCrumb,
+  missionThumbnail,
+} from "@/features/library/cards/mission-card-content";
+import { resolveMissionWorldAssetId } from "@/features/library/cards/mission-world-asset";
+import { LibraryCardThumbnail } from "@/ui/components/library-card-thumbnail";
+import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 import type { LibMission } from "@/features/library/database/store";
 import { WORKSPACES } from "@/features/library/workspace/workspace-data";
 import {
@@ -32,10 +44,14 @@ const NO_MATCHING_USER_FILTER = "__dev-no-matching-user__";
 
 export default function RecentPage({
   missions,
-  renderMission,
+  cardHandlers,
+  currentUserName,
+  worlds,
 }: {
   missions: MissionEntry[];
-  renderMission: (entry: MissionEntry, testId: string) => React.ReactNode;
+  cardHandlers: LibraryCardActionHandlers;
+  currentUserName: string;
+  worlds: WorkspaceWorldRecord[];
 }) {
   const libraryEmptyStateEnabled = useDevScenarioEnabled(
     DEV_SCENARIO_IDS.libraryEmptyState,
@@ -203,11 +219,72 @@ export default function RecentPage({
             className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5"
             aria-label="Recent missions"
           >
-            {visibleMissions.map((entry) => (
-              <Fragment key={entry.mission.id}>
-                {renderMission(entry, `ms-lib-recent-page-${entry.mission.id}`)}
-              </Fragment>
-            ))}
+            {visibleMissions.map((entry) => {
+              const mission = entry.mission;
+              const testId = `ms-lib-recent-page-${mission.id}`;
+              const onOpen = () =>
+                cardHandlers.openMission(
+                  entry.projectId,
+                  entry.project,
+                  mission.id,
+                );
+              const worldAssetId = resolveMissionWorldAssetId(mission, worlds);
+              const crumb = missionProjectCrumb(
+                entry,
+                cardHandlers.switchWorkspace,
+                () => cardHandlers.openProject(entry.projectId),
+              );
+              return (
+                <LibraryCardFrame
+                  key={mission.id}
+                  label={mission.name}
+                  testId={testId}
+                  actions={getMissionCardActions(
+                    entry.projectId,
+                    entry.project,
+                    mission,
+                    cardHandlers,
+                  )}
+                  starred={mission.starred}
+                  onToggleStar={
+                    mission.viewOnly
+                      ? undefined
+                      : () =>
+                          cardHandlers.toggleStar(entry.projectId, mission.id)
+                  }
+                  onOpen={onOpen}
+                  thumbnail={
+                    <LibraryCardThumbnail
+                      as="button"
+                      fallbackArtworkKind="mission"
+                      type="button"
+                      data-testid={`${testId}-open`}
+                      aria-label={`Open ${mission.name}`}
+                      onClick={onOpen}
+                    >
+                      {missionThumbnail(mission, worldAssetId)}
+                      {mission.worldType === "2D" ? (
+                        <Badge
+                          count="2D"
+                          variant="outline"
+                          data-testid="ms-lib-card-world-type"
+                          className="inline-flex absolute top-1 left-1 rounded-(--radius)"
+                        />
+                      ) : null}
+                    </LibraryCardThumbnail>
+                  }
+                  title={mission.name}
+                  titleAside={
+                    mission.viewOnly ? (
+                      <Badge className="rounded-(--radius)" count="View only" />
+                    ) : null
+                  }
+                  metadata={missionMetadata(mission, crumb)}
+                  footerClassName="ms-lib-card-footer mt-auto flex items-center justify-between gap-2 pt-1"
+                  footer={missionFooter(currentUserName, mission.updatedAt)}
+                />
+              );
+            })}
           </div>
         </>
       )}

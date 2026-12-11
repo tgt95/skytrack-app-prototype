@@ -48,6 +48,7 @@ import type {
   ReplayCamera,
   ReplayLayers,
 } from "./mission-insights-flight-scene";
+import { formatDurationClock } from "@/shared/date-time";
 
 const speedOptions = [
   { value: "0.5", label: "0.5×" },
@@ -71,12 +72,6 @@ const layerOptions: ReadonlyArray<readonly [keyof ReplayLayers, string]> = [
   ["mixedRange", "Include mixed-range frames"],
   ["seenEmptyLater", "Show “seen empty later”"],
 ];
-
-function formatClock(seconds: number) {
-  const totalSeconds = Math.max(0, Math.floor(seconds));
-  const minutes = Math.floor(totalSeconds / 60);
-  return `${minutes}:${String(totalSeconds % 60).padStart(2, "0")}`;
-}
 
 export function MissionInsightsReplayControls({
   time,
@@ -178,7 +173,7 @@ export function MissionInsightsReplayControls({
             <FastForwardIcon aria-hidden="true" />
           </Button>
           <span className="ml-1 whitespace-nowrap text-sm tabular-nums sm:ml-2">
-            {formatClock(time)} / {formatClock(maxTime)}
+            {formatDurationClock(time)} / {formatDurationClock(maxTime)}
           </span>
         </div>
 

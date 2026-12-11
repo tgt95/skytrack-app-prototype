@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import { Badge } from "skytrack-ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "skytrack-ui/avatar";
 import cocoCommonObjectsImage from "@/assets/ai-models/coco-common-objects.jpg";
 import fireExplosionImage from "@/assets/ai-models/fire-explosion-detection.jpg";
 import skytrackLogo from "@/assets/skytrack-logo.svg";
 import visdroneObjectsImage from "@/assets/ai-models/visdrone-objects.jpg";
+import { getNameInitials } from "@/shared/name-initials";
+import { formatMegabytes } from "@/shared/file-size";
+import { AvatarLabel } from "@/ui/components/avatar-label";
 import {
   LibraryCardThumbnail,
   LibraryCardThumbnailArtwork,
@@ -38,17 +40,7 @@ export function getAIModelPath(model: AIModelCardModel): string {
   return model.assetReference || model.packageFileName || `models/${model.id}`;
 }
 
-export function AIModelCardContent({
-  model,
-  showThumbnail = true,
-  titleTrailing,
-  layout = "stacked",
-}: {
-  model: AIModelCardModel;
-  showThumbnail?: boolean;
-  titleTrailing?: ReactNode;
-  layout?: "stacked" | "picker";
-}) {
+function getAIModelCardParts(model: AIModelCardModel) {
   const isUploadedByMe = model.origin === "user-upload";
   const attribution =
     model.origin === "skytrack"
@@ -56,9 +48,7 @@ export function AIModelCardContent({
       : isUploadedByMe
         ? "Uploaded by you"
         : model.uploadedBy || "Workspace member";
-  const initial = isUploadedByMe
-    ? "Y"
-    : (attribution.trim().split(/\s+/u)[0]?.[0]?.toUpperCase() ?? "?");
+  const initials = isUploadedByMe ? "Y" : getNameInitials(attribution, 1);
   const isSkyTrack = attribution === "SkyTrack";
   const thumbnail = model.thumbnailDataUrl || sampleModelImages[model.name];
   const description = model.description ?? (isUploadedByMe ? model.task : "");
@@ -71,19 +61,69 @@ export function AIModelCardContent({
     />
   );
   const attributionContent = (
-    <span className="inline-flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
-      <Avatar aria-hidden="true" className="size-6">
-        {isSkyTrack ? (
-          <AvatarImage src={skytrackLogo} alt="" />
-        ) : (
-          <AvatarFallback className="text-[0.625rem] font-bold">
-            {initial}
-          </AvatarFallback>
-        )}
-      </Avatar>
-      <span className="truncate">{attribution}</span>
-    </span>
+    <AvatarLabel
+      label={attribution}
+      initials={initials}
+      imageSrc={isSkyTrack ? skytrackLogo : undefined}
+    />
   );
+  const hasMetadata =
+    Boolean(description) || (isUploadedByMe && model.status !== "Sample");
+  const metadata = hasMetadata ? (
+    <>
+      {description ? (
+        <span className="text-sm text-muted-foreground">{description}</span>
+      ) : null}
+      {isUploadedByMe && model.status !== "Sample" ? (
+        <span className="text-sm text-muted-foreground">
+          {model.packageFileSize === undefined
+            ? model.status
+            : `${formatMegabytes(model.packageFileSize)} · ${model.status}`}
+        </span>
+      ) : null}
+    </>
+  ) : null;
+
+  return {
+    attributionContent,
+    description,
+    metadata,
+    thumbnailContent,
+  };
+}
+
+export function getAIModelLibraryCardContent(model: AIModelCardModel) {
+  const { attributionContent, metadata, thumbnailContent } =
+    getAIModelCardParts(model);
+
+  return {
+    thumbnail: (
+      <LibraryCardThumbnail
+        className="ms-lib-resource-icon aspect-video w-full"
+        fallbackArtworkKind="ai-model-card"
+      >
+        {thumbnailContent}
+      </LibraryCardThumbnail>
+    ),
+    title: model.name,
+    metadata,
+    footer: attributionContent,
+  };
+}
+
+export function AIModelCardContent({
+  model,
+  showThumbnail = true,
+  titleTrailing,
+  layout = "stacked",
+}: {
+  model: AIModelCardModel;
+  showThumbnail?: boolean;
+  titleTrailing?: ReactNode;
+  layout?: "stacked" | "picker";
+}) {
+  const { attributionContent, description, metadata, thumbnailContent } =
+    getAIModelCardParts(model);
 
   if (layout === "picker") {
     return (
@@ -130,15 +170,7 @@ export function AIModelCardContent({
           className="ms-lib-resource-icon aspect-video w-full"
           fallbackArtworkKind="ai-model-card"
         >
-          {thumbnail ? (
-            <img
-              src={thumbnail}
-              alt=""
-              className="absolute inset-0 size-full object-cover"
-            />
-          ) : (
-            thumbnailContent
-          )}
+          {thumbnailContent}
         </LibraryCardThumbnail>
       ) : null}
       <span className="ms-lib-card-body flex flex-col gap-1 p-3 min-w-0 flex-1">
@@ -148,16 +180,7 @@ export function AIModelCardContent({
           </span>
           {titleTrailing}
         </span>
-        {description ? (
-          <span className="text-sm text-muted-foreground">{description}</span>
-        ) : null}
-        {isUploadedByMe && model.status !== "Sample" ? (
-          <span className="text-sm text-muted-foreground">
-            {model.packageFileSize === undefined
-              ? model.status
-              : `${(model.packageFileSize / (1024 * 1024)).toFixed(1)} MB · ${model.status}`}
-          </span>
-        ) : null}
+        {metadata}
         <span className="mt-auto pt-1">{attributionContent}</span>
       </span>
     </>
