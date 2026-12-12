@@ -1,18 +1,18 @@
 import { useCallback } from "react";
 import { isValidRing, type StudioMission, type WindEnvironmentSettings } from "@/domain/mission-model";
 import type { SimEventItem } from "@/features/simulation/simulation";
-import type { useMissionCommands } from "./use-mission-commands";
+import type { StudioCommandsModel } from "./use-mission-commands";
 import type { useDrawingSession } from "./use-drawing-session";
 import type { useStudioActions } from "./use-studio-actions";
 import type { useStudioSceneSession } from "./use-studio-scene-session";
 import type { useStudioSimulationModel } from "./use-studio-simulation-model";
-import type { useStudioUiState } from "./use-studio-ui-state";
+import type { StudioUiState } from "./use-studio-ui-state";
 import type { WindVisualizationMode } from "@/features/simulation/wind-visualization";
 import StudioInspector from "./studio-inspector";
 import type { AIModelCardModel } from "@/ui/components/ai-model-card";
 
 type InspectorUiState = Pick<
-  ReturnType<typeof useStudioUiState>,
+  StudioUiState,
   | "appTab"
   | "stage"
   | "selection"
@@ -66,7 +66,7 @@ type InspectorSimulationState = Pick<
 type InspectorSceneState = Pick<ReturnType<typeof useStudioSceneSession>, "previewPositionRef" | "previewCaptureRef">;
 
 type InspectorCommands = Pick<
-  ReturnType<typeof useMissionCommands>,
+  StudioCommandsModel,
   | "finishPending"
   | "closePendingShape"
   | "updateMissionFromPanel"

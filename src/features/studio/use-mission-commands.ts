@@ -344,3 +344,5 @@ export function useMissionCommands({
     onRenameZone,
   };
 }
+
+export type StudioCommandsModel = ReturnType<typeof useMissionCommands>;

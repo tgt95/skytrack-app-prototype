@@ -8,9 +8,9 @@ import {
   SidebarIcon,
 } from "@phosphor-icons/react";
 import { Button, buttonVariants } from "skytrack-ui/button";
-import type { useStudioUiState } from "@/features/studio/use-studio-ui-state";
+import type { StudioUiState } from "@/features/studio/use-studio-ui-state";
 
-type FooterUiState = Pick<ReturnType<typeof useStudioUiState>, "stage" | "selection" | "rightOpen">;
+type FooterUiState = Pick<StudioUiState, "stage" | "selection" | "rightOpen">;
 interface StudioStatusFooterProps {
   ui: FooterUiState;
   onAnnounce: (message: string) => void;
