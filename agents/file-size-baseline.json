@@ -47,57 +47,57 @@
       "why": "Workspace selection, active navigation, settings menus, and workspace dialogs share focus and selection state; retain the current ceiling until a family split preserves keyboard and persistence behavior."
     },
     {
-      "path": "src/features/studio/mission-insights/mission-insights-charts.tsx",
+      "path": "src/features/mission-insights/mission-insights-charts.tsx",
       "maxLines": 563,
       "why": "The report charts now share request-result selection and detection-class summaries, with their scales, legends, and interaction state kept together."
     },
     {
-      "path": "src/features/studio/mission-insights/mission-insights-data.ts",
+      "path": "src/features/mission-insights/mission-insights-data.ts",
       "maxLines": 662,
       "why": "Run contracts and the immutable Mission Insights sample catalog form the feature data source; keep sample identities and report mappings stable."
     },
     {
-      "path": "src/features/studio/mission-insights/mission-insights-flight-replay.tsx",
+      "path": "src/features/mission-insights/mission-insights-flight-replay.tsx",
       "maxLines": 652,
       "why": "Replay timing, derived telemetry frames, and playback controls share one sample timeline and interaction contract."
     },
     {
-      "path": "src/features/studio/mission-insights/mission-insights-report-ai-models.tsx",
+      "path": "src/features/mission-insights/mission-insights-report-ai-models.tsx",
       "maxLines": 634,
       "why": "Model inventory and request results share model/request identity, selection, and related request table behavior."
     },
     {
-      "path": "src/features/studio/mission-insights/mission-insights-report-data.ts",
+      "path": "src/features/mission-insights/mission-insights-report-data.ts",
       "maxLines": 951,
       "why": "This adapter maps bundled Mission Insights samples to report records, artifacts, and media while preserving evidence order and IDs."
     },
     {
-      "path": "src/features/studio/mission-insights/mission-insights-report-flight-path-3d.tsx",
+      "path": "src/features/mission-insights/mission-insights-report-flight-path-3d.tsx",
       "maxLines": 528,
       "why": "Plotly setup, camera ownership, trace conversion, and disposal form one 3D flight-path lifecycle."
     },
     {
-      "path": "src/features/studio/mission-insights/mission-insights-report-flight-path.tsx",
+      "path": "src/features/mission-insights/mission-insights-report-flight-path.tsx",
       "maxLines": 1392,
       "why": "The Flight Path report owns its summary, legend, map, coordinate projection, and detail view. These are clear future extraction seams; lock the exact current ceiling until a dedicated behavior-preserving refactor validates them."
     },
     {
-      "path": "src/features/studio/mission-insights/mission-insights-report-media-preview.tsx",
+      "path": "src/features/mission-insights/mission-insights-report-media-preview.tsx",
       "maxLines": 859,
       "why": "Preview playback, seek timeline, and event markers coordinate the same media clock and selected evidence. Hold the current ceiling pending a tested extraction that preserves seeking and cleanup."
     },
     {
-      "path": "src/features/studio/mission-insights/mission-insights-report-media-tab.tsx",
+      "path": "src/features/mission-insights/mission-insights-report-media-tab.tsx",
       "maxLines": 647,
       "why": "The Media tab owns filters, artifact selection, and composition of file, metadata, and preview views. Hold the exact ceiling until their selection state has a reviewed boundary."
     },
     {
-      "path": "src/features/studio/mission-insights/mission-insights-report-timeline-action-detail.tsx",
+      "path": "src/features/mission-insights/mission-insights-report-timeline-action-detail.tsx",
       "maxLines": 779,
       "why": "Action detail, artifact references, and evidence images share the same report action and file mapping. Hold the current ceiling pending a focused subview extraction with those mappings unchanged."
     },
     {
-      "path": "src/features/studio/mission-insights/mission-insights-report-timeline.tsx",
+      "path": "src/features/mission-insights/mission-insights-report-timeline.tsx",
       "maxLines": 928,
       "why": "Timeline filtering, sorting, event-stream grouping, and action tables share event identity and ordering rules. Hold the exact ceiling until table and event-stream views can be separated with those contracts preserved."
     },
@@ -197,7 +197,7 @@
       "why": "The custom icon catalog groups reusable visual primitives behind one shared export boundary. Prettier printWidth 120 reflow at 2026-12-12; format-only, no logic change. Follow-up: split or reduce."
     },
     {
-      "path": "src/features/studio/mission-insights/mission-insights-planner-events.tsx",
+      "path": "src/features/mission-insights/mission-insights-planner-events.tsx",
       "maxLines": 553,
       "why": "Replay search, status and tag filters, artifact filtering, event seeking, and evidence drawer share event identity and artifact mappings."
     }
