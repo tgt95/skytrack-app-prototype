@@ -44,13 +44,10 @@ export function GimbalBlueprintCanvas({ angles }: { angles: GimbalAngles }) {
       polygonOffsetUnits: 5.0,
     });
     rig.root.traverse((node) => {
-      if (!(node instanceof THREE.Mesh) || node instanceof LineSegments2)
-        return;
+      if (!(node instanceof THREE.Mesh) || node instanceof LineSegments2) return;
       const edgeGeometry = new THREE.EdgesGeometry(node.geometry, 14);
       const lineGeometry = new LineSegmentsGeometry();
-      lineGeometry.setPositions(
-        Array.from(edgeGeometry.attributes.position.array as ArrayLike<number>),
-      );
+      lineGeometry.setPositions(Array.from(edgeGeometry.attributes.position.array as ArrayLike<number>));
       const lineMaterial = new LineMaterial({
         color: ink,
         linewidth: 0.65,
@@ -76,11 +73,7 @@ export function GimbalBlueprintCanvas({ angles }: { angles: GimbalAngles }) {
       type: THREE.UnsignedByteType,
       depthBuffer: true,
     });
-    normalTarget.depthTexture = new THREE.DepthTexture(
-      1,
-      1,
-      THREE.UnsignedIntType,
-    );
+    normalTarget.depthTexture = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType);
     const normalMaterial = new THREE.ShaderMaterial({
       side: THREE.DoubleSide,
       vertexShader: `
@@ -192,17 +185,12 @@ export function GimbalBlueprintCanvas({ angles }: { angles: GimbalAngles }) {
     });
     const contourScene = new THREE.Scene();
     const contourCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    const contourQuad = new THREE.Mesh(
-      new THREE.PlaneGeometry(2, 2),
-      contourMaterial,
-    );
+    const contourQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), contourMaterial);
     contourQuad.frustumCulled = false;
     contourScene.add(contourQuad);
 
     const refreshTheme = () => {
-      ink = document.documentElement.classList.contains("dark")
-        ? 0xf5f5f5
-        : 0x171717;
+      ink = document.documentElement.classList.contains("dark") ? 0xf5f5f5 : 0x171717;
       lineMaterials.forEach((material) => material.color.setHex(ink));
       contourMaterial.uniforms.uColor.value.setHex(ink);
       drawRef.current();
@@ -263,15 +251,10 @@ export function GimbalBlueprintCanvas({ angles }: { angles: GimbalAngles }) {
       if (!rect.width || !rect.height) return;
       renderer.setRenderTarget(null);
       renderer.setSize(rect.width, rect.height, false);
-      normalTarget.setSize(
-        Math.max(1, renderer.domElement.width),
-        Math.max(1, renderer.domElement.height),
-      );
+      normalTarget.setSize(Math.max(1, renderer.domElement.width), Math.max(1, renderer.domElement.height));
       camera.aspect = rect.width / rect.height;
       camera.updateProjectionMatrix();
-      lineMaterials.forEach((material) =>
-        material.resolution.set(rect.width, rect.height),
-      );
+      lineMaterials.forEach((material) => material.resolution.set(rect.width, rect.height));
       draw();
     };
     const resizeObserver = new ResizeObserver(resize);
@@ -283,8 +266,7 @@ export function GimbalBlueprintCanvas({ angles }: { angles: GimbalAngles }) {
       resizeObserver.disconnect();
       themeObserver.disconnect();
       rig.root.traverse((node) => {
-        if (node instanceof THREE.Mesh || node instanceof LineSegments2)
-          node.geometry.dispose();
+        if (node instanceof THREE.Mesh || node instanceof LineSegments2) node.geometry.dispose();
       });
       lineMaterials.forEach((material) => material.dispose());
       occlusion.dispose();

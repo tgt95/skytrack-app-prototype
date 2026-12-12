@@ -1,7 +1,4 @@
-import {
-  loadBundledWorldGlbModel,
-  loadBundledWorldGlbThumbnail,
-} from "./bundled-world-glb-loader";
+import { loadBundledWorldGlbModel, loadBundledWorldGlbThumbnail } from "./bundled-world-glb-loader";
 import { loadWorldGlbAssetBlob } from "./world-glb-assets";
 
 function assetIdFor(id: string, kind: "model" | "thumbnail"): string {
@@ -14,17 +11,11 @@ function assetIdFor(id: string, kind: "model" | "thumbnail"): string {
 /** Load only the lightweight preview image for a World card. */
 export async function loadWorldGlbThumbnail(id: string): Promise<Blob | null> {
   const cleanId = assetIdFor(id, "thumbnail");
-  return (
-    (await loadBundledWorldGlbThumbnail(cleanId)) ??
-    loadWorldGlbAssetBlob(cleanId, "thumbnail")
-  );
+  return (await loadBundledWorldGlbThumbnail(cleanId)) ?? loadWorldGlbAssetBlob(cleanId, "thumbnail");
 }
 
 /** Load only the GLB model binary when the user opens a 3D preview. */
 export async function loadWorldGlbModel(id: string): Promise<Blob | null> {
   const cleanId = assetIdFor(id, "model");
-  return (
-    (await loadBundledWorldGlbModel(cleanId)) ??
-    loadWorldGlbAssetBlob(cleanId, "model")
-  );
+  return (await loadBundledWorldGlbModel(cleanId)) ?? loadWorldGlbAssetBlob(cleanId, "model");
 }

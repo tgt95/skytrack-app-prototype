@@ -3,10 +3,7 @@ import { Button } from "skytrack-ui/button";
 import logo from "./assets/skytrack-logo-full.svg?raw";
 import LoginDrone from "./features/auth/login-drone";
 import MissionStudio from "./pages/mission-studio-page";
-import {
-  DevScenarioProvider,
-  DEV_SCENARIO_TOOL_ENABLED,
-} from "./shared/dev-scenario-state";
+import { DevScenarioProvider, DEV_SCENARIO_TOOL_ENABLED } from "./shared/dev-scenario-state";
 import { STORAGE_KEYS } from "./shared/storage-keys";
 
 export default function MissionStudioApp() {
@@ -16,18 +13,14 @@ export default function MissionStudioApp() {
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
-  const [isDarkTheme, setIsDarkTheme] = useState(() =>
-    document.documentElement.classList.contains("dark"),
-  );
+  const [isDarkTheme, setIsDarkTheme] = useState(() => document.documentElement.classList.contains("dark"));
 
   useEffect(() => {
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const syncMotionPreference = () =>
-      setPrefersReducedMotion(motionQuery.matches);
+    const syncMotionPreference = () => setPrefersReducedMotion(motionQuery.matches);
     syncMotionPreference();
     motionQuery.addEventListener("change", syncMotionPreference);
-    return () =>
-      motionQuery.removeEventListener("change", syncMotionPreference);
+    return () => motionQuery.removeEventListener("change", syncMotionPreference);
   }, []);
 
   useEffect(() => {
@@ -70,10 +63,7 @@ export default function MissionStudioApp() {
               className="relative flex w-[min(100%,25rem)] flex-col items-center gap-7 p-8 border border-border rounded-(--radius) bg-card text-(--card-foreground) [@media_(max-width:_30rem)]:gap-6 [@media_(max-width:_30rem)]:p-6"
               data-testid="ms-public-demo-card"
             >
-              <LoginDrone
-                isDark={isDarkTheme}
-                reducedMotion={prefersReducedMotion}
-              />
+              <LoginDrone isDark={isDarkTheme} reducedMotion={prefersReducedMotion} />
               <div
                 className="flex justify-center text-foreground [&_svg]:block [&_svg]:w-auto [&_svg]:h-7"
                 role="img"
@@ -85,12 +75,7 @@ export default function MissionStudioApp() {
                   SkyTrack Mission Studio
                 </h1>
               </div>
-              <Button
-                className="w-full"
-                size="lg"
-                onClick={handleOpenDemo}
-                data-testid="ms-public-demo-open"
-              >
+              <Button className="w-full" size="lg" onClick={handleOpenDemo} data-testid="ms-public-demo-open">
                 Open public demo
               </Button>
             </div>

@@ -2,21 +2,10 @@ import { useId } from "react";
 import { Button } from "skytrack-ui/button";
 import { FieldLabel, FieldRoot } from "skytrack-ui/field";
 import { NumberField, NumberFieldInput } from "skytrack-ui/number-field";
-import {
-  Slider,
-  SliderControl,
-  SliderIndicator,
-  SliderThumb,
-  SliderTrack,
-} from "skytrack-ui/slider";
+import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "skytrack-ui/slider";
 import { Tabs, TabsList, TabsTab } from "skytrack-ui/tabs";
 import { AreaIcon, AvoidZoneIcon } from "@/ui/components/icons";
-import {
-  distanceFromDisplay,
-  distanceToDisplay,
-  distanceUnit,
-  useMeasurementSystem,
-} from "@/shared/measurement-units";
+import { distanceFromDisplay, distanceToDisplay, distanceUnit, useMeasurementSystem } from "@/shared/measurement-units";
 
 export interface ZoneDraftPanelProps {
   className?: string;
@@ -61,18 +50,24 @@ export function ZoneDraftPanel({
     >
       <header className="sticky top-0 z-2 w-full min-w-0 border-b border-border bg-card p-4">
         <h2 className="m-0 flex items-center gap-2 text-lg font-semibold">
-          {kind === "area" ? <AreaIcon aria-hidden="true" className="ms-route-icon w-4 h-4 text-foreground shrink-0" /> : <AvoidZoneIcon aria-hidden="true" className="ms-route-icon w-4 h-4 text-foreground shrink-0" />}
-          {kind === "area" ? "New area" : kind === "avoid" ? "New exclusion zone" : kind === "inclusion" ? "New inclusion zone" : "New no landing zone"}
+          {kind === "area" ? (
+            <AreaIcon aria-hidden="true" className="ms-route-icon w-4 h-4 text-foreground shrink-0" />
+          ) : (
+            <AvoidZoneIcon aria-hidden="true" className="ms-route-icon w-4 h-4 text-foreground shrink-0" />
+          )}
+          {kind === "area"
+            ? "New area"
+            : kind === "avoid"
+              ? "New exclusion zone"
+              : kind === "inclusion"
+                ? "New inclusion zone"
+                : "New no landing zone"}
         </h2>
       </header>
       <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto p-4">
         {kind === "area" ? (
           <>
-            <p
-              className="ms-hint m-0 text-sm text-muted-foreground leading-[1.5]"
-              role="status"
-              aria-live="polite"
-            >
+            <p className="ms-hint m-0 text-sm text-muted-foreground leading-[1.5]" role="status" aria-live="polite">
               {shape === "cylinder"
                 ? pointCount === 0
                   ? "Choose Cylinder, then click the map to place its center."
@@ -82,23 +77,15 @@ export function ZoneDraftPanel({
                   : `${pointCount} point${pointCount === 1 ? "" : "s"} placed. Commit the ${kind === "area" ? "area" : "zone"} when the outline is valid.`}
             </p>
             <FieldRoot className="gap-1.5">
-              <FieldLabel id={footprintShapeLabelId}>
-                Footprint shape
-              </FieldLabel>
+              <FieldLabel id={footprintShapeLabelId}>Footprint shape</FieldLabel>
               <Tabs
                 value={shape}
                 onValueChange={(value) => {
-                  if (value === "polygon" || value === "cylinder")
-                    onShapeChange(value);
+                  if (value === "polygon" || value === "cylinder") onShapeChange(value);
                 }}
                 className="w-full"
               >
-                <TabsList
-                  variant="filled"
-                  size="sm"
-                  width="full"
-                  aria-labelledby={footprintShapeLabelId}
-                >
+                <TabsList variant="filled" size="sm" width="full" aria-labelledby={footprintShapeLabelId}>
                   <TabsTab value="polygon" disabled={pointCount > 0}>
                     Polygon
                   </TabsTab>
@@ -112,14 +99,8 @@ export function ZoneDraftPanel({
               <FieldLabel id={lineSpacingLabelId} data-testid="ms-slider-label">
                 {`Line spacing (${distanceUnit(unitSystem)})`}
               </FieldLabel>
-              <div
-                className="flex w-full items-center gap-2"
-                data-testid="ms-slider-row"
-              >
-                <div
-                  className="flex-[1_1_auto] flex items-center min-w-0"
-                  data-testid="ms-slider-track-wrap"
-                >
+              <div className="flex w-full items-center gap-2" data-testid="ms-slider-row">
+                <div className="flex-[1_1_auto] flex items-center min-w-0" data-testid="ms-slider-track-wrap">
                   <Slider
                     value={distanceToDisplay(area.lineSpacingM, unitSystem)}
                     min={distanceToDisplay(0.25, unitSystem)}
@@ -143,10 +124,7 @@ export function ZoneDraftPanel({
                     </SliderControl>
                   </Slider>
                 </div>
-                <div
-                  className="grow-0 shrink-0 basis-17"
-                  data-testid="ms-slider-val-box"
-                >
+                <div className="grow-0 shrink-0 basis-17" data-testid="ms-slider-val-box">
                   <NumberField
                     value={distanceToDisplay(area.lineSpacingM, unitSystem)}
                     min={distanceToDisplay(0.25, unitSystem)}
@@ -160,10 +138,7 @@ export function ZoneDraftPanel({
                           lineSpacingM: distanceFromDisplay(
                             Math.min(
                               distanceToDisplay(20, unitSystem),
-                              Math.max(
-                                distanceToDisplay(0.25, unitSystem),
-                                value,
-                              ),
+                              Math.max(distanceToDisplay(0.25, unitSystem), value),
                             ),
                             unitSystem,
                           ),
@@ -180,14 +155,8 @@ export function ZoneDraftPanel({
               <FieldLabel id={orientationLabelId} data-testid="ms-slider-label">
                 Orientation (°)
               </FieldLabel>
-              <div
-                className="flex w-full items-center gap-2"
-                data-testid="ms-slider-row"
-              >
-                <div
-                  className="flex-[1_1_auto] flex items-center min-w-0"
-                  data-testid="ms-slider-track-wrap"
-                >
+              <div className="flex w-full items-center gap-2" data-testid="ms-slider-row">
+                <div className="flex-[1_1_auto] flex items-center min-w-0" data-testid="ms-slider-track-wrap">
                   <Slider
                     value={area.orientationDeg}
                     min={-180}
@@ -195,8 +164,7 @@ export function ZoneDraftPanel({
                     step={1}
                     onValueChange={(next) => {
                       const value = typeof next === "number" ? next : next[0];
-                      if (typeof value === "number")
-                        onAreaChange({ ...area, orientationDeg: value });
+                      if (typeof value === "number") onAreaChange({ ...area, orientationDeg: value });
                     }}
                   >
                     <SliderControl>
@@ -207,10 +175,7 @@ export function ZoneDraftPanel({
                     </SliderControl>
                   </Slider>
                 </div>
-                <div
-                  className="grow-0 shrink-0 basis-17"
-                  data-testid="ms-slider-val-box"
-                >
+                <div className="grow-0 shrink-0 basis-17" data-testid="ms-slider-val-box">
                   <NumberField
                     value={area.orientationDeg}
                     min={-180}
@@ -234,14 +199,8 @@ export function ZoneDraftPanel({
               <FieldLabel id={scanPaddingLabelId} data-testid="ms-slider-label">
                 {`Scan padding (${distanceUnit(unitSystem)})`}
               </FieldLabel>
-              <div
-                className="flex w-full items-center gap-2"
-                data-testid="ms-slider-row"
-              >
-                <div
-                  className="flex-[1_1_auto] flex items-center min-w-0"
-                  data-testid="ms-slider-track-wrap"
-                >
+              <div className="flex w-full items-center gap-2" data-testid="ms-slider-row">
+                <div className="flex-[1_1_auto] flex items-center min-w-0" data-testid="ms-slider-track-wrap">
                   <Slider
                     value={distanceToDisplay(area.paddingM, unitSystem)}
                     min={distanceToDisplay(0, unitSystem)}
@@ -264,10 +223,7 @@ export function ZoneDraftPanel({
                     </SliderControl>
                   </Slider>
                 </div>
-                <div
-                  className="grow-0 shrink-0 basis-17"
-                  data-testid="ms-slider-val-box"
-                >
+                <div className="grow-0 shrink-0 basis-17" data-testid="ms-slider-val-box">
                   <NumberField
                     value={distanceToDisplay(area.paddingM, unitSystem)}
                     min={distanceToDisplay(0, unitSystem)}
@@ -279,10 +235,7 @@ export function ZoneDraftPanel({
                         onAreaChange({
                           ...area,
                           paddingM: distanceFromDisplay(
-                            Math.min(
-                              distanceToDisplay(20, unitSystem),
-                              Math.max(0, value),
-                            ),
+                            Math.min(distanceToDisplay(20, unitSystem), Math.max(0, value)),
                             unitSystem,
                           ),
                         });
@@ -299,36 +252,21 @@ export function ZoneDraftPanel({
             <Tabs
               value={avoid.type}
               onValueChange={(value) => {
-                if (value === "obstacle" || value === "privacy")
-                  onAvoidChange({ ...avoid, type: value });
+                if (value === "obstacle" || value === "privacy") onAvoidChange({ ...avoid, type: value });
               }}
               className="w-full"
             >
-              <TabsList
-                variant="filled"
-                size="sm"
-                width="full"
-                aria-label="Exclusion zone type"
-              >
+              <TabsList variant="filled" size="sm" width="full" aria-label="Exclusion zone type">
                 <TabsTab value="obstacle">Obstacle</TabsTab>
                 <TabsTab value="privacy">People / Privacy</TabsTab>
               </TabsList>
             </Tabs>
             <FieldRoot data-testid="ms-slider-field">
-              <FieldLabel
-                id={`${fieldId}-zone-height`}
-                data-testid="ms-slider-label"
-              >
+              <FieldLabel id={`${fieldId}-zone-height`} data-testid="ms-slider-label">
                 {`Zone height (${distanceUnit(unitSystem)})`}
               </FieldLabel>
-              <div
-                className="flex w-full items-center gap-2"
-                data-testid="ms-slider-row"
-              >
-                <div
-                  className="flex-[1_1_auto] flex items-center min-w-0"
-                  data-testid="ms-slider-track-wrap"
-                >
+              <div className="flex w-full items-center gap-2" data-testid="ms-slider-row">
+                <div className="flex-[1_1_auto] flex items-center min-w-0" data-testid="ms-slider-track-wrap">
                   <Slider
                     value={distanceToDisplay(avoid.heightM, unitSystem)}
                     min={distanceToDisplay(1, unitSystem)}
@@ -339,27 +277,19 @@ export function ZoneDraftPanel({
                       if (typeof value === "number")
                         onAvoidChange({
                           ...avoid,
-                          heightM: Math.max(
-                            1,
-                            distanceFromDisplay(value, unitSystem),
-                          ),
+                          heightM: Math.max(1, distanceFromDisplay(value, unitSystem)),
                         });
                     }}
                   >
                     <SliderControl>
                       <SliderTrack>
                         <SliderIndicator />
-                        <SliderThumb
-                          aria-labelledby={`${fieldId}-zone-height`}
-                        />
+                        <SliderThumb aria-labelledby={`${fieldId}-zone-height`} />
                       </SliderTrack>
                     </SliderControl>
                   </Slider>
                 </div>
-                <div
-                  className="grow-0 shrink-0 basis-17"
-                  data-testid="ms-slider-val-box"
-                >
+                <div className="grow-0 shrink-0 basis-17" data-testid="ms-slider-val-box">
                   <NumberField
                     value={distanceToDisplay(avoid.heightM, unitSystem)}
                     min={distanceToDisplay(1, unitSystem)}
@@ -375,10 +305,7 @@ export function ZoneDraftPanel({
                             distanceFromDisplay(
                               Math.min(
                                 distanceToDisplay(150, unitSystem),
-                                Math.max(
-                                  distanceToDisplay(1, unitSystem),
-                                  value,
-                                ),
+                                Math.max(distanceToDisplay(1, unitSystem), value),
                               ),
                               unitSystem,
                             ),
@@ -387,28 +314,17 @@ export function ZoneDraftPanel({
                       }
                     }}
                   >
-                    <NumberFieldInput
-                      aria-labelledby={`${fieldId}-zone-height`}
-                    />
+                    <NumberFieldInput aria-labelledby={`${fieldId}-zone-height`} />
                   </NumberField>
                 </div>
               </div>
             </FieldRoot>
             <FieldRoot data-testid="ms-slider-field">
-              <FieldLabel
-                id={`${fieldId}-flight-clearance`}
-                data-testid="ms-slider-label"
-              >
+              <FieldLabel id={`${fieldId}-flight-clearance`} data-testid="ms-slider-label">
                 {`Flight clearance (${distanceUnit(unitSystem)})`}
               </FieldLabel>
-              <div
-                className="flex w-full items-center gap-2"
-                data-testid="ms-slider-row"
-              >
-                <div
-                  className="flex-[1_1_auto] flex items-center min-w-0"
-                  data-testid="ms-slider-track-wrap"
-                >
+              <div className="flex w-full items-center gap-2" data-testid="ms-slider-row">
+                <div className="flex-[1_1_auto] flex items-center min-w-0" data-testid="ms-slider-track-wrap">
                   <Slider
                     value={distanceToDisplay(avoid.clearanceM, unitSystem)}
                     min={distanceToDisplay(0, unitSystem)}
@@ -419,27 +335,19 @@ export function ZoneDraftPanel({
                       if (typeof value === "number")
                         onAvoidChange({
                           ...avoid,
-                          clearanceM: Math.max(
-                            0,
-                            distanceFromDisplay(value, unitSystem),
-                          ),
+                          clearanceM: Math.max(0, distanceFromDisplay(value, unitSystem)),
                         });
                     }}
                   >
                     <SliderControl>
                       <SliderTrack>
                         <SliderIndicator />
-                        <SliderThumb
-                          aria-labelledby={`${fieldId}-flight-clearance`}
-                        />
+                        <SliderThumb aria-labelledby={`${fieldId}-flight-clearance`} />
                       </SliderTrack>
                     </SliderControl>
                   </Slider>
                 </div>
-                <div
-                  className="grow-0 shrink-0 basis-17"
-                  data-testid="ms-slider-val-box"
-                >
+                <div className="grow-0 shrink-0 basis-17" data-testid="ms-slider-val-box">
                   <NumberField
                     value={distanceToDisplay(avoid.clearanceM, unitSystem)}
                     min={distanceToDisplay(0, unitSystem)}
@@ -455,10 +363,7 @@ export function ZoneDraftPanel({
                             distanceFromDisplay(
                               Math.min(
                                 distanceToDisplay(50, unitSystem),
-                                Math.max(
-                                  distanceToDisplay(0, unitSystem),
-                                  value,
-                                ),
+                                Math.max(distanceToDisplay(0, unitSystem), value),
                               ),
                               unitSystem,
                             ),
@@ -467,9 +372,7 @@ export function ZoneDraftPanel({
                       }
                     }}
                   >
-                    <NumberFieldInput
-                      aria-labelledby={`${fieldId}-flight-clearance`}
-                    />
+                    <NumberFieldInput aria-labelledby={`${fieldId}-flight-clearance`} />
                   </NumberField>
                 </div>
               </div>
@@ -479,8 +382,8 @@ export function ZoneDraftPanel({
           <p className="m-0 text-sm text-muted-foreground leading-[1.5]">
             {kind === "inclusion"
               ? "The drone must stay inside this boundary for the full mission."
-              : "The drone may fly over this boundary, but cannot land inside it."}
-            {" "}{pointCount} point{pointCount === 1 ? "" : "s"} placed. Close and commit the polygon when it is valid.
+              : "The drone may fly over this boundary, but cannot land inside it."}{" "}
+            {pointCount} point{pointCount === 1 ? "" : "s"} placed. Close and commit the polygon when it is valid.
           </p>
         )}
       </div>
@@ -488,12 +391,7 @@ export function ZoneDraftPanel({
         <Button size="sm" variant="outline" onClick={onCancel}>
           Cancel
         </Button>
-        <Button
-          size="sm"
-          variant="default"
-          onClick={onCommit}
-          disabled={!canCommit}
-        >
+        <Button size="sm" variant="default" onClick={onCommit} disabled={!canCommit}>
           {`Commit ${kind === "area" ? "area" : kind === "avoid" ? "exclusion zone" : kind === "inclusion" ? "inclusion zone" : "no landing zone"}`}
         </Button>
       </footer>

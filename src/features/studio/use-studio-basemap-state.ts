@@ -42,13 +42,7 @@ export function useStudioBasemapState({
     };
     media.addEventListener("change", handleSystemThemeChange);
     return () => media.removeEventListener("change", handleSystemThemeChange);
-  }, [
-    active,
-    hasMapSceneLayer,
-    savedBasemapStyle,
-    setBasemapStyle,
-    themePreference,
-  ]);
+  }, [active, hasMapSceneLayer, savedBasemapStyle, setBasemapStyle, themePreference]);
 
   const defaultBasemapStyle = hasMapSceneLayer
     ? "basic"
@@ -58,8 +52,5 @@ export function useStudioBasemapState({
         : "light"
       : themePreference;
 
-  return (
-    hasSavedMission &&
-    basemapStyle !== (savedBasemapStyle ?? defaultBasemapStyle)
-  );
+  return hasSavedMission && basemapStyle !== (savedBasemapStyle ?? defaultBasemapStyle);
 }

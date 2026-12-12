@@ -36,10 +36,7 @@ export default function AddressSearchControls({
   } = controller;
 
   return (
-    <div
-      className=" relative self-end flex flex-col items-end max-w-full gap-1"
-      data-testid="ms-address-search-group"
-    >
+    <div className=" relative self-end flex flex-col items-end max-w-full gap-1" data-testid="ms-address-search-group">
       <Toolbar
         orientation="horizontal"
         aria-label="Address search"
@@ -50,26 +47,17 @@ export default function AddressSearchControls({
           .filter(Boolean)
           .join(" ")}
       >
-        <ToolbarGroup
-          className=" w-full min-w-0 gap-1"
-          data-testid="ms-address-search-items"
-        >
+        <ToolbarGroup className=" w-full min-w-0 gap-1" data-testid="ms-address-search-items">
           <MapControlTooltip
-            label={
-              addressSearchOpen ? "Search address" : "Search map by address"
-            }
+            label={addressSearchOpen ? "Search address" : "Search map by address"}
             trigger={
               <ToolbarButton
                 ref={addressTriggerRef}
                 type="button"
                 size="icon"
-                aria-label={
-                  addressSearchOpen ? "Search address" : "Open address search"
-                }
+                aria-label={addressSearchOpen ? "Search address" : "Open address search"}
                 aria-expanded={addressSearchOpen}
-                aria-controls={
-                  addressSearchOpen ? "ms-address-search-input" : undefined
-                }
+                aria-controls={addressSearchOpen ? "ms-address-search-input" : undefined}
                 disabled={addressSearching}
                 onClick={() => {
                   if (addressSearchOpen) {
@@ -96,11 +84,7 @@ export default function AddressSearchControls({
                 role="combobox"
                 aria-autocomplete="list"
                 aria-expanded={addressSuggestionsOpen}
-                aria-controls={
-                  addressSuggestionsOpen
-                    ? "ms-address-suggestions-list"
-                    : undefined
-                }
+                aria-controls={addressSuggestionsOpen ? "ms-address-suggestions-list" : undefined}
                 aria-activedescendant={
                   activeAddressSuggestionIndex >= 0
                     ? `ms-address-suggestion-${activeAddressSuggestionIndex}`
@@ -137,13 +121,8 @@ export default function AddressSearchControls({
                   if (event.key === "ArrowDown" && addressSuggestions.length) {
                     event.preventDefault();
                     setAddressSuggestionsOpen(true);
-                    setActiveAddressSuggestionIndex(
-                      (index) => (index + 1) % addressSuggestions.length,
-                    );
-                  } else if (
-                    event.key === "ArrowUp" &&
-                    addressSuggestions.length
-                  ) {
+                    setActiveAddressSuggestionIndex((index) => (index + 1) % addressSuggestions.length);
+                  } else if (event.key === "ArrowUp" && addressSuggestions.length) {
                     event.preventDefault();
                     setAddressSuggestionsOpen(true);
                     setActiveAddressSuggestionIndex((index) =>
@@ -151,19 +130,13 @@ export default function AddressSearchControls({
                     );
                   } else if (event.key === "Enter") {
                     event.preventDefault();
-                    if (
-                      addressSuggestionsOpen &&
-                      activeAddressSuggestionIndex >= 0
-                    )
-                      selectAddressSuggestion(
-                        addressSuggestions[activeAddressSuggestionIndex],
-                      );
+                    if (addressSuggestionsOpen && activeAddressSuggestionIndex >= 0)
+                      selectAddressSuggestion(addressSuggestions[activeAddressSuggestionIndex]);
                     else void searchAddress();
                   } else if (event.key === "Escape") {
                     event.preventDefault();
                     event.stopPropagation();
-                    if (addressSuggestionsOpen)
-                      setAddressSuggestionsOpen(false);
+                    if (addressSuggestionsOpen) setAddressSuggestionsOpen(false);
                     else {
                       closeAddressSearch({ focusTrigger: true });
                       onAnnounce("Address search closed.");

@@ -26,11 +26,7 @@ export type MissionReportRun = {
 };
 
 export type DemoMissionCase =
-  | "construction-progress"
-  | "flood-impact"
-  | "bridge-inspection"
-  | "erosion-survey"
-  | "interrupted-survey";
+  "construction-progress" | "flood-impact" | "bridge-inspection" | "erosion-survey" | "interrupted-survey";
 
 export function formatMissionRunLabel(run: Pick<MissionReportRun, "runName">) {
   return run.runName;
@@ -54,8 +50,7 @@ type EvidenceCompleteness = {
 type EvidenceAvailability = {
   state: "available" | "partial" | "none";
   files: string;
-  integrityState:
-    "verified" | "issues" | "not_checked" | "not_provided" | "no_files";
+  integrityState: "verified" | "issues" | "not_checked" | "not_provided" | "no_files";
   integrity: string;
 };
 
@@ -88,10 +83,7 @@ export type MissionInsightSample = {
   files: ReadonlyArray<readonly [string, number]>;
 };
 
-export const missionInsightSamples: Record<
-  MissionInsightSample["key"],
-  MissionInsightSample
-> = {
+export const missionInsightSamples: Record<MissionInsightSample["key"], MissionInsightSample> = {
   "simulation-succeeded": {
     key: "simulation-succeeded",
     runLabel: "Sim run - 09292026-144239",
@@ -103,8 +95,7 @@ export const missionInsightSamples: Record<
     vehicle: "sim-drone-01",
     source: "SkyTrack Desktop",
     missionLogicFile: "plan.json",
-    missionLogicDescription:
-      "26 planned waypoints · 2 scan areas · return home enabled",
+    missionLogicDescription: "26 planned waypoints · 2 scan areas · return home enabled",
     outcomeTitle: "Mission completed",
     outcome: "All 8 waypoints reached · landed 0.04 m from pad",
     evidenceCompleteness: {
@@ -128,8 +119,7 @@ export const missionInsightSamples: Record<
       ["Closest stop to obstacle", "0.59 m"],
       ["Replay-recorded warnings", "8"],
     ],
-    replayDescription:
-      "96 position samples · 44 airborne depth frames · 86 events",
+    replayDescription: "96 position samples · 44 airborne depth frames · 86 events",
     issuesSummary: "1 warning",
     issueTotal: 1,
     issues: [
@@ -168,8 +158,7 @@ export const missionInsightSamples: Record<
     missionLogicFile: "script.py",
     missionLogicDescription: "31 lines · skytrack_autonomy 1.4.0",
     outcomeTitle: "Runtime error · Approach person 2 timed out at 78.2 s",
-    outcome:
-      "4 of 6 waypoints reached · no touchdown (last position 5.6, 5.1 m)",
+    outcome: "4 of 6 waypoints reached · no touchdown (last position 5.6, 5.1 m)",
     evidenceCompleteness: {
       state: "incomplete",
       summary: "Some required outputs are incomplete",
@@ -179,8 +168,7 @@ export const missionInsightSamples: Record<
       state: "partial",
       files: "14 of 15 files are on this device · 1 file missing",
       integrityState: "issues",
-      integrity:
-        "Manifest signature valid · 13 files match · 1 file is smaller than recorded · 1 file not found",
+      integrity: "Manifest signature valid · 13 files match · 1 file is smaller than recorded · 1 file not found",
     },
     outputs: [rescueLocationsFailed, searchImageSet],
     replayStats: [
@@ -192,10 +180,8 @@ export const missionInsightSamples: Record<
       ["Closest stop to obstacle", "0.59 m"],
       ["Replay-recorded warnings", "8"],
     ],
-    replayDescription:
-      "96 position samples · 44 airborne depth frames · 86 events · 14 dropped events",
-    issuesSummary:
-      "2 errors · 3 warnings · 14 dropped events · top 3 of 5 shown",
+    replayDescription: "96 position samples · 44 airborne depth frames · 86 events · 14 dropped events",
+    issuesSummary: "2 errors · 3 warnings · 14 dropped events · top 3 of 5 shown",
     issueTotal: 5,
     issues: [
       {
@@ -207,8 +193,7 @@ export const missionInsightSamples: Record<
       {
         severity: "Error",
         code: "MODEL_INVOCATION_FAILED",
-        message:
-          "yolo-person 2.1.0 · CUDA out of memory (requested 512 MiB) on image 6",
+        message: "yolo-person 2.1.0 · CUDA out of memory (requested 512 MiB) on image 6",
         time: 58.2,
       },
       {
@@ -266,11 +251,9 @@ export const missionInsightSamples: Record<
     },
     evidenceAvailability: {
       state: "partial",
-      files:
-        "10 of 13 files are on this device · 3 remain on the Mission Computer",
+      files: "10 of 13 files are on this device · 3 remain on the Mission Computer",
       integrityState: "not_checked",
-      integrity:
-        "Manifest signature not checked · 13 files listed, not verified",
+      integrity: "Manifest signature not checked · 13 files listed, not verified",
     },
     outputs: [rescueLocationsReal],
     replayStats: [
@@ -282,8 +265,7 @@ export const missionInsightSamples: Record<
       ["Closest stop to obstacle", "0.59 m"],
       ["Replay-recorded warnings", "8"],
     ],
-    replayDescription:
-      "96 position samples · 44 airborne depth frames · 86 events",
+    replayDescription: "96 position samples · 44 airborne depth frames · 86 events",
     issuesSummary: "1 warning · 3 files on the Mission Computer",
     issueTotal: 1,
     issues: [
@@ -311,9 +293,7 @@ export const missionInsightSamples: Record<
   },
 };
 
-export function sampleForRun(
-  run: MissionReportRun,
-): MissionInsightSample | null {
+export function sampleForRun(run: MissionReportRun): MissionInsightSample | null {
   if (run.missionId === "m-local-mwgqzezc-101") {
     return {
       ...missionInsightSamples["simulation-succeeded"],
@@ -393,8 +373,7 @@ const demoMissionSamples: Record<DemoMissionCase, MissionInsightSample> = {
     vehicle: "demo-drone-c1",
     source: "SkyTrack Mission Studio",
     missionLogicFile: "construction-survey.json",
-    missionLogicDescription:
-      "18 waypoints · 3 survey blocks · return home enabled",
+    missionLogicDescription: "18 waypoints · 3 survey blocks · return home enabled",
     outcomeTitle: "Survey completed",
     outcome: "3 blocks captured · 12 mapped areas · 42 source images",
     evidenceCompleteness: {
@@ -446,11 +425,9 @@ const demoMissionSamples: Record<DemoMissionCase, MissionInsightSample> = {
     vehicle: "demo-drone-f2",
     source: "SkyTrack Mission Studio",
     missionLogicFile: "flood-survey.json",
-    missionLogicDescription:
-      "15 waypoints · 2 banks surveyed · return home enabled",
+    missionLogicDescription: "15 waypoints · 2 banks surveyed · return home enabled",
     outcomeTitle: "Survey completed with gaps",
-    outcome:
-      "18 impact areas mapped from 40 planned images · 4 images unavailable",
+    outcome: "18 impact areas mapped from 40 planned images · 4 images unavailable",
     evidenceCompleteness: {
       state: "partial",
       summary: "Some results are incomplete",
@@ -507,8 +484,7 @@ const demoMissionSamples: Record<DemoMissionCase, MissionInsightSample> = {
     vehicle: "demo-drone-b3",
     source: "SkyTrack Mission Studio",
     missionLogicFile: "bridge-inspection.json",
-    missionLogicDescription:
-      "22 waypoints · 2 bridge spans · 4 inspection passes",
+    missionLogicDescription: "22 waypoints · 2 bridge spans · 4 inspection passes",
     outcomeTitle: "Inspection completed",
     outcome: "8 mapped inspection areas · 64 images · 2 spans covered",
     evidenceCompleteness: {
@@ -559,8 +535,7 @@ const demoMissionSamples: Record<DemoMissionCase, MissionInsightSample> = {
     vehicle: "demo-drone-e4",
     source: "SkyTrack Mission Studio",
     missionLogicFile: "erosion-survey.json",
-    missionLogicDescription:
-      "14 waypoints · 1.1 km corridor · nadir and oblique passes",
+    missionLogicDescription: "14 waypoints · 1.1 km corridor · nadir and oblique passes",
     outcomeTitle: "Survey completed",
     outcome: "11 mapped erosion areas · 33 images · 1.1 km corridor covered",
     evidenceCompleteness: {
@@ -611,11 +586,9 @@ const demoMissionSamples: Record<DemoMissionCase, MissionInsightSample> = {
     vehicle: "demo-drone-i5",
     source: "SkyTrack Mission Studio",
     missionLogicFile: "corridor-survey.json",
-    missionLogicDescription:
-      "12 waypoints · 3 planned segments · return home enabled",
+    missionLogicDescription: "12 waypoints · 3 planned segments · return home enabled",
     outcomeTitle: "Survey interrupted",
-    outcome:
-      "Run stopped before any mapped areas or output files were produced",
+    outcome: "Run stopped before any mapped areas or output files were produced",
     evidenceCompleteness: {
       state: "none",
       summary: "No mission results were produced before the run stopped",

@@ -56,12 +56,7 @@ export function WorldEditPanels({
   const setSpawn = (key: keyof WorldVec3, value: number) =>
     onChange({ ...params, spawnM: { ...params.spawnM, [key]: value } });
   const geo = params.geo ?? { lat: 0, lon: 0, altM: 0, northDeg: 0 };
-  const field = (
-    label: string,
-    value: number,
-    change: (value: number) => void,
-    inputStep = "any",
-  ) => (
+  const field = (label: string, value: number, change: (value: number) => void, inputStep = "any") => (
     <FieldRoot key={label}>
       <FieldLabel>{label}</FieldLabel>
       <FieldControl
@@ -102,9 +97,7 @@ export function WorldEditPanels({
       </h2>
       {step === "ground" ? (
         <>
-          <p className="text-sm text-muted-foreground">
-            Align the floor plane and set its height in the Z-up frame.
-          </p>
+          <p className="text-sm text-muted-foreground">Align the floor plane and set its height in the Z-up frame.</p>
           <Button variant="outline" disabled={detecting} onClick={onDetect}>
             {detecting ? "Detecting ground…" : "Detect ground"}
           </Button>
@@ -114,10 +107,7 @@ export function WorldEditPanels({
             </Alert>
           ) : null}
           {candidates.length ? (
-            <ul
-              className="m-0 flex list-none flex-col gap-2 p-0"
-              aria-label="Ground candidates"
-            >
+            <ul className="m-0 flex list-none flex-col gap-2 p-0" aria-label="Ground candidates">
               {candidates.map((candidate) => {
                 const selected = candidate.id === params.selectedCandidateId;
                 return (
@@ -135,14 +125,11 @@ export function WorldEditPanels({
                         <span className="flex flex-col items-start">
                           <strong>{candidate.label}</strong>
                           <span className="text-xs text-muted-foreground">
-                            {candidate.pointCount.toLocaleString()} points ·{" "}
-                            {candidate.quality}
+                            {candidate.pointCount.toLocaleString()} points · {candidate.quality}
                           </span>
                         </span>
                       </span>
-                      {selected ? (
-                        <Badge count="Floor" status="success" size="sm" />
-                      ) : null}
+                      {selected ? <Badge count="Floor" status="success" size="sm" /> : null}
                     </Button>
                   </li>
                 );
@@ -150,23 +137,14 @@ export function WorldEditPanels({
             </ul>
           ) : null}
           <div className="grid grid-cols-2 gap-3">
-            {field("Ground tilt (°)", params.groundTiltDeg, (value) =>
-              set("groundTiltDeg", value),
-            )}
-            {field("Ground height (m)", params.groundOffsetZ, (value) =>
-              set("groundOffsetZ", value),
-            )}
+            {field("Ground tilt (°)", params.groundTiltDeg, (value) => set("groundTiltDeg", value))}
+            {field("Ground height (m)", params.groundOffsetZ, (value) => set("groundOffsetZ", value))}
           </div>
           <Button
             variant="outline"
             onClick={() => {
-              const selected = candidates.find(
-                (candidate) => candidate.id === params.selectedCandidateId,
-              );
-              set(
-                "groundOffsetZ",
-                selected ? -selected.offsetZ * params.scale : 0,
-              );
+              const selected = candidates.find((candidate) => candidate.id === params.selectedCandidateId);
+              set("groundOffsetZ", selected ? -selected.offsetZ * params.scale : 0);
             }}
           >
             Set to Z = 0
@@ -176,20 +154,14 @@ export function WorldEditPanels({
       ) : null}
       {step === "spawn" ? (
         <>
-          <p className="text-sm text-muted-foreground">
-            Click the viewport or enter the default spawn coordinates.
-          </p>
+          <p className="text-sm text-muted-foreground">Click the viewport or enter the default spawn coordinates.</p>
           <div className="grid grid-cols-3 gap-2">
             {field("X (m)", params.spawnM.x, (value) => setSpawn("x", value))}
             {field("Y (m)", params.spawnM.y, (value) => setSpawn("y", value))}
             {field("Z (m)", params.spawnM.z, (value) => setSpawn("z", value))}
           </div>
           <Alert variant={params.spawnHasCollision ? "default" : "destructive"}>
-            <AlertTitle>
-              {params.spawnHasCollision
-                ? "Collision surface found"
-                : "No collision surface"}
-            </AlertTitle>
+            <AlertTitle>{params.spawnHasCollision ? "Collision surface found" : "No collision surface"}</AlertTitle>
             <AlertDescription>
               {params.spawnHasCollision
                 ? "Spawn is above a detected surface."
@@ -201,10 +173,7 @@ export function WorldEditPanels({
       ) : null}
       {step === "scale" ? (
         <>
-          <Tabs
-            value={scaleMode}
-            onValueChange={(value) => setScaleMode(value as "two" | "factor")}
-          >
+          <Tabs value={scaleMode} onValueChange={(value) => setScaleMode(value as "two" | "factor")}>
             <TabsList variant="filled">
               <TabsTab value="two">Two points</TabsTab>
               <TabsTab value="factor">Factor</TabsTab>
@@ -212,9 +181,7 @@ export function WorldEditPanels({
           </Tabs>
           {scaleMode === "two" ? (
             <>
-              <p className="text-sm text-muted-foreground">
-                Select Point A and Point B in the viewport.
-              </p>
+              <p className="text-sm text-muted-foreground">Select Point A and Point B in the viewport.</p>
               <p>Point A: {pointLabel(scalePoints[0])}</p>
               <p>Point B: {pointLabel(scalePoints[1])}</p>
               {field("Real distance (m)", realDistance, setRealDistance)}
@@ -224,11 +191,7 @@ export function WorldEditPanels({
               {scalePoints.length === 2 ? (
                 <Button
                   onClick={() => {
-                    const measured = computeScaleFromTwoPoints(
-                      scalePoints[0],
-                      scalePoints[1],
-                      realDistance,
-                    );
+                    const measured = computeScaleFromTwoPoints(scalePoints[0], scalePoints[1], realDistance);
                     scaleTo(params.scale * measured.factor);
                   }}
                 >
@@ -268,33 +231,21 @@ export function WorldEditPanels({
           <p>
             Bounding box: {scaledBbox.x} × {scaledBbox.y} × {scaledBbox.z} m
           </p>
-          <Button onClick={() => onStep("location")}>
-            Continue to Location
-          </Button>
+          <Button onClick={() => onStep("location")}>Continue to Location</Button>
         </>
       ) : null}
       {step === "location" ? (
         <>
           <div className="grid grid-cols-2 gap-3">
-            {field("Latitude", geo.lat, (value) =>
-              set("geo", { ...geo, lat: value }),
-            )}
-            {field("Longitude", geo.lon, (value) =>
-              set("geo", { ...geo, lon: value }),
-            )}
-            {field("Altitude (m)", geo.altM, (value) =>
-              set("geo", { ...geo, altM: value }),
-            )}
-            {field("North offset (°)", geo.northDeg, (value) =>
-              set("geo", { ...geo, northDeg: value }),
-            )}
+            {field("Latitude", geo.lat, (value) => set("geo", { ...geo, lat: value }))}
+            {field("Longitude", geo.lon, (value) => set("geo", { ...geo, lon: value }))}
+            {field("Altitude (m)", geo.altM, (value) => set("geo", { ...geo, altM: value }))}
+            {field("North offset (°)", geo.northDeg, (value) => set("geo", { ...geo, northDeg: value }))}
           </div>
           {!params.geo ? (
             <Alert>
               <AlertTitle>Origin not set</AlertTitle>
-              <AlertDescription>
-                Add the World origin to place it accurately in the scene.
-              </AlertDescription>
+              <AlertDescription>Add the World origin to place it accurately in the scene.</AlertDescription>
             </Alert>
           ) : null}
           <Button onClick={() => onStep("preview")}>Continue to Preview</Button>
@@ -314,23 +265,17 @@ export function WorldEditPanels({
             <dt>Scale</dt>
             <dd>{params.scale}×</dd>
             <dt>Origin</dt>
-            <dd>
-              {params.geo ? `${params.geo.lat}, ${params.geo.lon}` : "Not set"}
-            </dd>
+            <dd>{params.geo ? `${params.geo.lat}, ${params.geo.lon}` : "Not set"}</dd>
           </dl>
           <label className="flex items-center justify-between gap-3">
             <span>Flat ground collision only</span>
             <Switch
               checked={params.flatGroundCollisionOnly}
-              onCheckedChange={(checked) =>
-                set("flatGroundCollisionOnly", checked)
-              }
+              onCheckedChange={(checked) => set("flatGroundCollisionOnly", checked)}
             />
           </label>
           <p className="text-sm">
-            {collision
-              ? "Spawn collision verified."
-              : "Spawn collision needs review before saving."}
+            {collision ? "Spawn collision verified." : "Spawn collision needs review before saving."}
           </p>
         </>
       ) : null}
@@ -345,7 +290,5 @@ function qualityClass(quality: WorldGroundCandidate["quality"]) {
 }
 
 function pointLabel(point?: WorldVec3) {
-  return point
-    ? `${point.x.toFixed(2)}, ${point.y.toFixed(2)}, ${point.z.toFixed(2)}`
-    : "Not selected";
+  return point ? `${point.x.toFixed(2)}, ${point.y.toFixed(2)}, ${point.z.toFixed(2)}` : "Not selected";
 }

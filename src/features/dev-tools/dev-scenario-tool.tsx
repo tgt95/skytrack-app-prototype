@@ -1,13 +1,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "skytrack-ui/button";
-import {
-  Drawer,
-  DrawerBackdrop,
-  DrawerPopup,
-  DrawerPortal,
-  DrawerViewport,
-} from "skytrack-ui/drawer";
+import { Drawer, DrawerBackdrop, DrawerPopup, DrawerPortal, DrawerViewport } from "skytrack-ui/drawer";
 import DevScenarioDrawer from "./dev-scenario-drawer";
 import skyTrackUiLogo from "@/assets/skytrack-logo-outline.svg?raw";
 
@@ -39,10 +33,7 @@ export default function DevScenarioTool() {
       <Drawer open={open} onOpenChange={setOpen} swipeDirection="right">
         <DrawerPortal className="fixed inset-0 z-2147483647">
           <DrawerBackdrop className="z-2147483646" />
-          <DrawerViewport
-            side="right"
-            className="z-2147483647 pointer-events-none"
-          >
+          <DrawerViewport side="right" className="z-2147483647 pointer-events-none">
             <DrawerPopup
               side="right"
               className="pointer-events-auto w-[min(36rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)]"

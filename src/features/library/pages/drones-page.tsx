@@ -1,16 +1,7 @@
-import {
-  ArchiveIcon,
-  MagnifyingGlassIcon,
-  PlusIcon,
-} from "@phosphor-icons/react";
+import { ArchiveIcon, MagnifyingGlassIcon, PlusIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import { Button } from "skytrack-ui/button";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyMedia,
-  EmptyTitle,
-} from "skytrack-ui/empty";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
 import { Input } from "skytrack-ui/input";
 import { PageHeader } from "skytrack-ui/page-header";
 import {
@@ -27,35 +18,21 @@ import {
   SelectValue,
 } from "skytrack-ui/select";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "skytrack-ui/tabs";
-import {
-  DEFAULT_DRONE_GEOMETRY,
-  type DroneGeometry,
-  getDronePayloads,
-} from "@/domain/drone-geometry";
+import { DEFAULT_DRONE_GEOMETRY, type DroneGeometry, getDronePayloads } from "@/domain/drone-geometry";
 import type { WorkspaceDroneProfile } from "@/features/library/database/drone-store";
 import skytrackLogo from "@/assets/skytrack-logo.svg";
 import jensenHuynhAvatar from "@/assets/jensen-huynh-avatar.png";
 import djiAir2sSeedThumbnail from "@/assets/drones/dji-air-2s-card.png";
 import djiMatriceT300SeedThumbnail from "@/assets/drones/dji-matrice-t300-card.png";
-import {
-  DroneArchetypeContext,
-  DronePreview,
-} from "@/features/library/drone-profile/preview/drone-preview";
+import { DroneArchetypeContext, DronePreview } from "@/features/library/drone-profile/preview/drone-preview";
 import { resolveQuadArchetypeShape } from "@/features/library/drone-profile/quad-drone-archetypes";
 import { AvatarLabel } from "@/ui/components/avatar-label";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import { LibraryCardThumbnail } from "@/ui/components/library-card-thumbnail";
 import { canManageDroneProfile } from "../workspace/use-drone-profile-access";
-import {
-  LibraryCardFrame,
-  LibraryPageLayout,
-} from "@/features/library/cards/library-presentation.tsx";
+import { LibraryCardFrame, LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
-import {
-  DEV_SCENARIO_IDS,
-  useDevRouteScenarioEnabled,
-  useDevScenarioEnabled,
-} from "@/shared/dev-scenario-state";
+import { DEV_SCENARIO_IDS, useDevRouteScenarioEnabled, useDevScenarioEnabled } from "@/shared/dev-scenario-state";
 import { seedDroneProfiles } from "@/features/library/database/drone-store-fixtures";
 
 type DroneListCategory = "all" | "members" | "me";
@@ -71,12 +48,7 @@ const EMPTY_SEARCH_SCENARIO_DRONES = seedDroneProfiles();
 const EMPTY_SEARCH_SCENARIO_QUERY = "No matching drones";
 
 function DroneCardOwner({ name }: { name: string }) {
-  const imageSrc =
-    name === "SkyTrack"
-      ? skytrackLogo
-      : name === "Jensen Huynh"
-        ? jensenHuynhAvatar
-        : undefined;
+  const imageSrc = name === "SkyTrack" ? skytrackLogo : name === "Jensen Huynh" ? jensenHuynhAvatar : undefined;
   return <AvatarLabel label={name} imageSrc={imageSrc} />;
 }
 
@@ -92,17 +64,10 @@ function isSkyTrackDroneProfile(drone: WorkspaceDroneProfile) {
 }
 
 function droneOwnerName(drone: WorkspaceDroneProfile) {
-  return (
-    drone.ownerName ||
-    (isSkyTrackDroneProfile(drone) ? "SkyTrack" : "Workspace member")
-  );
+  return drone.ownerName || (isSkyTrackDroneProfile(drone) ? "SkyTrack" : "Workspace member");
 }
 
-function matchesOwnerFilter(
-  drone: WorkspaceDroneProfile,
-  ownerFilter: DroneSourceFilter,
-  currentUserName: string,
-) {
+function matchesOwnerFilter(drone: WorkspaceDroneProfile, ownerFilter: DroneSourceFilter, currentUserName: string) {
   const ownerName = droneOwnerName(drone);
   if (ownerFilter === "all") return true;
   if (ownerFilter === "skytrack") return ownerName === "SkyTrack";
@@ -111,8 +76,7 @@ function matchesOwnerFilter(
 }
 
 function DroneCardThumbnail({ drone }: { drone: WorkspaceDroneProfile }) {
-  const thumbnailDataUrl =
-    drone.appearanceGlbThumbnailDataUrl ?? drone.thumbnailDataUrl;
+  const thumbnailDataUrl = drone.appearanceGlbThumbnailDataUrl ?? drone.thumbnailDataUrl;
   const seedThumbnail =
     drone.id === "dji-matrice-t300" || drone.name === "DJI Matrice T300"
       ? djiMatriceT300SeedThumbnail
@@ -123,10 +87,7 @@ function DroneCardThumbnail({ drone }: { drone: WorkspaceDroneProfile }) {
   const geometry: DroneGeometry = drone.geometry ?? DEFAULT_DRONE_GEOMETRY;
 
   return (
-    <LibraryCardThumbnail
-      className="ms-lib-resource-icon w-full"
-      fallbackArtworkKind="drone"
-    >
+    <LibraryCardThumbnail className="ms-lib-resource-icon w-full" fallbackArtworkKind="drone">
       {thumbnailDataUrl || seedThumbnail ? (
         <img
           src={thumbnailDataUrl ?? seedThumbnail ?? undefined}
@@ -168,11 +129,7 @@ function droneMeta(drone: WorkspaceDroneProfile) {
       <SkyTooltip>
         <span
           className="inline-flex items-center gap-1"
-          aria-label={
-            payload === "Not specified"
-              ? "Payload not specified"
-              : `Payload mass: ${payload}`
-          }
+          aria-label={payload === "Not specified" ? "Payload not specified" : `Payload mass: ${payload}`}
           title="Payload mass"
         >
           <ArchiveIcon aria-hidden="true" className="size-4" />
@@ -198,39 +155,27 @@ export function DronesPage({
   onEdit: (drone: WorkspaceDroneProfile) => void;
   onDelete: (droneId: string) => void;
 }) {
-  const libraryEmptyStateEnabled = useDevScenarioEnabled(
-    DEV_SCENARIO_IDS.libraryEmptyState,
-  );
-  const routeNoSearchResultsScenario = useDevRouteScenarioEnabled(
-    DEV_SCENARIO_IDS.dronesNoSearchResults,
-  );
-  const noSearchResultsScenario =
-    libraryEmptyStateEnabled && routeNoSearchResultsScenario;
+  const libraryEmptyStateEnabled = useDevScenarioEnabled(DEV_SCENARIO_IDS.libraryEmptyState);
+  const routeNoSearchResultsScenario = useDevRouteScenarioEnabled(DEV_SCENARIO_IDS.dronesNoSearchResults);
+  const noSearchResultsScenario = libraryEmptyStateEnabled && routeNoSearchResultsScenario;
   const [category, setCategory] = useState<DroneListCategory>("all");
   const [query, setQuery] = useState("");
   const [source, setSource] = useState<DroneSourceFilter>("all");
   const effectiveDrones = useMemo(() => {
     if (!noSearchResultsScenario || drones.length > 0) return drones;
     return EMPTY_SEARCH_SCENARIO_DRONES.map((drone) =>
-      drone.ownerName === "Tuan Trinh"
-        ? { ...drone, ownerName: currentUserName }
-        : drone,
+      drone.ownerName === "Tuan Trinh" ? { ...drone, ownerName: currentUserName } : drone,
     );
   }, [currentUserName, drones, noSearchResultsScenario]);
-  const effectiveQuery = noSearchResultsScenario
-    ? EMPTY_SEARCH_SCENARIO_QUERY
-    : query;
+  const effectiveQuery = noSearchResultsScenario ? EMPTY_SEARCH_SCENARIO_QUERY : query;
   const visibleDrones = useMemo(() => {
     const normalizedQuery = effectiveQuery.trim().toLocaleLowerCase();
     return effectiveDrones.filter((drone) => {
-      const matchesQuery = drone.name
-        .toLocaleLowerCase()
-        .includes(normalizedQuery);
+      const matchesQuery = drone.name.toLocaleLowerCase().includes(normalizedQuery);
       const matchesCategory =
         category === "all" ||
         (category === "me" && droneOwnerName(drone) === currentUserName) ||
-        (category === "members" &&
-          matchesOwnerFilter(drone, "members", currentUserName));
+        (category === "members" && matchesOwnerFilter(drone, "members", currentUserName));
       const matchesSource = matchesOwnerFilter(drone, source, currentUserName);
       return matchesQuery && matchesCategory && matchesSource;
     });
@@ -238,9 +183,7 @@ export function DronesPage({
   const memberDroneCount = effectiveDrones.filter((drone) =>
     matchesOwnerFilter(drone, "members", currentUserName),
   ).length;
-  const myDroneCount = effectiveDrones.filter(
-    (drone) => droneOwnerName(drone) === currentUserName,
-  ).length;
+  const myDroneCount = effectiveDrones.filter((drone) => droneOwnerName(drone) === currentUserName).length;
 
   return (
     <Tabs
@@ -260,10 +203,7 @@ export function DronesPage({
             className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 px-6 pb-0 pt-5 has-tabs border-b"
             data-testid="ms-lib-page-header-row"
             title={
-              <span
-                id="ms-lib-drones-title"
-                data-testid="ms-lib-page-header-copy"
-              >
+              <span id="ms-lib-drones-title" data-testid="ms-lib-page-header-copy">
                 Drones
               </span>
             }
@@ -339,14 +279,8 @@ export function DronesPage({
               <EmptyMedia className="w-full max-w-[600px] bg-transparent p-0">
                 <LibraryEmptyStateThumbnail kind="drone" />
               </EmptyMedia>
-              <EmptyTitle
-                data-testid="ms-lib-empty-title"
-                role="heading"
-                aria-level={2}
-              >
-                {effectiveDrones.length === 0
-                  ? "No drones yet"
-                  : "No matching drones"}
+              <EmptyTitle data-testid="ms-lib-empty-title" role="heading" aria-level={2}>
+                {effectiveDrones.length === 0 ? "No drones yet" : "No matching drones"}
               </EmptyTitle>
               <EmptyDescription>
                 {effectiveDrones.length === 0

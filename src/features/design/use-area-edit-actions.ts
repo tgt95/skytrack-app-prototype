@@ -43,9 +43,7 @@ export function useAreaEditActions({
     setAreaDraft(nextDraft);
     onPreviewMission({
       ...mission,
-      areas: mission.areas.map((area) =>
-        area.id === areaId ? nextDraft : area,
-      ),
+      areas: mission.areas.map((area) => (area.id === areaId ? nextDraft : area)),
     });
   };
 
@@ -60,9 +58,7 @@ export function useAreaEditActions({
     onCommitPreview(
       {
         ...mission,
-        areas: mission.areas.map((area) =>
-          area.id === areaId ? nextDraft : area,
-        ),
+        areas: mission.areas.map((area) => (area.id === areaId ? nextDraft : area)),
       },
       "Area scan settings committed.",
     );

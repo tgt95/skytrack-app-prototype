@@ -89,9 +89,7 @@ test("resource save closes its editor only after persistence succeeds", () => {
   actions.saveDroneProfile(drone);
   actions.saveWorldProfile(world);
 
-  assert.deepEqual(calls.persistDrone, [
-    { profile: drone, mode: "edit", originalName: "Old drone" },
-  ]);
+  assert.deepEqual(calls.persistDrone, [{ profile: drone, mode: "edit", originalName: "Old drone" }]);
   assert.deepEqual(calls.persistWorld, [{ profile: world, mode: "create" }]);
   assert.equal(calls.closeDrone, 1);
   assert.equal(calls.closeWorld, 1);

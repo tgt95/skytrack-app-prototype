@@ -27,57 +27,42 @@
    not reach the Avoid detour pass, which is owned by `withAvoidDetours` in
    mission-model.ts and always uses the shared `uid`. */
 
-import {
-  actionLabel,
-  getAreaFlightAltitudeM,
-  uid,
-  type StudioMission,
-  type Waypoint
-} from './mission-types'
-import {
-  getMissionRoutes,
-  getMissionSequence,
-  normalizeMissionRoutes,
-  renumber
-} from './mission-sequence'
-import {
-  generateAreaCapturePath,
-  generateAreaScan,
-  type ReconCameraProfile,
-} from './area-scan'
-import { createGimbalAngleAction } from './mission-gimbal'
-import { withAvoidDetours } from './avoid-detour'
+import { actionLabel, getAreaFlightAltitudeM, uid, type StudioMission, type Waypoint } from "./mission-types";
+import { getMissionRoutes, getMissionSequence, normalizeMissionRoutes, renumber } from "./mission-sequence";
+import { generateAreaCapturePath, generateAreaScan, type ReconCameraProfile } from "./area-scan";
+import { createGimbalAngleAction } from "./mission-gimbal";
+import { withAvoidDetours } from "./avoid-detour";
 
 /** Mints identifiers for generated waypoints and camera actions. */
-export type MissionIdFactory = (prefix: string) => string
+export type MissionIdFactory = (prefix: string) => string;
 
 export interface MissionGenerationOptions {
   /** Identifier factory for IDs minted by this module. Defaults to `uid`. */
-  idFactory?: MissionIdFactory
+  idFactory?: MissionIdFactory;
   /** Active drone payload camera specs used for Area scan spacing & capture interval. */
-  cameraProfile?: ReconCameraProfile
+  cameraProfile?: ReconCameraProfile;
 }
 
 /** Cells are 0.1 m wide; a prior waypoint matches a capture point when both
     x and y differ by at most 0.05 m (one cell of slack either way). */
-const PRIOR_CELL_SIZE_M = 10
-const PRIOR_MATCH_TOLERANCE_M = 0.05
+const PRIOR_CELL_SIZE_M = 10;
+const PRIOR_MATCH_TOLERANCE_M = 0.05;
 
 function resolveIdFactory(options?: MissionGenerationOptions): MissionIdFactory {
-  return options?.idFactory ?? uid
+  return options?.idFactory ?? uid;
 }
 
 /** Group prior generated waypoints into 0.1 m cells so a capture point can
     find the closest prior waypoint without scanning the whole list. */
 function indexPriorByCell(prior: Waypoint[]): Map<string, Waypoint[]> {
-  const priorByCell = new Map<string, Waypoint[]>()
+  const priorByCell = new Map<string, Waypoint[]>();
   for (const waypoint of prior) {
-    const key = `${Math.floor(waypoint.x * PRIOR_CELL_SIZE_M)}:${Math.floor(waypoint.y * PRIOR_CELL_SIZE_M)}`
-    const cell = priorByCell.get(key) ?? []
-    cell.push(waypoint)
-    priorByCell.set(key, cell)
+    const key = `${Math.floor(waypoint.x * PRIOR_CELL_SIZE_M)}:${Math.floor(waypoint.y * PRIOR_CELL_SIZE_M)}`;
+    const cell = priorByCell.get(key) ?? [];
+    cell.push(waypoint);
+    priorByCell.set(key, cell);
   }
-  return priorByCell
+  return priorByCell;
 }
 
 /** Find an unused prior waypoint at (x, y), searching the 3x3 cell
@@ -86,23 +71,23 @@ function findPriorAt(
   priorByCell: Map<string, Waypoint[]>,
   reusedPriorIds: Set<string>,
   x: number,
-  y: number
+  y: number,
 ): Waypoint | undefined {
-  const cellX = Math.floor(x * PRIOR_CELL_SIZE_M)
-  const cellY = Math.floor(y * PRIOR_CELL_SIZE_M)
+  const cellX = Math.floor(x * PRIOR_CELL_SIZE_M);
+  const cellY = Math.floor(y * PRIOR_CELL_SIZE_M);
   for (let dx = -1; dx <= 1; dx += 1) {
     for (let dy = -1; dy <= 1; dy += 1) {
-      const candidates = priorByCell.get(`${cellX + dx}:${cellY + dy}`) ?? []
+      const candidates = priorByCell.get(`${cellX + dx}:${cellY + dy}`) ?? [];
       const match = candidates.find(
         (waypoint) =>
           !reusedPriorIds.has(waypoint.id) &&
           Math.abs(waypoint.x - x) <= PRIOR_MATCH_TOLERANCE_M &&
-          Math.abs(waypoint.y - y) <= PRIOR_MATCH_TOLERANCE_M
-      )
-      if (match) return match
+          Math.abs(waypoint.y - y) <= PRIOR_MATCH_TOLERANCE_M,
+      );
+      if (match) return match;
     }
   }
-  return undefined
+  return undefined;
 }
 
 /**
@@ -114,81 +99,73 @@ function findPriorAt(
  * waypoints into the Route/Area block sequence, and renumbers the result.
  * Authored waypoints and Avoid detours are left untouched.
  */
-export function regenerateAreaWaypoints(
-  next: StudioMission,
-  options?: MissionGenerationOptions
-): StudioMission {
-  const idFactory = resolveIdFactory(options)
-  const cameraProfile = options?.cameraProfile
+export function regenerateAreaWaypoints(next: StudioMission, options?: MissionGenerationOptions): StudioMission {
+  const idFactory = resolveIdFactory(options);
+  const cameraProfile = options?.cameraProfile;
   const areas = next.areas.map((area) => ({
     ...area,
     scanLines: generateAreaScan(area, cameraProfile),
-  }))
-  const routeBase = normalizeMissionRoutes({ ...next, areas })
-  const authored = routeBase.waypoints.filter((wp) => !wp.generatedByArea && !wp.generatedByAvoid)
+  }));
+  const routeBase = normalizeMissionRoutes({ ...next, areas });
+  const authored = routeBase.waypoints.filter((wp) => !wp.generatedByArea && !wp.generatedByAvoid);
   const generatedByArea = new Map<string, Waypoint[]>(
     areas.map((area) => {
-      const lines = area.scanLines ?? []
-      const prior = next.waypoints.filter((wp) => wp.generatedByArea === area.id)
-      const points = generateAreaCapturePath(area, lines, cameraProfile)
-      const autoAddPhotoCapture =
-        routeBase.worldType === '2D' && area.reconnaissance?.enabled === true
-      const reusedPriorIds = new Set<string>()
-      const priorByCell = indexPriorByCell(prior)
-      const areaFlightAltM = getAreaFlightAltitudeM(area, routeBase.takeoffAltM, routeBase.worldType ?? '3D')
+      const lines = area.scanLines ?? [];
+      const prior = next.waypoints.filter((wp) => wp.generatedByArea === area.id);
+      const points = generateAreaCapturePath(area, lines, cameraProfile);
+      const autoAddPhotoCapture = routeBase.worldType === "2D" && area.reconnaissance?.enabled === true;
+      const reusedPriorIds = new Set<string>();
+      const priorByCell = indexPriorByCell(prior);
+      const areaFlightAltM = getAreaFlightAltitudeM(area, routeBase.takeoffAltM, routeBase.worldType ?? "3D");
       const waypoints = points.map((p, index) => {
-        const x = Math.round(p.x * 100) / 100
-        const y = Math.round(p.y * 100) / 100
-        const matchedPrior = findPriorAt(priorByCell, reusedPriorIds, x, y)
-        const indexedPrior =
-          prior[index] && !reusedPriorIds.has(prior[index].id) ? prior[index] : undefined
-        const reusedId = matchedPrior?.id ?? indexedPrior?.id
-        if (reusedId) reusedPriorIds.add(reusedId)
-        const altitudeOverrideM = matchedPrior?.altitudeOverrideM
-        const hasAltitudeOverride = Number.isFinite(altitudeOverrideM)
-        const matchedActions = matchedPrior?.actions ?? []
-        const photoActions = matchedActions.filter((action) => action.kind === 'photo')
-        const actions = p.capturePhoto && autoAddPhotoCapture
-          ? photoActions.length > 0
-            ? matchedActions
-            : [...matchedActions, { id: idFactory('act'), kind: 'photo' as const, label: actionLabel('photo') }]
-          : p.capturePhoto
-            ? matchedActions
-            : matchedActions.filter((action) => action.kind !== 'photo')
-        const hasGimbalSetup = matchedActions.some((action) => action.kind === 'gimbal-angle')
-        const finalActions = index === 0 && autoAddPhotoCapture && !hasGimbalSetup
-          ? [createGimbalAngleAction(
-            idFactory('act'),
-            area.reconnaissance?.gimbalPitchDeg ?? -90
-          ), ...actions]
-          : actions
+        const x = Math.round(p.x * 100) / 100;
+        const y = Math.round(p.y * 100) / 100;
+        const matchedPrior = findPriorAt(priorByCell, reusedPriorIds, x, y);
+        const indexedPrior = prior[index] && !reusedPriorIds.has(prior[index].id) ? prior[index] : undefined;
+        const reusedId = matchedPrior?.id ?? indexedPrior?.id;
+        if (reusedId) reusedPriorIds.add(reusedId);
+        const altitudeOverrideM = matchedPrior?.altitudeOverrideM;
+        const hasAltitudeOverride = Number.isFinite(altitudeOverrideM);
+        const matchedActions = matchedPrior?.actions ?? [];
+        const photoActions = matchedActions.filter((action) => action.kind === "photo");
+        const actions =
+          p.capturePhoto && autoAddPhotoCapture
+            ? photoActions.length > 0
+              ? matchedActions
+              : [...matchedActions, { id: idFactory("act"), kind: "photo" as const, label: actionLabel("photo") }]
+            : p.capturePhoto
+              ? matchedActions
+              : matchedActions.filter((action) => action.kind !== "photo");
+        const hasGimbalSetup = matchedActions.some((action) => action.kind === "gimbal-angle");
+        const finalActions =
+          index === 0 && autoAddPhotoCapture && !hasGimbalSetup
+            ? [createGimbalAngleAction(idFactory("act"), area.reconnaissance?.gimbalPitchDeg ?? -90), ...actions]
+            : actions;
         const waypoint: Waypoint = {
-          id: reusedId ?? idFactory('wp'),
+          id: reusedId ?? idFactory("wp"),
           seq: 0,
           x,
           y,
           z: hasAltitudeOverride ? (altitudeOverrideM as number) : areaFlightAltM,
           ...(hasAltitudeOverride ? { altitudeOverrideM: altitudeOverrideM as number } : {}),
           actions: finalActions,
-          generatedByArea: area.id
-        }
-        return waypoint
-      })
-      return [area.id, waypoints] as const
-    })
-  )
+          generatedByArea: area.id,
+        };
+        return waypoint;
+      });
+      return [area.id, waypoints] as const;
+    }),
+  );
   const authoredByRoute = new Map<string, Waypoint[]>(
     getMissionRoutes(routeBase).map((route, index) => [
       route.id,
-      authored.filter((waypoint) => waypoint.routeId === route.id || (!waypoint.routeId && index === 0))
-    ])
-  )
+      authored.filter((waypoint) => waypoint.routeId === route.id || (!waypoint.routeId && index === 0)),
+    ]),
+  );
   const ordered = getMissionSequence({ ...routeBase, areas }).flatMap((item) =>
-    item.type === 'route'
-      ? authoredByRoute.get(item.id) ?? []
-      : generatedByArea.get(item.id) ?? []
-  )
-  return { ...routeBase, areas, waypoints: renumber(ordered) }
+    item.type === "route" ? (authoredByRoute.get(item.id) ?? []) : (generatedByArea.get(item.id) ?? []),
+  );
+  return { ...routeBase, areas, waypoints: renumber(ordered) };
 }
 
 /**
@@ -196,7 +173,10 @@ export function regenerateAreaWaypoints(
  * current authored + Area route, reusing prior detour IDs per Avoid.
  */
 export function refreshAvoidDetours(next: StudioMission, priors: StudioMission): StudioMission {
-  return withAvoidDetours(next, priors.waypoints.filter((wp) => wp.generatedByAvoid))
+  return withAvoidDetours(
+    next,
+    priors.waypoints.filter((wp) => wp.generatedByAvoid),
+  );
 }
 
 /**
@@ -206,7 +186,7 @@ export function refreshAvoidDetours(next: StudioMission, priors: StudioMission):
 export function recomputeGeneratedMission(
   next: StudioMission,
   priors: StudioMission,
-  options?: MissionGenerationOptions
+  options?: MissionGenerationOptions,
 ): StudioMission {
-  return refreshAvoidDetours(regenerateAreaWaypoints(next, options), priors)
+  return refreshAvoidDetours(regenerateAreaWaypoints(next, options), priors);
 }

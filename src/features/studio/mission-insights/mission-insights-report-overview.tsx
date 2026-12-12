@@ -1,25 +1,7 @@
 import { type MissionInsightSample } from "./mission-insights-data";
-import {
-  DetailSection,
-  MissionInsightsRunSummary,
-  MissionInsightsTopIssues,
-} from "./mission-insights-page-sections";
-import {
-  type ChartConfig,
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "skytrack-ui/chart";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Pie,
-  PieChart,
-  Cell,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { DetailSection, MissionInsightsRunSummary, MissionInsightsTopIssues } from "./mission-insights-page-sections";
+import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "skytrack-ui/chart";
+import { Bar, BarChart, CartesianGrid, Pie, PieChart, Cell, XAxis, YAxis } from "recharts";
 import { CaretRightIcon } from "@phosphor-icons/react";
 import { MissionInsightsFlightReplay } from "./mission-insights-flight-replay";
 import { MissionInsightsOverviewOutputsFiles } from "./mission-insights-overview-outputs-files";
@@ -63,10 +45,7 @@ export function OverviewTab({
   return (
     <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-12">
       <div className="flex min-w-0 flex-col overflow-hidden rounded-(--radius) border border-border bg-card shadow-xs xl:col-span-7 2xl:col-span-8">
-        <MissionInsightsRunSummary
-          sample={sample}
-          className="rounded-none !border-0 !shadow-none"
-        />
+        <MissionInsightsRunSummary sample={sample} className="rounded-none !border-0 !shadow-none" />
         <MissionInsightsTopIssues
           sample={sample}
           onViewIssue={onOpenIssue}
@@ -99,12 +78,7 @@ export function OverviewTab({
             />
           </div>
           <div className="xl:border-l xl:border-border xl:pl-6">
-            <CategoryChart
-              title="Files by type"
-              rows={sample.files}
-              unit="Files"
-              chartType="bar"
-            />
+            <CategoryChart title="Files by type" rows={sample.files} unit="Files" chartType="bar" />
           </div>
         </div>
       </DetailSection>
@@ -150,71 +124,50 @@ export function CategoryChart({
   const config: ChartConfig = {
     count: { label: unit, color: "var(--chart-1)" },
   };
-  const palette = [
-    "var(--chart-1)",
-    "var(--chart-2)",
-    "var(--chart-3)",
-    "var(--chart-4)",
-  ];
+  const palette = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"];
   const statusRows = ["Completed", "Failed"].map(
-    (status) =>
-      rows.find(([name]) => name.toLowerCase() === status.toLowerCase()) ??
-      ([status, 0] as const),
+    (status) => rows.find(([name]) => name.toLowerCase() === status.toLowerCase()) ?? ([status, 0] as const),
   );
 
   return (
-    <section
-      className={`flex min-w-0 flex-col ${compact ? "gap-2" : "gap-3"}`}
-      aria-label={title}
-    >
-      <div
-        className={`m-0 font-medium text-foreground ${compact ? "text-base" : "h6"}`}
-      >
-        {title}
-      </div>
+    <section className={`flex min-w-0 flex-col ${compact ? "gap-2" : "gap-3"}`} aria-label={title}>
+      <div className={`m-0 font-medium text-foreground ${compact ? "text-base" : "h6"}`}>{title}</div>
       {title === "Actions by status" || layout === "cards" ? (
-        <div
-          className={`grid min-w-0 grid-cols-1 ${rows.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}
-        >
-          {(title === "Actions by status" ? statusRows : rows).map(
-            ([status, count], index) => (
-              <div
-                key={status}
-                className={`rounded-none ${index < rows.length - 1 ? "sm:border-r-0" : ""} ${onStatusSelect || onCategorySelect ? "transition-colors hover:bg-accent/40" : ""} bg-card-nested p-4 not-last:border-r border-border`}
-              >
-                {onStatusSelect || onCategorySelect ? (
-                  <button
-                    type="button"
-                    className="flex min-h-42 w-full cursor-pointer flex-col justify-between text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                    onClick={() => {
-                      if (onStatusSelect)
-                        onStatusSelect(status as "Completed" | "Failed");
-                      else onCategorySelect?.(status);
-                    }}
-                    aria-label={`Show ${status.toLocaleLowerCase()} ${unit.toLowerCase()}`}
-                  >
-                    <span className="h2 tabular-nums">{count}</span>
-                    <span className="flex items-center justify-between gap-3 text-muted-foreground">
-                      {status}
-                      <CaretRightIcon aria-hidden="true" />
-                    </span>
-                  </button>
-                ) : (
-                  <div className="flex min-h-42 flex-col justify-between">
-                    <span className="h2 tabular-nums">{count}</span>
-                    <span className="text-muted-foreground">{status}</span>
-                  </div>
-                )}
-              </div>
-            ),
-          )}
+        <div className={`grid min-w-0 grid-cols-1 ${rows.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+          {(title === "Actions by status" ? statusRows : rows).map(([status, count], index) => (
+            <div
+              key={status}
+              className={`rounded-none ${index < rows.length - 1 ? "sm:border-r-0" : ""} ${onStatusSelect || onCategorySelect ? "transition-colors hover:bg-accent/40" : ""} bg-card-nested p-4 not-last:border-r border-border`}
+            >
+              {onStatusSelect || onCategorySelect ? (
+                <button
+                  type="button"
+                  className="flex min-h-42 w-full cursor-pointer flex-col justify-between text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  onClick={() => {
+                    if (onStatusSelect) onStatusSelect(status as "Completed" | "Failed");
+                    else onCategorySelect?.(status);
+                  }}
+                  aria-label={`Show ${status.toLocaleLowerCase()} ${unit.toLowerCase()}`}
+                >
+                  <span className="h2 tabular-nums">{count}</span>
+                  <span className="flex items-center justify-between gap-3 text-muted-foreground">
+                    {status}
+                    <CaretRightIcon aria-hidden="true" />
+                  </span>
+                </button>
+              ) : (
+                <div className="flex min-h-42 flex-col justify-between">
+                  <span className="h2 tabular-nums">{count}</span>
+                  <span className="text-muted-foreground">{status}</span>
+                </div>
+              )}
+            </div>
+          ))}
         </div>
       ) : data.length ? (
         <div
           className={`grid min-w-0 grid-cols-1 items-center gap-4 ${
-            chartType === "bar"
-              ? "md:grid-cols-[minmax(0,1.7fr)_minmax(14rem,1fr)]"
-              : "md:grid-cols-2"
+            chartType === "bar" ? "md:grid-cols-[minmax(0,1.7fr)_minmax(14rem,1fr)]" : "md:grid-cols-2"
           }`}
         >
           <ChartContainer
@@ -254,17 +207,10 @@ export function CategoryChart({
                   tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
                   width={32}
                 />
-                <ChartTooltip
-                  content={
-                    <ChartTooltipContent className="rounded-(--radius)" />
-                  }
-                />
+                <ChartTooltip content={<ChartTooltipContent className="rounded-(--radius)" />} />
                 <Bar dataKey="count" radius={[3, 3, 0, 0]}>
                   {data.map((row, index) => (
-                    <Cell
-                      key={row.name}
-                      fill={palette[index % palette.length]}
-                    />
+                    <Cell key={row.name} fill={palette[index % palette.length]} />
                   ))}
                 </Bar>
               </BarChart>
@@ -280,23 +226,14 @@ export function CategoryChart({
                   isAnimationActive={false}
                 >
                   {data.map((row, index) => (
-                    <Cell
-                      key={row.name}
-                      fill={palette[index % palette.length]}
-                    />
+                    <Cell key={row.name} fill={palette[index % palette.length]} />
                   ))}
                 </Pie>
-                <ChartTooltip
-                  content={
-                    <ChartTooltipContent className="rounded-(--radius)" />
-                  }
-                />
+                <ChartTooltip content={<ChartTooltipContent className="rounded-(--radius)" />} />
               </PieChart>
             )}
           </ChartContainer>
-          <ul
-            className={`m-0 flex min-w-0 list-none flex-col p-0 ${compact ? "gap-1 text-sm" : "gap-2"}`}
-          >
+          <ul className={`m-0 flex min-w-0 list-none flex-col p-0 ${compact ? "gap-1 text-sm" : "gap-2"}`}>
             {rows.map(([name, count], index) => (
               <li key={name} className="flex min-w-0 items-center gap-2">
                 <span
@@ -313,9 +250,7 @@ export function CategoryChart({
           </ul>
         </div>
       ) : (
-        <p className="m-0 text-muted-foreground">
-          No {unit.toLowerCase()} values recorded.
-        </p>
+        <p className="m-0 text-muted-foreground">No {unit.toLowerCase()} values recorded.</p>
       )}
     </section>
   );

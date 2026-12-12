@@ -1,10 +1,4 @@
-import {
-  CheckIcon,
-  CopyIcon,
-  PlusIcon,
-  XIcon,
-  MagnifyingGlassIcon,
-} from "@phosphor-icons/react";
+import { CheckIcon, CopyIcon, PlusIcon, XIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "skytrack-ui/button";
 import { Empty, EmptyDescription, EmptyTitle } from "skytrack-ui/empty";
@@ -32,11 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "skytrack-ui/select";
-import {
-  AIModelCardContent,
-  getAIModelPath,
-  type AIModelCardModel,
-} from "@/ui/components/ai-model-card";
+import { AIModelCardContent, getAIModelPath, type AIModelCardModel } from "@/ui/components/ai-model-card";
 import { LibraryCardFrame } from "@/features/library/cards/library-presentation";
 
 type SourceFilter = "all" | "skytrack" | "members" | "me";
@@ -73,9 +63,7 @@ export function AIModelPickerPanel({
   const visibleModels = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase();
     return models.filter((model) => {
-      const matchesQuery = model.name
-        .toLocaleLowerCase()
-        .includes(normalizedQuery);
+      const matchesQuery = model.name.toLocaleLowerCase().includes(normalizedQuery);
       const matchesSource =
         source === "all" ||
         (source === "skytrack" && model.origin === "skytrack") ||
@@ -83,8 +71,7 @@ export function AIModelPickerPanel({
           model.origin !== "skytrack" &&
           model.origin !== "user-upload" &&
           model.uploadedBy !== "You") ||
-        (source === "me" &&
-          (model.origin === "user-upload" || model.uploadedBy === "You"));
+        (source === "me" && (model.origin === "user-upload" || model.uploadedBy === "You"));
       return matchesQuery && matchesSource;
     });
   }, [models, query, source]);
@@ -129,13 +116,7 @@ export function AIModelPickerPanel({
           <Button size="sm" variant="outline" onClick={onImport}>
             <PlusIcon aria-hidden="true" /> Import
           </Button>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            aria-label="Close AI models"
-            title="Close AI models"
-            onClick={onClose}
-          >
+          <Button size="icon-sm" variant="ghost" aria-label="Close AI models" title="Close AI models" onClick={onClose}>
             <XIcon aria-hidden="true" />
           </Button>
         </div>
@@ -145,12 +126,7 @@ export function AIModelPickerPanel({
           startAdornment={<MagnifyingGlassIcon />}
           endAdornment={
             query !== "" && (
-              <Button
-                size="icon-xs"
-                variant="ghost"
-                aria-label="Clear filter"
-                onClick={() => setQuery("")}
-              >
+              <Button size="icon-xs" variant="ghost" aria-label="Clear filter" onClick={() => setQuery("")}>
                 <XIcon />
               </Button>
             )
@@ -171,10 +147,7 @@ export function AIModelPickerPanel({
             }
           }}
         >
-          <SelectTrigger
-            aria-label="Filter AI models by source"
-            className="w-auto"
-          >
+          <SelectTrigger aria-label="Filter AI models by source" className="w-auto">
             <SelectValue />
             <SelectIcon />
           </SelectTrigger>
@@ -197,15 +170,9 @@ export function AIModelPickerPanel({
       <div className="min-h-0 flex-1 overflow-y-auto p-3 pt-0">
         {visibleModels.length === 0 ? (
           <Empty>
-            <EmptyTitle>
-              {models.length === 0
-                ? "No AI models available"
-                : "No matching AI models"}
-            </EmptyTitle>
+            <EmptyTitle>{models.length === 0 ? "No AI models available" : "No matching AI models"}</EmptyTitle>
             <EmptyDescription>
-              {models.length === 0
-                ? "Import a model to add one."
-                : "No AI models match this search and source."}
+              {models.length === 0 ? "Import a model to add one." : "No AI models match this search and source."}
             </EmptyDescription>
           </Empty>
         ) : (
@@ -229,19 +196,12 @@ export function AIModelPickerPanel({
                     selected ? "border-primary" : ""
                   } ${canChangeSelection ? "hover:border-primary" : ""} ${draggingModelId === model.id ? "cursor-grabbing opacity-60" : ""}`}
                   actions={[]}
-                  onOpen={
-                    canChangeSelection
-                      ? () => updateSelection(!selected)
-                      : undefined
-                  }
+                  onOpen={canChangeSelection ? () => updateSelection(!selected) : undefined}
                   draggable
                   onDragStart={(event) => {
                     setDraggingModelId(model.id);
                     event.dataTransfer.effectAllowed = "copy";
-                    event.dataTransfer.setData(
-                      "application/x-skytrack-ai-model-path",
-                      path,
-                    );
+                    event.dataTransfer.setData("application/x-skytrack-ai-model-path", path);
                   }}
                   onDragEnd={() => setDraggingModelId(null)}
                   ariaDisabled={!canChangeSelection}
@@ -283,9 +243,7 @@ export function AIModelPickerPanel({
                         <CheckboxRoot
                           checked={selected}
                           disabled={!canChangeSelection}
-                          onCheckedChange={(checked) =>
-                            updateSelection(checked)
-                          }
+                          onCheckedChange={(checked) => updateSelection(checked)}
                           aria-label={`${selected ? "Selected" : "Select"} ${model.name}`}
                         >
                           <CheckboxIndicator aria-hidden="true">

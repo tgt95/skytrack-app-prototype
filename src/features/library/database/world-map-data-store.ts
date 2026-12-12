@@ -23,26 +23,17 @@ function openDatabase(): Promise<IDBDatabase> {
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => {
       databasePromise = null;
-      reject(
-        new Error(request.error?.message || "Map data storage failed to open."),
-      );
+      reject(new Error(request.error?.message || "Map data storage failed to open."));
     };
     request.onblocked = () => {
       databasePromise = null;
-      reject(
-        new Error(
-          "Map data storage is busy in another tab. Close it and try again.",
-        ),
-      );
+      reject(new Error("Map data storage is busy in another tab. Close it and try again."));
     };
   });
   return databasePromise;
 }
 
-async function withAssetStore<T>(
-  mode: IDBTransactionMode,
-  run: (store: IDBObjectStore) => IDBRequest<T>,
-): Promise<T> {
+async function withAssetStore<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const database = await openDatabase();
   const transaction = database.transaction(STORE_NAME, mode);
   const request = run(transaction.objectStore(STORE_NAME));
@@ -51,31 +42,18 @@ async function withAssetStore<T>(
     request.onsuccess = () => {
       result = request.result;
     };
-    request.onerror = () =>
-      reject(new Error(request.error?.message || "Map data storage failed."));
+    request.onerror = () => reject(new Error(request.error?.message || "Map data storage failed."));
     transaction.oncomplete = () => resolve(result);
-    transaction.onerror = () =>
-      reject(
-        new Error(transaction.error?.message || "Map data storage failed."),
-      );
-    transaction.onabort = () =>
-      reject(
-        new Error(
-          transaction.error?.message || "Map data storage was interrupted.",
-        ),
-      );
+    transaction.onerror = () => reject(new Error(transaction.error?.message || "Map data storage failed."));
+    transaction.onabort = () => reject(new Error(transaction.error?.message || "Map data storage was interrupted."));
   });
 }
 
-export async function saveMapDataAsset(
-  asset: MapDataAsset,
-): Promise<void> {
+export async function saveMapDataAsset(asset: MapDataAsset): Promise<void> {
   await withAssetStore("readwrite", (store) => store.put(asset));
 }
 
-export async function loadMapDataAsset(
-  id: string,
-): Promise<MapDataAsset | null> {
+export async function loadMapDataAsset(id: string): Promise<MapDataAsset | null> {
   return (await withAssetStore("readonly", (store) => store.get(id))) ?? null;
 }
 

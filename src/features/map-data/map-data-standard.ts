@@ -75,7 +75,13 @@ function featureIsBuilding(feature: unknown): feature is Record<string, unknown>
   const kind = feature.geometry.type;
   const properties = feature.properties;
   const building = properties.building ?? properties["building:part"] ?? properties.building_part;
-  return GEOJSON_TYPES.has(String(kind)) && building !== undefined && building !== null && building !== false && building !== "no";
+  return (
+    GEOJSON_TYPES.has(String(kind)) &&
+    building !== undefined &&
+    building !== null &&
+    building !== false &&
+    building !== "no"
+  );
 }
 
 function geometryPolygons(geometry: Record<string, unknown>): unknown[][][] {
@@ -93,44 +99,70 @@ function normalizeVector(collection: unknown, sourceFileName: string): Normalize
     throw new Error(`${sourceFileName} must contain a GeoJSON FeatureCollection.`);
   }
   const features = collection.features;
-  const bounds = boundsOf(features.flatMap((feature) =>
-    record(feature) && record(feature.geometry) ? [feature.geometry.coordinates] : [],
-  ));
+  const bounds = boundsOf(
+    features.flatMap((feature) => (record(feature) && record(feature.geometry) ? [feature.geometry.coordinates] : [])),
+  );
   if (!bounds) throw new Error(`${sourceFileName} has no valid WGS 84 longitude/latitude coordinates.`);
 
-  const buildings = features.filter(featureIsBuilding).slice(0, MAX_FEATURES).flatMap((feature, index) => {
-    const properties = feature.properties as Record<string, unknown>;
-    const polygons = geometryPolygons(feature.geometry as Record<string, unknown>).flatMap((rings) => {
-      const outer = rings[0];
-      if (!Array.isArray(outer) || outer.length < 4 || !outer.every(geographicPair)) return [];
-      const holes = rings.slice(1).filter((ring) => Array.isArray(ring) && ring.length >= 4 && ring.every(geographicPair));
-      return [{ outer, holes }];
+  const buildings = features
+    .filter(featureIsBuilding)
+    .slice(0, MAX_FEATURES)
+    .flatMap((feature, index) => {
+      const properties = feature.properties as Record<string, unknown>;
+      const polygons = geometryPolygons(feature.geometry as Record<string, unknown>).flatMap((rings) => {
+        const outer = rings[0];
+        if (!Array.isArray(outer) || outer.length < 4 || !outer.every(geographicPair)) return [];
+        const holes = rings
+          .slice(1)
+          .filter((ring) => Array.isArray(ring) && ring.length >= 4 && ring.every(geographicPair));
+        return [{ outer, holes }];
+      });
+      if (!polygons.length) return [];
+      const directHeight = asMeters(properties.height ?? properties["building:height"] ?? properties.height_m);
+      const levels = asMeters(properties["building:levels"] ?? properties.levels);
+      const measuredHeight = directHeight ?? (levels === null ? null : levels * 3);
+      const idValue = feature.id ?? properties.id ?? properties.osm_id;
+      const name = properties.name ?? properties["name:en"] ?? "";
+      return [
+        {
+          id:
+            typeof idValue === "string" || typeof idValue === "number"
+              ? String(idValue).slice(0, 128)
+              : `building-${index + 1}`,
+          name: typeof name === "string" ? name.slice(0, 160) : "",
+          height: measuredHeight ?? 10,
+          heightLabel: directHeight !== null ? "review" : levels !== null ? "estimated" : "unknown",
+          polygons: polygons.map((polygon) => ({
+            outer: polygon.outer.map((coordinate) => {
+              const [lon, lat] = coordinate as [number, number];
+              return [
+                Math.round(
+                  (lon - (bounds[0] + bounds[2]) / 2) *
+                    111_320 *
+                    Math.cos((((bounds[1] + bounds[3]) / 2) * Math.PI) / 180) *
+                    100,
+                ) / 100,
+                Math.round((lat - (bounds[1] + bounds[3]) / 2) * 111_320 * 100) / 100,
+              ];
+            }),
+            holes: polygon.holes.map((ring) =>
+              ring.map((coordinate) => {
+                const [lon, lat] = coordinate as [number, number];
+                return [
+                  Math.round(
+                    (lon - (bounds[0] + bounds[2]) / 2) *
+                      111_320 *
+                      Math.cos((((bounds[1] + bounds[3]) / 2) * Math.PI) / 180) *
+                      100,
+                  ) / 100,
+                  Math.round((lat - (bounds[1] + bounds[3]) / 2) * 111_320 * 100) / 100,
+                ];
+              }),
+            ),
+          })),
+        },
+      ];
     });
-    if (!polygons.length) return [];
-    const directHeight = asMeters(properties.height ?? properties["building:height"] ?? properties.height_m);
-    const levels = asMeters(properties["building:levels"] ?? properties.levels);
-    const measuredHeight = directHeight ?? (levels === null ? null : levels * 3);
-    const idValue = feature.id ?? properties.id ?? properties.osm_id;
-    const name = properties.name ?? properties["name:en"] ?? "";
-    return [{
-      id: typeof idValue === "string" || typeof idValue === "number" ? String(idValue).slice(0, 128) : `building-${index + 1}`,
-      name: typeof name === "string" ? name.slice(0, 160) : "",
-      height: measuredHeight ?? 10,
-      heightLabel: directHeight !== null ? "review" : levels !== null ? "estimated" : "unknown",
-      polygons: polygons.map((polygon) => ({
-        outer: polygon.outer.map((coordinate) => {
-          const [lon, lat] = coordinate as [number, number];
-          return [Math.round((lon - (bounds[0] + bounds[2]) / 2) * 111_320 * Math.cos(((bounds[1] + bounds[3]) / 2 * Math.PI) / 180) * 100) / 100,
-            Math.round((lat - (bounds[1] + bounds[3]) / 2) * 111_320 * 100) / 100];
-        }),
-        holes: polygon.holes.map((ring) => ring.map((coordinate) => {
-          const [lon, lat] = coordinate as [number, number];
-          return [Math.round((lon - (bounds[0] + bounds[2]) / 2) * 111_320 * Math.cos(((bounds[1] + bounds[3]) / 2 * Math.PI) / 180) * 100) / 100,
-            Math.round((lat - (bounds[1] + bounds[3]) / 2) * 111_320 * 100) / 100];
-        })),
-      })),
-    }];
-  });
 
   if (!buildings.length) {
     return { content: JSON.stringify(collection), type: "boundary", featureCount: features.length, bbox: bounds };
@@ -180,9 +212,7 @@ export async function normalizeGeoPackage(file: File): Promise<NormalizedStandar
     for (const table of packageFile.getFeatureTables()) {
       const dao = packageFile.getFeatureDao(table);
       if (!dao.isIndexed()) await dao.index();
-      const iterator = dao.queryForGeoJSONIndexedFeaturesWithBoundingBox(
-        new BoundingBox(-180, 180, -90, 90),
-      );
+      const iterator = dao.queryForGeoJSONIndexedFeaturesWithBoundingBox(new BoundingBox(-180, 180, -90, 90));
       for (const feature of iterator) {
         features.push(feature);
         if (features.length >= MAX_FEATURES * 4) break;
@@ -193,7 +223,9 @@ export async function normalizeGeoPackage(file: File): Promise<NormalizedStandar
     return normalizeVector({ type: "FeatureCollection", features }, file.name);
   } catch (error) {
     if (error instanceof Error && error.message.startsWith(file.name)) throw error;
-    throw new Error(`${file.name} could not be read as a GeoPackage. Check that it contains a valid feature layer and coordinate reference system.`);
+    throw new Error(
+      `${file.name} could not be read as a GeoPackage. Check that it contains a valid feature layer and coordinate reference system.`,
+    );
   } finally {
     packageFile?.close();
   }
@@ -208,7 +240,10 @@ function gdalMetadataItem(
   return match?.[1]?.trim().replace(/\0/gu, "") ?? null;
 }
 
-function parseGdalScaleOffset(image: { fileDirectory: { toObject: () => Record<string, unknown> } }): { scale: number; offset: number } {
+function parseGdalScaleOffset(image: { fileDirectory: { toObject: () => Record<string, unknown> } }): {
+  scale: number;
+  offset: number;
+} {
   const item = (name: string) => {
     const value = gdalMetadataItem(image, name);
     const number = value === null ? NaN : Number(value);
@@ -266,10 +301,12 @@ export async function normalizeGeoTIFF(file: File): Promise<NormalizedStandardMa
     const rawGeoKeys = image.getGeoKeys();
     if (!rawGeoKeys) throw new Error("The GeoTIFF is missing its coordinate reference system.");
     const crs = toProj4(rawGeoKeys as GeoKeys);
-    if (!crs.proj4 || Object.keys(crs.errors).length) throw new Error("The GeoTIFF coordinate reference system is not supported.");
+    if (!crs.proj4 || Object.keys(crs.errors).length)
+      throw new Error("The GeoTIFF coordinate reference system is not supported.");
     const projectToWgs84 = proj4(crs.proj4, "EPSG:4326");
     const nativeBounds = image.getBoundingBox();
-    if (nativeBounds.length !== 4 || !nativeBounds.every(Number.isFinite)) throw new Error("The GeoTIFF has no usable georeferenced extent.");
+    if (nativeBounds.length !== 4 || !nativeBounds.every(Number.isFinite))
+      throw new Error("The GeoTIFF has no usable georeferenced extent.");
     const corners = [
       projectToWgs84.forward([nativeBounds[0]!, nativeBounds[1]!]),
       projectToWgs84.forward([nativeBounds[0]!, nativeBounds[3]!]),
@@ -280,14 +317,15 @@ export async function normalizeGeoTIFF(file: File): Promise<NormalizedStandardMa
     if (!bbox) throw new Error("The GeoTIFF extent could not be transformed to WGS 84.");
     // Nearest-neighbor preserves exact NoData sentinels; bilinear would blend
     // them into valid elevations before we can mask and fill those cells.
-    const rasters = await image.readRasters({ width: TERRAIN_GRID_SIZE, height: TERRAIN_GRID_SIZE, resampleMethod: "nearest" });
+    const rasters = await image.readRasters({
+      width: TERRAIN_GRID_SIZE,
+      height: TERRAIN_GRID_SIZE,
+      resampleMethod: "nearest",
+    });
     const band = rasters[0];
     if (!band) throw new Error("The GeoTIFF does not contain an elevation band.");
     const noDataRaw = image.fileDirectory.toObject().GDAL_NODATA;
-    const noData =
-      noDataRaw === undefined
-        ? null
-        : Number(String(noDataRaw).replace(/\0/gu, "").trim());
+    const noData = noDataRaw === undefined ? null : Number(String(noDataRaw).replace(/\0/gu, "").trim());
     const { scale, offset } = parseGdalScaleOffset(image);
     const verticalUnitKey = rawGeoKeys.VerticalUnitsGeoKey;
     const verticalUnitFactor =
@@ -345,6 +383,8 @@ export async function normalizeGeoTIFF(file: File): Promise<NormalizedStandardMa
     };
   } catch (error) {
     if (error instanceof Error && error.message.startsWith(file.name)) throw error;
-    throw new Error(`${file.name} could not be read as a georeferenced elevation GeoTIFF${error instanceof Error ? `: ${error.message}` : "."}`);
+    throw new Error(
+      `${file.name} could not be read as a georeferenced elevation GeoTIFF${error instanceof Error ? `: ${error.message}` : "."}`,
+    );
   }
 }

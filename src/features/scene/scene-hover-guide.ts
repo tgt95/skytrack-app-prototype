@@ -8,10 +8,7 @@
 
 import type { Cartesian3, Viewer } from "cesium";
 import { readMissionDesignPreferences } from "@/shared/mission-design-preferences";
-import {
-  distanceToDisplay,
-  distanceUnit,
-} from "@/shared/measurement-units";
+import { distanceToDisplay, distanceUnit } from "@/shared/measurement-units";
 import { missionOrigin, type StudioMission } from "@/domain/mission-model";
 import {
   enuToLngLat,
@@ -59,22 +56,14 @@ export interface HoverGuide {
 
 export function createHoverGuide(deps: HoverGuideDeps): HoverGuide {
   const { viewer, Cesium, state, visibleGroundHeightAt } = deps;
-  const {
-    missionRef,
-    hoveredWaypointRef,
-    hoveredPhotoRef,
-    selectedPhotoRef,
-    frustumGeomRef,
-  } = state;
+  const { missionRef, hoveredWaypointRef, hoveredPhotoRef, selectedPhotoRef, frustumGeomRef } = state;
 
   /* Shared frustum emphasis writer for the hover and pointer-exit paths
      (Planner setCaptureFrustumEmphasis pattern). Only refs + arguments are
      touched, so long-lived canvas handlers stay fresh. */
   const setPhotoEmphasis = (wpid: string | null, emphasized: boolean) => {
     if (!wpid || viewer.isDestroyed()) return;
-    const hoverFootprint = viewer.entities.getById(
-      `ms-photo-hover-footprint-${wpid}`,
-    );
+    const hoverFootprint = viewer.entities.getById(`ms-photo-hover-footprint-${wpid}`);
     if (hoverFootprint) {
       hoverFootprint.show = emphasized || selectedPhotoRef.current === wpid;
     }
@@ -89,9 +78,7 @@ export function createHoverGuide(deps: HoverGuideDeps): HoverGuide {
     const depth = highlighted
       ? { base: geom.expandedBase, rays: geom.expandedRays, faces: geom.expandedFaces }
       : { base: geom.compactBase, rays: geom.compactRays, faces: geom.compactFaces };
-    const color = Cesium.Color.fromCssColorString(
-      highlighted ? "#ea4335" : "#68d7e2",
-    ).withAlpha(0.92);
+    const color = Cesium.Color.fromCssColorString(highlighted ? "#ea4335" : "#68d7e2").withAlpha(0.92);
     base.polyline.positions = new Cesium.ConstantProperty(depth.base);
     base.polyline.show = new Cesium.ConstantProperty(true);
     base.polyline.material = new Cesium.ColorMaterialProperty(color);
@@ -102,12 +89,8 @@ export function createHoverGuide(deps: HoverGuideDeps): HoverGuide {
     for (let index = 0; index < depth.faces.length; index += 1) {
       const face = viewer.entities.getById(`ms-photo-face-${wpid}-${index}`);
       if (!face?.polygon) continue;
-      face.polygon.hierarchy = new Cesium.ConstantProperty(
-        new Cesium.PolygonHierarchy(depth.faces[index]),
-      );
-      face.polygon.material = new Cesium.ColorMaterialProperty(
-        color.withAlpha(highlighted ? 0.1 : 0.16),
-      );
+      face.polygon.hierarchy = new Cesium.ConstantProperty(new Cesium.PolygonHierarchy(depth.faces[index]));
+      face.polygon.material = new Cesium.ColorMaterialProperty(color.withAlpha(highlighted ? 0.1 : 0.16));
     }
     viewer.scene.requestRender();
   };
@@ -123,12 +106,8 @@ export function createHoverGuide(deps: HoverGuideDeps): HoverGuide {
   const hideWaypointGroundGuide = () => {
     hoveredWaypointRef.current = null;
     const guide = viewer.entities.getById(WAYPOINT_GROUND_GUIDE_ID);
-    const waypointArrow = viewer.entities.getById(
-      WAYPOINT_GROUND_ARROW_WAYPOINT_ID,
-    );
-    const surfaceArrow = viewer.entities.getById(
-      WAYPOINT_GROUND_ARROW_SURFACE_ID,
-    );
+    const waypointArrow = viewer.entities.getById(WAYPOINT_GROUND_ARROW_WAYPOINT_ID);
+    const surfaceArrow = viewer.entities.getById(WAYPOINT_GROUND_ARROW_SURFACE_ID);
     const label = viewer.entities.getById(WAYPOINT_GROUND_LABEL_ID);
     if (guide) guide.show = false;
     if (waypointArrow) waypointArrow.show = false;
@@ -141,28 +120,20 @@ export function createHoverGuide(deps: HoverGuideDeps): HoverGuide {
       hideWaypointGroundGuide();
       return;
     }
-    const waypoint = missionRef.current.waypoints.find(
-      (item) => item.id === id,
-    );
+    const waypoint = missionRef.current.waypoints.find((item) => item.id === id);
     if (!waypoint) {
       hideWaypointGroundGuide();
       return;
     }
     hoveredWaypointRef.current = id;
     const marker = viewer.entities.getById(`ms-wp-${id}`);
-    const markerPosition = marker?.position?.getValue(
-      viewer.clock.currentTime,
-    ) as unknown as Cartesian3 | undefined;
+    const markerPosition = marker?.position?.getValue(viewer.clock.currentTime) as unknown as Cartesian3 | undefined;
     const point =
       markerPosition ??
       (() => {
         const mission = missionRef.current;
         const origin = missionOrigin(mission);
-        const geo = enuToLngLat(
-          waypoint.x,
-          waypoint.y,
-          origin,
-        );
+        const geo = enuToLngLat(waypoint.x, waypoint.y, origin);
         return Cesium.Cartesian3.fromDegrees(
           geo.lng,
           geo.lat,
@@ -180,24 +151,10 @@ export function createHoverGuide(deps: HoverGuideDeps): HoverGuide {
       return;
     }
     const groundHeight = visibleGroundHeightAt(point);
-    const surface = Cesium.Cartesian3.fromRadians(
-      cartographic.longitude,
-      cartographic.latitude,
-      groundHeight,
-    );
+    const surface = Cesium.Cartesian3.fromRadians(cartographic.longitude, cartographic.latitude, groundHeight);
     const linePositions = [point, surface];
-    const guideColor = safeColor(
-      Cesium,
-      themeColor("--primary"),
-      "--primary",
-      0.9,
-    );
-    const arrowColor = safeColor(
-      Cesium,
-      themeColor("--destructive"),
-      "--destructive",
-      0.96,
-    );
+    const guideColor = safeColor(Cesium, themeColor("--primary"), "--primary", 0.9);
+    const arrowColor = safeColor(Cesium, themeColor("--destructive"), "--destructive", 0.96);
     const guide =
       viewer.entities.getById(WAYPOINT_GROUND_GUIDE_ID) ??
       viewer.entities.add({
@@ -225,16 +182,9 @@ export function createHoverGuide(deps: HoverGuideDeps): HoverGuide {
     }
     const height = Math.abs(cartographic.height - groundHeight);
     const centerHeight = (cartographic.height + groundHeight) / 2;
-    const arrowHalfLength = Math.min(
-      height / 2,
-      Math.min(15, Math.max(6, height * 0.25)),
-    );
+    const arrowHalfLength = Math.min(height / 2, Math.min(15, Math.max(6, height * 0.25)));
     const waypointDirection = Math.sign(cartographic.height - groundHeight);
-    const arrowCenter = Cesium.Cartesian3.fromRadians(
-      cartographic.longitude,
-      cartographic.latitude,
-      centerHeight,
-    );
+    const arrowCenter = Cesium.Cartesian3.fromRadians(cartographic.longitude, cartographic.latitude, centerHeight);
     const waypointArrowEnd = Cesium.Cartesian3.fromRadians(
       cartographic.longitude,
       cartographic.latitude,
@@ -275,15 +225,11 @@ export function createHoverGuide(deps: HoverGuideDeps): HoverGuide {
         },
       });
     if (waypointArrow.polyline) {
-      waypointArrow.polyline.positions = new Cesium.ConstantProperty(
-        waypointArrowPositions,
-      );
+      waypointArrow.polyline.positions = new Cesium.ConstantProperty(waypointArrowPositions);
       waypointArrow.show = height > 0.5;
     }
     if (surfaceArrow.polyline) {
-      surfaceArrow.polyline.positions = new Cesium.ConstantProperty(
-        surfaceArrowPositions,
-      );
+      surfaceArrow.polyline.positions = new Cesium.ConstantProperty(surfaceArrowPositions);
       surfaceArrow.show = height > 0.5;
     }
     const label =

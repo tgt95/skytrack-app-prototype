@@ -18,13 +18,7 @@ import { useDevRouteScenarioEnabled } from "@/shared/dev-scenario-state";
 import { formatMegabytes } from "@/shared/file-size";
 import type { WorkspaceWorldRecord } from "../database/workspace-resources-store";
 
-const stages = [
-  "Preparing captures",
-  "Aligning images",
-  "Building geometry",
-  "Generating textures",
-  "Packaging World",
-];
+const stages = ["Preparing captures", "Aligning images", "Building geometry", "Generating textures", "Packaging World"];
 export function WorldReconstructDialog({
   open,
   workspaceId,
@@ -34,10 +28,7 @@ export function WorldReconstructDialog({
 }: {
   open: boolean;
   workspaceId: string;
-  persistWorld: (
-    world: WorkspaceWorldRecord,
-    mode: "create" | "edit",
-  ) => boolean;
+  persistWorld: (world: WorkspaceWorldRecord, mode: "create" | "edit") => boolean;
   onClose: () => void;
   onNavigate: (path: string) => void;
 }) {
@@ -46,13 +37,9 @@ export function WorldReconstructDialog({
   const [frameCount, setFrameCount] = useState<number | undefined>();
   const [name, setName] = useState("");
   const [error, setError] = useState("");
-  const noEntitlement = useDevRouteScenarioEnabled(
-    "world-reconstruct-no-entitlement",
-  );
+  const noEntitlement = useDevRouteScenarioEnabled("world-reconstruct-no-entitlement");
   const signedOut = useDevRouteScenarioEnabled("world-reconstruct-signed-out");
-  const tooLong = useDevRouteScenarioEnabled(
-    "world-reconstruct-video-too-long",
-  );
+  const tooLong = useDevRouteScenarioEnabled("world-reconstruct-video-too-long");
   useEffect(() => {
     if (!open) return;
     setLane("video");
@@ -66,8 +53,7 @@ export function WorldReconstructDialog({
     setFile(next ?? null);
     setFrameCount(lane === "images" ? files.length : undefined);
     setError("");
-    if (next && !name)
-      setName(next.name.replace(/\.[^.]+$/u, "").replace(/[_-]+/gu, " "));
+    if (next && !name) setName(next.name.replace(/\.[^.]+$/u, "").replace(/[_-]+/gu, " "));
   };
   const submit = () => {
     if (!file || !name.trim()) {
@@ -134,22 +120,17 @@ export function WorldReconstructDialog({
         <DialogPopup className="sm:max-w-xl" aria-label="Reconstruct world">
           <DialogHeader>
             <DialogTitle>Reconstruct world</DialogTitle>
-            <DialogDescription>
-              Build a 3D World from video or image captures.
-            </DialogDescription>
+            <DialogDescription>Build a 3D World from video or image captures.</DialogDescription>
           </DialogHeader>
           {noEntitlement ? (
             <Alert variant="destructive">
-              <AlertDescription>
-                Reconstruction is not included in the Community plan.
-              </AlertDescription>
+              <AlertDescription>Reconstruction is not included in the Community plan.</AlertDescription>
             </Alert>
           ) : null}
           {signedOut ? (
             <Alert>
               <AlertDescription>
-                Sign in to reconstruct worlds in SkyTrack Cloud. Importing a 3D
-                model works offline.
+                Sign in to reconstruct worlds in SkyTrack Cloud. Importing a 3D model works offline.
               </AlertDescription>
             </Alert>
           ) : null}
@@ -177,24 +158,15 @@ export function WorldReconstructDialog({
               />
             </FieldRoot>
             <Dropzone
-              accept={
-                lane === "video"
-                  ? ".mp4,.mov,video/mp4,video/quicktime"
-                  : ".jpg,.jpeg,.png,image/jpeg,image/png"
-              }
+              accept={lane === "video" ? ".mp4,.mov,video/mp4,video/quicktime" : ".jpg,.jpeg,.png,image/jpeg,image/png"}
               multiple={lane === "images"}
               onFilesSelected={choose}
-              hint={
-                lane === "video"
-                  ? "Drop MP4 or MOV video to upload"
-                  : "Drop JPG or PNG images to upload"
-              }
+              hint={lane === "video" ? "Drop MP4 or MOV video to upload" : "Drop JPG or PNG images to upload"}
               buttonLabel="Browse files"
             />
             {file ? (
               <p className="text-sm text-muted-foreground">
-                Selected:{" "}
-                {lane === "images" ? `${frameCount ?? 0} files · ` : ""}
+                Selected: {lane === "images" ? `${frameCount ?? 0} files · ` : ""}
                 {file.name} · {formatMegabytes(file.size)}
               </p>
             ) : null}

@@ -33,9 +33,7 @@ export default function MissionThumbnail({
       })
       .catch(() => {
         if (!cancelled) {
-          setPreview((current) =>
-            current?.assetId === worldAssetId ? null : current,
-          );
+          setPreview((current) => (current?.assetId === worldAssetId ? null : current));
         }
       });
 
@@ -45,8 +43,7 @@ export default function MissionThumbnail({
     };
   }, [worldAssetId]);
 
-  const previewUrl =
-    preview && preview.assetId === worldAssetId ? preview.url : null;
+  const previewUrl = preview && preview.assetId === worldAssetId ? preview.url : null;
   if (previewUrl) {
     return (
       <span className="absolute inset-0 block overflow-hidden rounded-(--radius)">
@@ -61,7 +58,5 @@ export default function MissionThumbnail({
     );
   }
 
-  return (
-    <LibraryCardThumbnailArtwork kind={kind} className="h-full aspect-auto" />
-  );
+  return <LibraryCardThumbnailArtwork kind={kind} className="h-full aspect-auto" />;
 }

@@ -40,8 +40,7 @@ export function buildGimbalCameraBlueprintRig() {
   });
   const pivots: Record<string, THREE.Group> = {};
   built.root.traverse((node) => {
-    if (node instanceof THREE.Group && node.name.endsWith("-pivot"))
-      pivots[node.name] = node;
+    if (node instanceof THREE.Group && node.name.endsWith("-pivot")) pivots[node.name] = node;
   });
   const yaw = pivots["yaw-pivot"];
   const roll = pivots["roll-pivot"];

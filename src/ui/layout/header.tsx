@@ -1,18 +1,7 @@
 import { memo } from "react";
-import {
-  DotsThreeIcon,
-  FloppyDiskIcon,
-  PencilSimpleIcon,
-} from "@phosphor-icons/react";
+import { DotsThreeIcon, FloppyDiskIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
-import {
-  Menu,
-  MenuItem,
-  MenuPopup,
-  MenuPortal,
-  MenuPositioner,
-  MenuTrigger,
-} from "skytrack-ui/menu";
+import { Menu, MenuItem, MenuPopup, MenuPortal, MenuPositioner, MenuTrigger } from "skytrack-ui/menu";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -26,10 +15,7 @@ import type { LibraryEntry } from "@/features/library/library";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import skytrackLogo from "@/assets/skytrack-logo.svg";
 import partnershipSymbol from "@/assets/logoipsum-395-symbol.svg?raw";
-import {
-  DEV_SCENARIO_IDS,
-  useDevScenarioEnabled,
-} from "@/shared/dev-scenario-state";
+import { DEV_SCENARIO_IDS, useDevScenarioEnabled } from "@/shared/dev-scenario-state";
 
 interface StudioTopbarProps {
   missionName: string;
@@ -54,19 +40,14 @@ function StudioTopbar({
   onOpenEdit,
   onSaveLocal,
 }: StudioTopbarProps) {
-  const isPartnershipBrandingEnabled = useDevScenarioEnabled(
-    DEV_SCENARIO_IDS.partnershipBranding,
-  );
+  const isPartnershipBrandingEnabled = useDevScenarioEnabled(DEV_SCENARIO_IDS.partnershipBranding);
 
   return (
     <header
       className="[@media_(max-width:_61.25rem)]:flex-wrap flex items-center justify-between gap-3 min-h-12 py-[7.5px] px-4 border-b border-b-border bg-card flex-[0_0_auto]"
       data-testid="ms-top"
     >
-      <Breadcrumb
-        className="flex min-w-0 flex-[1_1_auto] overflow-hidden text-[0.8125rem]"
-        aria-label="Breadcrumb"
-      >
+      <Breadcrumb className="flex min-w-0 flex-[1_1_auto] overflow-hidden text-[0.8125rem]" aria-label="Breadcrumb">
         <BreadcrumbList className="m-0 min-w-0 list-none flex-nowrap gap-2 p-0 text-inherit">
           <BreadcrumbItem className="shrink-0">
             <SkyTooltip>
@@ -121,12 +102,8 @@ function StudioTopbar({
                   <MenuPortal>
                     <MenuPositioner side="bottom" align="start" sideOffset={4}>
                       <MenuPopup aria-label="Parent routes">
-                        <MenuItem onClick={onOpenCrumbProject}>
-                          {libraryEntry?.project ?? "Project"}
-                        </MenuItem>
-                        <MenuItem onClick={onOpenCrumbMission}>
-                          {libraryEntry?.mission ?? missionName}
-                        </MenuItem>
+                        <MenuItem onClick={onOpenCrumbProject}>{libraryEntry?.project ?? "Project"}</MenuItem>
+                        <MenuItem onClick={onOpenCrumbMission}>{libraryEntry?.mission ?? missionName}</MenuItem>
                       </MenuPopup>
                     </MenuPositioner>
                   </MenuPortal>
@@ -142,11 +119,7 @@ function StudioTopbar({
                     />
                   }
                   data-testid="ms-crumb-reports"
-                  onClick={() =>
-                    window.dispatchEvent(
-                      new Event("ms:back-to-mission-reports"),
-                    )
-                  }
+                  onClick={() => window.dispatchEvent(new Event("ms:back-to-mission-reports"))}
                 >
                   Mission Reports
                 </BreadcrumbLink>
@@ -186,9 +159,7 @@ function StudioTopbar({
           ) : (
             <>
               <BreadcrumbItem>
-                <span className="ms-crumb-dim text-muted-foreground">
-                  Missions
-                </span>
+                <span className="ms-crumb-dim text-muted-foreground">Missions</span>
               </BreadcrumbItem>
               <BreadcrumbSeparator className="ms-crumb-separator text-muted-foreground" />
               <BreadcrumbItem className="min-w-0">
@@ -223,18 +194,11 @@ function StudioTopbar({
         </TabsList>
       ) : null}
       {!reportSubpageOpen ? (
-        <div
-          className=" flex items-center gap-1.5 flex-[0_0_auto]"
-          data-testid="ms-top-actions"
-        >
+        <div className=" flex items-center gap-1.5 flex-[0_0_auto]" data-testid="ms-top-actions">
           <Button variant="outline" onClick={onOpenEdit}>
             <PencilSimpleIcon aria-hidden="true" /> Edit
           </Button>
-          <Button
-            onClick={onSaveLocal}
-            disabled={!dirty}
-            aria-label="Save local state (Ctrl+S)"
-          >
+          <Button onClick={onSaveLocal} disabled={!dirty} aria-label="Save local state (Ctrl+S)">
             <FloppyDiskIcon aria-hidden="true" /> Save
           </Button>
         </div>

@@ -1,9 +1,4 @@
-import {
-  useCallback,
-  type Dispatch,
-  type MutableRefObject,
-  type SetStateAction,
-} from "react";
+import { useCallback, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
 import {
   appendMissionSequenceItem,
   circleFootprint,
@@ -22,16 +17,8 @@ import {
 } from "@/domain/mission-model";
 import { getMissionRoutes } from "@/domain/mission-model";
 import { readMissionDesignPreferences } from "@/shared/mission-design-preferences";
-import {
-  distanceToDisplay,
-  distanceUnit,
-  formatDistance,
-  formatMeasurementText,
-} from "@/shared/measurement-units";
-import {
-  recomputeGeneratedMission,
-  refreshAvoidDetours,
-} from "@/domain/mission-generation";
+import { distanceToDisplay, distanceUnit, formatDistance, formatMeasurementText } from "@/shared/measurement-units";
+import { recomputeGeneratedMission, refreshAvoidDetours } from "@/domain/mission-generation";
 import { resolveDroneCameraProfile } from "@/features/library/database/drone-camera-catalog";
 import type {
   DraftAreaSettings,
@@ -99,8 +86,7 @@ export function useMissionDrawingCommands({
         return;
       }
       if (tool === "route") {
-        const clickZ =
-          Math.round(Math.max(drawingAltM, mission.takeoffAltM) * 10) / 10;
+        const clickZ = Math.round(Math.max(drawingAltM, mission.takeoffAltM) * 10) / 10;
         setPending((prev) => [
           ...prev,
           {
@@ -131,12 +117,7 @@ export function useMissionDrawingCommands({
             );
             return;
           }
-          finishPendingRef.current(
-            circleFootprint(center, radiusM),
-            "cylinder",
-            center,
-            radiusM,
-          );
+          finishPendingRef.current(circleFootprint(center, radiusM), "cylinder", center, radiusM);
           return;
         }
         setPending((prev) => [...prev, point]);
@@ -151,9 +132,7 @@ export function useMissionDrawingCommands({
       const next = {
         ...mission,
         avoids: mission.avoids.map((zone) =>
-          zone.id === id
-            ? { ...zone, heightM: Math.round(clamped * 10) / 10 }
-            : zone,
+          zone.id === id ? { ...zone, heightM: Math.round(clamped * 10) / 10 } : zone,
         ),
       };
       const keepSelection = selection;
@@ -190,9 +169,7 @@ export function useMissionDrawingCommands({
           seq: 0,
           x: p.x,
           y: p.y,
-          z:
-            p.z ??
-            Math.round(Math.max(drawingAltM, mission.takeoffAltM) * 10) / 10,
+          z: p.z ?? Math.round(Math.max(drawingAltM, mission.takeoffAltM) * 10) / 10,
           actions: [],
           routeId,
         }));
@@ -215,10 +192,7 @@ export function useMissionDrawingCommands({
           },
           mission,
         );
-        commit(
-          out,
-          `${routeLabel} committed: ${added.length} waypoints.${detourNote(out)}`,
-        );
+        commit(out, `${routeLabel} committed: ${added.length} waypoints.${detourNote(out)}`);
         setSelection({ kind: "waypoint", id: added[0].id });
         setPending([]);
         setDraftCursor(null);
@@ -228,15 +202,14 @@ export function useMissionDrawingCommands({
       }
       if (tool === "area" || isZoneTool(tool)) {
         const zoneKind = tool === "area" ? null : zoneKindForTool(tool);
-        const zoneLabel = zoneKind === "exclusion" ? "Exclusion zone" : zoneKind === "inclusion" ? "Inclusion zone" : "No landing zone";
+        const zoneLabel =
+          zoneKind === "exclusion" ? "Exclusion zone" : zoneKind === "inclusion" ? "Inclusion zone" : "No landing zone";
         if (points.length < 3) {
           say(`${tool === "area" ? "Area" : zoneLabel} needs at least 3 points — keep clicking the scene.`);
           return;
         }
         const label =
-          tool === "area"
-            ? `Area ${mission.areas.length + 1}`
-            : `${zoneLabel} ${mission.avoids.length + 1}`;
+          tool === "area" ? `Area ${mission.areas.length + 1}` : `${zoneLabel} ${mission.avoids.length + 1}`;
         if (!isValidRing(points)) {
           say(
             `${tool === "area" ? "Area" : zoneLabel} outline crosses itself or has zero area. Adjust points and try again.`,
@@ -244,10 +217,7 @@ export function useMissionDrawingCommands({
           return;
         }
         if (tool === "area") {
-          const baseAltM =
-            mission.worldType === "2D"
-              ? 0
-              : Math.round(Math.max(0, drawingAltM) * 10) / 10;
+          const baseAltM = mission.worldType === "2D" ? 0 : Math.round(Math.max(0, drawingAltM) * 10) / 10;
           const area: MissionArea = {
             id: uid("area"),
             label,
@@ -263,15 +233,10 @@ export function useMissionDrawingCommands({
               : {}),
             baseAltM,
           };
-          const cameraProfile = resolveDroneCameraProfile(
-            mission.droneId,
-            mission.vehicle,
-          );
+          const cameraProfile = resolveDroneCameraProfile(mission.droneId, mission.vehicle);
           area.scanLines = generateAreaScan(area, cameraProfile);
           if (area.scanLines.length === 0) {
-            say(
-              "Area created no scan lanes. Make area larger or reduce spacing/padding.",
-            );
+            say("Area created no scan lanes. Make area larger or reduce spacing/padding.");
             return;
           }
           const next = recomputeGeneratedMission(
@@ -286,10 +251,7 @@ export function useMissionDrawingCommands({
             mission,
             { cameraProfile },
           );
-          commit(
-            next,
-            `${label} committed with ${area.scanLines.length} scan lanes.${detourNote(next)}`,
-          );
+          commit(next, `${label} committed with ${area.scanLines.length} scan lanes.${detourNote(next)}`);
           setSelection({ kind: "area", id: area.id });
         } else {
           const zone = {
@@ -297,19 +259,21 @@ export function useMissionDrawingCommands({
             label,
             ...(zoneKind ? { zoneKind } : {}),
             points,
-            shape: zoneKind === "exclusion" ? shape : "polygon" as const,
-            ...(zoneKind === "exclusion" ? { center: circleCenter, radiusM: circleRadiusM, ...draftAvoidSettings } : {}),
+            shape: zoneKind === "exclusion" ? shape : ("polygon" as const),
+            ...(zoneKind === "exclusion"
+              ? { center: circleCenter, radiusM: circleRadiusM, ...draftAvoidSettings }
+              : {}),
             ...(zoneKind === "inclusion" ? { heightM: 120 } : {}),
             baseAltM: zoneKind === "exclusion" ? Math.round(Math.max(0, drawingAltM) * 10) / 10 : 0,
           };
-          const next = refreshAvoidDetours(
-            { ...mission, avoids: [...mission.avoids, zone] },
-            mission,
-          );
+          const next = refreshAvoidDetours({ ...mission, avoids: [...mission.avoids, zone] }, mission);
           commit(
             next,
             zoneKind === "exclusion"
-              ? formatMeasurementText(`${label} added as a 15 m prism with 2 m clearance.${detourNote(next)}`, readMissionDesignPreferences().unitSystem)
+              ? formatMeasurementText(
+                  `${label} added as a 15 m prism with 2 m clearance.${detourNote(next)}`,
+                  readMissionDesignPreferences().unitSystem,
+                )
               : `${label} added.`,
           );
           setSelection({ kind: "avoid", id: zone.id });
@@ -323,18 +287,7 @@ export function useMissionDrawingCommands({
       setTool("select");
       setPending([]);
     },
-    [
-      commit,
-      detourNote,
-      draftAreaSettings,
-      draftAvoidSettings,
-      drawingAltM,
-      mission,
-      pending,
-      pendingShape,
-      tool,
-      say,
-    ],
+    [commit, detourNote, draftAreaSettings, draftAvoidSettings, drawingAltM, mission, pending, pendingShape, tool, say],
   );
 
   finishPendingRef.current = finishPending;
@@ -343,17 +296,9 @@ export function useMissionDrawingCommands({
     if ((tool === "area" || tool === "avoid") && pendingShape === "cylinder") {
       const center = pending[0];
       if (!center || !draftCursor) return;
-      const radiusM = Math.hypot(
-        draftCursor.x - center.x,
-        draftCursor.y - center.y,
-      );
+      const radiusM = Math.hypot(draftCursor.x - center.x, draftCursor.y - center.y);
       if (radiusM < 0.5) return;
-      finishPending(
-        circleFootprint(center, radiusM),
-        "cylinder",
-        center,
-        radiusM,
-      );
+      finishPending(circleFootprint(center, radiusM), "cylinder", center, radiusM);
       return;
     }
     finishPending();

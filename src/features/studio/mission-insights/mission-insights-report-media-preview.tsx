@@ -25,13 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "skytrack-ui/select";
-import {
-  Slider,
-  SliderControl,
-  SliderIndicator,
-  SliderThumb,
-  SliderTrack,
-} from "skytrack-ui/slider";
+import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "skytrack-ui/slider";
 import { Switch, SwitchThumb } from "skytrack-ui/switch";
 import {
   Tooltip,
@@ -107,10 +101,7 @@ function VideoPreview({
   const start = numberValue(metadata.start_time_s);
   const end = start === null ? null : start + duration;
   const captureImages = useMemo(
-    () =>
-      media.filter(
-        (item) => item.kind === "image" && item.captureTime !== null,
-      ),
+    () => media.filter((item) => item.kind === "image" && item.captureTime !== null),
     [media],
   );
   const captureEvents = useMemo(
@@ -129,9 +120,7 @@ function VideoPreview({
     return asRecords(report.waypoints).flatMap((waypoint, index) => {
       const sample = flightSamples[index + 1];
       const sampleTime = numberValue(sample?.t_s);
-      const imageUrl = missionCapturePreview(
-        `art_leeville_video_frame_${String(index + 1).padStart(3, "0")}`,
-      );
+      const imageUrl = missionCapturePreview(`art_leeville_video_frame_${String(index + 1).padStart(3, "0")}`);
       if (start === null || sampleTime === null || !imageUrl) return [];
       const offset = sampleTime - start;
       if (offset < 0 || offset > duration) return [];
@@ -163,38 +152,23 @@ function VideoPreview({
         .sort((a, b) => a.offset - b.offset),
     [captureEvents],
   );
-  const playbackFrames =
-    flightPlaybackFrames.length > 1
-      ? flightPlaybackFrames
-      : capturePlaybackFrames;
-  const artifactsById = new Map(
-    reportArtifacts(report).map((artifact) => [
-      textValue(artifact.artifact_id),
-      artifact,
-    ]),
-  );
+  const playbackFrames = flightPlaybackFrames.length > 1 ? flightPlaybackFrames : capturePlaybackFrames;
+  const artifactsById = new Map(reportArtifacts(report).map((artifact) => [textValue(artifact.artifact_id), artifact]));
   const detectionEvents =
     start === null || end === null
       ? []
       : asRecords(report.invocations).flatMap((invocation) => {
           if (invocation.result !== "with_results") return [];
           const startedAt = numberValue(invocation.started_s);
-          if (startedAt === null || startedAt < start || startedAt > end)
-            return [];
-          const capture = captureImages.find(
-            (item) => item.id === textValue(invocation.input_artifact_id),
-          );
+          if (startedAt === null || startedAt < start || startedAt > end) return [];
+          const capture = captureImages.find((item) => item.id === textValue(invocation.input_artifact_id));
           if (!capture) return [];
-          const detectionArtifact = artifactsById.get(
-            textValue(invocation.output_artifact_id),
-          );
+          const detectionArtifact = artifactsById.get(textValue(invocation.output_artifact_id));
           const detectionMetadata = asRecord(detectionArtifact?.metadata);
           const classes = asRecords(detectionMetadata.objects).map((object) => {
             const name = textValue(object.class, "Detected object");
             const confidence = numberValue(object.confidence);
-            return confidence === null
-              ? name
-              : `${name} · ${confidence.toFixed(2)}`;
+            return confidence === null ? name : `${name} · ${confidence.toFixed(2)}`;
           });
           const model = modelForId(report, textValue(invocation.model_id));
           return [
@@ -231,34 +205,24 @@ function VideoPreview({
     observer.observe(timeline);
     return () => observer.disconnect();
   }, []);
-  const timelineGroups = events.reduce<VideoTimelineGroup[]>(
-    (groups, event) => {
-      const lastGroup = groups[groups.length - 1];
-      const pixelGap = lastGroup
-        ? ((event.offset - lastGroup.offset) / duration) * timelineWidth
-        : Infinity;
-      const collides =
-        lastGroup &&
-        (event.offset === lastGroup.offset ||
-          (timelineWidth > 0 && pixelGap < TIMELINE_MARKER_GAP_PX));
-      if (lastGroup && collides) {
-        lastGroup.events.push(event);
-      } else {
-        groups.push({
-          id: event.id,
-          offset: event.offset,
-          position: event.position,
-          events: [event],
-        });
-      }
-      return groups;
-    },
-    [],
-  );
-  const detectionAreaCount = detectionEvents.reduce(
-    (total, event) => total + event.count,
-    0,
-  );
+  const timelineGroups = events.reduce<VideoTimelineGroup[]>((groups, event) => {
+    const lastGroup = groups[groups.length - 1];
+    const pixelGap = lastGroup ? ((event.offset - lastGroup.offset) / duration) * timelineWidth : Infinity;
+    const collides =
+      lastGroup && (event.offset === lastGroup.offset || (timelineWidth > 0 && pixelGap < TIMELINE_MARKER_GAP_PX));
+    if (lastGroup && collides) {
+      lastGroup.events.push(event);
+    } else {
+      groups.push({
+        id: event.id,
+        offset: event.offset,
+        position: event.position,
+        events: [event],
+      });
+    }
+    return groups;
+  }, []);
+  const detectionAreaCount = detectionEvents.reduce((total, event) => total + event.count, 0);
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState("1");
@@ -296,9 +260,7 @@ function VideoPreview({
     canvas.height = height;
     context.fillStyle = "#111111";
     context.fillRect(0, 0, width, height);
-    const loadedFrames = playbackFrames.filter((frame) =>
-      playbackImagesRef.current.has(frame.id),
-    );
+    const loadedFrames = playbackFrames.filter((frame) => playbackImagesRef.current.has(frame.id));
     if (!loadedFrames.length) return;
 
     let frameIndex = loadedFrames.findIndex((frame) => frame.offset > time);
@@ -308,24 +270,14 @@ function VideoPreview({
     const interval = next ? Math.max(0.1, next.offset - current.offset) : 1;
     const fadeDuration = Math.min(1.2, Math.max(0.45, interval * 0.15));
     const transitionStart = next ? next.offset - fadeDuration : Infinity;
-    const blend = next
-      ? Math.max(0, Math.min(1, (time - transitionStart) / fadeDuration))
-      : 0;
+    const blend = next ? Math.max(0, Math.min(1, (time - transitionStart) / fadeDuration)) : 0;
 
-    const drawFrame = (
-      frame: VideoPlaybackFrame,
-      opacity: number,
-      progress: number,
-    ) => {
+    const drawFrame = (frame: VideoPlaybackFrame, opacity: number, progress: number) => {
       if (opacity <= 0) return;
       const image = playbackImagesRef.current.get(frame.id);
       if (!image) return;
-      const baseScale = Math.min(
-        width / image.naturalWidth,
-        height / image.naturalHeight,
-      );
-      const motion =
-        1.08 + 0.05 * Math.sin(time * 0.28 + progress * Math.PI * 0.5);
+      const baseScale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
+      const motion = 1.08 + 0.05 * Math.sin(time * 0.28 + progress * Math.PI * 0.5);
       const drawWidth = image.naturalWidth * baseScale * motion;
       const drawHeight = image.naturalHeight * baseScale * motion;
       const driftX = Math.sin(time * 0.22) * width * 0.025;
@@ -341,10 +293,7 @@ function VideoPreview({
       context.globalAlpha = 1;
     };
 
-    const progress = Math.max(
-      0,
-      Math.min(1, (time - current.offset) / interval),
-    );
+    const progress = Math.max(0, Math.min(1, (time - current.offset) / interval));
     drawFrame(current, 1 - blend, progress);
     if (next) drawFrame(next, blend, 0);
   }, [frameRevision, playbackFrames, time]);
@@ -362,10 +311,7 @@ function VideoPreview({
     const advance = (now: number) => {
       const elapsed = (now - previousTime) / 1000;
       previousTime = now;
-      const nextTime = Math.min(
-        duration,
-        timeRef.current + elapsed * Number(speed),
-      );
+      const nextTime = Math.min(duration, timeRef.current + elapsed * Number(speed));
       timeRef.current = nextTime;
       setTime(nextTime);
       if (nextTime >= duration) setPlaying(false);
@@ -376,11 +322,9 @@ function VideoPreview({
   }, [canPlay, duration, playing, speed]);
 
   useEffect(() => {
-    const updateFullscreen = () =>
-      setFullscreen(document.fullscreenElement === previewRef.current);
+    const updateFullscreen = () => setFullscreen(document.fullscreenElement === previewRef.current);
     document.addEventListener("fullscreenchange", updateFullscreen);
-    return () =>
-      document.removeEventListener("fullscreenchange", updateFullscreen);
+    return () => document.removeEventListener("fullscreenchange", updateFullscreen);
   }, []);
 
   const seek = (nextTime: number) => {
@@ -409,9 +353,7 @@ function VideoPreview({
           min={0}
           max={duration}
           step={0.1}
-          onValueChange={(value) =>
-            seek(typeof value === "number" ? value : (value[0] ?? 0))
-          }
+          onValueChange={(value) => seek(typeof value === "number" ? value : (value[0] ?? 0))}
           aria-label="Video timeline"
         >
           <SliderControl className="p-2">
@@ -438,11 +380,7 @@ function VideoPreview({
                 }
               }}
             >
-              {playing ? (
-                <PauseIcon aria-hidden="true" />
-              ) : (
-                <PlayIcon aria-hidden="true" />
-              )}
+              {playing ? <PauseIcon aria-hidden="true" /> : <PlayIcon aria-hidden="true" />}
             </Button>
             <Button
               type="button"
@@ -509,11 +447,7 @@ function VideoPreview({
                 else void previewRef.current?.requestFullscreen();
               }}
             >
-              {fullscreen ? (
-                <ArrowsInSimpleIcon aria-hidden="true" />
-              ) : (
-                <ArrowsOutSimpleIcon aria-hidden="true" />
-              )}
+              {fullscreen ? <ArrowsInSimpleIcon aria-hidden="true" /> : <ArrowsOutSimpleIcon aria-hidden="true" />}
             </Button>
           </div>
         </div>
@@ -529,23 +463,12 @@ function VideoPreview({
               <TooltipProvider>
                 {timelineGroups.map((group) => {
                   const groupCaptures = group.events.filter(
-                    (
-                      event,
-                    ): event is Extract<
-                      VideoTimelineEvent,
-                      { type: "capture" }
-                    > => event.type === "capture",
+                    (event): event is Extract<VideoTimelineEvent, { type: "capture" }> => event.type === "capture",
                   );
                   const groupDetections = group.events.filter(
-                    (
-                      event,
-                    ): event is Extract<
-                      VideoTimelineEvent,
-                      { type: "detection" }
-                    > => event.type === "detection",
+                    (event): event is Extract<VideoTimelineEvent, { type: "detection" }> => event.type === "detection",
                   );
-                  const hasBothTypes =
-                    groupCaptures.length > 0 && groupDetections.length > 0;
+                  const hasBothTypes = groupCaptures.length > 0 && groupDetections.length > 0;
                   const markerLabel = [
                     groupCaptures.length > 0
                       ? `${groupCaptures.length} image capture${groupCaptures.length === 1 ? "" : "s"}`
@@ -597,10 +520,7 @@ function VideoPreview({
                             <TooltipArrow className="text-popover" />
                             <div className="flex flex-col gap-3">
                               {groupCaptures.map((captureEvent) => (
-                                <div
-                                  key={captureEvent.id}
-                                  className="flex flex-col gap-2"
-                                >
+                                <div key={captureEvent.id} className="flex flex-col gap-2">
                                   {captureEvent.item.imageUrl ? (
                                     <img
                                       src={captureEvent.item.imageUrl}
@@ -613,24 +533,16 @@ function VideoPreview({
                                     </div>
                                   )}
                                   <div className="min-w-0">
-                                    <p className="m-0 truncate text-xs font-medium">
-                                      {captureEvent.item.name}
-                                    </p>
+                                    <p className="m-0 truncate text-xs font-medium">{captureEvent.item.name}</p>
                                     <p className="m-0 text-xs text-muted-foreground">
-                                      Image capture ·{" "}
-                                      {captureEvent.offset.toFixed(1)} s
+                                      Image capture · {captureEvent.offset.toFixed(1)} s
                                     </p>
                                   </div>
                                 </div>
                               ))}
                               {groupDetections.map((detectionEvent) => (
-                                <div
-                                  key={detectionEvent.id}
-                                  className="flex flex-col gap-1"
-                                >
-                                  {hasBothTypes ? (
-                                    <div className="h-px bg-border" />
-                                  ) : null}
+                                <div key={detectionEvent.id} className="flex flex-col gap-1">
+                                  {hasBothTypes ? <div className="h-px bg-border" /> : null}
                                   <p className="m-0 text-xs font-medium">
                                     {detectionEvent.count} detection
                                     {detectionEvent.count === 1 ? "" : "s"}
@@ -641,8 +553,7 @@ function VideoPreview({
                                       : "Detection result recorded"}
                                   </p>
                                   <p className="m-0 text-xs text-muted-foreground">
-                                    {detectionEvent.modelName} ·{" "}
-                                    {detectionEvent.offset.toFixed(1)} s
+                                    {detectionEvent.modelName} · {detectionEvent.offset.toFixed(1)} s
                                   </p>
                                 </div>
                               ))}
@@ -662,23 +573,16 @@ function VideoPreview({
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="inline-flex items-center gap-1.5">
-                  <span
-                    aria-hidden="true"
-                    className="size-2 rounded-[2px] border border-muted-foreground bg-card"
-                  />
+                  <span aria-hidden="true" className="size-2 rounded-[2px] border border-muted-foreground bg-card" />
                   Image capture
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span
-                    aria-hidden="true"
-                    className="size-2 rounded-full border border-primary bg-primary"
-                  />
+                  <span aria-hidden="true" className="size-2 rounded-full border border-primary bg-primary" />
                   Detection
                 </span>
               </div>
               <span>
-                {captureEvents.length} captures · {detectionEvents.length}{" "}
-                detections · {detectionAreaCount} areas
+                {captureEvents.length} captures · {detectionEvents.length} detections · {detectionAreaCount} areas
               </span>
             </div>
           </div>
@@ -703,11 +607,7 @@ export function MediaPreviewHeader({
       {selected.detectionCount > 0 && selected.kind === "image" ? (
         <FieldRoot className="w-auto shrink-0 flex-row items-center gap-2">
           Show detections
-          <Switch
-            checked={overlayVisible}
-            onCheckedChange={setOverlayVisible}
-            aria-label="Show detection overlay"
-          >
+          <Switch checked={overlayVisible} onCheckedChange={setOverlayVisible} aria-label="Show detection overlay">
             <SwitchThumb />
           </Switch>
         </FieldRoot>
@@ -734,21 +634,14 @@ export function MediaPreview({
   onNavigate: (tab: MissionInsightsReportTab) => void;
 }) {
   return (
-    <section
-      className="flex min-w-0 flex-col gap-3"
-      aria-label={`${selected.name} preview`}
-    >
+    <section className="flex min-w-0 flex-col gap-3" aria-label={`${selected.name} preview`}>
       {selected.imageUrl && selected.kind === "image" ? (
         <figure className="relative m-0 aspect-video min-w-0 w-full max-w-2xl mx-auto overflow-hidden rounded-(--radius) border border-border bg-(--muted)">
-          {selected.syntheticPreview &&
-          selected.previewFrameIndex !== undefined ? (
+          {selected.syntheticPreview && selected.previewFrameIndex !== undefined ? (
             <SurveyContactSheetFrame
               src={selected.imageUrl}
               frameIndex={selected.previewFrameIndex}
-              alt={
-                selected.previewAlt ??
-                `Generated survey preview ${selected.name}`
-              }
+              alt={selected.previewAlt ?? `Generated survey preview ${selected.name}`}
               className="size-full"
             />
           ) : (
@@ -758,9 +651,7 @@ export function MediaPreview({
               className="size-full object-contain"
             />
           )}
-          {!selected.syntheticPreview &&
-          overlayVisible &&
-          detectionObjects.length ? (
+          {!selected.syntheticPreview && overlayVisible && detectionObjects.length ? (
             <svg
               className="absolute inset-0 size-full"
               viewBox="0 0 1 1"
@@ -783,26 +674,17 @@ export function MediaPreview({
                     vectorEffect="non-scaling-stroke"
                   >
                     <title>
-                      {textValue(item.class)} detection ·{" "}
-                      {numberValue(item.confidence)?.toFixed(2) ?? "—"}
+                      {textValue(item.class)} detection · {numberValue(item.confidence)?.toFixed(2) ?? "—"}
                     </title>
                   </polygon>
                 );
               })}
             </svg>
           ) : null}
-          <figcaption
-            className={
-              selected.syntheticPreview
-                ? "m-0 p-2 text-muted-foreground"
-                : "sr-only"
-            }
-          >
+          <figcaption className={selected.syntheticPreview ? "m-0 p-2 text-muted-foreground" : "sr-only"}>
             {selected.syntheticPreview
               ? "Leeville survey preview"
-              : `Capture, ${selected.width ?? "—"} by ${
-                  selected.height ?? "—"
-                } pixels.`}
+              : `Capture, ${selected.width ?? "—"} by ${selected.height ?? "—"} pixels.`}
           </figcaption>
         </figure>
       ) : selected.imageUrl && selected.kind === "video" ? (
@@ -815,12 +697,7 @@ export function MediaPreview({
           ) : null}
         </figure>
       ) : (
-        <Alert
-          variant={
-            selected.availability === "missing" ? "destructive" : "warning"
-          }
-          role="status"
-        >
+        <Alert variant={selected.availability === "missing" ? "destructive" : "warning"} role="status">
           {selected.availability === "remote_only" ? (
             <LaptopIcon className="size-5 shrink-0" aria-hidden="true" />
           ) : (

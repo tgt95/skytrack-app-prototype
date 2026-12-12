@@ -80,30 +80,17 @@ export const DEFAULT_BLANK_QUADCOPTER_GEOMETRY: DroneGeometry = {
 
 export type DronePayloadGeometry = NonNullable<DroneGeometry["payload"]>;
 
-export function getDronePayloads(
-  geometry: DroneGeometry,
-): DronePayloadGeometry[] {
-  return [
-    ...(geometry.payload ? [geometry.payload] : []),
-    ...(geometry.additionalPayloads ?? []),
-  ];
+export function getDronePayloads(geometry: DroneGeometry): DronePayloadGeometry[] {
+  return [...(geometry.payload ? [geometry.payload] : []), ...(geometry.additionalPayloads ?? [])];
 }
 
-export function withDronePayloads(
-  geometry: DroneGeometry,
-  payloads: DronePayloadGeometry[],
-): DroneGeometry {
+export function withDronePayloads(geometry: DroneGeometry, payloads: DronePayloadGeometry[]): DroneGeometry {
   const [payload = null, ...additionalPayloads] = payloads;
   return { ...geometry, payload, additionalPayloads };
 }
 
-export type DroneGeometryKey = Exclude<
-  keyof DroneGeometry,
-  "payload" | "additionalPayloads" | "advancedMotor"
->;
-export type DronePayloadGeometryKey = keyof NonNullable<
-  DroneGeometry["payload"]
->;
+export type DroneGeometryKey = Exclude<keyof DroneGeometry, "payload" | "additionalPayloads" | "advancedMotor">;
+export type DronePayloadGeometryKey = keyof NonNullable<DroneGeometry["payload"]>;
 
 export const DRONE_GEOMETRY_FIELDS: Record<
   DroneGeometryKey,
@@ -174,38 +161,18 @@ export const DRONE_GEOMETRY_FIELDS: Record<
 };
 
 export type DroneGeometryErrors = Partial<
-  Record<
-    | DroneGeometryKey
-    | "rotorClearance"
-    | "advancedMotor"
-    | `payload.${number}.${DronePayloadGeometryKey}`,
-    string
-  >
+  Record<DroneGeometryKey | "rotorClearance" | "advancedMotor" | `payload.${number}.${DronePayloadGeometryKey}`, string>
 >;
 
 export function isDroneGeometry(value: unknown): value is DroneGeometry {
   if (!value || typeof value !== "object") return false;
   const geometry = value as Partial<DroneGeometry>;
   const numericKeys = Object.keys(DRONE_GEOMETRY_FIELDS) as DroneGeometryKey[];
-  if (
-    !numericKeys.every(
-      (key) =>
-        typeof geometry[key] === "number" && Number.isFinite(geometry[key]),
-    )
-  )
-    return false;
+  if (!numericKeys.every((key) => typeof geometry[key] === "number" && Number.isFinite(geometry[key]))) return false;
   const isPayload = (payload: unknown) => {
     if (!payload || typeof payload !== "object") return false;
     const candidate = payload as Partial<DronePayloadGeometry>;
-    return [
-      "massKg",
-      "boxX",
-      "boxY",
-      "boxZ",
-      "positionX",
-      "positionY",
-      "positionZ",
-    ].every((key) => {
+    return ["massKg", "boxX", "boxY", "boxZ", "positionX", "positionY", "positionZ"].every((key) => {
       const field = candidate[key as DronePayloadGeometryKey];
       return typeof field === "number" && Number.isFinite(field);
     });
@@ -213,8 +180,7 @@ export function isDroneGeometry(value: unknown): value is DroneGeometry {
   if (geometry.payload !== null && !isPayload(geometry.payload)) return false;
   if (
     geometry.additionalPayloads !== undefined &&
-    (!Array.isArray(geometry.additionalPayloads) ||
-      !geometry.additionalPayloads.every(isPayload))
+    (!Array.isArray(geometry.additionalPayloads) || !geometry.additionalPayloads.every(isPayload))
   )
     return false;
   const motor = geometry.advancedMotor;
@@ -233,9 +199,7 @@ export function isDroneGeometry(value: unknown): value is DroneGeometry {
   );
 }
 
-export function validateDroneGeometry(
-  geometry: DroneGeometry,
-): DroneGeometryErrors {
+export function validateDroneGeometry(geometry: DroneGeometry): DroneGeometryErrors {
   const errors: DroneGeometryErrors = {};
   for (const [key, meta] of Object.entries(DRONE_GEOMETRY_FIELDS) as [
     DroneGeometryKey,
@@ -254,10 +218,7 @@ export function validateDroneGeometry(
           : "Enter a valid value.";
     }
   }
-  const clearanceMargin = Math.min(
-    0.015,
-    Math.max(0.002, geometry.bodyZ * 0.2),
-  );
+  const clearanceMargin = Math.min(0.015, Math.max(0.002, geometry.bodyZ * 0.2));
   const minimumRotorZ = geometry.bodyZ / 2 + clearanceMargin;
   if (Math.abs(geometry.rotorZ) < minimumRotorZ) {
     errors.rotorClearance = `Rotor plane must be at least ${minimumRotorZ.toFixed(3)} m above or below the body datum.`;
@@ -283,10 +244,7 @@ export function validateDroneGeometry(
 }
 
 export function droneGeometryMass(geometry: DroneGeometry): number {
-  return (
-    geometry.baseMassKg +
-    getDronePayloads(geometry).reduce((sum, payload) => sum + payload.massKg, 0)
-  );
+  return geometry.baseMassKg + getDronePayloads(geometry).reduce((sum, payload) => sum + payload.massKg, 0);
 }
 
 export function droneGeometryThrustRatio(geometry: DroneGeometry): number {

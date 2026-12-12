@@ -24,9 +24,7 @@ export function LogAnalysisPageContent() {
         data-testid="ms-log-analysis-dropzone"
         hint={
           <span className="flex flex-col gap-1">
-            <span className="font-medium text-foreground">
-              Drag and drop your file here
-            </span>
+            <span className="font-medium text-foreground">Drag and drop your file here</span>
             <span>Upload a flight log file (.ulg).</span>
           </span>
         }
@@ -44,15 +42,10 @@ export function LogAnalysisPageContent() {
 
       <DialogPortal>
         <DialogBackdrop />
-        <DialogPopup
-          aria-label="Log analysis availability"
-          data-testid="ms-log-analysis-development-dialog"
-        >
+        <DialogPopup aria-label="Log analysis availability" data-testid="ms-log-analysis-development-dialog">
           <DialogHeader>
             <DialogTitle>Log analysis is under development</DialogTitle>
-            <DialogDescription>
-              Flight log uploads and Postflight analysis are not available yet.
-            </DialogDescription>
+            <DialogDescription>Flight log uploads and Postflight analysis are not available yet.</DialogDescription>
           </DialogHeader>
           <DialogFooter className="flex-row justify-end">
             <DialogClose className="w-auto flex-[0_0_auto]" size="default">

@@ -4,28 +4,15 @@
 
 import { Fragment } from "react";
 import { Badge } from "skytrack-ui/badge";
-import type {
-  CameraActionKind,
-  SceneSelection,
-  StudioMission,
-} from "@/domain/mission-model";
+import type { CameraActionKind, SceneSelection, StudioMission } from "@/domain/mission-model";
 import type { AIModelCardModel } from "@/ui/components/ai-model-card";
 import { AIWorkflowCard, AIWorkflowStopRow } from "./ai-workflow-card";
 import type { DerivedTransfer } from "@/domain/transfer-planner";
-import {
-  ActionInsertAffordance,
-  SequenceActionRow,
-} from "./sequence-action-controls";
+import { ActionInsertAffordance, SequenceActionRow } from "./sequence-action-controls";
 import { WaypointRow } from "./waypoint-row";
 import { createAIWorkflowAt } from "./ai-workflow-utils";
-import {
-  shouldSelectGimbalWaypoint,
-  withGimbalAngles,
-} from "./gimbal-action-preview";
-import {
-  SEQUENCE_LIST_ITEM_CLASS,
-  type SequenceDropPosition,
-} from "./sequence-drag";
+import { shouldSelectGimbalWaypoint, withGimbalAngles } from "./gimbal-action-preview";
+import { SEQUENCE_LIST_ITEM_CLASS, type SequenceDropPosition } from "./sequence-drag";
 import { TransferRow } from "./sequence-transfer";
 
 type Waypoint = StudioMission["waypoints"][number];
@@ -68,16 +55,9 @@ export function RouteWaypointList({
   transfer?: DerivedTransfer;
   onSelect: (selection: SceneSelection | null) => void;
   onUpdateMission: (next: StudioMission, label?: string) => void;
-  onPreviewMission: (
-    next: StudioMission,
-    options?: { skipRoutingRefresh?: boolean },
-  ) => void;
+  onPreviewMission: (next: StudioMission, options?: { skipRoutingRefresh?: boolean }) => void;
   onCommitPreview: (next: StudioMission, label?: string) => void;
-  onInsertActionAt: (
-    wpId: string,
-    actionIndex: number,
-    kind: CameraActionKind,
-  ) => void;
+  onInsertActionAt: (wpId: string, actionIndex: number, kind: CameraActionKind) => void;
   onPickUpWaypoint: (id: string) => void;
   onPreviewMoveWaypoint: (id: string, dir: -1 | 1) => void;
   onDropPreviewWaypoint: (id: string) => void;
@@ -99,9 +79,7 @@ export function RouteWaypointList({
   onDeleteAIModel: (modelId: string) => boolean;
 }) {
   const lastRouteWaypoint = routeWaypoints.at(-1);
-  const workflowSequenceId = generatedWaypoints
-    ? sequenceId.replace(/^area:/, "")
-    : sequenceId;
+  const workflowSequenceId = generatedWaypoints ? sequenceId.replace(/^area:/, "") : sequenceId;
   const workflowFor = (waypointId: string, afterActionId: string | null) =>
     (mission.aiWorkflows ?? []).filter(
       (workflow) =>
@@ -109,10 +87,7 @@ export function RouteWaypointList({
         workflow.startWaypointId === waypointId &&
         workflow.startAfterActionId === afterActionId,
     );
-  const renderWorkflowsAt = (
-    waypoint: Waypoint,
-    afterActionId: string | null,
-  ) =>
+  const renderWorkflowsAt = (waypoint: Waypoint, afterActionId: string | null) =>
     workflowFor(waypoint.id, afterActionId).map((workflow) => (
       <AIWorkflowCard
         key={workflow.id}
@@ -124,9 +99,7 @@ export function RouteWaypointList({
           onUpdateMission(
             {
               ...mission,
-              aiWorkflows: (mission.aiWorkflows ?? []).map((item) =>
-                item.id === workflow.id ? next : item,
-              ),
+              aiWorkflows: (mission.aiWorkflows ?? []).map((item) => (item.id === workflow.id ? next : item)),
             },
             `${workflow.label} updated.`,
           )
@@ -149,9 +122,7 @@ export function RouteWaypointList({
           onUpdateMission(
             {
               ...mission,
-              aiWorkflows: (mission.aiWorkflows ?? []).filter(
-                (item) => item.id !== workflow.id,
-              ),
+              aiWorkflows: (mission.aiWorkflows ?? []).filter((item) => item.id !== workflow.id),
             },
             `${workflow.label} removed.`,
           )
@@ -164,8 +135,7 @@ export function RouteWaypointList({
         (workflow) =>
           workflow.sequenceId === workflowSequenceId &&
           (workflow.stopWaypointId === waypoint.id ||
-            (!workflow.stopWaypointId &&
-              waypoint.id === routeWaypoints.at(-1)?.id)),
+            (!workflow.stopWaypointId && waypoint.id === routeWaypoints.at(-1)?.id)),
       )
       .map((workflow) => (
         <AIWorkflowStopRow
@@ -177,31 +147,18 @@ export function RouteWaypointList({
           onMoveAction={onMoveAction}
         />
       ));
-  const moveWorkflowStart = (
-    workflowId: string,
-    targetWaypointId: string,
-    position: SequenceDropPosition,
-  ) => {
+  const moveWorkflowStart = (workflowId: string, targetWaypointId: string, position: SequenceDropPosition) => {
     const workflow = (mission.aiWorkflows ?? []).find(
-      (item) =>
-        item.id === workflowId && item.sequenceId === workflowSequenceId,
+      (item) => item.id === workflowId && item.sequenceId === workflowSequenceId,
     );
     if (!workflow) return;
-    const targetIndex = routeWaypoints.findIndex(
-      (waypoint) => waypoint.id === targetWaypointId,
-    );
+    const targetIndex = routeWaypoints.findIndex((waypoint) => waypoint.id === targetWaypointId);
     if (targetIndex < 0) return;
-    const startIndex = Math.max(
-      0,
-      targetIndex - (position === "before" ? 1 : 0),
-    );
+    const startIndex = Math.max(0, targetIndex - (position === "before" ? 1 : 0));
     const startWaypoint = routeWaypoints[startIndex];
     if (!startWaypoint) return;
-    const stopIndex = routeWaypoints.findIndex(
-      (waypoint) => waypoint.id === workflow.stopWaypointId,
-    );
-    const nextStopWaypointId =
-      stopIndex < startIndex ? startWaypoint.id : workflow.stopWaypointId;
+    const stopIndex = routeWaypoints.findIndex((waypoint) => waypoint.id === workflow.stopWaypointId);
+    const nextStopWaypointId = stopIndex < startIndex ? startWaypoint.id : workflow.stopWaypointId;
     if (
       workflow.startWaypointId === startWaypoint.id &&
       workflow.startAfterActionId === null &&
@@ -225,45 +182,29 @@ export function RouteWaypointList({
       `${workflow.label} start moved to waypoint ${startWaypoint.seq}.`,
     );
   };
-  const moveWorkflowStop = (
-    workflowId: string,
-    targetWaypointId: string,
-    position: SequenceDropPosition,
-  ) => {
+  const moveWorkflowStop = (workflowId: string, targetWaypointId: string, position: SequenceDropPosition) => {
     const workflow = (mission.aiWorkflows ?? []).find(
-      (item) =>
-        item.id === workflowId && item.sequenceId === workflowSequenceId,
+      (item) => item.id === workflowId && item.sequenceId === workflowSequenceId,
     );
     if (!workflow) return;
-    const targetIndex = routeWaypoints.findIndex(
-      (waypoint) => waypoint.id === targetWaypointId,
-    );
-    const startIndex = routeWaypoints.findIndex(
-      (waypoint) => waypoint.id === workflow.startWaypointId,
-    );
+    const targetIndex = routeWaypoints.findIndex((waypoint) => waypoint.id === targetWaypointId);
+    const startIndex = routeWaypoints.findIndex((waypoint) => waypoint.id === workflow.startWaypointId);
     if (targetIndex < 0 || startIndex < 0) return;
-    const stopIndex = Math.max(
-      startIndex,
-      targetIndex - (position === "before" ? 1 : 0),
-    );
+    const stopIndex = Math.max(startIndex, targetIndex - (position === "before" ? 1 : 0));
     const stopWaypoint = routeWaypoints[stopIndex];
     if (!stopWaypoint || stopWaypoint.id === workflow.stopWaypointId) return;
     onUpdateMission(
       {
         ...mission,
         aiWorkflows: (mission.aiWorkflows ?? []).map((item) =>
-          item.id === workflow.id
-            ? { ...item, stopWaypointId: stopWaypoint.id }
-            : item,
+          item.id === workflow.id ? { ...item, stopWaypointId: stopWaypoint.id } : item,
         ),
       },
       `${workflow.label} stop moved to waypoint ${stopWaypoint.seq}.`,
     );
   };
   const insertAIWorkflowAt = (wpId: string, actionIndex: number) => {
-    const waypointIndex = routeWaypoints.findIndex(
-      (waypoint) => waypoint.id === wpId,
-    );
+    const waypointIndex = routeWaypoints.findIndex((waypoint) => waypoint.id === wpId);
     const waypoint = routeWaypoints[waypointIndex];
     if (!waypoint) return;
     const workflow = createAIWorkflowAt({
@@ -287,14 +228,10 @@ export function RouteWaypointList({
         aria-label={`Sequence start for ${sequenceLabel}`}
       >
         <Badge className="rounded-(--radius)" count="START" variant="outline" />
-        <span className="flex-[1_1_auto] min-w-0 text-sm text-muted-foreground">
-          Drone active
-        </span>
+        <span className="flex-[1_1_auto] min-w-0 text-sm text-muted-foreground">Drone active</span>
       </li>
       {routeWaypoints.map((waypoint) => {
-        const index = orderedWaypoints.findIndex(
-          (item) => item.id === waypoint.id,
-        );
+        const index = orderedWaypoints.findIndex((item) => item.id === waypoint.id);
         return (
           <Fragment key={waypoint.id}>
             <WaypointRow
@@ -304,15 +241,9 @@ export function RouteWaypointList({
               index={index}
               total={orderedWaypoints.length}
               grabbed={grabbedWaypointId === waypoint.id}
-              isLastSequenceRow={
-                !transfer &&
-                waypoint.id === lastRouteWaypoint?.id &&
-                waypoint.actions.length === 0
-              }
+              isLastSequenceRow={!transfer && waypoint.id === lastRouteWaypoint?.id && waypoint.actions.length === 0}
               mission={mission}
-              selected={
-                selected?.kind === "waypoint" && selected.id === waypoint.id
-              }
+              selected={selected?.kind === "waypoint" && selected.id === waypoint.id}
               onSelect={onSelect}
               onUpdateMission={onUpdateMission}
               onPickUpWaypoint={onPickUpWaypoint}
@@ -343,9 +274,7 @@ export function RouteWaypointList({
                   sequenceId={sequenceId}
                   index={index}
                   isLastSequenceRow={
-                    !transfer &&
-                    waypoint.id === lastRouteWaypoint?.id &&
-                    actionIndex === waypoint.actions.length - 1
+                    !transfer && waypoint.id === lastRouteWaypoint?.id && actionIndex === waypoint.actions.length - 1
                   }
                   onMoveAction={onMoveAction}
                   onReorderWaypoint={onReorderWaypoint}
@@ -356,23 +285,13 @@ export function RouteWaypointList({
                     }
                   }}
                   onPreviewGimbalAngles={(waypointId, actionId, angles) => {
-                    const next = withGimbalAngles(
-                      mission,
-                      waypointId,
-                      actionId,
-                      angles,
-                    );
+                    const next = withGimbalAngles(mission, waypointId, actionId, angles);
                     if (next) {
                       onPreviewMission(next, { skipRoutingRefresh: true });
                     }
                   }}
                   onCommitGimbalAngles={(waypointId, actionId, angles) => {
-                    const next = withGimbalAngles(
-                      mission,
-                      waypointId,
-                      actionId,
-                      angles,
-                    );
+                    const next = withGimbalAngles(mission, waypointId, actionId, angles);
                     if (next) {
                       onCommitPreview(next, "Gimbal angle updated.");
                     }

@@ -46,10 +46,7 @@ function notifyAIModelsAlreadyOpen() {
   aiModelToastManager.add({ title: "AI models are already open." });
 }
 
-export function getSelectedAIModels(
-  models: AIModelCardModel[],
-  selectedModelIds: string[],
-) {
+export function getSelectedAIModels(models: AIModelCardModel[], selectedModelIds: string[]) {
   return models.filter((model) => selectedModelIds.includes(model.id));
 }
 
@@ -78,10 +75,7 @@ export function AIModelManagerControl({
   );
 }
 
-export function openAIModelManager(
-  isOpen: boolean,
-  onOpenChange: (open: boolean) => void,
-) {
+export function openAIModelManager(isOpen: boolean, onOpenChange: (open: boolean) => void) {
   if (isOpen) notifyAIModelsAlreadyOpen();
   else onOpenChange(true);
 }

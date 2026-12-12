@@ -10,19 +10,11 @@ export interface FileSizeFormatOptions {
   zeroLabel?: string;
   invalidLabel?: string;
   useGrouping?: boolean;
-  precision?: Partial<
-    Record<
-      FileSizeUnit,
-      { minimumFractionDigits?: number; maximumFractionDigits?: number }
-    >
-  >;
+  precision?: Partial<Record<FileSizeUnit, { minimumFractionDigits?: number; maximumFractionDigits?: number }>>;
   locale?: string | string[];
 }
 
-export function formatFileSize(
-  bytes: number | null | undefined,
-  options: FileSizeFormatOptions = {},
-): string {
+export function formatFileSize(bytes: number | null | undefined, options: FileSizeFormatOptions = {}): string {
   if (bytes === 0 && options.zeroLabel !== undefined) return options.zeroLabel;
   if (bytes === null || bytes === undefined || !Number.isFinite(bytes)) {
     return options.invalidLabel ?? "—";
@@ -58,10 +50,7 @@ export function formatCompactBytes(bytes: number | null | undefined): string {
   });
 }
 
-export function formatByteCount(
-  bytes: number | null | undefined,
-  invalidLabel = "—",
-): string {
+export function formatByteCount(bytes: number | null | undefined, invalidLabel = "—"): string {
   return formatFileSize(bytes, { maximumUnit: "B", invalidLabel });
 }
 
@@ -84,10 +73,7 @@ export function formatKilobytesOrMegabytes(
   });
 }
 
-export function formatMegabytes(
-  bytes: number | null | undefined,
-  base: 1000 | 1024 = 1024,
-): string {
+export function formatMegabytes(bytes: number | null | undefined, base: 1000 | 1024 = 1024): string {
   return formatFileSize(bytes, {
     base,
     minimumUnit: "MB",

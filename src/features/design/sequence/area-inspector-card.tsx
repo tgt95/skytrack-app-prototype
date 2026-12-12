@@ -75,11 +75,7 @@ export interface AreaInspectorCardProps {
   onPreviewMission: (next: StudioMission, options?: { skipRoutingRefresh?: boolean }) => void;
   onCommitPreview: (next: StudioMission, label?: string) => void;
   onSelect: (selection: SceneSelection | null) => void;
-  onInsertActionAt: (
-    wpId: string,
-    actionIndex: number,
-    kind: CameraActionKind,
-  ) => void;
+  onInsertActionAt: (wpId: string, actionIndex: number, kind: CameraActionKind) => void;
   aiModels: AIModelCardModel[];
   onManageAIModels: () => void;
   onDeleteAIModel: (modelId: string) => boolean;
@@ -144,24 +140,14 @@ export default function AreaInspectorCard({
 }: AreaInspectorCardProps) {
   const unitSystem = useMeasurementSystem();
   const areaM2 = Math.round(polygonAreaM2(area.points));
-  const waypoints: Waypoint[] = mission.waypoints.filter(
-    (waypoint) => waypoint.generatedByArea === area.id,
-  );
+  const waypoints: Waypoint[] = mission.waypoints.filter((waypoint) => waypoint.generatedByArea === area.id);
   const latestAreaWaypoint = waypoints.at(-1);
-  const actionCount = waypoints.reduce(
-    (sum, waypoint) => sum + waypoint.actions.length,
-    0,
-  );
+  const actionCount = waypoints.reduce((sum, waypoint) => sum + waypoint.actions.length, 0);
   const spacingM = getAreaScanSpacingM(area, resolveDroneCameraProfile(mission.droneId, mission.vehicle));
   const spacingLabel = area.reconnaissance?.enabled
     ? distanceToDisplay(spacingM, unitSystem).toFixed(1)
     : String(distanceToDisplay(spacingM, unitSystem));
-  const pathLength = waypoints
-    .slice(1)
-    .reduce(
-      (sum, waypoint, index) => sum + dist3(waypoints[index], waypoint),
-      0,
-    );
+  const pathLength = waypoints.slice(1).reduce((sum, waypoint, index) => sum + dist3(waypoints[index], waypoint), 0);
 
   const addAIWorkflow = () => {
     if (!latestAreaWaypoint) return;
@@ -187,28 +173,17 @@ export default function AreaInspectorCard({
     >
       <div className="flex flex-row items-center gap-2 min-w-0 p-3 max-sm:flex-wrap">
         <div className="flex items-center gap-1.5 flex-[0_0_auto] min-w-0 whitespace-nowrap">
-          <AreaIcon
-            aria-hidden="true"
-            className="w-4 h-4 text-foreground shrink-0"
-          />
-          <span className="text-sm font-semibold flex-[0_0_auto] min-w-0 whitespace-nowrap">
-            {area.label}
-          </span>
+          <AreaIcon aria-hidden="true" className="w-4 h-4 text-foreground shrink-0" />
+          <span className="text-sm font-semibold flex-[0_0_auto] min-w-0 whitespace-nowrap">{area.label}</span>
         </div>
         <span className="block flex-[1_1_0] ml-auto min-w-0 overflow-hidden text-right text-ellipsis whitespace-nowrap text-xs text-muted-foreground max-sm:ml-0 max-sm:text-left">
           <SkyTooltip>
             <span
               className="inline-flex items-center gap-1 text-sm text-muted-foreground [font-variant-numeric:tabular-nums] whitespace-nowrap"
-              aria-label={
-                areaM2 > 0
-                  ? formatArea(areaM2, unitSystem)
-                  : `${area.points.length} outline points`
-              }
+              aria-label={areaM2 > 0 ? formatArea(areaM2, unitSystem) : `${area.points.length} outline points`}
             >
               <RulerIcon aria-hidden="true" className="w-3.5 h-3.5" />
-              {areaM2 > 0
-                ? formatArea(areaM2, unitSystem)
-                : `${area.points.length} pts`}
+              {areaM2 > 0 ? formatArea(areaM2, unitSystem) : `${area.points.length} pts`}
             </span>
           </SkyTooltip>
           <span aria-hidden="true">·</span>
@@ -248,17 +223,11 @@ export default function AreaInspectorCard({
                 <MenuPopup>
                   {latestAreaWaypoint ? (
                     <MenuSubmenuRoot>
-                      <MenuSubmenuTrigger
-                        aria-label={`Add action to latest waypoint in ${area.label}`}
-                      >
+                      <MenuSubmenuTrigger aria-label={`Add action to latest waypoint in ${area.label}`}>
                         Add action
                       </MenuSubmenuTrigger>
                       <MenuPortal>
-                        <MenuPositioner
-                          side="right"
-                          align="start"
-                          sideOffset={4}
-                        >
+                        <MenuPositioner side="right" align="start" sideOffset={4}>
                           <MenuPopup className="min-w-52.5">
                             {ACTION_OPTIONS.map((option) => (
                               <MenuItem
@@ -275,9 +244,7 @@ export default function AreaInspectorCard({
                               </MenuItem>
                             ))}
                             <MenuSeparator />
-                            <MenuItem onClick={addAIWorkflow}>
-                              AI workflow
-                            </MenuItem>
+                            <MenuItem onClick={addAIWorkflow}>AI workflow</MenuItem>
                           </MenuPopup>
                         </MenuPositioner>
                       </MenuPortal>
@@ -298,16 +265,10 @@ export default function AreaInspectorCard({
               variant="ghost"
               size="icon-sm"
               aria-expanded={!collapsed}
-              aria-label={
-                collapsed ? `Expand ${area.label}` : `Collapse ${area.label}`
-              }
+              aria-label={collapsed ? `Expand ${area.label}` : `Collapse ${area.label}`}
               onClick={onToggleCollapsed}
             >
-              {collapsed ? (
-                <CaretDownIcon aria-hidden="true" />
-              ) : (
-                <CaretUpIcon aria-hidden="true" />
-              )}
+              {collapsed ? <CaretDownIcon aria-hidden="true" /> : <CaretUpIcon aria-hidden="true" />}
             </Button>
           </SkyTooltip>
         </div>
@@ -365,10 +326,7 @@ export default function AreaInspectorCard({
                   onCancelEdit();
                 } else if (event.key === "Enter") {
                   event.stopPropagation();
-                  if (
-                    event.target instanceof HTMLElement &&
-                    event.target.getAttribute("role") === "slider"
-                  ) {
+                  if (event.target instanceof HTMLElement && event.target.getAttribute("role") === "slider") {
                     event.preventDefault();
                     event.currentTarget.requestSubmit();
                   }
@@ -382,9 +340,11 @@ export default function AreaInspectorCard({
               {draft.reconnaissance?.enabled ? (
                 <p className="m-0 text-xs text-muted-foreground leading-[1.5] p-3">
                   Lane spacing follows Side overlap (
-                  {distanceToDisplay(getAreaScanSpacingM(draft, resolveDroneCameraProfile(mission.droneId, mission.vehicle)), unitSystem).toFixed(1)}{" "}
-                  {distanceUnit(unitSystem)}) while Recon is on. Turn Recon off
-                  to edit manual line spacing.
+                  {distanceToDisplay(
+                    getAreaScanSpacingM(draft, resolveDroneCameraProfile(mission.droneId, mission.vehicle)),
+                    unitSystem,
+                  ).toFixed(1)}{" "}
+                  {distanceUnit(unitSystem)}) while Recon is on. Turn Recon off to edit manual line spacing.
                 </p>
               ) : (
                 <SliderField
@@ -409,9 +369,7 @@ export default function AreaInspectorCard({
                 max={180}
                 step={1}
                 unit="°"
-                onChange={(value) =>
-                  onPreviewDraft({ ...draft, orientationDeg: value })
-                }
+                onChange={(value) => onPreviewDraft({ ...draft, orientationDeg: value })}
               />
               <SliderField
                 label={`Scan padding (${distanceUnit(unitSystem)})`}
@@ -428,12 +386,7 @@ export default function AreaInspectorCard({
                 }
               />
               <div className="flex justify-end flex-row gap-1.5">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={onCancelEdit}
-                >
+                <Button type="button" size="sm" variant="outline" onClick={onCancelEdit}>
                   Cancel
                 </Button>
                 <Button type="submit" size="sm" variant="default">
@@ -443,8 +396,7 @@ export default function AreaInspectorCard({
             </form>
           ) : (
             <div className="text-sm text-muted-foreground p-3">
-              {area.scanLines?.length ?? 0} scan lanes · {spacingLabel}{" "}
-              {distanceUnit(unitSystem)}
+              {area.scanLines?.length ?? 0} scan lanes · {spacingLabel} {distanceUnit(unitSystem)}
               spacing · {area.orientationDeg ?? 0}°
             </div>
           )}
@@ -479,11 +431,7 @@ export default function AreaInspectorCard({
                 onAnnounce={onAnnounce}
               />
               {isFinalSequenceItem && !transfer ? (
-                <EndMissionControl
-                  mission={mission}
-                  onUpdateMission={onUpdateMission}
-                  as="li"
-                />
+                <EndMissionControl mission={mission} onUpdateMission={onUpdateMission} as="li" />
               ) : null}
             </>
           ) : null}

@@ -60,19 +60,10 @@ type InspectorDrawingState = Pick<
 
 type InspectorSimulationState = Pick<
   ReturnType<typeof useStudioSimulationModel>,
-  | "issues"
-  | "derivedTransfers"
-  | "gate"
-  | "plan"
-  | "sim"
-  | "totalT"
-  | "telemetry"
+  "issues" | "derivedTransfers" | "gate" | "plan" | "sim" | "totalT" | "telemetry"
 >;
 
-type InspectorSceneState = Pick<
-  ReturnType<typeof useStudioSceneSession>,
-  "previewPositionRef" | "previewCaptureRef"
->;
+type InspectorSceneState = Pick<ReturnType<typeof useStudioSceneSession>, "previewPositionRef" | "previewCaptureRef">;
 
 type InspectorCommands = Pick<
   ReturnType<typeof useMissionCommands>,
@@ -97,10 +88,7 @@ type InspectorCommands = Pick<
 
 type InspectorActions = Pick<
   ReturnType<typeof useStudioActions>,
-  | "openCodeView"
-  | "handleCodeLangChange"
-  | "handleApplyJson"
-  | "handleExportJson"
+  "openCodeView" | "handleCodeLangChange" | "handleApplyJson" | "handleExportJson"
 >;
 
 interface StudioInspectorContainerProps {
@@ -140,22 +128,20 @@ export default function StudioInspectorContainer({
   inspectorWidth,
   onInspectorWidthChange,
 }: StudioInspectorContainerProps) {
-  const routeDraftActive =
-    ui.appTab === "plan" && ui.stage === "design" && drawing.tool === "route";
+  const routeDraftActive = ui.appTab === "plan" && ui.stage === "design" && drawing.tool === "route";
   const zoneDraftActive =
     ui.appTab === "plan" &&
     ui.stage === "design" &&
-    (drawing.tool === "area" || drawing.tool === "avoid" || drawing.tool === "inclusion" || drawing.tool === "noLanding");
-  const routeDraftZ =
-    Math.round(Math.max(drawing.drawingAltM, mission.takeoffAltM) * 10) / 10;
+    (drawing.tool === "area" ||
+      drawing.tool === "avoid" ||
+      drawing.tool === "inclusion" ||
+      drawing.tool === "noLanding");
+  const routeDraftZ = Math.round(Math.max(drawing.drawingAltM, mission.takeoffAltM) * 10) / 10;
   const addWaypointToRoute = useCallback(
     (routeId?: string) => commands.onAddWaypointToRoute(routeId ?? ""),
     [commands.onAddWaypointToRoute],
   );
-  const collapseInspectorPane = useCallback(
-    () => ui.setRightOpen(false),
-    [ui.setRightOpen],
-  );
+  const collapseInspectorPane = useCallback(() => ui.setRightOpen(false), [ui.setRightOpen]);
 
   return (
     <StudioInspector
@@ -173,7 +159,13 @@ export default function StudioInspectorContainer({
         onCommit: commands.finishPending,
       }}
       zoneDraft={{
-        kind: drawing.tool === "area" || drawing.tool === "avoid" || drawing.tool === "inclusion" || drawing.tool === "noLanding" ? drawing.tool : "area",
+        kind:
+          drawing.tool === "area" ||
+          drawing.tool === "avoid" ||
+          drawing.tool === "inclusion" ||
+          drawing.tool === "noLanding"
+            ? drawing.tool
+            : "area",
         shape: drawing.pendingShape,
         onShapeChange: drawing.setPendingShape,
         pointCount: drawing.pending.length,
@@ -182,10 +174,8 @@ export default function StudioInspectorContainer({
             ? drawing.pending.length >= 3 && isValidRing(drawing.pending)
             : drawing.pending.length === 1 &&
               !!drawing.draftCursor &&
-              Math.hypot(
-                drawing.draftCursor.x - drawing.pending[0].x,
-                drawing.draftCursor.y - drawing.pending[0].y,
-              ) >= 0.5,
+              Math.hypot(drawing.draftCursor.x - drawing.pending[0].x, drawing.draftCursor.y - drawing.pending[0].y) >=
+                0.5,
         area: drawing.draftAreaSettings,
         avoid: drawing.draftAvoidSettings,
         onAreaChange: drawing.setDraftAreaSettings,

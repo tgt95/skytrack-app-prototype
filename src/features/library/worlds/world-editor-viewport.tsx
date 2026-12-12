@@ -3,11 +3,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { applyUniformScaleToBbox } from "@/domain/world-management";
-import type {
-  WorldGroundCandidate,
-  WorldRevisionParams,
-  WorldVec3,
-} from "@/domain/world-management";
+import type { WorldGroundCandidate, WorldRevisionParams, WorldVec3 } from "@/domain/world-management";
 import type { WorkspaceWorldRecord } from "../database/workspace-resources-store";
 import { loadWorldGlbModel } from "../database/world-glb-asset-access";
 import {
@@ -120,11 +116,7 @@ export function WorldEditorViewport({
     const pointer = new THREE.Vector2();
     const click = (event: MouseEvent) => {
       const current = state.current;
-      if (
-        current.mode !== "edit" ||
-        (current.step !== "spawn" && current.step !== "scale")
-      )
-        return;
+      if (current.mode !== "edit" || (current.step !== "spawn" && current.step !== "scale")) return;
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.set(
         ((event.clientX - rect.left) / rect.width) * 2 - 1,
@@ -139,15 +131,9 @@ export function WorldEditorViewport({
         current.onPickPoint?.(point);
         return;
       }
-      raycaster.set(
-        new THREE.Vector3(point.x, point.y, 1000),
-        new THREE.Vector3(0, 0, -1),
-      );
+      raycaster.set(new THREE.Vector3(point.x, point.y, 1000), new THREE.Vector3(0, 0, -1));
       const surface = raycaster.intersectObject(view.loaded, true)[0];
-      current.onSpawn?.(
-        { x: point.x, y: point.y, z: surface?.point.z ?? point.z },
-        Boolean(surface),
-      );
+      current.onSpawn?.({ x: point.x, y: point.y, z: surface?.point.z ?? point.z }, Boolean(surface));
     };
     renderer.domElement.addEventListener("click", click);
     const resize = () => {
@@ -225,8 +211,7 @@ export function WorldEditorViewport({
             () => {
               if (objectUrl) URL.revokeObjectURL(objectUrl);
               objectUrl = null;
-              if (!cancelled)
-                setError("World model preview could not be loaded.");
+              if (!cancelled) setError("World model preview could not be loaded.");
             },
           );
         })
@@ -249,21 +234,13 @@ export function WorldEditorViewport({
 
   return (
     <figure className="m-0 overflow-hidden rounded-(--radius) border border-border bg-[#101820]">
-      <div
-        ref={host}
-        className="h-[min(48vh,440px)] min-h-[300px] w-full"
-        aria-label="Interactive world viewport"
-      />
+      <div ref={host} className="h-[min(48vh,440px)] min-h-[300px] w-full" aria-label="Interactive world viewport" />
       {error ? (
-        <figcaption className="px-3 py-2 text-sm text-destructive">
-          {error}
-        </figcaption>
+        <figcaption className="px-3 py-2 text-sm text-destructive">{error}</figcaption>
       ) : (
         <figcaption className="px-3 py-2 text-xs text-muted-foreground">
-          Z = 0 grid · X/Y/Z axes · {scaledBbox.x} × {scaledBbox.y} ×{" "}
-          {scaledBbox.z} m ·{" "}
-          {world.metrics?.triangles.toLocaleString() ?? "Procedural preview"}{" "}
-          triangles
+          Z = 0 grid · X/Y/Z axes · {scaledBbox.x} × {scaledBbox.y} × {scaledBbox.z} m ·{" "}
+          {world.metrics?.triangles.toLocaleString() ?? "Procedural preview"} triangles
         </figcaption>
       )}
     </figure>

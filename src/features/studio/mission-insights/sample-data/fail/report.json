@@ -1617,13 +1617,7 @@
       "type": "image_set",
       "status": "partial",
       "summary": "5 of 6 images",
-      "artifact_ids": [
-        "art_image_0001",
-        "art_image_0002",
-        "art_image_0003",
-        "art_image_0004",
-        "art_image_0006"
-      ],
+      "artifact_ids": ["art_image_0001", "art_image_0002", "art_image_0003", "art_image_0004", "art_image_0006"],
       "produced_by_action_ids": ["action_capture_01"]
     }
   ],

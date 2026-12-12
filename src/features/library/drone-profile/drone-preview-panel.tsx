@@ -1,12 +1,7 @@
 import { ArrowCounterClockwiseIcon, InfoIcon } from "@phosphor-icons/react";
 import { Alert, AlertDescription } from "skytrack-ui/alert";
 import { Card, CardContent } from "skytrack-ui/card";
-import {
-  Toolbar,
-  ToolbarButton,
-  ToolbarGroup,
-  ToolbarSeparator,
-} from "skytrack-ui/toolbar";
+import { Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator } from "skytrack-ui/toolbar";
 import type { DroneGeometry } from "@/domain/drone-geometry";
 import type { DroneSensorProfile } from "@/domain/drone-onboarding";
 import { DronePreview } from "./preview/drone-preview";
@@ -51,8 +46,7 @@ export function DronePreviewPanel({
   glbSourceBytes: Uint8Array | null;
   glbRotationDegrees: number;
 }) {
-  const showGlbPreview =
-    appearanceMode === "imported-glb" && Boolean(glbSourceBytes);
+  const showGlbPreview = appearanceMode === "imported-glb" && Boolean(glbSourceBytes);
   return (
     <aside
       className="order-first min-w-0 min-h-0 h-full xl:order-0 xl:col-start-2 xl:row-start-1 xl:sticky xl:top-30 xl:h-[calc(100vh-10.625rem)] xl:self-start"
@@ -72,12 +66,7 @@ export function DronePreviewPanel({
                 resetKey={resetKey}
               />
             ) : (
-              <DronePreview
-                profile={geometry}
-                sensors={sensors}
-                viewMode={view}
-                resetKey={resetKey}
-              />
+              <DronePreview profile={geometry} sensors={sensors} viewMode={view} resetKey={resetKey} />
             )}
             {!geometryValid && (
               <div
@@ -87,10 +76,7 @@ export function DronePreviewPanel({
                 Preview shows last valid geometry
               </div>
             )}
-            <Toolbar
-              aria-label="Drone preview controls"
-              className="absolute top-8 right-8"
-            >
+            <Toolbar aria-label="Drone preview controls" className="absolute top-8 right-8">
               <ToolbarGroup aria-label="Preview view">
                 {(["isometric", "top", "front"] as const).map((preset) => (
                   <ToolbarButton
@@ -101,11 +87,7 @@ export function DronePreviewPanel({
                       setResetKey((key) => key + 1);
                     }}
                   >
-                    {preset === "isometric"
-                      ? "Isometric"
-                      : preset === "top"
-                        ? "Top"
-                        : "Front"}
+                    {preset === "isometric" ? "Isometric" : preset === "top" ? "Top" : "Front"}
                   </ToolbarButton>
                 ))}
               </ToolbarGroup>
@@ -130,28 +112,19 @@ export function DronePreviewPanel({
             <Alert variant="default" role="note" className="mx-6 w-auto">
               <InfoIcon className="size-5 shrink-0" aria-hidden="true" />
               <AlertDescription>
-                This is a generic 3D mock-up for conceptual visualization.
-                Shapes are illustrative and do not represent an actual drone.
+                This is a generic 3D mock-up for conceptual visualization. Shapes are illustrative and do not represent
+                an actual drone.
               </AlertDescription>
             </Alert>
           )}
           <div className="flex flex-col gap-4 px-6 pb-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <StatTile label="Total mass" value={`${massKg.toFixed(2)} kg`} />
-              <StatTile
-                label="Payload mass"
-                value={`${payloadMassKg.toFixed(2)} kg`}
-              />
-              <StatTile
-                label="Thrust / weight"
-                value={`${thrustRatio.toFixed(2)}×`}
-              />
+              <StatTile label="Payload mass" value={`${payloadMassKg.toFixed(2)} kg`} />
+              <StatTile label="Thrust / weight" value={`${thrustRatio.toFixed(2)}×`} />
               <StatTile
                 label="Thrust reserve"
-                value={`${Math.max(
-                  0,
-                  Math.min(100, (1 - 1 / thrustRatio) * 100),
-                ).toFixed(0)}%`}
+                value={`${Math.max(0, Math.min(100, (1 - 1 / thrustRatio) * 100)).toFixed(0)}%`}
               />
             </div>
           </div>

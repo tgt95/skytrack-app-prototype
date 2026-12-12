@@ -1,11 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
-import {
-  CaretRightIcon,
-  CheckIcon,
-  InfoIcon,
-  WarningIcon,
-  XIcon,
-} from "@phosphor-icons/react";
+import { CaretRightIcon, CheckIcon, InfoIcon, WarningIcon, XIcon } from "@phosphor-icons/react";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
 import { Empty, EmptyDescription, EmptyTitle } from "skytrack-ui/empty";
@@ -20,10 +14,7 @@ import {
   DrawerViewport,
 } from "skytrack-ui/drawer";
 import type { InsightOutput } from "./mission-insights-output-data";
-import type {
-  InsightIssue,
-  MissionInsightSample,
-} from "./mission-insights-data";
+import type { InsightIssue, MissionInsightSample } from "./mission-insights-data";
 import { MissionInsightsOutputPreview } from "./mission-insights-output-preview";
 
 export function DetailSection({
@@ -47,9 +38,7 @@ export function DetailSection({
         <div id={headingId} className="h4">
           {title}
         </div>
-        {toolbar ? (
-          <div className="flex min-w-0 items-center gap-2">{toolbar}</div>
-        ) : null}
+        {toolbar ? <div className="flex min-w-0 items-center gap-2">{toolbar}</div> : null}
       </header>
       {children}
     </section>
@@ -86,29 +75,17 @@ export function MissionInsightsRunSummary({
   const passedCount = preflightChecklist.filter((item) => item.passed).length;
   const isFailed = sample.status === "Failed";
   const isSucceeded = sample.status === "Succeeded";
-  const ResultIcon = isFailed
-    ? WarningIcon
-    : isSucceeded
-      ? CheckIcon
-      : InfoIcon;
-  const resultTone = isFailed
-    ? "text-destructive"
-    : isSucceeded
-      ? "text-success"
-      : "text-muted-foreground";
+  const ResultIcon = isFailed ? WarningIcon : isSucceeded ? CheckIcon : InfoIcon;
+  const resultTone = isFailed ? "text-destructive" : isSucceeded ? "text-success" : "text-muted-foreground";
 
   return (
     <DetailSection title="Mission result" className={className}>
       <div className="flex min-w-0 flex-wrap items-center gap-6">
         <div className="flex shrink-0 items-center gap-4">
-          <span
-            className={`grid size-14 shrink-0 place-items-center rounded-full border-1 ${resultTone}`}
-          >
+          <span className={`grid size-14 shrink-0 place-items-center rounded-full border-1 ${resultTone}`}>
             <ResultIcon className="size-7" aria-hidden="true" />
           </span>
-          <p className={`m-0 text-lg font-medium ${resultTone}`}>
-            {sample.status}
-          </p>
+          <p className={`m-0 text-lg font-medium ${resultTone}`}>{sample.status}</p>
         </div>
         <div className="hidden h-14 w-px shrink-0 self-stretch bg-border sm:block" />
         <Button
@@ -119,9 +96,7 @@ export function MissionInsightsRunSummary({
           aria-label={`Open pre-flight checklist, ${passedCount} of ${preflightChecklist.length} checklist items passed`}
         >
           <span className="flex min-w-0 flex-col gap-1">
-            <span className="text-sm text-muted-foreground">
-              Pre-flight checklist
-            </span>
+            <span className="text-sm text-muted-foreground">Pre-flight checklist</span>
             <span className="font-medium">
               {passedCount}/{preflightChecklist.length} checklist passed
             </span>
@@ -129,11 +104,7 @@ export function MissionInsightsRunSummary({
           <CaretRightIcon className="shrink-0" aria-hidden="true" />
         </Button>
       </div>
-      <Drawer
-        open={checklistOpen}
-        onOpenChange={setChecklistOpen}
-        swipeDirection="right"
-      >
+      <Drawer open={checklistOpen} onOpenChange={setChecklistOpen} swipeDirection="right">
         <DrawerPortal>
           <DrawerBackdrop />
           <DrawerViewport side="right">
@@ -145,12 +116,9 @@ export function MissionInsightsRunSummary({
               <DrawerContent className="flex h-full min-h-0 flex-col gap-4">
                 <header className="flex items-start justify-between gap-4">
                   <div>
-                    <DrawerTitle className="h4 m-0">
-                      Pre-flight checklist
-                    </DrawerTitle>
+                    <DrawerTitle className="h4 m-0">Pre-flight checklist</DrawerTitle>
                     <DrawerDescription className="mt-2">
-                      {passedCount} of {preflightChecklist.length} checklist
-                      items passed.
+                      {passedCount} of {preflightChecklist.length} checklist items passed.
                     </DrawerDescription>
                   </div>
                   <Button
@@ -164,21 +132,12 @@ export function MissionInsightsRunSummary({
                 </header>
                 <ul className="m-0 flex min-h-0 flex-1 list-none flex-col overflow-y-auto p-0">
                   {preflightChecklist.map((item) => (
-                    <li
-                      key={item.label}
-                      className="flex items-start justify-between gap-4 border-b border-border py-4"
-                    >
+                    <li key={item.label} className="flex items-start justify-between gap-4 border-b border-border py-4">
                       <span className="flex min-w-0 items-start gap-3">
                         {item.passed ? (
-                          <CheckIcon
-                            className="mt-0.5 size-5 shrink-0 text-success"
-                            aria-hidden="true"
-                          />
+                          <CheckIcon className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
                         ) : (
-                          <WarningIcon
-                            className="mt-0.5 size-5 shrink-0 text-warning"
-                            aria-hidden="true"
-                          />
+                          <WarningIcon className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden="true" />
                         )}
                         <span>{item.label}</span>
                       </span>
@@ -227,10 +186,7 @@ export function MissionInsightsOutputs({
             aria-labelledby={`ms-output-card-${output.id}`}
           >
             <header className="flex min-w-0 flex-wrap items-center justify-between gap-3">
-              <h3
-                id={`ms-output-card-${output.id}`}
-                className="m-0 text-lg font-medium text-foreground"
-              >
+              <h3 id={`ms-output-card-${output.id}`} className="m-0 text-lg font-medium text-foreground">
                 {output.name}
               </h3>
               <Badge
@@ -242,20 +198,11 @@ export function MissionInsightsOutputs({
             {output.preview ? (
               <MissionInsightsOutputPreview
                 preview={output.preview}
-                onOpenSurveyImages={
-                  output.id === "survey-image-set"
-                    ? onOpenSurveyImages
-                    : undefined
-                }
+                onOpenSurveyImages={output.id === "survey-image-set" ? onOpenSurveyImages : undefined}
               />
             ) : null}
             <p className="m-0 text-muted-foreground">{output.summary}</p>
-            <Button
-              variant="outline"
-              size="sm"
-              className="self-start"
-              onClick={() => onOpen(output)}
-            >
+            <Button variant="outline" size="sm" className="self-start" onClick={() => onOpen(output)}>
               Open details
             </Button>
           </section>
@@ -307,17 +254,10 @@ export function MissionInsightsTopIssues({
               />
             ))
           ) : (
-            <Badge
-              className="rounded-(--radius)"
-              count="No issues"
-              status="success"
-            />
+            <Badge className="rounded-(--radius)" count="No issues" status="success" />
           )}
         </span>
-        <CaretRightIcon
-          className="size-4 shrink-0 text-muted-foreground ml-auto"
-          aria-hidden="true"
-        />
+        <CaretRightIcon className="size-4 shrink-0 text-muted-foreground ml-auto" aria-hidden="true" />
       </button>
       <Drawer open={open} onOpenChange={setOpen} swipeDirection="right">
         <DrawerPortal>
@@ -333,44 +273,27 @@ export function MissionInsightsTopIssues({
                   <div className="min-w-0">
                     <DrawerTitle className="h4 m-0">All issues</DrawerTitle>
                     <DrawerDescription className="mt-2">
-                      {sample.issueTotal}{" "}
-                      {sample.issueTotal === 1 ? "issue" : "issues"} recorded
-                      for this run.
+                      {sample.issueTotal} {sample.issueTotal === 1 ? "issue" : "issues"} recorded for this run.
                     </DrawerDescription>
                   </div>
-                  <Button
-                    variant="outline"
-                    size="icon-sm"
-                    onClick={() => setOpen(false)}
-                  >
+                  <Button variant="outline" size="icon-sm" onClick={() => setOpen(false)}>
                     <XIcon aria-hidden="true" />
                   </Button>
                 </header>
                 {sample.issues.length ? (
                   <ul className="m-0 min-h-0 flex-1 list-none divide-y divide-border overflow-y-auto p-0">
                     {sample.issues.map((issue) => (
-                      <li
-                        key={issue.code}
-                        className="flex min-w-0 flex-col items-start gap-3 py-4"
-                      >
+                      <li key={issue.code} className="flex min-w-0 flex-col items-start gap-3 py-4">
                         <div className="w-20">
-                          <Badge
-                            count={issue.severity}
-                            variant="subtle"
-                            status={statusVariant(issue.severity)}
-                          />
+                          <Badge count={issue.severity} variant="subtle" status={statusVariant(issue.severity)} />
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="m-0 font-medium">
                             <code className="break-all">{issue.code}</code>
                           </p>
-                          <p className="m-0 mt-1 break-words text-muted-foreground">
-                            {issue.message}
-                          </p>
+                          <p className="m-0 mt-1 break-words text-muted-foreground">{issue.message}</p>
                           <p className="m-0 mt-2 tabular-nums text-sm text-muted-foreground">
-                            {issue.time === null
-                              ? "Time unknown"
-                              : `${issue.time.toFixed(1)} s`}
+                            {issue.time === null ? "Time unknown" : `${issue.time.toFixed(1)} s`}
                           </p>
                         </div>
                         <Button
@@ -389,9 +312,7 @@ export function MissionInsightsTopIssues({
                     ))}
                   </ul>
                 ) : (
-                  <p className="m-0 text-muted-foreground">
-                    No issues are recorded.
-                  </p>
+                  <p className="m-0 text-muted-foreground">No issues are recorded.</p>
                 )}
               </DrawerContent>
             </DrawerPopup>

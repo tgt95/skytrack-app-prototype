@@ -67,11 +67,7 @@ export function EditMissionDialog({
     <Dialog open={editOpen} onOpenChange={onEditOpenChange}>
       <DialogPortal>
         <DialogBackdrop />
-        <DialogPopup
-          aria-label="Edit mission"
-          initialFocus={missionNameRef}
-          finalFocus={restoreDialogFocus}
-        >
+        <DialogPopup aria-label="Edit mission" initialFocus={missionNameRef} finalFocus={restoreDialogFocus}>
           <DialogHeader>
             <DialogTitle className="heading">Edit Mission</DialogTitle>
           </DialogHeader>
@@ -96,23 +92,11 @@ export function EditMissionDialog({
               className="w-full max-w-none"
               data-testid="ms-edit-world-type-tabs"
             >
-              <TabsList
-                variant="filled"
-                className="w-full"
-                aria-label="Mission World type"
-              >
-                <TabsTab
-                  value="2D"
-                  variant="filled"
-                  data-testid="ms-edit-world-type-2d"
-                >
+              <TabsList variant="filled" className="w-full" aria-label="Mission World type">
+                <TabsTab value="2D" variant="filled" data-testid="ms-edit-world-type-2d">
                   2D
                 </TabsTab>
-                <TabsTab
-                  value="3D"
-                  variant="filled"
-                  data-testid="ms-edit-world-type-3d"
-                >
+                <TabsTab value="3D" variant="filled" data-testid="ms-edit-world-type-3d">
                   3D
                 </TabsTab>
               </TabsList>
@@ -126,11 +110,7 @@ export function EditMissionDialog({
           {editWorldType === "3D" ? (
             <FieldRoot>
               <FieldLabel>World</FieldLabel>
-              <Select<string>
-                items={selectOptions}
-                value={editWorldId}
-                onValueChange={onWorldChange}
-              >
+              <Select<string> items={selectOptions} value={editWorldId} onValueChange={onWorldChange}>
                 <SelectTrigger>
                   <SelectValue />
                   <SelectIcon />
@@ -154,11 +134,7 @@ export function EditMissionDialog({
           ) : null}
           <FieldRoot>
             <FieldLabel>Drone</FieldLabel>
-            <Select<string>
-              items={editDroneChoices}
-              value={editDroneValue}
-              onValueChange={onDroneChange}
-            >
+            <Select<string> items={editDroneChoices} value={editDroneValue} onValueChange={onDroneChange}>
               <SelectTrigger>
                 <SelectValue />
                 <SelectIcon />
@@ -180,7 +156,9 @@ export function EditMissionDialog({
             </Select>
           </FieldRoot>
           <DialogFooter className="flex-row flex-wrap items-center justify-end">
-            <DialogClose className="w-auto flex-[0_0_auto]" size="default">Cancel</DialogClose>
+            <DialogClose className="w-auto flex-[0_0_auto]" size="default">
+              Cancel
+            </DialogClose>
             <Button onClick={onSave} className="w-auto flex-[0_0_auto]" size="default">
               Save
             </Button>

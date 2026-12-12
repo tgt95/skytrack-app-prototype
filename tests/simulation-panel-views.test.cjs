@@ -28,16 +28,10 @@ test("simulation detail view owns telemetry and route rendering without state", 
 });
 
 test("settings form keeps limits and the compatibility export", () => {
-  assert.match(
-    panel,
-    /export \{ SimulationSettingsForm \} from "\.\/simulation-settings-form"/,
-  );
+  assert.match(panel, /export \{ SimulationSettingsForm \} from "\.\/simulation-settings-form"/);
   assert.match(panel, /export type \{ SimulationSettingsFormProps \}/);
   assert.match(settings, /Math\.min\(20, Math\.max\(1, Math\.round\(v\)\)\)/);
-  assert.match(
-    settings,
-    /Math\.min\(\s*maxSeq,\s*Math\.max\(0,\s*Math\.round\(v\)\),?\s*\)/,
-  );
+  assert.match(settings, /Math\.min\(\s*maxSeq,\s*Math\.max\(0,\s*Math\.round\(v\)\),?\s*\)/);
   assert.match(settings, /from ["']\.\/simulation-types["']/);
   assert.doesNotMatch(settings, /from ["']\.\/simulation-panel["']/);
 });

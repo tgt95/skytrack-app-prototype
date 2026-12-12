@@ -15,15 +15,11 @@ export function ShareWorldButton({
       <Button
         variant="outline"
         disabled={world.syncStatus !== "synced" || world.sharedToWorkspace}
-        title={
-          world.syncStatus !== "synced" ? "Sync the world first" : undefined
-        }
+        title={world.syncStatus !== "synced" ? "Sync the world first" : undefined}
         onClick={() => {
           const shared = persist({ ...world, sharedToWorkspace: true });
           libraryToastManager.add({
-            title: shared
-              ? `${world.name} shared to workspace.`
-              : `${world.name} could not be shared.`,
+            title: shared ? `${world.name} shared to workspace.` : `${world.name} could not be shared.`,
           });
         }}
       >

@@ -35,12 +35,7 @@ function normHeading(h: number): number {
   return v;
 }
 
-const DIAGONAL_KEYS = [
-  "southwest",
-  "northwest",
-  "northeast",
-  "southeast",
-] as const;
+const DIAGONAL_KEYS = ["southwest", "northwest", "northeast", "southeast"] as const;
 
 function diagonalKeyFor(heading: number): (typeof DIAGONAL_KEYS)[number] {
   const h = normHeading(heading);
@@ -216,12 +211,7 @@ const REGION_BAND = 0.33;
  * edge bands snap to the adjacent side/oblique view; corner bands snap to
  * the diagonal/oblique-diagonal view.
  */
-export function resolveRegionSnap(
-  face: CubeFace,
-  u: number,
-  v: number,
-  headingRad = 0,
-): MissionCubeSnap | null {
+export function resolveRegionSnap(face: CubeFace, u: number, v: number, headingRad = 0): MissionCubeSnap | null {
   const au0 = Math.abs(u);
   const av0 = Math.abs(v);
   const faceSnap = resolveMissionSnap(FACE_SNAP_ID[face]);
@@ -254,10 +244,7 @@ export function resolveRegionSnap(
   const isCorner = Math.min(au0, av0) >= REGION_BAND;
   if (isCorner) {
     const upper = v < 0;
-    const sideward =
-      u < 0
-        ? normHeading(baseHeading - Math.PI / 4)
-        : normHeading(baseHeading + Math.PI / 4);
+    const sideward = u < 0 ? normHeading(baseHeading - Math.PI / 4) : normHeading(baseHeading + Math.PI / 4);
     if (upper) {
       const diag = diagonalKeyFor(sideward);
       return { heading: HEADINGS[diag], pitch: MISSION_CUBE_OBLIQUE_PITCH };
@@ -266,10 +253,7 @@ export function resolveRegionSnap(
     return { heading: HEADINGS[diag], pitch: MISSION_CUBE_SIDE_PITCH };
   }
   if (isSide) {
-    const sideward =
-      u < 0
-        ? normHeading(baseHeading - Math.PI / 4)
-        : normHeading(baseHeading + Math.PI / 4);
+    const sideward = u < 0 ? normHeading(baseHeading - Math.PI / 4) : normHeading(baseHeading + Math.PI / 4);
     const diag = diagonalKeyFor(sideward);
     return { heading: HEADINGS[diag], pitch: MISSION_CUBE_SIDE_PITCH };
   }

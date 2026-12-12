@@ -15,11 +15,7 @@ import { Dropzone } from "skytrack-ui/dropzone";
 import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
 import { Meter, MeterIndicator, MeterTrack } from "skytrack-ui/meter";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "skytrack-ui/tabs";
-import {
-  evaluateWorldChecklist,
-  classifyWorldWeight,
-  type WorldGlbMetrics,
-} from "@/domain/world-management";
+import { evaluateWorldChecklist, classifyWorldWeight, type WorldGlbMetrics } from "@/domain/world-management";
 import { inspectWorldGlbBuffer } from "../database/world-glb-inspector";
 import { useWorldGlbImport } from "../use-world-glb-import";
 import { libraryToastManager } from "../library-toast-manager";
@@ -39,10 +35,7 @@ const metricRows: [keyof WorldGlbMetrics, string][] = [
   ["nodes", "Nodes"],
   ["collisionTriangles", "Collision triangles"],
 ];
-const fmt = (
-  key: keyof WorldGlbMetrics,
-  value: WorldGlbMetrics[keyof WorldGlbMetrics],
-) =>
+const fmt = (key: keyof WorldGlbMetrics, value: WorldGlbMetrics[keyof WorldGlbMetrics]) =>
   key === "fileSizeBytes"
     ? formatMegabytes(Number(value))
     : typeof value === "number"
@@ -92,17 +85,10 @@ export function WorldImportDialog({
     setName(candidate.name.replace(/\.glb$/iu, "").replace(/[_-]+/gu, " "));
     setBusy(true);
     try {
-      const result = await inspectWorldGlbBuffer(
-        await candidate.arrayBuffer(),
-        candidate.size,
-      );
+      const result = await inspectWorldGlbBuffer(await candidate.arrayBuffer(), candidate.size);
       setMetrics(result.metrics);
     } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : "This GLB could not be inspected.",
-      );
+      setError(cause instanceof Error ? cause.message : "This GLB could not be inspected.");
     } finally {
       setBusy(false);
     }
@@ -114,25 +100,17 @@ export function WorldImportDialog({
           {
             title: "Materials & textures",
             detail: `${metrics.materials} materials · ${metrics.textures} textures · largest ${metrics.maxTextureWidth} × ${metrics.maxTextureHeight} · ${metrics.estimatedTextureMemoryMb} MB estimated memory`,
-            status:
-              report.groups.find((group) => group.id === "weight")?.status ??
-              "pass",
+            status: report.groups.find((group) => group.id === "weight")?.status ?? "pass",
           },
           {
             title: "Geometry",
-            detail:
-              report.groups.find((group) => group.id === "geometry")?.detail ??
-              "Geometry not available",
-            status:
-              report.groups.find((group) => group.id === "geometry")?.status ??
-              "blocker",
+            detail: report.groups.find((group) => group.id === "geometry")?.detail ?? "Geometry not available",
+            status: report.groups.find((group) => group.id === "geometry")?.status ?? "blocker",
           },
           {
             title: "GLB import & structure",
             detail: `${metrics.gltfVersion === 2 ? "glTF 2.0" : `glTF ${metrics.gltfVersion}`} · ${metrics.nodes} nodes · ${metrics.emptyPrimitiveCount} empty primitives · ${metrics.decoderExtensions.join(", ") || "No decoder extensions"}`,
-            status:
-              report.groups.find((group) => group.id === "primitives")
-                ?.status ?? "pass",
+            status: report.groups.find((group) => group.id === "primitives")?.status ?? "pass",
           },
           {
             title: "Coordinate & floor (Z-up)",
@@ -142,13 +120,7 @@ export function WorldImportDialog({
         ]
       : [];
   const addWorld = async () => {
-    if (
-      !file ||
-      !metrics ||
-      !name.trim() ||
-      (report?.blockers.length && !blockersCleared)
-    )
-      return;
+    if (!file || !metrics || !name.trim() || (report?.blockers.length && !blockersCleared)) return;
     setBusy(true);
     try {
       const world = await importWorld(file, name.trim());
@@ -157,9 +129,7 @@ export function WorldImportDialog({
       });
       onClose();
     } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : "World could not be imported.",
-      );
+      setError(cause instanceof Error ? cause.message : "World could not be imported.");
     } finally {
       setBusy(false);
     }
@@ -173,15 +143,10 @@ export function WorldImportDialog({
     >
       <DialogPortal>
         <DialogBackdrop />
-        <DialogPopup
-          className="max-h-[min(90dvh,100%)] overflow-y-auto sm:max-w-3xl"
-          aria-label="Import world"
-        >
+        <DialogPopup className="max-h-[min(90dvh,100%)] overflow-y-auto sm:max-w-3xl" aria-label="Import world">
           <DialogHeader>
             <DialogTitle>Import world</DialogTitle>
-            <DialogDescription>
-              Inspect a GLB locally before adding it to your World Library.
-            </DialogDescription>
+            <DialogDescription>Inspect a GLB locally before adding it to your World Library.</DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-4">
             <Dropzone
@@ -216,36 +181,22 @@ export function WorldImportDialog({
                   <TabsTab value="analysis">Analysis</TabsTab>
                   <TabsTab value="checklist">Quality checklist</TabsTab>
                 </TabsList>
-                <TabsPanel
-                  value="analysis"
-                  className="flex flex-col gap-4 pt-4"
-                >
+                <TabsPanel value="analysis" className="flex flex-col gap-4 pt-4">
                   <section className="rounded-(--radius) border border-border p-4">
                     <div className="flex justify-between">
                       <strong>
-                        {classifyWorldWeight(
-                          metrics.triangles,
-                          metrics.estimatedTextureMemoryMb,
-                        ).toUpperCase()}{" "}
-                        weight
+                        {classifyWorldWeight(metrics.triangles, metrics.estimatedTextureMemoryMb).toUpperCase()} weight
                       </strong>
                       <span>
-                        {metrics.triangles.toLocaleString()} triangles ·{" "}
-                        {metrics.estimatedTextureMemoryMb} MB textures
+                        {metrics.triangles.toLocaleString()} triangles · {metrics.estimatedTextureMemoryMb} MB textures
                       </span>
                     </div>
                     <Meter
                       aria-label="Weight rating"
                       value={
-                        classifyWorldWeight(
-                          metrics.triangles,
-                          metrics.estimatedTextureMemoryMb,
-                        ) === "heavy"
+                        classifyWorldWeight(metrics.triangles, metrics.estimatedTextureMemoryMb) === "heavy"
                           ? 100
-                          : classifyWorldWeight(
-                                metrics.triangles,
-                                metrics.estimatedTextureMemoryMb,
-                              ) === "medium"
+                          : classifyWorldWeight(metrics.triangles, metrics.estimatedTextureMemoryMb) === "medium"
                             ? 55
                             : 25
                       }
@@ -258,31 +209,19 @@ export function WorldImportDialog({
                   <dl className="grid grid-cols-2 gap-3 md:grid-cols-3">
                     {metricRows.map(([key, label]) => (
                       <div key={key}>
-                        <dt className="text-xs text-muted-foreground">
-                          {label}
-                        </dt>
-                        <dd className="m-0 text-sm">
-                          {fmt(key, metrics[key])}
-                        </dd>
+                        <dt className="text-xs text-muted-foreground">{label}</dt>
+                        <dd className="m-0 text-sm">{fmt(key, metrics[key])}</dd>
                       </div>
                     ))}
                   </dl>
                   <Alert>
                     <AlertTitle>Coordinate frame</AlertTitle>
-                    <AlertDescription>
-                      Y-up (glTF) to Z-up (Gazebo), fixed +90° about X.
-                    </AlertDescription>
+                    <AlertDescription>Y-up (glTF) to Z-up (Gazebo), fixed +90° about X.</AlertDescription>
                   </Alert>
                 </TabsPanel>
-                <TabsPanel
-                  value="checklist"
-                  className="flex flex-col gap-3 pt-4"
-                >
+                <TabsPanel value="checklist" className="flex flex-col gap-3 pt-4">
                   {qualityGroups.map((group) => (
-                    <div
-                      key={group.title}
-                      className="flex flex-col gap-1 border-b border-border py-3"
-                    >
+                    <div key={group.title} className="flex flex-col gap-1 border-b border-border py-3">
                       <strong>{group.title}</strong>
                       <span className="text-sm text-muted-foreground">
                         {group.status} · {group.detail}
@@ -292,14 +231,9 @@ export function WorldImportDialog({
                   {report?.blockers.length && !blockersCleared ? (
                     <Alert variant="destructive">
                       <AlertTitle>Upload blockers detected</AlertTitle>
-                      <AlertDescription>
-                        {report.blockers.join(", ")}
-                      </AlertDescription>
+                      <AlertDescription>{report.blockers.join(", ")}</AlertDescription>
                       <div className="mt-3 flex gap-2">
-                        <Button
-                          size="sm"
-                          onClick={() => setBlockersCleared(true)}
-                        >
+                        <Button size="sm" onClick={() => setBlockersCleared(true)}>
                           Remove blockers &amp; continue
                         </Button>
                         <Button size="sm" variant="outline" onClick={onClose}>
@@ -319,11 +253,7 @@ export function WorldImportDialog({
             <Button
               onClick={() => void addWorld()}
               disabled={
-                !file ||
-                !metrics ||
-                !name.trim() ||
-                busy ||
-                Boolean(report?.blockers.length && !blockersCleared)
+                !file || !metrics || !name.trim() || busy || Boolean(report?.blockers.length && !blockersCleared)
               }
             >
               Add to library

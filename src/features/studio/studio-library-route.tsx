@@ -1,7 +1,4 @@
-import StudioLibrary, {
-  type LibraryEntry,
-  type LibrarySection,
-} from "@/features/library/library";
+import StudioLibrary, { type LibraryEntry, type LibrarySection } from "@/features/library/library";
 import type { WorldRouteView } from "@/features/library/router";
 
 export interface StudioLibraryRouteProps {
@@ -9,8 +6,7 @@ export interface StudioLibraryRouteProps {
   section: LibrarySection;
   workspaceSlug?: string;
   projectId: string | null;
-  droneEditorRoute:
-    { mode: "create" } | { mode: "edit"; droneId: string } | null;
+  droneEditorRoute: { mode: "create" } | { mode: "edit"; droneId: string } | null;
   templateId: string | null;
   sharedMissionId: string | null;
   sharedProjectId: string | null;

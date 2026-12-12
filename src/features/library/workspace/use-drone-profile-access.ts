@@ -4,9 +4,5 @@ export function canManageDroneProfile(
   profile: Pick<WorkspaceDroneProfile, "ownerName">,
   currentUserName: string,
 ): boolean {
-  return (
-    Boolean(currentUserName) &&
-    profile.ownerName === currentUserName &&
-    profile.ownerName !== "SkyTrack"
-  );
+  return Boolean(currentUserName) && profile.ownerName === currentUserName && profile.ownerName !== "SkyTrack";
 }

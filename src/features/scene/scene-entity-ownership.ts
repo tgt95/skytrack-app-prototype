@@ -31,27 +31,21 @@
    must be classified here first, otherwise the committed synchroniser
    cannot adopt it by accident. */
 
-export type SceneEntityLayer =
-  | 'committed'
-  | 'draft'
-  | 'capture'
-  | 'preview'
-  | 'guide'
-  | 'search'
+export type SceneEntityLayer = "committed" | "draft" | "capture" | "preview" | "guide" | "search";
 
 export const SCENE_ENTITY_LAYERS: readonly SceneEntityLayer[] = [
-  'committed',
-  'draft',
-  'capture',
-  'preview',
-  'guide',
-  'search'
-]
+  "committed",
+  "draft",
+  "capture",
+  "preview",
+  "guide",
+  "search",
+];
 
 interface LayerRule {
-  readonly layer: SceneEntityLayer
-  readonly exact?: readonly string[]
-  readonly prefix?: readonly string[]
+  readonly layer: SceneEntityLayer;
+  readonly exact?: readonly string[];
+  readonly prefix?: readonly string[];
 }
 
 /* The complete ownership table. Order matters only for overlapping
@@ -61,53 +55,53 @@ const LAYER_RULES: readonly LayerRule[] = [
      mission-scene-helpers.ts. That constant is not exported and the
      helpers module is outside the W01 write scope, so the literal is
      repeated here and kept in sync by the W01 ownership check. */
-  { layer: 'search', exact: ['ms-search-result'] },
-  { layer: 'draft', exact: ['ms-draw-plane'], prefix: ['ms-pending-'] },
-  { layer: 'capture', prefix: ['ms-photo-', 'ms-camera-footprint-'] },
-  { layer: 'preview', prefix: ['ms-preview-scan-'] },
-  { layer: 'guide', prefix: ['ms-waypoint-ground-'] },
+  { layer: "search", exact: ["ms-search-result"] },
+  { layer: "draft", exact: ["ms-draw-plane"], prefix: ["ms-pending-"] },
+  { layer: "capture", prefix: ["ms-photo-", "ms-camera-footprint-"] },
+  { layer: "preview", prefix: ["ms-preview-scan-"] },
+  { layer: "guide", prefix: ["ms-waypoint-ground-"] },
   /* Committed mission geometry: home markers, studio grid, World relief,
      Area/Avoid zones and scan lanes, routes, transfers, waypoints and the
      vehicle. `ms-area-` also covers the outline and length-label families
      and `ms-avoid-` the height affordances. */
   {
-    layer: 'committed',
-    exact: ['ms-vehicle'],
+    layer: "committed",
+    exact: ["ms-vehicle"],
     prefix: [
-      'ms-home-',
-      'ms-grid-',
-      'ms-world-terrain-',
-      'ms-world-map-building-',
-      'ms-world-map-landmark-',
-      'ms-world-map-tree-',
-      'ms-area-',
-      'ms-avoid-',
-      'ms-route-',
-      'ms-transfer-',
-      'ms-wp-'
-    ]
-  }
-]
+      "ms-home-",
+      "ms-grid-",
+      "ms-world-terrain-",
+      "ms-world-map-building-",
+      "ms-world-map-landmark-",
+      "ms-world-map-tree-",
+      "ms-area-",
+      "ms-avoid-",
+      "ms-route-",
+      "ms-transfer-",
+      "ms-wp-",
+    ],
+  },
+];
 
 /** Layer that owns `entityId`, or null when no layer claims the ID. */
 export function sceneEntityLayer(entityId: string): SceneEntityLayer | null {
   for (const rule of LAYER_RULES) {
-    if (rule.exact?.includes(entityId)) return rule.layer
-    if (rule.prefix?.some((prefix) => entityId.startsWith(prefix))) return rule.layer
+    if (rule.exact?.includes(entityId)) return rule.layer;
+    if (rule.prefix?.some((prefix) => entityId.startsWith(prefix))) return rule.layer;
   }
-  return null
+  return null;
 }
 
 /** Minimal structural view of a Cesium entity, so ownership stays testable
     without a live Viewer. */
 export interface SceneEntityLike {
-  readonly id: string
+  readonly id: string;
 }
 
 /** Minimal structural view of `viewer.entities`. */
 export interface SceneEntityCollectionLike {
-  readonly values: Iterable<SceneEntityLike>
-  remove(entity: SceneEntityLike): boolean
+  readonly values: Iterable<SceneEntityLike>;
+  remove(entity: SceneEntityLike): boolean;
 }
 
 /** Remove only the entities owned by `layer` and report the removed IDs.
@@ -116,27 +110,24 @@ export interface SceneEntityCollectionLike {
     snapshot no longer contains (for example the photo frustum of a
     deleted waypoint), because the whole layer is replaced instead of
     only the entities the new snapshot still mentions. */
-export function removeSceneEntitiesInLayer(
-  entities: SceneEntityCollectionLike,
-  layer: SceneEntityLayer
-): string[] {
-  const removed: string[] = []
+export function removeSceneEntitiesInLayer(entities: SceneEntityCollectionLike, layer: SceneEntityLayer): string[] {
+  const removed: string[] = [];
   /* Snapshot the collection first: `remove` mutates the live Cesium entity
      dictionary, so iterating it directly would skip entities. */
-  const snapshot = Array.from(entities.values)
+  const snapshot = Array.from(entities.values);
   for (const entity of snapshot) {
-    if (sceneEntityLayer(entity.id) !== layer) continue
-    entities.remove(entity)
-    removed.push(entity.id)
+    if (sceneEntityLayer(entity.id) !== layer) continue;
+    entities.remove(entity);
+    removed.push(entity.id);
   }
-  return removed
+  return removed;
 }
 
 /** IDs of `entityIds` that belong to `layer`. */
 export function sceneEntityIdsInLayer(entityIds: Iterable<string>, layer: SceneEntityLayer): string[] {
-  const ids: string[] = []
+  const ids: string[] = [];
   for (const id of entityIds) {
-    if (sceneEntityLayer(id) === layer) ids.push(id)
+    if (sceneEntityLayer(id) === layer) ids.push(id);
   }
-  return ids
+  return ids;
 }

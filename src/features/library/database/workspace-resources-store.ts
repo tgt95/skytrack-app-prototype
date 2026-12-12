@@ -92,15 +92,8 @@ export interface WorkspaceResourceState {
 
 export const WORKSPACE_RESOURCES_STORAGE_KEY = STORAGE_KEYS.workspaceResources;
 const SEEDED_AI_MODELS = aiModelSeeds.models as WorkspaceAIModelRecord[];
-const PERSONAL_AI_MODEL_SAMPLE = SEEDED_AI_MODELS.find(
-  (model) => model.origin === "user-upload",
-);
-const statuses: ResourceStatus[] = [
-  "Sample",
-  "Draft",
-  "Registered",
-  "Archived",
-];
+const PERSONAL_AI_MODEL_SAMPLE = SEEDED_AI_MODELS.find((model) => model.origin === "user-upload");
+const statuses: ResourceStatus[] = ["Sample", "Draft", "Registered", "Archived"];
 const sourceTypes: WorldSourceType[] = ["none", "mission", "flight-reference"];
 const lanes: WorldLane[] = ["glb", "video", "images", "bundled"];
 const weights: WorldWeight[] = ["light", "medium", "heavy"];
@@ -111,46 +104,101 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isVec3(value: unknown): boolean {
-  return isRecord(value) && [value.x, value.y, value.z].every((item) => typeof item === "number" && Number.isFinite(item));
+  return (
+    isRecord(value) && [value.x, value.y, value.z].every((item) => typeof item === "number" && Number.isFinite(item))
+  );
 }
 
 function isWorldMetrics(value: unknown): value is WorldGlbMetrics {
   if (!isRecord(value)) return false;
-  const numbers = ["fileSizeBytes", "gltfVersion", "triangles", "vertices", "meshes", "materials", "textures", "maxTextureWidth", "maxTextureHeight", "estimatedTextureMemoryMb", "nodes", "collisionTriangles", "animationCount", "cameraCount", "lightCount", "emptyPrimitiveCount"];
-  return numbers.every((key) => typeof value[key] === "number" && Number.isFinite(value[key])) &&
-    typeof value.generator === "string" && isVec3(value.bboxM) &&
-    typeof value.hasEmbeddedScripts === "boolean" && Array.isArray(value.decoderExtensions) && value.decoderExtensions.every((item) => typeof item === "string");
+  const numbers = [
+    "fileSizeBytes",
+    "gltfVersion",
+    "triangles",
+    "vertices",
+    "meshes",
+    "materials",
+    "textures",
+    "maxTextureWidth",
+    "maxTextureHeight",
+    "estimatedTextureMemoryMb",
+    "nodes",
+    "collisionTriangles",
+    "animationCount",
+    "cameraCount",
+    "lightCount",
+    "emptyPrimitiveCount",
+  ];
+  return (
+    numbers.every((key) => typeof value[key] === "number" && Number.isFinite(value[key])) &&
+    typeof value.generator === "string" &&
+    isVec3(value.bboxM) &&
+    typeof value.hasEmbeddedScripts === "boolean" &&
+    Array.isArray(value.decoderExtensions) &&
+    value.decoderExtensions.every((item) => typeof item === "string")
+  );
 }
 
 function isWorldRevision(value: unknown): value is WorldRevision {
   if (!isRecord(value) || !isRecord(value.params)) return false;
   const params = value.params;
   const geo = params.geo;
-  const geoValid = geo === undefined || (isRecord(geo) && ["lat", "lon", "altM", "northDeg"].every((key) => typeof geo[key] === "number" && Number.isFinite(geo[key])));
-  return typeof value.revision === "number" && Number.isFinite(value.revision) && typeof value.savedAt === "string" && typeof value.savedBy === "string" && typeof value.summary === "string" &&
-    typeof params.groundOffsetZ === "number" && Number.isFinite(params.groundOffsetZ) && typeof params.groundTiltDeg === "number" && Number.isFinite(params.groundTiltDeg) &&
-    (params.selectedCandidateId === undefined || typeof params.selectedCandidateId === "string") && isVec3(params.spawnM) && typeof params.spawnHasCollision === "boolean" &&
-    typeof params.scale === "number" && Number.isFinite(params.scale) && isVec3(params.bboxM) && geoValid && typeof params.flatGroundCollisionOnly === "boolean";
+  const geoValid =
+    geo === undefined ||
+    (isRecord(geo) &&
+      ["lat", "lon", "altM", "northDeg"].every((key) => typeof geo[key] === "number" && Number.isFinite(geo[key])));
+  return (
+    typeof value.revision === "number" &&
+    Number.isFinite(value.revision) &&
+    typeof value.savedAt === "string" &&
+    typeof value.savedBy === "string" &&
+    typeof value.summary === "string" &&
+    typeof params.groundOffsetZ === "number" &&
+    Number.isFinite(params.groundOffsetZ) &&
+    typeof params.groundTiltDeg === "number" &&
+    Number.isFinite(params.groundTiltDeg) &&
+    (params.selectedCandidateId === undefined || typeof params.selectedCandidateId === "string") &&
+    isVec3(params.spawnM) &&
+    typeof params.spawnHasCollision === "boolean" &&
+    typeof params.scale === "number" &&
+    Number.isFinite(params.scale) &&
+    isVec3(params.bboxM) &&
+    geoValid &&
+    typeof params.flatGroundCollisionOnly === "boolean"
+  );
 }
 
 function isReconstructionJob(value: unknown): value is WorldReconstructionJob {
   if (!isRecord(value) || !Array.isArray(value.stages)) return false;
   const stageStatuses = ["complete", "running", "pending", "failed"];
-  return typeof value.jobId === "string" && (value.sourceType === "video" || value.sourceType === "images") && typeof value.fileName === "string" && typeof value.fileSizeBytes === "number" &&
-    (value.durationLabel === undefined || typeof value.durationLabel === "string") && (value.frameCount === undefined || typeof value.frameCount === "number") &&
-    ["running", "failed", "ready"].includes(value.status as string) && typeof value.overallProgress === "number" && typeof value.stageLabel === "string" && typeof value.etaLabel === "string" &&
-    value.stages.every((stage) => isRecord(stage) && typeof stage.id === "string" && typeof stage.label === "string" && typeof stage.progress === "number" && stageStatuses.includes(stage.status as string)) &&
-    (value.errorMessage === undefined || typeof value.errorMessage === "string") && (value.retryCount === undefined || typeof value.retryCount === "number");
+  return (
+    typeof value.jobId === "string" &&
+    (value.sourceType === "video" || value.sourceType === "images") &&
+    typeof value.fileName === "string" &&
+    typeof value.fileSizeBytes === "number" &&
+    (value.durationLabel === undefined || typeof value.durationLabel === "string") &&
+    (value.frameCount === undefined || typeof value.frameCount === "number") &&
+    ["running", "failed", "ready"].includes(value.status as string) &&
+    typeof value.overallProgress === "number" &&
+    typeof value.stageLabel === "string" &&
+    typeof value.etaLabel === "string" &&
+    value.stages.every(
+      (stage) =>
+        isRecord(stage) &&
+        typeof stage.id === "string" &&
+        typeof stage.label === "string" &&
+        typeof stage.progress === "number" &&
+        stageStatuses.includes(stage.status as string),
+    ) &&
+    (value.errorMessage === undefined || typeof value.errorMessage === "string") &&
+    (value.retryCount === undefined || typeof value.retryCount === "number")
+  );
 }
 
-function appendSeededAIModels(
-  state: WorkspaceResourceState,
-): WorkspaceResourceState {
+function appendSeededAIModels(state: WorkspaceResourceState): WorkspaceResourceState {
   const aiModels = [...state.aiModels];
   let changed = false;
-  for (const sample of SEEDED_AI_MODELS.filter(
-    (model) => model.origin !== "user-upload",
-  )) {
+  for (const sample of SEEDED_AI_MODELS.filter((model) => model.origin !== "user-upload")) {
     const index = aiModels.findIndex((model) => model.id === sample.id);
     if (index < 0) {
       aiModels.push(sample);
@@ -159,9 +207,7 @@ function appendSeededAIModels(
   }
 
   if (PERSONAL_AI_MODEL_SAMPLE && !state.personalAIModelSampleSeeded) {
-    const index = aiModels.findIndex(
-      (model) => model.id === PERSONAL_AI_MODEL_SAMPLE.id,
-    );
+    const index = aiModels.findIndex((model) => model.id === PERSONAL_AI_MODEL_SAMPLE.id);
     if (index < 0) {
       aiModels.push(PERSONAL_AI_MODEL_SAMPLE);
     } else if (aiModels[index].packageFileSize !== undefined) {
@@ -171,9 +217,7 @@ function appendSeededAIModels(
     }
     changed = true;
   } else if (PERSONAL_AI_MODEL_SAMPLE) {
-    const index = aiModels.findIndex(
-      (model) => model.id === PERSONAL_AI_MODEL_SAMPLE.id,
-    );
+    const index = aiModels.findIndex((model) => model.id === PERSONAL_AI_MODEL_SAMPLE.id);
     if (index >= 0 && aiModels[index].packageFileSize !== undefined) {
       const sample = { ...aiModels[index] };
       delete sample.packageFileSize;
@@ -182,9 +226,7 @@ function appendSeededAIModels(
     }
   }
 
-  return changed
-    ? { ...state, aiModels, personalAIModelSampleSeeded: true }
-    : state;
+  return changed ? { ...state, aiModels, personalAIModelSampleSeeded: true } : state;
 }
 
 function seedState(): WorkspaceResourceState {
@@ -198,9 +240,7 @@ function seedState(): WorkspaceResourceState {
   };
 }
 
-function appendBundledSampleWorlds(
-  state: WorkspaceResourceState,
-): WorkspaceResourceState {
+function appendBundledSampleWorlds(state: WorkspaceResourceState): WorkspaceResourceState {
   const worlds = [...state.worlds];
   for (const sample of bundledSampleWorlds()) {
     if (!worlds.some((world) => world.id === sample.id)) worlds.push(sample);
@@ -224,8 +264,7 @@ function isWorld(value: unknown): value is WorkspaceWorldRecord {
     typeof world.reconstructionReference === "string" &&
     typeof world.note === "string" &&
     (world.glbAssetId === undefined || typeof world.glbAssetId === "string") &&
-    (world.glbFileName === undefined ||
-      typeof world.glbFileName === "string") &&
+    (world.glbFileName === undefined || typeof world.glbFileName === "string") &&
     (world.glbFileSize === undefined || typeof world.glbFileSize === "number") &&
     (world.worldCode === undefined || typeof world.worldCode === "string") &&
     (world.lane === undefined || lanes.includes(world.lane)) &&
@@ -237,9 +276,18 @@ function isWorld(value: unknown): value is WorkspaceWorldRecord {
     (world.updatedAt === undefined || typeof world.updatedAt === "string") &&
     (world.metrics === undefined || isWorldMetrics(world.metrics)) &&
     (world.revisions === undefined || (Array.isArray(world.revisions) && world.revisions.every(isWorldRevision))) &&
-    (world.activeRevision === undefined || (typeof world.activeRevision === "number" && Number.isFinite(world.activeRevision))) &&
+    (world.activeRevision === undefined ||
+      (typeof world.activeRevision === "number" && Number.isFinite(world.activeRevision))) &&
     (world.reconstructionJob === undefined || isReconstructionJob(world.reconstructionJob)) &&
-    (world.usedInReports === undefined || (Array.isArray(world.usedInReports) && world.usedInReports.every((item) => isRecord(item) && typeof item.id === "string" && typeof item.title === "string" && typeof item.revision === "number")))
+    (world.usedInReports === undefined ||
+      (Array.isArray(world.usedInReports) &&
+        world.usedInReports.every(
+          (item) =>
+            isRecord(item) &&
+            typeof item.id === "string" &&
+            typeof item.title === "string" &&
+            typeof item.revision === "number",
+        )))
   );
 }
 
@@ -252,12 +300,9 @@ function isMapDataset(value: unknown): value is WorkspaceMapDatasetRecord {
     typeof dataset.name === "string" &&
     statuses.includes(dataset.status as ResourceStatus) &&
     typeof dataset.mapDataAssetId === "string" &&
-    (dataset.mapDataFileCount === undefined ||
-      typeof dataset.mapDataFileCount === "number") &&
-    (dataset.mapDataFeatureCount === undefined ||
-      typeof dataset.mapDataFeatureCount === "number") &&
-    (dataset.mapDataHasTerrain === undefined ||
-      typeof dataset.mapDataHasTerrain === "boolean")
+    (dataset.mapDataFileCount === undefined || typeof dataset.mapDataFileCount === "number") &&
+    (dataset.mapDataFeatureCount === undefined || typeof dataset.mapDataFeatureCount === "number") &&
+    (dataset.mapDataHasTerrain === undefined || typeof dataset.mapDataHasTerrain === "boolean")
   );
 }
 
@@ -282,8 +327,7 @@ function migrateMapDataWorlds(
       const isLegacyDatasetShell =
         existingDataset &&
         !world.glbAssetId &&
-        (world.id.startsWith("world-map-data-") ||
-          world.note === "Imported map data");
+        (world.id.startsWith("world-map-data-") || world.note === "Imported map data");
       if (isLegacyDatasetShell) {
         changed = true;
         continue;
@@ -298,15 +342,9 @@ function migrateMapDataWorlds(
       name: world.name,
       status: world.status,
       mapDataAssetId: world.mapDataAssetId,
-      ...(world.mapDataFileCount !== undefined
-        ? { mapDataFileCount: world.mapDataFileCount }
-        : {}),
-      ...(world.mapDataFeatureCount !== undefined
-        ? { mapDataFeatureCount: world.mapDataFeatureCount }
-        : {}),
-      ...(world.mapDataHasTerrain !== undefined
-        ? { mapDataHasTerrain: world.mapDataHasTerrain }
-        : {}),
+      ...(world.mapDataFileCount !== undefined ? { mapDataFileCount: world.mapDataFileCount } : {}),
+      ...(world.mapDataFeatureCount !== undefined ? { mapDataFeatureCount: world.mapDataFeatureCount } : {}),
+      ...(world.mapDataHasTerrain !== undefined ? { mapDataHasTerrain: world.mapDataHasTerrain } : {}),
     });
     const {
       mapDataAssetId: _mapDataAssetId,
@@ -319,9 +357,7 @@ function migrateMapDataWorlds(
     changed = true;
   }
 
-  return changed
-    ? { ...state, worlds, mapDatasets: [...mapDatasets.values()] }
-    : state;
+  return changed ? { ...state, worlds, mapDatasets: [...mapDatasets.values()] } : state;
 }
 
 function isAIModel(value: unknown): value is WorkspaceAIModelRecord {
@@ -331,14 +367,12 @@ function isAIModel(value: unknown): value is WorkspaceAIModelRecord {
     typeof model.id === "string" &&
     typeof model.workspaceId === "string" &&
     typeof model.name === "string" &&
-    (model.description === undefined ||
-      typeof model.description === "string") &&
+    (model.description === undefined || typeof model.description === "string") &&
     typeof model.version === "string" &&
     typeof model.task === "string" &&
     typeof model.inputModality === "string" &&
     typeof model.compatibility === "string" &&
-    (statuses.includes(model.status as ResourceStatus) ||
-      model.status === "Ready") &&
+    (statuses.includes(model.status as ResourceStatus) || model.status === "Ready") &&
     typeof model.assetReference === "string" &&
     typeof model.note === "string" &&
     (model.origin === undefined ||
@@ -346,10 +380,8 @@ function isAIModel(value: unknown): value is WorkspaceAIModelRecord {
       model.origin === "workspace" ||
       model.origin === "user-upload") &&
     (model.uploadedBy === undefined || typeof model.uploadedBy === "string") &&
-    (model.packageFileName === undefined ||
-      typeof model.packageFileName === "string") &&
-    (model.packageFileSize === undefined ||
-      typeof model.packageFileSize === "number") &&
+    (model.packageFileName === undefined || typeof model.packageFileName === "string") &&
+    (model.packageFileSize === undefined || typeof model.packageFileSize === "number") &&
     (model.thumbnailDataUrl === undefined ||
       (typeof model.thumbnailDataUrl === "string" &&
         model.thumbnailDataUrl.length <= 200_000 &&
@@ -361,17 +393,10 @@ export function loadWorkspaceResources(): WorkspaceResourceState {
   try {
     const raw = localStorage.getItem(WORKSPACE_RESOURCES_STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as Omit<
-        Partial<WorkspaceResourceState>,
-        "version"
-      > & { version?: number };
-      const validPayloadVersion =
-        parsed.version === 1 ||
-        parsed.version === STORAGE_VERSIONS.workspaceResources;
+      const parsed = JSON.parse(raw) as Omit<Partial<WorkspaceResourceState>, "version"> & { version?: number };
+      const validPayloadVersion = parsed.version === 1 || parsed.version === STORAGE_VERSIONS.workspaceResources;
       const validDatasets =
-        parsed.version === 1 ||
-        (Array.isArray(parsed.mapDatasets) &&
-          parsed.mapDatasets.every(isMapDataset));
+        parsed.version === 1 || (Array.isArray(parsed.mapDatasets) && parsed.mapDatasets.every(isMapDataset));
       if (
         validPayloadVersion &&
         validDatasets &&
@@ -379,16 +404,12 @@ export function loadWorkspaceResources(): WorkspaceResourceState {
         parsed.worlds.every(isWorld) &&
         Array.isArray(parsed.aiModels) &&
         parsed.aiModels.every(isAIModel) &&
-        (parsed.personalAIModelSampleSeeded === undefined ||
-          typeof parsed.personalAIModelSampleSeeded === "boolean")
+        (parsed.personalAIModelSampleSeeded === undefined || typeof parsed.personalAIModelSampleSeeded === "boolean")
       ) {
         const legacySkyTrackAssignments = new Set<string>();
         const aiModels = parsed.aiModels.map((model) => {
           if (model.origin !== undefined) return model;
-          if (
-            !model.id.startsWith("sample-model-") ||
-            legacySkyTrackAssignments.has(model.workspaceId)
-          ) {
+          if (!model.id.startsWith("sample-model-") || legacySkyTrackAssignments.has(model.workspaceId)) {
             return { ...model, origin: "workspace" as const };
           }
           legacySkyTrackAssignments.add(model.workspaceId);
@@ -399,25 +420,13 @@ export function loadWorkspaceResources(): WorkspaceResourceState {
           worlds: parsed.worlds,
           mapDatasets: parsed.mapDatasets ?? [],
           aiModels,
-          personalAIModelSampleSeeded:
-            parsed.personalAIModelSampleSeeded === true,
+          personalAIModelSampleSeeded: parsed.personalAIModelSampleSeeded === true,
         };
-        const migratedMapData = migrateMapDataWorlds(
-          state,
-          parsed.worlds as LegacyMapDataWorld[],
-        );
-        const migratedWorlds =
-          migrateLegacySampleWorlds(migratedMapData) ?? migratedMapData;
-        const migratedUnseededWorlds =
-          removeBundledWorldSeedsFromUnseededWorkspaces(migratedWorlds) ??
-          migratedWorlds;
-        const migrated = appendSeededAIModels(
-          appendBundledSampleWorlds(migratedUnseededWorlds),
-        );
-        if (
-          parsed.version !== STORAGE_VERSIONS.workspaceResources ||
-          migrated !== state
-        ) {
+        const migratedMapData = migrateMapDataWorlds(state, parsed.worlds as LegacyMapDataWorld[]);
+        const migratedWorlds = migrateLegacySampleWorlds(migratedMapData) ?? migratedMapData;
+        const migratedUnseededWorlds = removeBundledWorldSeedsFromUnseededWorkspaces(migratedWorlds) ?? migratedWorlds;
+        const migrated = appendSeededAIModels(appendBundledSampleWorlds(migratedUnseededWorlds));
+        if (parsed.version !== STORAGE_VERSIONS.workspaceResources || migrated !== state) {
           saveWorkspaceResources(migrated);
           return migrated;
         }
@@ -445,17 +454,11 @@ export function saveWorkspaceResources(state: WorkspaceResourceState): boolean {
   }
 }
 
-export function worldsForWorkspace(
-  workspaceId: string,
-): WorkspaceWorldRecord[] {
-  return loadWorkspaceResources().worlds.filter(
-    (world) => world.workspaceId === workspaceId,
-  );
+export function worldsForWorkspace(workspaceId: string): WorkspaceWorldRecord[] {
+  return loadWorkspaceResources().worlds.filter((world) => world.workspaceId === workspaceId);
 }
 
-export function selectableWorldsForWorkspace(
-  workspaceId: string,
-): WorkspaceWorldRecord[] {
+export function selectableWorldsForWorkspace(workspaceId: string): WorkspaceWorldRecord[] {
   return worldsForWorkspace(workspaceId).filter(
     (world) =>
       world.status === "Sample" ||
@@ -464,10 +467,7 @@ export function selectableWorldsForWorkspace(
   );
 }
 
-export function newWorkspaceWorld(
-  id: string,
-  workspaceId: string,
-): WorkspaceWorldRecord {
+export function newWorkspaceWorld(id: string, workspaceId: string): WorkspaceWorldRecord {
   return {
     id,
     workspaceId,

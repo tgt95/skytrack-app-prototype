@@ -54,8 +54,7 @@ export function useMissionSceneWorldLayers({
   useEffect(() => {
     const viewer = viewerRef.current;
     const Cesium = cesiumRef.current;
-    if (!viewer || !Cesium || viewer.isDestroyed() || status !== "ready")
-      return;
+    if (!viewer || !Cesium || viewer.isDestroyed() || status !== "ready") return;
     const isDarkBasemap = basemap === "dark";
     const isOsmBasemap = basemap === "basic" || basemap === "openstreetmap";
     const sceneBaseColor =
@@ -68,17 +67,14 @@ export function useMissionSceneWorldLayers({
             : Cesium.Color.BLACK;
     viewer.scene.globe.baseColor = sceneBaseColor;
     viewer.scene.backgroundColor = sceneBaseColor;
-    viewer.scene.skyAtmosphere.show =
-      mission.worldType === "2D" && !isDarkBasemap;
+    viewer.scene.skyAtmosphere.show = mission.worldType === "2D" && !isDarkBasemap;
     if (viewer.scene.skyBox) {
-      viewer.scene.skyBox.show =
-        mission.worldType === "2D" && !isDarkBasemap;
+      viewer.scene.skyBox.show = mission.worldType === "2D" && !isDarkBasemap;
     }
     viewer.scene.skyAtmosphere.hueShift = 0;
     viewer.scene.skyAtmosphere.saturationShift = isDarkBasemap ? -0.35 : 0;
     viewer.scene.skyAtmosphere.brightnessShift = isDarkBasemap ? -0.3 : 0;
-    viewer.scene.globe.showGroundAtmosphere =
-      mission.worldType === "2D" && !isDarkBasemap;
+    viewer.scene.globe.showGroundAtmosphere = mission.worldType === "2D" && !isDarkBasemap;
     viewer.scene.requestRender();
   }, [basemap, mission.worldType, status]);
 

@@ -1,9 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button } from "skytrack-ui/button";
-import {
-  LibraryCardThumbnail,
-  LibraryCardThumbnailArtwork,
-} from "@/ui/components/library-card-thumbnail";
+import { LibraryCardThumbnail, LibraryCardThumbnailArtwork } from "@/ui/components/library-card-thumbnail";
 
 export function WorldThumbnail({
   assetId,
@@ -36,9 +33,7 @@ export function WorldThumbnail({
       })
       .catch(() => {
         if (!cancelled) {
-          setPreview((current) =>
-            current?.assetId === assetId ? null : current,
-          );
+          setPreview((current) => (current?.assetId === assetId ? null : current));
         }
       });
 
@@ -48,8 +43,7 @@ export function WorldThumbnail({
     };
   }, [assetId]);
 
-  const previewUrl =
-    preview && preview.assetId === assetId ? preview.url : null;
+  const previewUrl = preview && preview.assetId === assetId ? preview.url : null;
   return (
     <LibraryCardThumbnail
       as={Button}
@@ -64,10 +58,7 @@ export function WorldThumbnail({
       {previewUrl ? (
         <img src={previewUrl} alt="" aria-hidden="true" />
       ) : (
-        <LibraryCardThumbnailArtwork
-          kind="world"
-          className="h-full aspect-auto"
-        />
+        <LibraryCardThumbnailArtwork kind="world" className="h-full aspect-auto" />
       )}
       <span className="ms-world-thumb-action absolute right-2 bottom-2 rounded-(--radius) border border-border bg-(--background) px-2 py-1 text-xs text-foreground opacity-0 [transition:opacity_120ms_ease] [@media(hover:none)]:opacity-100 [.ms-world-thumb:hover_&]:opacity-100 [.ms-world-thumb:focus-visible_&]:opacity-100">
         Open 3D preview

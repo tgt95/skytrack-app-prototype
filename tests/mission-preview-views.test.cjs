@@ -79,8 +79,7 @@ Module._load = function (request, parentModule, isMain) {
   }
   return originalLoad.call(this, request, parentModule, isMain);
 };
-const MissionPreview =
-  require("../src/features/simulation/mission-preview.tsx").default;
+const MissionPreview = require("../src/features/simulation/mission-preview.tsx").default;
 Module._load = originalLoad;
 if (originalTsxLoader) require.extensions[".tsx"] = originalTsxLoader;
 else delete require.extensions[".tsx"];

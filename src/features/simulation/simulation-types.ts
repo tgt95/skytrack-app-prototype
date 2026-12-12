@@ -2,8 +2,7 @@
 
 import type { EnuVec } from "@/domain/mission-model";
 
-export type SimStatus =
-  "idle" | "running" | "paused" | "completed" | "aborted" | "failed";
+export type SimStatus = "idle" | "running" | "paused" | "completed" | "aborted" | "failed";
 
 export interface SimSettings {
   runTimes: number;
@@ -25,21 +24,10 @@ export const SIM_RUN_TIMES_MAX = 20;
 /** Clamp run times to the source range 1–20 (integers). */
 export function clampRunTimes(v: number): number {
   if (!Number.isFinite(v)) return SIM_RUN_TIMES_MIN;
-  return Math.min(
-    SIM_RUN_TIMES_MAX,
-    Math.max(SIM_RUN_TIMES_MIN, Math.floor(v)),
-  );
+  return Math.min(SIM_RUN_TIMES_MAX, Math.max(SIM_RUN_TIMES_MIN, Math.floor(v)));
 }
 
-export type SimEventKind =
-  | "takeoff"
-  | "waypoint"
-  | "action"
-  | "rtl"
-  | "land"
-  | "complete"
-  | "failure"
-  | "info";
+export type SimEventKind = "takeoff" | "waypoint" | "action" | "rtl" | "land" | "complete" | "failure" | "info";
 
 export interface SimEventItem {
   t: number;

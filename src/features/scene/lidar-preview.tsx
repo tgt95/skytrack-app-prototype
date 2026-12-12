@@ -19,15 +19,8 @@ let rememberedExpanded = false;
    --background is light in light mode and would wash out the scope). */
 function resolveScopeGreen(ctx: CanvasRenderingContext2D): string {
   try {
-    const raw = getComputedStyle(document.documentElement)
-      .getPropertyValue("--success")
-      .trim();
-    if (
-      raw &&
-      (typeof CSS === "undefined" ||
-        typeof CSS.supports !== "function" ||
-        CSS.supports("color", raw))
-    ) {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue("--success").trim();
+    if (raw && (typeof CSS === "undefined" || typeof CSS.supports !== "function" || CSS.supports("color", raw))) {
       const prev = ctx.fillStyle;
       ctx.fillStyle = raw;
       const ok = ctx.fillStyle !== prev || ctx.fillStyle === raw;
@@ -110,10 +103,7 @@ export default function LidarPreview({
         const r = wall ? 40 + rnd() * 10 : 6 + rnd() * 52;
         const px = cx + Math.cos(ang) * r;
         const py = cy + Math.sin(ang) * r * 0.62;
-        const dAng = Math.abs(
-          ((((ang - sweep) % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2)) -
-            Math.PI,
-        );
+        const dAng = Math.abs(((((ang - sweep) % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
         const bright = dAng < 0.5 ? 1 : 0.45;
         ctx.fillStyle = scopeGreen;
         ctx.globalAlpha = (wall ? 0.75 : 0.5) * bright;
@@ -140,14 +130,8 @@ export default function LidarPreview({
         .filter(Boolean)
         .join(" ")}
     >
-      <div
-        className=" grow-0 shrink-0 basis-8 flex items-center justify-between pl-2.5"
-        data-testid="ms-lidar-header"
-      >
-        <span
-          className=" text-[0.6875rem] font-semibold text-foreground"
-          data-testid="ms-lidar-tag"
-        >
+      <div className=" grow-0 shrink-0 basis-8 flex items-center justify-between pl-2.5" data-testid="ms-lidar-header">
+        <span className=" text-[0.6875rem] font-semibold text-foreground" data-testid="ms-lidar-tag">
           LiDAR
         </span>
         <SkyTooltip>
@@ -156,17 +140,11 @@ export default function LidarPreview({
             size="icon-sm"
             variant="ghost"
             className=" flex-[0_0_auto]"
-            aria-label={
-              expanded ? "Restore LiDAR preview" : "Expand LiDAR preview"
-            }
+            aria-label={expanded ? "Restore LiDAR preview" : "Expand LiDAR preview"}
             aria-expanded={expanded}
             onClick={toggleSize}
           >
-            {expanded ? (
-              <ArrowsInSimpleIcon aria-hidden="true" />
-            ) : (
-              <ArrowsOutSimpleIcon aria-hidden="true" />
-            )}
+            {expanded ? <ArrowsInSimpleIcon aria-hidden="true" /> : <ArrowsOutSimpleIcon aria-hidden="true" />}
           </Button>
         </SkyTooltip>
       </div>

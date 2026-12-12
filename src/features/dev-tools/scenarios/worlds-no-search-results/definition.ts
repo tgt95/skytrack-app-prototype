@@ -6,7 +6,6 @@ export default {
   scope: { kind: "route", routeId: "library.worlds" },
   requiresGlobalScenarioId: DEV_SCENARIO_IDS.libraryEmptyState,
   name: "Search returns no results",
-  description:
-    "Keep Worlds available, but make the current search return no matches.",
+  description: "Keep Worlds available, but make the current search return no matches.",
   keywords: ["worlds", "empty", "search", "no results"],
 } satisfies DevScenarioDefinition;

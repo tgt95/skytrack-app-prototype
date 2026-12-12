@@ -15,19 +15,9 @@ import {
 import type { DerivedTransfer } from "@/domain/transfer-planner";
 import type { StudioMission } from "@/domain/mission-model";
 import { SEQUENCE_LIST_ITEM_CLASS } from "./sequence-drag";
-import {
-  formatDistance,
-  formatMeasurementText,
-  useMeasurementSystem,
-} from "@/shared/measurement-units";
+import { formatDistance, formatMeasurementText, useMeasurementSystem } from "@/shared/measurement-units";
 
-export function TransferRow({
-  transfer,
-  as = "div",
-}: {
-  transfer?: DerivedTransfer;
-  as?: "div" | "li";
-}) {
+export function TransferRow({ transfer, as = "div" }: { transfer?: DerivedTransfer; as?: "div" | "li" }) {
   const unitSystem = useMeasurementSystem();
   if (!transfer) return null;
   const distance = formatDistance(transfer.distanceM, unitSystem);
@@ -40,9 +30,7 @@ export function TransferRow({
       aria-label={`Generated transfer from ${transfer.fromLabel} to ${transfer.toLabel}, ${distance}`}
     >
       <Badge className="rounded-(--radius)" count="TRANS" variant="outline" />
-      <span className="flex-[1_1_auto] min-w-0 text-sm text-muted-foreground">
-        Go to the next {transfer.toType}
-      </span>
+      <span className="flex-[1_1_auto] min-w-0 text-sm text-muted-foreground">Go to the next {transfer.toType}</span>
       <span
         className="flex-[0_0_auto] text-[0.6875rem] text-muted-foreground [font-variant-numeric:tabular-nums]"
         data-testid="ms-seq-dist"
@@ -85,9 +73,7 @@ export function EndMissionControl({
           if (home === mission.returnHomeOnEnd) return;
           onUpdateMission(
             { ...mission, returnHomeOnEnd: home },
-            home
-              ? "Drone returns home on end."
-              : "Drone stays at last waypoint on end.",
+            home ? "Drone returns home on end." : "Drone stays at last waypoint on end.",
           );
         }}
       >

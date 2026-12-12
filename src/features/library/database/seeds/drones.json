@@ -63,9 +63,7 @@
             "verticalMax": 52
           },
           "pointRatePerSecond": 200000,
-          "sourceUrls": [
-            "https://www.livoxtech.com/jp/mid-360/specs"
-          ]
+          "sourceUrls": ["https://www.livoxtech.com/jp/mid-360/specs"]
         }
       ],
       "gimbal": null,
@@ -127,15 +125,11 @@
           "resolutionHeightPx": 2160,
           "dataStatus": "SOURCE_BACKED_WITH_PLANNER_ESTIMATES",
           "sourceNote": "SIYI A8 Mini 4K 16:9 specs (HFOV 81 deg, 21mm equiv); physical sensor mm derived from 1/1.7-inch aspect",
-          "sourceUrls": [
-            "https://www.siyi.biz"
-          ]
+          "sourceUrls": ["https://www.siyi.biz"]
         }
       ],
       "gimbal": null,
-      "notes": [
-        "Reference build: Mini Pro V6 (PropGuard)"
-      ]
+      "notes": ["Reference build: Mini Pro V6 (PropGuard)"]
     },
     {
       "id": "matrice-4e",
@@ -178,9 +172,7 @@
           "resolutionHeightPx": 3956,
           "dataStatus": "MANUFACTURER_SPEC",
           "sourceNote": "DJI Matrice 4E primary 24mm-equiv 4/3 CMOS wide surveying camera",
-          "sourceUrls": [
-            "https://www.dji.com"
-          ]
+          "sourceUrls": ["https://www.dji.com"]
         },
         {
           "id": "matrice-4e-med-tele",
@@ -198,9 +190,7 @@
           "resolutionWidthPx": 8064,
           "resolutionHeightPx": 6048,
           "dataStatus": "SOURCE_BACKED_WITH_PLANNER_ESTIMATES",
-          "sourceUrls": [
-            "https://www.dji.com"
-          ]
+          "sourceUrls": ["https://www.dji.com"]
         },
         {
           "id": "matrice-4e-tele",
@@ -218,9 +208,7 @@
           "resolutionWidthPx": 8064,
           "resolutionHeightPx": 6048,
           "dataStatus": "SOURCE_BACKED_WITH_PLANNER_ESTIMATES",
-          "sourceUrls": [
-            "https://www.dji.com"
-          ]
+          "sourceUrls": ["https://www.dji.com"]
         }
       ],
       "payloads": [],
@@ -348,9 +336,7 @@
           "resolutionHeightPx": 3648,
           "dataStatus": "MANUFACTURER_SPEC",
           "sourceNote": "DJI Air 2S integrated 1-inch CMOS 22mm-equiv 3:2 still camera",
-          "sourceUrls": [
-            "https://www.dji.com"
-          ]
+          "sourceUrls": ["https://www.dji.com"]
         }
       ],
       "payloads": [],
@@ -396,9 +382,7 @@
           "resolutionHeightPx": 3956,
           "dataStatus": "MANUFACTURER_SPEC",
           "sourceNote": "DJI Mavic 3 Enterprise wide-angle surveying camera",
-          "sourceUrls": [
-            "https://www.dji.com"
-          ]
+          "sourceUrls": ["https://www.dji.com"]
         },
         {
           "id": "mavic-3e-tele",
@@ -416,9 +400,7 @@
           "resolutionWidthPx": 4000,
           "resolutionHeightPx": 3000,
           "dataStatus": "SOURCE_BACKED_WITH_PLANNER_ESTIMATES",
-          "sourceUrls": [
-            "https://www.dji.com"
-          ]
+          "sourceUrls": ["https://www.dji.com"]
         }
       ],
       "payloads": [],

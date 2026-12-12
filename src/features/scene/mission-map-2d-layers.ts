@@ -36,11 +36,7 @@ export function latLngToEnu(point: L.LatLng, origin: GeoOrigin): EnuPoint {
   return lngLatToEnu(point.lng, point.lat, origin);
 }
 
-function equalSelection(
-  a: SceneSelection | null,
-  kind: SceneSelection["kind"],
-  id: string,
-): boolean {
+function equalSelection(a: SceneSelection | null, kind: SceneSelection["kind"], id: string): boolean {
   return a?.kind === kind && a.id === id;
 }
 
@@ -48,10 +44,7 @@ function pointDistance(a: EnuPoint, b: EnuPoint): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
-function waypointForwardDirection(
-  orderedPoints: readonly EnuPoint[],
-  index: number,
-): EnuPoint {
+function waypointForwardDirection(orderedPoints: readonly EnuPoint[], index: number): EnuPoint {
   const current = orderedPoints[index];
   const next = orderedPoints[index + 1];
   const prior = orderedPoints[index - 1];
@@ -61,11 +54,7 @@ function waypointForwardDirection(
   return length > 0.001 ? { x: dx / length, y: dy / length } : { x: 0, y: 1 };
 }
 
-function waypointIcon(
-  seq: number,
-  selected: boolean,
-  photo: boolean,
-): L.DivIcon {
+function waypointIcon(seq: number, selected: boolean, photo: boolean): L.DivIcon {
   const color = selected ? "#ffffff" : photo ? "#6b4eff" : "#20242d";
   const text = selected ? "#6b4eff" : "#ffffff";
   return L.divIcon({
@@ -135,19 +124,13 @@ export function drawMissionMapLayers({
   const gimbalAnglesByAction = getEffectiveGimbalAnglesByAction(mission);
   const firstMissionPoint = mission.waypoints[0];
   if (firstMissionPoint) {
-    L.polyline(
-      [
-        enuToLatLng(mission.spawn, origin),
-        enuToLatLng(firstMissionPoint, origin),
-      ],
-      {
-        color: "#6246ea",
-        weight: 2,
-        dashArray: "6 5",
-        opacity: 0.8,
-        interactive: false,
-      },
-    )
+    L.polyline([enuToLatLng(mission.spawn, origin), enuToLatLng(firstMissionPoint, origin)], {
+      color: "#6246ea",
+      weight: 2,
+      dashArray: "6 5",
+      opacity: 0.8,
+      interactive: false,
+    })
       .bindTooltip("Home to mission start")
       .addTo(group);
   }
@@ -155,9 +138,7 @@ export function drawMissionMapLayers({
     const points = mission.waypoints
       .filter(
         (waypoint) =>
-          !waypoint.generatedByArea &&
-          !waypoint.generatedByAvoid &&
-          (waypoint.routeId ?? routes[0]?.id) === route.id,
+          !waypoint.generatedByArea && !waypoint.generatedByAvoid && (waypoint.routeId ?? routes[0]?.id) === route.id,
       )
       .sort((a, b) => a.seq - b.seq);
     const color = ROUTE_COLORS[routeIndex % ROUTE_COLORS.length];
@@ -170,9 +151,7 @@ export function drawMissionMapLayers({
         .addTo(group);
     }
     points.forEach((waypoint, waypointIndex) => {
-      const photoAction = waypoint.actions.find(
-        (action) => action.kind === "photo",
-      );
+      const photoAction = waypoint.actions.find((action) => action.kind === "photo");
       const captures = Boolean(photoAction);
       const marker = L.marker(enuToLatLng(waypoint, origin), {
         icon: waypointIcon(
@@ -184,18 +163,11 @@ export function drawMissionMapLayers({
         title: `Waypoint ${waypoint.seq}${captures ? ", photo capture" : ""}`,
         bubblingMouseEvents: false,
       });
-      marker.bindTooltip(
-        `Waypoint ${waypoint.seq}${captures ? " · Photo capture" : ""}`,
-      );
+      marker.bindTooltip(`Waypoint ${waypoint.seq}${captures ? " · Photo capture" : ""}`);
       marker.on("click keypress", () => onWaypointSelect(waypoint.id));
       marker.addTo(group);
       if (showCameraFootprint && captures) {
-        const gimbalAngles = resolveCaptureGimbalAngles(
-          mission,
-          waypoint,
-          photoAction!.id,
-          gimbalAnglesByAction,
-        );
+        const gimbalAngles = resolveCaptureGimbalAngles(mission, waypoint, photoAction!.id, gimbalAnglesByAction);
         const footprint = projectMockReconFootprintToGround(
           waypoint,
           waypointForwardDirection(points, waypointIndex),
@@ -208,9 +180,7 @@ export function drawMissionMapLayers({
           L.polygon(
             footprint.map((point) => enuToLatLng(point, origin)),
             {
-              color: equalSelection(selection, "waypoint", waypoint.id)
-                ? "#ff6b35"
-                : color,
+              color: equalSelection(selection, "waypoint", waypoint.id) ? "#ff6b35" : color,
               weight: 1.5,
               opacity: 0.9,
               fillColor: color,
@@ -258,10 +228,7 @@ export function drawMissionMapLayers({
     const meterPixels = map
       .latLngToLayerPoint(enuToLatLng({ x: 1, y: 0 }, origin))
       .distanceTo(map.latLngToLayerPoint(enuToLatLng({ x: 0, y: 0 }, origin)));
-    const laneSpacingPixels = Math.max(
-      0.75,
-      (area.lineSpacingM ?? 6) * meterPixels,
-    );
+    const laneSpacingPixels = Math.max(0.75, (area.lineSpacingM ?? 6) * meterPixels);
     const scanStroke = Math.max(0.75, Math.min(2.25, laneSpacingPixels * 0.42));
     if (scanPath.length > 1) {
       const scanLine = L.polyline(
@@ -273,17 +240,13 @@ export function drawMissionMapLayers({
           bubblingMouseEvents: false,
         },
       );
-      scanLine.bindTooltip(
-        `${area.label || "Area"} · ${scanWaypoints.length || scanPath.length} scan waypoints`,
-      );
+      scanLine.bindTooltip(`${area.label || "Area"} · ${scanWaypoints.length || scanPath.length} scan waypoints`);
       scanLine.on("click", () => onZoneSelect("area", area.id));
       scanLine.addTo(group);
     }
 
     scanWaypoints.forEach((waypoint, waypointIndex) => {
-      const photoAction = waypoint.actions.find(
-        (action) => action.kind === "photo",
-      );
+      const photoAction = waypoint.actions.find((action) => action.kind === "photo");
       const captures = Boolean(photoAction);
       if (!captures) return;
       if (showPhotoMarkers) {
@@ -297,12 +260,7 @@ export function drawMissionMapLayers({
         }).addTo(group);
       }
       if (showCameraFootprint) {
-        const gimbalAngles = resolveCaptureGimbalAngles(
-          mission,
-          waypoint,
-          photoAction!.id,
-          gimbalAnglesByAction,
-        );
+        const gimbalAngles = resolveCaptureGimbalAngles(mission, waypoint, photoAction!.id, gimbalAnglesByAction);
         const footprint = projectMockReconFootprintToGround(
           waypoint,
           waypointForwardDirection(scanWaypoints, waypointIndex),
@@ -332,7 +290,8 @@ export function drawMissionMapLayers({
   mission.avoids.forEach((avoid) => {
     const selected = equalSelection(selection, "avoid", avoid.id);
     const zoneKind = zoneKindOf(avoid);
-    const color = zoneKind === "inclusion" ? INCLUSION_COLOR : zoneKind === "noLanding" ? NO_LANDING_COLOR : AVOID_COLOR;
+    const color =
+      zoneKind === "inclusion" ? INCLUSION_COLOR : zoneKind === "noLanding" ? NO_LANDING_COLOR : AVOID_COLOR;
     const polygon = L.polygon(
       avoid.points.map((point) => enuToLatLng(point, origin)),
       {
@@ -345,7 +304,10 @@ export function drawMissionMapLayers({
         bubblingMouseEvents: false,
       },
     );
-    polygon.bindTooltip(avoid.label || (zoneKind === "inclusion" ? "Inclusion zone" : zoneKind === "noLanding" ? "No landing zone" : "Exclusion zone"));
+    polygon.bindTooltip(
+      avoid.label ||
+        (zoneKind === "inclusion" ? "Inclusion zone" : zoneKind === "noLanding" ? "No landing zone" : "Exclusion zone"),
+    );
     polygon.on("click", () => onZoneSelect("avoid", avoid.id));
     polygon.addTo(group);
   });
@@ -363,17 +325,20 @@ export function drawMissionMapLayers({
         interactive: false,
       }).addTo(group);
     }
-  } else if (
-    (tool === "area" || isZoneTool(tool)) &&
-    zoneShape === "cylinder" &&
-    pendingPoints.length > 0
-  ) {
+  } else if ((tool === "area" || isZoneTool(tool)) && zoneShape === "cylinder" && pendingPoints.length > 0) {
     const center = pendingPoints[0];
     const radius = draftCursor ? pointDistance(center, draftCursor) : 0;
     if (radius > 0) {
       L.circle(enuToLatLng(center, origin), {
         radius,
-        color: tool === "area" ? AREA_COLOR : tool === "inclusion" ? INCLUSION_COLOR : tool === "noLanding" ? NO_LANDING_COLOR : AVOID_COLOR,
+        color:
+          tool === "area"
+            ? AREA_COLOR
+            : tool === "inclusion"
+              ? INCLUSION_COLOR
+              : tool === "noLanding"
+                ? NO_LANDING_COLOR
+                : AVOID_COLOR,
         weight: 2,
         dashArray: "6 5",
         fillOpacity: 0.1,
@@ -384,7 +349,14 @@ export function drawMissionMapLayers({
     const draft = [...pending];
     if (draftCursor) draft.push(enuToLatLng(draftCursor, origin));
     if (draft.length > 1) {
-      const color = tool === "area" ? AREA_COLOR : tool === "inclusion" ? INCLUSION_COLOR : tool === "noLanding" ? NO_LANDING_COLOR : AVOID_COLOR;
+      const color =
+        tool === "area"
+          ? AREA_COLOR
+          : tool === "inclusion"
+            ? INCLUSION_COLOR
+            : tool === "noLanding"
+              ? NO_LANDING_COLOR
+              : AVOID_COLOR;
       L.polyline(draft, {
         color,
         weight: 2,

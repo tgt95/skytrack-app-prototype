@@ -8,25 +8,16 @@ const ts = require("typescript");
 
 const resolveFilename = Module._resolveFilename;
 Module._resolveFilename = function (request, ...args) {
-  return resolveFilename.call(
-    this,
-    request.replace(/\?(?:raw|url)$/, ""),
-    ...args,
-  );
+  return resolveFilename.call(this, request.replace(/\?(?:raw|url)$/, ""), ...args);
 };
 
-const Fragment = ({ children }) =>
-  React.createElement(React.Fragment, null, children);
+const Fragment = ({ children }) => React.createElement(React.Fragment, null, children);
 const renderSlot = (props) => {
   const { render, children, ...rest } = props;
-  return render
-    ? React.cloneElement(render, rest, children)
-    : React.createElement("span", rest, children);
+  return render ? React.cloneElement(render, rest, children) : React.createElement("span", rest, children);
 };
-const Button = ({ children, ...props }) =>
-  React.createElement("button", props, children);
-const MenuItem = ({ children, ...props }) =>
-  React.createElement("button", props, children);
+const Button = ({ children, ...props }) => React.createElement("button", props, children);
+const MenuItem = ({ children, ...props }) => React.createElement("button", props, children);
 
 const loadModule = Module._load;
 Module._load = function (request, ...args) {
@@ -52,8 +43,7 @@ Module._load = function (request, ...args) {
   if (request === "skytrack-ui/button") return { Button };
   if (request === "skytrack-ui/card") {
     return {
-      Card: ({ as: Tag = "div", children, ...props }) =>
-        React.createElement(Tag, props, children),
+      Card: ({ as: Tag = "div", children, ...props }) => React.createElement(Tag, props, children),
     };
   }
   if (request === "skytrack-ui/context-menu") {
@@ -64,8 +54,7 @@ Module._load = function (request, ...args) {
       ContextMenuPortal: Fragment,
       ContextMenuPositioner: Fragment,
       ContextMenuSeparator: () => React.createElement("hr"),
-      ContextMenuTrigger: (props) =>
-        renderSlot({ ...props, "data-slot": "context-menu-trigger" }),
+      ContextMenuTrigger: (props) => renderSlot({ ...props, "data-slot": "context-menu-trigger" }),
     };
   }
   if (request === "skytrack-ui/menu") {
@@ -103,15 +92,9 @@ for (const extension of [".svg", ".jpg", ".png", ".webp", ".glb"]) {
 }
 
 const { emptyMission, snapshotOf } = require("../src/domain/mission-model.ts");
-const { MissionCardSummary } = require(
-  "../src/features/library/cards/mission-card-summary.tsx",
-);
-const { LibraryCardFrame } = require(
-  "../src/features/library/cards/library-presentation.tsx",
-);
-const { getMissionCardActions } = require(
-  "../src/features/library/cards/library-card-actions.ts",
-);
+const { MissionCardSummary } = require("../src/features/library/cards/mission-card-summary.tsx");
+const { LibraryCardFrame } = require("../src/features/library/cards/library-presentation.tsx");
+const { getMissionCardActions } = require("../src/features/library/cards/library-card-actions.ts");
 const { getNameInitials } = require("../src/shared/name-initials.ts");
 
 function missionCard(missionData, worldType = "2D") {
@@ -251,12 +234,7 @@ test("mission card action definitions keep open first and omit edits for view-on
     shareMission: (...args) => calls.push(["share", ...args]),
     deleteMission: (...args) => calls.push(["delete", ...args]),
   };
-  const actions = getMissionCardActions(
-    "project-1",
-    "Project",
-    mission,
-    handlers,
-  );
+  const actions = getMissionCardActions("project-1", "Project", mission, handlers);
 
   assert.deepEqual(
     actions.map(({ id, group }) => [id, group]),
@@ -276,11 +254,9 @@ test("mission card action definitions keep open first and omit edits for view-on
     ["star", "project-1", "mission-1"],
   ]);
 
-  const readOnlyActions = getMissionCardActions(
-    "project-1",
-    "Project",
-    { ...mission, viewOnly: true },
-    handlers,
+  const readOnlyActions = getMissionCardActions("project-1", "Project", { ...mission, viewOnly: true }, handlers);
+  assert.deepEqual(
+    readOnlyActions.map(({ id }) => id),
+    ["open"],
   );
-  assert.deepEqual(readOnlyActions.map(({ id }) => id), ["open"]);
 });

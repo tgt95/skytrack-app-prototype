@@ -1,8 +1,5 @@
 import { useState } from "react";
-import {
-  SATELLITE_TILE_ATTRIBUTION,
-  satelliteTileUrl,
-} from "@/shared/map-tiles";
+import { SATELLITE_TILE_ATTRIBUTION, satelliteTileUrl } from "@/shared/map-tiles";
 import MissionThumbnail from "./mission-thumbnail.tsx";
 
 interface MissionMapThumbnailProps {
@@ -31,10 +28,7 @@ function SatelliteTile({ src }: { src: string }) {
   );
 }
 
-export default function MissionMapThumbnail({
-  origin,
-  missionName,
-}: MissionMapThumbnailProps) {
+export default function MissionMapThumbnail({ origin, missionName }: MissionMapThumbnailProps) {
   const src = satelliteTileUrl(origin);
 
   return (

@@ -5,10 +5,7 @@ import {
   type WorldLane,
 } from "@/domain/world-management";
 import type { WorkspaceWorldRecord } from "./workspace-resources-store";
-import type {
-  WorldRevision,
-  WorldRevisionParams,
-} from "@/domain/world-management";
+import type { WorldRevision, WorldRevisionParams } from "@/domain/world-management";
 
 const CLOUD_ALLOWANCE_BYTES = 10 * 1024 ** 3;
 const BUNDLED_WORLD_TIMESTAMP = "2026-01-15T10:00:00.000Z";
@@ -20,26 +17,18 @@ function nonEpochTimestamp(value: string | undefined): string | undefined {
 
 function codeFor(id: string): string {
   let hash = 2166136261;
-  for (const character of id)
-    hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
+  for (const character of id) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
   return `wld_${(hash >>> 0).toString(36).toUpperCase().padStart(6, "0").slice(-6)}`;
 }
 
-export function resolveWorldDetails(
-  world: WorkspaceWorldRecord,
-): WorkspaceWorldRecord {
-  const createdAt =
-    nonEpochTimestamp(world.createdAt) ??
-    nonEpochTimestamp(world.updatedAt) ??
-    BUNDLED_WORLD_TIMESTAMP;
+export function resolveWorldDetails(world: WorkspaceWorldRecord): WorkspaceWorldRecord {
+  const createdAt = nonEpochTimestamp(world.createdAt) ?? nonEpochTimestamp(world.updatedAt) ?? BUNDLED_WORLD_TIMESTAMP;
   const updatedAt = nonEpochTimestamp(world.updatedAt) ?? createdAt;
   const metrics = world.metrics;
   const defaultRevision = createDefaultWorldRevision(metrics?.bboxM);
   const revisions = world.revisions?.length
     ? world.revisions.map((revision, index) =>
-        index === 0 && revision.savedAt === EPOCH_TIMESTAMP
-          ? { ...revision, savedAt: createdAt }
-          : revision,
+        index === 0 && revision.savedAt === EPOCH_TIMESTAMP ? { ...revision, savedAt: createdAt } : revision,
       )
     : [{ ...defaultRevision, savedAt: createdAt }];
   return {
@@ -47,8 +36,7 @@ export function resolveWorldDetails(
     worldCode: world.worldCode || codeFor(world.id),
     lane: world.lane ?? (world.glbAssetId ? "glb" : "bundled"),
     weight: world.weight ?? "light",
-    syncStatus:
-      world.syncStatus ?? (world.sharedToWorkspace ? "synced" : "local"),
+    syncStatus: world.syncStatus ?? (world.sharedToWorkspace ? "synced" : "local"),
     revisions,
     activeRevision: world.activeRevision ?? 1,
     updatedAt,
@@ -57,12 +45,7 @@ export function resolveWorldDetails(
   };
 }
 
-function sampleWorld(
-  id: string,
-  name: string,
-  ownerName: string,
-  size: number,
-): WorkspaceWorldRecord {
+function sampleWorld(id: string, name: string, ownerName: string, size: number): WorkspaceWorldRecord {
   const metrics: WorldGlbMetrics = {
     fileSizeBytes: size,
     gltfVersion: 2,
@@ -157,17 +140,10 @@ export function duplicateSharedWorldRecord(
 }
 
 export function computeWorkspaceWorldStorage(worlds: WorkspaceWorldRecord[]) {
-  const localBytes = worlds.reduce(
-    (sum, world) =>
-      sum + (world.glbFileSize ?? world.metrics?.fileSizeBytes ?? 0),
-    0,
-  );
+  const localBytes = worlds.reduce((sum, world) => sum + (world.glbFileSize ?? world.metrics?.fileSizeBytes ?? 0), 0);
   const cloudBytes = worlds.reduce(
     (sum, world) =>
-      sum +
-      (world.syncStatus === "synced"
-        ? (world.glbFileSize ?? world.metrics?.fileSizeBytes ?? 0)
-        : 0),
+      sum + (world.syncStatus === "synced" ? (world.glbFileSize ?? world.metrics?.fileSizeBytes ?? 0) : 0),
     0,
   );
   return {
@@ -178,12 +154,7 @@ export function computeWorkspaceWorldStorage(worlds: WorkspaceWorldRecord[]) {
   };
 }
 
-export function createWorldIdentity(
-  id: string,
-  name: string,
-  metrics: WorldGlbMetrics,
-  lane: WorldLane = "glb",
-) {
+export function createWorldIdentity(id: string, name: string, metrics: WorldGlbMetrics, lane: WorldLane = "glb") {
   const now = new Date().toISOString();
   return {
     worldCode: codeFor(id),
@@ -205,15 +176,9 @@ export function createWorldIdentity(
   };
 }
 
-export function worldRevisionFor(
-  world: WorkspaceWorldRecord,
-  revision = world.activeRevision,
-): WorldRevision {
+export function worldRevisionFor(world: WorkspaceWorldRecord, revision = world.activeRevision): WorldRevision {
   const resolved = resolveWorldDetails(world);
-  return (
-    resolved.revisions?.find((item) => item.revision === revision) ??
-    resolved.revisions![0]
-  );
+  return resolved.revisions?.find((item) => item.revision === revision) ?? resolved.revisions![0];
 }
 
 export function appendWorldRevision(
@@ -223,8 +188,7 @@ export function appendWorldRevision(
   savedBy = "You",
 ): WorkspaceWorldRecord {
   const current = resolveWorldDetails(world);
-  const nextNumber =
-    Math.max(0, ...(current.revisions ?? []).map((item) => item.revision)) + 1;
+  const nextNumber = Math.max(0, ...(current.revisions ?? []).map((item) => item.revision)) + 1;
   const revision: WorldRevision = {
     revision: nextNumber,
     savedAt: new Date().toISOString(),
@@ -236,9 +200,7 @@ export function appendWorldRevision(
     ...current,
     revisions: [revision, ...(current.revisions ?? [])],
     activeRevision: nextNumber,
-    location: params.geo
-      ? `${params.geo.lat.toFixed(5)}, ${params.geo.lon.toFixed(5)}`
-      : current.location,
+    location: params.geo ? `${params.geo.lat.toFixed(5)}, ${params.geo.lon.toFixed(5)}` : current.location,
     updatedAt: revision.savedAt,
   };
 }
@@ -258,8 +220,7 @@ export function buildWorldFallbackSdfDownload(world: WorkspaceWorldRecord): {
   filename: string;
   blob: Blob;
 } {
-  const revision =
-    world.revisions?.[0] ?? createDefaultWorldRevision(world.metrics?.bboxM);
+  const revision = world.revisions?.[0] ?? createDefaultWorldRevision(world.metrics?.bboxM);
   const sdf = generateGazeboSdfPackageFiles({
     worldCode: world.worldCode ?? world.id,
     name: world.name,

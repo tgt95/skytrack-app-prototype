@@ -109,38 +109,29 @@ export function useStudioActions({
     const { mission: next, error } = missionFromCode(jsonDraft, mission);
     if (!next || error) {
       setJsonError(error ?? "Mission JSON could not be applied.");
-      say(
-        `Mission JSON not applied. ${error ?? "Fix the JSON and try again."}`,
-      );
+      say(`Mission JSON not applied. ${error ?? "Fix the JSON and try again."}`);
       return;
     }
     setJsonError(null);
-    const resolved =
-      next.worldType === "2D" ? recomputeGeneratedMission(next, next) : next;
+    const resolved = next.worldType === "2D" ? recomputeGeneratedMission(next, next) : next;
     commit(resolved, "Mission JSON applied to the visual mission.");
   }, [commit, jsonDraft, mission, say, setJsonError]);
 
   const saveLocal = useCallback(() => {
     if (!libraryEntry) {
-      say(
-        "This mission is not linked to a Library record and could not be saved.",
-      );
+      say("This mission is not linked to a Library record and could not be saved.");
       return;
     }
     const savedMission = { ...mission, id: libraryEntry.missionId };
-    const stored = saveMissionSnapshot(
-      libraryEntry.missionId,
-      snapshotOf(savedMission),
-      {
-        name: savedMission.name,
-        world: savedMission.world,
-        worldType: savedMission.worldType,
-        worldId: savedMission.worldId,
-        vehicle: savedMission.vehicle,
-        droneId: savedMission.droneId,
-        basemapStyle,
-      },
-    );
+    const stored = saveMissionSnapshot(libraryEntry.missionId, snapshotOf(savedMission), {
+      name: savedMission.name,
+      world: savedMission.world,
+      worldType: savedMission.worldType,
+      worldId: savedMission.worldId,
+      vehicle: savedMission.vehicle,
+      droneId: savedMission.droneId,
+      basemapStyle,
+    });
     if (!stored) {
       say("Mission could not be saved. Check browser storage and try again.");
       return;
@@ -161,10 +152,7 @@ export function useStudioActions({
 
   const resetToSeed = useCallback(() => {
     const seed = seedMission();
-    commit(
-      recomputeGeneratedMission(seed, seed),
-      "Seed mission restored: Building Facade Inspection.",
-    );
+    commit(recomputeGeneratedMission(seed, seed), "Seed mission restored: Building Facade Inspection.");
     sim.reset();
     setStage("design");
     setPending([]);
@@ -187,8 +175,7 @@ export function useStudioActions({
   ]);
 
   const newMission = useCallback(() => {
-    const abortedPreviousRun =
-      sim.status === "running" || sim.status === "paused";
+    const abortedPreviousRun = sim.status === "running" || sim.status === "paused";
     const fresh = createBlankMissionWithDefaults();
     dispatchDocument({ type: "commit", next: fresh });
     setSelection(null);
@@ -232,9 +219,7 @@ export function useStudioActions({
       vehicle: string;
       droneId: string;
     }) => {
-      const selectedWorld = missionWorldOptions.find(
-        (world) => world.id === draft.worldId,
-      );
+      const selectedWorld = missionWorldOptions.find((world) => world.id === draft.worldId);
       const nextWorldId =
         draft.worldType === "2D"
           ? undefined
@@ -247,29 +232,17 @@ export function useStudioActions({
         ...mission,
         name: draft.name || mission.name,
         worldType: draft.worldType,
-        world:
-          draft.worldType === "2D"
-            ? WORLDS[0]
-            : (selectedWorld?.name ?? draft.world),
+        world: draft.worldType === "2D" ? WORLDS[0] : (selectedWorld?.name ?? draft.world),
         worldId: nextWorldId,
         vehicle: draft.vehicle,
-        ...(draft.droneId
-          ? { droneId: draft.droneId }
-          : { droneId: undefined }),
+        ...(draft.droneId ? { droneId: draft.droneId } : { droneId: undefined }),
       };
-      const droneChanged =
-        updatedMission.droneId !== mission.droneId ||
-        updatedMission.vehicle !== mission.vehicle;
+      const droneChanged = updatedMission.droneId !== mission.droneId || updatedMission.vehicle !== mission.vehicle;
       const nextMission =
         draft.worldType !== (mission.worldType ?? "3D") ||
-        (updatedMission.worldType === "2D" &&
-          droneChanged &&
-          updatedMission.areas.length > 0)
+        (updatedMission.worldType === "2D" && droneChanged && updatedMission.areas.length > 0)
           ? recomputeGeneratedMission(updatedMission, mission, {
-              cameraProfile: resolveDroneCameraProfile(
-                updatedMission.droneId,
-                updatedMission.vehicle,
-              ),
+              cameraProfile: resolveDroneCameraProfile(updatedMission.droneId, updatedMission.vehicle),
             })
           : updatedMission;
       commit(nextMission, "Mission properties saved locally.");

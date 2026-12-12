@@ -37,26 +37,17 @@ function jsxTagNames(sourcePath) {
 }
 
 test("dialog host composes narrow families in the retained dialog order", () => {
-  assert.deepEqual(
-    jsxTagNames(path.join(dialogDirectory, "library-dialogs-host.tsx")),
-    [
-      "LibraryMissionSetupDialogs",
-      "LibraryResourceEditorDialogs",
-      "LibraryMissionActionDialogs",
-      "LibraryResourceDeleteDialogs",
-      "AccountMenuDialogs",
-    ],
-  );
+  assert.deepEqual(jsxTagNames(path.join(dialogDirectory, "library-dialogs-host.tsx")), [
+    "LibraryMissionSetupDialogs",
+    "LibraryResourceEditorDialogs",
+    "LibraryMissionActionDialogs",
+    "LibraryResourceDeleteDialogs",
+    "AccountMenuDialogs",
+  ]);
 
   const route = readSource("library.tsx");
   assert.doesNotMatch(route, /\bdialogProps\b/);
-  for (const contract of [
-    "missionSetup",
-    "resourceEditors",
-    "missionActions",
-    "resourceDeletes",
-    "account",
-  ]) {
+  for (const contract of ["missionSetup", "resourceEditors", "missionActions", "resourceDeletes", "account"]) {
     assert.match(route, new RegExp(`\\b${contract}=\\{\\{`));
   }
 });

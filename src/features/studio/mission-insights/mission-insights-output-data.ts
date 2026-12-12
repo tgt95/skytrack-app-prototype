@@ -1,8 +1,6 @@
 export type OutputDetailSection = {
   title: string;
-  rows: ReadonlyArray<
-    readonly [label: string, value: string, copyPath?: string]
-  >;
+  rows: ReadonlyArray<readonly [label: string, value: string, copyPath?: string]>;
 };
 
 export type OutputImagePreview = {
@@ -37,21 +35,86 @@ function demoMappedAreas(
   file: string,
 ): InsightOutput {
   return {
-    id, name: "Mapped areas", status: "Available", summary,
+    id,
+    name: "Mapped areas",
+    status: "Available",
+    summary,
     preview: {
-      src: image, alt,
+      src: image,
+      alt,
       caption: `Reference image · not captured by this run · ${caption}`,
       attribution: { author, sourceUrl, license, licenseUrl },
     },
-    details: [{ title: "Summary", rows: [["Mapped areas", String(areas)], ["Source images", String(images)], ["Output file", file]] }],
+    details: [
+      {
+        title: "Summary",
+        rows: [
+          ["Mapped areas", String(areas)],
+          ["Source images", String(images)],
+          ["Output file", file],
+        ],
+      },
+    ],
   };
 }
 
 export const demoMappedAreaOutputs: Record<string, InsightOutput> = {
-  "construction-progress": demoMappedAreas("demo-construction-areas", "12 areas from 42 images · construction-progress.geojson", constructionReference, "Aerial digital surface model of a motorway construction site.", "construction site", "Kbosak", "https://commons.wikimedia.org/wiki/File:DSM_construction_site.jpg", "CC BY 3.0", "https://creativecommons.org/licenses/by/3.0/", 12, 42, "construction-progress.geojson"),
-  "flood-impact": demoMappedAreas("demo-flood-areas", "18 of 20 impact areas from 36 images · flood-impact.geojson", floodReference, "Aerial view of flooding in Pakistan.", "flood impact", "Department of Foreign Affairs and Trade", "https://commons.wikimedia.org/wiki/File:Aerial_view_of_flooding,_Pakistan_2010.jpg", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0/", 18, 36, "flood-impact.geojson"),
-  "bridge-inspection": demoMappedAreas("demo-bridge-areas", "8 areas from 64 images · bridge-inspection.geojson", bridgeReference, "Drone view of a bridge during an inspection.", "bridge inspection", "FedericaGaspari", "https://commons.wikimedia.org/wiki/File:Drone_view_of_a_bridge_during_an_inspection.jpg", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/", 8, 64, "bridge-inspection.geojson"),
-  "erosion-survey": demoMappedAreas("demo-erosion-areas", "11 areas from 33 images · erosion-survey.geojson", erosionReference, "Stream bank erosion along a waterway.", "stream bank erosion", "El Grafo", "https://commons.wikimedia.org/wiki/File:Stream_bank_erosion.jpg", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/", 11, 33, "erosion-survey.geojson"),
+  "construction-progress": demoMappedAreas(
+    "demo-construction-areas",
+    "12 areas from 42 images · construction-progress.geojson",
+    constructionReference,
+    "Aerial digital surface model of a motorway construction site.",
+    "construction site",
+    "Kbosak",
+    "https://commons.wikimedia.org/wiki/File:DSM_construction_site.jpg",
+    "CC BY 3.0",
+    "https://creativecommons.org/licenses/by/3.0/",
+    12,
+    42,
+    "construction-progress.geojson",
+  ),
+  "flood-impact": demoMappedAreas(
+    "demo-flood-areas",
+    "18 of 20 impact areas from 36 images · flood-impact.geojson",
+    floodReference,
+    "Aerial view of flooding in Pakistan.",
+    "flood impact",
+    "Department of Foreign Affairs and Trade",
+    "https://commons.wikimedia.org/wiki/File:Aerial_view_of_flooding,_Pakistan_2010.jpg",
+    "CC BY 2.0",
+    "https://creativecommons.org/licenses/by/2.0/",
+    18,
+    36,
+    "flood-impact.geojson",
+  ),
+  "bridge-inspection": demoMappedAreas(
+    "demo-bridge-areas",
+    "8 areas from 64 images · bridge-inspection.geojson",
+    bridgeReference,
+    "Drone view of a bridge during an inspection.",
+    "bridge inspection",
+    "FedericaGaspari",
+    "https://commons.wikimedia.org/wiki/File:Drone_view_of_a_bridge_during_an_inspection.jpg",
+    "CC BY-SA 4.0",
+    "https://creativecommons.org/licenses/by-sa/4.0/",
+    8,
+    64,
+    "bridge-inspection.geojson",
+  ),
+  "erosion-survey": demoMappedAreas(
+    "demo-erosion-areas",
+    "11 areas from 33 images · erosion-survey.geojson",
+    erosionReference,
+    "Stream bank erosion along a waterway.",
+    "stream bank erosion",
+    "El Grafo",
+    "https://commons.wikimedia.org/wiki/File:Stream_bank_erosion.jpg",
+    "CC BY-SA 4.0",
+    "https://creativecommons.org/licenses/by-sa/4.0/",
+    11,
+    33,
+    "erosion-survey.geojson",
+  ),
 };
 
 export const stressedAreaMap: InsightOutput = {
@@ -113,10 +176,7 @@ export const rescueLocationsFailed: InsightOutput = {
       title: "Summary",
       rows: [
         ["Integrity", "24 B · Local · Verified"],
-        [
-          "Detection result",
-          "2 person detections · 1 saved at 4.6, 4.9 m · 1 detected but not saved at 9.5, 5.6 m",
-        ],
+        ["Detection result", "2 person detections · 1 saved at 4.6, 4.9 m · 1 detected but not saved at 9.5, 5.6 m"],
         ["File rows", "1 of 3 rows saved"],
       ],
     },
@@ -141,24 +201,15 @@ export const rescueLocationsFailed: InsightOutput = {
         ["Action", "Save rescue location 1"],
         ["Time span", "+64.0 s – 64.5 s · action duration 0.5 s"],
         ["Model", "yolo-person 2.1.0 · This computer (simulation)"],
-        [
-          "Invocations",
-          "5 total · 2 with results · 2 zero · 1 failed (CUDA out of memory)",
-        ],
+        ["Invocations", "5 total · 2 with results · 2 zero · 1 failed (CUDA out of memory)"],
         ["Mean / p95 duration", "459 ms / 655 ms"],
       ],
     },
     {
       title: "Issues",
       rows: [
-        [
-          "Error",
-          "ACTION_TIMEOUT · Approach person 2 timed out at 78.2 s; action server did not respond within 10 s",
-        ],
-        [
-          "Error",
-          "MODEL_INVOCATION_FAILED · CUDA out of memory (requested 512 MiB) at 58.2 s on 000006.jpg",
-        ],
+        ["Error", "ACTION_TIMEOUT · Approach person 2 timed out at 78.2 s; action server did not respond within 10 s"],
+        ["Error", "MODEL_INVOCATION_FAILED · CUDA out of memory (requested 512 MiB) at 58.2 s on 000006.jpg"],
       ],
     },
     {
@@ -179,23 +230,14 @@ export const rescueLocationsFailed: InsightOutput = {
           "Lineage",
           "000002.jpg (art_image_0002, observed, +22.0 s) → 000002.json (art_detection_0002, person 0.91) → rescue_locations.txt (art_rescue_locations)",
         ],
-        [
-          "Unsaved detection",
-          "000004.jpg → art_detection_0004 · person 0.84 · detected, not saved",
-        ],
+        ["Unsaved detection", "000004.jpg → art_detection_0004 · person 0.84 · detected, not saved"],
         ["Output SHA-256", "4d66a36e…7338 · Verified"],
         [
           "Action / model IDs",
           "action_report_person_01 (mission.report_location) · model_person SHA-256 8d10aa3f…e2c7 · inv_0001 … inv_0005 (inv_0005 failed: CUDA_OOM)",
         ],
-        [
-          "Frame and pose",
-          "world_ned · 000002.jpg capture pose x 8.0 m, y 1.5 m, z 2.5 m",
-        ],
-        [
-          "Flight",
-          "28.5 m path · 2.5 m maximum altitude · no touchdown (last position 5.6, 5.1 m)",
-        ],
+        ["Frame and pose", "world_ned · 000002.jpg capture pose x 8.0 m, y 1.5 m, z 2.5 m"],
+        ["Flight", "28.5 m path · 2.5 m maximum altitude · no touchdown (last position 5.6, 5.1 m)"],
       ],
     },
   ],
@@ -215,14 +257,8 @@ export const searchImageSet: InsightOutput = {
     {
       title: "Summary",
       rows: [
-        [
-          "Integrity",
-          "5 verified · 1 unavailable · 5 local · 1 file not written",
-        ],
-        [
-          "Detection result",
-          "2 person detections across 5 local images · one saved, one detected but not saved",
-        ],
+        ["Integrity", "5 verified · 1 unavailable · 5 local · 1 file not written"],
+        ["Detection result", "2 person detections across 5 local images · one saved, one detected but not saved"],
       ],
     },
     {
@@ -266,14 +302,8 @@ export const searchImageSet: InsightOutput = {
     {
       title: "Issues",
       rows: [
-        [
-          "Warning",
-          "ARTIFACT_NOT_WRITTEN · Image 5 was not written (disk write error) at 49.0 s",
-        ],
-        [
-          "Error",
-          "MODEL_INVOCATION_FAILED · CUDA out of memory (requested 512 MiB) at 58.2 s on 000006.jpg",
-        ],
+        ["Warning", "ARTIFACT_NOT_WRITTEN · Image 5 was not written (disk write error) at 49.0 s"],
+        ["Error", "MODEL_INVOCATION_FAILED · CUDA out of memory (requested 512 MiB) at 58.2 s on 000006.jpg"],
       ],
     },
     {
@@ -294,18 +324,9 @@ export const searchImageSet: InsightOutput = {
           "Lineage",
           "5 local images (art_image_0001 … 0004, art_image_0006) plus art_image_0005 not written → detection files → rescue_locations.txt",
         ],
-        [
-          "Detection links",
-          "000002.jpg → person 0.91, saved · 000004.jpg → person 0.84, detected but not saved",
-        ],
-        [
-          "Image hashes",
-          "5a1f211d…e156 · image 000005 unavailable · 5 images verified",
-        ],
-        [
-          "Payload / frame / pose",
-          "front_rgb_camera · world_ned · 000005.jpg capture pose x 6.5 m, y 3.5 m, z 2.5 m",
-        ],
+        ["Detection links", "000002.jpg → person 0.91, saved · 000004.jpg → person 0.84, detected but not saved"],
+        ["Image hashes", "5a1f211d…e156 · image 000005 unavailable · 5 images verified"],
+        ["Payload / frame / pose", "front_rgb_camera · world_ned · 000005.jpg capture pose x 6.5 m, y 3.5 m, z 2.5 m"],
       ],
     },
   ],

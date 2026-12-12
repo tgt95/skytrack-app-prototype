@@ -29,8 +29,15 @@ export type WorldRevision = {
   summary: string;
   params: WorldRevisionParams;
 };
-export function worldTransformFromRevision(params: Pick<WorldRevisionParams, "groundOffsetZ" | "groundTiltDeg" | "scale" | "geo">) {
-  return { groundOffsetZ: params.groundOffsetZ, groundTiltDeg: params.groundTiltDeg, scale: params.scale, northDeg: params.geo?.northDeg ?? 0 };
+export function worldTransformFromRevision(
+  params: Pick<WorldRevisionParams, "groundOffsetZ" | "groundTiltDeg" | "scale" | "geo">,
+) {
+  return {
+    groundOffsetZ: params.groundOffsetZ,
+    groundTiltDeg: params.groundTiltDeg,
+    scale: params.scale,
+    northDeg: params.geo?.northDeg ?? 0,
+  };
 }
 export type WorldGlbMetrics = {
   fileSizeBytes: number;
@@ -98,12 +105,40 @@ export function evaluateWorldChecklist(metrics: WorldGlbMetrics): {
   if (metrics.lightCount > 0) blockers.push("lights");
   if (metrics.hasEmbeddedScripts) blockers.push("embedded-scripts");
   const groups: WorldChecklistGroup[] = [
-    { id: "geometry", label: "Geometry", status: metrics.triangles > 0 ? "pass" : "blocker", detail: `${metrics.triangles.toLocaleString("en-US")} triangles` },
-    { id: "weight", label: "Model weight", status: classifyWorldWeight(metrics.triangles, metrics.estimatedTextureMemoryMb) === "heavy" ? "medium" : "pass", detail: `${metrics.estimatedTextureMemoryMb} MB estimated textures` },
-    { id: "primitives", label: "Primitives", status: metrics.emptyPrimitiveCount > 0 ? "low" : "pass", detail: `${metrics.emptyPrimitiveCount} empty primitives` },
-    ...blockers.map((id) => ({ id, label: id === "embedded-scripts" ? "Embedded scripts" : id[0].toUpperCase() + id.slice(1), status: "blocker" as const, detail: id === "embedded-scripts" ? "Embedded script metadata detected" : `${metrics[id === "animations" ? "animationCount" : id === "cameras" ? "cameraCount" : "lightCount"]} detected` })),
+    {
+      id: "geometry",
+      label: "Geometry",
+      status: metrics.triangles > 0 ? "pass" : "blocker",
+      detail: `${metrics.triangles.toLocaleString("en-US")} triangles`,
+    },
+    {
+      id: "weight",
+      label: "Model weight",
+      status: classifyWorldWeight(metrics.triangles, metrics.estimatedTextureMemoryMb) === "heavy" ? "medium" : "pass",
+      detail: `${metrics.estimatedTextureMemoryMb} MB estimated textures`,
+    },
+    {
+      id: "primitives",
+      label: "Primitives",
+      status: metrics.emptyPrimitiveCount > 0 ? "low" : "pass",
+      detail: `${metrics.emptyPrimitiveCount} empty primitives`,
+    },
+    ...blockers.map((id) => ({
+      id,
+      label: id === "embedded-scripts" ? "Embedded scripts" : id[0].toUpperCase() + id.slice(1),
+      status: "blocker" as const,
+      detail:
+        id === "embedded-scripts"
+          ? "Embedded script metadata detected"
+          : `${metrics[id === "animations" ? "animationCount" : id === "cameras" ? "cameraCount" : "lightCount"]} detected`,
+    })),
   ];
-  return { groups, blockers, passCount: groups.filter((group) => group.status === "pass").length, totalCount: groups.length };
+  return {
+    groups,
+    blockers,
+    passCount: groups.filter((group) => group.status === "pass").length,
+    totalCount: groups.length,
+  };
 }
 
 function finite(value: number, fallback: number): number {
@@ -111,10 +146,17 @@ function finite(value: number, fallback: number): number {
 }
 
 function normalizeVec3(value: WorldVec3 | undefined, fallback: WorldVec3): WorldVec3 {
-  return { x: finite(value?.x ?? NaN, fallback.x), y: finite(value?.y ?? NaN, fallback.y), z: finite(value?.z ?? NaN, fallback.z) };
+  return {
+    x: finite(value?.x ?? NaN, fallback.x),
+    y: finite(value?.y ?? NaN, fallback.y),
+    z: finite(value?.z ?? NaN, fallback.z),
+  };
 }
 
-export function normalizeWorldRevisionParams(params: Partial<WorldRevisionParams> | undefined, bboxM: WorldVec3 = { x: 1, y: 1, z: 1 }): WorldRevisionParams {
+export function normalizeWorldRevisionParams(
+  params: Partial<WorldRevisionParams> | undefined,
+  bboxM: WorldVec3 = { x: 1, y: 1, z: 1 },
+): WorldRevisionParams {
   const base = { x: 0, y: 0, z: 0 };
   const normalized: WorldRevisionParams = {
     groundOffsetZ: finite(params?.groundOffsetZ ?? NaN, 0),
@@ -126,17 +168,34 @@ export function normalizeWorldRevisionParams(params: Partial<WorldRevisionParams
     flatGroundCollisionOnly: params?.flatGroundCollisionOnly === true,
   };
   if (typeof params?.selectedCandidateId === "string") normalized.selectedCandidateId = params.selectedCandidateId;
-  if (params?.geo && [params.geo.lat, params.geo.lon, params.geo.altM, params.geo.northDeg].every(Number.isFinite)) normalized.geo = { ...params.geo };
+  if (params?.geo && [params.geo.lat, params.geo.lon, params.geo.altM, params.geo.northDeg].every(Number.isFinite))
+    normalized.geo = { ...params.geo };
   return normalized;
 }
 
-export function createDefaultWorldRevision(bboxM: WorldVec3 = { x: 1, y: 1, z: 1 }, savedBy = "Local user"): WorldRevision {
-  return { revision: 1, savedAt: new Date(0).toISOString(), savedBy, summary: "Initial revision", params: normalizeWorldRevisionParams({ bboxM }, bboxM) };
+export function createDefaultWorldRevision(
+  bboxM: WorldVec3 = { x: 1, y: 1, z: 1 },
+  savedBy = "Local user",
+): WorldRevision {
+  return {
+    revision: 1,
+    savedAt: new Date(0).toISOString(),
+    savedBy,
+    summary: "Initial revision",
+    params: normalizeWorldRevisionParams({ bboxM }, bboxM),
+  };
 }
 
-export function computeScaleFromTwoPoints(pointA: WorldVec3, pointB: WorldVec3, realDistanceM: number): { measuredM: number; factor: number } {
+export function computeScaleFromTwoPoints(
+  pointA: WorldVec3,
+  pointB: WorldVec3,
+  realDistanceM: number,
+): { measuredM: number; factor: number } {
   const measuredM = Math.hypot(pointB.x - pointA.x, pointB.y - pointA.y, pointB.z - pointA.z);
-  return { measuredM, factor: measuredM > 0 && Number.isFinite(realDistanceM) && realDistanceM > 0 ? realDistanceM / measuredM : 1 };
+  return {
+    measuredM,
+    factor: measuredM > 0 && Number.isFinite(realDistanceM) && realDistanceM > 0 ? realDistanceM / measuredM : 1,
+  };
 }
 
 export function applyUniformScaleToBbox(bboxM: WorldVec3, factor: number): WorldVec3 {
@@ -145,24 +204,44 @@ export function applyUniformScaleToBbox(bboxM: WorldVec3, factor: number): World
 }
 
 export type WorldEditorHistoryState<T = WorldRevisionParams> = { past: T[]; present: T; future: T[] };
-export function createWorldEditorHistory<T>(initial: T): WorldEditorHistoryState<T> { return { past: [], present: initial, future: [] }; }
+export function createWorldEditorHistory<T>(initial: T): WorldEditorHistoryState<T> {
+  return { past: [], present: initial, future: [] };
+}
 export function applyWorldEditorEdit<T>(state: WorldEditorHistoryState<T>, next: T): WorldEditorHistoryState<T> {
   if (JSON.stringify(state.present) === JSON.stringify(next)) return state;
   return { past: [...state.past, state.present], present: next, future: [] };
 }
 export function undoWorldEditorEdit<T>(state: WorldEditorHistoryState<T>): WorldEditorHistoryState<T> {
   if (!state.past.length) return state;
-  return { past: state.past.slice(0, -1), present: state.past[state.past.length - 1], future: [state.present, ...state.future] };
+  return {
+    past: state.past.slice(0, -1),
+    present: state.past[state.past.length - 1],
+    future: [state.present, ...state.future],
+  };
 }
 export function redoWorldEditorEdit<T>(state: WorldEditorHistoryState<T>): WorldEditorHistoryState<T> {
   if (!state.future.length) return state;
   return { past: [...state.past, state.present], present: state.future[0], future: state.future.slice(1) };
 }
-export function canUndoWorldEditor(state: WorldEditorHistoryState): boolean { return state.past.length > 0; }
-export function canRedoWorldEditor(state: WorldEditorHistoryState): boolean { return state.future.length > 0; }
+export function canUndoWorldEditor(state: WorldEditorHistoryState): boolean {
+  return state.past.length > 0;
+}
+export function canRedoWorldEditor(state: WorldEditorHistoryState): boolean {
+  return state.future.length > 0;
+}
 
-function xmlEscape(value: string): string { return value.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[character]!); }
-export function generateGazeboSdfPackageFiles(options: { worldCode: string; name: string; glbFileName: string; revision: WorldRevision }): { modelConfig: string; modelSdf: string } {
+function xmlEscape(value: string): string {
+  return value.replace(
+    /[&<>"']/g,
+    (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[character]!,
+  );
+}
+export function generateGazeboSdfPackageFiles(options: {
+  worldCode: string;
+  name: string;
+  glbFileName: string;
+  revision: WorldRevision;
+}): { modelConfig: string; modelSdf: string } {
   const name = xmlEscape(options.name);
   const modelUri = `model://${xmlEscape(options.worldCode)}/${xmlEscape(options.glbFileName)}`;
   const { bboxM, spawnM, scale } = options.revision.params;

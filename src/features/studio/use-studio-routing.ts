@@ -22,31 +22,14 @@ import type { Stage } from "./studio-map-overlays";
 import type { PendingMissionPoint } from "./use-drawing-session";
 import { useStudioWorldOptions } from "./use-studio-world-options";
 import type { LibraryEntry, LibrarySection } from "@/features/library/library";
-import {
-  findMissionRecord,
-  loadProjects,
-  seedTemplates,
-} from "@/features/library/database/store";
-import {
-  loadDroneProfiles,
-  type WorkspaceDroneProfile,
-} from "@/features/library/database/drone-store";
-import {
-  getSharedProject,
-  getWorkspace,
-} from "@/features/library/workspace/workspace-data.ts";
-import {
-  missionStudioRoutePath,
-  parseMissionStudioRoute,
-  type MissionStudioRoute,
-} from "@/features/library/router";
+import { findMissionRecord, loadProjects, seedTemplates } from "@/features/library/database/store";
+import { loadDroneProfiles, type WorkspaceDroneProfile } from "@/features/library/database/drone-store";
+import { getSharedProject, getWorkspace } from "@/features/library/workspace/workspace-data.ts";
+import { missionStudioRoutePath, parseMissionStudioRoute, type MissionStudioRoute } from "@/features/library/router";
 import { parseMissionViewSearch } from "./mission-view-url";
 import type { AppTab } from "./studio-left-rail";
 import type { MissionBasemapStyle } from "@/shared/map-tiles";
-import {
-  createLibraryNavigate,
-  libraryRouteState,
-} from "./library-route-navigation";
+import { createLibraryNavigate, libraryRouteState } from "./library-route-navigation";
 
 const PAGE_TITLES: Record<LibrarySection, string> = {
   home: "Home",
@@ -65,10 +48,7 @@ const PAGE_TITLES: Record<LibrarySection, string> = {
 };
 
 function initialStudioRoute(): MissionStudioRoute {
-  return parseMissionStudioRoute(
-    window.location.pathname,
-    import.meta.env.BASE_URL,
-  );
+  return parseMissionStudioRoute(window.location.pathname, import.meta.env.BASE_URL);
 }
 
 interface UseStudioRoutingArgs {
@@ -110,42 +90,28 @@ export function useStudioRouting({
   simResetRef,
   pythonSample,
 }: UseStudioRoutingArgs) {
-  const [route, setRoute] = useState<MissionStudioRoute>(() =>
-    initialStudioRoute(),
-  );
+  const [route, setRoute] = useState<MissionStudioRoute>(() => initialStudioRoute());
   const [libraryEntry, setLibraryEntry] = useState<LibraryEntry | null>(null);
-  const [workspaceDroneProfiles, setWorkspaceDroneProfiles] =
-    useState<WorkspaceDroneProfile[]>(loadDroneProfiles);
-  const section: "studio" | "library" =
-    route.kind === "mission" ? "studio" : "library";
+  const [workspaceDroneProfiles, setWorkspaceDroneProfiles] = useState<WorkspaceDroneProfile[]>(loadDroneProfiles);
+  const section: "studio" | "library" = route.kind === "mission" ? "studio" : "library";
   const libNav = libraryRouteState(route);
 
-  const updateRoute = useCallback(
-    (
-      nextRoute: MissionStudioRoute,
-      updateHistory?: () => void,
-      animate = true,
-    ) => {
-      if (animate && typeof document.startViewTransition === "function") {
-        const transition = document.startViewTransition(() => {
-          updateHistory?.();
-          flushSync(() => setRoute(nextRoute));
-        });
-        void transition.ready.catch(() => {});
-        return;
-      }
+  const updateRoute = useCallback((nextRoute: MissionStudioRoute, updateHistory?: () => void, animate = true) => {
+    if (animate && typeof document.startViewTransition === "function") {
+      const transition = document.startViewTransition(() => {
+        updateHistory?.();
+        flushSync(() => setRoute(nextRoute));
+      });
+      void transition.ready.catch(() => {});
+      return;
+    }
 
-      updateHistory?.();
-      setRoute(nextRoute);
-    },
-    [],
-  );
+    updateHistory?.();
+    setRoute(nextRoute);
+  }, []);
   const navigateRoute = useCallback(
     (nextRoute: MissionStudioRoute, replace = false, animate = true) => {
-      const nextPath = missionStudioRoutePath(
-        nextRoute,
-        import.meta.env.BASE_URL,
-      );
+      const nextPath = missionStudioRoutePath(nextRoute, import.meta.env.BASE_URL);
       const pathChanged = window.location.pathname !== nextPath;
       const updateHistory = () => {
         if (!pathChanged) return;
@@ -160,10 +126,7 @@ export function useStudioRouting({
 
   useEffect(() => {
     const onPopState = () => {
-      const nextRoute = parseMissionStudioRoute(
-        window.location.pathname,
-        import.meta.env.BASE_URL,
-      );
+      const nextRoute = parseMissionStudioRoute(window.location.pathname, import.meta.env.BASE_URL);
       setRoute((currentRoute) =>
         missionStudioRoutePath(currentRoute, import.meta.env.BASE_URL) ===
         missionStudioRoutePath(nextRoute, import.meta.env.BASE_URL)
@@ -177,16 +140,9 @@ export function useStudioRouting({
 
   useEffect(() => {
     if (route.kind === "not-found") return;
-    const canonicalPath = missionStudioRoutePath(
-      route,
-      import.meta.env.BASE_URL,
-    );
+    const canonicalPath = missionStudioRoutePath(route, import.meta.env.BASE_URL);
     if (window.location.pathname !== canonicalPath) {
-      window.history.replaceState(
-        {},
-        "",
-        `${canonicalPath}${window.location.search}${window.location.hash}`,
-      );
+      window.history.replaceState({}, "", `${canonicalPath}${window.location.search}${window.location.hash}`);
     }
   }, [route]);
 
@@ -195,9 +151,7 @@ export function useStudioRouting({
     const record = findMissionRecord(loadProjects(), route.missionId);
     if (!record) {
       setLibraryEntry(null);
-      say(
-        `Mission ${route.missionId} was not found. Returned to Library Home.`,
-      );
+      say(`Mission ${route.missionId} was not found. Returned to Library Home.`);
       navigateRoute({ kind: "library", section: "home" }, true);
       return;
     }
@@ -223,20 +177,15 @@ export function useStudioRouting({
         : createBlankMissionWithDefaults();
     } catch {
       restored = createBlankMissionWithDefaults();
-      snapshotWarning =
-        " Saved mission data could not be read; a blank mission is open.";
+      snapshotWarning = " Saved mission data could not be read; a blank mission is open.";
     }
-    const mapSceneLayer = normalizeMissionMapSceneLayer(
-      record.mission.mapSceneLayer,
-    );
+    const mapSceneLayer = normalizeMissionMapSceneLayer(record.mission.mapSceneLayer);
     restored = {
       ...restored,
       id: record.mission.id,
       name: record.mission.name,
       ...(record.mission.world ? { world: record.mission.world } : {}),
-      ...(record.mission.worldType
-        ? { worldType: record.mission.worldType }
-        : {}),
+      ...(record.mission.worldType ? { worldType: record.mission.worldType } : {}),
       ...(record.mission.worldId ? { worldId: record.mission.worldId } : {}),
       ...(record.mission.vehicle ? { vehicle: record.mission.vehicle } : {}),
       ...(record.mission.droneId ? { droneId: record.mission.droneId } : {}),
@@ -265,11 +214,7 @@ export function useStudioRouting({
     restored = restored.areas.reduce(
       (mission, area) =>
         area.reconnaissance?.enabled
-          ? ensureAreaReconGimbalAction(
-              mission,
-              area.id,
-              area.reconnaissance.gimbalPitchDeg,
-            )
+          ? ensureAreaReconGimbalAction(mission, area.id, area.reconnaissance.gimbalPitchDeg)
           : mission,
       restored,
     );
@@ -280,11 +225,7 @@ export function useStudioRouting({
     } else if (mapSceneLayer) {
       setBasemapStyle("basic");
     }
-    setWorkspaceDroneProfiles(
-      loadDroneProfiles().filter(
-        (profile) => profile.workspaceId === entry.workspaceId,
-      ),
-    );
+    setWorkspaceDroneProfiles(loadDroneProfiles().filter((profile) => profile.workspaceId === entry.workspaceId));
     dispatchDocument({ type: "load", restored });
     setSelection(null);
     setPending([]);
@@ -299,9 +240,7 @@ export function useStudioRouting({
     setSimSettingsOpen(false);
     setSimTab("details");
     simResetRef.current?.reset();
-    say(
-      `Mission ${record.mission.name} opened from ${record.project.name}.${snapshotWarning}`,
-    );
+    say(`Mission ${record.mission.name} opened from ${record.project.name}.${snapshotWarning}`);
   }, [
     dispatchDocument,
     navigateRoute,
@@ -323,26 +262,22 @@ export function useStudioRouting({
     simResetRef,
   ]);
 
-  const { selectableMissionWorlds, missionWorldOptions, persistImportedWorld } =
-    useStudioWorldOptions({
-      mission,
-      workspaceId: libraryEntry?.workspaceId ?? "tuan-workspace",
-      route,
-    });
+  const { selectableMissionWorlds, missionWorldOptions, persistImportedWorld } = useStudioWorldOptions({
+    mission,
+    workspaceId: libraryEntry?.workspaceId ?? "tuan-workspace",
+    route,
+  });
   const availableDrones = useMemo(
     () =>
       workspaceDroneProfiles.filter(
-        (profile) =>
-          profile.workspaceId ===
-          (libraryEntry?.workspaceId ?? "tuan-workspace"),
+        (profile) => profile.workspaceId === (libraryEntry?.workspaceId ?? "tuan-workspace"),
       ),
     [libraryEntry?.workspaceId, workspaceDroneProfiles],
   );
   const selectedManagedDrone =
     availableDrones.find((profile) => profile.id === mission.droneId) ??
     availableDrones.find((profile) => profile.name === mission.vehicle);
-  const missionDroneValue =
-    selectedManagedDrone?.id ?? `legacy:${mission.vehicle}`;
+  const missionDroneValue = selectedManagedDrone?.id ?? `legacy:${mission.vehicle}`;
   const missionDroneChoices = [
     ...availableDrones.map((profile) => ({
       value: profile.id,
@@ -356,30 +291,21 @@ export function useStudioRouting({
     const appName = "SkyTrack Mission Studio";
     if (route.kind === "not-found") return `Page not found · ${appName}`;
     if (route.kind === "mission") {
-      const missionName =
-        libraryEntry?.missionId === route.missionId
-          ? libraryEntry.mission
-          : "Mission";
+      const missionName = libraryEntry?.missionId === route.missionId ? libraryEntry.mission : "Mission";
       return `${missionName} · ${appName}`;
     }
     if (route.sharedMissionId) {
       const record = findMissionRecord(loadProjects(), route.sharedMissionId);
-      return record
-        ? `${record.mission.name} · Shared accounts · ${appName}`
-        : `Shared accounts · ${appName}`;
+      return record ? `${record.mission.name} · Shared accounts · ${appName}` : `Shared accounts · ${appName}`;
     }
     if (route.sharedProjectId)
       return `${getSharedProject(route.sharedProjectId)?.name ?? "Shared project"} · Shared with me · ${appName}`;
     if (route.templateId) {
-      const template = seedTemplates().find(
-        (item) => item.id === route.templateId,
-      );
+      const template = seedTemplates().find((item) => item.id === route.templateId);
       return `${template?.title ?? "Mission template"} · ${appName}`;
     }
     if (route.projectId) {
-      const project = loadProjects().find(
-        (item) => item.id === route.projectId,
-      );
+      const project = loadProjects().find((item) => item.id === route.projectId);
       return `${project?.name ?? "Project"} · ${appName}`;
     }
     return `${PAGE_TITLES[route.section]} · ${appName}`;
@@ -399,10 +325,7 @@ export function useStudioRouting({
     },
     [navigateRoute],
   );
-  const onLibraryNavigate = useMemo(
-    () => createLibraryNavigate(route, navigateRoute),
-    [navigateRoute, route],
-  );
+  const onLibraryNavigate = useMemo(() => createLibraryNavigate(route, navigateRoute), [navigateRoute, route]);
   const onOpenTemplate = useCallback(
     (templateId: string | null) => {
       navigateRoute({

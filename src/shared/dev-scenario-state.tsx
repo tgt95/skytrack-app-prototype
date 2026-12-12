@@ -1,12 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useLayoutEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 
 export const DEV_SCENARIO_IDS = {
   restartToUpdate: "restart-to-update",
@@ -22,45 +14,28 @@ export const DEV_SCENARIO_IDS = {
   aiModelsNoCategoryResults: "ai-models-no-category-results",
 } as const;
 
-export const DEV_SCENARIO_TOOL_ENABLED =
-  import.meta.env.DEV || import.meta.env.BASE_URL !== "/";
+export const DEV_SCENARIO_TOOL_ENABLED = import.meta.env.DEV || import.meta.env.BASE_URL !== "/";
 
 type DevScenarioState = {
   enabled: boolean;
   enabledScenarioIds: ReadonlySet<string>;
   setScenarioEnabled: (scenarioId: string, enabled: boolean) => void;
   enabledRouteScenarioIds: Readonly<Record<string, ReadonlySet<string>>>;
-  setRouteScenarioEnabled: (
-    routeId: string,
-    scenarioId: string,
-    enabled: boolean,
-  ) => void;
+  setRouteScenarioEnabled: (routeId: string, scenarioId: string, enabled: boolean) => void;
   activeRouteId: string | null;
   setActiveRouteId: (routeId: string | null) => void;
 };
 
-type DevScenarioGlobalControls = Pick<
-  DevScenarioState,
-  "enabled" | "enabledScenarioIds" | "setScenarioEnabled"
->;
+type DevScenarioGlobalControls = Pick<DevScenarioState, "enabled" | "enabledScenarioIds" | "setScenarioEnabled">;
 
 const DevScenarioContext = createContext<DevScenarioState | null>(null);
 const EMPTY_SCENARIO_IDS: ReadonlySet<string> = new Set();
-const EMPTY_ROUTE_SCENARIO_IDS: Readonly<Record<string, ReadonlySet<string>>> =
-  {};
+const EMPTY_ROUTE_SCENARIO_IDS: Readonly<Record<string, ReadonlySet<string>>> = {};
 
-export function DevScenarioProvider({
-  enabled,
-  children,
-}: {
-  enabled: boolean;
-  children: ReactNode;
-}) {
-  const [enabledScenarioIds, setEnabledScenarioIds] =
-    useState<ReadonlySet<string>>(EMPTY_SCENARIO_IDS);
-  const [enabledRouteScenarioIds, setEnabledRouteScenarioIds] = useState<
-    Readonly<Record<string, ReadonlySet<string>>>
-  >(EMPTY_ROUTE_SCENARIO_IDS);
+export function DevScenarioProvider({ enabled, children }: { enabled: boolean; children: ReactNode }) {
+  const [enabledScenarioIds, setEnabledScenarioIds] = useState<ReadonlySet<string>>(EMPTY_SCENARIO_IDS);
+  const [enabledRouteScenarioIds, setEnabledRouteScenarioIds] =
+    useState<Readonly<Record<string, ReadonlySet<string>>>>(EMPTY_ROUTE_SCENARIO_IDS);
   const [activeRouteId, setActiveRouteIdState] = useState<string | null>(null);
 
   const setScenarioEnabled = useCallback(
@@ -111,9 +86,7 @@ export function DevScenarioProvider({
   const setActiveRouteId = useCallback(
     (routeId: string | null) => {
       if (!enabled) return;
-      setActiveRouteIdState((currentRouteId) =>
-        currentRouteId === routeId ? currentRouteId : routeId,
-      );
+      setActiveRouteIdState((currentRouteId) => (currentRouteId === routeId ? currentRouteId : routeId));
     },
     [enabled],
   );
@@ -139,11 +112,7 @@ export function DevScenarioProvider({
     ],
   );
 
-  return (
-    <DevScenarioContext.Provider value={value}>
-      {children}
-    </DevScenarioContext.Provider>
-  );
+  return <DevScenarioContext.Provider value={value}>{children}</DevScenarioContext.Provider>;
 }
 
 export function useDevRouteScenarioControls() {

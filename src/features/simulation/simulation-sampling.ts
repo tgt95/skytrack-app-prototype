@@ -23,8 +23,7 @@ export function samplePlan(
         y: leg.ay + (leg.by - leg.ay) * k,
         z: leg.az + (leg.bz - leg.az) * k,
       };
-      const yawDeg =
-        (Math.atan2(leg.bx - leg.ax, leg.by - leg.ay) * 180) / Math.PI;
+      const yawDeg = (Math.atan2(leg.bx - leg.ax, leg.by - leg.ay) * 180) / Math.PI;
       const speedMS = span > 1e-9 ? leg.len / span : 0;
       return { pos, yawDeg, moving: true, targetSeq: leg.seq, speedMS };
     }
@@ -48,12 +47,7 @@ export function samplePlan(
   };
 }
 
-export function telemetryAt(
-  plan: SimPlan,
-  home: { x: number; y: number },
-  t: number,
-  status: SimStatus,
-): Telemetry {
+export function telemetryAt(plan: SimPlan, home: { x: number; y: number }, t: number, status: SimStatus): Telemetry {
   const s = samplePlan(plan, t);
   const frac = plan.duration > 0 ? Math.min(t / plan.duration, 1) : 0;
   return {
@@ -61,13 +55,11 @@ export function telemetryAt(
     pos: s.pos,
     yawDeg: Math.round(s.yawDeg * 10) / 10,
     rollDeg: Math.round(Math.sin(t * 0.7) * 3 * 10) / 10,
-    pitchDeg:
-      Math.round((Math.sin(t * 0.5 + 1) * 2 + (s.moving ? -4 : 0)) * 10) / 10,
+    pitchDeg: Math.round((Math.sin(t * 0.5 + 1) * 2 + (s.moving ? -4 : 0)) * 10) / 10,
     altM: Math.round(s.pos.z * 10) / 10,
     speedMS: Math.round(s.speedMS * 100) / 100,
     batteryPct: Math.max(0, Math.round((100 - 38 * frac) * 10) / 10),
-    homeDistM:
-      Math.round(Math.hypot(s.pos.x - home.x, s.pos.y - home.y) * 10) / 10,
+    homeDistM: Math.round(Math.hypot(s.pos.x - home.x, s.pos.y - home.y) * 10) / 10,
     mode:
       status === "running"
         ? "AUTO · MISSION"

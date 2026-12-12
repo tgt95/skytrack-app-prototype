@@ -28,10 +28,7 @@ import {
   MenuTrigger,
 } from "skytrack-ui/menu";
 import { readAccountProfile } from "@/features/library/account/account-menu-state";
-import type {
-  LibMission,
-  SharedMissionRole,
-} from "@/features/library/database/store";
+import type { LibMission, SharedMissionRole } from "@/features/library/database/store";
 import { missionStudioRoutePath } from "@/features/library/router";
 import { libraryToastManager } from "@/features/library/library-toast-manager";
 const SAMPLE_USER_AVATARS: Record<string, string> = {
@@ -65,9 +62,7 @@ export function ShareDialog({
   const sharedWith = mission?.sharedWith ?? [];
   const normalizedEmail = email.trim().toLocaleLowerCase();
   const ownerEmail = profile.email.toLocaleLowerCase();
-  const duplicate = sharedWith.some(
-    (sharedEmail) => sharedEmail.toLocaleLowerCase() === normalizedEmail,
-  );
+  const duplicate = sharedWith.some((sharedEmail) => sharedEmail.toLocaleLowerCase() === normalizedEmail);
   const isOwnerEmail = normalizedEmail === ownerEmail;
   useEffect(() => {
     setEmail("");
@@ -81,10 +76,7 @@ export function ShareDialog({
   const ownerInitials = getNameInitials(profile.name, 2);
   const copyMissionLink = async () => {
     if (!dlg) return;
-    const missionPath = missionStudioRoutePath(
-      { kind: "mission", missionId: dlg.missionId },
-      import.meta.env.BASE_URL,
-    );
+    const missionPath = missionStudioRoutePath({ kind: "mission", missionId: dlg.missionId }, import.meta.env.BASE_URL);
     const missionUrl = new URL(missionPath, window.location.origin).toString();
     try {
       await navigator.clipboard.writeText(missionUrl);
@@ -107,9 +99,7 @@ export function ShareDialog({
         <DialogPopup aria-label="Share mission">
           <DialogHeader>
             <DialogTitle>Share mission</DialogTitle>
-            <DialogDescription>
-              {dlg ? <>Invite someone to &ldquo;{dlg.name}&rdquo;.</> : null}
-            </DialogDescription>
+            <DialogDescription>{dlg ? <>Invite someone to &ldquo;{dlg.name}&rdquo;.</> : null}</DialogDescription>
           </DialogHeader>
           <div className="ms-lib-form flex flex-col gap-6 py-1 px-0">
             <form className="" onSubmit={submitInvite}>
@@ -118,15 +108,11 @@ export function ShareDialog({
                 validationMode="onChange"
                 validate={(v) => {
                   const text = typeof v === "string" ? v : "";
-                  if (text.length > 0 && !isEmailLike(text))
-                    return "Enter a valid email address";
-                  if (text.trim().toLocaleLowerCase() === ownerEmail)
-                    return "You already own this mission";
+                  if (text.length > 0 && !isEmailLike(text)) return "Enter a valid email address";
+                  if (text.trim().toLocaleLowerCase() === ownerEmail) return "You already own this mission";
                   if (
                     sharedWith.some(
-                      (sharedEmail) =>
-                        sharedEmail.toLocaleLowerCase() ===
-                        text.trim().toLocaleLowerCase(),
+                      (sharedEmail) => sharedEmail.toLocaleLowerCase() === text.trim().toLocaleLowerCase(),
                     )
                   )
                     return "This person already has access";
@@ -136,19 +122,12 @@ export function ShareDialog({
                 <div className="flex flex-row w-full min-w-0 gap-3">
                   <FieldControl
                     value={email}
-                    onValueChange={(v) =>
-                      setEmail(typeof v === "string" ? v : "")
-                    }
+                    onValueChange={(v) => setEmail(typeof v === "string" ? v : "")}
                     placeholder="Add email address"
                     maxLength={254}
                     aria-label="Email address"
                   />
-                  <Button
-                    type="submit"
-                    variant="default"
-                    disabled={!valid}
-                    className="w-auto flex-[0_0_auto]"
-                  >
+                  <Button type="submit" variant="default" disabled={!valid} className="w-auto flex-[0_0_auto]">
                     Invite
                   </Button>
                 </div>
@@ -164,49 +143,27 @@ export function ShareDialog({
               </div>
               <span className='shrink-0 font-medium'>View only</span>
             </div> */}
-            <section
-              aria-labelledby="ms-lib-share-access-heading"
-              className="flex flex-col gap-2"
-            >
-              <div className="text-lg font-medium text-(--foreground)">
-                Who has access
-              </div>
+            <section aria-labelledby="ms-lib-share-access-heading" className="flex flex-col gap-2">
+              <div className="text-lg font-medium text-(--foreground)">Who has access</div>
               <ul className="m-0 flex list-none flex-col gap-1 p-0">
                 <li className="flex items-center gap-3 rounded-(--radius) py-2">
                   <Avatar aria-hidden="true">
                     <AvatarFallback>{ownerInitials}</AvatarFallback>
                   </Avatar>
-                  <span className="min-w-0 flex-1 truncate">
-                    {profile.name} (you)
-                  </span>
-                  <span className="text-sm shrink-0 text-muted-foreground">
-                    Owner
-                  </span>
+                  <span className="min-w-0 flex-1 truncate">{profile.name} (you)</span>
+                  <span className="text-sm shrink-0 text-muted-foreground">Owner</span>
                 </li>
                 {sharedWith.map((sharedEmail) => {
-                  const role =
-                    mission?.sharedRoles?.[sharedEmail.toLocaleLowerCase()] ??
-                    "view-only";
+                  const role = mission?.sharedRoles?.[sharedEmail.toLocaleLowerCase()] ?? "view-only";
                   return (
-                    <li
-                      key={sharedEmail}
-                      className="flex items-center gap-3 rounded-(--radius) py-2"
-                    >
+                    <li key={sharedEmail} className="flex items-center gap-3 rounded-(--radius) py-2">
                       <Avatar aria-hidden="true">
                         {SAMPLE_USER_AVATARS[sharedEmail] ? (
-                          <AvatarImage
-                            src={SAMPLE_USER_AVATARS[sharedEmail]}
-                            alt=""
-                          />
+                          <AvatarImage src={SAMPLE_USER_AVATARS[sharedEmail]} alt="" />
                         ) : null}
-                        <AvatarFallback>
-                          {sharedEmail.slice(0, 1).toLocaleUpperCase()}
-                        </AvatarFallback>
+                        <AvatarFallback>{sharedEmail.slice(0, 1).toLocaleUpperCase()}</AvatarFallback>
                       </Avatar>
-                      <span
-                        className="min-w-0 flex-1 truncate"
-                        title={sharedEmail}
-                      >
+                      <span className="min-w-0 flex-1 truncate" title={sharedEmail}>
                         {sharedEmail}
                       </span>
                       <Menu>
@@ -215,53 +172,26 @@ export function ShareDialog({
                           className="inline-flex shrink-0 items-center gap-1.5 rounded-(--radius) border-0 bg-transparent px-2 py-1 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground data-popup-open:bg-accent data-popup-open:text-accent-foreground focus-visible:outline-2 focus-visible:outline-(--ring) focus-visible:outline-offset-2"
                         >
                           {role === "editor" ? "Editor" : "View only"}
-                          <CaretDownIcon
-                            aria-hidden="true"
-                            className="size-4"
-                          />
+                          <CaretDownIcon aria-hidden="true" className="size-4" />
                         </MenuTrigger>
                         <MenuPortal>
-                          <MenuPositioner
-                            side="bottom"
-                            align="end"
-                            sideOffset={4}
-                          >
+                          <MenuPositioner side="bottom" align="end" sideOffset={4}>
                             <MenuPopup aria-label={`Access for ${sharedEmail}`}>
                               <MenuRadioGroup
                                 value={role}
                                 onValueChange={(value) => {
-                                  if (
-                                    value === "editor" ||
-                                    value === "view-only"
-                                  )
-                                    onChangeRole(sharedEmail, value);
+                                  if (value === "editor" || value === "view-only") onChangeRole(sharedEmail, value);
                                 }}
                               >
-                                <MenuRadioItem
-                                  value="editor"
-                                  inset
-                                  className="!pl-8"
-                                >
+                                <MenuRadioItem value="editor" inset className="!pl-8">
                                   <MenuRadioItemIndicator>
-                                    <CheckIcon
-                                      aria-hidden="true"
-                                      weight="bold"
-                                      className="size-3.5"
-                                    />
+                                    <CheckIcon aria-hidden="true" weight="bold" className="size-3.5" />
                                   </MenuRadioItemIndicator>
                                   Editor
                                 </MenuRadioItem>
-                                <MenuRadioItem
-                                  value="view-only"
-                                  inset
-                                  className="!pl-8"
-                                >
+                                <MenuRadioItem value="view-only" inset className="!pl-8">
                                   <MenuRadioItemIndicator>
-                                    <CheckIcon
-                                      aria-hidden="true"
-                                      weight="bold"
-                                      className="size-3.5"
-                                    />
+                                    <CheckIcon aria-hidden="true" weight="bold" className="size-3.5" />
                                   </MenuRadioItemIndicator>
                                   View only
                                 </MenuRadioItem>
@@ -290,7 +220,9 @@ export function ShareDialog({
               <LinkIcon aria-hidden="true" />
               Copy link
             </Button>
-            <DialogClose className="w-auto flex-[0_0_auto]" size="default">Done</DialogClose>
+            <DialogClose className="w-auto flex-[0_0_auto]" size="default">
+              Done
+            </DialogClose>
           </DialogFooter>
         </DialogPopup>
       </DialogPortal>

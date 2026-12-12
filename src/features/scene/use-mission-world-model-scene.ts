@@ -28,10 +28,7 @@ export function useMissionWorldModelScene({
   /* A selected/imported 3D World GLB must not suppress the globe or imagery
      in 2D photogrammetry missions. The mission's visible World is Blank space
      there, even if its persisted record still references an old GLB asset. */
-  const sceneSource =
-    mission.worldType === "3D" && mission.world !== "Blank space"
-      ? source
-      : undefined;
+  const sceneSource = mission.worldType === "3D" && mission.world !== "Blank space" ? source : undefined;
   const model = useWorldModelScene({
     viewerRef,
     cesiumRef,
@@ -51,25 +48,14 @@ export function useMissionWorldModelScene({
       world: mission.world,
       worldType: mission.worldType,
     };
-    if (
-      previous.world === mission.world &&
-      previous.worldType === mission.worldType
-    ) {
+    if (previous.world === mission.world && previous.worldType === mission.worldType) {
       return;
     }
     const viewer = viewerRef.current;
     const Cesium = cesiumRef.current;
     if (!viewer || !Cesium || viewer.isDestroyed() || status !== "ready") return;
     fitRef.current(viewer, Cesium, missionRef.current);
-  }, [
-    cesiumRef,
-    fitRef,
-    mission.world,
-    mission.worldType,
-    missionRef,
-    status,
-    viewerRef,
-  ]);
+  }, [cesiumRef, fitRef, mission.world, mission.worldType, missionRef, status, viewerRef]);
 
   return model;
 }

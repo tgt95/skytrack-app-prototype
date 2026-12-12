@@ -79,12 +79,8 @@ const DEFAULT_WORKSPACES: WorkspaceDefinition[] = [
   },
 ];
 
-const DEFAULT_WORKSPACE_IDS = new Set(
-  DEFAULT_WORKSPACES.map((workspace) => workspace.id),
-);
-const DEFAULT_WORKSPACE_BY_ID = new Map(
-  DEFAULT_WORKSPACES.map((workspace) => [workspace.id, workspace]),
-);
+const DEFAULT_WORKSPACE_IDS = new Set(DEFAULT_WORKSPACES.map((workspace) => workspace.id));
+const DEFAULT_WORKSPACE_BY_ID = new Map(DEFAULT_WORKSPACES.map((workspace) => [workspace.id, workspace]));
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value && typeof value === "object" && !Array.isArray(value));
@@ -110,15 +106,10 @@ function isWorkspaceDefinition(value: unknown): value is WorkspaceRegistryRecord
   );
 }
 
-function withWorkspacePlan(
-  workspace: WorkspaceRegistryRecord,
-): WorkspaceDefinition {
+function withWorkspacePlan(workspace: WorkspaceRegistryRecord): WorkspaceDefinition {
   return {
     ...workspace,
-    plan:
-      workspace.plan ??
-      DEFAULT_WORKSPACE_BY_ID.get(workspace.id)?.plan ??
-      "Free",
+    plan: workspace.plan ?? DEFAULT_WORKSPACE_BY_ID.get(workspace.id)?.plan ?? "Free",
   };
 }
 
@@ -132,15 +123,11 @@ function readWorkspaceRegistry(): WorkspaceDefinition[] {
       return [...DEFAULT_WORKSPACES];
     }
 
-    const workspaceRecords = stored.workspaces
-      .filter(isWorkspaceDefinition)
-      .map(withWorkspacePlan);
+    const workspaceRecords = stored.workspaces.filter(isWorkspaceDefinition).map(withWorkspacePlan);
 
     if (stored.version === 1) {
       const ids = new Set(DEFAULT_WORKSPACES.map((workspace) => workspace.id));
-      const slugs = new Set(
-        DEFAULT_WORKSPACES.map((workspace) => workspace.slug),
-      );
+      const slugs = new Set(DEFAULT_WORKSPACES.map((workspace) => workspace.slug));
       const customWorkspaces = workspaceRecords.filter((workspace) => {
         if (
           !workspace.id.trim() ||
@@ -165,9 +152,7 @@ function readWorkspaceRegistry(): WorkspaceDefinition[] {
     const overrides = new Map<string, WorkspaceDefinition>();
     const customWorkspaces: WorkspaceDefinition[] = [];
     const ids = new Set(DEFAULT_WORKSPACES.map((workspace) => workspace.id));
-    const slugs = new Set(
-      DEFAULT_WORKSPACES.map((workspace) => workspace.slug),
-    );
+    const slugs = new Set(DEFAULT_WORKSPACES.map((workspace) => workspace.slug));
     for (const workspace of workspaceRecords) {
       const defaultWorkspace = DEFAULT_WORKSPACE_BY_ID.get(workspace.id);
       if (defaultWorkspace) {
@@ -190,9 +175,7 @@ function readWorkspaceRegistry(): WorkspaceDefinition[] {
       customWorkspaces.push(workspace);
     }
 
-    const defaults = DEFAULT_WORKSPACES.map(
-      (workspace) => overrides.get(workspace.id) ?? workspace,
-    );
+    const defaults = DEFAULT_WORKSPACES.map((workspace) => overrides.get(workspace.id) ?? workspace);
     const restored = [...defaults, ...customWorkspaces];
     return restored.length > 0 ? restored : [...DEFAULT_WORKSPACES];
   } catch {
@@ -219,9 +202,7 @@ function persistWorkspaceRegistry(workspaces: WorkspaceDefinition[]): void {
       }),
     );
   } catch {
-    throw new Error(
-      "Workspace changes could not be saved. Check browser storage and try again.",
-    );
+    throw new Error("Workspace changes could not be saved. Check browser storage and try again.");
   }
 }
 
@@ -245,8 +226,7 @@ export function createWorkspace(name: string): WorkspaceDefinition {
   let suffix = 2;
   while (
     [...DEFAULT_WORKSPACES, ...WORKSPACES].some(
-      (workspace) =>
-        workspace.slug === slug || workspace.id === `workspace-${slug}`,
+      (workspace) => workspace.slug === slug || workspace.id === `workspace-${slug}`,
     )
   ) {
     slug = `${baseSlug}-${suffix}`;
@@ -272,18 +252,13 @@ export function createWorkspace(name: string): WorkspaceDefinition {
   return workspace;
 }
 
-export function updateWorkspaceName(
-  id: string,
-  name: string,
-): WorkspaceDefinition {
+export function updateWorkspaceName(id: string, name: string): WorkspaceDefinition {
   const trimmedName = name.trim();
   if (!trimmedName) throw new Error("Enter a workspace name.");
   const existing = WORKSPACES.find((workspace) => workspace.id === id);
   if (!existing) throw new Error("This workspace is no longer available.");
   const updated = { ...existing, name: trimmedName };
-  commitWorkspaceRegistry(
-    WORKSPACES.map((workspace) => (workspace.id === id ? updated : workspace)),
-  );
+  commitWorkspaceRegistry(WORKSPACES.map((workspace) => (workspace.id === id ? updated : workspace)));
   return updated;
 }
 
@@ -298,31 +273,22 @@ export function removeWorkspaceFromRegistry(id: string): {
     throw new Error("Keep at least one workspace.");
   }
   const deletedWorkspace = WORKSPACES.find((workspace) => workspace.id === id);
-  if (!deletedWorkspace)
-    throw new Error("This workspace is no longer available.");
-  const remainingWorkspaces = WORKSPACES.filter(
-    (workspace) => workspace.id !== id,
-  );
+  if (!deletedWorkspace) throw new Error("This workspace is no longer available.");
+  const remainingWorkspaces = WORKSPACES.filter((workspace) => workspace.id !== id);
   persistWorkspaceRegistry(remainingWorkspaces);
   WORKSPACES.splice(0, WORKSPACES.length, ...remainingWorkspaces);
   return { deletedWorkspace, nextWorkspace: remainingWorkspaces[0] };
 }
 
-export function getWorkspace(
-  id: string | null | undefined,
-): WorkspaceDefinition {
+export function getWorkspace(id: string | null | undefined): WorkspaceDefinition {
   return WORKSPACES.find((workspace) => workspace.id === id) ?? WORKSPACES[0];
 }
 
-export function getWorkspaceBySlug(
-  slug: string | null | undefined,
-): WorkspaceDefinition | null {
+export function getWorkspaceBySlug(slug: string | null | undefined): WorkspaceDefinition | null {
   return WORKSPACES.find((workspace) => workspace.slug === slug) ?? null;
 }
 
-export function getSharedProject(
-  id: string | null | undefined,
-): SharedProjectFixture | null {
+export function getSharedProject(id: string | null | undefined): SharedProjectFixture | null {
   return SHARED_PROJECTS.find((project) => project.id === id) ?? null;
 }
 

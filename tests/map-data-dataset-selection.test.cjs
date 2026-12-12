@@ -37,12 +37,7 @@ test("saved dataset combines map features with terrain from another file", () =>
     },
   ];
 
-  const selection = resolveMapDataDatasetSelection(
-    files,
-    parseScene,
-    parseTerrain,
-    null,
-  );
+  const selection = resolveMapDataDatasetSelection(files, parseScene, parseTerrain, null);
 
   assert.deepEqual(
     selection.sceneFiles.map((file) => file.id),
@@ -65,12 +60,7 @@ test("saved dataset without terrain retains separately selected elevation", () =
     },
   ];
 
-  const selection = resolveMapDataDatasetSelection(
-    files,
-    parseScene,
-    parseTerrain,
-    retainedTerrain,
-  );
+  const selection = resolveMapDataDatasetSelection(files, parseScene, parseTerrain, retainedTerrain);
 
   assert.equal(selection.datasetTerrain, null);
   assert.equal(selection.terrain, retainedTerrain);
@@ -90,12 +80,7 @@ test("terrain embedded in a feature scene stays associated with that scene", () 
     },
   ];
 
-  const selection = resolveMapDataDatasetSelection(
-    files,
-    parseScene,
-    parseTerrain,
-    null,
-  );
+  const selection = resolveMapDataDatasetSelection(files, parseScene, parseTerrain, null);
 
   assert.equal(selection.sceneFile.id, "scene");
   assert.deepEqual(selection.layer, { id: "combined-layer" });

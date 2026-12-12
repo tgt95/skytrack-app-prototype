@@ -26,10 +26,7 @@ export function useMissionViewUrlSync({
   route,
 }: UseMissionViewUrlSyncProps) {
   useEffect(() => {
-    if (
-      route.kind !== "mission" ||
-      libraryEntry?.missionId !== route.missionId
-    ) {
+    if (route.kind !== "mission" || libraryEntry?.missionId !== route.missionId) {
       return;
     }
 

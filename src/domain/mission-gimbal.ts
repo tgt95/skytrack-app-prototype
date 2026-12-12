@@ -1,13 +1,5 @@
-import {
-  actionLabel,
-  type StudioMission,
-  uid,
-  type WaypointAction,
-} from "./mission-types";
-import {
-  getMissionRouteWaypoints,
-  getMissionSequence,
-} from "./mission-sequence";
+import { actionLabel, type StudioMission, uid, type WaypointAction } from "./mission-types";
+import { getMissionRouteWaypoints, getMissionSequence } from "./mission-sequence";
 
 export interface GimbalAngles {
   roll: number;
@@ -15,10 +7,7 @@ export interface GimbalAngles {
   yaw: number;
 }
 
-export function createGimbalAngleAction(
-  id: string,
-  pitch: number,
-): WaypointAction {
+export function createGimbalAngleAction(id: string, pitch: number): WaypointAction {
   return {
     id,
     kind: "gimbal-angle",
@@ -34,9 +23,7 @@ export function createReconCaptureActions(
   pitch: number,
   includeGimbalSetup: boolean,
 ): WaypointAction[] {
-  const actions: WaypointAction[] = includeGimbalSetup
-    ? [createGimbalAngleAction(idFactory("act"), pitch)]
-    : [];
+  const actions: WaypointAction[] = includeGimbalSetup ? [createGimbalAngleAction(idFactory("act"), pitch)] : [];
   actions.push({
     id: idFactory("act"),
     kind: "photo",
@@ -45,34 +32,21 @@ export function createReconCaptureActions(
   return actions;
 }
 
-export function ensureAreaReconGimbalAction(
-  mission: StudioMission,
-  areaId: string,
-  pitch: number,
-): StudioMission {
-  if (
-    !mission.areas.some(
-      (area) => area.id === areaId && area.reconnaissance?.enabled,
-    )
-  ) {
+export function ensureAreaReconGimbalAction(mission: StudioMission, areaId: string, pitch: number): StudioMission {
+  if (!mission.areas.some((area) => area.id === areaId && area.reconnaissance?.enabled)) {
     return mission;
   }
   const firstWaypoint = mission.waypoints
     .filter((waypoint) => waypoint.generatedByArea === areaId)
     .sort((left, right) => left.seq - right.seq)[0];
-  if (
-    !firstWaypoint ||
-    firstWaypoint.actions.some((action) => action.kind === "gimbal-angle")
-  ) {
+  if (!firstWaypoint || firstWaypoint.actions.some((action) => action.kind === "gimbal-angle")) {
     return mission;
   }
   const setup = createGimbalAngleAction(uid("act"), pitch);
   return {
     ...mission,
     waypoints: mission.waypoints.map((waypoint) =>
-      waypoint.id === firstWaypoint.id
-        ? { ...waypoint, actions: [setup, ...waypoint.actions] }
-        : waypoint,
+      waypoint.id === firstWaypoint.id ? { ...waypoint, actions: [setup, ...waypoint.actions] } : waypoint,
     ),
   };
 }
@@ -98,9 +72,7 @@ function forEachMissionAction(
 }
 
 /** Resolve the active gimbal state at each ordered action in the mission. */
-export function getEffectiveGimbalAnglesByAction(
-  mission: StudioMission,
-): Map<string, GimbalAngles> {
+export function getEffectiveGimbalAnglesByAction(mission: StudioMission): Map<string, GimbalAngles> {
   const anglesByAction = new Map<string, GimbalAngles>();
   let activeAngles: GimbalAngles | null = null;
 

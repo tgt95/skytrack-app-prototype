@@ -1,19 +1,8 @@
 import { useState } from "react";
-import {
-  BellIcon,
-  CheckIcon,
-  DroneIcon,
-  ShareNetworkIcon,
-  UsersIcon,
-} from "@phosphor-icons/react";
+import { BellIcon, CheckIcon, DroneIcon, ShareNetworkIcon, UsersIcon } from "@phosphor-icons/react";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyMedia,
-  EmptyTitle,
-} from "skytrack-ui/empty";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
 import {
   Popover,
   PopoverArrow,
@@ -49,12 +38,7 @@ const CATEGORY_LABELS: Record<NotificationCategory, string> = {
 const INITIAL_NOTIFICATIONS = notificationSeeds as NotificationRecord[];
 
 function NotificationIcon({ category }: { category: NotificationCategory }) {
-  const Icon =
-    category === "mission"
-      ? DroneIcon
-      : category === "shared"
-        ? ShareNetworkIcon
-        : UsersIcon;
+  const Icon = category === "mission" ? DroneIcon : category === "shared" ? ShareNetworkIcon : UsersIcon;
   return <Icon aria-hidden="true" className="size-5" />;
 }
 
@@ -77,17 +61,11 @@ export function NotificationsPopover() {
   ];
 
   const toggleRead = (id: string) => {
-    setNotifications((current) =>
-      current.map((item) =>
-        item.id === id ? { ...item, read: !item.read } : item,
-      ),
-    );
+    setNotifications((current) => current.map((item) => (item.id === id ? { ...item, read: !item.read } : item)));
   };
 
   const markAllRead = () => {
-    setNotifications((current) =>
-      current.map((item) => ({ ...item, read: true })),
-    );
+    setNotifications((current) => current.map((item) => ({ ...item, read: true })));
   };
 
   const groups = ["Today", "Yesterday"] as const;
@@ -95,9 +73,7 @@ export function NotificationsPopover() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
-        aria-label={`Notifications${
-          unreadCount > 0 ? `, ${unreadCount} unread` : ""
-        }`}
+        aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ""}`}
         data-testid="ms-lib-notifications-trigger"
         render={
           <Button type="button" size="icon" variant="ghost">
@@ -116,9 +92,7 @@ export function NotificationsPopover() {
           >
             <PopoverArrow />
             <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-              <PopoverTitle>
-                Notifications
-              </PopoverTitle>
+              <PopoverTitle>Notifications</PopoverTitle>
               <Button
                 size="sm"
                 variant="ghost"
@@ -129,11 +103,7 @@ export function NotificationsPopover() {
                 <CheckIcon aria-hidden="true" /> Mark all as read
               </Button>
             </div>
-            <Tabs
-              value={filter}
-              onValueChange={(value) => setFilter(value as NotificationFilter)}
-              className="gap-0"
-            >
+            <Tabs value={filter} onValueChange={(value) => setFilter(value as NotificationFilter)} className="gap-0">
               <div className="overflow-x-auto border-b border-border px-4">
                 <TabsList
                   variant="line"
@@ -143,11 +113,7 @@ export function NotificationsPopover() {
                   data-testid="ms-lib-notification-filters"
                 >
                   {filters.map(({ id, label }) => (
-                    <TabsTab
-                      key={id}
-                      value={id}
-                      data-testid={`ms-lib-notification-filter-${id}`}
-                    >
+                    <TabsTab key={id} value={id} data-testid={`ms-lib-notification-filter-${id}`}>
                       {label}
                       {id === "all" ? ` (${notifications.length})` : null}
                       {id === "unread" ? ` (${unreadCount})` : null}
@@ -168,16 +134,12 @@ export function NotificationsPopover() {
                       <EmptyTitle role="heading" aria-level={2}>
                         You're all caught up
                       </EmptyTitle>
-                      <EmptyDescription>
-                        New updates will appear here.
-                      </EmptyDescription>
+                      <EmptyDescription>New updates will appear here.</EmptyDescription>
                     </Empty>
                   ) : (
                     <div className="flex flex-col gap-4">
                       {groups.map((period) => {
-                        const groupItems = visibleNotifications.filter(
-                          (item) => item.period === period,
-                        );
+                        const groupItems = visibleNotifications.filter((item) => item.period === period);
                         if (groupItems.length === 0) return null;
 
                         return (
@@ -186,42 +148,29 @@ export function NotificationsPopover() {
                             aria-label={period}
                             data-testid={`ms-lib-notification-group-${period.toLowerCase()}`}
                           >
-                            <div className="sub-heading mb-2 mt-4 text-xs">
-                              {period}
-                            </div>
+                            <div className="sub-heading mb-2 mt-4 text-xs">{period}</div>
                             <div className="overflow-hidden rounded-(--radius) border border-(--border) bg-card">
                               {groupItems.map((item) => (
                                 <button
                                   key={item.id}
                                   type="button"
                                   className="flex w-full items-start gap-3 border-b border-(--border) p-3 text-left last:border-b-0 hover:bg-(--accent)/40 focus-visible:outline-2 focus-visible:outline-(--ring) cursor-pointer"
-                                  aria-label={`${
-                                    item.read ? "Mark unread" : "Mark read"
-                                  }: ${item.title}`}
+                                  aria-label={`${item.read ? "Mark unread" : "Mark read"}: ${item.title}`}
                                   aria-pressed={item.read}
                                   onClick={() => toggleRead(item.id)}
                                   data-testid={`ms-lib-notification-${item.id}`}
                                 >
                                   <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-(--accent) text-(--accent-foreground)">
-                                    <NotificationIcon
-                                      category={item.category}
-                                    />
+                                    <NotificationIcon category={item.category} />
                                   </span>
                                   <span className="min-w-0 flex-1">
                                     <span className="flex flex-wrap items-center gap-2">
-                                      <span className="font-medium">
-                                        {item.title}
-                                      </span>
+                                      <span className="font-medium">{item.title}</span>
                                       {!item.read ? (
-                                        <span
-                                          className="size-2 rounded-full bg-(--destructive)"
-                                          aria-label="Unread"
-                                        />
+                                        <span className="size-2 rounded-full bg-(--destructive)" aria-label="Unread" />
                                       ) : null}
                                     </span>
-                                    <span className="mt-1 block text-sm text-muted-foreground">
-                                      {item.description}
-                                    </span>
+                                    <span className="mt-1 block text-sm text-muted-foreground">{item.description}</span>
                                     <span className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                                       <span>{item.actor}</span>
                                       <span aria-hidden="true">·</span>

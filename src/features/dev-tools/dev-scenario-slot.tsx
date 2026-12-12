@@ -1,7 +1,4 @@
-import {
-  useDevRouteScenarioControls,
-  useDevScenarioControls,
-} from "@/shared/dev-scenario-state";
+import { useDevRouteScenarioControls, useDevScenarioControls } from "@/shared/dev-scenario-state";
 import { DEV_SCENARIOS } from "./scenario-registry";
 import type { DevScenarioSlotId } from "./types";
 
@@ -19,8 +16,7 @@ export default function DevScenarioSlot({
     const isEnabled =
       scenario.scope.kind === "global"
         ? globalControls.enabledScenarioIds.has(scenario.id)
-        : scenario.scope.routeId === routeControls.routeId &&
-          routeControls.enabledScenarioIds.has(scenario.id);
+        : scenario.scope.routeId === routeControls.routeId && routeControls.enabledScenarioIds.has(scenario.id);
     if (scenario.slot !== name || !isEnabled || !scenario.action) {
       return null;
     }

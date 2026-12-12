@@ -2,10 +2,7 @@
    waypoint/END sequence, zones, validation, mission props, code view. */
 
 import { memo, useState } from "react";
-import {
-  getSelectedAIModels,
-  openAIModelManager as requestAIModelManager,
-} from "./panels/ai-model-manager-toast";
+import { getSelectedAIModels, openAIModelManager as requestAIModelManager } from "./panels/ai-model-manager-toast";
 import { DesignPanelTabs } from "./panels/design-panel-tabs";
 import {
   zoneKindOf,
@@ -18,9 +15,7 @@ import type { DerivedTransfer } from "@/domain/transfer-planner";
 import MissionPreview from "@/features/simulation/mission-preview";
 import { ReconSettingsPage } from "./panels/reconnaissance-inspector";
 import { DesignSequenceBlocks } from "./sequence/design-sequence-blocks";
-import MissionSettingsCard, {
-  MissionChecksCard,
-} from "./panels/mission-settings-card";
+import MissionSettingsCard, { MissionChecksCard } from "./panels/mission-settings-card";
 import { MissionSettingsToastHost } from "./panels/mission-settings-toast";
 import CodeInspectorPanel from "./panels/code-inspector-panel";
 import type { AIModelCardModel } from "@/ui/components/ai-model-card";
@@ -77,11 +72,7 @@ export interface DesignPanelProps {
     toActionId?: string,
     position?: SequenceDropPosition,
   ) => void;
-  onInsertActionAt: (
-    wpId: string,
-    actionIndex: number,
-    kind: CameraActionKind,
-  ) => void;
+  onInsertActionAt: (wpId: string, actionIndex: number, kind: CameraActionKind) => void;
   onDeleteAction: (wpId: string, actionId: string) => void;
   onAddZone: (kind: "area" | "avoid") => void;
   onDeleteZone: (kind: "area" | "avoid", id: string) => void;
@@ -130,12 +121,8 @@ function DesignPanel(props: DesignPanelProps) {
     previewPositionRef,
     previewCaptureRef,
   } = props;
-  const openAIModelManager = () =>
-    requestAIModelManager(aiModelsOpen, onAIModelsOpenChange);
-  const availableAIModels = getSelectedAIModels(
-    props.aiModels,
-    props.selectedAIModelIds,
-  );
+  const openAIModelManager = () => requestAIModelManager(aiModelsOpen, onAIModelsOpenChange);
+  const availableAIModels = getSelectedAIModels(props.aiModels, props.selectedAIModelIds);
   const missionSettingsTooltip =
     "These settings are packaged into the mission file and sent to the drone. They govern how the drone executes the route autonomously in the field.";
 
@@ -209,9 +196,7 @@ function DesignPanel(props: DesignPanelProps) {
         <AreaEditPanel
           draft={areaDraft}
           cameraProfile={resolveDroneCameraProfile(mission.droneId, mission.vehicle)}
-          onDraftChange={(nextDraft) =>
-            previewAreaDraft(areaDraft.id, nextDraft)
-          }
+          onDraftChange={(nextDraft) => previewAreaDraft(areaDraft.id, nextDraft)}
           onCancel={cancelAreaEdit}
           onCommit={() => commitAreaEdit(areaDraft.id, areaDraft)}
         />
@@ -221,27 +206,24 @@ function DesignPanel(props: DesignPanelProps) {
 
   return (
     <>
-    <MissionSettingsToastHost />
-    <div
-      className={`ms-inspector flex flex-col gap-3${codeView ? " ms-inspector-code h-full min-h-0 box-border" : ""}`}
-      data-testid="ms-design-panel"
-    >
-      <div className="ms-inspector-main flex min-h-0 flex-1 flex-col">
-        {/* Pane tabs: Design, Code and the photogrammetry route Preview. */}
-        <div className="ms-pane-head sticky top-0 bg-card z-2 in-[.ms-inspector]:bg-card">
-          <DesignPanelTabs
-            codeView={codeView}
-            previewView={previewView}
-            canChangeView={editingAreaId === null && editingAvoidId === null}
-            aiModelsOpen={aiModelsOpen}
-            onCodeViewChange={onCodeViewChange}
-            onPreviewViewChange={onPreviewViewChange}
-            onAIModelsOpenChange={onAIModelsOpenChange}
-          />
-          {!codeView &&
-            !previewView &&
-            editingAreaId === null &&
-            editingAvoidId === null && (
+      <MissionSettingsToastHost />
+      <div
+        className={`ms-inspector flex flex-col gap-3${codeView ? " ms-inspector-code h-full min-h-0 box-border" : ""}`}
+        data-testid="ms-design-panel"
+      >
+        <div className="ms-inspector-main flex min-h-0 flex-1 flex-col">
+          {/* Pane tabs: Design, Code and the photogrammetry route Preview. */}
+          <div className="ms-pane-head sticky top-0 bg-card z-2 in-[.ms-inspector]:bg-card">
+            <DesignPanelTabs
+              codeView={codeView}
+              previewView={previewView}
+              canChangeView={editingAreaId === null && editingAvoidId === null}
+              aiModelsOpen={aiModelsOpen}
+              onCodeViewChange={onCodeViewChange}
+              onPreviewViewChange={onPreviewViewChange}
+              onAIModelsOpenChange={onAIModelsOpenChange}
+            />
+            {!codeView && !previewView && editingAreaId === null && editingAvoidId === null && (
               <MissionSettingsCard
                 mission={mission}
                 open={settingsOpen}
@@ -251,139 +233,134 @@ function DesignPanel(props: DesignPanelProps) {
                 onAnnounce={onAnnounce}
               />
             )}
-        </div>
+          </div>
 
-        <div className={`${!codeView ? 'p-3' : ''} ${(!codeView && !previewView) && 'flex flex-col gap-3'} min-h-0 h-full`}>
-          {codeView ? (
-            <CodeInspectorPanel
-              codeLang={codeLang}
-              codeDraft={codeDraft}
-              jsonDraft={jsonDraft}
-              jsonError={jsonError}
-              onCodeLangChange={onCodeLangChange}
-              onCodeDraftChange={onCodeDraftChange}
-              onJsonDraftChange={onJsonDraftChange}
-              onApplyJson={onApplyJson}
-              onExportJson={onExportJson}
-            />
-          ) : previewView ? (
-            <MissionPreview
-              mission={mission}
-              onSelectWaypoint={(id) => onSelect({ kind: "waypoint", id })}
-              previewPositionRef={previewPositionRef}
-              previewCaptureRef={previewCaptureRef}
-            />
-          ) : (
-            <>
-              <DesignSequenceBlocks
+          <div
+            className={`${!codeView ? "p-3" : ""} ${!codeView && !previewView && "flex flex-col gap-3"} min-h-0 h-full`}
+          >
+            {codeView ? (
+              <CodeInspectorPanel
+                codeLang={codeLang}
+                codeDraft={codeDraft}
+                jsonDraft={jsonDraft}
+                jsonError={jsonError}
+                onCodeLangChange={onCodeLangChange}
+                onCodeDraftChange={onCodeDraftChange}
+                onJsonDraftChange={onJsonDraftChange}
+                onApplyJson={onApplyJson}
+                onExportJson={onExportJson}
+              />
+            ) : previewView ? (
+              <MissionPreview
                 mission={mission}
-                worldType={worldType}
-                selection={selection}
-                missionSequence={missionSequence}
-                routes={routes}
-                orderedWaypoints={orderedWaypoints}
-                grabbedWaypointId={grabValid?.id ?? null}
-                editingAreaId={editingAreaId}
-                editingAvoidId={editingAvoidId}
-                areaDraft={areaDraft}
-                isCollapsed={isCollapsed}
-                toggleCollapsed={toggleCollapsed}
-                routeRecon={routeRecon}
-                areaRecon={areaRecon}
-                transferFrom={transferFrom}
-                isFinalSequenceItem={isFinalSequenceItem}
-                onToggleRouteRecon={toggleRouteRecon}
-                onOpenRecon={openReconSettings}
-                onUpdateMission={onUpdateMission}
-                onPreviewMission={onPreviewMission}
-                onCommitPreview={onCommitPreview}
-                onSelect={onSelect}
-                onDeleteRoute={onDeleteRoute}
-                onDeleteWaypoint={onDeleteWaypoint}
-                onReorderWaypoint={onReorderWaypoint}
-                onMoveAction={onMoveAction}
-                onInsertActionAt={onInsertActionAt}
-                aiModels={availableAIModels}
-                onManageAIModels={openAIModelManager}
-                onDeleteAIModel={props.onDeleteAIModel}
-                onDeleteAction={onDeleteAction}
-                onDeleteZone={onDeleteZone}
-                onAnnounce={onAnnounce}
-                onPickUpWaypoint={pickUpWaypoint}
-                onPreviewMoveWaypoint={previewMoveWaypoint}
-                onDropPreviewWaypoint={dropPreviewWaypoint}
-                onCancelPreviewWaypoint={cancelPreviewWaypoint}
-                onStartAreaEdit={startAreaEdit}
-                onPreviewAreaDraft={previewAreaDraft}
-                onCancelAreaEdit={cancelAreaEdit}
-                onCommitAreaEdit={commitAreaEdit}
+                onSelectWaypoint={(id) => onSelect({ kind: "waypoint", id })}
+                previewPositionRef={previewPositionRef}
+                previewCaptureRef={previewCaptureRef}
               />
-              {mission.avoids
-                .filter(
-                  (zone) =>
-                    editingAreaId === null &&
-                    (editingAvoidId === null || editingAvoidId === zone.id),
-                )
-                .map((zone) => zoneKindOf(zone) !== "exclusion" ? <FlightZoneCard key={zone.id} zone={zone} onDelete={() => onDeleteZone("avoid", zone.id)} /> : (
-                  <AvoidInspectorCard
-                    key={zone.id}
-                    zone={zone}
-                    draft={avoidDraft?.id === zone.id ? avoidDraft : zone}
-                    editing={editingAvoidId === zone.id}
-                    onEdit={() => {
-                      if (editingAreaId) onCancelPreview();
-                      setEditingAreaId(null);
-                      setAreaDraft(null);
-                      onDetailEditStateChange(true);
-                      setEditingAvoidId(zone.id);
-                      setAvoidDraft({
-                        ...zone,
-                        type: zone.type ?? "obstacle",
-                        heightM: zone.heightM ?? 15,
-                        clearanceM: zone.clearanceM ?? 2,
-                      });
-                    }}
-                    onDelete={() => onDeleteZone("avoid", zone.id)}
-                    onPreviewDraft={(nextDraft) => {
-                      setAvoidDraft(nextDraft);
-                      onPreviewMission({
-                        ...mission,
-                        avoids: mission.avoids.map((item) =>
-                          item.id === zone.id ? nextDraft : item,
-                        ),
-                      });
-                    }}
-                    onCancelEdit={() => {
-                      onCancelPreview();
-                      setEditingAvoidId(null);
-                      setAvoidDraft(null);
-                      onDetailEditStateChange(false);
-                    }}
-                    onCommitEdit={(nextDraft) => {
-                      onCommitPreview(
-                        {
-                          ...mission,
-                          avoids: mission.avoids.map((item) =>
-                            item.id === zone.id ? nextDraft : item,
-                          ),
-                        },
-                        "Exclusion zone updated.",
-                      );
-                      setEditingAvoidId(null);
-                      setAvoidDraft(null);
-                      onDetailEditStateChange(false);
-                    }}
-                  />
-                ))}
-              <MissionChecksCard
-                issues={issues}
-                hidden={editingAreaId !== null || editingAvoidId !== null}
-              />
-            </>
-          )}
+            ) : (
+              <>
+                <DesignSequenceBlocks
+                  mission={mission}
+                  worldType={worldType}
+                  selection={selection}
+                  missionSequence={missionSequence}
+                  routes={routes}
+                  orderedWaypoints={orderedWaypoints}
+                  grabbedWaypointId={grabValid?.id ?? null}
+                  editingAreaId={editingAreaId}
+                  editingAvoidId={editingAvoidId}
+                  areaDraft={areaDraft}
+                  isCollapsed={isCollapsed}
+                  toggleCollapsed={toggleCollapsed}
+                  routeRecon={routeRecon}
+                  areaRecon={areaRecon}
+                  transferFrom={transferFrom}
+                  isFinalSequenceItem={isFinalSequenceItem}
+                  onToggleRouteRecon={toggleRouteRecon}
+                  onOpenRecon={openReconSettings}
+                  onUpdateMission={onUpdateMission}
+                  onPreviewMission={onPreviewMission}
+                  onCommitPreview={onCommitPreview}
+                  onSelect={onSelect}
+                  onDeleteRoute={onDeleteRoute}
+                  onDeleteWaypoint={onDeleteWaypoint}
+                  onReorderWaypoint={onReorderWaypoint}
+                  onMoveAction={onMoveAction}
+                  onInsertActionAt={onInsertActionAt}
+                  aiModels={availableAIModels}
+                  onManageAIModels={openAIModelManager}
+                  onDeleteAIModel={props.onDeleteAIModel}
+                  onDeleteAction={onDeleteAction}
+                  onDeleteZone={onDeleteZone}
+                  onAnnounce={onAnnounce}
+                  onPickUpWaypoint={pickUpWaypoint}
+                  onPreviewMoveWaypoint={previewMoveWaypoint}
+                  onDropPreviewWaypoint={dropPreviewWaypoint}
+                  onCancelPreviewWaypoint={cancelPreviewWaypoint}
+                  onStartAreaEdit={startAreaEdit}
+                  onPreviewAreaDraft={previewAreaDraft}
+                  onCancelAreaEdit={cancelAreaEdit}
+                  onCommitAreaEdit={commitAreaEdit}
+                />
+                {mission.avoids
+                  .filter((zone) => editingAreaId === null && (editingAvoidId === null || editingAvoidId === zone.id))
+                  .map((zone) =>
+                    zoneKindOf(zone) !== "exclusion" ? (
+                      <FlightZoneCard key={zone.id} zone={zone} onDelete={() => onDeleteZone("avoid", zone.id)} />
+                    ) : (
+                      <AvoidInspectorCard
+                        key={zone.id}
+                        zone={zone}
+                        draft={avoidDraft?.id === zone.id ? avoidDraft : zone}
+                        editing={editingAvoidId === zone.id}
+                        onEdit={() => {
+                          if (editingAreaId) onCancelPreview();
+                          setEditingAreaId(null);
+                          setAreaDraft(null);
+                          onDetailEditStateChange(true);
+                          setEditingAvoidId(zone.id);
+                          setAvoidDraft({
+                            ...zone,
+                            type: zone.type ?? "obstacle",
+                            heightM: zone.heightM ?? 15,
+                            clearanceM: zone.clearanceM ?? 2,
+                          });
+                        }}
+                        onDelete={() => onDeleteZone("avoid", zone.id)}
+                        onPreviewDraft={(nextDraft) => {
+                          setAvoidDraft(nextDraft);
+                          onPreviewMission({
+                            ...mission,
+                            avoids: mission.avoids.map((item) => (item.id === zone.id ? nextDraft : item)),
+                          });
+                        }}
+                        onCancelEdit={() => {
+                          onCancelPreview();
+                          setEditingAvoidId(null);
+                          setAvoidDraft(null);
+                          onDetailEditStateChange(false);
+                        }}
+                        onCommitEdit={(nextDraft) => {
+                          onCommitPreview(
+                            {
+                              ...mission,
+                              avoids: mission.avoids.map((item) => (item.id === zone.id ? nextDraft : item)),
+                            },
+                            "Exclusion zone updated.",
+                          );
+                          setEditingAvoidId(null);
+                          setAvoidDraft(null);
+                          onDetailEditStateChange(false);
+                        }}
+                      />
+                    ),
+                  )}
+                <MissionChecksCard issues={issues} hidden={editingAreaId !== null || editingAvoidId !== null} />
+              </>
+            )}
+          </div>
         </div>
       </div>
-    </div>
     </>
   );
 }

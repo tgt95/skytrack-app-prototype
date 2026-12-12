@@ -13,9 +13,7 @@ function getIndexedDBFactory(): IDBFactory {
         ? globalThis.indexedDB
         : null;
   if (!factory) {
-    throw new Error(
-      "IndexedDB storage is not available or is disabled in this environment.",
-    );
+    throw new Error("IndexedDB storage is not available or is disabled in this environment.");
   }
   return factory;
 }
@@ -57,11 +55,7 @@ function openDatabase(): Promise<IDBDatabase> {
     } catch (error) {
       dbOpeningPromise = null;
       const message = error instanceof Error ? error.message : String(error);
-      reject(
-        new Error(
-          `Failed to initiate opening IndexedDB "${WORLD_GLB_DB_NAME}": ${message}`,
-        ),
-      );
+      reject(new Error(`Failed to initiate opening IndexedDB "${WORLD_GLB_DB_NAME}": ${message}`));
       return;
     }
 
@@ -100,9 +94,7 @@ function openDatabase(): Promise<IDBDatabase> {
     request.onerror = () => {
       clearOpening();
       reject(
-        new Error(
-          `Failed to open IndexedDB "${WORLD_GLB_DB_NAME}": ${request.error?.message || "Unknown open error"}`,
-        ),
+        new Error(`Failed to open IndexedDB "${WORLD_GLB_DB_NAME}": ${request.error?.message || "Unknown open error"}`),
       );
     };
   });
@@ -125,9 +117,7 @@ export async function withWorldGlbStore<T>(
       transaction = db.transaction(WORLD_GLB_STORE_NAME, mode);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      throw new Error(
-        `Failed to open IndexedDB transaction on store "${WORLD_GLB_STORE_NAME}": ${message}`,
-      );
+      throw new Error(`Failed to open IndexedDB transaction on store "${WORLD_GLB_STORE_NAME}": ${message}`);
     }
   }
 
@@ -168,11 +158,7 @@ export async function withWorldGlbStore<T>(
       } catch {
         // Ignore secondary abort failure
       }
-      fail(
-        new Error(
-          `Operation failed on store "${WORLD_GLB_STORE_NAME}": ${message}`,
-        ),
-      );
+      fail(new Error(`Operation failed on store "${WORLD_GLB_STORE_NAME}": ${message}`));
       return;
     }
 

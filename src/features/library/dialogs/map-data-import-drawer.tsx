@@ -1,10 +1,5 @@
 import { useMemo, useState } from "react";
-import {
-  FileIcon,
-  FileTextIcon,
-  MapTrifoldIcon,
-  TrashIcon,
-} from "@phosphor-icons/react";
+import { FileIcon, FileTextIcon, MapTrifoldIcon, TrashIcon } from "@phosphor-icons/react";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
 import {
@@ -27,22 +22,10 @@ import {
   DrawerViewport,
 } from "skytrack-ui/drawer";
 import { Dropzone } from "skytrack-ui/dropzone";
-import {
-  FieldControl,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-  FieldRoot,
-} from "skytrack-ui/field";
-import type {
-  MapDataFileRecord,
-  MapDataPreflight,
-} from "@/features/map-data/map-data";
+import { FieldControl, FieldDescription, FieldError, FieldLabel, FieldRoot } from "skytrack-ui/field";
+import type { MapDataFileRecord, MapDataPreflight } from "@/features/map-data/map-data";
 import { MapDataPreview } from "@/features/map-data/map-data-preview";
-import {
-  inspectMapDataFile,
-  loadBundledMapSpaceSample,
-} from "@/features/map-data/map-data";
+import { inspectMapDataFile, loadBundledMapSpaceSample } from "@/features/map-data/map-data";
 import { formatKilobytesOrMegabytes } from "@/shared/file-size";
 
 interface ImportFile extends MapDataPreflight {
@@ -50,8 +33,7 @@ interface ImportFile extends MapDataPreflight {
   included: boolean;
 }
 
-const formatMapDataFileSize = (bytes: number) =>
-  formatKilobytesOrMegabytes(bytes, { base: 1000, zeroLabel: "0 B" });
+const formatMapDataFileSize = (bytes: number) => formatKilobytesOrMegabytes(bytes, { base: 1000, zeroLabel: "0 B" });
 
 export function MapDataImportDrawer({
   open,
@@ -71,18 +53,10 @@ export function MapDataImportDrawer({
   const [fileError, setFileError] = useState("");
   const [nameError, setNameError] = useState("");
 
-  const includedFiles = useMemo(
-    () => files.filter((file) => file.included),
-    [files],
-  );
-  const includedBytes = useMemo(
-    () => includedFiles.reduce((sum, file) => sum + file.size, 0),
-    [includedFiles],
-  );
+  const includedFiles = useMemo(() => files.filter((file) => file.included), [files]);
+  const includedBytes = useMemo(() => includedFiles.reduce((sum, file) => sum + file.size, 0), [includedFiles]);
   const previewFile = includedFiles[0] ?? null;
-  const hasMapFeatureLayer = includedFiles.some(
-    (file) => file.type === "scene" && file.featureCount > 0,
-  );
+  const hasMapFeatureLayer = includedFiles.some((file) => file.type === "scene" && file.featureCount > 0);
   const needsMapFeatureLayer = files.length > 0 && !hasMapFeatureLayer;
 
   const reset = () => {
@@ -102,12 +76,7 @@ export function MapDataImportDrawer({
     const nextFiles: ImportFile[] = [];
     const nextErrors: string[] = [];
     for (const file of selected) {
-      if (
-        files.some(
-          (existing) =>
-            existing.name === file.name && existing.size === file.size,
-        )
-      ) {
+      if (files.some((existing) => existing.name === file.name && existing.size === file.size)) {
         nextErrors.push(`${file.name}: already selected.`);
         continue;
       }
@@ -115,19 +84,13 @@ export function MapDataImportDrawer({
         const result = await inspectMapDataFile(file);
         nextFiles.push({ ...result, id: crypto.randomUUID(), included: true });
       } catch (error) {
-        nextErrors.push(
-          error instanceof Error
-            ? error.message
-            : `${file.name} could not be read.`,
-        );
+        nextErrors.push(error instanceof Error ? error.message : `${file.name} could not be read.`);
       }
     }
     const allFiles = [...files, ...nextFiles];
     const bytes = allFiles.reduce((sum, file) => sum + file.size, 0);
     if (bytes > 50_000_000) {
-      nextErrors.push(
-        "Selected map data exceeds the 50 MB total limit. Remove files and try again.",
-      );
+      nextErrors.push("Selected map data exceeds the 50 MB total limit. Remove files and try again.");
     } else {
       setFiles(allFiles.slice(0, 100));
     }
@@ -145,11 +108,7 @@ export function MapDataImportDrawer({
       await addFiles(await loadBundledMapSpaceSample());
       setDatasetName((value) => value.trim() || "Mission Studio map sample");
     } catch (error) {
-      setFileError(
-        error instanceof Error
-          ? error.message
-          : "Sample map data could not be loaded.",
-      );
+      setFileError(error instanceof Error ? error.message : "Sample map data could not be loaded.");
     } finally {
       setLoading(false);
     }
@@ -165,34 +124,21 @@ export function MapDataImportDrawer({
     try {
       await onImport(
         cleanName,
-        selected.map(
-          ({
-            id,
-            name,
-            type,
-            size,
-            featureCount,
-            bbox,
-            sceneSummary,
-            content,
-          }) => ({
-            id,
-            name,
-            type,
-            size,
-            featureCount,
-            bbox,
-            sceneSummary,
-            content,
-          }),
-        ),
+        selected.map(({ id, name, type, size, featureCount, bbox, sceneSummary, content }) => ({
+          id,
+          name,
+          type,
+          size,
+          featureCount,
+          bbox,
+          sceneSummary,
+          content,
+        })),
       );
       reset();
       onOpenChange(false);
     } catch (error) {
-      setImportError(
-        error instanceof Error ? error.message : "Map data could not be saved.",
-      );
+      setImportError(error instanceof Error ? error.message : "Map data could not be saved.");
     } finally {
       setImporting(false);
     }
@@ -222,9 +168,8 @@ export function MapDataImportDrawer({
                   <div className="grid gap-1">
                     <DrawerTitle>Import map data</DrawerTitle>
                     <DrawerDescription>
-                      Add building context from GeoJSON or GeoPackage, with
-                      optional terrain from GeoTIFF or Cloud Optimized GeoTIFF.
-                      Files stay in this browser.
+                      Add building context from GeoJSON or GeoPackage, with optional terrain from GeoTIFF or Cloud
+                      Optimized GeoTIFF. Files stay in this browser.
                     </DrawerDescription>
                   </div>
                   <Button
@@ -241,14 +186,8 @@ export function MapDataImportDrawer({
                 </div>
               </div>
               <div className="grid min-h-0 flex-1 gap-5 overflow-y-auto p-6">
-                <section
-                  className="grid gap-3"
-                  aria-labelledby="ms-map-source-title"
-                >
-                  <h2
-                    id="ms-map-source-title"
-                    className="text-lg font-medium text-(--foreground)"
-                  >
+                <section className="grid gap-3" aria-labelledby="ms-map-source-title">
+                  <h2 id="ms-map-source-title" className="text-lg font-medium text-(--foreground)">
                     Source files
                   </h2>
                   <Dropzone
@@ -262,26 +201,20 @@ export function MapDataImportDrawer({
                   />
                   <FieldRoot>
                     <FieldDescription>
-                      Include at least one map feature file; add an elevation
-                      GeoTIFF in the same dataset or separately in Step 2.
-                      Buildings and trees appear as simplified 3D context. For a
-                      separate 3D model, use Create Mission → World → 3D →
-                      Import world.
+                      Include at least one map feature file; add an elevation GeoTIFF in the same dataset or separately
+                      in Step 2. Buildings and trees appear as simplified 3D context. For a separate 3D model, use
+                      Create Mission → World → 3D → Import world.
                     </FieldDescription>
                   </FieldRoot>
                   <FieldRoot>
                     <FieldDescription>
-                      The sample adds seven selectable landmark scenes across Ho
-                      Chi Minh City, Da Nang and Hanoi, plus Vietnam province
-                      boundaries. Six new scenes include OpenStreetMap context
-                      and GEDTM30 elevation grids.
+                      The sample adds seven selectable landmark scenes across Ho Chi Minh City, Da Nang and Hanoi, plus
+                      Vietnam province boundaries. Six new scenes include OpenStreetMap context and GEDTM30 elevation
+                      grids.
                     </FieldDescription>
                     {fileError ? <FieldError>{fileError}</FieldError> : null}
                     {errors.length > 0 ? (
-                      <ul
-                        className="m-0 grid gap-1 pl-5 text-sm text-destructive"
-                        role="alert"
-                      >
+                      <ul className="m-0 grid gap-1 pl-5 text-sm text-destructive" role="alert">
                         {errors.map((error) => (
                           <li key={error}>{error}</li>
                         ))}
@@ -290,35 +223,19 @@ export function MapDataImportDrawer({
                   </FieldRoot>
                 </section>
 
-                <section
-                  className="grid gap-3"
-                  aria-labelledby="ms-map-layers-title"
-                >
+                <section className="grid gap-3" aria-labelledby="ms-map-layers-title">
                   <div className="flex items-center justify-between gap-3">
-                    <h2
-                      id="ms-map-layers-title"
-                      className="text-lg font-medium text-(--foreground)"
-                    >
+                    <h2 id="ms-map-layers-title" className="text-lg font-medium text-(--foreground)">
                       Detected layers
                     </h2>
-                    <Badge
-                      count={includedFiles.length}
-                      variant="subtle"
-                      size="sm"
-                      className="rounded-(--radius)"
-                    />
+                    <Badge count={includedFiles.length} variant="subtle" size="sm" className="rounded-(--radius)" />
                   </div>
                   {files.length === 0 ? (
                     <p className="m-0 text-sm text-muted-foreground">
-                      Choose files to see their type, coverage and feature
-                      count.
+                      Choose files to see their type, coverage and feature count.
                     </p>
                   ) : (
-                    <div
-                      className="grid gap-2"
-                      role="list"
-                      aria-label="Detected map data files"
-                    >
+                    <div className="grid gap-2" role="list" aria-label="Detected map data files">
                       {files.map((file) => (
                         <div
                           key={file.id}
@@ -345,11 +262,7 @@ export function MapDataImportDrawer({
                               >
                                 <CheckboxIndicator />
                               </CheckboxRoot>
-                              <Attachment
-                                className="min-w-0 flex-1"
-                                size="sm"
-                                state="done"
-                              >
+                              <Attachment className="min-w-0 flex-1" size="sm" state="done">
                                 <AttachmentMedia>
                                   {file.type === "boundary" ? (
                                     <FileIcon aria-hidden="true" />
@@ -358,9 +271,7 @@ export function MapDataImportDrawer({
                                   )}
                                 </AttachmentMedia>
                                 <AttachmentContent className="min-w-0">
-                                  <AttachmentTitle className="truncate">
-                                    {file.name}
-                                  </AttachmentTitle>
+                                  <AttachmentTitle className="truncate">{file.name}</AttachmentTitle>
                                   <AttachmentDescription>
                                     {file.type === "boundary"
                                       ? "Map features"
@@ -371,9 +282,7 @@ export function MapDataImportDrawer({
                                     {file.sceneSummary
                                       ? `${file.sceneSummary.buildings} buildings · ${file.sceneSummary.roads} roads · ${file.sceneSummary.water} water · ${file.sceneSummary.trees} trees · `
                                       : ""}
-                                    {formatMapDataFileSize(file.size)} ·{" "}
-                                    {file.featureCount.toLocaleString()}{" "}
-                                    features
+                                    {formatMapDataFileSize(file.size)} · {file.featureCount.toLocaleString()} features
                                   </AttachmentDescription>
                                 </AttachmentContent>
                                 <Button
@@ -381,13 +290,7 @@ export function MapDataImportDrawer({
                                   variant="ghost"
                                   size="icon-sm"
                                   aria-label={`Remove ${file.name}`}
-                                  onClick={() =>
-                                    setFiles((current) =>
-                                      current.filter(
-                                        (item) => item.id !== file.id,
-                                      ),
-                                    )
-                                  }
+                                  onClick={() => setFiles((current) => current.filter((item) => item.id !== file.id))}
                                 >
                                   <TrashIcon aria-hidden="true" />
                                 </Button>
@@ -401,38 +304,27 @@ export function MapDataImportDrawer({
                   {needsMapFeatureLayer ? (
                     <FieldRoot invalid={true}>
                       <FieldError match={true} role="alert">
-                        Include a GeoJSON or GeoPackage with map scene features
-                        to import a dataset. This GeoTIFF contains elevation
-                        only. To use the TIFF by itself as terrain, cancel and
-                        add it under Elevation data in Step 2.
+                        Include a GeoJSON or GeoPackage with map scene features to import a dataset. This GeoTIFF
+                        contains elevation only. To use the TIFF by itself as terrain, cancel and add it under Elevation
+                        data in Step 2.
                       </FieldError>
                     </FieldRoot>
                   ) : null}
                   <FieldRoot>
                     <FieldDescription>
-                      {includedFiles.length} of {files.length} files included ·{" "}
-                      {formatMapDataFileSize(includedBytes)}
+                      {includedFiles.length} of {files.length} files included · {formatMapDataFileSize(includedBytes)}
                     </FieldDescription>
                   </FieldRoot>
                 </section>
 
-                <section
-                  className="grid gap-3"
-                  aria-labelledby="ms-map-preview-title"
-                >
-                  <h2
-                    id="ms-map-preview-title"
-                    className="text-lg font-medium text-(--foreground)"
-                  >
+                <section className="grid gap-3" aria-labelledby="ms-map-preview-title">
+                  <h2 id="ms-map-preview-title" className="text-lg font-medium text-(--foreground)">
                     Map preview
                   </h2>
                   {previewFile ? (
                     <div className="grid gap-2 rounded-(--radius) border border-border bg-muted/30 p-4">
                       <div className="flex items-center gap-2">
-                        <MapTrifoldIcon
-                          aria-hidden="true"
-                          className="size-5 text-primary"
-                        />
+                        <MapTrifoldIcon aria-hidden="true" className="size-5 text-primary" />
                         <span className="text-sm font-medium">
                           {previewFile.type === "boundary"
                             ? "Map features"
@@ -441,44 +333,28 @@ export function MapDataImportDrawer({
                               : "Elevation surface"}
                         </span>
                         {previewFile.terrain ? (
-                          <Badge
-                            count="Elevation"
-                            variant="subtle"
-                            size="sm"
-                            className="rounded-(--radius)"
-                          />
+                          <Badge count="Elevation" variant="subtle" size="sm" className="rounded-(--radius)" />
                         ) : null}
                       </div>
                       <MapDataPreview file={previewFile} />
                       {previewFile.terrain ? (
                         <p className="m-0 text-sm text-muted-foreground">
-                          {previewFile.terrain.gridSize} ×{" "}
-                          {previewFile.terrain.gridSize} elevation samples ·{" "}
+                          {previewFile.terrain.gridSize} × {previewFile.terrain.gridSize} elevation samples ·{" "}
                           {previewFile.terrain.widthM} m coverage ·{" "}
-                          {(
-                            previewFile.terrain.widthM /
-                            (previewFile.terrain.gridSize - 1)
-                          ).toFixed(1)}{" "}
-                          m sample spacing · vertical datum unverified
+                          {(previewFile.terrain.widthM / (previewFile.terrain.gridSize - 1)).toFixed(1)} m sample
+                          spacing · vertical datum unverified
                         </p>
                       ) : null}
                     </div>
                   ) : (
                     <p className="m-0 text-sm text-muted-foreground">
-                      A geographic preview appears after a valid layer is
-                      selected.
+                      A geographic preview appears after a valid layer is selected.
                     </p>
                   )}
                 </section>
 
-                <section
-                  className="grid gap-3"
-                  aria-labelledby="ms-map-dataset-title"
-                >
-                  <h2
-                    id="ms-map-dataset-title"
-                    className="text-lg font-medium text-(--foreground)"
-                  >
+                <section className="grid gap-3" aria-labelledby="ms-map-dataset-title">
+                  <h2 id="ms-map-dataset-title" className="text-lg font-medium text-(--foreground)">
                     Dataset details
                   </h2>
                   <FieldRoot name="dataset-name" invalid={Boolean(nameError)}>
@@ -495,9 +371,7 @@ export function MapDataImportDrawer({
                     {nameError ? (
                       <FieldError match={true}>{nameError}</FieldError>
                     ) : (
-                      <FieldDescription>
-                        Saved to this workspace's map datasets.
-                      </FieldDescription>
+                      <FieldDescription>Saved to this workspace's map datasets.</FieldDescription>
                     )}
                   </FieldRoot>
                   {importError ? (
@@ -513,12 +387,7 @@ export function MapDataImportDrawer({
                 </DrawerClose>
                 <Button
                   type="button"
-                  disabled={
-                    importing ||
-                    includedFiles.length === 0 ||
-                    !hasMapFeatureLayer ||
-                    !datasetName.trim()
-                  }
+                  disabled={importing || includedFiles.length === 0 || !hasMapFeatureLayer || !datasetName.trim()}
                   onClick={submit}
                   data-testid="ms-map-data-import"
                 >

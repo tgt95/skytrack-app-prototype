@@ -14,15 +14,9 @@ import {
   type JsonRecord,
 } from "./mission-insights-report-data";
 import { type MissionInsightSample } from "./mission-insights-data";
-import {
-  copyableArtifactPath,
-  displayLocalPath,
-} from "./mission-insights-report-media-path";
+import { copyableArtifactPath, displayLocalPath } from "./mission-insights-report-media-path";
 import { MediaPathActions } from "./mission-insights-report-media-path-actions";
-import {
-  KeyValueList,
-  statusVariant,
-} from "./mission-insights-report-shared.tsx";
+import { KeyValueList, statusVariant } from "./mission-insights-report-shared.tsx";
 import { type MissionInsightsReportTab } from "@/features/studio/mission-report-url";
 import { formatByteCount, formatCompactBytes } from "@/shared/file-size";
 
@@ -33,10 +27,7 @@ function formatBytes(value: unknown): string {
 function fileName(artifact: JsonRecord): string {
   const metadata = asRecord(artifact.metadata);
   const file = asRecord(metadata.file);
-  return textValue(
-    file.name,
-    textValue(artifact.uri, "Artifact").split("/").at(-1),
-  );
+  return textValue(file.name, textValue(artifact.uri, "Artifact").split("/").at(-1));
 }
 
 function displayArtifactUri(artifact: JsonRecord): string {
@@ -49,9 +40,7 @@ function displayArtifactUri(artifact: JsonRecord): string {
 function formatBytesWithExact(value: unknown): string {
   const bytes = numberValue(value);
   if (bytes === null) return "—";
-  return bytes < 1024
-    ? formatBytes(bytes)
-    : `${formatBytes(bytes)} (${formatByteCount(bytes)})`;
+  return bytes < 1024 ? formatBytes(bytes) : `${formatBytes(bytes)} (${formatByteCount(bytes)})`;
 }
 
 function compactArtifactIds(ids: string[]): string {
@@ -66,17 +55,12 @@ function compactArtifactIds(ids: string[]): string {
   return `${first}…${last}`;
 }
 
-function artifactRows(
-  report: JsonRecord,
-  value: unknown,
-): Array<[string, string]> {
+function artifactRows(report: JsonRecord, value: unknown): Array<[string, string]> {
   const artifacts = reportArtifacts(report);
   const models = asRecords(report.ai_models);
   return Object.entries(asRecord(value)).map(([key, entry]) => {
     const artifact =
-      typeof entry === "string"
-        ? artifacts.find((candidate) => candidate.artifact_id === entry)
-        : undefined;
+      typeof entry === "string" ? artifacts.find((candidate) => candidate.artifact_id === entry) : undefined;
     const label = key
       .replace(/_mps$/, " (m/s)")
       .replace(/_ms$/, " (ms)")
@@ -86,22 +70,13 @@ function artifactRows(
       .replace(/\b\w/g, (letter) => letter.toUpperCase());
     if (key === "model_id") {
       const model = models.find((candidate) => candidate.model_id === entry);
-      return [
-        "Model",
-        `${textValue(model?.name, String(entry))} (${String(entry)})`,
-      ];
+      return ["Model", `${textValue(model?.name, String(entry))} (${String(entry)})`];
     }
     if (key === "detection_count") return ["Detections", String(entry)];
     if (key === "map_artifact_id") {
-      return [
-        "Map",
-        artifact ? `${fileName(artifact)} (${entry})` : String(entry),
-      ];
+      return ["Map", artifact ? `${fileName(artifact)} (${entry})` : String(entry)];
     }
-    return [
-      label,
-      artifact ? `${fileName(artifact)} (${entry})` : String(entry),
-    ];
+    return [label, artifact ? `${fileName(artifact)} (${entry})` : String(entry)];
   });
 }
 
@@ -109,10 +84,7 @@ function FactList({ rows }: { rows: Array<[string, string]> }) {
   return rows.length ? (
     <dl className="m-0 grid min-w-0 grid-cols-1 gap-x-5 gap-y-2 sm:grid-cols-2">
       {rows.map(([label, value]) => (
-        <div
-          key={label}
-          className="flex min-w-0 flex-wrap items-baseline gap-x-1 gap-y-1"
-        >
+        <div key={label} className="flex min-w-0 flex-wrap items-baseline gap-x-1 gap-y-1">
           <dt className="shrink-0 text-sm text-muted-foreground">{label}:</dt>
           <dd className="m-0 min-w-0 break-words">{value}</dd>
         </div>
@@ -127,39 +99,22 @@ function PathCell({ artifact }: { artifact: JsonRecord }) {
   const displayPath = displayLocalPath(artifact);
   return (
     <div className="flex min-w-0 items-center gap-2">
-      <code
-        className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
-        title={displayPath}
-      >
+      <code className="min-w-0 flex-1 truncate text-xs text-muted-foreground" title={displayPath}>
         {displayPath}
       </code>
-      <MediaPathActions
-        value={displayPath}
-        copyValue={copyableArtifactPath(artifact)}
-      />
+      <MediaPathActions value={displayPath} copyValue={copyableArtifactPath(artifact)} />
     </div>
   );
 }
 
-function ActionFileTable({
-  artifacts,
-  invocations,
-}: {
-  artifacts: JsonRecord[];
-  invocations: JsonRecord[];
-}) {
+function ActionFileTable({ artifacts, invocations }: { artifacts: JsonRecord[]; invocations: JsonRecord[] }) {
   const invocationByOutput = new Map(
-    invocations.map((invocation) => [
-      textValue(invocation.output_artifact_id),
-      invocation,
-    ]),
+    invocations.map((invocation) => [textValue(invocation.output_artifact_id), invocation]),
   );
   const rows = artifacts.map((artifact) => {
     const id = textValue(artifact.artifact_id);
     const metadata = asRecord(artifact.metadata);
-    const count =
-      numberValue(metadata.object_count) ??
-      numberValue(invocationByOutput.get(id)?.result_count);
+    const count = numberValue(metadata.object_count) ?? numberValue(invocationByOutput.get(id)?.result_count);
     return {
       id,
       artifact,
@@ -190,8 +145,7 @@ function ActionFileTable({
         <div className="flex min-w-0 flex-wrap items-center gap-x-1 text-xs">
           <code>{row.original.artifactId}</code>
           <span className="text-muted-foreground">
-            · {row.original.detections} detections · {row.original.size} ·{" "}
-            {row.original.role} ·
+            · {row.original.detections} detections · {row.original.size} · {row.original.role} ·
           </span>
           <code className="min-w-0 truncate" title={row.original.sha256}>
             {row.original.sha256}
@@ -234,14 +188,10 @@ function ActionSourceImages({
   onOpenMedia: (id: string) => void;
   onOpenMediaFiles: () => void;
 }) {
-  const mapArtifact = artifacts.find(
-    (artifact) => artifact.type === "semantic_map",
-  );
+  const mapArtifact = artifacts.find((artifact) => artifact.type === "semantic_map");
   const sourceIds = new Set(
     Array.isArray(mapArtifact?.derived_from)
-      ? mapArtifact.derived_from.filter(
-          (value): value is string => typeof value === "string",
-        )
+      ? mapArtifact.derived_from.filter((value): value is string => typeof value === "string")
       : [],
   );
   const images = sampleMedia(sample)
@@ -258,26 +208,17 @@ function ActionSourceImages({
   );
 
   return (
-    <section
-      className="flex min-w-0 flex-col gap-3"
-      aria-labelledby="timeline-source-images-heading"
-    >
+    <section className="flex min-w-0 flex-col gap-3" aria-labelledby="timeline-source-images-heading">
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
         <div>
           <h4 id="timeline-source-images-heading" className="m-0 font-medium">
             Source images
           </h4>
           <p className="m-0 text-sm text-muted-foreground">
-            Showing {images.length} of {totalImages} images with detections ·
-            Produced by {captureActionName}
+            Showing {images.length} of {totalImages} images with detections · Produced by {captureActionName}
           </p>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={onOpenMediaFiles}
-        >
+        <Button type="button" variant="outline" size="sm" onClick={onOpenMediaFiles}>
           Open in Media &amp; Files
           <ArrowSquareOutIcon aria-hidden="true" />
         </Button>
@@ -318,10 +259,7 @@ function ActionSourceImages({
               )}
               <div className="flex min-w-0 items-center gap-2">
                 <Badge count={image.detectionCount} status="success" />
-                <code
-                  className="min-w-0 flex-1 truncate text-xs"
-                  title={image.name}
-                >
+                <code className="min-w-0 flex-1 truncate text-xs" title={image.name}>
                   {image.name}
                 </code>
                 <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
@@ -329,16 +267,10 @@ function ActionSourceImages({
                 </span>
               </div>
               <div className="flex min-w-0 items-center gap-1.5">
-                <code
-                  className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
-                  title={displayPath}
-                >
+                <code className="min-w-0 flex-1 truncate text-xs text-muted-foreground" title={displayPath}>
                   {displayPath}
                 </code>
-                <MediaPathActions
-                  value={displayPath}
-                  copyValue={copyableArtifactPath(imageArtifact)}
-                />
+                <MediaPathActions value={displayPath} copyValue={copyableArtifactPath(imageArtifact)} />
               </div>
             </div>
           );
@@ -369,88 +301,70 @@ export function TimelineActionDetail({
   const artifacts = reportArtifacts(report).filter(
     (artifact) => textValue(asRecord(artifact.context).action_id) === actionId,
   );
-  const detectionFiles = artifacts.filter(
-    (artifact) => artifact.type === "detection_result",
-  );
-  const otherFiles = artifacts.filter(
-    (artifact) => artifact.type !== "detection_result",
-  );
+  const detectionFiles = artifacts.filter((artifact) => artifact.type === "detection_result");
+  const otherFiles = artifacts.filter((artifact) => artifact.type !== "detection_result");
   const otherFileRows = otherFiles.map((artifact) => ({
     id: textValue(artifact.artifact_id),
     artifact,
     uri: displayArtifactUri(artifact),
     role: textValue(artifact.role, textValue(artifact.type, "—")),
-    kind:
-      artifact.type === "semantic_map"
-        ? "Stressed-area map"
-        : textValue(artifact.type, "File"),
+    kind: artifact.type === "semantic_map" ? "Stressed-area map" : textValue(artifact.type, "File"),
     artifactId: textValue(artifact.artifact_id, "—"),
     size: formatBytesWithExact(artifact.size_bytes),
     sha256: textValue(artifact.sha256, "—"),
   }));
-  const otherFileColumns: DataTableColumnDef<(typeof otherFileRows)[number]>[] =
-    [
-      {
-        id: "File",
-        accessorKey: "uri",
-        header: "File",
-        cell: ({ row }) => (
-          <div className="flex min-w-0 flex-col">
-            <code className="truncate font-medium" title={row.original.uri}>
-              {row.original.uri}
-            </code>
-            <span className="text-xs text-muted-foreground">
-              {row.original.kind}
-            </span>
-          </div>
-        ),
-      },
-      {
-        id: "Artifact",
-        accessorKey: "artifactId",
-        header: "Artifact",
-        cell: ({ row }) => (
-          <div className="flex min-w-0 flex-col">
-            <code className="truncate text-xs" title={row.original.artifactId}>
-              {row.original.artifactId}
-            </code>
-            <span className="text-xs text-muted-foreground">
-              {row.original.role} · SHA-256 {row.original.sha256}
-            </span>
-          </div>
-        ),
-      },
-      {
-        id: "Size",
-        accessorKey: "size",
-        header: "Size",
-        meta: { align: "right" },
-      },
-      {
-        id: "Local path",
-        accessorKey: "uri",
-        header: "Local path",
-        cell: ({ row }) => <PathCell artifact={row.original.artifact} />,
-      },
-    ];
+  const otherFileColumns: DataTableColumnDef<(typeof otherFileRows)[number]>[] = [
+    {
+      id: "File",
+      accessorKey: "uri",
+      header: "File",
+      cell: ({ row }) => (
+        <div className="flex min-w-0 flex-col">
+          <code className="truncate font-medium" title={row.original.uri}>
+            {row.original.uri}
+          </code>
+          <span className="text-xs text-muted-foreground">{row.original.kind}</span>
+        </div>
+      ),
+    },
+    {
+      id: "Artifact",
+      accessorKey: "artifactId",
+      header: "Artifact",
+      cell: ({ row }) => (
+        <div className="flex min-w-0 flex-col">
+          <code className="truncate text-xs" title={row.original.artifactId}>
+            {row.original.artifactId}
+          </code>
+          <span className="text-xs text-muted-foreground">
+            {row.original.role} · SHA-256 {row.original.sha256}
+          </span>
+        </div>
+      ),
+    },
+    {
+      id: "Size",
+      accessorKey: "size",
+      header: "Size",
+      meta: { align: "right" },
+    },
+    {
+      id: "Local path",
+      accessorKey: "uri",
+      header: "Local path",
+      cell: ({ row }) => <PathCell artifact={row.original.artifact} />,
+    },
+  ];
   const models = asRecords(report.ai_models);
   const modelId = textValue(asRecord(action.inputs).model_id, "");
   const model = models.find((candidate) => candidate.model_id === modelId);
   const allInvocations = asRecords(report.invocations);
-  const invocations = modelId
-    ? allInvocations.filter((invocation) => invocation.model_id === modelId)
-    : [];
+  const invocations = modelId ? allInvocations.filter((invocation) => invocation.model_id === modelId) : [];
   const diagnostics = asRecords(asRecord(report.diagnostics).items);
-  const relatedDiagnostics = diagnostics.filter(
-    (item) => item.action_id === actionId,
-  );
-  const runDiagnostics = diagnostics.filter(
-    (item) => item.action_id !== actionId,
-  );
+  const relatedDiagnostics = diagnostics.filter((item) => item.action_id === actionId);
+  const runDiagnostics = diagnostics.filter((item) => item.action_id !== actionId);
   const execution = asRecords(report.executions).find((item) =>
-    asRecords(asRecord(item).actions).some(
-      (candidate) => candidate.action_id === actionId,
-    ),
+    asRecords(asRecord(item).actions).some((candidate) => candidate.action_id === actionId),
   );
   const error = asRecord(action.error);
   const outputRows = artifactRows(report, action.outputs);
@@ -458,10 +372,7 @@ export function TimelineActionDetail({
   const targetPose = ["x_m", "y_m"]
     .filter((key) => numberValue(inputs[key]) !== null)
     .map((key) => `${key[0]}: ${numberValue(inputs[key])} m`);
-  const frameId = textValue(
-    asRecord(report.flight_path).frame_id,
-    "Not supplied",
-  );
+  const frameId = textValue(asRecord(report.flight_path).frame_id, "Not supplied");
   const inputDetailRow = targetPose.length
     ? ([
         "Input · target pose",
@@ -469,15 +380,10 @@ export function TimelineActionDetail({
           {targetPose.join(" · ")} · frame <code>{frameId}</code>
         </span>,
       ] as const)
-    : ([
-        "Inputs",
-        <FactList rows={artifactRows(report, action.inputs)} />,
-      ] as const);
+    : (["Inputs", <FactList rows={artifactRows(report, action.inputs)} />] as const);
   const lastPosition = asRecord(asRecord(report.flight_path).last_position);
   const fallbackOutputs =
-    Object.keys(error).length > 0 &&
-    outputRows.length === 0 &&
-    Object.keys(lastPosition).length > 0
+    Object.keys(error).length > 0 && outputRows.length === 0 && Object.keys(lastPosition).length > 0
       ? `— (last position ${Object.entries(lastPosition)
           .map(([key, value]) => {
             const axis = key.replace(/_m$/, "");
@@ -486,26 +392,18 @@ export function TimelineActionDetail({
           })
           .join(", ")})`
       : null;
-  const mapArtifact = artifacts.find(
-    (artifact) => artifact.type === "semantic_map",
-  );
+  const mapArtifact = artifacts.find((artifact) => artifact.type === "semantic_map");
   const sourceIds = Array.isArray(mapArtifact?.derived_from)
-    ? mapArtifact.derived_from.filter(
-        (value): value is string => typeof value === "string",
-      )
+    ? mapArtifact.derived_from.filter((value): value is string => typeof value === "string")
     : [];
   const detections = asRecords(report.detections_geo).filter((item) =>
     sourceIds.includes(textValue(item.source_artifact_id)),
   );
-  const classes = [
-    ...new Set(detections.map((item) => textValue(item.class)).filter(Boolean)),
-  ];
+  const classes = [...new Set(detections.map((item) => textValue(item.class)).filter(Boolean))];
   const mapLineage = mapArtifact
     ? `${compactArtifactIds(sourceIds)} → ${compactArtifactIds(detectionFiles.map((artifact) => textValue(artifact.artifact_id)).filter(Boolean))} → ${textValue(mapArtifact.artifact_id)}`
     : "No detection lineage is recorded for this action.";
-  const folderPath = detectionFiles.length
-    ? displayLocalPath(detectionFiles[0]).replace(/[^/]+$/, "")
-    : "";
+  const folderPath = detectionFiles.length ? displayLocalPath(detectionFiles[0]).replace(/[^/]+$/, "") : "";
   const copyFolderPath = detectionFiles.length
     ? `${textValue(asRecord(detectionFiles[0].availability).location).replace(/[^/]+$/, "")}`
     : "";
@@ -515,32 +413,20 @@ export function TimelineActionDetail({
   const relatedDiagnosticContent = relatedDiagnostics.length ? (
     <div className="flex min-w-0 flex-col gap-2">
       {relatedDiagnostics.map((item, index) => (
-        <div
-          key={`${textValue(item.code)}-${index}`}
-          className="flex min-w-0 flex-wrap items-center gap-2"
-        >
-          <Badge
-            count={textValue(item.severity, "Issue")}
-            status={statusVariant(item.severity)}
-            variant="subtle"
-          />
+        <div key={`${textValue(item.code)}-${index}`} className="flex min-w-0 flex-wrap items-center gap-2">
+          <Badge count={textValue(item.severity, "Issue")} status={statusVariant(item.severity)} variant="subtle" />
           <code>{textValue(item.code)}</code>
           <span className="text-muted-foreground">
-            at {numberValue(item.time_s)?.toFixed(1) ?? "—"} s ·{" "}
-            {textValue(item.component, "Component unavailable")}
+            at {numberValue(item.time_s)?.toFixed(1) ?? "—"} s · {textValue(item.component, "Component unavailable")}
           </span>
         </div>
       ))}
     </div>
   ) : runDiagnostics.length ? (
     <span className="text-muted-foreground">
-      0 for this action ({runDiagnostics.length} run{" "}
-      {runDiagnostics.length === 1 ? "warning" : "warnings"}{" "}
+      0 for this action ({runDiagnostics.length} run {runDiagnostics.length === 1 ? "warning" : "warnings"}{" "}
       {runDiagnostics
-        .map(
-          (item) =>
-            `at ${numberValue(item.time_s)?.toFixed(1) ?? "—"} s: ${textValue(item.code)}`,
-        )
+        .map((item) => `at ${numberValue(item.time_s)?.toFixed(1) ?? "—"} s: ${textValue(item.code)}`)
         .join(" · ")}
       )
     </span>
@@ -557,10 +443,7 @@ export function TimelineActionDetail({
             "Action · execution",
             <span>
               <code>{actionId}</code> · execution{" "}
-              <code>
-                {executionId ||
-                  textValue(asRecord(execution).execution_id, "Not supplied")}
-              </code>
+              <code>{executionId || textValue(asRecord(execution).execution_id, "Not supplied")}</code>
               <br />
               <span className="text-sm text-muted-foreground">
                 {textValue(action.started_at, "Start time not supplied")} →{" "}
@@ -576,51 +459,40 @@ export function TimelineActionDetail({
                 [
                   "Model",
                   <span>
-                    {textValue(model.name)} {textValue(model.version, "")} ·{" "}
-                    <code>{textValue(model.model_id)}</code>
+                    {textValue(model.name)} {textValue(model.version, "")} · <code>{textValue(model.model_id)}</code>
                     <br />
                     <span className="text-sm text-muted-foreground">
                       SHA-256 {textValue(model.sha256, "Not supplied")} ·{" "}
-                      {textValue(
-                        model.producer_type,
-                        textValue(model.producer, "Producer not supplied"),
-                      ).replaceAll("_", " ")}
+                      {textValue(model.producer_type, textValue(model.producer, "Producer not supplied")).replaceAll(
+                        "_",
+                        " ",
+                      )}
                     </span>
                   </span>,
                 ] as const,
               ]
             : []),
-          [
-            model ? "Invocations" : "Produced files · invocations",
-            <span>{invocationSummary}</span>,
-          ],
+          [model ? "Invocations" : "Produced files · invocations", <span>{invocationSummary}</span>],
           ...(mapArtifact
             ? [
                 [
                   "Detections · lineage",
                   <span>
-                    {detections.length} detections across {sourceIds.length}{" "}
-                    images ({classes.join(", ") || "class not supplied"})<br />
+                    {detections.length} detections across {sourceIds.length} images (
+                    {classes.join(", ") || "class not supplied"})<br />
                     <code className="text-xs">{mapLineage}</code>
                   </span>,
                 ] as const,
               ]
             : []),
-          [
-            relatedDiagnostics.length === 1
-              ? "Related diagnostic"
-              : "Related diagnostics",
-            relatedDiagnosticContent,
-          ],
+          [relatedDiagnostics.length === 1 ? "Related diagnostic" : "Related diagnostics", relatedDiagnosticContent],
         ]}
       />
 
       {error.code || error.message ? (
         <Alert variant="destructive" role="status">
           <WarningCircleIcon className="size-5 shrink-0" aria-hidden="true" />
-          <AlertTitle>
-            {textValue(error.message, textValue(error.code, "Action failed"))}
-          </AlertTitle>
+          <AlertTitle>{textValue(error.message, textValue(error.code, "Action failed"))}</AlertTitle>
           <AlertDescription>
             <div className="flex flex-wrap items-center gap-2">
               <Badge count={textValue(error.code)} status="error" />
@@ -638,16 +510,10 @@ export function TimelineActionDetail({
       {artifacts.length ? (
         <>
           <Separator />
-          <section
-            className="flex min-w-0 flex-col gap-3"
-            aria-labelledby={`timeline-produced-files-${actionId}`}
-          >
+          <section className="flex min-w-0 flex-col gap-3" aria-labelledby={`timeline-produced-files-${actionId}`}>
             <header className="flex min-w-0 flex-col gap-2">
               <div className="flex min-w-0 items-center gap-3">
-                <h4
-                  id={`timeline-produced-files-${actionId}`}
-                  className="m-0 shrink-0 font-medium"
-                >
+                <h4 id={`timeline-produced-files-${actionId}`} className="m-0 shrink-0 font-medium">
                   Produced files ({artifacts.length})
                 </h4>
                 <Separator className="min-w-0 flex-1" />
@@ -657,12 +523,7 @@ export function TimelineActionDetail({
                   count={`Local · ${artifacts.filter((artifact) => asRecord(artifact.availability).state === "local").length} of ${artifacts.length} files`}
                   status="success"
                 />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={onOpenMediaFiles}
-                >
+                <Button type="button" variant="outline" size="sm" onClick={onOpenMediaFiles}>
                   Open in Media &amp; Files
                   <ArrowSquareOutIcon aria-hidden="true" />
                 </Button>
@@ -688,30 +549,17 @@ export function TimelineActionDetail({
                     <div className="text-sm text-muted-foreground">
                       {detectionFiles.length} files ·{" "}
                       {formatBytesWithExact(
-                        detectionFiles.reduce(
-                          (sum, artifact) =>
-                            sum + (numberValue(artifact.size_bytes) ?? 0),
-                          0,
-                        ),
+                        detectionFiles.reduce((sum, artifact) => sum + (numberValue(artifact.size_bytes) ?? 0), 0),
                       )}{" "}
                       · {textValue(detectionFiles[0]?.role, "—")} ·{" "}
-                      {textValue(
-                        asRecord(detectionFiles[0]?.metadata).format,
-                        "Format unavailable",
-                      )}
+                      {textValue(asRecord(detectionFiles[0]?.metadata).format, "Format unavailable")}
                     </div>
                   </div>
                   <div className="flex min-w-0 items-center gap-2">
-                    <code
-                      className="min-w-0 flex-1 truncate text-xs text-muted-foreground"
-                      title={folderPath}
-                    >
+                    <code className="min-w-0 flex-1 truncate text-xs text-muted-foreground" title={folderPath}>
                       {folderPath}
                     </code>
-                    <MediaPathActions
-                      value={folderPath}
-                      copyValue={copyFolderPath}
-                    />
+                    <MediaPathActions value={folderPath} copyValue={copyFolderPath} />
                   </div>
                 </div>
                 <details open>
@@ -719,27 +567,14 @@ export function TimelineActionDetail({
                     Individual detection files ({detectionFiles.length})
                   </summary>
                   <p className="mb-3 mt-1 text-sm text-muted-foreground">
-                    {numberValue(
-                      asRecord(asRecord(model).invocations).with_results,
-                    ) ?? 0}{" "}
-                    with detections ·{" "}
-                    {numberValue(
-                      asRecord(asRecord(model).invocations).zero_results,
-                    ) ?? 0}{" "}
-                    with 0 detections ·{" "}
+                    {numberValue(asRecord(asRecord(model).invocations).with_results) ?? 0} with detections ·{" "}
+                    {numberValue(asRecord(asRecord(model).invocations).zero_results) ?? 0} with 0 detections ·{" "}
                     {detectionFiles
-                      .reduce(
-                        (sum, artifact) =>
-                          sum + (numberValue(artifact.size_bytes) ?? 0),
-                        0,
-                      )
+                      .reduce((sum, artifact) => sum + (numberValue(artifact.size_bytes) ?? 0), 0)
                       .toLocaleString()}{" "}
                     B total
                   </p>
-                  <ActionFileTable
-                    artifacts={detectionFiles}
-                    invocations={allInvocations}
-                  />
+                  <ActionFileTable artifacts={detectionFiles} invocations={allInvocations} />
                 </details>
               </div>
             ) : null}
@@ -761,12 +596,7 @@ export function TimelineActionDetail({
       ) : null}
       {model ? (
         <div className="flex justify-end">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => onNavigate("ai-models")}
-          >
+          <Button type="button" variant="outline" size="sm" onClick={() => onNavigate("ai-models")}>
             View model in AI Models
             <ArrowSquareOutIcon aria-hidden="true" />
           </Button>

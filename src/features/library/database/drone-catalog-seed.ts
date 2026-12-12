@@ -1,7 +1,4 @@
-import {
-  DEFAULT_DRONE_GEOMETRY,
-  withDronePayloads,
-} from "@/domain/drone-geometry";
+import { DEFAULT_DRONE_GEOMETRY, withDronePayloads } from "@/domain/drone-geometry";
 import { DEFAULT_DRONE_ONBOARDING_DATA } from "@/domain/drone-onboarding";
 import { DEFAULT_WORKSPACE_ID } from "@/features/library/workspace/workspace-data";
 import matrice4eThumbnail from "@/assets/drones/dji-matrice-4e-seed.webp?inline";
@@ -55,11 +52,7 @@ function getSourceType(drone: CatalogDrone): DroneDataSourceType {
 }
 
 function getSourceUrl(drone: CatalogDrone): string {
-  return (
-    drone.aircraft.sourceUrls?.[0] ??
-    drone.payloads.flatMap((payload) => payload.sourceUrls ?? [])[0] ??
-    ""
-  );
+  return drone.aircraft.sourceUrls?.[0] ?? drone.payloads.flatMap((payload) => payload.sourceUrls ?? [])[0] ?? "";
 }
 
 function toProfile(drone: CatalogDrone): WorkspaceDroneProfile {
@@ -78,9 +71,7 @@ function toProfile(drone: CatalogDrone): WorkspaceDroneProfile {
   const geometry = withDronePayloads(
     {
       ...DEFAULT_DRONE_GEOMETRY,
-      ...(drone.aircraft.weightG != null
-        ? { baseMassKg: drone.aircraft.weightG / 1000 }
-        : {}),
+      ...(drone.aircraft.weightG != null ? { baseMassKg: drone.aircraft.weightG / 1000 } : {}),
     },
     payloads,
   );
@@ -91,9 +82,7 @@ function toProfile(drone: CatalogDrone): WorkspaceDroneProfile {
     workspaceId: drone.workspaceId ?? DEFAULT_WORKSPACE_ID,
     ...(drone.ownerName ? { ownerName: drone.ownerName } : {}),
     name: drone.displayName,
-    ...(drone.thumbnailAsset === "dji-matrice-4e"
-      ? { thumbnailDataUrl: matrice4eThumbnail }
-      : {}),
+    ...(drone.thumbnailAsset === "dji-matrice-4e" ? { thumbnailDataUrl: matrice4eThumbnail } : {}),
     manufacturer: drone.manufacturer ?? "",
     model: drone.model,
     profileCode: "blank-legacy",
@@ -120,10 +109,7 @@ function toProfile(drone: CatalogDrone): WorkspaceDroneProfile {
     frameWeightG: drone.aircraft.weightG,
     maxFlightTimeMin: drone.aircraft.maxFlightTimeMin,
     maxSpeedMps: drone.aircraft.maxSpeedMps,
-    maxTakeoffWeightKg:
-      drone.aircraft.maxTakeoffWeightG == null
-        ? null
-        : drone.aircraft.maxTakeoffWeightG / 1000,
+    maxTakeoffWeightKg: drone.aircraft.maxTakeoffWeightG == null ? null : drone.aircraft.maxTakeoffWeightG / 1000,
     maxPayloadKg: null,
     referenceBuildNote: drone.notes.join(" "),
     legacyLabels: [],

@@ -53,9 +53,7 @@ function StudioDialogs({
   onSaveEdit,
 }: StudioDialogsProps) {
   const [editName, setEditName] = useState(mission.name);
-  const [editWorldType, setEditWorldType] = useState<"2D" | "3D">(
-    mission.worldType ?? "3D",
-  );
+  const [editWorldType, setEditWorldType] = useState<"2D" | "3D">(mission.worldType ?? "3D");
   const [editWorld, setEditWorld] = useState(mission.world);
   const [editWorldId, setEditWorldId] = useState("");
   const [editVehicle, setEditVehicle] = useState(mission.vehicle);
@@ -71,11 +69,7 @@ function StudioDialogs({
     setEditWorld(mission.world);
     setEditWorldId(selectedWorld?.id ?? "");
     setEditVehicle(mission.vehicle);
-    setEditDroneId(
-      mission.droneId ??
-        droneProfiles.find((profile) => profile.name === mission.vehicle)?.id ??
-        "",
-    );
+    setEditDroneId(mission.droneId ?? droneProfiles.find((profile) => profile.name === mission.vehicle)?.id ?? "");
   }, [droneProfiles, editOpen, mission, worldOptions]);
 
   const selectedDrone =
@@ -87,9 +81,7 @@ function StudioDialogs({
       value: profile.id,
       label: profile.name,
     })),
-    ...(!selectedDrone && editVehicle
-      ? [{ value: editDroneValue, label: `${editVehicle} (legacy)` }]
-      : []),
+    ...(!selectedDrone && editVehicle ? [{ value: editDroneValue, label: `${editVehicle} (legacy)` }] : []),
   ];
   const selectOptions = worldOptions.map((world) => ({
     value: world.id,
@@ -115,9 +107,7 @@ function StudioDialogs({
       setEditWorldId("");
       return;
     }
-    const firstSelectableWorld = worldOptions.find(
-      (world) => world.status !== "Legacy",
-    );
+    const firstSelectableWorld = worldOptions.find((world) => world.status !== "Legacy");
     if (firstSelectableWorld) {
       setEditWorld(firstSelectableWorld.name);
       setEditWorldId(firstSelectableWorld.id);

@@ -1,7 +1,4 @@
-import {
-  MISSION_DESIGN_PREFERENCES_CHANGE_EVENT,
-  readMissionDesignPreferences,
-} from "./mission-design-preferences";
+import { MISSION_DESIGN_PREFERENCES_CHANGE_EVENT, readMissionDesignPreferences } from "./mission-design-preferences";
 import { useEffect, useState } from "react";
 
 export type UnitSystem = "metric" | "imperial";
@@ -23,10 +20,7 @@ export function distanceFromDisplay(value: number, system: UnitSystem): number {
 }
 
 export function speedToDisplay(valueMS: number, system: UnitSystem): number {
-  return round(
-    system === "imperial" ? valueMS / METERS_PER_SECOND_PER_MPH : valueMS,
-    3,
-  );
+  return round(system === "imperial" ? valueMS / METERS_PER_SECOND_PER_MPH : valueMS, 3);
 }
 
 export function speedFromDisplay(value: number, system: UnitSystem): number {
@@ -34,10 +28,7 @@ export function speedFromDisplay(value: number, system: UnitSystem): number {
 }
 
 export function massToDisplay(valueKg: number, system: UnitSystem): number {
-  return round(
-    system === "imperial" ? valueKg / KILOGRAMS_PER_POUND : valueKg,
-    3,
-  );
+  return round(system === "imperial" ? valueKg / KILOGRAMS_PER_POUND : valueKg, 3);
 }
 
 export function massFromDisplay(value: number, system: UnitSystem): number {
@@ -60,37 +51,19 @@ export function weightUnit(system: UnitSystem): "g" | "oz" {
   return system === "imperial" ? "oz" : "g";
 }
 
-export function millimetersToDisplay(
-  valueMm: number,
-  system: UnitSystem,
-): number {
-  return round(
-    system === "imperial" ? valueMm / MILLIMETERS_PER_INCH : valueMm,
-    2,
-  );
+export function millimetersToDisplay(valueMm: number, system: UnitSystem): number {
+  return round(system === "imperial" ? valueMm / MILLIMETERS_PER_INCH : valueMm, 2);
 }
 
-export function millimetersFromDisplay(
-  value: number,
-  system: UnitSystem,
-): number {
+export function millimetersFromDisplay(value: number, system: UnitSystem): number {
   return system === "imperial" ? value * MILLIMETERS_PER_INCH : value;
 }
 
-export function propellerInchesToDisplay(
-  valueIn: number,
-  system: UnitSystem,
-): number {
-  return round(
-    system === "metric" ? valueIn * MILLIMETERS_PER_INCH : valueIn,
-    2,
-  );
+export function propellerInchesToDisplay(valueIn: number, system: UnitSystem): number {
+  return round(system === "metric" ? valueIn * MILLIMETERS_PER_INCH : valueIn, 2);
 }
 
-export function propellerInchesFromDisplay(
-  value: number,
-  system: UnitSystem,
-): number {
+export function propellerInchesFromDisplay(value: number, system: UnitSystem): number {
   return system === "metric" ? value / MILLIMETERS_PER_INCH : value;
 }
 
@@ -98,37 +71,28 @@ export function smallLengthUnit(system: UnitSystem): "mm" | "in" {
   return system === "imperial" ? "in" : "mm";
 }
 
-export function formatMeasurementText(
-  text: string,
-  system: UnitSystem,
-): string {
+export function formatMeasurementText(text: string, system: UnitSystem): string {
   if (system === "metric") return text;
   return text
-    .replace(/(-?[\d,.]+)\s*m²/g, (_match, value: string) =>
-      formatArea(parseMeasurementNumber(value), system),
-    )
+    .replace(/(-?[\d,.]+)\s*m²/g, (_match, value: string) => formatArea(parseMeasurementNumber(value), system))
     .replace(
       /(-?[\d,.]+)\s*ha\b/g,
-      (_match, value: string) =>
-        `${formatNumber(parseMeasurementNumber(value) * 2.47105, 1)} ac`,
+      (_match, value: string) => `${formatNumber(parseMeasurementNumber(value) * 2.47105, 1)} ac`,
     )
     .replace(
       /(-?[\d,.]+)\s*km\b/g,
-      (_match, value: string) =>
-        `${formatNumber(parseMeasurementNumber(value) / 1.609344, 1)} mi`,
+      (_match, value: string) => `${formatNumber(parseMeasurementNumber(value) / 1.609344, 1)} mi`,
     )
     .replace(
       /(-?[\d,.]+)\s*mm\b/g,
-      (_match, value: string) =>
-        `${formatNumber(parseMeasurementNumber(value) / MILLIMETERS_PER_INCH, 2)} in`,
+      (_match, value: string) => `${formatNumber(parseMeasurementNumber(value) / MILLIMETERS_PER_INCH, 2)} in`,
     )
     .replace(/(-?[\d,.]+)\s*cm\/px/g, (_match, value: string) =>
       formatResolution(parseMeasurementNumber(value), system),
     )
     .replace(
       /(-?[\d,.]+)\s*m\/s\b/g,
-      (_match, value: string) =>
-        `${round(parseMeasurementNumber(value) / METERS_PER_SECOND_PER_MPH, 2)} mph`,
+      (_match, value: string) => `${round(parseMeasurementNumber(value) / METERS_PER_SECOND_PER_MPH, 2)} mph`,
     )
     .replace(/(-?[\d,.]+)\s*m\b(?![/²])/g, (_match, value: string) =>
       formatDistance(parseMeasurementNumber(value), system),
@@ -143,19 +107,14 @@ export function speedUnit(system: UnitSystem): "m/s" | "mph" {
   return system === "imperial" ? "mph" : "m/s";
 }
 
-export function formatDistance(
-  valueM: number,
-  system: UnitSystem,
-  precision = 1,
-): string {
+export function formatDistance(valueM: number, system: UnitSystem, precision = 1): string {
   if (system === "imperial") {
     if (Math.abs(valueM) >= METERS_PER_MILE) {
       return `${formatNumber(valueM / METERS_PER_MILE, precision)} mi`;
     }
     return `${formatNumber(valueM / METERS_PER_FOOT, precision)} ft`;
   }
-  if (Math.abs(valueM) >= 1000)
-    return `${formatNumber(valueM / 1000, precision)} km`;
+  if (Math.abs(valueM) >= 1000) return `${formatNumber(valueM / 1000, precision)} km`;
   return `${formatNumber(valueM, precision)} m`;
 }
 
@@ -170,25 +129,17 @@ export function formatArea(valueM2: number, system: UnitSystem): string {
   return `${round(valueM2)} m²`;
 }
 
-export function formatResolution(
-  valueCmPerPx: number,
-  system: UnitSystem,
-): string {
-  return system === "imperial"
-    ? `${round(valueCmPerPx / 2.54, 2)} in/px`
-    : `${round(valueCmPerPx, 1)} cm/px`;
+export function formatResolution(valueCmPerPx: number, system: UnitSystem): string {
+  return system === "imperial" ? `${round(valueCmPerPx / 2.54, 2)} in/px` : `${round(valueCmPerPx, 1)} cm/px`;
 }
 
 export function useMeasurementSystem(): UnitSystem {
-  const [system, setSystem] = useState<UnitSystem>(
-    () => readMissionDesignPreferences().unitSystem,
-  );
+  const [system, setSystem] = useState<UnitSystem>(() => readMissionDesignPreferences().unitSystem);
 
   useEffect(() => {
     const sync = () => setSystem(readMissionDesignPreferences().unitSystem);
     window.addEventListener(MISSION_DESIGN_PREFERENCES_CHANGE_EVENT, sync);
-    return () =>
-      window.removeEventListener(MISSION_DESIGN_PREFERENCES_CHANGE_EVENT, sync);
+    return () => window.removeEventListener(MISSION_DESIGN_PREFERENCES_CHANGE_EVENT, sync);
   }, []);
 
   return system;
@@ -196,10 +147,7 @@ export function useMeasurementSystem(): UnitSystem {
 
 function round(value: number, places = 0): number {
   const scale = 10 ** places;
-  return (
-    (Math.round((Math.abs(value) + Number.EPSILON) * scale) / scale) *
-    Math.sign(value)
-  );
+  return (Math.round((Math.abs(value) + Number.EPSILON) * scale) / scale) * Math.sign(value);
 }
 
 function formatNumber(value: number, places: number): string {

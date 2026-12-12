@@ -44,17 +44,32 @@ export function StudioShellSceneViewport({
   sceneDrawingAltitudeM,
   dialogFocus,
 }: StudioShellSceneViewportProps) {
-  const { stage, selection, settings, basemapStyle, showPhotoMarkers,
-    showCameraFootprint, showWindVisualization, footprintOpacity } = ui;
-  const { tool, pending, pendingShape, draftCursor, closeDraftAtStart,
-    drawingAltM, draftAreaSettings, draftAvoidSettings } = drawing;
+  const {
+    stage,
+    selection,
+    settings,
+    basemapStyle,
+    showPhotoMarkers,
+    showCameraFootprint,
+    showWindVisualization,
+    footprintOpacity,
+  } = ui;
+  const {
+    tool,
+    pending,
+    pendingShape,
+    draftCursor,
+    closeDraftAtStart,
+    drawingAltM,
+    draftAreaSettings,
+    draftAvoidSettings,
+  } = drawing;
   const { missionDroneValue, missionDroneChoices } = routing;
   const { plan, sim } = simulation;
-  const { sceneRef, previewPositionRef, previewCaptureRef,
-    onSceneReadinessChange } = scene;
-  const drawingActive = tool === "route" || tool === "area" || tool === "avoid" || tool === "inclusion" || tool === "noLanding";
-  const editModeActive = stage === "design" &&
-    (drawingActive || ui.detailEditActive);
+  const { sceneRef, previewPositionRef, previewCaptureRef, onSceneReadinessChange } = scene;
+  const drawingActive =
+    tool === "route" || tool === "area" || tool === "avoid" || tool === "inclusion" || tool === "noLanding";
+  const editModeActive = stage === "design" && (drawingActive || ui.detailEditActive);
   const simActive = stage === "simulation";
 
   return (
@@ -97,7 +112,14 @@ export function StudioShellSceneViewport({
         onPickZone: (kind, id) => {
           ui.setSelection({ kind, id });
           const zone = mission.avoids.find((item) => item.id === id);
-          const label = kind === "area" ? "Area" : zone?.zoneKind === "inclusion" ? "Inclusion zone" : zone?.zoneKind === "noLanding" ? "No landing zone" : "Exclusion zone";
+          const label =
+            kind === "area"
+              ? "Area"
+              : zone?.zoneKind === "inclusion"
+                ? "Inclusion zone"
+                : zone?.zoneKind === "noLanding"
+                  ? "No landing zone"
+                  : "Exclusion zone";
           ui.say(`${label} selected.`);
         },
         onClearSelection: () => ui.setSelection(null),
@@ -126,16 +148,12 @@ export function StudioShellSceneViewport({
       simClockRef={sim.clockRef}
       reducedMotion={settings.reducedMotion}
       drawingAltM={drawingAltM}
-      onDrawingAltitudeCommit={(value) =>
-        drawing.setDrawingAltM(clampSnapRuler(value))
-      }
+      onDrawingAltitudeCommit={(value) => drawing.setDrawingAltM(clampSnapRuler(value))}
       onAnnounce={ui.say}
       droneChoices={missionDroneChoices}
       selectedDroneValue={missionDroneValue}
       onSelectVehicle={commands.onSelectVehicle}
-      onOpenWorldPicker={() =>
-        dialogFocus.openWithFocusReturn(() => ui.setWorldPickerOpen(true))
-      }
+      onOpenWorldPicker={() => dialogFocus.openWithFocusReturn(() => ui.setWorldPickerOpen(true))}
       addressSearch={addressSearch}
       stage={stage}
       showPhotoMarkers={showPhotoMarkers}

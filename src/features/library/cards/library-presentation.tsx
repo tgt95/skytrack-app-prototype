@@ -11,15 +11,7 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from "skytrack-ui/context-menu";
-import {
-  Menu,
-  MenuItem,
-  MenuPopup,
-  MenuPortal,
-  MenuPositioner,
-  MenuSeparator,
-  MenuTrigger,
-} from "skytrack-ui/menu";
+import { Menu, MenuItem, MenuPopup, MenuPortal, MenuPositioner, MenuSeparator, MenuTrigger } from "skytrack-ui/menu";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 
 export type LibraryCardAction = {
@@ -30,10 +22,7 @@ export type LibraryCardAction = {
   destructive?: boolean;
 };
 
-function renderLibraryCardActions(
-  actions: LibraryCardAction[],
-  contextMenu = false,
-) {
+function renderLibraryCardActions(actions: LibraryCardAction[], contextMenu = false) {
   return actions.flatMap((action, index) => {
     const previousAction = actions[index - 1];
     const separator =
@@ -53,11 +42,7 @@ function renderLibraryCardActions(
         {action.label}
       </ContextMenuItem>
     ) : (
-      <MenuItem
-        key={action.id}
-        variant={action.destructive ? "destructive" : "default"}
-        onClick={action.onSelect}
-      >
+      <MenuItem key={action.id} variant={action.destructive ? "destructive" : "default"} onClick={action.onSelect}>
         {action.label}
       </MenuItem>
     );
@@ -121,30 +106,15 @@ export function LibraryCardFrame({
   dragging?: boolean;
 }) {
   const hasStructuredContent =
-    title != null ||
-    titleAside != null ||
-    titleAfter != null ||
-    metadata != null ||
-    footer != null;
-  const hasHeaderContent =
-    title != null || titleAside != null || titleAfter != null || metadata != null;
+    title != null || titleAside != null || titleAfter != null || metadata != null || footer != null;
+  const hasHeaderContent = title != null || titleAside != null || titleAfter != null || metadata != null;
   const content = (
     <>
       {thumbnail}
       {hasStructuredContent ? (
-        <div
-          className={
-            bodyClassName ??
-            "ms-lib-card-body flex min-w-0 flex-1 flex-col gap-4 p-6"
-          }
-        >
+        <div className={bodyClassName ?? "ms-lib-card-body flex min-w-0 flex-1 flex-col gap-4 p-6"}>
           {hasHeaderContent ? (
-            <div
-              className={
-                headerClassName ??
-                "ms-lib-card-header flex min-w-0 flex-col gap-1"
-              }
-            >
+            <div className={headerClassName ?? "ms-lib-card-header flex min-w-0 flex-col gap-1"}>
               {titleBefore}
               {title != null ? (
                 <div
@@ -161,21 +131,10 @@ export function LibraryCardFrame({
             </div>
           ) : null}
           {metadata != null ? (
-            <div
-              className={
-                metadataClassName ??
-                "ms-lib-card-metadata text-sm text-muted-foreground"
-              }
-            >
-              {metadata}
-            </div>
+            <div className={metadataClassName ?? "ms-lib-card-metadata text-sm text-muted-foreground"}>{metadata}</div>
           ) : null}
           {children}
-          {footer != null ? (
-            <div className={footerClassName ?? "ms-lib-card-footer"}>
-              {footer}
-            </div>
-          ) : null}
+          {footer != null ? <div className={footerClassName ?? "ms-lib-card-footer"}>{footer}</div> : null}
         </div>
       ) : (
         children
@@ -195,12 +154,7 @@ export function LibraryCardFrame({
   const handleCardClick = (event: MouseEvent<HTMLElement>) => {
     if (!onOpen) return;
     const target = event.target as Element;
-    if (
-      target.closest(
-        'button, a, input, textarea, select, [role="button"], [role="checkbox"]',
-      )
-    )
-      return;
+    if (target.closest('button, a, input, textarea, select, [role="button"], [role="checkbox"]')) return;
     onOpen();
   };
 
@@ -287,9 +241,7 @@ export function LibraryCardFrame({
               </SkyTooltip>
               <MenuPortal>
                 <MenuPositioner side="bottom" align="end" sideOffset={4}>
-                  <MenuPopup aria-label={`Actions for ${label}`}>
-                    {renderLibraryCardActions(actions)}
-                  </MenuPopup>
+                  <MenuPopup aria-label={`Actions for ${label}`}>{renderLibraryCardActions(actions)}</MenuPopup>
                 </MenuPositioner>
               </MenuPortal>
             </Menu>
@@ -324,12 +276,7 @@ export function LibraryPageLayout({
   return (
     <>
       {header}
-      <section
-        aria-labelledby={titleId}
-        className={["min-w-0 p-6", sectionClassName ?? ""]
-          .filter(Boolean)
-          .join(" ")}
-      >
+      <section aria-labelledby={titleId} className={["min-w-0 p-6", sectionClassName ?? ""].filter(Boolean).join(" ")}>
         {children}
       </section>
     </>

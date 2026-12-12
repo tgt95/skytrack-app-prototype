@@ -27,10 +27,7 @@ export function WorldsRouteDialogs({
   onCancelWorldChange,
 }: {
   workspaceId: string;
-  persistWorld: (
-    world: WorkspaceWorldRecord,
-    mode: "create" | "edit",
-  ) => boolean;
+  persistWorld: (world: WorkspaceWorldRecord, mode: "create" | "edit") => boolean;
   updateWorld: (world: WorkspaceWorldRecord) => boolean;
   onNavigate: (worldId: string, mode: WorldRouteView["mode"]) => void;
   importOpen: boolean;
@@ -53,9 +50,7 @@ export function WorldsRouteDialogs({
         workspaceId={workspaceId}
         persistWorld={persistWorld}
         onClose={() => onReconstructOpenChange(false)}
-        onNavigate={(path) =>
-          onNavigate(path.split("/")[2] ?? "", "reconstruct")
-        }
+        onNavigate={(path) => onNavigate(path.split("/")[2] ?? "", "reconstruct")}
       />
       <AlertDialog
         open={cancelWorld !== null}
@@ -68,15 +63,10 @@ export function WorldsRouteDialogs({
           <AlertDialogPopup aria-label="Cancel reconstruction">
             <AlertDialogHeader>
               <AlertDialogTitle>Cancel reconstruction?</AlertDialogTitle>
-              <AlertDialogDescription>
-                This will stop processing for {cancelWorld?.name}.
-              </AlertDialogDescription>
+              <AlertDialogDescription>This will stop processing for {cancelWorld?.name}.</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <Button
-                variant="outline"
-                onClick={() => onCancelWorldChange(null)}
-              >
+              <Button variant="outline" onClick={() => onCancelWorldChange(null)}>
                 Keep running
               </Button>
               <Button

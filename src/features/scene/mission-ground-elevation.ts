@@ -15,15 +15,8 @@ export function missionGroundElevation(
 ): number {
   const geo = enuToLngLat(point.x, point.y, origin);
   const sampled = mission.terrainLayer
-    ? sampleMissionTerrainElevation(
-        Cesium,
-        mission.terrainLayer,
-        geo.lng,
-        geo.lat,
-      )
-    : viewer.scene.globe.getHeight(
-        Cesium.Cartographic.fromDegrees(geo.lng, geo.lat),
-      );
+    ? sampleMissionTerrainElevation(Cesium, mission.terrainLayer, geo.lng, geo.lat)
+    : viewer.scene.globe.getHeight(Cesium.Cartographic.fromDegrees(geo.lng, geo.lat));
   return sampled != null && Number.isFinite(sampled) ? sampled : 0;
 }
 

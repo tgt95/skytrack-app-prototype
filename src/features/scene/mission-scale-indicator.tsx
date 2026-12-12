@@ -40,14 +40,8 @@ export function MissionScaleIndicator({
       const y = height * 0.82;
       const ellipsoid = viewer.scene.globe.ellipsoid;
       const getDistance = (sampleY: number) => {
-        const start = viewer.camera.pickEllipsoid(
-          new cesium.Cartesian2(x, sampleY),
-          ellipsoid,
-        );
-        const end = viewer.camera.pickEllipsoid(
-          new cesium.Cartesian2(x + samplePixels, sampleY),
-          ellipsoid,
-        );
+        const start = viewer.camera.pickEllipsoid(new cesium.Cartesian2(x, sampleY), ellipsoid);
+        const end = viewer.camera.pickEllipsoid(new cesium.Cartesian2(x + samplePixels, sampleY), ellipsoid);
         return start && end ? cesium.Cartesian3.distance(start, end) : null;
       };
       const sampledMeters = getDistance(y) ?? getDistance(height * 0.58);
@@ -58,30 +52,19 @@ export function MissionScaleIndicator({
 
       const metersAtTarget = (sampledMeters / samplePixels) * targetPixels;
       const preferredTarget =
-        unitSystem === "imperial"
-          ? metersAtTarget / (metersAtTarget >= 1609.344 ? 1609.344 : 0.3048)
-          : metersAtTarget;
+        unitSystem === "imperial" ? metersAtTarget / (metersAtTarget >= 1609.344 ? 1609.344 : 0.3048) : metersAtTarget;
       const magnitude = 10 ** Math.floor(Math.log10(preferredTarget));
       const normalized = preferredTarget / magnitude;
       const niceFactor = normalized >= 5 ? 5 : normalized >= 2 ? 2 : 1;
       const niceDisplay = niceFactor * magnitude;
       const niceMeters =
-        unitSystem === "imperial"
-          ? niceDisplay * (metersAtTarget >= 1609.344 ? 1609.344 : 0.3048)
-          : niceDisplay;
+        unitSystem === "imperial" ? niceDisplay * (metersAtTarget >= 1609.344 ? 1609.344 : 0.3048) : niceDisplay;
       const next = {
         meters: niceMeters,
-        width: Math.max(
-          36,
-          Math.min(220, (niceMeters / metersAtTarget) * targetPixels),
-        ),
+        width: Math.max(36, Math.min(220, (niceMeters / metersAtTarget) * targetPixels)),
       };
       setReading((current) =>
-        current &&
-        current.meters === next.meters &&
-        Math.abs(current.width - next.width) < 0.5
-          ? current
-          : next,
+        current && current.meters === next.meters && Math.abs(current.width - next.width) < 0.5 ? current : next,
       );
     };
 

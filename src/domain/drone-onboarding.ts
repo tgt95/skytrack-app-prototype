@@ -1,14 +1,6 @@
-import {
-  DEFAULT_DRONE_PID_GAINS,
-  normalizeDronePidGains,
-  type DronePidGains,
-} from "./drone-tuning";
+import { DEFAULT_DRONE_PID_GAINS, normalizeDronePidGains, type DronePidGains } from "./drone-tuning";
 
-export const DRONE_SENSOR_TYPES = [
-  "RGB camera",
-  "Depth camera",
-  "Rangefinder",
-] as const;
+export const DRONE_SENSOR_TYPES = ["RGB camera", "Depth camera", "Rangefinder"] as const;
 
 export const DRONE_CAMERA_SLOTS = [
   "Front Left",
@@ -108,11 +100,8 @@ export const DEFAULT_DRONE_ONBOARDING_DATA: DroneOnboardingData = {
   manualPid: { ...DEFAULT_DRONE_PID_GAINS },
 };
 
-export function normalizeDroneOnboardingData(
-  value: unknown,
-): DroneOnboardingData {
-  if (!value || typeof value !== "object")
-    return structuredClone(DEFAULT_DRONE_ONBOARDING_DATA);
+export function normalizeDroneOnboardingData(value: unknown): DroneOnboardingData {
+  if (!value || typeof value !== "object") return structuredClone(DEFAULT_DRONE_ONBOARDING_DATA);
   const candidate = value as Partial<DroneOnboardingData>;
   const base = structuredClone(DEFAULT_DRONE_ONBOARDING_DATA);
   const sensors = Array.isArray(candidate.sensors)
@@ -133,9 +122,7 @@ export function normalizeDroneOnboardingData(
             sensor.fovDeg,
             sensor.nearM,
             sensor.farM,
-          ].every(
-            (field) => typeof field === "number" && Number.isFinite(field),
-          ),
+          ].every((field) => typeof field === "number" && Number.isFinite(field)),
       )
     : base.sensors;
   return {

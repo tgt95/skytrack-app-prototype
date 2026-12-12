@@ -26,7 +26,9 @@ export function MissionSceneStatus({
         aria-label="3D scene loading"
       >
         <p className="ms-scene-overlay-title m-0 text-sm font-semibold">Loading 3D scene…</p>
-        <p className="ms-scene-overlay-sub mt-0 mx-0 mb-2 text-xs text-muted-foreground max-w-105">Loading mission scene.</p>
+        <p className="ms-scene-overlay-sub mt-0 mx-0 mb-2 text-xs text-muted-foreground max-w-105">
+          Loading mission scene.
+        </p>
       </div>
     );
   }
@@ -42,16 +44,8 @@ export function MissionSceneStatus({
         <p className="ms-scene-overlay-sub mt-0 mx-0 mb-2 text-xs text-muted-foreground max-w-105">
           {errorMessage ?? "Renderer failed to start."}
         </p>
-        <div
-          className=" flex gap-2"
-          data-testid="ms-scene-overlay-actions"
-        >
-          <Button
-            size="sm"
-            variant="default"
-            onClick={onRetry}
-            data-testid="ms-scene-retry"
-          >
+        <div className=" flex gap-2" data-testid="ms-scene-overlay-actions">
+          <Button size="sm" variant="default" onClick={onRetry} data-testid="ms-scene-retry">
             Retry 3D
           </Button>
           <Button size="sm" variant="outline" onClick={onContinueWithout3D}>

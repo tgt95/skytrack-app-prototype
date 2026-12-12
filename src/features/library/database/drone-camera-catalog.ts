@@ -21,9 +21,7 @@ export const DEFAULT_BEAM_CAMERA_PROFILE: DroneCameraProfile = {
   resolutionHeightPx: 2786,
 };
 
-export function isDroneCameraProfile(
-  value: unknown,
-): value is DroneCameraProfile {
+export function isDroneCameraProfile(value: unknown): value is DroneCameraProfile {
   if (typeof value !== "object" || value === null) return false;
   const item = value as Partial<DroneCameraProfile>;
   return (
@@ -63,10 +61,7 @@ function readStoredDroneProfiles(): Array<{
         cameraProfiles?: unknown[];
       }>;
     };
-    if (
-      parsed.version !== STORAGE_VERSIONS.droneProfiles ||
-      !Array.isArray(parsed.profiles)
-    ) {
+    if (parsed.version !== STORAGE_VERSIONS.droneProfiles || !Array.isArray(parsed.profiles)) {
       return [];
     }
     return parsed.profiles;
@@ -76,28 +71,20 @@ function readStoredDroneProfiles(): Array<{
 }
 
 /** Resolve primary camera payload profile by droneId or vehicle display name. */
-export function resolveDroneCameraProfile(
-  droneId?: string,
-  vehicleName?: string,
-): DroneCameraProfile {
+export function resolveDroneCameraProfile(droneId?: string, vehicleName?: string): DroneCameraProfile {
   const normalizedName = vehicleName?.trim().toLocaleLowerCase() ?? "";
   for (const stored of readStoredDroneProfiles()) {
     const matches =
-      (droneId && stored.id === droneId) ||
-      (normalizedName && stored.name?.toLocaleLowerCase() === normalizedName);
+      (droneId && stored.id === droneId) || (normalizedName && stored.name?.toLocaleLowerCase() === normalizedName);
     if (!matches) continue;
     const storedProfile = normalizeCameraProfiles(stored.cameraProfiles)[0];
-    if (
-      storedProfile &&
-      !storedProfile.sourceNote?.includes("Locked 39.6x21.5 deg beam seed profile")
-    ) {
+    if (storedProfile && !storedProfile.sourceNote?.includes("Locked 39.6x21.5 deg beam seed profile")) {
       return storedProfile;
     }
   }
   for (const seed of seedDrones) {
     const matches =
-      (droneId && seed.id === droneId) ||
-      (normalizedName && seed.displayName.toLocaleLowerCase() === normalizedName);
+      (droneId && seed.id === droneId) || (normalizedName && seed.displayName.toLocaleLowerCase() === normalizedName);
     if (!matches) continue;
     const seedProfile = normalizeCameraProfiles(seed.cameraProfiles)[0];
     if (seedProfile) return seedProfile;
@@ -107,10 +94,7 @@ export function resolveDroneCameraProfile(
 
 /** Convert camera sensor + focal specs to frustum tangent half-angles. */
 export function computeCameraBeamTanHalfFov(
-  profile: Pick<
-    DroneCameraProfile,
-    "sensorWidthMm" | "sensorHeightMm" | "focalLengthMm"
-  >,
+  profile: Pick<DroneCameraProfile, "sensorWidthMm" | "sensorHeightMm" | "focalLengthMm">,
 ) {
   const safeFocal =
     Number.isFinite(profile.focalLengthMm) && profile.focalLengthMm > 0.1

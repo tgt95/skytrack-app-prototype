@@ -41,8 +41,7 @@ export const PLATFORM_LOGOS = {
 
 export const PLATFORMS = downloadContent.platforms.map((platform) => ({
   ...platform,
-  illustration:
-    ILLUSTRATIONS[platform.illustration as keyof typeof ILLUSTRATIONS],
+  illustration: ILLUSTRATIONS[platform.illustration as keyof typeof ILLUSTRATIONS],
 }));
 
 export const HOST_OPTIONS = downloadContent.desktop.hosts.map((host) => ({
@@ -52,30 +51,24 @@ export const HOST_OPTIONS = downloadContent.desktop.hosts.map((host) => ({
 
 export type DesktopHost = (typeof HOST_OPTIONS)[number]["label"];
 
-export const DESKTOP_HOSTS = HOST_OPTIONS.map(
-  (host) => host.label,
-) as DesktopHost[];
-export const DOCKER_DESKTOP_INSTALL_GUIDES = downloadContent.desktop
-  .dockerInstallGuides as Record<DesktopHost, string>;
-export const DESKTOP_SYSTEM_REQUIREMENTS = downloadContent.desktop
-  .systemRequirements as Record<
+export const DESKTOP_HOSTS = HOST_OPTIONS.map((host) => host.label) as DesktopHost[];
+export const DOCKER_DESKTOP_INSTALL_GUIDES = downloadContent.desktop.dockerInstallGuides as Record<DesktopHost, string>;
+export const DESKTOP_SYSTEM_REQUIREMENTS = downloadContent.desktop.systemRequirements as Record<
   DesktopHost,
   { label: string; value: string }[]
 >;
 export const ANDROID_SYSTEM_REQUIREMENTS = downloadContent.android.requirements;
 export const ANDROID_SETUP_STEPS = downloadContent.android.setupSteps;
 export const DESKTOP_SETUP = downloadContent.desktop.setup;
-export const SKYTRACK_OS_TARGETS = downloadContent.skyTrackOs.targets.map(
-  (target) => ({
-    ...target,
-    logo: PLATFORM_LOGOS[target.logo as keyof typeof PLATFORM_LOGOS],
-    downloadImages: target.downloads,
-  }),
-);
-export const SKYTRACK_OS_COMPATIBILITY =
-  downloadContent.skyTrackOs.compatibilityTemplate;
-export const JETSON_FLASH_GUIDES = import.meta.glob<string>(
-  "@content/download/setup/jetson-orin-nano.md",
-  { query: "?raw", import: "default", eager: true },
-);
+export const SKYTRACK_OS_TARGETS = downloadContent.skyTrackOs.targets.map((target) => ({
+  ...target,
+  logo: PLATFORM_LOGOS[target.logo as keyof typeof PLATFORM_LOGOS],
+  downloadImages: target.downloads,
+}));
+export const SKYTRACK_OS_COMPATIBILITY = downloadContent.skyTrackOs.compatibilityTemplate;
+export const JETSON_FLASH_GUIDES = import.meta.glob<string>("@content/download/setup/jetson-orin-nano.md", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
 export const JETSON_FLASH_GUIDE = Object.values(JETSON_FLASH_GUIDES)[0] ?? "";

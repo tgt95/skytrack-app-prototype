@@ -36,14 +36,7 @@ export function useLibraryNavigationActions({
     const nextWorkspace = getWorkspace(id);
     setActiveWorkspaceId(nextWorkspace.id);
     saveActiveWorkspaceId(nextWorkspace.id);
-    onNavigate(
-      "projects",
-      null,
-      undefined,
-      undefined,
-      animateRoute,
-      nextWorkspace.slug,
-    );
+    onNavigate("projects", null, undefined, undefined, animateRoute, nextWorkspace.slug);
     onAnnounce(`${nextWorkspace.name} selected. Workspace resources updated.`);
   };
 

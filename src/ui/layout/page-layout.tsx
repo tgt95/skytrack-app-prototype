@@ -1,10 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Tabs, TabsPanel } from "skytrack-ui/tabs";
 import type { StudioMission, WindEnvironmentSettings } from "@/domain/mission-model";
@@ -31,16 +25,10 @@ import type { useStudioActions } from "@/features/studio/use-studio-actions";
 import type { useStudioStageActions } from "@/features/studio/use-studio-stage-actions";
 import type { SimEventItem } from "@/features/simulation/simulation";
 import type { AIModelCardModel } from "@/ui/components/ai-model-card";
-import type {
-  AccountMenuPanel,
-  AccountMenuProfile,
-} from "@/ui/components/account-menu";
+import type { AccountMenuPanel, AccountMenuProfile } from "@/ui/components/account-menu";
 import type { ThemePreference } from "@/shared/theme-preference";
 
-type DocumentState = Pick<
-  ReturnType<typeof useStudioDocumentState>,
-  "dirty" | "past" | "future"
->;
+type DocumentState = Pick<ReturnType<typeof useStudioDocumentState>, "dirty" | "past" | "future">;
 
 function ReportViewTabsShell({
   active,
@@ -60,11 +48,7 @@ function ReportViewTabsShell({
     );
 
   return (
-    <Tabs
-      value="insights"
-      className="min-h-0 flex-[1_1_auto] gap-0"
-      data-testid="ms-report-view-tabs"
-    >
+    <Tabs value="insights" className="min-h-0 flex-[1_1_auto] gap-0" data-testid="ms-report-view-tabs">
       {header}
       <TabsPanel
         value="insights"
@@ -137,9 +121,7 @@ export default function StudioShell({
     const previousScrollTop = browserDocument.scrollingElement?.scrollTop ?? 0;
     const desktopQuery = window.matchMedia("(min-width: 80rem)");
     const syncBodyScroll = () => {
-      browserDocument.body.style.overflow = desktopQuery.matches
-        ? "hidden"
-        : previousOverflow;
+      browserDocument.body.style.overflow = desktopQuery.matches ? "hidden" : previousOverflow;
       if (desktopQuery.matches && browserDocument.scrollingElement) {
         browserDocument.scrollingElement.scrollTop = 0;
       }
@@ -189,15 +171,10 @@ export default function StudioShell({
   const { gate } = simulation;
   const { onSelectWorld, onSelectWorldType } = commands;
   const { saveLocal, openEdit, saveEdit } = actions;
-  const {
-    backToLibrary,
-    openCrumbProject,
-    gotoAppTab,
-    gotoStage,
-    onSelectEvent,
-  } = handlers;
+  const { backToLibrary, openCrumbProject, gotoAppTab, gotoStage, onSelectEvent } = handlers;
 
-  const drawingActive = tool === "route" || tool === "area" || tool === "avoid" || tool === "inclusion" || tool === "noLanding";
+  const drawingActive =
+    tool === "route" || tool === "area" || tool === "avoid" || tool === "inclusion" || tool === "noLanding";
   const hideStudioChrome = false;
 
   const openMissionDesignFromReport = useCallback(() => {
@@ -221,22 +198,13 @@ export default function StudioShell({
 
   const selectWorldRef = useRef(onSelectWorld);
   selectWorldRef.current = onSelectWorld;
-  const stableSelectWorld = useCallback(
-    (worldId: string) => selectWorldRef.current(worldId),
-    [],
-  );
+  const stableSelectWorld = useCallback((worldId: string) => selectWorldRef.current(worldId), []);
   const selectWorldTypeRef = useRef(onSelectWorldType);
   selectWorldTypeRef.current = onSelectWorldType;
-  const stableSelectWorldType = useCallback(
-    (worldType: "2D" | "3D") => selectWorldTypeRef.current(worldType),
-    [],
-  );
+  const stableSelectWorldType = useCallback((worldType: "2D" | "3D") => selectWorldTypeRef.current(worldType), []);
   const saveEditRef = useRef(saveEdit);
   saveEditRef.current = saveEdit;
-  const stableSaveEdit = useCallback(
-    (draft: Parameters<typeof saveEdit>[0]) => saveEditRef.current(draft),
-    [],
-  );
+  const stableSaveEdit = useCallback((draft: Parameters<typeof saveEdit>[0]) => saveEditRef.current(draft), []);
   return (
     <div
       className={`ms-root flex flex-col h-[calc(100dvh-3.125rem)] min-h-140 ${reportSubpageOpen ? "bg-transparent" : "bg-(--background)"} text-foreground text-sm [@media_(max-width:_61.25rem)]:h-auto [@media_(max-width:_61.25rem)]:min-h-0 ms-route-content [view-transition-name:ms-route-content]${reportSubpageOpen ? " [@media_(min-width:_80rem)]:overflow-hidden" : ""}`}
@@ -268,10 +236,7 @@ export default function StudioShell({
           ) : null
         }
       >
-        <div
-          className=" [@media_(max-width:_61.25rem)]:flex-col flex flex-[1_1_auto] min-h-0"
-          data-testid="ms-body"
-        >
+        <div className=" [@media_(max-width:_61.25rem)]:flex-col flex flex-[1_1_auto] min-h-0" data-testid="ms-body">
           {!hideStudioChrome ? (
             <StudioLeftRail
               appTab={appTab}
@@ -346,9 +311,7 @@ export default function StudioShell({
         <StudioStatusFooter
           ui={{ stage, selection, rightOpen }}
           onAnnounce={say}
-          onOpenShortcuts={() =>
-            dialogFocus.openWithFocusReturn(() => setShortcutsOpen(true))
-          }
+          onOpenShortcuts={() => dialogFocus.openWithFocusReturn(() => setShortcutsOpen(true))}
           onToggleInspector={() => setRightOpen((value) => !value)}
         />
       ) : null}

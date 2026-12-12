@@ -1,21 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  asRecords,
-  asRecord,
-  numberValue,
-  type JsonRecord,
-} from "./mission-insights-report-data";
-import {
-  localMetersToLatLon,
-  type FlightCoordinateOrigin,
-} from "./mission-insights-flight-coordinates";
+import { asRecords, asRecord, numberValue, type JsonRecord } from "./mission-insights-report-data";
+import { localMetersToLatLon, type FlightCoordinateOrigin } from "./mission-insights-flight-coordinates";
 
 type PlotTrace = Record<string, unknown>;
 type PlotElement = HTMLDivElement & {
-  on?: (
-    event: string,
-    handler: (event: Record<string, unknown>) => void,
-  ) => void;
+  on?: (event: string, handler: (event: Record<string, unknown>) => void) => void;
   _fullLayout?: { scene?: { camera?: PlotCamera } };
 };
 type PlotCamera = {
@@ -31,10 +20,7 @@ type PlotlyApi = {
     layout: Record<string, unknown>,
     config: Record<string, unknown>,
   ) => Promise<unknown>;
-  relayout: (
-    element: PlotElement,
-    update: Record<string, unknown>,
-  ) => Promise<unknown>;
+  relayout: (element: PlotElement, update: Record<string, unknown>) => Promise<unknown>;
   purge: (element: PlotElement) => void;
   Plots: { resize: (element: PlotElement) => void };
 };
@@ -59,8 +45,7 @@ function loadPlotly(): Promise<PlotlyApi> {
       if (window.Plotly) resolve(window.Plotly);
       else reject(new Error("Plotly loaded without its API."));
     };
-    script.onerror = () =>
-      reject(new Error("Could not load the 3D chart library."));
+    script.onerror = () => reject(new Error("Could not load the 3D chart library."));
     document.head.append(script);
   }).catch((error: unknown) => {
     plotlyLoad = null;
@@ -70,17 +55,12 @@ function loadPlotly(): Promise<PlotlyApi> {
   return loading;
 }
 
-function recordPoint(
-  value: JsonRecord,
-  coordinateOrigin: FlightCoordinateOrigin | null,
-) {
+function recordPoint(value: JsonRecord, coordinateOrigin: FlightCoordinateOrigin | null) {
   const x = numberValue(value.x_m);
   const y = numberValue(value.y_m);
   const z = numberValue(value.z_m);
   if (x === null || y === null || z === null) return null;
-  const geographic = coordinateOrigin
-    ? localMetersToLatLon(x, y, coordinateOrigin)
-    : null;
+  const geographic = coordinateOrigin ? localMetersToLatLon(x, y, coordinateOrigin) : null;
   return {
     x,
     y,
@@ -94,9 +74,7 @@ function resolveColor(tokenName: string, backdrop?: string) {
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d", { willReadFrequently: true });
   if (!context) return "#808080";
-  const token = getComputedStyle(document.documentElement)
-    .getPropertyValue(tokenName)
-    .trim();
+  const token = getComputedStyle(document.documentElement).getPropertyValue(tokenName).trim();
   context.clearRect(0, 0, 1, 1);
   if (backdrop) {
     context.fillStyle = backdrop;
@@ -105,9 +83,7 @@ function resolveColor(tokenName: string, backdrop?: string) {
   context.fillStyle = token || "#808080";
   context.fillRect(0, 0, 1, 1);
   const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
-  return `#${[r, g, b]
-    .map((channel) => channel.toString(16).padStart(2, "0"))
-    .join("")}`;
+  return `#${[r, g, b].map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
 }
 
 async function buildPlot(
@@ -140,8 +116,7 @@ async function buildPlot(
         point: NonNullable<ReturnType<typeof recordPoint>>;
       } => item.point !== null,
     );
-  if (!samples.length)
-    throw new Error("This report has no flight path samples to plot.");
+  if (!samples.length) throw new Error("This report has no flight path samples to plot.");
 
   const speeds = samples.map(({ sample, point }, index) => {
     if (index === 0) return 0;
@@ -149,37 +124,21 @@ async function buildPlot(
     const t0 = numberValue(previous.sample.t_s);
     const t1 = numberValue(sample.t_s);
     if (t0 === null || t1 === null || t1 <= t0) return 0;
-    return (
-      Math.hypot(
-        point.x - previous.point.x,
-        point.y - previous.point.y,
-        point.z - previous.point.z,
-      ) /
-      (t1 - t0)
-    );
+    return Math.hypot(point.x - previous.point.x, point.y - previous.point.y, point.z - previous.point.z) / (t1 - t0);
   });
   const x = samples.map(({ point }) => point.longitude);
   const y = samples.map(({ point }) => point.latitude);
   const z = samples.map(({ point }) => point.z);
-  const allPoints = [
-    ...samples.map(({ point }) => point),
-    ...waypoints.map(({ point }) => point),
-  ];
-  const range = (values: number[]) =>
-    [Math.min(...values), Math.max(...values)] as [number, number];
+  const allPoints = [...samples.map(({ point }) => point), ...waypoints.map(({ point }) => point)];
+  const range = (values: number[]) => [Math.min(...values), Math.max(...values)] as [number, number];
   const xRange = range(allPoints.map((point) => point.longitude));
   const yRange = range(allPoints.map((point) => point.latitude));
   const zRange = [
     Math.min(0, ...allPoints.map((point) => point.z)),
     Math.max(...allPoints.map((point) => point.z)),
   ] as [number, number];
-  const longitudeScale = coordinateOrigin
-    ? Math.cos((coordinateOrigin.latitudeDeg * Math.PI) / 180)
-    : 1;
-  const spanX = Math.max(
-    coordinateOrigin ? 0.01 : 1,
-    (xRange[1] - xRange[0]) * longitudeScale,
-  );
+  const longitudeScale = coordinateOrigin ? Math.cos((coordinateOrigin.latitudeDeg * Math.PI) / 180) : 1;
+  const spanX = Math.max(coordinateOrigin ? 0.01 : 1, (xRange[1] - xRange[0]) * longitudeScale);
   const spanY = Math.max(coordinateOrigin ? 0.01 : 1, yRange[1] - yRange[0]);
   const coordinateHover = coordinateOrigin
     ? "Longitude = %{x:.6f}° · Latitude = %{y:.6f}° · Altitude = %{z:.2f} m"
@@ -191,10 +150,7 @@ async function buildPlot(
   const grid = resolveColor("--border", background);
   const foreground = resolveColor("--foreground", surface);
   const muted = resolveColor("--muted-foreground", surface);
-  const font =
-    getComputedStyle(document.documentElement)
-      .getPropertyValue("--font-sans")
-      .trim() || "sans-serif";
+  const font = getComputedStyle(document.documentElement).getPropertyValue("--font-sans").trim() || "sans-serif";
   const info = resolveColor("--info", background);
   const cyan = resolveColor("--chart-2", background);
   const success = resolveColor("--success", background);
@@ -211,11 +167,7 @@ async function buildPlot(
   const start = samples[0];
   const end = samples[samples.length - 1];
   const sameStartEnd =
-    Math.hypot(
-      end.point.x - start.point.x,
-      end.point.y - start.point.y,
-      end.point.z - start.point.z,
-    ) < 0.5;
+    Math.hypot(end.point.x - start.point.x, end.point.y - start.point.y, end.point.z - start.point.z) < 0.5;
   const traces: PlotTrace[] = [
     {
       type: "scatter3d",
@@ -225,10 +177,7 @@ async function buildPlot(
       x,
       y,
       z,
-      customdata: samples.map(({ sample }, index) => [
-        numberValue(sample.t_s) ?? 0,
-        speeds[index],
-      ]),
+      customdata: samples.map(({ sample }, index) => [numberValue(sample.t_s) ?? 0, speeds[index]]),
       hovertemplate: `t = %{customdata[0]:.1f} s<br>${coordinateHover}<br>Speed = %{customdata[1]:.2f} m/s<extra>Flight path</extra>`,
       line: { color: speeds, colorscale, cmin: 0, cmax: maxSpeed, width: 5 },
       marker: {
@@ -298,19 +247,13 @@ async function buildPlot(
 
   const reached = waypoints.filter(({ waypoint }) => waypoint.reached === true);
   const defined = waypoints.filter(({ waypoint }) => waypoint.reached !== true);
-  const addWaypointTrace = (
-    item: (typeof waypoints)[number],
-    reachedState: boolean,
-    showlegend: boolean,
-  ) => {
+  const addWaypointTrace = (item: (typeof waypoints)[number], reachedState: boolean, showlegend: boolean) => {
     const index = numberValue(item.waypoint.index);
     const label = `WP${index ?? "?"}`;
     const trace: PlotTrace = {
       type: "scatter3d",
       mode: "markers",
-      name: reachedState
-        ? `Waypoint reached · ${reached.length}`
-        : `Waypoint defined · ${defined.length}`,
+      name: reachedState ? `Waypoint reached · ${reached.length}` : `Waypoint defined · ${defined.length}`,
       legendgroup: reachedState ? "waypoint-reached" : "waypoint-defined",
       showlegend,
       x: [item.point.longitude],
@@ -322,9 +265,7 @@ async function buildPlot(
         symbol: reachedState ? "diamond" : "cross",
         color: reachedState ? success : danger,
       },
-      ...(reachedState
-        ? {}
-        : { opacity: item.waypoint.reached === true ? 0.5 : 0.78 }),
+      ...(reachedState ? {} : { opacity: item.waypoint.reached === true ? 0.5 : 0.78 }),
     };
     traces.push(trace);
   };
@@ -376,14 +317,8 @@ async function buildPlot(
         eye: { x: 1.34, y: -1.44, z: 0.86 },
         up: { x: 0, y: 0, z: 1 },
       },
-      xaxis: axis(
-        coordinateOrigin ? "Longitude (°)" : "East offset (m)",
-        xRange,
-      ),
-      yaxis: axis(
-        coordinateOrigin ? "Latitude (°)" : "North offset (m)",
-        yRange,
-      ),
+      xaxis: axis(coordinateOrigin ? "Longitude (°)" : "East offset (m)", xRange),
+      yaxis: axis(coordinateOrigin ? "Latitude (°)" : "North offset (m)", yRange),
       zaxis: axis("Altitude (m)", zRange),
     },
   };
@@ -395,30 +330,14 @@ async function buildPlot(
   });
   let clamping = false;
   element.on?.("plotly_relayout", (event) => {
-    if (
-      clamping ||
-      !(
-        "scene.camera" in event ||
-        "scene.camera.eye.z" in event ||
-        "scene.camera.up" in event
-      )
-    )
-      return;
+    if (clamping || !("scene.camera" in event || "scene.camera.eye.z" in event || "scene.camera.up" in event)) return;
     const cameraUpdate = event["scene.camera"] as PlotCamera | undefined;
     const current = cameraUpdate ?? element._fullLayout?.scene?.camera;
     const eye = current?.eye;
     if (!eye) return;
     const nextZ =
-      typeof event["scene.camera.eye.z"] === "number"
-        ? (event["scene.camera.eye.z"] as number)
-        : (eye.z ?? 0.86);
-    if (
-      nextZ >= MIN_CAMERA_Z &&
-      current?.up?.z === 1 &&
-      current.up.x === 0 &&
-      current.up.y === 0
-    )
-      return;
+      typeof event["scene.camera.eye.z"] === "number" ? (event["scene.camera.eye.z"] as number) : (eye.z ?? 0.86);
+    if (nextZ >= MIN_CAMERA_Z && current?.up?.z === 1 && current.up.x === 0 && current.up.y === 0) return;
     clamping = true;
     void plotly
       .relayout(element, {
@@ -467,11 +386,7 @@ export function MissionInsightsReportFlightPath3D({
         setError("");
       } catch (cause) {
         setState("error");
-        setError(
-          cause instanceof Error
-            ? cause.message
-            : "The report chart could not be rendered.",
-        );
+        setError(cause instanceof Error ? cause.message : "The report chart could not be rendered.");
       }
     };
     void loadPlotly()
@@ -492,11 +407,7 @@ export function MissionInsightsReportFlightPath3D({
       .catch((cause: unknown) => {
         if (!active) return;
         setState("error");
-        setError(
-          cause instanceof Error
-            ? cause.message
-            : "The 3D chart is unavailable.",
-        );
+        setError(cause instanceof Error ? cause.message : "The 3D chart is unavailable.");
       });
     return () => {
       active = false;
@@ -508,19 +419,13 @@ export function MissionInsightsReportFlightPath3D({
 
   return (
     <div className="relative min-w-0 overflow-hidden rounded-(--radius) bg-card">
-      <div
-        ref={containerRef}
-        className="h-[520px] w-full"
-        aria-label="Interactive 3D flight path chart"
-      />
+      <div ref={containerRef} className="h-[520px] w-full" aria-label="Interactive 3D flight path chart" />
       {state !== "ready" ? (
         <div
           className="absolute inset-0 flex items-center justify-center bg-card p-6 text-center text-sm text-muted-foreground"
           role="status"
         >
-          {state === "loading"
-            ? "Loading interactive 3D flight path…"
-            : `3D flight path unavailable · ${error}`}
+          {state === "loading" ? "Loading interactive 3D flight path…" : `3D flight path unavailable · ${error}`}
         </div>
       ) : null}
     </div>

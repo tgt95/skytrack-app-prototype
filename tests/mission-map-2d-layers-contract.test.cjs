@@ -4,14 +4,8 @@ const path = require("node:path");
 const test = require("node:test");
 
 const sceneDir = path.join(__dirname, "../src/features/scene");
-const hostSource = fs.readFileSync(
-  path.join(sceneDir, "mission-map-2d.tsx"),
-  "utf8",
-);
-const layerSource = fs.readFileSync(
-  path.join(sceneDir, "mission-map-2d-layers.ts"),
-  "utf8",
-);
+const hostSource = fs.readFileSync(path.join(sceneDir, "mission-map-2d.tsx"), "utf8");
+const layerSource = fs.readFileSync(path.join(sceneDir, "mission-map-2d-layers.ts"), "utf8");
 
 test("Leaflet host owns map lifecycle while layer module owns overlay redraw", () => {
   assert.match(hostSource, /L\.map\(host/);

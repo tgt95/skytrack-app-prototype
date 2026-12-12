@@ -2,11 +2,7 @@ import type { LibraryCardAction } from "./library-presentation.tsx";
 import type { LibMission, LibProject } from "@/features/library/database/store";
 
 export interface LibraryCardActionHandlers {
-  openMission: (
-    projectId: string,
-    projectName: string,
-    missionId: string,
-  ) => void;
+  openMission: (projectId: string, projectName: string, missionId: string) => void;
   openProject: (projectId: string) => void;
   toggleStar: (projectId: string, missionId: string) => void;
   renameMission: (projectId: string, mission: LibMission) => void;
@@ -33,11 +29,7 @@ export function createLibraryCardActionHandlers({
   setDeleteProject,
 }: Pick<
   LibraryCardActionHandlers,
-  | "openMission"
-  | "openProject"
-  | "toggleStar"
-  | "switchWorkspace"
-  | "openSharedProject"
+  "openMission" | "openProject" | "toggleStar" | "switchWorkspace" | "openSharedProject"
 > & {
   setMissionDialog: (
     value: {
@@ -48,17 +40,10 @@ export function createLibraryCardActionHandlers({
     } | null,
   ) => void;
   setCloneTarget: (value: { missionId: string; name: string } | null) => void;
-  setShareDialog: (
-    value: { projectId: string; missionId: string; name: string } | null,
-  ) => void;
-  setDeleteMission: (
-    value: { projectId: string; missionId: string; name: string } | null,
-  ) => void;
+  setShareDialog: (value: { projectId: string; missionId: string; name: string } | null) => void;
+  setDeleteMission: (value: { projectId: string; missionId: string; name: string } | null) => void;
   setProjectDialog: (
-    value:
-      | { mode: "create" }
-      | { mode: "rename"; projectId: string; initialName: string }
-      | null,
+    value: { mode: "create" } | { mode: "rename"; projectId: string; initialName: string } | null,
   ) => void;
   setDeleteProject: (
     value: {
@@ -81,8 +66,7 @@ export function createLibraryCardActionHandlers({
         missionId: mission.id,
         initialName: mission.name,
       }),
-    cloneMission: (mission) =>
-      setCloneTarget({ missionId: mission.id, name: mission.name }),
+    cloneMission: (mission) => setCloneTarget({ missionId: mission.id, name: mission.name }),
     shareMission: (projectId, mission) =>
       setShareDialog({
         projectId,
@@ -164,10 +148,7 @@ export function getMissionCardActions(
   return actions;
 }
 
-export function getProjectCardActions(
-  project: LibProject,
-  handlers: LibraryCardActionHandlers,
-): LibraryCardAction[] {
+export function getProjectCardActions(project: LibProject, handlers: LibraryCardActionHandlers): LibraryCardAction[] {
   return [
     {
       id: "open",

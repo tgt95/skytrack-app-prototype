@@ -1,18 +1,9 @@
 import { DownloadSimpleIcon, GooglePlayLogoIcon } from "@phosphor-icons/react";
 import { Badge } from "skytrack-ui/badge";
 import { Button, buttonVariants } from "skytrack-ui/button";
-import {
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "skytrack-ui/accordion";
+import { AccordionContent, AccordionItem, AccordionTrigger } from "skytrack-ui/accordion";
 import { libraryToastManager } from "@/features/library/library-toast-manager";
-import {
-  androidMark,
-  HOST_OPTIONS,
-  SKYTRACK_OS_TARGETS,
-  type DesktopHost,
-} from "./download-page-data";
+import { androidMark, HOST_OPTIONS, SKYTRACK_OS_TARGETS, type DesktopHost } from "./download-page-data";
 import downloadContent from "@content/download/platforms.json";
 
 export default function DownloadPlatformOptions({
@@ -28,30 +19,16 @@ export default function DownloadPlatformOptions({
   selectedTargetId: string;
   onSelectedTargetChange: (targetId: string) => void;
 }) {
-  const selectedSkyTrackOsTarget = SKYTRACK_OS_TARGETS.find(
-    (target) => target.id === selectedTargetId,
-  )!;
+  const selectedSkyTrackOsTarget = SKYTRACK_OS_TARGETS.find((target) => target.id === selectedTargetId)!;
   const downloadLabel =
-    platformId === "desktop"
-      ? HOST_OPTIONS.find((option) => option.label === hostOs)!.downloadLabel
-      : "";
+    platformId === "desktop" ? HOST_OPTIONS.find((option) => option.label === hostOs)!.downloadLabel : "";
 
   return (
     <AccordionItem
-      value={
-        platformId === "desktop"
-          ? "select-os"
-          : platformId === "field"
-            ? "android-platform"
-            : "select-target"
-      }
+      value={platformId === "desktop" ? "select-os" : platformId === "field" ? "android-platform" : "select-target"}
     >
       <AccordionTrigger className="text-lg font-semibold">
-        {platformId === "desktop"
-          ? "Select OS"
-          : platformId === "field"
-            ? "Select platform"
-            : "Select hardware"}
+        {platformId === "desktop" ? "Select OS" : platformId === "field" ? "Select platform" : "Select hardware"}
       </AccordionTrigger>
       <AccordionContent>
         <div
@@ -89,9 +66,7 @@ export default function DownloadPlatformOptions({
                       {version}
                     </Badge>
                   </span>
-                  <span className="text-sm font-normal text-muted-foreground">
-                    {detail}
-                  </span>
+                  <span className="text-sm font-normal text-muted-foreground">{detail}</span>
                 </span>
               </Button>
             ))}
@@ -113,9 +88,7 @@ export default function DownloadPlatformOptions({
                     {downloadContent.android.version}
                   </Badge>
                 </span>
-                <span className="text-sm font-normal text-muted-foreground">
-                  {downloadContent.android.detail}
-                </span>
+                <span className="text-sm font-normal text-muted-foreground">{downloadContent.android.detail}</span>
               </span>
             </div>
           )}
@@ -129,9 +102,7 @@ export default function DownloadPlatformOptions({
                 aria-pressed={selectedTargetId === target.id}
                 onClick={() => onSelectedTargetChange(target.id)}
                 className={`h-auto w-full justify-start gap-3 rounded-(--radius) border-border py-3 ${
-                  selectedTargetId === target.id
-                    ? "border-primary text-primary"
-                    : ""
+                  selectedTargetId === target.id ? "border-primary text-primary" : ""
                 }`}
               >
                 <span
@@ -146,9 +117,7 @@ export default function DownloadPlatformOptions({
                       {target.badgeLabel}
                     </Badge>
                   </span>
-                  <span className="text-sm font-normal text-muted-foreground">
-                    {target.detail}
-                  </span>
+                  <span className="text-sm font-normal text-muted-foreground">{target.detail}</span>
                 </span>
               </Button>
             ))}
@@ -160,11 +129,7 @@ export default function DownloadPlatformOptions({
               aria-label="Get SkyTrack Field on Google Play"
               className={`${buttonVariants()} justify-self-start md:col-span-3`}
             >
-              <GooglePlayLogoIcon
-                aria-hidden="true"
-                className="size-5"
-                weight="fill"
-              />
+              <GooglePlayLogoIcon aria-hidden="true" className="size-5" weight="fill" />
               {downloadContent.android.storeButtonLabel}
             </a>
           ) : platformId === "os" ? (

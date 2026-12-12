@@ -26,11 +26,7 @@ export function SurveyContactSheetFrame({
   className: string;
 }) {
   return (
-    <span
-      role="img"
-      aria-label={alt}
-      className={`relative block overflow-hidden ${className}`}
-    >
+    <span role="img" aria-label={alt} className={`relative block overflow-hidden ${className}`}>
       <img
         src={src}
         alt=""

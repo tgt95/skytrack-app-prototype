@@ -8,17 +8,13 @@ const {
   getMockReconGsdCmPerPx,
   projectMockReconFootprintToGround,
 } = require("../src/domain/mission-model.ts");
-const {
-  syncCaptureEntities,
-} = require("../src/features/scene/sync-capture-layer.ts");
+const { syncCaptureEntities } = require("../src/features/scene/sync-capture-layer.ts");
 const {
   DEFAULT_BEAM_CAMERA_PROFILE,
   computeCameraBeamTanHalfFov,
   resolveDroneCameraProfile,
 } = require("../src/features/library/database/drone-camera-catalog.ts");
-const {
-  seedDroneCatalogProfiles,
-} = require("../src/features/library/database/drone-catalog-seed.ts");
+const { seedDroneCatalogProfiles } = require("../src/features/library/database/drone-catalog-seed.ts");
 
 function color(value, alpha = 1) {
   return {
@@ -174,27 +170,17 @@ test("syncCaptureEntities sweeps surface below cutoff, stays airborne above cuto
       footprintOpacity: 20,
     });
 
-    const rays = viewer.entities.values.filter((e) =>
-      e.id.startsWith("ms-photo-focus-ray-wp-1-"),
-    );
-    const faces = viewer.entities.values.filter((e) =>
-      e.id.startsWith("ms-photo-focus-face-wp-1-"),
-    );
-    const axis = viewer.entities.values.find(
-      (e) => e.id === "ms-photo-focus-axis-wp-1",
-    );
-    const arrow = viewer.entities.values.find(
-      (e) => e.id === "ms-photo-focus-arrow-wp-1",
-    );
+    const rays = viewer.entities.values.filter((e) => e.id.startsWith("ms-photo-focus-ray-wp-1-"));
+    const faces = viewer.entities.values.filter((e) => e.id.startsWith("ms-photo-focus-face-wp-1-"));
+    const axis = viewer.entities.values.find((e) => e.id === "ms-photo-focus-axis-wp-1");
+    const arrow = viewer.entities.values.find((e) => e.id === "ms-photo-focus-arrow-wp-1");
     assert.equal(rays.length, 4);
     assert.equal(faces.length, 4);
     assert.equal(rays[0].polyline.material.value, "#25d885");
     assert.ok(axis, `dashed axis present at pitch ${pitchDeg}`);
     assert.ok(arrow, `directional arrow tip present at pitch ${pitchDeg}`);
 
-    const footprint = viewer.entities.values.find(
-      (e) => e.id === "ms-photo-hover-footprint-wp-1",
-    );
+    const footprint = viewer.entities.values.find((e) => e.id === "ms-photo-hover-footprint-wp-1");
     const arrowTip = arrow.polyline.positions[1];
     const rayEndHeights = rays.map((ray) => ray.polyline.positions[1].height);
     const maxRayZ = Math.max(...rayEndHeights);
@@ -219,22 +205,16 @@ test("syncCaptureEntities sweeps surface below cutoff, stays airborne above cuto
       }
     } else {
       assert.equal(footprint, undefined, `pitch ${pitchDeg} stays airborne`);
-      const cap = viewer.entities.values.find(
-        (e) => e.id === "ms-photo-focus-cap-wp-1",
-      );
+      const cap = viewer.entities.values.find((e) => e.id === "ms-photo-focus-cap-wp-1");
       assert.ok(cap, `airborne cap present at pitch ${pitchDeg}`);
     }
 
     if (pitchDeg === 25) {
-      const maxCornerZ = Math.max(
-        ...rays.map((r) => r.polyline.positions[1].height),
-      );
+      const maxCornerZ = Math.max(...rays.map((r) => r.polyline.positions[1].height));
       assert.ok(maxCornerZ > z, "upward beam projects above waypoint altitude");
     }
 
-    const unfocusedCyan = viewer.entities.values.find(
-      (e) => e.id === "ms-photo-base-wp-2",
-    );
+    const unfocusedCyan = viewer.entities.values.find((e) => e.id === "ms-photo-base-wp-2");
     assert.ok(unfocusedCyan, "unfocused photo waypoint keeps compact cyan frustum");
     assert.equal(unfocusedCyan.polyline.material.value, "#68d7e2");
   }
@@ -307,9 +287,7 @@ function pointOnOrInsideQuad(point, quad) {
   for (let i = 0; i < quad.length; i += 1) {
     const a = quad[i];
     const b = quad[(i + 1) % quad.length];
-    const cross =
-      (b.lng - a.lng) * (point.lat - a.lat) -
-      (b.lat - a.lat) * (point.lng - a.lng);
+    const cross = (b.lng - a.lng) * (point.lat - a.lat) - (b.lat - a.lat) * (point.lng - a.lng);
     if (cross > 1e-9) pos += 1;
     else if (cross < -1e-9) neg += 1;
   }
@@ -359,24 +337,15 @@ test("syncCaptureEntities keeps center arrow inside clipped beam across shallow,
       showCameraFootprint: false,
       footprintOpacity: 20,
     });
-    const footprint = viewer.entities.values.find(
-      (e) => e.id === "ms-photo-hover-footprint-wp-1",
-    );
-    const cap = viewer.entities.values.find(
-      (e) => e.id === "ms-photo-focus-cap-wp-1",
-    );
-    const arrow = viewer.entities.values.find(
-      (e) => e.id === "ms-photo-focus-arrow-wp-1",
-    );
-    const rays = viewer.entities.values.filter((e) =>
-      e.id.startsWith("ms-photo-focus-ray-wp-1-"),
-    );
+    const footprint = viewer.entities.values.find((e) => e.id === "ms-photo-hover-footprint-wp-1");
+    const cap = viewer.entities.values.find((e) => e.id === "ms-photo-focus-cap-wp-1");
+    const arrow = viewer.entities.values.find((e) => e.id === "ms-photo-focus-arrow-wp-1");
+    const rays = viewer.entities.values.filter((e) => e.id.startsWith("ms-photo-focus-ray-wp-1-"));
     assert.ok(arrow && rays.length === 4);
     const tip = arrow.polyline.positions[1];
     const heights = rays.map((ray) => ray.polyline.positions[1].height);
     assert.ok(
-      tip.height >= Math.min(...heights) - 1e-6 &&
-        tip.height <= Math.max(...heights) + 1e-6,
+      tip.height >= Math.min(...heights) - 1e-6 && tip.height <= Math.max(...heights) + 1e-6,
       `center arrow height stays within beam bounds at pitch=${pitchDeg}, roll=${rollDeg}, yaw=${yawDeg}`,
     );
     if (footprint && tip.height <= 2 + 1e-6) {
@@ -527,9 +496,7 @@ test("drone seed catalog covers all 7 drones and drives distinct beam FOV per ca
       showCameraFootprint: false,
       footprintOpacity: 20,
     });
-    const fp = viewer.entities.values.find(
-      (e) => e.id === "ms-photo-hover-footprint-wp-1",
-    );
+    const fp = viewer.entities.values.find((e) => e.id === "ms-photo-hover-footprint-wp-1");
     const lngs = fp.polygon.hierarchy.positions.map((p) => p.lng);
     return Math.max(...lngs) - Math.min(...lngs);
   };
@@ -564,14 +531,7 @@ test("GSD, Area scan spacing, and 2D ground footprint use active drone camera pr
   assert.ok(spacingX500 < spacingM4E);
 
   // Non-square sensor profile projects a rectangular footprint matching 3D beam FOV aspect.
-  const fp = projectMockReconFootprintToGround(
-    { x: 0, y: 0, z: 30 },
-    { x: 0, y: 1 },
-    -90,
-    0,
-    {},
-    x500Cam,
-  );
+  const fp = projectMockReconFootprintToGround({ x: 0, y: 0, z: 30 }, { x: 0, y: 1 }, -90, 0, {}, x500Cam);
   const widthM = Math.abs(fp[1].x - fp[0].x);
   const heightM = Math.abs(fp[0].y - fp[3].y);
   assert.ok(Math.abs(widthM / heightM - x500Cam.sensorWidthMm / x500Cam.sensorHeightMm) < 1e-3);

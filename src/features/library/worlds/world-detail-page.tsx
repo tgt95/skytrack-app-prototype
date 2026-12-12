@@ -2,14 +2,7 @@ import { useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "skytrack-ui/alert";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardHeading,
-  CardTitle,
-  CardToolbar,
-} from "skytrack-ui/card";
+import { Card, CardContent, CardHeader, CardHeading, CardTitle, CardToolbar } from "skytrack-ui/card";
 import { Tabs, TabsList, TabsTab } from "skytrack-ui/tabs";
 import { libraryToastManager } from "../library-toast-manager";
 import type { WorkspaceWorldRecord } from "../database/workspace-resources-store";
@@ -48,19 +41,12 @@ export function WorldDetailPage({
   const revision =
     world.revisions?.find((item) => item.revision === world.activeRevision) ??
     createDefaultWorldRevision(world.metrics?.bboxM);
-  const scaledBbox = applyUniformScaleToBbox(
-    revision.params.bboxM,
-    revision.params.scale,
-  );
+  const scaledBbox = applyUniformScaleToBbox(revision.params.bboxM, revision.params.scale);
   const [layer, setLayer] = useState<"visual" | "collision">("visual");
   const [syncOpen, setSyncOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const syncLabel =
-    world.syncStatus === "synced"
-      ? "Synced"
-      : world.syncStatus === "failed"
-        ? "Sync failed"
-        : "Local only";
+    world.syncStatus === "synced" ? "Synced" : world.syncStatus === "failed" ? "Sync failed" : "Local only";
   const downloadText = (name: string, text: string, type: string) => {
     const url = URL.createObjectURL(new Blob([text], { type }));
     const anchor = document.createElement("a");
@@ -104,31 +90,17 @@ export function WorldDetailPage({
   const location = revision.params.geo;
   return (
     <div className="flex flex-col gap-5 p-6">
-      <Button
-        variant="ghost"
-        className="self-start"
-        onClick={() => onNavigate("library")}
-      >
+      <Button variant="ghost" className="self-start" onClick={() => onNavigate("library")}>
         ← World Library
       </Button>
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="mb-2 flex flex-wrap gap-2">
-            <Badge
-              count={world.lane?.toUpperCase() ?? "GLB"}
-              variant="subtle"
-              size="sm"
-            />
+            <Badge count={world.lane?.toUpperCase() ?? "GLB"} variant="subtle" size="sm" />
             <WorldStatusBadge status={world.status} />
             <Badge
               count={syncLabel}
-              status={
-                world.syncStatus === "failed"
-                  ? "error"
-                  : world.syncStatus === "synced"
-                    ? "success"
-                    : "default"
-              }
+              status={world.syncStatus === "failed" ? "error" : world.syncStatus === "synced" ? "success" : "default"}
               variant="subtle"
               size="sm"
             />
@@ -136,16 +108,11 @@ export function WorldDetailPage({
           <h1 className="h3 m-0">{world.name}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             World ID {world.worldCode} · Revision {world.activeRevision} ·{" "}
-            {world.reconstructionReference || "Local import"} ·{" "}
-            {formatLocalDate(world.createdAt ?? 0)}
+            {world.reconstructionReference || "Local import"} · {formatLocalDate(world.createdAt ?? 0)}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            disabled={busy}
-            onClick={() => void exportModel()}
-          >
+          <Button variant="outline" disabled={busy} onClick={() => void exportModel()}>
             Export GLB
           </Button>
           <Button variant="outline" onClick={exportSdf}>
@@ -169,9 +136,7 @@ export function WorldDetailPage({
       {shared ? (
         <Alert>
           <AlertTitle>Shared World · Read only</AlertTitle>
-          <AlertDescription>
-            Duplicate this World to edit its parameters in My Worlds.
-          </AlertDescription>
+          <AlertDescription>Duplicate this World to edit its parameters in My Worlds.</AlertDescription>
         </Alert>
       ) : null}
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(320px,1fr)]">
@@ -181,10 +146,7 @@ export function WorldDetailPage({
               <CardTitle>3D preview</CardTitle>
             </CardHeading>
             <CardToolbar>
-              <Tabs
-                value={layer}
-                onValueChange={(value) => setLayer(value as typeof layer)}
-              >
+              <Tabs value={layer} onValueChange={(value) => setLayer(value as typeof layer)}>
                 <TabsList variant="filled">
                   <TabsTab value="visual">Visual</TabsTab>
                   <TabsTab value="collision">Collision</TabsTab>
@@ -207,22 +169,10 @@ export function WorldDetailPage({
               <Row label="World code" value={world.worldCode ?? world.id} />
               <Row
                 label="Source file"
-                value={
-                  world.glbFileName ??
-                  world.reconstructionJob?.fileName ??
-                  "Reconstruction"
-                }
+                value={world.glbFileName ?? world.reconstructionJob?.fileName ?? "Reconstruction"}
               />
-              <Row
-                label="Size"
-                value={formatWorldBytes(
-                  world.glbFileSize ?? world.metrics?.fileSizeBytes ?? 0,
-                )}
-              />
-              <Row
-                label="Imported"
-                value={formatLocalDate(world.createdAt ?? 0)}
-              />
+              <Row label="Size" value={formatWorldBytes(world.glbFileSize ?? world.metrics?.fileSizeBytes ?? 0)} />
+              <Row label="Imported" value={formatLocalDate(world.createdAt ?? 0)} />
               <Row label="Weight" value={world.weight ?? "light"} />
             </dl>
             <div className="mt-3 flex gap-2">
@@ -233,9 +183,7 @@ export function WorldDetailPage({
                 onClick={() => {
                   void navigator.clipboard
                     .writeText(localPath)
-                    .then(() =>
-                      libraryToastManager.add({ title: "World path copied." }),
-                    )
+                    .then(() => libraryToastManager.add({ title: "World path copied." }))
                     .catch(() =>
                       libraryToastManager.add({
                         title: "Could not copy World path.",
@@ -252,9 +200,7 @@ export function WorldDetailPage({
               <Row
                 label="Origin"
                 value={
-                  location
-                    ? `${location.lat.toFixed(5)}, ${location.lon.toFixed(5)} · ${location.altM} m`
-                    : "Not set"
+                  location ? `${location.lat.toFixed(5)}, ${location.lon.toFixed(5)} · ${location.altM} m` : "Not set"
                 }
               />
               <Row label="North" value={`${location?.northDeg ?? 0}°`} />
@@ -270,14 +216,11 @@ export function WorldDetailPage({
           </InfoCard>
           <InfoCard title="Sync">
             <p>
-              {syncLabel} ·{" "}
-              {world.sharedToWorkspace ? "Shared to workspace" : "Not shared"}
+              {syncLabel} · {world.sharedToWorkspace ? "Shared to workspace" : "Not shared"}
             </p>
             <p>
               {formatWorldBytes(
-                world.syncStatus === "synced"
-                  ? (world.glbFileSize ?? world.metrics?.fileSizeBytes ?? 0)
-                  : 0,
+                world.syncStatus === "synced" ? (world.glbFileSize ?? world.metrics?.fileSizeBytes ?? 0) : 0,
               )}{" "}
               of 10 GB used
             </p>
@@ -310,11 +253,7 @@ export function WorldDetailPage({
                       <td>{formatLocalDate(item.savedAt)}</td>
                       <td>{item.summary}</td>
                       <td>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => onOpenRevision(item.revision)}
-                        >
+                        <Button size="sm" variant="outline" onClick={() => onOpenRevision(item.revision)}>
                           Open
                         </Button>
                       </td>
@@ -323,9 +262,7 @@ export function WorldDetailPage({
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-muted-foreground">
-            Parameter revisions preserve the original file.
-          </p>
+          <p className="text-xs text-muted-foreground">Parameter revisions preserve the original file.</p>
         </InfoCard>
         <InfoCard title="Used in reports">
           {world.usedInReports?.length ? (
@@ -361,13 +298,7 @@ export function WorldDetailPage({
     </div>
   );
 }
-function InfoCard({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
+function InfoCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <Card>
       <CardHeader>

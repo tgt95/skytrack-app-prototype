@@ -12,7 +12,7 @@
     "build:pages": "npm run build && node scripts/copy-pages-fallback.mjs",
     "deploy:pages": "node scripts/deploy-pages.mjs",
     "typecheck": "tsc -b --pretty false",
-    "lint": "oxlint",
+    "lint": "oxlint src scripts tests",
     "format:check": "prettier --check .",
     "preview": "vite preview",
     "ui:update": "node scripts/update-skytrack-ui.mjs"

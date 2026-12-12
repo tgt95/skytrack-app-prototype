@@ -25,14 +25,8 @@ import templatesSeed from "./seeds/templates.json";
 import { getWorkspace } from "@/features/library/workspace/workspace-data.ts";
 import { STORAGE_KEYS, STORAGE_VERSIONS } from "@/shared/storage-keys";
 import type { MissionBasemapStyle } from "@/shared/map-tiles";
-import type {
-  MissionMapSceneLayer,
-  MissionTerrainLayer,
-} from "@/domain/mission-model";
-import {
-  isMissionMapSceneLayer,
-  isMissionTerrainLayer,
-} from "./mission-layer-validation";
+import type { MissionMapSceneLayer, MissionTerrainLayer } from "@/domain/mission-model";
+import { isMissionMapSceneLayer, isMissionTerrainLayer } from "./mission-layer-validation";
 
 export interface LibMission {
   id: string;
@@ -105,33 +99,18 @@ function isMissionFields(value: unknown): value is Record<string, unknown> {
     typeof m.shared === "boolean" &&
     typeof m.viewOnly === "boolean" &&
     (m.sharedWith === undefined ||
-      (Array.isArray(m.sharedWith) &&
-        m.sharedWith.every((email) => typeof email === "string"))) &&
+      (Array.isArray(m.sharedWith) && m.sharedWith.every((email) => typeof email === "string"))) &&
     (m.sharedRoles === undefined ||
       (isRecord(m.sharedRoles) &&
-        Object.values(m.sharedRoles).every(
-          (role) => role === "view-only" || role === "editor",
-        ))) &&
+        Object.values(m.sharedRoles).every((role) => role === "view-only" || role === "editor"))) &&
     (m.world === undefined || typeof m.world === "string") &&
-    (m.worldType === undefined ||
-      m.worldType === "2D" ||
-      m.worldType === "3D") &&
+    (m.worldType === undefined || m.worldType === "2D" || m.worldType === "3D") &&
     (m.vehicle === undefined || typeof m.vehicle === "string") &&
-    (m.droneId === undefined ||
-      (typeof m.droneId === "string" && m.droneId.length <= 128)) &&
-    (m.worldId === undefined ||
-      (typeof m.worldId === "string" && m.worldId.length <= 128)) &&
+    (m.droneId === undefined || (typeof m.droneId === "string" && m.droneId.length <= 128)) &&
+    (m.worldId === undefined || (typeof m.worldId === "string" && m.worldId.length <= 128)) &&
     (m.basemapStyle === undefined ||
       (typeof m.basemapStyle === "string" &&
-        [
-          "satellite",
-          "openstreetmap",
-          "basic",
-          "light",
-          "dark",
-          "daybreak",
-          "overcast",
-        ].includes(m.basemapStyle))) &&
+        ["satellite", "openstreetmap", "basic", "light", "dark", "daybreak", "overcast"].includes(m.basemapStyle))) &&
     (m.missionData === undefined || typeof m.missionData === "string") &&
     (m.terrainLayer === undefined || isMissionTerrainLayer(m.terrainLayer)) &&
     (m.mapSceneLayer === undefined || isMissionMapSceneLayer(m.mapSceneLayer))
@@ -143,10 +122,7 @@ function isValidTimestamp(value: unknown): value is string {
 }
 
 function isMission(value: unknown): value is LibMission {
-  return (
-    isMissionFields(value) &&
-    (value.updatedAt === null || isValidTimestamp(value.updatedAt))
-  );
+  return isMissionFields(value) && (value.updatedAt === null || isValidTimestamp(value.updatedAt));
 }
 
 function isLegacyMission(value: unknown): value is LegacyLibMission {
@@ -173,10 +149,7 @@ function isProject(value: unknown): value is LibProject {
 
 function isDatabase(value: unknown): value is DatabaseShape {
   return (
-    isRecord(value) &&
-    value.version === DB_VERSION &&
-    Array.isArray(value.projects) &&
-    value.projects.every(isProject)
+    isRecord(value) && value.version === DB_VERSION && Array.isArray(value.projects) && value.projects.every(isProject)
   );
 }
 
@@ -187,8 +160,7 @@ function isLegacyProject(value: unknown): value is LegacyLibProject {
     project !== null &&
     typeof project.id === "string" &&
     typeof project.name === "string" &&
-    (project.workspaceId === undefined ||
-      typeof project.workspaceId === "string") &&
+    (project.workspaceId === undefined || typeof project.workspaceId === "string") &&
     Array.isArray(project.missions) &&
     project.missions.every(isLegacyMission)
   );
@@ -196,10 +168,7 @@ function isLegacyProject(value: unknown): value is LegacyLibProject {
 
 function isLegacyDatabase(value: unknown): value is LegacyDatabaseShape {
   return (
-    isRecord(value) &&
-    value.version === 1 &&
-    Array.isArray(value.projects) &&
-    value.projects.every(isLegacyProject)
+    isRecord(value) && value.version === 1 && Array.isArray(value.projects) && value.projects.every(isLegacyProject)
   );
 }
 
@@ -214,9 +183,7 @@ function migrateLegacyProjects(projects: LegacyLibProject[]): LibProject[] {
   }));
 }
 
-function parseSnapshotMetadata(
-  raw: string | undefined,
-): Record<string, unknown> | null {
+function parseSnapshotMetadata(raw: string | undefined): Record<string, unknown> | null {
   if (!raw) return null;
   try {
     const parsed: unknown = JSON.parse(raw) as unknown;
@@ -236,8 +203,7 @@ function seedProjects(): LibProject[] {
         ? {
             ...mission,
             missionData: JSON.stringify(thanhAnMissionSeed),
-            mapSceneLayer:
-              thanhAnMapSceneSeed as unknown as MissionMapSceneLayer,
+            mapSceneLayer: thanhAnMapSceneSeed as unknown as MissionMapSceneLayer,
             terrainLayer: thanhAnTerrainSeed as MissionTerrainLayer,
           }
         : mission.id === "m-local-mwgqzezc-101"
@@ -249,16 +215,14 @@ function seedProjects(): LibProject[] {
             ? {
                 ...mission,
                 missionData: JSON.stringify(satoriniMissionSeed),
-                mapSceneLayer:
-                  santoriniMapSceneSeed as unknown as MissionMapSceneLayer,
+                mapSceneLayer: santoriniMapSceneSeed as unknown as MissionMapSceneLayer,
                 terrainLayer: santoriniTerrainSeed as MissionTerrainLayer,
               }
             : mission.id === BITEXCO_SAMPLE_MISSION_ID
               ? {
                   ...mission,
                   missionData: JSON.stringify(bitexcoMissionSeed),
-                  mapSceneLayer:
-                    bitexcoMapSceneSeed as unknown as MissionMapSceneLayer,
+                  mapSceneLayer: bitexcoMapSceneSeed as unknown as MissionMapSceneLayer,
                   terrainLayer: bitexcoTerrainSeed as MissionTerrainLayer,
                 }
               : mission,
@@ -268,33 +232,22 @@ function seedProjects(): LibProject[] {
 
 function alignSatoriniSeedMission(projects: LibProject[]): LibProject[] {
   const record = findMissionRecord(projects, SATORINI_SAMPLE_MISSION_ID);
-  if (!record?.mission.missionData || !record.mission.mapSceneLayer)
-    return projects;
+  if (!record?.mission.missionData || !record.mission.mapSceneLayer) return projects;
 
   try {
     const snapshot: unknown = JSON.parse(record.mission.missionData);
     if (!isRecord(snapshot) || !isRecord(snapshot.origin)) return projects;
     const origin = snapshot.origin;
     const alreadyAtSample =
-      Math.abs(Number(origin.lat) - record.mission.mapSceneLayer.center.lat) <
-        0.000001 &&
-      Math.abs(Number(origin.lng) - record.mission.mapSceneLayer.center.lon) <
-        0.000001;
+      Math.abs(Number(origin.lat) - record.mission.mapSceneLayer.center.lat) < 0.000001 &&
+      Math.abs(Number(origin.lng) - record.mission.mapSceneLayer.center.lon) < 0.000001;
     if (alreadyAtSample) return projects;
     const hasLegacySeedOrigin =
-      Math.abs(Number(origin.lat) - 36.4071112) < 0.000001 &&
-      Math.abs(Number(origin.lng) - 25.4566637) < 0.000001;
+      Math.abs(Number(origin.lat) - 36.4071112) < 0.000001 && Math.abs(Number(origin.lng) - 25.4566637) < 0.000001;
     if (!hasLegacySeedOrigin) return projects;
 
-    const center = Array.isArray(snapshot.areas)
-      ? snapshot.areas.find(isRecord)?.center
-      : null;
-    if (
-      !isRecord(center) ||
-      typeof center.x !== "number" ||
-      typeof center.y !== "number"
-    )
-      return projects;
+    const center = Array.isArray(snapshot.areas) ? snapshot.areas.find(isRecord)?.center : null;
+    if (!isRecord(center) || typeof center.x !== "number" || typeof center.y !== "number") return projects;
     const offsetX = center.x;
     const offsetY = center.y;
     const shiftCoordinates = (value: unknown): void => {
@@ -322,9 +275,7 @@ function alignSatoriniSeedMission(projects: LibProject[]): LibProject[] {
     return projects.map((project) => ({
       ...project,
       missions: project.missions.map((mission) =>
-        mission.id === SATORINI_SAMPLE_MISSION_ID
-          ? { ...mission, missionData }
-          : mission,
+        mission.id === SATORINI_SAMPLE_MISSION_ID ? { ...mission, missionData } : mission,
       ),
     }));
   } catch {
@@ -336,19 +287,14 @@ function ensureLeevilleMission(projects: LibProject[]): LibProject[] {
   const seedProject = seedProjects().find((project) =>
     project.missions.some((mission) => mission.id === "m-local-mwgqzezc-101"),
   );
-  const seedMission = seedProject?.missions.find(
-    (mission) => mission.id === "m-local-mwgqzezc-101",
-  );
+  const seedMission = seedProject?.missions.find((mission) => mission.id === "m-local-mwgqzezc-101");
   if (!seedProject || !seedMission) return projects;
-  const existing = projects
-    .flatMap((project) => project.missions)
-    .find((mission) => mission.id === seedMission.id);
+  const existing = projects.flatMap((project) => project.missions).find((mission) => mission.id === seedMission.id);
   if (existing) {
     return projects.map((project) => ({
       ...project,
       missions: project.missions.map((mission) => {
-        if (mission.id !== seedMission.id || !mission.missionData)
-          return mission;
+        if (mission.id !== seedMission.id || !mission.missionData) return mission;
         try {
           const current = JSON.parse(mission.missionData) as {
             areas?: Array<Record<string, unknown>>;
@@ -369,31 +315,20 @@ function ensureLeevilleMission(projects: LibProject[]): LibProject[] {
             return mission;
           const seededPitchByArea = new Map(
             seeded.areas.flatMap((area) => {
-              const pitch = (
-                area.reconnaissance as Record<string, unknown> | undefined
-              )?.gimbalPitchDeg;
-              return typeof area.id === "string" && typeof pitch === "number"
-                ? [[area.id, pitch] as const]
-                : [];
+              const pitch = (area.reconnaissance as Record<string, unknown> | undefined)?.gimbalPitchDeg;
+              return typeof area.id === "string" && typeof pitch === "number" ? [[area.id, pitch] as const] : [];
             }),
           );
           const areas = current.areas.map((area) => {
-            const pitch =
-              typeof area.id === "string"
-                ? seededPitchByArea.get(area.id)
-                : undefined;
+            const pitch = typeof area.id === "string" ? seededPitchByArea.get(area.id) : undefined;
             if (pitch === undefined) return area;
-            const reconnaissance =
-              (area.reconnaissance as Record<string, unknown> | undefined) ??
-              {};
+            const reconnaissance = (area.reconnaissance as Record<string, unknown> | undefined) ?? {};
             return {
               ...area,
               reconnaissance: { ...reconnaissance, gimbalPitchDeg: pitch },
             };
           });
-          const seededWorkflowsById = new Map(
-            seeded.aiWorkflows.map((workflow) => [workflow.id, workflow]),
-          );
+          const seededWorkflowsById = new Map(seeded.aiWorkflows.map((workflow) => [workflow.id, workflow]));
           const aiWorkflows = current.aiWorkflows.map((workflow) => {
             const seededWorkflow = seededWorkflowsById.get(workflow.id);
             if (!seededWorkflow) return workflow;
@@ -403,10 +338,7 @@ function ensureLeevilleMission(projects: LibProject[]): LibProject[] {
               objectClass: seededWorkflow.objectClass,
             };
           });
-          const avoids =
-            current.avoids && current.avoids.length > 0
-              ? current.avoids
-              : (seeded.avoids ?? []);
+          const avoids = current.avoids && current.avoids.length > 0 ? current.avoids : (seeded.avoids ?? []);
           return {
             ...mission,
             missionData: JSON.stringify({
@@ -422,22 +354,16 @@ function ensureLeevilleMission(projects: LibProject[]): LibProject[] {
       }),
     }));
   }
-  const ownerProject = projects.find(
-    (project) => project.id === seedProject.id,
-  );
+  const ownerProject = projects.find((project) => project.id === seedProject.id);
   if (!ownerProject) return [...projects, seedProject];
   return projects.map((project) =>
-    project.id === ownerProject.id
-      ? { ...project, missions: [...project.missions, seedMission] }
-      : project,
+    project.id === ownerProject.id ? { ...project, missions: [...project.missions, seedMission] } : project,
   );
 }
 
 function normalizeProjects(projects: LibProject[]): LibProject[] {
   const seededMissionById = new Map(
-    seedProjects().flatMap((project) =>
-      project.missions.map((mission) => [mission.id, mission] as const),
-    ),
+    seedProjects().flatMap((project) => project.missions.map((mission) => [mission.id, mission] as const)),
   );
   return projects.map((project) => ({
     ...project,
@@ -446,52 +372,33 @@ function normalizeProjects(projects: LibProject[]): LibProject[] {
       const seeded = seededMissionById.get(mission.id);
       const snapshot = parseSnapshotMetadata(mission.missionData);
       const snapshotWorldType =
-        snapshot?.worldType === "2D" || snapshot?.worldType === "3D"
-          ? snapshot.worldType
-          : undefined;
-      const snapshotWorld =
-        typeof snapshot?.world === "string" ? snapshot.world : undefined;
-      const snapshotWorldId =
-        typeof snapshot?.worldId === "string" ? snapshot.worldId : undefined;
-      const snapshotVehicle =
-        typeof snapshot?.vehicle === "string" ? snapshot.vehicle : undefined;
-      const snapshotDroneId =
-        typeof snapshot?.droneId === "string" ? snapshot.droneId : undefined;
-      const sharedWith = (
-        mission.sharedWith ?? (seeded ? SAMPLE_SHARED_USERS : [])
-      ).reduce<string[]>((emails, email) => {
-        const normalized = email.trim().toLocaleLowerCase();
-        if (
-          normalized &&
-          !emails.some((current) => current.toLocaleLowerCase() === normalized)
-        )
-          emails.push(email.trim());
-        return emails;
-      }, []);
-      const sharedRoles = sharedWith.reduce<Record<string, SharedMissionRole>>(
-        (roles, email) => {
-          const normalizedEmail = email.toLocaleLowerCase();
-          roles[normalizedEmail] =
-            mission.sharedRoles?.[normalizedEmail] === "editor"
-              ? "editor"
-              : "view-only";
-          return roles;
+        snapshot?.worldType === "2D" || snapshot?.worldType === "3D" ? snapshot.worldType : undefined;
+      const snapshotWorld = typeof snapshot?.world === "string" ? snapshot.world : undefined;
+      const snapshotWorldId = typeof snapshot?.worldId === "string" ? snapshot.worldId : undefined;
+      const snapshotVehicle = typeof snapshot?.vehicle === "string" ? snapshot.vehicle : undefined;
+      const snapshotDroneId = typeof snapshot?.droneId === "string" ? snapshot.droneId : undefined;
+      const sharedWith = (mission.sharedWith ?? (seeded ? SAMPLE_SHARED_USERS : [])).reduce<string[]>(
+        (emails, email) => {
+          const normalized = email.trim().toLocaleLowerCase();
+          if (normalized && !emails.some((current) => current.toLocaleLowerCase() === normalized))
+            emails.push(email.trim());
+          return emails;
         },
-        {},
+        [],
       );
+      const sharedRoles = sharedWith.reduce<Record<string, SharedMissionRole>>((roles, email) => {
+        const normalizedEmail = email.toLocaleLowerCase();
+        roles[normalizedEmail] = mission.sharedRoles?.[normalizedEmail] === "editor" ? "editor" : "view-only";
+        return roles;
+      }, {});
       const cleanMission = { ...mission } as LibMission & {
         editedAgo?: string;
       };
       delete cleanMission.editedAgo;
       return {
         ...cleanMission,
-        updatedAt: isValidTimestamp(mission.updatedAt)
-          ? mission.updatedAt
-          : null,
-        shared:
-          mission.sharedWith === undefined
-            ? mission.shared || sharedWith.length > 0
-            : sharedWith.length > 0,
+        updatedAt: isValidTimestamp(mission.updatedAt) ? mission.updatedAt : null,
+        shared: mission.sharedWith === undefined ? mission.shared || sharedWith.length > 0 : sharedWith.length > 0,
         sharedWith,
         sharedRoles,
         worldType: mission.worldType ?? snapshotWorldType ?? seeded?.worldType,
@@ -516,18 +423,12 @@ export function loadProjects(): LibProject[] {
       const parsed: unknown = JSON.parse(raw) as unknown;
       if (isDatabase(parsed) || isLegacyDatabase(parsed)) {
         const migrated = isLegacyDatabase(parsed);
-        const sourceProjects = migrated
-          ? migrateLegacyProjects(parsed.projects)
-          : parsed.projects;
+        const sourceProjects = migrated ? migrateLegacyProjects(parsed.projects) : parsed.projects;
         const hydratedProjects = alignSatoriniSeedMission(
           ensureLeevilleMission(
             ensureSeededMission(
               ensureSeededMission(
-                ensureSeededMission(
-                  normalizeProjects(sourceProjects),
-                  seedProjects(),
-                  "m-local-mww4lv4v-101",
-                ),
+                ensureSeededMission(normalizeProjects(sourceProjects), seedProjects(), "m-local-mww4lv4v-101"),
                 seedProjects(),
                 SATORINI_SAMPLE_MISSION_ID,
               ),
@@ -576,16 +477,7 @@ export function saveProjects(projects: LibProject[]): boolean {
 export function saveMissionSnapshot(
   missionId: string,
   missionData: string,
-  metadata: Pick<
-    LibMission,
-    | "name"
-    | "world"
-    | "worldType"
-    | "worldId"
-    | "vehicle"
-    | "droneId"
-    | "basemapStyle"
-  >,
+  metadata: Pick<LibMission, "name" | "world" | "worldType" | "worldId" | "vehicle" | "droneId" | "basemapStyle">,
 ): boolean {
   const projects = loadProjects();
   let found = false;

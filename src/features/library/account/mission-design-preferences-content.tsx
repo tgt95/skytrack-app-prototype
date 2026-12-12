@@ -33,30 +33,18 @@ export function MissionDesignPreferencesContent({
 }) {
   const unitSystem = useMeasurementSystem();
   return (
-    <div
-      className="flex min-w-0 flex-col gap-3.5"
-      data-testid="ms-lib-account-preferences-content"
-    >
-      <section
-        className="flex flex-col gap-2"
-        aria-labelledby="map-view-preferences-heading"
-      >
+    <div className="flex min-w-0 flex-col gap-3.5" data-testid="ms-lib-account-preferences-content">
+      <section className="flex flex-col gap-2" aria-labelledby="map-view-preferences-heading">
         <MissionPreferenceSelect
           label="Render quality"
           name="map-render-quality"
           value={preferences.mapRenderQuality}
           options={["performance", "balanced", "high"] as const}
           formatOption={(value) =>
-            value === "performance"
-              ? "Performance"
-              : value === "high"
-                ? "High quality"
-                : "Balanced"
+            value === "performance" ? "Performance" : value === "high" ? "High quality" : "Balanced"
           }
           description="Higher quality sharpens map details and uses more graphics resources."
-          onChange={(mapRenderQuality) =>
-            onChange({ ...preferences, mapRenderQuality })
-          }
+          onChange={(mapRenderQuality) => onChange({ ...preferences, mapRenderQuality })}
         />
       </section>
       <div className="grid grid-cols-1 gap-x-4 gap-y-3.5 sm:grid-cols-2">
@@ -66,18 +54,14 @@ export function MissionDesignPreferencesContent({
           value={preferences.zoomDirection}
           options={["normal", "reversed"] as const}
           formatOption={(value) => (value === "normal" ? "Normal" : "Reversed")}
-          onChange={(zoomDirection) =>
-            onChange({ ...preferences, zoomDirection })
-          }
+          onChange={(zoomDirection) => onChange({ ...preferences, zoomDirection })}
         />
         <MissionPreferenceSelect
           label="Zoom anchor"
           name="zoom-anchor"
           value={preferences.zoomAnchor}
           options={["cursor", "center"] as const}
-          formatOption={(value) =>
-            value === "cursor" ? "Cursor" : "Map center"
-          }
+          formatOption={(value) => (value === "cursor" ? "Cursor" : "Map center")}
           onChange={(zoomAnchor) => onChange({ ...preferences, zoomAnchor })}
         />
         <MissionPreferenceSelect
@@ -134,23 +118,17 @@ export function MissionDesignPreferencesContent({
           <PreferenceRow
             title="Waypoint labels"
             checked={preferences.showWaypointLabels}
-            onCheckedChange={(showWaypointLabels) =>
-              onChange({ ...preferences, showWaypointLabels })
-            }
+            onCheckedChange={(showWaypointLabels) => onChange({ ...preferences, showWaypointLabels })}
           />
           <PreferenceRow
             title="Route distances"
             checked={preferences.showRouteDistances}
-            onCheckedChange={(showRouteDistances) =>
-              onChange({ ...preferences, showRouteDistances })
-            }
+            onCheckedChange={(showRouteDistances) => onChange({ ...preferences, showRouteDistances })}
           />
           <PreferenceRow
             title="Area scan lanes"
             checked={preferences.showAreaScanLanes}
-            onCheckedChange={(showAreaScanLanes) =>
-              onChange({ ...preferences, showAreaScanLanes })
-            }
+            onCheckedChange={(showAreaScanLanes) => onChange({ ...preferences, showAreaScanLanes })}
           />
         </div>
       </div>
@@ -178,15 +156,8 @@ function MissionPreferenceSelect<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <Field.Root
-      name={name}
-      className={`ms-field flex flex-col gap-1 ${className ?? ""}`}
-    >
-      <Field.Label
-        className="text-sm font-medium text-foreground"
-        nativeLabel={false}
-        render={<div />}
-      >
+    <Field.Root name={name} className={`ms-field flex flex-col gap-1 ${className ?? ""}`}>
+      <Field.Label className="text-sm font-medium text-foreground" nativeLabel={false} render={<div />}>
         {label}
       </Field.Label>
       <Select<T>
@@ -203,12 +174,7 @@ function MissionPreferenceSelect<T extends string>({
           <SelectIcon />
         </SelectTrigger>
         <SelectPortal>
-          <SelectPositioner
-            side="bottom"
-            align="start"
-            sideOffset={4}
-            className="z-[2147483647]"
-          >
+          <SelectPositioner side="bottom" align="start" sideOffset={4} className="z-[2147483647]">
             <SelectPopup>
               <SelectList>
                 {options.map((option) => (
@@ -223,9 +189,7 @@ function MissionPreferenceSelect<T extends string>({
         </SelectPortal>
       </Select>
       {description ? (
-        <Field.Description className="text-xs text-muted-foreground">
-          {description}
-        </Field.Description>
+        <Field.Description className="text-xs text-muted-foreground">{description}</Field.Description>
       ) : null}
     </Field.Root>
   );
@@ -264,9 +228,7 @@ function MissionPreferenceNumber({
         return undefined;
       }}
     >
-      <Field.Label className="text-sm font-medium text-foreground">
-        {label}
-      </Field.Label>
+      <Field.Label className="text-sm font-medium text-foreground">{label}</Field.Label>
       <Field.Control
         type="number"
         min={min}
@@ -282,10 +244,7 @@ function MissionPreferenceNumber({
         className="flex h-10 w-full min-w-0 self-stretch rounded-(--radius) border border-input bg-background px-3 py-1 text-foreground shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring) data-invalid:border-destructive"
       />
       {description ? (
-        <Field.Description
-          id={`${name}-description`}
-          className="text-xs text-muted-foreground"
-        >
+        <Field.Description id={`${name}-description`} className="text-xs text-muted-foreground">
           {description}
         </Field.Description>
       ) : null}
@@ -306,18 +265,10 @@ function PreferenceRow({
   const id = `mission-pref-${title.toLowerCase().replace(/[^a-z0-9]+/gu, "-")}`;
   return (
     <div className="flex min-h-11 items-center justify-between gap-4 border-b border-b-border">
-      <label
-        htmlFor={id}
-        className="cursor-pointer text-[0.8125rem] font-medium"
-      >
+      <label htmlFor={id} className="cursor-pointer text-[0.8125rem] font-medium">
         {title}
       </label>
-      <Switch
-        id={id}
-        checked={checked}
-        onCheckedChange={onCheckedChange}
-        aria-label={title}
-      >
+      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} aria-label={title}>
         <SwitchThumb />
       </Switch>
     </div>

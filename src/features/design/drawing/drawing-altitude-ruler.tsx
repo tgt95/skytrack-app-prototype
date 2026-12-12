@@ -4,12 +4,7 @@
    the selected waypoint. 0–500 m, 0.5 m step, default 2.0 m. */
 
 import { type CSSProperties, useRef, useState } from "react";
-import {
-  clampSnapRuler,
-  RULER_MAX,
-  RULER_MIN,
-  RULER_STEP,
-} from "./drawing-altitude-utils";
+import { clampSnapRuler, RULER_MAX, RULER_MIN, RULER_STEP } from "./drawing-altitude-utils";
 import {
   distanceFromDisplay,
   distanceToDisplay,
@@ -34,10 +29,7 @@ export function DrawingAltitudeRuler({
   const trackRef = useRef<HTMLDivElement>(null);
   const displayValue = distanceToDisplay(value, unitSystem);
   const shown = text ?? displayValue.toFixed(1);
-  const pct = Math.min(
-    100,
-    Math.max(0, ((value - RULER_MIN) / (RULER_MAX - RULER_MIN)) * 100),
-  );
+  const pct = Math.min(100, Math.max(0, ((value - RULER_MIN) / (RULER_MAX - RULER_MIN)) * 100));
   const badgeBottom = `clamp(12px, ${pct}%, calc(100% - 12px))`;
 
   const valueFromClientY = (clientY: number): number | null => {
@@ -66,13 +58,9 @@ export function DrawingAltitudeRuler({
   };
 
   const stepCommit = (delta: number) => {
-    const anchorDisplay =
-      text !== null && text.trim() !== "" ? Number(text) : displayValue;
+    const anchorDisplay = text !== null && text.trim() !== "" ? Number(text) : displayValue;
     const next = clampSnapRuler(
-      distanceFromDisplay(
-        (Number.isFinite(anchorDisplay) ? anchorDisplay : displayValue) + delta,
-        unitSystem,
-      ),
+      distanceFromDisplay((Number.isFinite(anchorDisplay) ? anchorDisplay : displayValue) + delta, unitSystem),
     );
     onCommit(next);
     return distanceToDisplay(next, unitSystem);
@@ -99,25 +87,17 @@ export function DrawingAltitudeRuler({
   const onKnobKeyDown = (e: React.KeyboardEvent) => {
     let next: number | null = null;
     if (e.key === "ArrowUp" || e.key === "ArrowRight")
-      next = clampSnapRuler(
-        distanceFromDisplay(displayValue + displayStep, unitSystem),
-      );
+      next = clampSnapRuler(distanceFromDisplay(displayValue + displayStep, unitSystem));
     else if (e.key === "ArrowDown" || e.key === "ArrowLeft")
-      next = clampSnapRuler(
-        distanceFromDisplay(displayValue - displayStep, unitSystem),
-      );
+      next = clampSnapRuler(distanceFromDisplay(displayValue - displayStep, unitSystem));
     else if (e.key === "Home") next = RULER_MIN;
     else if (e.key === "End") next = RULER_MAX;
-    else if (e.key === "PageUp")
-      next = clampSnapRuler(distanceFromDisplay(displayValue + 5, unitSystem));
-    else if (e.key === "PageDown")
-      next = clampSnapRuler(distanceFromDisplay(displayValue - 5, unitSystem));
+    else if (e.key === "PageUp") next = clampSnapRuler(distanceFromDisplay(displayValue + 5, unitSystem));
+    else if (e.key === "PageDown") next = clampSnapRuler(distanceFromDisplay(displayValue - 5, unitSystem));
     if (next === null) return;
     e.preventDefault();
     onCommit(next);
-    onAnnounce(
-      `Drawing altitude ${formatDistance(next, unitSystem)}. Future geometry only.`,
-    );
+    onAnnounce(`Drawing altitude ${formatDistance(next, unitSystem)}. Future geometry only.`);
   };
 
   const onInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -147,10 +127,7 @@ export function DrawingAltitudeRuler({
       role="group"
       aria-label={`Drawing altitude in ${unit}, 0 to ${distanceToDisplay(RULER_MAX, unitSystem)} in ${displayStep} ${unit} steps`}
     >
-      <div
-        className=" relative flex-[1_1_auto] flex flex-row items-stretch gap-1.5 min-h-0"
-        data-testid="ms-alt-body"
-      >
+      <div className=" relative flex-[1_1_auto] flex flex-row items-stretch gap-1.5 min-h-0" data-testid="ms-alt-body">
         <div
           className=" [@media_(max-width:_61.25rem)]:basis-16.5 relative grow-0 shrink-0 basis-19.5 min-h-0 pointer-events-none"
           data-testid="ms-alt-badge-slot"

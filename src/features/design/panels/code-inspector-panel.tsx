@@ -1,10 +1,5 @@
 import { Button } from "skytrack-ui/button";
-import {
-  CodeBlock,
-  CodeBlockActions,
-  CodeBlockHeader,
-  CodeBlockTitle,
-} from "skytrack-ui/code-block";
+import { CodeBlock, CodeBlockActions, CodeBlockHeader, CodeBlockTitle } from "skytrack-ui/code-block";
 import {
   Select,
   SelectIcon,
@@ -59,14 +54,8 @@ export default function CodeInspectorPanel({
     >
       <CodeBlock className="flex-[1_1_auto] min-h-0 min-w-0">
         <CodeBlockHeader className="gap-3 py-3" data-testid="ms-python-head">
-          <CodeBlockTitle className="h6">
-            {codeLang === "json" ? "Mission JSON" : "Mission script"}
-          </CodeBlockTitle>
-          <CodeBlockActions
-            className="gap-2"
-            role="group"
-            aria-label="Mission script actions"
-          >
+          <CodeBlockTitle className="h6">{codeLang === "json" ? "Mission JSON" : "Mission script"}</CodeBlockTitle>
+          <CodeBlockActions className="gap-2" role="group" aria-label="Mission script actions">
             <Select<"python" | "json">
               items={[
                 { value: "python", label: "Python" },
@@ -165,10 +154,8 @@ export default function CodeInspectorPanel({
                 className="ms-python-limit m-0 py-1.75 px-2.5 border-t border-t-border text-muted-foreground text-[0.6875rem] leading-[1.4]"
                 id="ms-json-hint"
               >
-                Mission JSON round-trips the visual mission, including generated
-                Area/Avoid provenance. Applying valid JSON updates the visual
-                route and can be undone. Invalid JSON leaves the mission
-                unchanged.
+                Mission JSON round-trips the visual mission, including generated Area/Avoid provenance. Applying valid
+                JSON updates the visual route and can be undone. Invalid JSON leaves the mission unchanged.
               </p>
             </>
           ) : (

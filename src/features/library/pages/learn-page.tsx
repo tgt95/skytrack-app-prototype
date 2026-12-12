@@ -1,21 +1,10 @@
 import { ArrowSquareOutIcon, BookOpenIcon } from "@phosphor-icons/react";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyMedia,
-  EmptyTitle,
-} from "skytrack-ui/empty";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
 import { PageHeader } from "skytrack-ui/page-header";
-import {
-  LibraryCardFrame,
-  LibraryPageLayout,
-} from "@/features/library/cards/library-presentation.tsx";
+import { LibraryCardFrame, LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 import { LibraryCardThumbnail } from "@/ui/components/library-card-thumbnail";
-import {
-  DEV_SCENARIO_IDS,
-  useDevScenarioEnabled,
-} from "@/shared/dev-scenario-state";
+import { DEV_SCENARIO_IDS, useDevScenarioEnabled } from "@/shared/dev-scenario-state";
 
 const LEARN_URL = "https://getskytrack.com/help/category/get-builders-insights";
 const LEARN_FEATURED = {
@@ -25,33 +14,22 @@ const LEARN_FEATURED = {
 };
 
 export default function LearnPage() {
-  const libraryEmptyStateEnabled = useDevScenarioEnabled(
-    DEV_SCENARIO_IDS.libraryEmptyState,
-  );
+  const libraryEmptyStateEnabled = useDevScenarioEnabled(DEV_SCENARIO_IDS.libraryEmptyState);
 
   return (
     <LibraryPageLayout
       titleId="ms-lib-learn-page-title"
       header={
-        <div
-          className="sticky top-0 z-20 border-b border-border bg-card"
-          data-testid="ms-lib-page-header-row"
-        >
+        <div className="sticky top-0 z-20 border-b border-border bg-card" data-testid="ms-lib-page-header-row">
           <PageHeader
             className="ms-lib-page-header flex flex-col gap-2 px-6 pb-0 pt-5 border-b-0"
             title={
-              <span
-                id="ms-lib-learn-page-title"
-                data-testid="ms-lib-page-header-copy"
-              >
+              <span id="ms-lib-learn-page-title" data-testid="ms-lib-page-header-copy">
                 Learn
               </span>
             }
           />
-          <div
-            className="px-6 pb-4"
-            data-testid="ms-lib-page-header-description"
-          >
+          <div className="px-6 pb-4" data-testid="ms-lib-page-header-description">
             <p className="ms-lib-sub mt-1 mx-0 mb-0 text-sm text-muted-foreground">
               Guides from the SkyTrack help center open in a new tab.
             </p>
@@ -67,9 +45,7 @@ export default function LearnPage() {
           <EmptyTitle role="heading" aria-level={2}>
             No learning resources available
           </EmptyTitle>
-          <EmptyDescription>
-            Learning resources will appear here.
-          </EmptyDescription>
+          <EmptyDescription>Learning resources will appear here.</EmptyDescription>
         </Empty>
       ) : (
         <div
@@ -83,20 +59,11 @@ export default function LearnPage() {
                 id: "open",
                 label: "Open",
                 group: "primary",
-                onSelect: () =>
-                  window.open(
-                    LEARN_FEATURED.url,
-                    "_blank",
-                    "noopener,noreferrer",
-                  ),
+                onSelect: () => window.open(LEARN_FEATURED.url, "_blank", "noopener,noreferrer"),
               },
             ]}
             thumbnail={
-              <LibraryCardThumbnail
-                className="text-(--primary)"
-                fallbackArtworkKind="folder"
-                aria-hidden="true"
-              >
+              <LibraryCardThumbnail className="text-(--primary)" fallbackArtworkKind="folder" aria-hidden="true">
                 <BookOpenIcon className="w-11 h-11 opacity-[0.85]" />
               </LibraryCardThumbnail>
             }
@@ -107,11 +74,7 @@ export default function LearnPage() {
                 target="_blank"
                 rel="noreferrer"
               >
-                {LEARN_FEATURED.title}{" "}
-                <ArrowSquareOutIcon
-                  aria-hidden="true"
-                  className="w-3 h-3 align-[-1px]"
-                />
+                {LEARN_FEATURED.title} <ArrowSquareOutIcon aria-hidden="true" className="w-3 h-3 align-[-1px]" />
               </a>
             }
             metadata={LEARN_FEATURED.desc}
@@ -124,16 +87,11 @@ export default function LearnPage() {
                 id: "open",
                 label: "Open",
                 group: "primary",
-                onSelect: () =>
-                  window.open(LEARN_URL, "_blank", "noopener,noreferrer"),
+                onSelect: () => window.open(LEARN_URL, "_blank", "noopener,noreferrer"),
               },
             ]}
             thumbnail={
-              <LibraryCardThumbnail
-                className="text-(--primary)"
-                fallbackArtworkKind="folder"
-                aria-hidden="true"
-              >
+              <LibraryCardThumbnail className="text-(--primary)" fallbackArtworkKind="folder" aria-hidden="true">
                 <BookOpenIcon className="w-11 h-11 opacity-[0.85]" />
               </LibraryCardThumbnail>
             }
@@ -144,11 +102,7 @@ export default function LearnPage() {
                 target="_blank"
                 rel="noreferrer"
               >
-                SkyTrack help center{" "}
-                <ArrowSquareOutIcon
-                  aria-hidden="true"
-                  className="w-3 h-3 align-[-1px]"
-                />
+                SkyTrack help center <ArrowSquareOutIcon aria-hidden="true" className="w-3 h-3 align-[-1px]" />
               </a>
             }
             metadata="Browse guides for planning and flying missions."

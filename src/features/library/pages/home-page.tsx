@@ -1,12 +1,7 @@
 import { useState } from "react";
 import { CaretRightIcon, PlusIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyMedia,
-  EmptyTitle,
-} from "skytrack-ui/empty";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
 import { PageHeader } from "skytrack-ui/page-header";
 import { LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
@@ -20,17 +15,11 @@ import {
   missionThumbnail,
 } from "@/features/library/cards/mission-card-content";
 import { resolveMissionWorldAssetId } from "@/features/library/cards/mission-world-asset";
-import {
-  LibraryCardThumbnail,
-  LibraryCardThumbnailArtwork,
-} from "@/ui/components/library-card-thumbnail";
+import { LibraryCardThumbnail, LibraryCardThumbnailArtwork } from "@/ui/components/library-card-thumbnail";
 import { Badge } from "skytrack-ui/badge";
 import { getTemplateThumbnail } from "@/features/library/cards/template-thumbnails.ts";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
-import type {
-  LibMission,
-  LibTemplate,
-} from "@/features/library/database/store";
+import type { LibMission, LibTemplate } from "@/features/library/database/store";
 
 type MissionEntry = {
   projectId: string;
@@ -41,31 +30,11 @@ type MissionEntry = {
 };
 
 const HOME_GREETINGS = {
-  morning: [
-    "Good morning",
-    "Morning, ready to plan?",
-    "A fresh day, a fresh flight plan",
-  ],
-  noon: [
-    "Hello, midday planner",
-    "Ready for a midday mission?",
-    "Hope your day is taking off",
-  ],
-  afternoon: [
-    "Good afternoon",
-    "Ready to chart the rest of your day?",
-    "Your next mission starts here",
-  ],
-  evening: [
-    "Good evening",
-    "Settling in for an evening mission?",
-    "A good evening to plan what’s next",
-  ],
-  lateNight: [
-    "Up late planning?",
-    "The night is yours to map out",
-    "One last flight plan for today?",
-  ],
+  morning: ["Good morning", "Morning, ready to plan?", "A fresh day, a fresh flight plan"],
+  noon: ["Hello, midday planner", "Ready for a midday mission?", "Hope your day is taking off"],
+  afternoon: ["Good afternoon", "Ready to chart the rest of your day?", "Your next mission starts here"],
+  evening: ["Good evening", "Settling in for an evening mission?", "A good evening to plan what’s next"],
+  lateNight: ["Up late planning?", "The night is yours to map out", "One last flight plan for today?"],
 } as const;
 
 function getHomeGreeting(username: string) {
@@ -146,9 +115,7 @@ export function HomePage({
             <EmptyTitle role="heading" aria-level={2}>
               No recent missions
             </EmptyTitle>
-            <EmptyDescription>
-              Missions in your workspaces will appear here.
-            </EmptyDescription>
+            <EmptyDescription>Missions in your workspaces will appear here.</EmptyDescription>
           </Empty>
         ) : (
           <div
@@ -159,35 +126,20 @@ export function HomePage({
             {missions.slice(0, 5).map((entry) => {
               const mission = entry.mission;
               const testId = `ms-lib-recent-${mission.id}`;
-              const onOpen = () =>
-                cardHandlers.openMission(
-                  entry.projectId,
-                  entry.project,
-                  mission.id,
-                );
+              const onOpen = () => cardHandlers.openMission(entry.projectId, entry.project, mission.id);
               const worldAssetId = resolveMissionWorldAssetId(mission, worlds);
-              const crumb = missionProjectCrumb(
-                entry,
-                cardHandlers.switchWorkspace,
-                () => cardHandlers.openProject(entry.projectId),
+              const crumb = missionProjectCrumb(entry, cardHandlers.switchWorkspace, () =>
+                cardHandlers.openProject(entry.projectId),
               );
               return (
                 <LibraryCardFrame
                   key={mission.id}
                   label={mission.name}
                   testId={testId}
-                  actions={getMissionCardActions(
-                    entry.projectId,
-                    entry.project,
-                    mission,
-                    cardHandlers,
-                  )}
+                  actions={getMissionCardActions(entry.projectId, entry.project, mission, cardHandlers)}
                   starred={mission.starred}
                   onToggleStar={
-                    mission.viewOnly
-                      ? undefined
-                      : () =>
-                          cardHandlers.toggleStar(entry.projectId, mission.id)
+                    mission.viewOnly ? undefined : () => cardHandlers.toggleStar(entry.projectId, mission.id)
                   }
                   onOpen={onOpen}
                   thumbnail={
@@ -212,11 +164,7 @@ export function HomePage({
                   }
                   titleBefore={crumb}
                   title={mission.name}
-                  titleAside={
-                    mission.viewOnly ? (
-                      <Badge className="rounded-(--radius)" count="View only" />
-                    ) : null
-                  }
+                  titleAside={mission.viewOnly ? <Badge className="rounded-(--radius)" count="View only" /> : null}
                   metadata={missionMetadata(mission)}
                   footerClassName="ms-lib-card-footer mt-auto flex items-center justify-between gap-2 pt-1"
                   footer={missionFooter(currentUserName, mission.updatedAt)}
@@ -250,9 +198,7 @@ export function HomePage({
             <EmptyTitle role="heading" aria-level={2}>
               No templates available
             </EmptyTitle>
-            <EmptyDescription>
-              Mission templates will appear here.
-            </EmptyDescription>
+            <EmptyDescription>Mission templates will appear here.</EmptyDescription>
           </Empty>
         ) : (
           <div
@@ -295,10 +241,7 @@ export function HomePage({
                           className="absolute inset-0 block size-full object-cover rounded-(--radius)"
                         />
                       ) : (
-                        <LibraryCardThumbnailArtwork
-                          kind="mission"
-                          className="h-full aspect-auto"
-                        />
+                        <LibraryCardThumbnailArtwork kind="mission" className="h-full aspect-auto" />
                       )}
                     </LibraryCardThumbnail>
                   }

@@ -28,27 +28,15 @@ export function AvatarLabel({
   avatarWrapper?: (avatar: ReactNode) => ReactNode;
 }) {
   const avatar = (
-    <Avatar
-      aria-hidden="true"
-      className={avatarClassName}
-      data-testid={avatarTestId}
-    >
+    <Avatar aria-hidden="true" className={avatarClassName} data-testid={avatarTestId}>
       {imageSrc ? <AvatarImage src={imageSrc} alt="" /> : null}
-      <AvatarFallback className={fallbackClassName}>
-        {initials ?? getNameInitials(label)}
-      </AvatarFallback>
+      <AvatarFallback className={fallbackClassName}>{initials ?? getNameInitials(label)}</AvatarFallback>
     </Avatar>
   );
   const avatarContent = avatarWrapper ? (
     avatarWrapper(avatar)
   ) : avatarLabel ? (
-    <span
-      role="img"
-      aria-label={avatarLabel}
-      title={avatarLabel}
-      tabIndex={0}
-      className="inline-flex shrink-0"
-    >
+    <span role="img" aria-label={avatarLabel} title={avatarLabel} tabIndex={0} className="inline-flex shrink-0">
       {avatar}
     </span>
   ) : (

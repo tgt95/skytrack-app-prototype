@@ -28,10 +28,7 @@ import {
   type DroneOnboardingData,
   type DroneSensorProfile,
 } from "@/domain/drone-onboarding";
-import {
-  newDroneProfile,
-  type WorkspaceDroneProfile,
-} from "@/features/library/database/drone-store";
+import { newDroneProfile, type WorkspaceDroneProfile } from "@/features/library/database/drone-store";
 import {
   DroneGeometryFields,
   DronePayloadFields,
@@ -41,15 +38,8 @@ import {
 import { DroneOnboardingFields } from "./drone-onboarding-fields";
 import { DronePreviewPanel } from "./drone-preview-panel";
 import { DroneArchetypeContext } from "./preview/drone-preview";
-import {
-  DroneFlightTuningFields,
-  DroneManualPidFields,
-} from "./drone-tuning-fields";
-import {
-  applyQuadArchetype,
-  resolveQuadArchetypeShape,
-  type QuadArchetypeId,
-} from "./quad-drone-archetypes";
+import { DroneFlightTuningFields, DroneManualPidFields } from "./drone-tuning-fields";
+import { applyQuadArchetype, resolveQuadArchetypeShape, type QuadArchetypeId } from "./quad-drone-archetypes";
 import { readDroneProfileImport } from "./drone-profile-import";
 
 const CLASS_SIZE_SPECS: Record<
@@ -134,10 +124,7 @@ const CLASS_SIZE_SPECS: Record<
   },
 };
 
-function geometryForBlankClass(
-  sizeClass: DroneSizeClass,
-  currentGeometry: DroneGeometry,
-) {
+function geometryForBlankClass(sizeClass: DroneSizeClass, currentGeometry: DroneGeometry) {
   const classSpec = CLASS_SIZE_SPECS[sizeClass];
 
   return {
@@ -155,13 +142,7 @@ function geometryForBlankClass(
   };
 }
 
-type EditorTab =
-  | "geometry"
-  | "payloads"
-  | "calibration"
-  | "appearance"
-  | "flight-tuning"
-  | "manual-pid";
+type EditorTab = "geometry" | "payloads" | "calibration" | "appearance" | "flight-tuning" | "manual-pid";
 const EDITOR_TABS: readonly EditorTab[] = [
   "geometry",
   "payloads",
@@ -191,39 +172,25 @@ export default function DroneProfileEditorPage({
   onSave: (profile: WorkspaceDroneProfile) => void;
 }) {
   const [draft, setDraft] = useState<WorkspaceDroneProfile | null>(profile);
-  const [geometry, setGeometry] = useState<DroneGeometry>(
-    profile?.geometry ?? DEFAULT_DRONE_GEOMETRY,
-  );
-  const [lastValidGeometry, setLastValidGeometry] = useState<DroneGeometry>(
-    () => {
-      const initial = profile?.geometry ?? DEFAULT_DRONE_GEOMETRY;
-      return Object.keys(validateDroneGeometry(initial)).length === 0
-        ? initial
-        : DEFAULT_DRONE_GEOMETRY;
-    },
-  );
+  const [geometry, setGeometry] = useState<DroneGeometry>(profile?.geometry ?? DEFAULT_DRONE_GEOMETRY);
+  const [lastValidGeometry, setLastValidGeometry] = useState<DroneGeometry>(() => {
+    const initial = profile?.geometry ?? DEFAULT_DRONE_GEOMETRY;
+    return Object.keys(validateDroneGeometry(initial)).length === 0 ? initial : DEFAULT_DRONE_GEOMETRY;
+  });
   const [tab, setTab] = useState<EditorTab>("geometry");
   const [view, setView] = useState<"isometric" | "top" | "front">("isometric");
-  const [appearanceGlbSourceBytes, setAppearanceGlbSourceBytes] =
-    useState<Uint8Array | null>(null);
-  const [appearanceGlbRotationDegrees, setAppearanceGlbRotationDegrees] =
-    useState(90);
+  const [appearanceGlbSourceBytes, setAppearanceGlbSourceBytes] = useState<Uint8Array | null>(null);
+  const [appearanceGlbRotationDegrees, setAppearanceGlbRotationDegrees] = useState(90);
   const [resetKey, setResetKey] = useState(0);
   const [formError, setFormError] = useState("");
   const [archetypeId, setArchetypeId] = useState<QuadArchetypeId>(() => {
-    return (
-      resolveQuadArchetypeShape(profile?.profileCode ?? "") ??
-      (mode === "create" ? "blank-legacy" : "custom")
-    );
+    return resolveQuadArchetypeShape(profile?.profileCode ?? "") ?? (mode === "create" ? "blank-legacy" : "custom");
   });
   const [classSize, setClassSize] = useState<DroneSizeClass>("large");
-  const [profileSource, setProfileSource] =
-    useState<DroneProfileSource>("custom");
+  const [profileSource, setProfileSource] = useState<DroneProfileSource>("custom");
   const [hasCustomEdits, setHasCustomEdits] = useState(false);
-  const [pendingArchetypeId, setPendingArchetypeId] =
-    useState<QuadArchetypeId | null>(null);
-  const [pendingProfileSource, setPendingProfileSource] =
-    useState<DroneProfileSource | null>(null);
+  const [pendingArchetypeId, setPendingArchetypeId] = useState<QuadArchetypeId | null>(null);
+  const [pendingProfileSource, setPendingProfileSource] = useState<DroneProfileSource | null>(null);
 
   useEffect(() => {
     setDraft(profile);
@@ -236,8 +203,7 @@ export default function DroneProfileEditorPage({
     setAppearanceGlbSourceBytes(null);
     setAppearanceGlbRotationDegrees(90);
     setArchetypeId(
-      resolveQuadArchetypeShape(profile?.profileCode ?? "") ??
-        (mode === "create" ? "blank-legacy" : "custom"),
+      resolveQuadArchetypeShape(profile?.profileCode ?? "") ?? (mode === "create" ? "blank-legacy" : "custom"),
     );
     setClassSize("large");
     setProfileSource("custom");
@@ -246,26 +212,14 @@ export default function DroneProfileEditorPage({
     setPendingProfileSource(null);
   }, [profile]);
 
-  const geometryErrors = useMemo(
-    () => validateDroneGeometry(geometry),
-    [geometry],
-  );
+  const geometryErrors = useMemo(() => validateDroneGeometry(geometry), [geometry]);
   const geometryValid = Object.keys(geometryErrors).length === 0;
   const previewGeometry = geometryValid ? geometry : lastValidGeometry;
   const massKg = droneGeometryMass(previewGeometry);
-  const payloadMassKg = getDronePayloads(previewGeometry).reduce(
-    (sum, payload) => sum + payload.massKg,
-    0,
-  );
+  const payloadMassKg = getDronePayloads(previewGeometry).reduce((sum, payload) => sum + payload.massKg, 0);
   const thrustRatio = droneGeometryThrustRatio(previewGeometry);
-  const archetypeShape = useMemo(
-    () => resolveQuadArchetypeShape(draft?.profileCode ?? ""),
-    [draft?.profileCode],
-  );
-  const previewShape =
-    mode === "create" && archetypeId === "blank-legacy"
-      ? "blank-legacy"
-      : archetypeShape;
+  const archetypeShape = useMemo(() => resolveQuadArchetypeShape(draft?.profileCode ?? ""), [draft?.profileCode]);
+  const previewShape = mode === "create" && archetypeId === "blank-legacy" ? "blank-legacy" : archetypeShape;
 
   if (!draft) return null;
 
@@ -292,8 +246,7 @@ export default function DroneProfileEditorPage({
     setHasCustomEdits(true);
     const next = { ...geometry, ...patch };
     setGeometry(next);
-    if (Object.keys(validateDroneGeometry(next)).length === 0)
-      setLastValidGeometry(next);
+    if (Object.keys(validateDroneGeometry(next)).length === 0) setLastValidGeometry(next);
     setFormError("");
   };
   const addSensor = () => {
@@ -319,15 +272,11 @@ export default function DroneProfileEditorPage({
   };
   const removeSensor = (id: string) =>
     patchOnboarding({
-      sensors: (draft.onboarding?.sensors ?? []).filter(
-        (sensor) => sensor.id !== id,
-      ),
+      sensors: (draft.onboarding?.sensors ?? []).filter((sensor) => sensor.id !== id),
     });
   const patchSensor = (sensor: DroneSensorProfile) =>
     patchOnboarding({
-      sensors: (draft.onboarding?.sensors ?? []).map((current) =>
-        current.id === sensor.id ? sensor : current,
-      ),
+      sensors: (draft.onboarding?.sensors ?? []).map((current) => (current.id === sensor.id ? sensor : current)),
     });
   const applyStartingProfile = (nextArchetypeId: QuadArchetypeId) => {
     if (!draft) return;
@@ -340,8 +289,7 @@ export default function DroneProfileEditorPage({
             onboarding: structuredClone(DEFAULT_DRONE_ONBOARDING_DATA),
           };
     nextProfile.appearanceMode = draft.appearanceMode ?? "generated-8-bit";
-    nextProfile.appearanceGlbThumbnailDataUrl =
-      draft.appearanceGlbThumbnailDataUrl;
+    nextProfile.appearanceGlbThumbnailDataUrl = draft.appearanceGlbThumbnailDataUrl;
     nextProfile.appearanceGlbFileName = draft.appearanceGlbFileName;
     const nextGeometry = nextProfile.geometry ?? { ...DEFAULT_DRONE_GEOMETRY };
     setDraft(nextProfile);
@@ -437,10 +385,7 @@ export default function DroneProfileEditorPage({
     setResetKey((key) => key + 1);
   };
   const submit = () => {
-    if (
-      draft.appearanceMode === "imported-glb" &&
-      !draft.appearanceGlbThumbnailDataUrl
-    ) {
+    if (draft.appearanceMode === "imported-glb" && !draft.appearanceGlbThumbnailDataUrl) {
       setTab("appearance");
       setFormError("Choose a GLB model before saving this appearance.");
       return;
@@ -448,20 +393,14 @@ export default function DroneProfileEditorPage({
     if (!draft.name.trim()) {
       setTab("geometry");
       setFormError("Enter a drone name before saving.");
-      window.requestAnimationFrame(() =>
-        document.querySelector<HTMLInputElement>("#ms-drone-name")?.focus(),
-      );
+      window.requestAnimationFrame(() => document.querySelector<HTMLInputElement>("#ms-drone-name")?.focus());
       return;
     }
     if (!geometryValid) {
-      const hasPayloadErrors = Object.keys(geometryErrors).some((key) =>
-        key.startsWith("payload."),
-      );
+      const hasPayloadErrors = Object.keys(geometryErrors).some((key) => key.startsWith("payload."));
       setTab(hasPayloadErrors ? "payloads" : "geometry");
       setFormError("Fix the highlighted geometry fields before saving.");
-      window.requestAnimationFrame(() =>
-        document.querySelector<HTMLElement>("[aria-invalid='true']")?.focus(),
-      );
+      window.requestAnimationFrame(() => document.querySelector<HTMLElement>("[aria-invalid='true']")?.focus());
       return;
     }
     onSave({
@@ -473,8 +412,7 @@ export default function DroneProfileEditorPage({
     });
   };
 
-  const pageTitle =
-    mode === "create" ? "Add drone" : `Edit ${profile?.name ?? draft.name}`;
+  const pageTitle = mode === "create" ? "Add drone" : `Edit ${profile?.name ?? draft.name}`;
 
   return (
     <Tabs
@@ -493,10 +431,7 @@ export default function DroneProfileEditorPage({
             className="sticky top-0 z-20 p-6 pb-0"
             data-testid="ms-drone-editor-header"
             title={
-              <span
-                id="ms-drone-editor-title"
-                data-testid="ms-lib-page-header-copy"
-              >
+              <span id="ms-drone-editor-title" data-testid="ms-lib-page-header-copy">
                 {pageTitle}
               </span>
             }
@@ -506,11 +441,7 @@ export default function DroneProfileEditorPage({
                 data-testid="ms-lib-page-header-actions"
               >
                 {formError && (
-                  <span
-                    role="status"
-                    aria-live="polite"
-                    className="text-sm text-destructive"
-                  >
+                  <span role="status" aria-live="polite" className="text-sm text-destructive">
                     {formError}
                   </span>
                 )}
@@ -543,12 +474,8 @@ export default function DroneProfileEditorPage({
               errors={geometryErrors}
               onPatch={patchGeometry}
               onPatchProfile={patchDraft}
-              onProfileSourceChange={
-                mode === "create" ? handleProfileSourceChange : undefined
-              }
-              onArchetypeChange={
-                mode === "create" ? requestStartingProfile : undefined
-              }
+              onProfileSourceChange={mode === "create" ? handleProfileSourceChange : undefined}
+              onArchetypeChange={mode === "create" ? requestStartingProfile : undefined}
               onClassSizeChange={mode === "create" ? applyClassSize : undefined}
               onImportProfile={mode === "create" ? importProfile : undefined}
             />
@@ -580,9 +507,7 @@ export default function DroneProfileEditorPage({
                 patchGeometry(
                   withDronePayloads(
                     geometry,
-                    getDronePayloads(geometry).filter(
-                      (_payload, payloadIndex) => payloadIndex !== index,
-                    ),
+                    getDronePayloads(geometry).filter((_payload, payloadIndex) => payloadIndex !== index),
                   ),
                 )
               }
@@ -591,9 +516,7 @@ export default function DroneProfileEditorPage({
                   withDronePayloads(
                     geometry,
                     getDronePayloads(geometry).map((payload, payloadIndex) =>
-                      payloadIndex === index
-                        ? { ...payload, ...patch }
-                        : payload,
+                      payloadIndex === index ? { ...payload, ...patch } : payload,
                     ),
                   ),
                 )
@@ -630,9 +553,7 @@ export default function DroneProfileEditorPage({
               onRemoveSensor={removeSensor}
               onPatchSensor={patchSensor}
               appearanceMode={draft.appearanceMode ?? "generated-8-bit"}
-              appearanceGlbThumbnailDataUrl={
-                draft.appearanceGlbThumbnailDataUrl
-              }
+              appearanceGlbThumbnailDataUrl={draft.appearanceGlbThumbnailDataUrl}
               appearanceGlbFileName={draft.appearanceGlbFileName}
               appearanceGlbSourceBytes={appearanceGlbSourceBytes}
               appearanceGlbRotationDegrees={appearanceGlbRotationDegrees}
@@ -662,16 +583,11 @@ export default function DroneProfileEditorPage({
             />
           </TabsPanel>
           <TabsPanel value="flight-tuning" className="flex flex-col gap-4 p-6">
-            <DroneFlightTuningFields
-              currentStep={mode === "create" ? 0 : hasCustomEdits ? 1 : 2}
-            />
+            <DroneFlightTuningFields currentStep={mode === "create" ? 0 : hasCustomEdits ? 1 : 2} />
           </TabsPanel>
           <TabsPanel value="manual-pid" className="flex flex-col gap-4 p-6">
             <DroneManualPidFields
-              gains={
-                draft.onboarding?.manualPid ??
-                DEFAULT_DRONE_ONBOARDING_DATA.manualPid
-              }
+              gains={draft.onboarding?.manualPid ?? DEFAULT_DRONE_ONBOARDING_DATA.manualPid}
               onChange={(manualPid) => patchOnboarding({ manualPid })}
             />
           </TabsPanel>
@@ -679,9 +595,7 @@ export default function DroneProfileEditorPage({
         <DroneArchetypeContext.Provider value={previewShape}>
           <DronePreviewPanel
             geometry={previewGeometry}
-            sensors={
-              draft.onboarding?.sensors ?? DEFAULT_DRONE_ONBOARDING_DATA.sensors
-            }
+            sensors={draft.onboarding?.sensors ?? DEFAULT_DRONE_ONBOARDING_DATA.sensors}
             geometryValid={geometryValid}
             massKg={massKg}
             payloadMassKg={payloadMassKg}
@@ -711,14 +625,11 @@ export default function DroneProfileEditorPage({
             <AlertDialogHeader>
               <AlertDialogTitle>Replace the current draft?</AlertDialogTitle>
               <AlertDialogDescription>
-                The selected starting profile will replace your current form
-                values.
+                The selected starting profile will replace your current form values.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogClose render={<Button variant="outline" />}>
-                Keep editing
-              </AlertDialogClose>
+              <AlertDialogClose render={<Button variant="outline" />}>Keep editing</AlertDialogClose>
               <Button
                 onClick={() => {
                   if (pendingProfileSource === "class") {
@@ -726,11 +637,9 @@ export default function DroneProfileEditorPage({
                     applyClassSize("large");
                   } else if (pendingArchetypeId) {
                     applyStartingProfile(pendingArchetypeId);
-                    if (pendingProfileSource)
-                      setProfileSource(pendingProfileSource);
+                    if (pendingProfileSource) setProfileSource(pendingProfileSource);
                   }
-                  if (pendingProfileSource === "custom")
-                    setProfileSource(pendingProfileSource);
+                  if (pendingProfileSource === "custom") setProfileSource(pendingProfileSource);
                   setPendingArchetypeId(null);
                   setPendingProfileSource(null);
                 }}

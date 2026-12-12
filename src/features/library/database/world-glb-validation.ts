@@ -4,9 +4,7 @@ export interface ValidatedWorldGlbFile {
 }
 
 /** Reads a selected GLB and validates its glTF 2.0 binary header. */
-export async function readAndValidateWorldGlbFile(
-  file: File,
-): Promise<ValidatedWorldGlbFile> {
+export async function readAndValidateWorldGlbFile(file: File): Promise<ValidatedWorldGlbFile> {
   if (!file || typeof file.arrayBuffer !== "function") {
     throw new Error("A valid File instance must be provided to prepareWorldGlbAsset.");
   }

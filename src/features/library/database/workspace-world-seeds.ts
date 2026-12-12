@@ -1,12 +1,6 @@
-import {
-  DEFAULT_WORKSPACE_ID,
-  WORKSPACES,
-} from "@/features/library/workspace/workspace-data.ts";
+import { DEFAULT_WORKSPACE_ID, WORKSPACES } from "@/features/library/workspace/workspace-data.ts";
 import { BUNDLED_WORLD_ASSETS } from "./bundled-world-assets";
-import type {
-  WorkspaceResourceState,
-  WorkspaceWorldRecord,
-} from "./workspace-resources-store";
+import type { WorkspaceResourceState, WorkspaceWorldRecord } from "./workspace-resources-store";
 
 function slug(value: string): string {
   return value
@@ -48,9 +42,7 @@ const LEGACY_SAMPLE_WORLD_FIXTURES = [
   })),
 ];
 
-export function migrateLegacySampleWorlds(
-  state: WorkspaceResourceState,
-): WorkspaceResourceState | null {
+export function migrateLegacySampleWorlds(state: WorkspaceResourceState): WorkspaceResourceState | null {
   const replacedWorkspaceIds = new Set<string>();
   const retainedWorlds = state.worlds.filter((world) => {
     const fixture = LEGACY_SAMPLE_WORLD_FIXTURES.find(
@@ -100,28 +92,19 @@ export function removeBundledWorldSeedsFromUnseededWorkspaces(
 ): WorkspaceResourceState | null {
   const retainedWorlds = state.worlds.filter((world) => {
     if (world.workspaceId === DEFAULT_WORKSPACE_ID) return true;
-    const bundledSeed = BUNDLED_WORLD_ASSETS.map((asset) =>
-      makeBundledSampleWorld(world.workspaceId, asset),
-    ).find((seed) => seed.id === world.id);
+    const bundledSeed = BUNDLED_WORLD_ASSETS.map((asset) => makeBundledSampleWorld(world.workspaceId, asset)).find(
+      (seed) => seed.id === world.id,
+    );
     if (!bundledSeed) return true;
     const seedKeys = Object.keys(bundledSeed) as (keyof WorkspaceWorldRecord)[];
-    return (
-      Object.keys(world).length !== seedKeys.length ||
-      !seedKeys.every((key) => world[key] === bundledSeed[key])
-    );
+    return Object.keys(world).length !== seedKeys.length || !seedKeys.every((key) => world[key] === bundledSeed[key]);
   });
 
-  return retainedWorlds.length === state.worlds.length
-    ? null
-    : { ...state, worlds: retainedWorlds };
+  return retainedWorlds.length === state.worlds.length ? null : { ...state, worlds: retainedWorlds };
 }
 
 export function bundledSampleWorlds() {
-  return WORKSPACES.filter(
-    (workspace) => workspace.id === DEFAULT_WORKSPACE_ID,
-  ).flatMap((workspace) =>
-    BUNDLED_WORLD_ASSETS.map((asset) =>
-      makeBundledSampleWorld(workspace.id, asset),
-    ),
+  return WORKSPACES.filter((workspace) => workspace.id === DEFAULT_WORKSPACE_ID).flatMap((workspace) =>
+    BUNDLED_WORLD_ASSETS.map((asset) => makeBundledSampleWorld(workspace.id, asset)),
   );
 }

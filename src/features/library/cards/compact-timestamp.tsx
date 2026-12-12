@@ -17,9 +17,7 @@ export function CompactTimestamp({ updatedAt }: { updatedAt: string | null }) {
 
   return (
     <time
-      dateTime={
-        Number.isFinite(timestamp) ? (updatedAt ?? undefined) : undefined
-      }
+      dateTime={Number.isFinite(timestamp) ? (updatedAt ?? undefined) : undefined}
       aria-label={fullDate}
       title={fullDate}
       className="whitespace-nowrap text-right text-sm text-muted-foreground"

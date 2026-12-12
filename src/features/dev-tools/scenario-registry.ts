@@ -20,9 +20,7 @@ import worldSyncFailed from "./scenarios/world-sync-failed/definition";
 import worldEditBadSpawn from "./scenarios/world-edit-bad-spawn/definition";
 import type { DevScenarioDefinition } from "./types";
 
-function registerScenarios(
-  scenarios: readonly DevScenarioDefinition[],
-): readonly DevScenarioDefinition[] {
+function registerScenarios(scenarios: readonly DevScenarioDefinition[]): readonly DevScenarioDefinition[] {
   const ids = new Set<string>();
 
   for (const scenario of scenarios) {
@@ -30,9 +28,7 @@ function registerScenarios(
       throw new Error(`Duplicate Dev Tool scenario ID: ${scenario.id}`);
     }
     if (scenario.scope.kind === "route" && !scenario.scope.routeId.trim()) {
-      throw new Error(
-        `Route Dev Tool scenario "${scenario.id}" must name a route ID.`,
-      );
+      throw new Error(`Route Dev Tool scenario "${scenario.id}" must name a route ID.`);
     }
     ids.add(scenario.id);
   }
@@ -66,17 +62,11 @@ export const ROUTE_DEV_SCENARIOS = registerScenarios([
   aiModelsNoCategoryResultsScenario,
 ]);
 
-export const DEV_SCENARIOS = registerScenarios([
-  ...GLOBAL_DEV_SCENARIOS,
-  ...ROUTE_DEV_SCENARIOS,
-]);
+export const DEV_SCENARIOS = registerScenarios([...GLOBAL_DEV_SCENARIOS, ...ROUTE_DEV_SCENARIOS]);
 
-export function getRouteDevScenarios(
-  routeId: string | null,
-): readonly DevScenarioDefinition[] {
+export function getRouteDevScenarios(routeId: string | null): readonly DevScenarioDefinition[] {
   if (!routeId) return [];
   return ROUTE_DEV_SCENARIOS.filter(
-    (scenario) =>
-      scenario.scope.kind === "route" && scenario.scope.routeId === routeId,
+    (scenario) => scenario.scope.kind === "route" && scenario.scope.routeId === routeId,
   );
 }

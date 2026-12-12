@@ -3,8 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const source = (relativePath) =>
-  fs.readFileSync(path.join(__dirname, "..", relativePath), "utf8");
+const source = (relativePath) => fs.readFileSync(path.join(__dirname, "..", relativePath), "utf8");
 
 test("Studio shell keeps scene composition and delegates inspector and footer boundaries", () => {
   const shell = source("src/ui/layout/page-layout.tsx");
@@ -24,15 +23,9 @@ test("inspector adapter accepts focused hook slices and retains draft commit rul
   assert.match(inspector, /type InspectorDrawingState = Pick</);
   assert.match(inspector, /type InspectorCommands = Pick</);
   assert.doesNotMatch(inspector, /StudioShellProps/);
-  assert.match(
-    inspector,
-    /Math\.round\(Math\.max\(drawing\.drawingAltM, mission\.takeoffAltM\) \* 10\) \/ 10/,
-  );
-  assert.match(
-    inspector,
-    /drawing\.pending\.length >= 3 && isValidRing\(drawing\.pending\)/,
-  );
-  assert.match(inspector, /\) >= 0\.5/);
+  assert.match(inspector, /Math\.round\(Math\.max\(drawing\.drawingAltM, mission\.takeoffAltM\) \* 10\) \/ 10/);
+  assert.match(inspector, /drawing\.pending\.length >= 3 && isValidRing\(drawing\.pending\)/);
+  assert.match(inspector, /\)\s*>=\s*0\.5/);
   assert.match(inspector, /visible=\{ui\.appTab === "plan" && ui\.rightOpen\}/);
 });
 

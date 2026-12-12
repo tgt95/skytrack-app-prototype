@@ -1,10 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyMedia,
-  EmptyTitle,
-} from "skytrack-ui/empty";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
 
 export function MissionInsightsEmptyState({
   title,

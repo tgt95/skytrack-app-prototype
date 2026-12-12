@@ -4,8 +4,7 @@ export function useDialogFocusReturn() {
   const focusReturnRef = useRef<HTMLElement | null>(null);
   const openWithFocusReturn = useCallback((open: () => void) => {
     const activeElement = globalThis.document.activeElement;
-    focusReturnRef.current =
-      activeElement instanceof HTMLElement ? activeElement : null;
+    focusReturnRef.current = activeElement instanceof HTMLElement ? activeElement : null;
     open();
   }, []);
 

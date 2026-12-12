@@ -1,11 +1,5 @@
 import { NumberField, NumberFieldInput } from "skytrack-ui/number-field";
-import {
-  Slider,
-  SliderControl,
-  SliderIndicator,
-  SliderThumb,
-  SliderTrack,
-} from "skytrack-ui/slider";
+import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "skytrack-ui/slider";
 
 export interface SliderFieldProps {
   label: string;
@@ -17,34 +11,14 @@ export interface SliderFieldProps {
   onChange: (value: number) => void;
 }
 
-export default function SliderField({
-  label,
-  value,
-  min,
-  max,
-  step,
-  unit,
-  onChange,
-}: SliderFieldProps) {
+export default function SliderField({ label, value, min, max, step, unit, onChange }: SliderFieldProps) {
   return (
-    <div
-      className=" flex flex-col gap-1 mb-2"
-      data-testid="ms-slider-field"
-    >
-      <div
-        className=" text-xs font-medium text-foreground"
-        data-testid="ms-slider-label"
-      >
+    <div className=" flex flex-col gap-1 mb-2" data-testid="ms-slider-field">
+      <div className=" text-xs font-medium text-foreground" data-testid="ms-slider-label">
         {label}
       </div>
-      <div
-        className=" flex items-center gap-2 w-full"
-        data-testid="ms-slider-row"
-      >
-        <div
-          className=" flex-[1_1_auto] flex items-center min-w-0"
-          data-testid="ms-slider-track-wrap"
-        >
+      <div className=" flex items-center gap-2 w-full" data-testid="ms-slider-row">
+        <div className=" flex-[1_1_auto] flex items-center min-w-0" data-testid="ms-slider-track-wrap">
           <Slider
             value={value}
             min={min}
@@ -71,8 +45,7 @@ export default function SliderField({
             step={step}
             className="w-full"
             onValueChange={(next) => {
-              if (typeof next === "number" && Number.isFinite(next))
-                onChange(Math.min(max, Math.max(min, next)));
+              if (typeof next === "number" && Number.isFinite(next)) onChange(Math.min(max, Math.max(min, next)));
             }}
           >
             <NumberFieldInput aria-label={`${label} ${unit}`} />

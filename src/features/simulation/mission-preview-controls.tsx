@@ -1,11 +1,5 @@
 import { Button } from "skytrack-ui/button";
-import {
-  Slider,
-  SliderControl,
-  SliderIndicator,
-  SliderThumb,
-  SliderTrack,
-} from "skytrack-ui/slider";
+import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "skytrack-ui/slider";
 import { Switch, SwitchThumb } from "skytrack-ui/switch";
 import {
   Select,
@@ -72,11 +66,7 @@ export default function MissionPreviewControls({
         Show photo scan demonstration
       </label>
 
-      <div
-        className=" flex items-center gap-4 flex-wrap"
-        role="region"
-        aria-label="Route playback"
-      >
+      <div className=" flex items-center gap-4 flex-wrap" role="region" aria-label="Route playback">
         <Button
           type="button"
           variant="outline"
@@ -88,17 +78,8 @@ export default function MissionPreviewControls({
         >
           {playing ? "Pause" : "Play"}
         </Button>
-        <div
-          className=" flex-[1_1_auto] min-w-0"
-          data-testid="ms-preview-scrub"
-        >
-          <Slider
-            value={scrub}
-            min={0}
-            max={1000}
-            step={1}
-            onValueChange={onScrubChange}
-          >
+        <div className=" flex-[1_1_auto] min-w-0" data-testid="ms-preview-scrub">
+          <Slider value={scrub} min={0} max={1000} step={1} onValueChange={onScrubChange}>
             <SliderControl>
               <SliderTrack>
                 <SliderIndicator />
@@ -116,17 +97,11 @@ export default function MissionPreviewControls({
             value={String(speed)}
             onValueChange={(next: unknown) => {
               const parsed = Number(next);
-              if (
-                SPEED_OPTIONS.some((option) => option.value === String(next)) &&
-                Number.isFinite(parsed)
-              )
+              if (SPEED_OPTIONS.some((option) => option.value === String(next)) && Number.isFinite(parsed))
                 onSpeedChange(parsed);
             }}
           >
-            <SelectTrigger
-              aria-label="Preview playback speed"
-              className=" min-w-19"
-            >
+            <SelectTrigger aria-label="Preview playback speed" className=" min-w-19">
               <SelectValue />
               <SelectIcon />
             </SelectTrigger>

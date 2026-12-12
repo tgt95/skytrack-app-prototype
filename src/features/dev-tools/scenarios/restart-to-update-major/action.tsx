@@ -1,33 +1,14 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import {
-  CheckIcon,
-  DownloadSimpleIcon,
-  WarningCircleIcon,
-} from "@phosphor-icons/react";
+import { CheckIcon, DownloadSimpleIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
-import {
-  Progress,
-  ProgressIndicator,
-  ProgressLabel,
-  ProgressTrack,
-  ProgressValue,
-} from "skytrack-ui/progress";
+import { Progress, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue } from "skytrack-ui/progress";
 import { Spinner } from "@/components/ui/spinner";
 import type { DevScenarioActionProps } from "@/features/dev-tools/types";
-import {
-  DEV_SCENARIO_IDS,
-  useDevScenarioControls,
-} from "@/shared/dev-scenario-state";
+import { DEV_SCENARIO_IDS, useDevScenarioControls } from "@/shared/dev-scenario-state";
 import skyTrackLogoFull from "@/assets/skytrack-logo-full.svg?raw";
 
-type UpdatePhase =
-  | "required"
-  | "downloading"
-  | "installing"
-  | "update-ready"
-  | "restarting"
-  | "error";
+type UpdatePhase = "required" | "downloading" | "installing" | "update-ready" | "restarting" | "error";
 
 function SkeletonBar({ className }: { className: string }) {
   return (
@@ -40,19 +21,14 @@ function SkeletonBar({ className }: { className: string }) {
 
 function UpdateLibrarySkeleton() {
   return (
-    <div
-      aria-hidden="true"
-      className="absolute inset-x-0 bottom-0 top-16 overflow-hidden bg-background"
-    >
+    <div aria-hidden="true" className="absolute inset-x-0 bottom-0 top-16 overflow-hidden bg-background">
       <div className="flex h-full">
         <aside className="hidden w-60 shrink-0 flex-col gap-5 border-r border-border bg-card p-6 sm:flex">
           <SkeletonBar className="mb-2 h-7 w-36" />
           {Array.from({ length: 7 }, (_, index) => (
             <div className="flex items-center gap-3" key={index}>
               <SkeletonBar className="size-4 rounded-sm" />
-              <SkeletonBar
-                className={`h-4 ${index % 3 === 0 ? "w-32" : "w-24"}`}
-              />
+              <SkeletonBar className={`h-4 ${index % 3 === 0 ? "w-32" : "w-24"}`} />
             </div>
           ))}
         </aside>
@@ -65,10 +41,7 @@ function UpdateLibrarySkeleton() {
           </div>
           <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {Array.from({ length: 6 }, (_, index) => (
-              <div
-                className="overflow-hidden rounded-(--radius) border border-border bg-card p-3"
-                key={index}
-              >
+              <div className="overflow-hidden rounded-(--radius) border border-border bg-card p-3" key={index}>
                 <SkeletonBar className="h-36 w-full sm:h-44" />
                 <SkeletonBar className="mt-4 h-5 w-3/4" />
                 <SkeletonBar className="mt-3 h-4 w-1/2" />
@@ -81,14 +54,11 @@ function UpdateLibrarySkeleton() {
   );
 }
 
-export default function RestartToUpdateMajorAction({
-  onAnnounce,
-}: DevScenarioActionProps) {
+export default function RestartToUpdateMajorAction({ onAnnounce }: DevScenarioActionProps) {
   const [phase, setPhase] = useState<UpdatePhase>("required");
   const [progressValue, setProgressValue] = useState(5);
   const { setScenarioEnabled } = useDevScenarioControls();
-  const isPending =
-    phase === "downloading" || phase === "installing" || phase === "restarting";
+  const isPending = phase === "downloading" || phase === "installing" || phase === "restarting";
 
   useEffect(() => {
     const appRoot = document.getElementById("root");
@@ -179,11 +149,7 @@ export default function RestartToUpdateMajorAction({
             : phase === "installing"
               ? "Installing update…"
               : "Downloading update…";
-  const showProgress = [
-    "downloading",
-    "installing",
-    "restarting",
-  ].includes(phase);
+  const showProgress = ["downloading", "installing", "restarting"].includes(phase);
   const progressLabel =
     phase === "downloading"
       ? "Downloading SkyTrack update"
@@ -192,20 +158,12 @@ export default function RestartToUpdateMajorAction({
         : phase === "restarting"
           ? "Restarting SkyTrack"
           : "Update ready";
-  const displayedProgress =
-    phase === "downloading"
-      ? progressValue
-      : phase === "installing"
-        ? null
-        : 100;
+  const displayedProgress = phase === "downloading" ? progressValue : phase === "installing" ? null : 100;
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex flex-col bg-background">
       <UpdateLibrarySkeleton />
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 top-16 bg-background/70 backdrop-blur-sm"
-      />
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 top-16 bg-background/70 backdrop-blur-sm" />
       <header className="relative z-10 flex h-16 shrink-0 items-center justify-between border-b border-border bg-card px-6">
         <span
           aria-label="SkyTrack"
@@ -244,12 +202,7 @@ export default function RestartToUpdateMajorAction({
               <DownloadSimpleIcon aria-hidden="true" className="size-8" />
             )}
           </span>
-          <div
-            aria-label={title}
-            aria-live="polite"
-            className="h3"
-            id="major-update-title"
-          >
+          <div aria-label={title} aria-live="polite" className="h3" id="major-update-title">
             {Array.from(title).map((character, index) => (
               <span
                 aria-hidden="true"
@@ -267,19 +220,12 @@ export default function RestartToUpdateMajorAction({
               </span>
             ))}
           </div>
-          <p
-            aria-live="polite"
-            className="mt-2 text-base text-muted-foreground"
-            id="major-update-description"
-          >
+          <p aria-live="polite" className="mt-2 text-base text-muted-foreground" id="major-update-description">
             {description}
           </p>
 
           {showProgress ? (
-            <Progress
-              className="mt-8 w-full grid-cols-1 gap-y-2"
-              value={displayedProgress}
-            >
+            <Progress className="mt-8 w-full grid-cols-1 gap-y-2" value={displayedProgress}>
               <ProgressLabel className="sr-only">{progressLabel}</ProgressLabel>
               <ProgressTrack className="col-span-1 h-1.5">
                 <ProgressIndicator />

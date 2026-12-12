@@ -1,9 +1,4 @@
-import {
-  useCallback,
-  type Dispatch,
-  type MutableRefObject,
-  type SetStateAction,
-} from "react";
+import { useCallback, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
 import {
   WORLDS,
   countDetours,
@@ -13,10 +8,7 @@ import {
   type SceneTool,
   type StudioMission,
 } from "@/domain/mission-model";
-import {
-  recomputeGeneratedMission,
-  refreshAvoidDetours,
-} from "@/domain/mission-generation";
+import { recomputeGeneratedMission, refreshAvoidDetours } from "@/domain/mission-generation";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 import type { MissionWorldOption } from "./studio-dialogs";
 import type {
@@ -86,9 +78,7 @@ export function useMissionCommands({
 }: UseMissionCommandsArgs) {
   const detourNote = useCallback((out: StudioMission): string => {
     const count = countDetours(out);
-    return count > 0
-      ? ` Includes ${count} generated avoid-detour waypoint${count === 1 ? "" : "s"}.`
-      : "";
+    return count > 0 ? ` Includes ${count} generated avoid-detour waypoint${count === 1 ? "" : "s"}.` : "";
   }, []);
 
   const panelEdits = useMissionPanelEdits({
@@ -100,12 +90,7 @@ export function useMissionCommands({
     panelPreviewBaseRef,
     say,
   });
-  const {
-    updateMissionFromPanel,
-    previewMissionFromPanel,
-    commitPanelPreview,
-    cancelPanelPreview,
-  } = panelEdits;
+  const { updateMissionFromPanel, previewMissionFromPanel, commitPanelPreview, cancelPanelPreview } = panelEdits;
   const waypointCommands = useMissionWaypointCommands({
     mission,
     setSelection,
@@ -148,12 +133,7 @@ export function useMissionCommands({
     say,
     detourNote,
   });
-  const {
-    onScenePoint,
-    onAvoidHeightChange,
-    finishPending,
-    closePendingShape,
-  } = drawingCommands;
+  const { onScenePoint, onAvoidHeightChange, finishPending, closePendingShape } = drawingCommands;
 
   const deleteSelection = useCallback(() => {
     if (!selection) return;
@@ -175,9 +155,7 @@ export function useMissionCommands({
               type: "area",
               id: selection.id,
             }),
-            waypoints: mission.waypoints.filter(
-              (wp) => wp.generatedByArea !== selection.id,
-            ),
+            waypoints: mission.waypoints.filter((wp) => wp.generatedByArea !== selection.id),
           },
           mission,
         ),
@@ -208,18 +186,11 @@ export function useMissionCommands({
 
   const onSelectWorld = useCallback(
     (worldId: string) => {
-      const selected = missionWorldOptions.find(
-        (world) => world.id === worldId,
-      );
+      const selected = missionWorldOptions.find((world) => world.id === worldId);
       if (!selected) return;
       const nextWorldId =
-        selected.status === "Legacy"
-          ? mission.worldId === selected.id
-            ? mission.worldId
-            : undefined
-          : selected.id;
-      if (selected.name === mission.world && nextWorldId === mission.worldId)
-        return;
+        selected.status === "Legacy" ? (mission.worldId === selected.id ? mission.worldId : undefined) : selected.id;
+      if (selected.name === mission.world && nextWorldId === mission.worldId) return;
       updateMissionFromPanel(
         { ...mission, world: selected.name, worldId: nextWorldId },
         `World set to ${selected.name}.`,
@@ -284,8 +255,7 @@ export function useMissionCommands({
     (id: string) => {
       const waypoint = mission.waypoints.find((item) => item.id === id);
       if (!waypoint) return;
-      if (!waypoint.generatedByArea && !waypoint.generatedByAvoid)
-        setSelection({ kind: "waypoint", id });
+      if (!waypoint.generatedByArea && !waypoint.generatedByAvoid) setSelection({ kind: "waypoint", id });
       removeWaypointById(id);
     },
     [mission.waypoints, removeWaypointById, setSelection],
@@ -303,9 +273,7 @@ export function useMissionCommands({
                 type: "area",
                 id,
               }),
-              waypoints: mission.waypoints.filter(
-                (waypoint) => waypoint.generatedByArea !== id,
-              ),
+              waypoints: mission.waypoints.filter((waypoint) => waypoint.generatedByArea !== id),
             },
             mission,
           ),
@@ -332,16 +300,12 @@ export function useMissionCommands({
       if (kind === "area")
         commit({
           ...mission,
-          areas: mission.areas.map((area) =>
-            area.id === id ? { ...area, label } : area,
-          ),
+          areas: mission.areas.map((area) => (area.id === id ? { ...area, label } : area)),
         });
       else
         commit({
           ...mission,
-          avoids: mission.avoids.map((zone) =>
-            zone.id === id ? { ...zone, label } : zone,
-          ),
+          avoids: mission.avoids.map((zone) => (zone.id === id ? { ...zone, label } : zone)),
         });
     },
     [commit, mission],

@@ -51,12 +51,7 @@ export function AIWorkflowModelSelection({
     <FieldRoot name={`ai-model-${workflowId}`}>
       <div className="flex flex-row items-center justify-between gap-3 w-full">
         <FieldLabel className="min-w-0">AI model</FieldLabel>
-        <Button
-          className="shrink-0 p-0! h-auto!"
-          size="sm"
-          variant="link"
-          onClick={onManageAIModels}
-        >
+        <Button className="shrink-0 p-0! h-auto!" size="sm" variant="link" onClick={onManageAIModels}>
           Manage models
         </Button>
       </div>
@@ -80,11 +75,7 @@ export function AIWorkflowModelSelection({
                     <SelectItemIndicator />
                     <SelectItemText>
                       {model.name}
-                      {model.origin === "skytrack"
-                        ? " · SkyTrack"
-                        : model.origin === "user-upload"
-                          ? " · You"
-                          : ""}
+                      {model.origin === "skytrack" ? " · SkyTrack" : model.origin === "user-upload" ? " · You" : ""}
                     </SelectItemText>
                   </SelectItem>
                 ))}

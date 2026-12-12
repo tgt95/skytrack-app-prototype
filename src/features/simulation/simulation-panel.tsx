@@ -13,11 +13,7 @@ import {
   StopIcon,
 } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyTitle,
-} from "skytrack-ui/empty";
+import { Empty, EmptyDescription, EmptyTitle } from "skytrack-ui/empty";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "skytrack-ui/tabs";
 import { Switch, SwitchThumb } from "skytrack-ui/switch";
 import SimulationDetails from "./simulation-details";
@@ -25,15 +21,8 @@ import { SimulationSettingsForm } from "./simulation-settings-form";
 import { InspectorField } from "@/features/design/controls/inspector-field";
 import { WindEnvironmentSettingsSubpage } from "@/features/design/panels/wind-environment-settings-subpage";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
-import {
-  formatMeasurementText,
-  useMeasurementSystem,
-} from "@/shared/measurement-units";
-import {
-  windEnvironmentOf,
-  type StudioMission,
-  type WindEnvironmentSettings,
-} from "@/domain/mission-model";
+import { formatMeasurementText, useMeasurementSystem } from "@/shared/measurement-units";
+import { windEnvironmentOf, type StudioMission, type WindEnvironmentSettings } from "@/domain/mission-model";
 import type { WindVisualizationMode } from "@/features/simulation/wind-visualization";
 import {
   type SimEventItem,
@@ -141,8 +130,7 @@ export default function SimulationPanel(props: SimulationPanelProps) {
 
   const running = status === "running";
   const paused = status === "paused";
-  const ended =
-    status === "completed" || status === "aborted" || status === "failed";
+  const ended = status === "completed" || status === "aborted" || status === "failed";
 
   useEffect(() => {
     if (!windSettingsOpen) return;
@@ -173,23 +161,21 @@ export default function SimulationPanel(props: SimulationPanelProps) {
   return (
     <div className="ms-inspector flex flex-col gap-0" data-testid="ms-sim-panel">
       {!plan ? (
-        <section className="ms-card border border-border rounded-(--radius) bg-background p-3 flex flex-col gap-2" role="status">
+        <section
+          className="ms-card border border-border rounded-(--radius) bg-background p-3 flex flex-col gap-2"
+          role="status"
+        >
           <div className="text-sm font-semibold">Simulation locked</div>
           <p className="ms-hint m-0 text-xs text-muted-foreground">{gateReason ?? "Add mission logic first."}</p>
         </section>
       ) : (
-        <Tabs
-          value={activeTab}
-          onValueChange={(v: unknown) => onTabChange(String(v))}
-        >
+        <Tabs value={activeTab} onValueChange={(v: unknown) => onTabChange(String(v))}>
           <div className="ms-pane-head sticky top-0 bg-card z-2 in-[.ms-inspector]:bg-card">
             <div className="ms-pane-tabs flex items-center justify-between gap-2 p-3 min-h-16 border-b border-border">
               <TabsList variant="filled" aria-label="Simulation views">
                 <TabsTab value="details">Mission details</TabsTab>
                 <TabsTab value="events">Events</TabsTab>
-                {showConsole ? (
-                  <TabsTab value="console">Console</TabsTab>
-                ) : null}
+                {showConsole ? <TabsTab value="console">Console</TabsTab> : null}
               </TabsList>
             </div>
           </div>
@@ -200,10 +186,7 @@ export default function SimulationPanel(props: SimulationPanelProps) {
               aria-label="Simulation settings"
               data-testid="ms-sim-settings"
             >
-              <div
-                className="flex items-center gap-1"
-                data-testid="ms-sim-settings-head"
-              >
+              <div className="flex items-center gap-1" data-testid="ms-sim-settings-head">
                 <h3 className="h6 m-0">Simulation settings</h3>
                 <Button
                   size="icon-xs"
@@ -218,19 +201,11 @@ export default function SimulationPanel(props: SimulationPanelProps) {
                   size="icon-xs"
                   variant="ghost"
                   aria-expanded={settingsOpen}
-                  aria-label={
-                    settingsOpen
-                      ? "Collapse simulation settings"
-                      : "Expand simulation settings"
-                  }
+                  aria-label={settingsOpen ? "Collapse simulation settings" : "Expand simulation settings"}
                   data-testid="ms-sim-settings-toggle"
                   onClick={() => onSettingsOpenChange(!settingsOpen)}
                 >
-                  {settingsOpen ? (
-                    <CaretUpIcon aria-hidden="true" />
-                  ) : (
-                    <CaretDownIcon aria-hidden="true" />
-                  )}
+                  {settingsOpen ? <CaretUpIcon aria-hidden="true" /> : <CaretDownIcon aria-hidden="true" />}
                 </Button>
               </div>
               {settingsOpen ? (
@@ -240,10 +215,7 @@ export default function SimulationPanel(props: SimulationPanelProps) {
                     maxSeq={mission.waypoints.length}
                     onChange={onSettingsChange}
                   />
-                  <InspectorField
-                    label="Wind environment"
-                    labelId="ms-wind-enabled-label"
-                  >
+                  <InspectorField label="Wind environment" labelId="ms-wind-enabled-label">
                     <div className="flex w-full items-center justify-between gap-3">
                       <Switch
                         checked={windEnvironment.enabled}
@@ -302,28 +274,23 @@ export default function SimulationPanel(props: SimulationPanelProps) {
                     No events yet
                   </EmptyTitle>
                   <EmptyDescription>
-                    Events appear here during a run — waypoint arrivals,
-                    actions, and return home.
+                    Events appear here during a run — waypoint arrivals, actions, and return home.
                   </EmptyDescription>
                 </Empty>
               </div>
             ) : (
-              <ol
-                className=" [list-style:none] m-0 p-3 flex flex-col gap-1"
-                aria-label="Simulation events"
-              >
+              <ol className=" [list-style:none] m-0 p-3 flex flex-col gap-1" aria-label="Simulation events">
                 {fired.map((ev, i) => (
                   <li key={`${ev.t}-${i}`}>
                     <button
                       type="button"
                       className=" w-full flex gap-2 items-baseline text-left text-sm bg-(--background) text-foreground border border-border rounded-(--radius) py-1.5 px-2 cursor-pointer [&:hover]:bg-(--accent) focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-1"
                       onClick={() => onSelectEvent(ev)}
-                      aria-label={`Focus ${formatMeasurementText(
-                        ev.label,
-                        unitSystem,
-                      )}`}
+                      aria-label={`Focus ${formatMeasurementText(ev.label, unitSystem)}`}
                     >
-                      <span className="ms-event-t flex-[0_0_auto] [font-variant-numeric:tabular-nums] text-muted-foreground">{ev.t.toFixed(1)}s</span>
+                      <span className="ms-event-t flex-[0_0_auto] [font-variant-numeric:tabular-nums] text-muted-foreground">
+                        {ev.t.toFixed(1)}s
+                      </span>
                       <span>{formatMeasurementText(ev.label, unitSystem)}</span>
                     </button>
                   </li>
@@ -346,7 +313,9 @@ export default function SimulationPanel(props: SimulationPanelProps) {
                 >
                   {log.map((line, i) => (
                     <li key={i} data-testid="ms-console-line">
-                      <span className="ms-event-t flex-[0_0_auto] [font-variant-numeric:tabular-nums] text-muted-foreground">[{line.t.toFixed(1)}s]</span>{" "}
+                      <span className="ms-event-t flex-[0_0_auto] [font-variant-numeric:tabular-nums] text-muted-foreground">
+                        [{line.t.toFixed(1)}s]
+                      </span>{" "}
                       {line.text}
                     </li>
                   ))}
@@ -364,7 +333,10 @@ export default function SimulationPanel(props: SimulationPanelProps) {
       ) : null}
 
       {status === "completed" ? (
-        <p className="ms-issue m-0 text-xs leading-[1.5] border border-border rounded-(--radius) py-1.5 px-2 bg-card [&.is-error]:border-(--destructive) [&.is-error]:text-(--destructive) [&.is-warning]:border-(--border) [&.is-warning]:text-muted-foreground [&.is-ok]:border-(--primary) is-ok" role="status">
+        <p
+          className="ms-issue m-0 text-xs leading-[1.5] border border-border rounded-(--radius) py-1.5 px-2 bg-card [&.is-error]:border-(--destructive) [&.is-error]:text-(--destructive) [&.is-warning]:border-(--border) [&.is-warning]:text-muted-foreground [&.is-ok]:border-(--primary) is-ok"
+          role="status"
+        >
           Mission run completed. Restart to replay.{" "}
           {autoRestartIn !== null ? (
             <>
@@ -382,7 +354,10 @@ export default function SimulationPanel(props: SimulationPanelProps) {
         </p>
       ) : null}
       {status === "failed" ? (
-        <p className="ms-issue m-0 text-xs leading-[1.5] border border-border rounded-(--radius) py-1.5 px-2 bg-card [&.is-error]:border-(--destructive) [&.is-error]:text-(--destructive) [&.is-warning]:border-(--border) [&.is-warning]:text-muted-foreground [&.is-ok]:border-(--primary) is-error" role="alert">
+        <p
+          className="ms-issue m-0 text-xs leading-[1.5] border border-border rounded-(--radius) py-1.5 px-2 bg-card [&.is-error]:border-(--destructive) [&.is-error]:text-(--destructive) [&.is-warning]:border-(--border) [&.is-warning]:text-muted-foreground [&.is-ok]:border-(--primary) is-error"
+          role="alert"
+        >
           Run failed — design preserved. Adjust settings or Restart.{" "}
           {autoRestartIn !== null ? (
             <>
@@ -400,7 +375,10 @@ export default function SimulationPanel(props: SimulationPanelProps) {
         </p>
       ) : null}
       {status === "aborted" ? (
-        <p className="ms-issue m-0 text-xs leading-[1.5] border border-border rounded-(--radius) py-1.5 px-2 bg-card [&.is-error]:border-(--destructive) [&.is-error]:text-(--destructive) [&.is-warning]:border-(--border) [&.is-warning]:text-muted-foreground [&.is-ok]:border-(--primary) is-warning" role="status">
+        <p
+          className="ms-issue m-0 text-xs leading-[1.5] border border-border rounded-(--radius) py-1.5 px-2 bg-card [&.is-error]:border-(--destructive) [&.is-error]:text-(--destructive) [&.is-warning]:border-(--border) [&.is-warning]:text-muted-foreground [&.is-ok]:border-(--primary) is-warning"
+          role="status"
+        >
           Run aborted by operator — not completed. Restart to replay.
         </p>
       ) : null}
@@ -417,54 +395,28 @@ export default function SimulationPanel(props: SimulationPanelProps) {
             disabled={!plan || gateReason !== null}
             aria-label={ended ? "Restart simulation" : "Run simulation"}
           >
-            <PlayIcon aria-hidden="true" />{" "}
-            {ended ? "Restart" : "Run Simulation"}
+            <PlayIcon aria-hidden="true" /> {ended ? "Restart" : "Run Simulation"}
           </Button>
         ) : null}
         {running ? (
           <>
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={onPause}
-              aria-label="Pause simulation"
-            >
+            <Button size="sm" variant="secondary" onClick={onPause} aria-label="Pause simulation">
               <PauseIcon aria-hidden="true" /> Pause
             </Button>
-            <Button
-              size="sm"
-              variant="destructive"
-              onClick={onAbort}
-              aria-label="Abort simulation"
-            >
+            <Button size="sm" variant="destructive" onClick={onAbort} aria-label="Abort simulation">
               <StopIcon aria-hidden="true" weight="fill" /> Abort
             </Button>
           </>
         ) : null}
         {paused ? (
           <>
-            <Button
-              size="sm"
-              variant="default"
-              onClick={onResume}
-              aria-label="Resume simulation"
-            >
+            <Button size="sm" variant="default" onClick={onResume} aria-label="Resume simulation">
               <PlayIcon aria-hidden="true" /> Resume
             </Button>
-            <Button
-              size="sm"
-              variant="destructive"
-              onClick={onAbort}
-              aria-label="Abort simulation"
-            >
+            <Button size="sm" variant="destructive" onClick={onAbort} aria-label="Abort simulation">
               <StopIcon aria-hidden="true" weight="fill" /> Abort
             </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={onRestart}
-              aria-label="Restart simulation"
-            >
+            <Button size="sm" variant="ghost" onClick={onRestart} aria-label="Restart simulation">
               <ArrowCounterClockwiseIcon aria-hidden="true" /> Restart
             </Button>
           </>

@@ -12,9 +12,7 @@ function serializeVariants(svg: SVGSVGElement, viewBox: ViewBox): NormalizedEmpt
   const full = serializer.serializeToString(svg);
   const transparentSvg = svg.cloneNode(true) as SVGSVGElement;
   const mutedBackdrop = Array.from(transparentSvg.querySelectorAll("rect")).find(
-    (rect) =>
-      rect.getAttribute("fill") === "var(--muted)" &&
-      isFullCanvasBackdrop(rect, viewBox),
+    (rect) => rect.getAttribute("fill") === "var(--muted)" && isFullCanvasBackdrop(rect, viewBox),
   );
   mutedBackdrop?.remove();
 
@@ -65,8 +63,7 @@ function findOrCreateArtworkGroup(svg: SVGSVGElement, viewBox: ViewBox) {
 
   const clippedCanvas = Array.from(svg.children).find(
     (element): element is SVGGElement =>
-      element.tagName.toLowerCase() === "g" &&
-      element.getAttribute("clip-path")?.includes("clip0") === true,
+      element.tagName.toLowerCase() === "g" && element.getAttribute("clip-path")?.includes("clip0") === true,
   );
 
   const container = clippedCanvas ?? svg;
@@ -126,15 +123,8 @@ function measureArtwork(svg: SVGSVGElement, viewBox: ViewBox) {
 }
 
 /** Fits the main illustration to a shared viewBox occupancy without changing layout size. */
-export function normalizeEmptyStateSvg(
-  source: string,
-  artworkOccupancy: number,
-): NormalizedEmptyStateSvg {
-  if (
-    !Number.isFinite(artworkOccupancy) ||
-    artworkOccupancy <= 0 ||
-    artworkOccupancy > 1
-  ) {
+export function normalizeEmptyStateSvg(source: string, artworkOccupancy: number): NormalizedEmptyStateSvg {
+  if (!Number.isFinite(artworkOccupancy) || artworkOccupancy <= 0 || artworkOccupancy > 1) {
     return { full: source, transparent: source };
   }
 
@@ -160,17 +150,11 @@ export function normalizeEmptyStateSvg(
     const [x, y, width, height] = viewBox;
     const targetWidth = width * artworkOccupancy;
     const targetHeight = height * artworkOccupancy;
-    const scale = Math.min(
-      targetWidth / bounds.width,
-      targetHeight / bounds.height,
-    );
+    const scale = Math.min(targetWidth / bounds.width, targetHeight / bounds.height);
     const translateX = x + (width - bounds.width * scale) / 2 - bounds.x * scale;
     const translateY = y + (height - bounds.height * scale) / 2 - bounds.y * scale;
 
-    artwork.setAttribute(
-      "transform",
-      `translate(${translateX} ${translateY}) scale(${scale})`,
-    );
+    artwork.setAttribute("transform", `translate(${translateX} ${translateY}) scale(${scale})`);
 
     return serializeVariants(svg, viewBox);
   } catch {

@@ -1,21 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  CheckIcon,
-  CopySimpleIcon,
-  FolderOpenIcon,
-} from "@phosphor-icons/react";
+import { CheckIcon, CopySimpleIcon, FolderOpenIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 
-export function MediaPathActions({
-  value,
-  copyValue = value,
-}: {
-  value: string;
-  copyValue?: string;
-}) {
-  const [copyState, setCopyState] = useState<"idle" | "copied" | "error">(
-    "idle",
-  );
+export function MediaPathActions({ value, copyValue = value }: { value: string; copyValue?: string }) {
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(
@@ -28,8 +16,7 @@ export function MediaPathActions({
   async function copyPath() {
     if (resetTimer.current) clearTimeout(resetTimer.current);
     try {
-      if (!navigator.clipboard?.writeText)
-        throw new Error("Clipboard API is unavailable");
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard API is unavailable");
       await navigator.clipboard.writeText(copyValue);
       setCopyState("copied");
     } catch {
@@ -46,20 +33,10 @@ export function MediaPathActions({
           variant="outline"
           size="icon-sm"
           aria-label={copyState === "error" ? "Copy failed" : "Copy path"}
-          title={
-            copyState === "copied"
-              ? "Path copied"
-              : copyState === "error"
-                ? "Copy failed"
-                : "Copy path"
-          }
+          title={copyState === "copied" ? "Path copied" : copyState === "error" ? "Copy failed" : "Copy path"}
           onClick={copyPath}
         >
-          {copyState === "copied" ? (
-            <CheckIcon aria-hidden="true" />
-          ) : (
-            <CopySimpleIcon aria-hidden="true" />
-          )}
+          {copyState === "copied" ? <CheckIcon aria-hidden="true" /> : <CopySimpleIcon aria-hidden="true" />}
         </Button>
         <Button
           type="button"
@@ -72,17 +49,8 @@ export function MediaPathActions({
           <FolderOpenIcon aria-hidden="true" />
         </Button>
       </div>
-      <span
-        className="sr-only"
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-      >
-        {copyState === "copied"
-          ? "Path copied"
-          : copyState === "error"
-            ? "Could not copy path"
-            : ""}
+      <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {copyState === "copied" ? "Path copied" : copyState === "error" ? "Could not copy path" : ""}
       </span>
     </>
   );

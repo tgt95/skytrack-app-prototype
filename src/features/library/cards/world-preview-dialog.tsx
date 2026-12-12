@@ -14,18 +14,10 @@ import { formatMegabytes } from "@/shared/file-size";
 import { WorldModelViewer } from "./world-model-viewer";
 
 function formatWorldSize(size: number | undefined): string {
-  return typeof size === "number" && size > 0
-    ? formatMegabytes(size, 1000)
-    : "—";
+  return typeof size === "number" && size > 0 ? formatMegabytes(size, 1000) : "—";
 }
 
-export function WorldPreviewDialog({
-  world,
-  onClose,
-}: {
-  world: WorkspaceWorldRecord | null;
-  onClose: () => void;
-}) {
+export function WorldPreviewDialog({ world, onClose }: { world: WorkspaceWorldRecord | null; onClose: () => void }) {
   if (!world) return null;
 
   return (
@@ -43,18 +35,11 @@ export function WorldPreviewDialog({
         >
           <DialogHeader>
             <DialogTitle className="heading">{world.name}</DialogTitle>
-            <DialogDescription>
-              {`3D reconstruction${world.location ? ` · ${world.location}` : ""}`}
-            </DialogDescription>
+            <DialogDescription>{`3D reconstruction${world.location ? ` · ${world.location}` : ""}`}</DialogDescription>
           </DialogHeader>
           <div className="ms-world-preview-layout grid min-h-0 grid-cols-[minmax(0,1fr)_15rem] gap-4 overflow-y-auto [@media_(max-width:_48rem)]:grid-cols-1">
             <div className="grid min-w-0 content-start gap-4">
-              {world.glbAssetId ? (
-                <WorldModelViewer
-                  assetId={world.glbAssetId}
-                  worldName={world.name}
-                />
-              ) : null}
+              {world.glbAssetId ? <WorldModelViewer assetId={world.glbAssetId} worldName={world.name} /> : null}
               {!world.glbAssetId ? (
                 <div className="flex min-h-72 items-center justify-center rounded-(--radius) border border-border bg-muted/30 p-6 text-center text-sm text-muted-foreground">
                   No reconstruction model is attached to this World.

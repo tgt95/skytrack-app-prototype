@@ -6,10 +6,7 @@ import failedScriptSource from "./sample-data/fail/script.py?raw";
 import realScriptSource from "./sample-data/real/script.py?raw";
 import type { MissionInsightSample } from "./mission-insights-data";
 import { missionCapturePreview } from "./mission-insights-simulated-captures";
-import {
-  findMissionRecord,
-  loadProjects,
-} from "@/features/library/database/store";
+import { findMissionRecord, loadProjects } from "@/features/library/database/store";
 import { loadWorkspaceResources } from "@/features/library/database/workspace-resources-store";
 
 export type JsonRecord = Record<string, unknown>;
@@ -84,9 +81,7 @@ const demoRunIdentity: Record<string, { runId: string; startedAt: string }> = {
 };
 
 export function asRecord(value: unknown): JsonRecord {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as JsonRecord)
-    : {};
+  return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as JsonRecord) : {};
 }
 
 export function asRecords(value: unknown): JsonRecord[] {
@@ -103,10 +98,7 @@ export function numberValue(value: unknown): number | null {
 
 export function reportForSample(sample: MissionInsightSample): JsonRecord {
   if (sample.missionId && typeof window !== "undefined") {
-    const savedMission = findMissionRecord(
-      loadProjects(),
-      sample.missionId,
-    )?.mission;
+    const savedMission = findMissionRecord(loadProjects(), sample.missionId)?.mission;
     if (savedMission?.missionData) {
       try {
         const mission = asRecord(JSON.parse(savedMission.missionData));
@@ -172,12 +164,7 @@ export function reportForSample(sample: MissionInsightSample): JsonRecord {
             });
             const center = asRecord(area.center);
             const radius = numberValue(area.radiusM);
-            if (
-              points.length > 2 ||
-              area.shape !== "cylinder" ||
-              radius === null
-            )
-              return points;
+            if (points.length > 2 || area.shape !== "cylinder" || radius === null) return points;
             return Array.from({ length: 48 }, (_, index) => {
               const angle = (index / 48) * Math.PI * 2;
               return [
@@ -197,48 +184,30 @@ export function reportForSample(sample: MissionInsightSample): JsonRecord {
           }),
         }));
         const fieldPolygon = missionAreas[0]?.polygon_m ?? [];
-        const photoPoints = waypoints.filter((waypoint) =>
-          waypoint.actions.some((action) => action.kind === "photo"),
-        );
+        const photoPoints = waypoints.filter((waypoint) => waypoint.actions.some((action) => action.kind === "photo"));
         const recordingFlow = asRecords(mission.aiWorkflows).find((flow) =>
           [...asRecords(flow.ifActions), ...asRecords(flow.elseActions)].some(
-            (action) =>
-              action.kind === "camera-trigger" &&
-              action.mode === "recording-on",
+            (action) => action.kind === "camera-trigger" && action.mode === "recording-on",
           ),
         );
         const recordingStartWaypoint = waypoints.find(
-          (waypoint) =>
-            waypoint.waypoint_id ===
-            textValue(recordingFlow?.startWaypointId, ""),
+          (waypoint) => waypoint.waypoint_id === textValue(recordingFlow?.startWaypointId, ""),
         );
         const recordingStart = recordingStartWaypoint
           ? (waypointTimes.get(recordingStartWaypoint.waypoint_id) ?? 0)
           : null;
-        const aiSnapshotPoints = asRecords(mission.aiWorkflows).flatMap(
-          (flow) => {
-            if (flow.objectClass !== "Building" || !textValue(flow.modelId, ""))
-              return [];
-            const action = asRecords(flow.ifActions).find(
-              (item) =>
-                item.kind === "camera-trigger" && item.mode === "snapshot",
-            );
-            const point = waypoints.find(
-              (item) =>
-                item.waypoint_id === textValue(flow.startWaypointId, ""),
-            );
-            return action && point ? [{ flow, action, point }] : [];
-          },
-        );
+        const aiSnapshotPoints = asRecords(mission.aiWorkflows).flatMap((flow) => {
+          if (flow.objectClass !== "Building" || !textValue(flow.modelId, "")) return [];
+          const action = asRecords(flow.ifActions).find(
+            (item) => item.kind === "camera-trigger" && item.mode === "snapshot",
+          );
+          const point = waypoints.find((item) => item.waypoint_id === textValue(flow.startWaypointId, ""));
+          return action && point ? [{ flow, action, point }] : [];
+        });
         const images = photoPoints.map((point, index) => {
-          const action =
-            point.actions.find((item) => item.kind === "photo") ?? {};
-          const area = areas.find(
-            (item) => item.id === point.generated_by_area,
-          );
-          const route = asRecords(mission.routes).find(
-            (item) => item.id === point.route_id,
-          );
+          const action = point.actions.find((item) => item.kind === "photo") ?? {};
+          const area = areas.find((item) => item.id === point.generated_by_area);
+          const route = asRecords(mission.routes).find((item) => item.id === point.route_id);
           const gimbalPitch =
             numberValue(action.gimbalPitchDeg) ??
             numberValue(asRecord(area?.reconnaissance).gimbalPitchDeg) ??
@@ -287,9 +256,7 @@ export function reportForSample(sample: MissionInsightSample): JsonRecord {
           };
         });
         const modelId = textValue(aiSnapshotPoints[0]?.flow.modelId, "");
-        const workspaceModel = loadWorkspaceResources().aiModels.find(
-          (model) => model.id === modelId,
-        );
+        const workspaceModel = loadWorkspaceResources().aiModels.find((model) => model.id === modelId);
         const configuredModels = workspaceModel
           ? loadWorkspaceResources()
               .aiModels.filter(
@@ -321,14 +288,9 @@ export function reportForSample(sample: MissionInsightSample): JsonRecord {
           ["Building", "Tree", "Vehicle"],
           ["Person", "Building", "Tree"],
         ];
-        const mockDetectionClassNames = [
-          ...new Set(mockDetectionClasses.flat()),
-        ];
+        const mockDetectionClassNames = [...new Set(mockDetectionClasses.flat())];
         const mockDetectionCount = aiSnapshotPoints.reduce(
-          (total, _, index) =>
-            total +
-            (mockDetectionClasses[index % mockDetectionClasses.length]
-              ?.length ?? 0),
+          (total, _, index) => total + (mockDetectionClasses[index % mockDetectionClasses.length]?.length ?? 0),
           0,
         );
         const aiModel = {
@@ -350,80 +312,68 @@ export function reportForSample(sample: MissionInsightSample): JsonRecord {
           p95_duration_ms: demoInvocationDurationMs,
           status: "demo results",
         };
-        const aiSnapshotImages = aiSnapshotPoints.map(
-          ({ flow, action, point }, index) => {
-            const artifactId = `art_leeville_ai_snapshot_${textValue(flow.id)}`;
-            const sequence = String(index + 1).padStart(3, "0");
-            const captureTime = waypointTimes.get(point.waypoint_id) ?? 0;
-            const area = areas.find(
-              (item) => item.id === point.generated_by_area,
-            );
-            return {
-              artifact_id: artifactId,
-              type: "image",
-              role: "observed",
-              uri: `sample://leeville/ai-capture-${sequence}.jpg`,
-              media_type: "image/jpeg",
-              size_bytes: 0,
-              created_by: {
-                producer_type: "platform",
-                component: "camera-recorder",
+        const aiSnapshotImages = aiSnapshotPoints.map(({ flow, action, point }, index) => {
+          const artifactId = `art_leeville_ai_snapshot_${textValue(flow.id)}`;
+          const sequence = String(index + 1).padStart(3, "0");
+          const captureTime = waypointTimes.get(point.waypoint_id) ?? 0;
+          const area = areas.find((item) => item.id === point.generated_by_area);
+          return {
+            artifact_id: artifactId,
+            type: "image",
+            role: "observed",
+            uri: `sample://leeville/ai-capture-${sequence}.jpg`,
+            media_type: "image/jpeg",
+            size_bytes: 0,
+            created_by: {
+              producer_type: "platform",
+              component: "camera-recorder",
+            },
+            context: {
+              action_id: textValue(action.id),
+              workflow_id: textValue(flow.id),
+              waypoint_id: point.waypoint_id,
+            },
+            derived_from: [],
+            availability: {
+              state: "local",
+              location: `sample://leeville/captures/ai-capture-${sequence}.jpg`,
+            },
+            metadata: {
+              width_px: 1920,
+              height_px: 1080,
+              preview: "../leeville/survey-image-contact-sheet.jpg",
+              capture_time_s: captureTime,
+              capture_pose: {
+                frame_id: "world_enu",
+                x_m: point.x_m,
+                y_m: point.y_m,
+                z_m: point.z_m,
               },
-              context: {
-                action_id: textValue(action.id),
-                workflow_id: textValue(flow.id),
-                waypoint_id: point.waypoint_id,
+              gimbal_pitch_deg: numberValue(asRecord(area?.reconnaissance).gimbalPitchDeg) ?? -90,
+              file: {
+                name: `ai-capture-${sequence}.jpg`,
+                kind: "JPEG image",
+                device_make: "SkyTrack",
+                device_model: "Mini-Pro simulated camera",
               },
-              derived_from: [],
-              availability: {
-                state: "local",
-                location: `sample://leeville/captures/ai-capture-${sequence}.jpg`,
-              },
-              metadata: {
-                width_px: 1920,
-                height_px: 1080,
-                preview: "../leeville/survey-image-contact-sheet.jpg",
-                capture_time_s: captureTime,
-                capture_pose: {
-                  frame_id: "world_enu",
-                  x_m: point.x_m,
-                  y_m: point.y_m,
-                  z_m: point.z_m,
-                },
-                gimbal_pitch_deg:
-                  numberValue(asRecord(area?.reconnaissance).gimbalPitchDeg) ??
-                  -90,
-                file: {
-                  name: `ai-capture-${sequence}.jpg`,
-                  kind: "JPEG image",
-                  device_make: "SkyTrack",
-                  device_model: "Mini-Pro simulated camera",
-                },
-              },
-              local_path: `sample://leeville/captures/ai-capture-${sequence}.jpg`,
-            };
-          },
-        );
+            },
+            local_path: `sample://leeville/captures/ai-capture-${sequence}.jpg`,
+          };
+        });
         const detectionObjectsForImage = (index: number) =>
-          (mockDetectionClasses[index % mockDetectionClasses.length] ?? []).map(
-            (className, objectIndex) => ({
-              class: className,
-              confidence: [0.94, 0.88, 0.82, 0.91, 0.86][
-                (index + objectIndex) % 5
-              ],
-              polygon: [
-                [0.18 + objectIndex * 0.16, 0.22],
-                [0.42 + objectIndex * 0.14, 0.24],
-                [0.44 + objectIndex * 0.14, 0.64],
-                [0.2 + objectIndex * 0.16, 0.62],
-              ],
-            }),
-          );
+          (mockDetectionClasses[index % mockDetectionClasses.length] ?? []).map((className, objectIndex) => ({
+            class: className,
+            confidence: [0.94, 0.88, 0.82, 0.91, 0.86][(index + objectIndex) % 5],
+            polygon: [
+              [0.18 + objectIndex * 0.16, 0.22],
+              [0.42 + objectIndex * 0.14, 0.24],
+              [0.44 + objectIndex * 0.14, 0.64],
+              [0.2 + objectIndex * 0.16, 0.62],
+            ],
+          }));
         const detectionRecords = aiSnapshotImages.map((image, index) => {
           const objects = detectionObjectsForImage(index);
-          const classes = Object.fromEntries(
-            objects.map(({ class: className }) => [className, 1]),
-          );
+          const classes = Object.fromEntries(objects.map(({ class: className }) => [className, 1]));
           return {
             artifact_id: `art_leeville_detection_${String(index + 1).padStart(3, "0")}`,
             type: "detection_result",
@@ -458,57 +408,52 @@ export function reportForSample(sample: MissionInsightSample): JsonRecord {
             local_path: `sample://leeville/detections/building-${String(index + 1).padStart(3, "0")}.json`,
           };
         });
-        const detectionsGeo = aiSnapshotPoints.flatMap(
-          ({ flow, point }, index) =>
-            detectionObjectsForImage(index).map((object) => ({
-              class: object.class,
-              confidence: object.confidence,
-              x_m: point.x_m,
-              y_m: point.y_m,
-              z_m: point.z_m,
-              source_artifact_id: `art_leeville_ai_snapshot_${textValue(flow.id)}`,
-              workflow_id: textValue(flow.id),
-              model_id: modelId,
-            })),
+        const detectionsGeo = aiSnapshotPoints.flatMap(({ flow, point }, index) =>
+          detectionObjectsForImage(index).map((object) => ({
+            class: object.class,
+            confidence: object.confidence,
+            x_m: point.x_m,
+            y_m: point.y_m,
+            z_m: point.z_m,
+            source_artifact_id: `art_leeville_ai_snapshot_${textValue(flow.id)}`,
+            workflow_id: textValue(flow.id),
+            model_id: modelId,
+          })),
         );
-        const aiActions = aiSnapshotPoints.flatMap(
-          ({ flow, action, point }, index) => {
-            const sequence = String(index + 1).padStart(3, "0");
-            const captureTime = waypointTimes.get(point.waypoint_id) ?? 0;
-            return [
-              {
-                action_id: textValue(action.id),
-                type: "capture.image",
-                name: `${textValue(flow.label, "AI Flow")} snapshot`,
-                status: "completed",
-                t0_s: captureTime,
-                t1_s: captureTime,
-                inputs: { workflow_id: textValue(flow.id) },
-                outputs: {
-                  image_artifact_id: `art_leeville_ai_snapshot_${textValue(flow.id)}`,
-                },
+        const aiActions = aiSnapshotPoints.flatMap(({ flow, action, point }, index) => {
+          const sequence = String(index + 1).padStart(3, "0");
+          const captureTime = waypointTimes.get(point.waypoint_id) ?? 0;
+          return [
+            {
+              action_id: textValue(action.id),
+              type: "capture.image",
+              name: `${textValue(flow.label, "AI Flow")} snapshot`,
+              status: "completed",
+              t0_s: captureTime,
+              t1_s: captureTime,
+              inputs: { workflow_id: textValue(flow.id) },
+              outputs: {
+                image_artifact_id: `art_leeville_ai_snapshot_${textValue(flow.id)}`,
               },
-              {
-                action_id: `action_leeville_detect_${sequence}`,
-                type: "perception.detect",
-                name: `Detect objects · ${textValue(flow.label, "AI Flow")}`,
-                status: "completed",
-                t0_s: captureTime,
-                t1_s: captureTime + 0.1,
-                inputs: {
-                  workflow_id: textValue(flow.id),
-                  model_id: modelId,
-                  object_classes: detectionObjectsForImage(index).map(
-                    (object) => object.class,
-                  ),
-                },
-                outputs: {
-                  detection_artifact_id: `art_leeville_detection_${sequence}`,
-                },
+            },
+            {
+              action_id: `action_leeville_detect_${sequence}`,
+              type: "perception.detect",
+              name: `Detect objects · ${textValue(flow.label, "AI Flow")}`,
+              status: "completed",
+              t0_s: captureTime,
+              t1_s: captureTime + 0.1,
+              inputs: {
+                workflow_id: textValue(flow.id),
+                model_id: modelId,
+                object_classes: detectionObjectsForImage(index).map((object) => object.class),
               },
-            ];
-          },
-        );
+              outputs: {
+                detection_artifact_id: `art_leeville_detection_${sequence}`,
+              },
+            },
+          ];
+        });
         const aiInvocations = aiSnapshotPoints.map(({ flow, point }, index) => {
           const sequence = String(index + 1).padStart(3, "0");
           return {
@@ -524,10 +469,8 @@ export function reportForSample(sample: MissionInsightSample): JsonRecord {
           };
         });
         const source = reports["simulation-succeeded"];
-        const takeoffSeconds =
-          waypointTimes.get(waypoints[0]?.waypoint_id) ?? 0;
-        const lastWaypointSeconds =
-          waypointTimes.get(waypoints.at(-1)?.waypoint_id ?? "") ?? 0;
+        const takeoffSeconds = waypointTimes.get(waypoints[0]?.waypoint_id) ?? 0;
+        const lastWaypointSeconds = waypointTimes.get(waypoints.at(-1)?.waypoint_id ?? "") ?? 0;
         const takeoffAltitude = numberValue(mission.takeoffAltM) ?? 12;
         const videoArtifactId = "art_leeville_recording_001";
         const recordingActionId = "action_leeville_recording_001";
@@ -551,8 +494,7 @@ export function reportForSample(sample: MissionInsightSample): JsonRecord {
                 derived_from: [],
                 availability: {
                   state: "local",
-                  location:
-                    "sample://leeville/recordings/flight-recording-001.mp4",
+                  location: "sample://leeville/recordings/flight-recording-001.mp4",
                 },
                 metadata: {
                   start_time_s: recordingStart,
@@ -560,8 +502,7 @@ export function reportForSample(sample: MissionInsightSample): JsonRecord {
                   codec: "h264",
                   width_px: 1920,
                   height_px: 1080,
-                  poster:
-                    "sample://leeville/recordings/flight-recording-001.jpg",
+                  poster: "sample://leeville/recordings/flight-recording-001.jpg",
                   file: {
                     name: "flight-recording-001.mp4",
                     kind: "MPEG-4 movie",
@@ -571,8 +512,7 @@ export function reportForSample(sample: MissionInsightSample): JsonRecord {
                     codec: "H.264",
                   },
                 },
-                local_path:
-                  "sample://leeville/recordings/flight-recording-001.mp4",
+                local_path: "sample://leeville/recordings/flight-recording-001.mp4",
               }
             : null;
         return {
@@ -586,9 +526,7 @@ export function reportForSample(sample: MissionInsightSample): JsonRecord {
             status: "completed",
             duration_ms: elapsed * 1000,
           },
-          ai_models: aiSnapshotPoints.length
-            ? [aiModel, ...configuredModels]
-            : [],
+          ai_models: aiSnapshotPoints.length ? [aiModel, ...configuredModels] : [],
           diagnostics: { items: [] },
           event_streams: [],
           invocations: aiInvocations,
@@ -683,12 +621,7 @@ export function reportForSample(sample: MissionInsightSample): JsonRecord {
             },
             last_position: samples.at(-1) ?? {},
           },
-          artifacts: [
-            ...images,
-            ...aiSnapshotImages,
-            ...detectionRecords,
-            ...(video ? [video] : []),
-          ],
+          artifacts: [...images, ...aiSnapshotImages, ...detectionRecords, ...(video ? [video] : [])],
         };
       } catch {
         return reports["simulation-succeeded"];
@@ -761,58 +694,35 @@ export function reportArtifacts(report: JsonRecord): JsonRecord[] {
 }
 
 export function sampleActions(report: JsonRecord): JsonRecord[] {
-  return asRecords(report.executions).flatMap((execution) =>
-    asRecords(asRecord(execution).actions),
-  );
+  return asRecords(report.executions).flatMap((execution) => asRecords(asRecord(execution).actions));
 }
 
 export function sampleMedia(sample: MissionInsightSample): InsightMedia[] {
   const report = reportForSample(sample);
   const artifacts = reportArtifacts(report);
-  const actions = new Map(
-    sampleActions(report).map((action) => [
-      textValue(action.action_id),
-      textValue(action.name),
-    ]),
-  );
-  const detections = artifacts.filter(
-    (artifact) => artifact.type === "detection_result",
-  );
+  const actions = new Map(sampleActions(report).map((action) => [textValue(action.action_id), textValue(action.name)]));
+  const detections = artifacts.filter((artifact) => artifact.type === "detection_result");
   const imageCaptureTimes = new Map(
     artifacts
       .filter((artifact) => artifact.type === "image")
-      .map((artifact) => [
-        textValue(artifact.artifact_id),
-        numberValue(asRecord(artifact.metadata).capture_time_s),
-      ]),
+      .map((artifact) => [textValue(artifact.artifact_id), numberValue(asRecord(artifact.metadata).capture_time_s)]),
   );
   const invocations = asRecords(report.invocations);
 
   return artifacts
-    .filter(
-      (artifact) => artifact.type === "image" || artifact.type === "video",
-    )
+    .filter((artifact) => artifact.type === "image" || artifact.type === "video")
     .map((artifact) => {
       const metadata = asRecord(artifact.metadata);
       const file = asRecord(metadata.file);
       const availability = asRecord(artifact.availability);
-      const captureTime = numberValue(
-        metadata.capture_time_s ?? metadata.start_time_s,
-      );
+      const captureTime = numberValue(metadata.capture_time_s ?? metadata.start_time_s);
       const durationMs = numberValue(metadata.duration_ms);
-      const recordingEnd =
-        captureTime !== null && durationMs !== null
-          ? captureTime + durationMs / 1000
-          : null;
+      const recordingEnd = captureTime !== null && durationMs !== null ? captureTime + durationMs / 1000 : null;
       const recordingDetectionInvocations =
-        artifact.type === "video" &&
-        captureTime !== null &&
-        recordingEnd !== null
+        artifact.type === "video" && captureTime !== null && recordingEnd !== null
           ? invocations.filter((invocation) => {
               if (invocation.result !== "with_results") return false;
-              const sourceCaptureTime = imageCaptureTimes.get(
-                textValue(invocation.input_artifact_id),
-              );
+              const sourceCaptureTime = imageCaptureTimes.get(textValue(invocation.input_artifact_id));
               const invocationTime = numberValue(invocation.started_s);
               return (
                 sourceCaptureTime !== undefined &&
@@ -827,21 +737,14 @@ export function sampleMedia(sample: MissionInsightSample): InsightMedia[] {
           : [];
       const detection =
         detections.find((item) =>
-          (Array.isArray(item.derived_from) ? item.derived_from : []).some(
-            (source) => source === artifact.artifact_id,
-          ),
+          (Array.isArray(item.derived_from) ? item.derived_from : []).some((source) => source === artifact.artifact_id),
         ) ?? null;
       const detectionMetadata = detection ? asRecord(detection.metadata) : {};
       const name = textValue(file.name, textValue(metadata.name));
       const folder = sampleFolder[sample.key];
       const numberedCapture = name.match(/^(\d{6})\.(?:jpe?g|png)$/i);
-      const normalizedCaptureName = numberedCapture
-        ? `img_${numberedCapture[1].slice(-4)}.jpg`
-        : name;
-      const assetName =
-        artifact.type === "video"
-          ? "video_0001_poster.jpg"
-          : normalizedCaptureName;
+      const normalizedCaptureName = numberedCapture ? `img_${numberedCapture[1].slice(-4)}.jpg` : name;
+      const assetName = artifact.type === "video" ? "video_0001_poster.jpg" : normalizedCaptureName;
       const previewPath = textValue(metadata.preview, "");
       const previewName = previewPath.split("/").at(-1) ?? "";
       const staticPreview =
@@ -851,14 +754,11 @@ export function sampleMedia(sample: MissionInsightSample): InsightMedia[] {
             null)
           : null;
       const imageUrl = sample.missionId
-        ? (missionCapturePreview(textValue(artifact.artifact_id)) ??
-          staticPreview)
+        ? (missionCapturePreview(textValue(artifact.artifact_id)) ?? staticPreview)
         : staticPreview;
       const context = asRecord(artifact.context);
       const failedInvocation = asRecords(report.invocations).find(
-        (invocation) =>
-          invocation.input_artifact_id === artifact.artifact_id &&
-          invocation.result === "failed",
+        (invocation) => invocation.input_artifact_id === artifact.artifact_id && invocation.result === "failed",
       );
 
       return {
@@ -867,8 +767,7 @@ export function sampleMedia(sample: MissionInsightSample): InsightMedia[] {
         id: textValue(artifact.artifact_id),
         name,
         kind: artifact.type as "image" | "video",
-        actionName:
-          actions.get(textValue(context.action_id, "")) ?? "Mission artifact",
+        actionName: actions.get(textValue(context.action_id, "")) ?? "Mission artifact",
         availability: textValue(availability.state, "unknown"),
         captureTime,
         durationSeconds: durationMs === null ? null : durationMs / 1000,
@@ -879,32 +778,20 @@ export function sampleMedia(sample: MissionInsightSample): InsightMedia[] {
         detectionCount: numberValue(detectionMetadata.object_count) ?? 0,
         detectionEventsDuringRecording: recordingDetectionInvocations.length,
         detectedAreasDuringRecording: recordingDetectionInvocations.reduce(
-          (total, invocation) =>
-            total + (numberValue(invocation.result_count) ?? 0),
+          (total, invocation) => total + (numberValue(invocation.result_count) ?? 0),
           0,
         ),
-        processingError: failedInvocation
-          ? textValue(
-              asRecord(failedInvocation.error).code,
-              "Invocation failed",
-            )
-          : "",
+        processingError: failedInvocation ? textValue(asRecord(failedInvocation.error).code, "Invocation failed") : "",
       } satisfies InsightMedia;
     });
 }
 
-export function sampleGalleryMedia(
-  sample: MissionInsightSample,
-): InsightMedia[] {
+export function sampleGalleryMedia(sample: MissionInsightSample): InsightMedia[] {
   return sampleMedia(sample);
 }
 
 export function sampleWorldImage(sample: MissionInsightSample): string | null {
-  if (sample.missionId)
-    return (
-      imageAssets["./sample-data/leeville/stressed-area-map-preview.jpg"] ??
-      null
-    );
+  if (sample.missionId) return imageAssets["./sample-data/leeville/stressed-area-map-preview.jpg"] ?? null;
   if (sample.demoCase) return null;
   const folder = sampleFolder[sample.key];
   return imageAssets[`./sample-data/world/${folder}-top.jpg`] ?? null;
@@ -941,9 +828,7 @@ export function missionLogicLineCount(sample: MissionInsightSample) {
 }
 
 export function modelForId(report: JsonRecord, modelId: string) {
-  return asRecords(report.ai_models).find(
-    (model) => model.model_id === modelId,
-  );
+  return asRecords(report.ai_models).find((model) => model.model_id === modelId);
 }
 
 export function actionForId(report: JsonRecord, actionId: string) {

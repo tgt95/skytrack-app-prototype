@@ -5,8 +5,7 @@ const partnershipBrandingScenario = {
   id: DEV_SCENARIO_IDS.partnershipBranding,
   scope: { kind: "global" },
   name: "Partnership branding",
-  description:
-    "Show partner logo with SkyTrack attribution in the Library header.",
+  description: "Show partner logo with SkyTrack attribution in the Library header.",
   keywords: ["partnership", "partner", "branding", "logo"],
 } satisfies DevScenarioDefinition;
 

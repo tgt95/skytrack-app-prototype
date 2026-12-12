@@ -1,7 +1,4 @@
-export function formatCompactTimestamp(
-  value: string | null,
-  now = Date.now(),
-): string {
+export function formatCompactTimestamp(value: string | null, now = Date.now()): string {
   if (!value) return "—";
   const timestamp = Date.parse(value);
   if (!Number.isFinite(timestamp)) return "—";
@@ -21,10 +18,7 @@ export function formatCompactTimestamp(
   }).format(timestamp);
 }
 
-export function formatDurationClock(
-  seconds: number,
-  { padMinutes = false }: { padMinutes?: boolean } = {},
-): string {
+export function formatDurationClock(seconds: number, { padMinutes = false }: { padMinutes?: boolean } = {}): string {
   const totalSeconds = Math.max(0, Math.floor(seconds));
   const minutes = Math.floor(totalSeconds / 60);
   const minuteText = padMinutes ? String(minutes).padStart(2, "0") : minutes;
@@ -36,11 +30,6 @@ export function formatDecimalSeconds(seconds: number): string {
 }
 
 export function formatLocalDate(value: string | number | Date): string {
-  const date =
-    value instanceof Date
-      ? value
-      : typeof value === "number"
-        ? new Date(value)
-        : new Date(value);
+  const date = value instanceof Date ? value : typeof value === "number" ? new Date(value) : new Date(value);
   return date.toLocaleDateString();
 }

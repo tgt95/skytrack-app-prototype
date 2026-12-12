@@ -26,13 +26,7 @@ import {
 import type { ThemePreference } from "@/shared/theme-preference";
 import { getNameInitials } from "@/shared/name-initials";
 
-export type AccountMenuPanel =
-  | "profile"
-  | "settings"
-  | "preferences"
-  | "notifications"
-  | "switch"
-  | "logout";
+export type AccountMenuPanel = "profile" | "settings" | "preferences" | "notifications" | "switch" | "logout";
 
 export interface AccountMenuProfile {
   name: string;
@@ -74,13 +68,8 @@ export function AccountMenu({
         </Avatar>
         {compact ? null : (
           <>
-            <span className="ms-lib-nav-label [@media_(max-width:_61.25rem)]:hidden">
-              {profile.name}
-            </span>
-            <CaretDownIcon
-              aria-hidden="true"
-              className="size-4 shrink-0 [@media_(max-width:_61.25rem)]:hidden"
-            />
+            <span className="ms-lib-nav-label [@media_(max-width:_61.25rem)]:hidden">{profile.name}</span>
+            <CaretDownIcon aria-hidden="true" className="size-4 shrink-0 [@media_(max-width:_61.25rem)]:hidden" />
           </>
         )}
       </MenuTrigger>
@@ -97,10 +86,7 @@ export function AccountMenu({
               <Avatar aria-hidden="true" data-testid={`${testPrefix}-avatar`}>
                 <AvatarFallback>{getNameInitials(profile.name)}</AvatarFallback>
               </Avatar>
-              <span
-                className="flex min-w-0 flex-col gap-0.5"
-                data-testid={`${testPrefix}-identity`}
-              >
+              <span className="flex min-w-0 flex-col gap-0.5" data-testid={`${testPrefix}-identity`}>
                 <strong className="overflow-hidden text-base font-semibold text-ellipsis whitespace-nowrap">
                   {profile.name}
                 </strong>
@@ -110,22 +96,13 @@ export function AccountMenu({
               </span>
             </div>
             <MenuSeparator className="ms-lib-account-separator" />
-            <MenuItem
-              data-testid={`${testPrefix}-profile`}
-              onClick={() => onOpenPanel("profile")}
-            >
+            <MenuItem data-testid={`${testPrefix}-profile`} onClick={() => onOpenPanel("profile")}>
               <UserIcon aria-hidden="true" /> Profile
             </MenuItem>
-            <MenuItem
-              data-testid={`${testPrefix}-settings`}
-              onClick={() => onOpenPanel("settings")}
-            >
+            <MenuItem data-testid={`${testPrefix}-settings`} onClick={() => onOpenPanel("settings")}>
               <GearIcon aria-hidden="true" /> Account settings
             </MenuItem>
-            <MenuItem
-              data-testid={`${testPrefix}-preferences`}
-              onClick={() => onOpenPanel("preferences")}
-            >
+            <MenuItem data-testid={`${testPrefix}-preferences`} onClick={() => onOpenPanel("preferences")}>
               <SlidersHorizontalIcon aria-hidden="true" /> Preferences
             </MenuItem>
             <MenuSubmenuRoot>
@@ -134,10 +111,7 @@ export function AccountMenu({
               </MenuSubmenuTrigger>
               <MenuPortal>
                 <MenuPositioner side="right" align="start" sideOffset={4}>
-                  <MenuPopup
-                    aria-label="Theme options"
-                    data-testid={`${testPrefix}-theme-options`}
-                  >
+                  <MenuPopup aria-label="Theme options" data-testid={`${testPrefix}-theme-options`}>
                     <MenuItem
                       data-testid={`${testPrefix}-theme-light`}
                       onClick={() => onUpdateThemePreference("light")}
@@ -150,10 +124,7 @@ export function AccountMenu({
                         />
                       ) : null}
                     </MenuItem>
-                    <MenuItem
-                      data-testid={`${testPrefix}-theme-dark`}
-                      onClick={() => onUpdateThemePreference("dark")}
-                    >
+                    <MenuItem data-testid={`${testPrefix}-theme-dark`} onClick={() => onUpdateThemePreference("dark")}>
                       <MoonIcon aria-hidden="true" /> Dark
                       {themePreference === "dark" ? (
                         <CheckIcon
@@ -179,23 +150,14 @@ export function AccountMenu({
               </MenuPortal>
             </MenuSubmenuRoot>
             <MenuSeparator className="ms-lib-account-separator" />
-            <MenuItem
-              data-testid={`${testPrefix}-notifications`}
-              onClick={() => onOpenPanel("notifications")}
-            >
+            <MenuItem data-testid={`${testPrefix}-notifications`} onClick={() => onOpenPanel("notifications")}>
               <BellIcon aria-hidden="true" /> Notification settings
             </MenuItem>
             <MenuSeparator className="ms-lib-account-separator" />
-            <MenuItem
-              data-testid={`${testPrefix}-switch`}
-              onClick={() => onOpenPanel("switch")}
-            >
+            <MenuItem data-testid={`${testPrefix}-switch`} onClick={() => onOpenPanel("switch")}>
               <UsersIcon aria-hidden="true" /> Switch account
             </MenuItem>
-            <MenuItem
-              data-testid={`${testPrefix}-logout`}
-              onClick={() => onOpenPanel("logout")}
-            >
+            <MenuItem data-testid={`${testPrefix}-logout`} onClick={() => onOpenPanel("logout")}>
               <SignOutIcon aria-hidden="true" /> Log out
             </MenuItem>
           </MenuPopup>

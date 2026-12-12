@@ -16,10 +16,7 @@ import type { LibMission, LibProject, LibTemplate } from "./database/store";
 import type { WorkspaceDroneProfile } from "./database/drone-store";
 import type { LibraryResourceEditor } from "./workspace/use-library-resource-editors";
 import type { LibraryNavigate } from "./workspace/use-library-navigation-actions";
-import type {
-  WorkspaceAIModelRecord,
-  WorkspaceWorldRecord,
-} from "./database/workspace-resources-store";
+import type { WorkspaceAIModelRecord, WorkspaceWorldRecord } from "./database/workspace-resources-store";
 import { LibraryPageLayout } from "./cards/library-presentation.tsx";
 import { TemplateAttribution } from "./cards/template-attribution";
 import type { SharedProjectFixture } from "./workspace/workspace-data";
@@ -28,11 +25,7 @@ import { HomePage } from "./pages/home-page";
 import RecentPage from "./pages/recent-page";
 import StarredPage from "./pages/starred-page";
 import TemplatesPage from "./pages/templates-page";
-import {
-  SharedAccountsPage,
-  SharedProjectPage,
-  SharedWithMePage,
-} from "./pages/shared-pages";
+import { SharedAccountsPage, SharedProjectPage, SharedWithMePage } from "./pages/shared-pages";
 import { AIModelsPage } from "./workspace-resource-pages";
 import { WorldsRoutePage } from "./worlds/worlds-route-page";
 import { ProjectDetailPage, ProjectsPage } from "./project-pages";
@@ -82,9 +75,7 @@ interface LibraryMainContentProps {
       workspaceName: string;
     }
   >;
-  starredMissions: Array<
-    MissionEntry & { workspaceId: string; workspaceName: string }
-  >;
+  starredMissions: Array<MissionEntry & { workspaceId: string; workspaceName: string }>;
   templates: LibTemplate[];
   activeTemplate: LibTemplate | null;
   filteredTemplates: LibTemplate[];
@@ -100,20 +91,14 @@ interface LibraryMainContentProps {
   onOpenSharedAccounts: (missionId: string | null) => void;
   onUseTemplate: (template: LibTemplate) => void;
   onDeleteWorld: (worldId: string) => void;
-  onPersistWorld: (
-    world: WorkspaceWorldRecord,
-    mode: "create" | "edit",
-  ) => boolean;
+  onPersistWorld: (world: WorkspaceWorldRecord, mode: "create" | "edit") => boolean;
   onAnnounce: (message: string) => void;
   onCreateDrone: () => void;
   onEditDrone: (drone: WorkspaceDroneProfile) => void;
   onDeleteDrone: (droneId: string) => void;
   onImportAIModel: () => void;
   onDeleteAIModel: (modelId: string) => void;
-  onSaveAIModel: (
-    modelId: string,
-    details: { name: string; description: string },
-  ) => boolean;
+  onSaveAIModel: (modelId: string, details: { name: string; description: string }) => boolean;
   onGoHome: () => void;
 }
 
@@ -165,11 +150,8 @@ export default function LibraryMainContent({
   onSaveAIModel,
   onGoHome,
 }: LibraryMainContentProps) {
-  const [previewTemplateId, setPreviewTemplateId] = useState<string | null>(
-    null,
-  );
-  const previewTemplate =
-    templates.find((template) => template.id === previewTemplateId) ?? null;
+  const [previewTemplateId, setPreviewTemplateId] = useState<string | null>(null);
+  const previewTemplate = templates.find((template) => template.id === previewTemplateId) ?? null;
   const label = sharedView
     ? "Shared accounts"
     : activeSharedProject
@@ -267,10 +249,7 @@ export default function LibraryMainContent({
           worlds={workspaceWorlds}
         />
       ) : section === "shared" ? (
-        <SharedWithMePage
-          projects={sharedProjects}
-          cardHandlers={cardHandlers}
-        />
+        <SharedWithMePage projects={sharedProjects} cardHandlers={cardHandlers} />
       ) : section === "templates" ? (
         <TemplatesPage
           activeTemplate={activeTemplate}
@@ -305,10 +284,7 @@ export default function LibraryMainContent({
               className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 p-6"
               data-testid="ms-lib-page-header-row"
               title={
-                <span
-                  id="ms-lib-logs-title"
-                  data-testid="ms-lib-page-header-copy"
-                >
+                <span id="ms-lib-logs-title" data-testid="ms-lib-page-header-copy">
                   Log analysis
                 </span>
               }
@@ -326,10 +302,7 @@ export default function LibraryMainContent({
               className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 p-6"
               data-testid="ms-lib-page-header-row"
               title={
-                <span
-                  id="ms-lib-placeholder-title"
-                  data-testid="ms-lib-page-header-copy"
-                >
+                <span id="ms-lib-placeholder-title" data-testid="ms-lib-page-header-copy">
                   {section}
                 </span>
               }

@@ -26,18 +26,14 @@ Module._load = function (request, parentModule, isMain) {
       Button: ({ children, ...props }) =>
         React.createElement(
           "button",
-          Object.fromEntries(
-            Object.entries(props).filter(([key]) => key === "data-testid"),
-          ),
+          Object.fromEntries(Object.entries(props).filter(([key]) => key === "data-testid")),
           children,
         ),
     };
   }
   return originalLoad.call(this, request, parentModule, isMain);
 };
-const {
-  MissionSceneStatus,
-} = require("../src/features/scene/mission-scene-status.tsx");
+const { MissionSceneStatus } = require("../src/features/scene/mission-scene-status.tsx");
 Module._load = originalLoad;
 if (originalTsxLoader) require.extensions[".tsx"] = originalTsxLoader;
 else delete require.extensions[".tsx"];

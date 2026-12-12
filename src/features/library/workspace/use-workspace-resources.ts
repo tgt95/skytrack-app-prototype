@@ -46,19 +46,15 @@ export function useWorkspaceResources({
   createId: (prefix: string) => string;
   onAnnounce: (text: string) => void;
 }) {
-  const [droneProfiles, setDroneProfiles] =
-    useState<WorkspaceDroneProfile[]>(loadDroneProfiles);
-  const [resourceState, setResourceState] = useState<WorkspaceResourceState>(
-    loadWorkspaceResources,
-  );
+  const [droneProfiles, setDroneProfiles] = useState<WorkspaceDroneProfile[]>(loadDroneProfiles);
+  const [resourceState, setResourceState] = useState<WorkspaceResourceState>(loadWorkspaceResources);
   const droneProfilesRef = useRef(droneProfiles);
   droneProfilesRef.current = droneProfiles;
   const resourceStateRef = useRef(resourceState);
   resourceStateRef.current = resourceState;
 
   const workspaceDrones = useMemo(
-    () =>
-      droneProfiles.filter((profile) => profile.workspaceId === workspaceId),
+    () => droneProfiles.filter((profile) => profile.workspaceId === workspaceId),
     [droneProfiles, workspaceId],
   );
   const workspaceWorlds = useMemo(
@@ -72,44 +68,28 @@ export function useWorkspaceResources({
     [resourceState.worlds, workspaceId],
   );
   const workspaceMapDatasets = useMemo(
-    () =>
-      resourceState.mapDatasets.filter(
-        (dataset) => dataset.workspaceId === workspaceId,
-      ),
+    () => resourceState.mapDatasets.filter((dataset) => dataset.workspaceId === workspaceId),
     [resourceState.mapDatasets, workspaceId],
   );
   const skytrackAIModels = useMemo(
-    () =>
-      resourceState.aiModels.filter(
-        (model) =>
-          model.workspaceId === workspaceId && model.origin === "skytrack",
-      ),
+    () => resourceState.aiModels.filter((model) => model.workspaceId === workspaceId && model.origin === "skytrack"),
     [resourceState.aiModels, workspaceId],
   );
   const workspaceAIModels = useMemo(
     () =>
       resourceState.aiModels.filter(
-        (model) =>
-          model.workspaceId === workspaceId &&
-          (model.origin === "workspace" || model.origin === undefined),
+        (model) => model.workspaceId === workspaceId && (model.origin === "workspace" || model.origin === undefined),
       ),
     [resourceState.aiModels, workspaceId],
   );
   const uploadedAIModels = useMemo(
-    () =>
-      resourceState.aiModels.filter(
-        (model) =>
-          model.workspaceId === workspaceId && model.origin === "user-upload",
-      ),
+    () => resourceState.aiModels.filter((model) => model.workspaceId === workspaceId && model.origin === "user-upload"),
     [resourceState.aiModels, workspaceId],
   );
   const sourceMissions = useMemo(
     () =>
       projects
-        .filter(
-          (project) =>
-            (project.workspaceId ?? DEFAULT_WORKSPACE_ID) === workspaceId,
-        )
+        .filter((project) => (project.workspaceId ?? DEFAULT_WORKSPACE_ID) === workspaceId)
         .flatMap((project) =>
           project.missions
             .filter((mission) => mission.worldType === "2D")
@@ -122,19 +102,11 @@ export function useWorkspaceResources({
     [projects, workspaceId],
   );
 
-  const droneToDelete =
-    droneProfiles.find((profile) => profile.id === deleteDroneId) ?? null;
-  const deleteDroneReferences = findDroneMissionReferences(
-    projects,
-    droneToDelete,
-  );
+  const droneToDelete = droneProfiles.find((profile) => profile.id === deleteDroneId) ?? null;
+  const deleteDroneReferences = findDroneMissionReferences(projects, droneToDelete);
 
-  const worldToDelete =
-    workspaceWorlds.find((world) => world.id === deleteWorldId) ?? null;
-  const deleteWorldReferences = findWorldMissionReferences(
-    projects,
-    worldToDelete,
-  );
+  const worldToDelete = workspaceWorlds.find((world) => world.id === deleteWorldId) ?? null;
+  const deleteWorldReferences = findWorldMissionReferences(projects, worldToDelete);
   const modelToDelete =
     resourceState.aiModels.find(
       (model) =>
@@ -142,20 +114,14 @@ export function useWorkspaceResources({
         model.id === deleteModelId &&
         canManageAIModel(model, canEditSharedModels, currentUserName),
     ) ?? null;
-  const deleteModelReferences = findAIModelMissionReferences(
-    projects,
-    modelToDelete,
-    workspaceId,
-  );
+  const deleteModelReferences = findAIModelMissionReferences(projects, modelToDelete, workspaceId);
   const existingAIModelNames = resourceState.aiModels
     .filter((model) => model.workspaceId === workspaceId)
     .map((model) => model.name);
 
   const commitDroneProfiles = (next: WorkspaceDroneProfile[]) => {
     if (!saveDroneProfiles(next)) {
-      onAnnounce(
-        "Drone profile could not be saved in this browser. Check browser storage and try again.",
-      );
+      onAnnounce("Drone profile could not be saved in this browser. Check browser storage and try again.");
       return false;
     }
     droneProfilesRef.current = next;
@@ -165,9 +131,7 @@ export function useWorkspaceResources({
 
   const commitResourceState = (next: WorkspaceResourceState) => {
     if (!saveWorkspaceResources(next)) {
-      onAnnounce(
-        "Workspace resource could not be saved in this browser. Check browser storage and try again.",
-      );
+      onAnnounce("Workspace resource could not be saved in this browser. Check browser storage and try again.");
       return false;
     }
     resourceStateRef.current = next;
@@ -175,23 +139,12 @@ export function useWorkspaceResources({
     return true;
   };
 
-  const saveDroneProfile = (
-    profile: WorkspaceDroneProfile,
-    mode: "create" | "edit",
-    originalName?: string,
-  ) => {
+  const saveDroneProfile = (profile: WorkspaceDroneProfile, mode: "create" | "edit", originalName?: string) => {
     const existingProfile =
       mode === "edit"
-        ? droneProfilesRef.current.find(
-            (item) =>
-              item.id === profile.id && item.workspaceId === workspaceId,
-          )
+        ? droneProfilesRef.current.find((item) => item.id === profile.id && item.workspaceId === workspaceId)
         : null;
-    if (
-      mode === "edit" &&
-      (!existingProfile ||
-        !canManageDroneProfile(existingProfile, currentUserName))
-    ) {
+    if (mode === "edit" && (!existingProfile || !canManageDroneProfile(existingProfile, currentUserName))) {
       return false;
     }
     const nextProfile = {
@@ -211,16 +164,10 @@ export function useWorkspaceResources({
     };
     const next =
       mode === "edit"
-        ? droneProfilesRef.current.map((item) =>
-            item.id === nextProfile.id ? nextProfile : item,
-          )
+        ? droneProfilesRef.current.map((item) => (item.id === nextProfile.id ? nextProfile : item))
         : [...droneProfilesRef.current, nextProfile];
     if (!commitDroneProfiles(next)) return false;
-    onAnnounce(
-      mode === "edit"
-        ? `${nextProfile.name} updated.`
-        : `${nextProfile.name} added to ${workspaceName}.`,
-    );
+    onAnnounce(mode === "edit" ? `${nextProfile.name} updated.` : `${nextProfile.name} added to ${workspaceName}.`);
     return true;
   };
 
@@ -228,51 +175,31 @@ export function useWorkspaceResources({
     if (deleteDroneReferences.length > 0) return false;
     const deleted = droneProfilesRef.current.find(
       (profile) =>
-        profile.id === id &&
-        profile.workspaceId === workspaceId &&
-        canManageDroneProfile(profile, currentUserName),
+        profile.id === id && profile.workspaceId === workspaceId && canManageDroneProfile(profile, currentUserName),
     );
     if (!deleted) return false;
-    const next = droneProfilesRef.current.filter(
-      (profile) => profile.id !== id,
-    );
+    const next = droneProfilesRef.current.filter((profile) => profile.id !== id);
     if (!commitDroneProfiles(next)) return false;
     onAnnounce(`${deleted?.name ?? "Drone"} deleted from ${workspaceName}.`);
     return true;
   };
 
-  const saveWorldProfile = (
-    profile: WorkspaceWorldRecord,
-    mode: "create" | "edit",
-  ) => {
+  const saveWorldProfile = (profile: WorkspaceWorldRecord, mode: "create" | "edit") => {
     const nextProfile = { ...profile, workspaceId };
     const nextWorlds =
       mode === "edit"
-        ? resourceStateRef.current.worlds.map((world) =>
-            world.id === nextProfile.id ? nextProfile : world,
-          )
+        ? resourceStateRef.current.worlds.map((world) => (world.id === nextProfile.id ? nextProfile : world))
         : [...resourceStateRef.current.worlds, nextProfile];
-    if (
-      !commitResourceState({ ...resourceStateRef.current, worlds: nextWorlds })
-    )
-      return false;
-    onAnnounce(
-      mode === "edit"
-        ? `${nextProfile.name} updated.`
-        : `${nextProfile.name} added to ${workspaceName}.`,
-    );
+    if (!commitResourceState({ ...resourceStateRef.current, worlds: nextWorlds })) return false;
+    onAnnounce(mode === "edit" ? `${nextProfile.name} updated.` : `${nextProfile.name} added to ${workspaceName}.`);
     return true;
   };
 
   const saveMapDataset = (dataset: WorkspaceMapDatasetRecord) => {
     const nextDataset = { ...dataset, workspaceId };
-    const existing = resourceStateRef.current.mapDatasets.some(
-      (item) => item.id === nextDataset.id,
-    );
+    const existing = resourceStateRef.current.mapDatasets.some((item) => item.id === nextDataset.id);
     const nextMapDatasets = existing
-      ? resourceStateRef.current.mapDatasets.map((item) =>
-          item.id === nextDataset.id ? nextDataset : item,
-        )
+      ? resourceStateRef.current.mapDatasets.map((item) => (item.id === nextDataset.id ? nextDataset : item))
       : [...resourceStateRef.current.mapDatasets, nextDataset];
     if (
       !commitResourceState({
@@ -287,21 +214,12 @@ export function useWorkspaceResources({
 
   const deleteWorldProfile = (id: string) => {
     if (deleteWorldReferences.length > 0) return false;
-    const worldToRemove = resourceStateRef.current.worlds.find(
-      (world) => world.id === id,
-    );
-    const nextWorlds = resourceStateRef.current.worlds.filter(
-      (world) => world.id !== id,
-    );
-    if (
-      !commitResourceState({ ...resourceStateRef.current, worlds: nextWorlds })
-    )
-      return false;
+    const worldToRemove = resourceStateRef.current.worlds.find((world) => world.id === id);
+    const nextWorlds = resourceStateRef.current.worlds.filter((world) => world.id !== id);
+    if (!commitResourceState({ ...resourceStateRef.current, worlds: nextWorlds })) return false;
     if (worldToRemove?.glbAssetId) {
       void deleteWorldGlbAsset(worldToRemove.glbAssetId).catch(() => {
-        onAnnounce(
-          "World deleted, but its GLB file could not be cleared from this browser.",
-        );
+        onAnnounce("World deleted, but its GLB file could not be cleared from this browser.");
       });
     }
     onAnnounce("World deleted.");
@@ -352,18 +270,14 @@ export function useWorkspaceResources({
   };
 
   const deleteAIModel = (id: string) => {
-    const target = resourceStateRef.current.aiModels.find(
-      (model) => model.id === id,
-    );
+    const target = resourceStateRef.current.aiModels.find((model) => model.id === id);
     if (
       !target ||
       target.workspaceId !== workspaceId ||
       !canManageAIModel(target, canEditSharedModels, currentUserName)
     )
       return false;
-    const nextModels = resourceStateRef.current.aiModels.filter(
-      (model) => model.id !== id,
-    );
+    const nextModels = resourceStateRef.current.aiModels.filter((model) => model.id !== id);
     if (
       !commitResourceState({
         ...resourceStateRef.current,
@@ -375,18 +289,11 @@ export function useWorkspaceResources({
     return true;
   };
 
-  const saveAIModelDetails = (
-    id: string,
-    details: { name: string; description: string },
-  ) => {
+  const saveAIModelDetails = (id: string, details: { name: string; description: string }) => {
     const target = resourceStateRef.current.aiModels.find(
       (model) => model.id === id && model.workspaceId === workspaceId,
     );
-    if (
-      !target ||
-      !canManageAIModel(target, canEditSharedModels, currentUserName)
-    )
-      return false;
+    if (!target || !canManageAIModel(target, canEditSharedModels, currentUserName)) return false;
     const normalizedName = details.name.trim();
     if (!normalizedName) return false;
     const hasDuplicate = resourceStateRef.current.aiModels.some(

@@ -1,17 +1,8 @@
-import {
-  normalizeLibraryThumbnailArtwork,
-  type LibraryThumbnailArtworkKind,
-} from "./library-thumbnail-artwork";
+import { normalizeLibraryThumbnailArtwork, type LibraryThumbnailArtworkKind } from "./library-thumbnail-artwork";
 
-export type LibraryEmptyStateThumbnailKind = Exclude<
-  LibraryThumbnailArtworkKind,
-  "ai-model-card"
->;
+export type LibraryEmptyStateThumbnailKind = Exclude<LibraryThumbnailArtworkKind, "ai-model-card">;
 
-const EMPTY_STATE_ARTWORK_OCCUPANCY: Record<
-  LibraryEmptyStateThumbnailKind,
-  number
-> = {
+const EMPTY_STATE_ARTWORK_OCCUPANCY: Record<LibraryEmptyStateThumbnailKind, number> = {
   "ai-model-empty-state": 0.85,
   drone: 0.85,
   robot: 0.85,
@@ -26,10 +17,7 @@ const EMPTY_STATE_ARTWORK_OCCUPANCY: Record<
 const EMPTY_STATE_ARTWORK = Object.fromEntries(
   Object.entries(EMPTY_STATE_ARTWORK_OCCUPANCY).map(([kind, occupancy]) => [
     kind,
-    normalizeLibraryThumbnailArtwork(
-      kind as LibraryEmptyStateThumbnailKind,
-      occupancy,
-    ),
+    normalizeLibraryThumbnailArtwork(kind as LibraryEmptyStateThumbnailKind, occupancy),
   ]),
 ) as Record<LibraryEmptyStateThumbnailKind, string>;
 

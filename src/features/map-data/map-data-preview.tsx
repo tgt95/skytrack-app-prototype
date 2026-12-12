@@ -44,9 +44,7 @@ function geoJsonPreview(file: MapDataFileRecord | MapDataPreflight) {
       features?: Array<{ geometry?: { type?: string; coordinates?: unknown } }>;
     };
     const paths = (data.features ?? []).flatMap((feature) =>
-      ringsFrom(feature.geometry?.coordinates).map((ring) =>
-        pathFor(ring, file.bbox as BBox),
-      ),
+      ringsFrom(feature.geometry?.coordinates).map((ring) => pathFor(ring, file.bbox as BBox)),
     );
     return paths.slice(0, 400);
   } catch {
@@ -63,9 +61,7 @@ function sceneFootprintPreview(file: MapDataFileRecord | MapDataPreflight) {
     };
     const rings = (data.scene?.buildings ?? []).flatMap((building) =>
       (building.polygons ?? []).flatMap((polygon) =>
-        Array.isArray(polygon.outer) && polygon.outer.every(isPoint)
-          ? [polygon.outer]
-          : [],
+        Array.isArray(polygon.outer) && polygon.outer.every(isPoint) ? [polygon.outer] : [],
       ),
     );
     const points = rings.flat();
@@ -79,13 +75,17 @@ function sceneFootprintPreview(file: MapDataFileRecord | MapDataPreflight) {
     const scale = Math.min(344 / width, 164 / height);
     const offsetX = (360 - width * scale) / 2;
     const offsetY = (180 - height * scale) / 2;
-    return rings.slice(0, 400).map((ring) =>
-      ring
-        .map(([x, y], index) =>
-          `${index === 0 ? "M" : "L"}${(offsetX + (x - minX) * scale).toFixed(2)} ${(offsetY + (maxY - y) * scale).toFixed(2)}`,
-        )
-        .join(" ") + " Z",
-    );
+    return rings
+      .slice(0, 400)
+      .map(
+        (ring) =>
+          ring
+            .map(
+              ([x, y], index) =>
+                `${index === 0 ? "M" : "L"}${(offsetX + (x - minX) * scale).toFixed(2)} ${(offsetY + (maxY - y) * scale).toFixed(2)}`,
+            )
+            .join(" ") + " Z",
+      );
   } catch {
     return [];
   }
@@ -97,24 +97,14 @@ function terrainGrid(file: MapDataFileRecord | MapDataPreflight) {
       scene?: { terrain?: { size?: number; elevations?: number[] } };
     };
     const terrain = data.scene?.terrain;
-    if (
-      !terrain ||
-      !Number.isInteger(terrain.size) ||
-      !Array.isArray(terrain.elevations)
-    )
-      return null;
+    if (!terrain || !Number.isInteger(terrain.size) || !Array.isArray(terrain.elevations)) return null;
     const elevations = terrain.elevations;
     const size = terrain.size as number;
     if (size < 2 || elevations.length !== size * size) return null;
     const step = Math.max(1, Math.ceil((size - 1) / 20));
-    const indices = Array.from(
-      { length: size - 1 },
-      (_, index) => index,
-    ).filter((index) => index % step === 0);
+    const indices = Array.from({ length: size - 1 }, (_, index) => index).filter((index) => index % step === 0);
     if (indices.at(-1) !== size - 1) indices.push(size - 1);
-    const values = indices.flatMap((row) =>
-      indices.map((column) => elevations[row * size + column]),
-    );
+    const values = indices.flatMap((row) => indices.map((column) => elevations[row * size + column]));
     const minimum = Math.min(...values);
     const range = Math.max(Math.max(...values) - minimum, 0.001);
     const cell = 180 / Math.max(indices.length - 1, 1);
@@ -174,22 +164,10 @@ export function MapDataPreview({
           />
         ))}
         {cells?.map((cell, index) => (
-          <rect
-            key={index}
-            x={cell.x}
-            y={cell.y}
-            width={cell.size}
-            height={cell.size}
-            style={cell.style}
-          />
+          <rect key={index} x={cell.x} y={cell.y} width={cell.size} height={cell.size} style={cell.style} />
         ))}
         {!paths?.length && !cells?.length ? (
-          <text
-            x="180"
-            y="94"
-            textAnchor="middle"
-            className="fill-muted-foreground text-[10px]"
-          >
+          <text x="180" y="94" textAnchor="middle" className="fill-muted-foreground text-[10px]">
             Preview unavailable
           </text>
         ) : null}
@@ -203,30 +181,14 @@ export function MapDataPreview({
   );
 }
 
-export function TerrainLayerPreview({
-  terrain,
-  className = "",
-}: {
-  terrain: MissionTerrainLayer;
-  className?: string;
-}) {
+export function TerrainLayerPreview({ terrain, className = "" }: { terrain: MissionTerrainLayer; className?: string }) {
   const size = terrain.gridSize;
   const stride = Math.max(1, Math.ceil((size - 1) / 20));
-  const indices = Array.from({ length: size - 1 }, (_, index) => index).filter(
-    (index) => index % stride === 0,
-  );
+  const indices = Array.from({ length: size - 1 }, (_, index) => index).filter((index) => index % stride === 0);
   if (indices.at(-1) !== size - 1) indices.push(size - 1);
-  const sampled = indices.flatMap((row) =>
-    indices.map((column) => terrain.elevationsM[row * size + column]),
-  );
-  const minimum = sampled.reduce(
-    (current, value) => Math.min(current, value),
-    Number.POSITIVE_INFINITY,
-  );
-  const maximum = sampled.reduce(
-    (current, value) => Math.max(current, value),
-    Number.NEGATIVE_INFINITY,
-  );
+  const sampled = indices.flatMap((row) => indices.map((column) => terrain.elevationsM[row * size + column]));
+  const minimum = sampled.reduce((current, value) => Math.min(current, value), Number.POSITIVE_INFINITY);
+  const maximum = sampled.reduce((current, value) => Math.max(current, value), Number.NEGATIVE_INFINITY);
   const range = Math.max(maximum - minimum, 0.001);
   const cellSize = 180 / Math.max(indices.length - 1, 1);
 

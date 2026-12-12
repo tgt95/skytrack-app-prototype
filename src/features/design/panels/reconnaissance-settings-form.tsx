@@ -1,19 +1,8 @@
 import type { CSSProperties } from "react";
 import { CheckboxIndicator, CheckboxRoot } from "skytrack-ui/checkbox";
-import {
-  Slider,
-  SliderControl,
-  SliderIndicator,
-  SliderLabel,
-  SliderThumb,
-  SliderTrack,
-} from "skytrack-ui/slider";
+import { Slider, SliderControl, SliderIndicator, SliderLabel, SliderThumb, SliderTrack } from "skytrack-ui/slider";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "skytrack-ui/tabs";
-import {
-  getMockReconGsdCmPerPx,
-  type ReconCameraProfile,
-  type ReconFlightSettings,
-} from "@/domain/mission-model";
+import { getMockReconGsdCmPerPx, type ReconCameraProfile, type ReconFlightSettings } from "@/domain/mission-model";
 import {
   distanceFromDisplay,
   distanceToDisplay,
@@ -33,10 +22,7 @@ interface ReconnaissanceSettingsFormProps {
   altitudeReference?: "AGL";
 }
 
-type NumericSetting = Exclude<
-  keyof ReconFlightSettings,
-  "enabled" | "flightPattern" | "terrainAwareness"
->;
+type NumericSetting = Exclude<keyof ReconFlightSettings, "enabled" | "flightPattern" | "terrainAwareness">;
 
 /* Ranges, marks, and hints follow the owner-approved capture table and
    Planner LiveSlider copy (adapted to English; Planner source untouched). */
@@ -131,10 +117,7 @@ function ReconSlider({
   const display = Number.isInteger(value) ? String(value) : value.toFixed(1);
   const toPct = (mark: number) => ((mark - min) / (max - min)) * 100;
   return (
-    <div
-      className={" grid gap-2 pt-3.5 px-0.5 pb-2.5 border-t border-t-border"}
-      data-testid="ms-recon-slider"
-    >
+    <div className={" grid gap-2 pt-3.5 px-0.5 pb-2.5 border-t border-t-border"} data-testid="ms-recon-slider">
       <Slider
         className="w-full"
         value={value}
@@ -143,14 +126,10 @@ function ReconSlider({
         step={step}
         onValueChange={(next: number | readonly number[]) => {
           const first = Array.isArray(next) ? next[0] : next;
-          if (typeof first === "number" && Number.isFinite(first))
-            onChange(first);
+          if (typeof first === "number" && Number.isFinite(first)) onChange(first);
         }}
       >
-        <div
-          className=" flex items-baseline justify-between gap-2 text-foreground"
-          data-testid="ms-recon-slider-head"
-        >
+        <div className=" flex items-baseline justify-between gap-2 text-foreground" data-testid="ms-recon-slider-head">
           <SliderLabel data-testid="ms-recon-slider-label">{label}</SliderLabel>
           <span
             className=" py-0.25 px-2 rounded-(--radius) bg-(--muted) text-foreground text-[0.6875rem] font-semibold [font-variant-numeric:tabular-nums] whitespace-nowrap"
@@ -181,11 +160,7 @@ function ReconSlider({
         </SliderControl>
       </Slider>
       {marks && marks.length > 0 ? (
-        <div
-          data-testid="ms-recon-mark-labels"
-          className="relative h-4 [user-select:none]"
-          aria-hidden="true"
-        >
+        <div data-testid="ms-recon-mark-labels" className="relative h-4 [user-select:none]" aria-hidden="true">
           {marks.map((mark, index) => (
             <span
               key={mark}
@@ -202,10 +177,7 @@ function ReconSlider({
         </div>
       ) : null}
       {hint ? (
-        <p
-          className=" m-0 text-muted-foreground text-xs leading-[1.6]"
-          data-testid="ms-recon-slider-hint"
-        >
+        <p className=" m-0 text-muted-foreground text-xs leading-[1.6]" data-testid="ms-recon-slider-hint">
           {hint}
         </p>
       ) : null}
@@ -244,85 +216,58 @@ export function ReconnaissanceSettingsForm({
           Altitude AGL uses a flat z=0 reference plane; terrain is not modeled.
         </p>
       ) : null}
-      <div
-        className=" pt-4 grid grid-cols-[minmax(0,1fr)] gap-1"
-        data-testid="ms-recon-form-grid"
-      >
-        {numericFields.map(
-          ({ key, label, min, max, step, unit, marks, hint }) => {
-            const isAltitude = key === "altitudeM";
-            const isSpeed = key === "flightSpeedMS";
-            const displayValue = isAltitude
-              ? distanceToDisplay(value[key], unitSystem)
-              : isSpeed
-                ? speedToDisplay(value[key], unitSystem)
-                : value[key];
-            const displayMin = isAltitude
-              ? distanceToDisplay(min, unitSystem)
-              : isSpeed
-                ? speedToDisplay(min, unitSystem)
-                : min;
-            const displayMax = isAltitude
-              ? distanceToDisplay(max, unitSystem)
-              : isSpeed
-                ? speedToDisplay(max, unitSystem)
-                : max;
-            const displayStep =
-              unitSystem === "imperial" && isAltitude
-                ? 5
-                : unitSystem === "imperial" && isSpeed
-                  ? 0.5
-                  : step;
-            const displayUnit = isAltitude
-              ? distanceUnit(unitSystem)
-              : isSpeed
-                ? speedUnit(unitSystem)
-                : unit;
-            const displayMarks = marks?.map((mark) =>
-              isAltitude
-                ? distanceToDisplay(mark, unitSystem)
-                : isSpeed
-                  ? speedToDisplay(mark, unitSystem)
-                  : mark,
+      <div className=" pt-4 grid grid-cols-[minmax(0,1fr)] gap-1" data-testid="ms-recon-form-grid">
+        {numericFields.map(({ key, label, min, max, step, unit, marks, hint }) => {
+          const isAltitude = key === "altitudeM";
+          const isSpeed = key === "flightSpeedMS";
+          const displayValue = isAltitude
+            ? distanceToDisplay(value[key], unitSystem)
+            : isSpeed
+              ? speedToDisplay(value[key], unitSystem)
+              : value[key];
+          const displayMin = isAltitude
+            ? distanceToDisplay(min, unitSystem)
+            : isSpeed
+              ? speedToDisplay(min, unitSystem)
+              : min;
+          const displayMax = isAltitude
+            ? distanceToDisplay(max, unitSystem)
+            : isSpeed
+              ? speedToDisplay(max, unitSystem)
+              : max;
+          const displayStep =
+            unitSystem === "imperial" && isAltitude ? 5 : unitSystem === "imperial" && isSpeed ? 0.5 : step;
+          const displayUnit = isAltitude ? distanceUnit(unitSystem) : isSpeed ? speedUnit(unitSystem) : unit;
+          const displayMarks = marks?.map((mark) =>
+            isAltitude ? distanceToDisplay(mark, unitSystem) : isSpeed ? speedToDisplay(mark, unitSystem) : mark,
+          );
+          const commitDisplayValue = (next: number) =>
+            updateNumber(key)(
+              isAltitude ? distanceFromDisplay(next, unitSystem) : isSpeed ? speedFromDisplay(next, unitSystem) : next,
             );
-            const commitDisplayValue = (next: number) =>
-              updateNumber(key)(
-                isAltitude
-                  ? distanceFromDisplay(next, unitSystem)
-                  : isSpeed
-                    ? speedFromDisplay(next, unitSystem)
-                    : next,
-              );
-            const fieldLabel =
-              key === "altitudeM" && altitudeReference === "AGL"
-                ? "Flight altitude (AGL)"
-                : label;
-            const fieldHint =
-              key === "altitudeM"
-                ? `Resolution estimate: GSD ${formatResolution(getMockReconGsdCmPerPx(value.altitudeM, cameraProfile), unitSystem)}`
-                : hint;
-            return (
-              <ReconSlider
-                key={key}
-                label={fieldLabel}
-                value={displayValue}
-                min={displayMin}
-                max={displayMax}
-                step={displayStep}
-                unit={displayUnit}
-                marks={displayMarks}
-                hint={fieldHint}
-                onChange={commitDisplayValue}
-              />
-            );
-          },
-        )}
+          const fieldLabel = key === "altitudeM" && altitudeReference === "AGL" ? "Flight altitude (AGL)" : label;
+          const fieldHint =
+            key === "altitudeM"
+              ? `Resolution estimate: GSD ${formatResolution(getMockReconGsdCmPerPx(value.altitudeM, cameraProfile), unitSystem)}`
+              : hint;
+          return (
+            <ReconSlider
+              key={key}
+              label={fieldLabel}
+              value={displayValue}
+              min={displayMin}
+              max={displayMax}
+              step={displayStep}
+              unit={displayUnit}
+              marks={displayMarks}
+              hint={fieldHint}
+              onChange={commitDisplayValue}
+            />
+          );
+        })}
 
         {showFlightPattern ? (
-          <div
-            className=" grid gap-1.25 text-muted-foreground text-xs"
-            data-testid="ms-recon-form-field"
-          >
+          <div className=" grid gap-1.25 text-muted-foreground text-xs" data-testid="ms-recon-form-field">
             <span
               className="ms-recon-form-label text-sm font-medium text-foreground"
               id="ms-recon-form-flight-pattern-label"
@@ -348,11 +293,21 @@ export function ReconnaissanceSettingsForm({
                   Double grid
                 </TabsTab>
               </TabsList>
-              <TabsPanel value="single" className="ms-recon-pattern-panel absolute w-px h-px m-0 overflow-hidden p-0 [border:0] [clip:rect(0_0_0_0)] whitespace-nowrap">
-                <span className="ms-sr absolute w-px h-px overflow-hidden [clip:rect(0_0_0_0)] whitespace-nowrap">Single grid flight pattern.</span>
+              <TabsPanel
+                value="single"
+                className="ms-recon-pattern-panel absolute w-px h-px m-0 overflow-hidden p-0 [border:0] [clip:rect(0_0_0_0)] whitespace-nowrap"
+              >
+                <span className="ms-sr absolute w-px h-px overflow-hidden [clip:rect(0_0_0_0)] whitespace-nowrap">
+                  Single grid flight pattern.
+                </span>
               </TabsPanel>
-              <TabsPanel value="double" className="ms-recon-pattern-panel absolute w-px h-px m-0 overflow-hidden p-0 [border:0] [clip:rect(0_0_0_0)] whitespace-nowrap">
-                <span className="ms-sr absolute w-px h-px overflow-hidden [clip:rect(0_0_0_0)] whitespace-nowrap">Double grid flight pattern.</span>
+              <TabsPanel
+                value="double"
+                className="ms-recon-pattern-panel absolute w-px h-px m-0 overflow-hidden p-0 [border:0] [clip:rect(0_0_0_0)] whitespace-nowrap"
+              >
+                <span className="ms-sr absolute w-px h-px overflow-hidden [clip:rect(0_0_0_0)] whitespace-nowrap">
+                  Double grid flight pattern.
+                </span>
               </TabsPanel>
             </Tabs>
           </div>
@@ -361,28 +316,20 @@ export function ReconnaissanceSettingsForm({
 
       {showFlightPattern ? (
         <p className="ms-recon-form-help text-muted-foreground text-xs">
-          For Area scans, Front overlap sets photo spacing and Side overlap sets
-          lane spacing using the camera footprint.
+          For Area scans, Front overlap sets photo spacing and Side overlap sets lane spacing using the camera
+          footprint.
         </p>
       ) : null}
 
-      <label
-        className=" flex items-start gap-2 mt-3.5"
-        data-testid="ms-recon-form-toggle"
-      >
+      <label className=" flex items-start gap-2 mt-3.5" data-testid="ms-recon-form-toggle">
         <CheckboxRoot
           checked={value.terrainAwareness}
-          onCheckedChange={(checked) =>
-            updateTerrainAwareness(checked === true)
-          }
+          onCheckedChange={(checked) => updateTerrainAwareness(checked === true)}
           aria-label="Terrain awareness"
         >
           <CheckboxIndicator aria-hidden="true">✓</CheckboxIndicator>
         </CheckboxRoot>
-        <span
-          className=" grid gap-0.75"
-          data-testid="ms-recon-form-toggle-copy"
-        >
+        <span className=" grid gap-0.75" data-testid="ms-recon-form-toggle-copy">
           <span className="ms-recon-form-label">Terrain awareness</span>
           <span className="ms-recon-form-help text-muted-foreground text-sm">
             Adjust the route to follow changes in terrain elevation.

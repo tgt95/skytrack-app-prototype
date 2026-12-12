@@ -7,11 +7,7 @@ interface MissionPreviewMapProps {
   dronePosition: { x: number; y: number; z: number } | null;
 }
 
-export default function MissionPreviewMap({
-  mission,
-  rows,
-  dronePosition,
-}: MissionPreviewMapProps) {
+export default function MissionPreviewMap({ mission, rows, dronePosition }: MissionPreviewMapProps) {
   const home = getMissionHome(mission);
   const landing = getMissionLandingPoint(mission) ?? mission.spawn;
   const boundsPoints = [
@@ -34,9 +30,7 @@ export default function MissionPreviewMap({
     x: 30 + ((x - bounds.minX) / spanX) * 580,
     y: 24 + ((bounds.maxY - y) / spanY) * 232,
   });
-  const activePosition = dronePosition
-    ? project(dronePosition.x, dronePosition.y)
-    : null;
+  const activePosition = dronePosition ? project(dronePosition.x, dronePosition.y) : null;
   const homePosition = project(home.x, home.y);
   const landingPosition = project(landing.x, landing.y);
   return (
@@ -127,14 +121,8 @@ export default function MissionPreviewMap({
             </g>
           );
         })}
-        <g
-          data-testid="ms-preview-home-marker"
-          transform={`translate(${homePosition.x} ${homePosition.y})`}
-        >
-          <circle
-            r="10"
-            className="fill-(--card) stroke-(--primary) stroke-2"
-          />
+        <g data-testid="ms-preview-home-marker" transform={`translate(${homePosition.x} ${homePosition.y})`}>
+          <circle r="10" className="fill-(--card) stroke-(--primary) stroke-2" />
           <text
             x="12"
             y="4"
@@ -146,14 +134,17 @@ export default function MissionPreviewMap({
         {mission.returnHomeOnEnd && (landing.x !== home.x || landing.y !== home.y) ? (
           <g data-testid="ms-preview-safe-landing" transform={`translate(${landingPosition.x} ${landingPosition.y})`}>
             <circle r="9" className="fill-(--success) stroke-(--background) stroke-2" />
-            <text x="12" y="4" className="fill-(--foreground) [font:700_0.625rem/1_system-ui,sans-serif] [paint-order:stroke] stroke-(--background) stroke-[3px]">LAND</text>
+            <text
+              x="12"
+              y="4"
+              className="fill-(--foreground) [font:700_0.625rem/1_system-ui,sans-serif] [paint-order:stroke] stroke-(--background) stroke-[3px]"
+            >
+              LAND
+            </text>
           </g>
         ) : null}
         {activePosition ? (
-          <g
-            data-testid="ms-preview-drone-marker"
-            transform={`translate(${activePosition.x} ${activePosition.y})`}
-          >
+          <g data-testid="ms-preview-drone-marker" transform={`translate(${activePosition.x} ${activePosition.y})`}>
             <circle r="12" className="fill-[#ed6b3c] stroke-[#fff] stroke-2" />
             <path d="M0 -8 L5 5 L0 2 L-5 5 Z" className="fill-[#fff]" />
           </g>

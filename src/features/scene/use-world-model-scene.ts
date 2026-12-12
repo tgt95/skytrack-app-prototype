@@ -70,9 +70,6 @@ export function useWorldModelScene({
 
   const error = source?.error ?? renderError;
   const loading =
-    active &&
-    status === "ready" &&
-    !error &&
-    (Boolean(source?.loading) || !source?.blob || renderState === "loading");
+    active && status === "ready" && !error && (Boolean(source?.loading) || !source?.blob || renderState === "loading");
   return { active, loading, error };
 }

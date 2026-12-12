@@ -91,16 +91,8 @@ export default function LoginDrone({ isDark, reducedMotion }: LoginDroneProps) {
     const handleWindowPointerMove = (event: globalThis.PointerEvent) => {
       if (reducedMotion || event.pointerType === "touch") return;
       lookRef.current = {
-        x: THREE.MathUtils.clamp(
-          (event.clientY / window.innerHeight - 0.5) * -0.42,
-          -0.16,
-          0.16,
-        ),
-        y: THREE.MathUtils.clamp(
-          (event.clientX / window.innerWidth - 0.5) * 0.86,
-          -0.3,
-          0.3,
-        ),
+        x: THREE.MathUtils.clamp((event.clientY / window.innerHeight - 0.5) * -0.42, -0.16, 0.16),
+        y: THREE.MathUtils.clamp((event.clientX / window.innerWidth - 0.5) * 0.86, -0.3, 0.3),
       };
     };
     window.addEventListener("pointermove", handleWindowPointerMove);
@@ -109,10 +101,8 @@ export default function LoginDrone({ isDark, reducedMotion }: LoginDroneProps) {
       frame = window.requestAnimationFrame(render);
       const elapsed = clock.getElapsedTime();
       if (!reducedMotion) {
-        droneRoot.rotation.x +=
-          (lookRef.current.x - droneRoot.rotation.x) * 0.09;
-        droneRoot.rotation.y +=
-          (lookRef.current.y - droneRoot.rotation.y) * 0.09;
+        droneRoot.rotation.x += (lookRef.current.x - droneRoot.rotation.x) * 0.09;
+        droneRoot.rotation.y += (lookRef.current.y - droneRoot.rotation.y) * 0.09;
         droneRoot.position.z = Math.sin(elapsed * 1.35) * 0.009;
       }
       renderer.render(scene, camera);

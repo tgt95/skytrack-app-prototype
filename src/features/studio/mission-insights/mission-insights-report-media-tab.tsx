@@ -1,20 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import {
-  FileImageIcon,
-  FileVideoIcon,
-  FilesIcon,
-  FunnelSimpleIcon,
-} from "@phosphor-icons/react";
+import { FileImageIcon, FileVideoIcon, FilesIcon, FunnelSimpleIcon } from "@phosphor-icons/react";
 import type { CSSProperties } from "react";
 import type { MissionInsightsReportTab } from "@/features/studio/mission-report-url";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyMedia,
-  EmptyTitle,
-} from "skytrack-ui/empty";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
 import {
   Menu,
   MenuGroup,
@@ -50,16 +40,10 @@ import {
   type MediaBrowserSelection,
   type MediaViewMode,
 } from "./mission-insights-report-media-gallery";
-import {
-  MediaFilesSection,
-  FileDetailsPanel,
-} from "./mission-insights-report-media-files";
+import { MediaFilesSection, FileDetailsPanel } from "./mission-insights-report-media-files";
 import { sanitizedReportPath } from "./mission-insights-report-media-path";
 import { MediaMetadataPanel } from "./mission-insights-report-media-metadata";
-import {
-  MediaPreview,
-  MediaPreviewHeader,
-} from "./mission-insights-report-media-preview";
+import { MediaPreview, MediaPreviewHeader } from "./mission-insights-report-media-preview";
 
 type MediaSourceFilter = "local" | "remote_only";
 type MediaStatusFilter = "available" | "missing" | "error";
@@ -67,16 +51,11 @@ type MediaStatusFilter = "available" | "missing" | "error";
 function reportArtifactName(artifact: JsonRecord) {
   const metadata = asRecord(artifact.metadata);
   const file = asRecord(metadata.file);
-  return textValue(
-    file.name,
-    sanitizedReportPath(artifact).split("/").at(-1) ?? "",
-  );
+  return textValue(file.name, sanitizedReportPath(artifact).split("/").at(-1) ?? "");
 }
 
 function toggleFilterValue<T extends string>(values: T[], value: T): T[] {
-  return values.includes(value)
-    ? values.filter((current) => current !== value)
-    : [...values, value];
+  return values.includes(value) ? values.filter((current) => current !== value) : [...values, value];
 }
 
 function initialMediaId(media: InsightMedia[], sample: MissionInsightSample) {
@@ -101,26 +80,17 @@ export function MediaFilesTab({
   onNavigate: (tab: MissionInsightsReportTab) => void;
 }) {
   const report = reportForSample(sample);
-  const [browserSelection, setBrowserSelection] =
-    useState<MediaBrowserSelection>("images");
-  const [selectionBeforeDetections, setSelectionBeforeDetections] = useState<
-    "images" | "videos"
-  >("images");
-  const [selectedSources, setSelectedSources] = useState<MediaSourceFilter[]>(
-    [],
-  );
-  const [selectedStatuses, setSelectedStatuses] = useState<MediaStatusFilter[]>(
-    [],
-  );
+  const [browserSelection, setBrowserSelection] = useState<MediaBrowserSelection>("images");
+  const [selectionBeforeDetections, setSelectionBeforeDetections] = useState<"images" | "videos">("images");
+  const [selectedSources, setSelectedSources] = useState<MediaSourceFilter[]>([]);
+  const [selectedStatuses, setSelectedStatuses] = useState<MediaStatusFilter[]>([]);
   const [selectedKind, setSelectedKind] = useState("all");
   const [viewMode, setViewMode] = useState<MediaViewMode>("list");
   const [query, setQuery] = useState("");
   const mediaPanelRef = useRef<HTMLElement>(null);
   const [mediaPanelTop, setMediaPanelTop] = useState(0);
   const media = useMemo(() => sampleGalleryMedia(sample), [sample]);
-  const [selectedId, setSelectedId] = useState(() =>
-    initialMediaId(media, sample),
-  );
+  const [selectedId, setSelectedId] = useState(() => initialMediaId(media, sample));
   const [overlayVisible, setOverlayVisible] = useState(true);
   const [selectedFileId, setSelectedFileId] = useState("");
 
@@ -136,12 +106,8 @@ export function MediaFilesTab({
       // Inactive report tabs can remain in layout while their transition ends,
       // temporarily pushing the media panel far below the viewport. The sticky
       // page header is the stable boundary the panel should fill from.
-      const panelTop = Math.ceil(
-        headerBottom && headerBottom > 0 ? headerBottom : panel.offsetTop,
-      );
-      setMediaPanelTop((current) =>
-        current === panelTop ? current : panelTop,
-      );
+      const panelTop = Math.ceil(headerBottom && headerBottom > 0 ? headerBottom : panel.offsetTop);
+      setMediaPanelTop((current) => (current === panelTop ? current : panelTop));
     };
     const observer = new ResizeObserver(updateTop);
     observer.observe(pageHeader ?? panel);
@@ -175,9 +141,7 @@ export function MediaFilesTab({
           return matchesMediaFilter(item, browserSelection);
         })
         .filter(
-          (item) =>
-            selectedSources.length === 0 ||
-            selectedSources.includes(item.availability as MediaSourceFilter),
+          (item) => selectedSources.length === 0 || selectedSources.includes(item.availability as MediaSourceFilter),
         )
         .filter((item) => {
           if (selectedStatuses.length === 0) return true;
@@ -187,9 +151,7 @@ export function MediaFilesTab({
             return ["local", "remote_only"].includes(item.availability);
           });
         })
-        .filter((item) =>
-          item.name.toLowerCase().includes(query.trim().toLowerCase()),
-        ),
+        .filter((item) => item.name.toLowerCase().includes(query.trim().toLowerCase())),
     [browserSelection, media, query, selectedSources, selectedStatuses],
   );
   const selected = visibleMedia.find((item) => item.id === selectedId) ?? null;
@@ -199,29 +161,19 @@ export function MediaFilesTab({
       return;
     }
     setSelectedId((current) =>
-      visibleMedia.some((item) => item.id === current)
-        ? current
-        : (visibleMedia[0]?.id ?? ""),
+      visibleMedia.some((item) => item.id === current) ? current : (visibleMedia[0]?.id ?? ""),
     );
   }, [browserSelection, selectedFileId, visibleMedia]);
-  const selectedDetection = selected?.detection
-    ? asRecord(selected.detection.metadata)
-    : {};
+  const selectedDetection = selected?.detection ? asRecord(selected.detection.metadata) : {};
   const detectionObjects = asRecords(selectedDetection.objects);
   const files = useMemo(
-    () =>
-      reportArtifacts(report).filter(
-        (artifact) => artifact.type !== "image" && artifact.type !== "video",
-      ),
+    () => reportArtifacts(report).filter((artifact) => artifact.type !== "image" && artifact.type !== "video"),
     [report],
   );
   const visibleFiles = useMemo(
     () =>
       files
-        .filter(
-          (artifact) =>
-            selectedKind === "all" || textValue(artifact.type) === selectedKind,
-        )
+        .filter((artifact) => selectedKind === "all" || textValue(artifact.type) === selectedKind)
         .filter((artifact) => {
           if (selectedSources.length === 0) return true;
           const source = textValue(asRecord(artifact.availability).state);
@@ -242,21 +194,12 @@ export function MediaFilesTab({
     const normalizedQuery = query.trim().toLowerCase();
     if (!normalizedQuery) return visibleFiles;
     return visibleFiles.filter((artifact) => {
-      return reportArtifactName(artifact)
-        .toLowerCase()
-        .includes(normalizedQuery);
+      return reportArtifactName(artifact).toLowerCase().includes(normalizedQuery);
     });
   }, [query, visibleFiles]);
-  const selectedFile =
-    searchedFiles.find((artifact) => artifact.artifact_id === selectedFileId) ??
-    null;
+  const selectedFile = searchedFiles.find((artifact) => artifact.artifact_id === selectedFileId) ?? null;
   useEffect(() => {
-    if (
-      selectedFileId &&
-      !searchedFiles.some(
-        (artifact) => textValue(artifact.artifact_id) === selectedFileId,
-      )
-    ) {
+    if (selectedFileId && !searchedFiles.some((artifact) => textValue(artifact.artifact_id) === selectedFileId)) {
       setSelectedFileId("");
     }
   }, [searchedFiles, selectedFileId]);
@@ -266,14 +209,8 @@ export function MediaFilesTab({
   const selectedFileContent =
     textValue(
       selectedFileDetails.content,
-      textValue(
-        selectedFileMetadata.content,
-        textValue(selectedFile?.content, ""),
-      ),
-    ) ||
-    (textValue(selectedFile?.type) === "mission_source"
-      ? missionLogicSource(sample)
-      : "");
+      textValue(selectedFileMetadata.content, textValue(selectedFile?.content, "")),
+    ) || (textValue(selectedFile?.type) === "mission_source" ? missionLogicSource(sample) : "");
   const fileEmptyMessage =
     files.length === 0
       ? "This report has no other files."
@@ -281,9 +218,7 @@ export function MediaFilesTab({
         ? "No other files match the current search or filters."
         : "Select a file to view its preview and details.";
   const mediaEmptyMessage =
-    media.length === 0
-      ? "This report has no media items."
-      : "No media matches the current search or filters.";
+    media.length === 0 ? "This report has no media items." : "No media matches the current search or filters.";
   const kindOptions = useMemo(() => {
     const counts = new Map<string, number>();
     for (const file of files) {
@@ -303,9 +238,7 @@ export function MediaFilesTab({
   }, [files]);
   const failedInvocation = selected
     ? asRecords(report.invocations).some(
-        (invocation) =>
-          invocation.input_artifact_id === selected.id &&
-          invocation.result === "failed",
+        (invocation) => invocation.input_artifact_id === selected.id && invocation.result === "failed",
       )
     : false;
   const browseGroups: ReadonlyArray<{
@@ -351,21 +284,15 @@ export function MediaFilesTab({
       return;
     }
     setSelectedKind("all");
-    const nextVisible = media.filter((item) =>
-      matchesMediaFilter(item, nextSelection),
-    );
+    const nextVisible = media.filter((item) => matchesMediaFilter(item, nextSelection));
     setSelectedId((current) =>
-      nextVisible.some((item) => item.id === current)
-        ? current
-        : (nextVisible[0]?.id ?? ""),
+      nextVisible.some((item) => item.id === current) ? current : (nextVisible[0]?.id ?? ""),
     );
   }
 
   function setDetectionFilterEnabled(enabled: boolean) {
     if (enabled) {
-      setSelectionBeforeDetections(
-        browserSelection === "videos" ? "videos" : "images",
-      );
+      setSelectionBeforeDetections(browserSelection === "videos" ? "videos" : "images");
       setBrowserSelection("detections");
       return;
     }
@@ -385,10 +312,7 @@ export function MediaFilesTab({
   }) {
     return (
       <label className="flex cursor-pointer items-center gap-3 rounded-(--radius) px-2 py-2 text-sm">
-        <CheckboxRoot
-          checked={checked}
-          onCheckedChange={(value) => onChange(value === true)}
-        >
+        <CheckboxRoot checked={checked} onCheckedChange={(value) => onChange(value === true)}>
           <CheckboxIndicator aria-hidden="true">✓</CheckboxIndicator>
         </CheckboxRoot>
         <span>{label}</span>
@@ -405,13 +329,7 @@ export function MediaFilesTab({
     <Menu>
       <MenuTrigger
         aria-label={`Filter${hasActiveFilters ? ", filters active" : ""}`}
-        render={
-          <Button
-            type="button"
-            variant={hasActiveFilters ? "secondary" : "outline"}
-            size="icon-sm"
-          />
-        }
+        render={<Button type="button" variant={hasActiveFilters ? "secondary" : "outline"} size="icon-sm" />}
       >
         <Badge dot={hasActiveFilters} status="processing">
           <FunnelSimpleIcon aria-hidden="true" />
@@ -419,10 +337,7 @@ export function MediaFilesTab({
       </MenuTrigger>
       <MenuPortal>
         <MenuPositioner side="bottom" align="end" sideOffset={4}>
-          <MenuPopup
-            aria-label="Media and file filters"
-            className="max-h-[min(60vh,32rem)] min-w-56 overflow-y-auto"
-          >
+          <MenuPopup aria-label="Media and file filters" className="max-h-[min(60vh,32rem)] min-w-56 overflow-y-auto">
             {browserSelection === "other-files" ? (
               <MenuGroup className="w-full">
                 <MenuGroupLabel>File type</MenuGroupLabel>
@@ -448,9 +363,7 @@ export function MediaFilesTab({
                     >
                       <RadioRoot value={item.value} aria-label={item.label} />
                       <span className="min-w-0 flex-1">{item.label}</span>
-                      <span className="shrink-0 text-muted-foreground">
-                        {item.count}
-                      </span>
+                      <span className="shrink-0 text-muted-foreground">{item.count}</span>
                     </div>
                   ))}
                 </RadioGroup>
@@ -471,18 +384,12 @@ export function MediaFilesTab({
               {checkboxFilterRow({
                 checked: selectedSources.includes("local"),
                 label: "Local",
-                onChange: () =>
-                  setSelectedSources((current) =>
-                    toggleFilterValue(current, "local"),
-                  ),
+                onChange: () => setSelectedSources((current) => toggleFilterValue(current, "local")),
               })}
               {checkboxFilterRow({
                 checked: selectedSources.includes("remote_only"),
                 label: "Mission Computer",
-                onChange: () =>
-                  setSelectedSources((current) =>
-                    toggleFilterValue(current, "remote_only"),
-                  ),
+                onChange: () => setSelectedSources((current) => toggleFilterValue(current, "remote_only")),
               })}
             </MenuGroup>
             <MenuSeparator />
@@ -491,26 +398,17 @@ export function MediaFilesTab({
               {checkboxFilterRow({
                 checked: selectedStatuses.includes("available"),
                 label: "Available",
-                onChange: () =>
-                  setSelectedStatuses((current) =>
-                    toggleFilterValue(current, "available"),
-                  ),
+                onChange: () => setSelectedStatuses((current) => toggleFilterValue(current, "available")),
               })}
               {checkboxFilterRow({
                 checked: selectedStatuses.includes("missing"),
                 label: "Missing",
-                onChange: () =>
-                  setSelectedStatuses((current) =>
-                    toggleFilterValue(current, "missing"),
-                  ),
+                onChange: () => setSelectedStatuses((current) => toggleFilterValue(current, "missing")),
               })}
               {checkboxFilterRow({
                 checked: selectedStatuses.includes("error"),
                 label: "Error",
-                onChange: () =>
-                  setSelectedStatuses((current) =>
-                    toggleFilterValue(current, "error"),
-                  ),
+                onChange: () => setSelectedStatuses((current) => toggleFilterValue(current, "error")),
               })}
             </MenuGroup>
           </MenuPopup>
@@ -518,9 +416,7 @@ export function MediaFilesTab({
       </MenuPortal>
     </Menu>
   );
-  const showMediaViewMode = ["images", "videos", "detections"].includes(
-    browserSelection,
-  );
+  const showMediaViewMode = ["images", "videos", "detections"].includes(browserSelection);
   const searchBar = (
     <MediaFileSearchBar
       query={query}
@@ -548,11 +444,7 @@ export function MediaFilesTab({
         style={{ "--sidebar-width": "15rem" } as CSSProperties}
       >
         <MediaBrowserFilters
-          selection={
-            browserSelection === "detections"
-              ? selectionBeforeDetections
-              : browserSelection
-          }
+          selection={browserSelection === "detections" ? selectionBeforeDetections : browserSelection}
           onChange={changeBrowserSelection}
           groups={browseGroups}
         />
@@ -585,9 +477,7 @@ export function MediaFilesTab({
           <section
             className="flex min-h-0 min-w-0 flex-col xl:h-full"
             aria-label={
-              browserSelection === "other-files"
-                ? "Selected file details"
-                : "Selected media preview and details"
+              browserSelection === "other-files" ? "Selected file details" : "Selected media preview and details"
             }
           >
             {browserSelection === "other-files" ? (
@@ -629,14 +519,8 @@ export function MediaFilesTab({
             ) : (
               <Empty role="status">
                 <EmptyMedia icon={FileImageIcon} />
-                <EmptyTitle>
-                  {media.length === 0
-                    ? "No media available"
-                    : "No matching media"}
-                </EmptyTitle>
-                <EmptyDescription>
-                  {mediaEmptyMessage}
-                </EmptyDescription>
+                <EmptyTitle>{media.length === 0 ? "No media available" : "No matching media"}</EmptyTitle>
+                <EmptyDescription>{mediaEmptyMessage}</EmptyDescription>
               </Empty>
             )}
           </section>

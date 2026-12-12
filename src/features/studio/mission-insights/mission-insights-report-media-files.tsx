@@ -1,34 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  CaretRightIcon,
-  FileIcon,
-  FolderIcon,
-  FolderOpenIcon,
-} from "@phosphor-icons/react";
+import { CaretRightIcon, FileIcon, FolderIcon, FolderOpenIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
-import {
-  CodeBlock,
-  CodeBlockContent,
-  CodeBlockCopyButton,
-} from "skytrack-ui/code-block";
+import { CodeBlock, CodeBlockContent, CodeBlockCopyButton } from "skytrack-ui/code-block";
 import { CodeBlockTree } from "skytrack-ui/code-block-tree";
 import type { ReactNode } from "react";
 import type { JsonRecord } from "./mission-insights-report-data";
-import {
-  asRecord,
-  numberValue,
-  textValue,
-} from "./mission-insights-report-data";
-import {
-  copyableArtifactPath,
-  displayLocalPath,
-  sanitizedReportPath,
-} from "./mission-insights-report-media-path";
+import { asRecord, numberValue, textValue } from "./mission-insights-report-data";
+import { copyableArtifactPath, displayLocalPath, sanitizedReportPath } from "./mission-insights-report-media-path";
 import { MediaPathActions } from "./mission-insights-report-media-path-actions";
-import {
-  MetadataSection,
-  type MetadataRow,
-} from "./mission-insights-report-media-metadata";
+import { MetadataSection, type MetadataRow } from "./mission-insights-report-media-metadata";
 import { statusLabel } from "./mission-insights-report-shared";
 import { MissionInsightsEmptyState } from "./mission-insights-empty-state";
 import { formatByteCount } from "@/shared/file-size";
@@ -82,8 +62,7 @@ function buildFileTree(entries: FileEntry[]): FileTreeNode {
   for (const entry of entries) {
     let node = root;
     for (const directory of entry.directories) {
-      if (!node.folders.has(directory))
-        node.folders.set(directory, createNode());
+      if (!node.folders.has(directory)) node.folders.set(directory, createNode());
       node = node.folders.get(directory)!;
     }
     node.files.push(entry);
@@ -112,9 +91,7 @@ function LocalFileTree({
   depth?: number;
   parentPath?: string;
 }) {
-  const folders = [...node.folders.entries()].sort(([a], [b]) =>
-    a.localeCompare(b),
-  );
+  const folders = [...node.folders.entries()].sort(([a], [b]) => a.localeCompare(b));
   const files = [...node.files].sort((a, b) => a.name.localeCompare(b.name));
 
   return (
@@ -125,10 +102,7 @@ function LocalFileTree({
         const folderId = `local-folder-${encodeURIComponent(path)}`;
         return (
           <li key={path} className="min-w-0">
-            <div
-              className="flex min-w-0 items-center gap-1"
-              style={{ paddingInlineStart: `${depth * 16}px` }}
-            >
+            <div className="flex min-w-0 items-center gap-1" style={{ paddingInlineStart: `${depth * 16}px` }}>
               <Button
                 type="button"
                 size="icon-sm"
@@ -145,15 +119,9 @@ function LocalFileTree({
                 />
               </Button>
               {expanded ? (
-                <FolderOpenIcon
-                  className="size-4 shrink-0 text-(--info)"
-                  aria-hidden="true"
-                />
+                <FolderOpenIcon className="size-4 shrink-0 text-(--info)" aria-hidden="true" />
               ) : (
-                <FolderIcon
-                  className="size-4 shrink-0 text-(--info)"
-                  aria-hidden="true"
-                />
+                <FolderIcon className="size-4 shrink-0 text-(--info)" aria-hidden="true" />
               )}
               <button
                 type="button"
@@ -189,18 +157,13 @@ function LocalFileTree({
             <button
               type="button"
               className={`flex h-9 w-full min-w-0 cursor-pointer appearance-none items-center justify-start gap-2 rounded-(--radius) border-0 px-2 py-1 text-left [font:inherit] transition-colors focus-visible:outline-2 focus-visible:outline-(--ring) focus-visible:outline-offset-2 ${
-                selected
-                  ? "bg-secondary text-secondary-foreground"
-                  : "bg-transparent text-foreground hover:bg-muted/60"
+                selected ? "bg-secondary text-secondary-foreground" : "bg-transparent text-foreground hover:bg-muted/60"
               }`}
               style={{ paddingInlineStart: `${depth * 16 + 36}px` }}
               aria-pressed={selected}
               onClick={() => onInspect(id)}
             >
-              <FileIcon
-                className="size-4 shrink-0 text-muted-foreground"
-                aria-hidden="true"
-              />
+              <FileIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span className="min-w-0 flex-1 truncate">{entry.name}</span>
             </button>
           </li>
@@ -225,20 +188,13 @@ export function MediaFilesSection({
 }) {
   const entries = useMemo(() => fileEntries(files), [files]);
   const tree = useMemo(() => buildFileTree(entries), [entries]);
-  const [expandedFolders, setExpandedFolders] = useState<Set<string>>(() =>
-    allFolderPaths(entries),
-  );
+  const [expandedFolders, setExpandedFolders] = useState<Set<string>>(() => allFolderPaths(entries));
 
   useEffect(() => setExpandedFolders(allFolderPaths(entries)), [entries]);
 
-  const matchingEntries = entries.filter((entry) =>
-    entry.name.toLowerCase().includes(query.trim().toLowerCase()),
-  );
+  const matchingEntries = entries.filter((entry) => entry.name.toLowerCase().includes(query.trim().toLowerCase()));
   return (
-    <section
-      className="flex min-h-0 min-w-0 flex-col gap-3 xl:h-full"
-      aria-label="Other files"
-    >
+    <section className="flex min-h-0 min-w-0 flex-col gap-3 xl:h-full" aria-label="Other files">
       {searchBar}
       <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
         {/* <p className="m-0 mb-2 text-xs sub-heading">{visibleFileCount} files</p> */}
@@ -247,10 +203,7 @@ export function MediaFilesSection({
             matchingEntries.length ? (
               <ul className="m-0 grid list-none gap-0.5 p-0">
                 {matchingEntries.map((entry) => (
-                  <li
-                    key={textValue(entry.artifact.artifact_id)}
-                    className="min-w-0"
-                  >
+                  <li key={textValue(entry.artifact.artifact_id)} className="min-w-0">
                     <button
                       type="button"
                       className={`flex h-9 w-full min-w-0 cursor-pointer appearance-none items-center justify-start gap-2 rounded-(--radius) border-0 px-2 py-1 text-left [font:inherit] transition-colors focus-visible:outline-2 focus-visible:outline-(--ring) focus-visible:outline-offset-2 ${
@@ -258,20 +211,11 @@ export function MediaFilesSection({
                           ? "bg-secondary text-secondary-foreground"
                           : "bg-transparent text-foreground hover:bg-muted/60"
                       }`}
-                      aria-pressed={
-                        selectedFileId === entry.artifact.artifact_id
-                      }
-                      onClick={() =>
-                        onInspect(textValue(entry.artifact.artifact_id))
-                      }
+                      aria-pressed={selectedFileId === entry.artifact.artifact_id}
+                      onClick={() => onInspect(textValue(entry.artifact.artifact_id))}
                     >
-                      <FileIcon
-                        className="size-4 shrink-0 text-muted-foreground"
-                        aria-hidden="true"
-                      />
-                      <span className="min-w-0 flex-1 truncate">
-                        {entry.name}
-                      </span>
+                      <FileIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                      <span className="min-w-0 flex-1 truncate">{entry.name}</span>
                       <span
                         className="min-w-0 max-w-[40%] truncate text-xs text-muted-foreground"
                         title={entry.relativePath}
@@ -283,10 +227,7 @@ export function MediaFilesSection({
                 ))}
               </ul>
             ) : (
-              <MissionInsightsEmptyState
-                title="No matching files"
-                description="No file names match this search."
-              />
+              <MissionInsightsEmptyState title="No matching files" description="No file names match this search." />
             )
           ) : entries.length ? (
             <LocalFileTree
@@ -371,10 +312,7 @@ export function FileDetailsPanel({
             <code className="min-w-0 flex-1 truncate" title={localPath}>
               {localPath}
             </code>
-            <MediaPathActions
-              value={localPath}
-              copyValue={copyableArtifactPath(file)}
-            />
+            <MediaPathActions value={localPath} copyValue={copyableArtifactPath(file)} />
           </span>,
         ],
         ["Availability", fileAvailability(file)],
@@ -383,20 +321,12 @@ export function FileDetailsPanel({
     : [];
 
   return (
-    <section
-      className="flex min-h-0 min-w-0 flex-col xl:h-full"
-      aria-label="File details"
-    >
+    <section className="flex min-h-0 min-w-0 flex-col xl:h-full" aria-label="File details">
       <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-6 py-4">
-        <h3 className="h6 m-0 min-w-0 truncate text-foreground">
-          {file ? fileName : "File details"}
-        </h3>
+        <h3 className="h6 m-0 min-w-0 truncate text-foreground">{file ? fileName : "File details"}</h3>
         <div className="flex shrink-0 items-center gap-1">
           {file && (isJson || (isCode && source)) ? (
-            <CodeBlockCopyButton
-              value={copyValue}
-              aria-label="Copy file content"
-            />
+            <CodeBlockCopyButton value={copyValue} aria-label="Copy file content" />
           ) : null}
         </div>
       </header>
@@ -413,31 +343,17 @@ export function FileDetailsPanel({
                 showLineNumbersToggle={false}
               />
             ) : isCode && source ? (
-              <CodeBlock
-                size="sm"
-                lineNumbers
-                className="w-full rounded-none border-0"
-              >
-                <CodeBlockContent className="max-h-[28rem]">
-                  {source}
-                </CodeBlockContent>
+              <CodeBlock size="sm" lineNumbers className="w-full rounded-none border-0">
+                <CodeBlockContent className="max-h-[28rem]">{source}</CodeBlockContent>
               </CodeBlock>
             ) : null}
             <div className="p-6">
-              <MetadataSection
-                title="Information"
-                rows={metadataRows}
-                labelWidth="compact"
-              />
+              <MetadataSection title="Information" rows={metadataRows} labelWidth="compact" />
             </div>
           </div>
         </div>
       ) : (
-        <MissionInsightsEmptyState
-          role="status"
-          icon={FileIcon}
-          description={emptyMessage}
-        />
+        <MissionInsightsEmptyState role="status" icon={FileIcon} description={emptyMessage} />
       )}
     </section>
   );

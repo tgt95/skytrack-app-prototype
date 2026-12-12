@@ -22,26 +22,17 @@ export {
 function isBlobLike(value: unknown): value is Blob {
   return (
     value instanceof Blob ||
-    (typeof value === "object" &&
-      value !== null &&
-      "size" in value &&
-      typeof (value as Blob).slice === "function")
+    (typeof value === "object" && value !== null && "size" in value && typeof (value as Blob).slice === "function")
   );
 }
 
-async function loadStoredWorldGlbBlob(
-  id: string,
-  key: "model" | "thumbnail",
-): Promise<Blob | null> {
+async function loadStoredWorldGlbBlob(id: string, key: "model" | "thumbnail"): Promise<Blob | null> {
   const result = await withWorldGlbStore<Record<string, unknown> | null>(
     "readonly",
     (store) =>
       new Promise<Record<string, unknown> | null>((resolve, reject) => {
         const request = store.get(id);
-        request.onsuccess = () =>
-          resolve(
-            (request.result as Record<string, unknown> | undefined) ?? null,
-          );
+        request.onsuccess = () => resolve((request.result as Record<string, unknown> | undefined) ?? null);
         request.onerror = () =>
           reject(
             new Error(
@@ -53,9 +44,7 @@ async function loadStoredWorldGlbBlob(
   if (!result) return null;
   const blob = result[key];
   if (!isBlobLike(blob)) {
-    throw new Error(
-      `Persisted World asset "${id}" has an invalid ${key} Blob.`,
-    );
+    throw new Error(`Persisted World asset "${id}" has an invalid ${key} Blob.`);
   }
   return blob;
 }
@@ -73,28 +62,20 @@ export { loadStoredWorldGlbBlob as loadWorldGlbAssetBlob };
  * @param id The stable caller-provided asset identifier
  * @returns Promise resolving to the validated WorldGlbAsset
  */
-export async function prepareWorldGlbAsset(
-  file: File,
-  id: string,
-): Promise<WorldGlbAsset> {
+export async function prepareWorldGlbAsset(file: File, id: string): Promise<WorldGlbAsset> {
   if (!id || typeof id !== "string" || id.trim().length === 0) {
     throw new Error("A valid non-empty asset ID must be provided.");
   }
 
-  const { fileName: normalizedFileName, buffer } =
-    await readAndValidateWorldGlbFile(file);
+  const { fileName: normalizedFileName, buffer } = await readAndValidateWorldGlbFile(file);
 
   // Dynamically import world-glb-preview so Three.js & GLTFLoader are only loaded on demand
-  const { renderGlbThumbnail, WORLD_GLB_THUMBNAIL_VERSION } =
-    await import("./world-glb-preview.ts");
+  const { renderGlbThumbnail, WORLD_GLB_THUMBNAIL_VERSION } = await import("./world-glb-preview.ts");
 
   const thumbnail = await renderGlbThumbnail(buffer);
 
   // Preserve model as a Blob with standard gltf-binary MIME type
-  const modelBlob =
-    file.type === "model/gltf-binary"
-      ? file
-      : new Blob([buffer], { type: "model/gltf-binary" });
+  const modelBlob = file.type === "model/gltf-binary" ? file : new Blob([buffer], { type: "model/gltf-binary" });
 
   return {
     id: id.trim(),
@@ -113,24 +94,16 @@ export async function prepareWorldGlbAsset(
  */
 export async function saveWorldGlbAsset(asset: WorldGlbAsset): Promise<void> {
   if (!asset || typeof asset !== "object") {
-    throw new Error(
-      "A valid WorldGlbAsset object must be provided to saveWorldGlbAsset.",
-    );
+    throw new Error("A valid WorldGlbAsset object must be provided to saveWorldGlbAsset.");
   }
-  if (
-    !asset.id ||
-    typeof asset.id !== "string" ||
-    asset.id.trim().length === 0
-  ) {
+  if (!asset.id || typeof asset.id !== "string" || asset.id.trim().length === 0) {
     throw new Error('WorldGlbAsset must contain a non-empty string "id".');
   }
   if (!asset.fileName || typeof asset.fileName !== "string") {
     throw new Error('WorldGlbAsset must contain a valid string "fileName".');
   }
   if (typeof asset.fileSize !== "number" || asset.fileSize < 0) {
-    throw new Error(
-      'WorldGlbAsset must contain a valid non-negative number "fileSize".',
-    );
+    throw new Error('WorldGlbAsset must contain a valid non-negative number "fileSize".');
   }
   if (!asset.model || !(asset.model instanceof Blob)) {
     throw new Error('WorldGlbAsset must contain a valid Blob for "model".');
@@ -155,11 +128,7 @@ export async function saveWorldGlbAsset(asset: WorldGlbAsset): Promise<void> {
         request = store.put(record);
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        return reject(
-          new Error(
-            `Failed to put asset "${record.id}" into IndexedDB: ${message}`,
-          ),
-        );
+        return reject(new Error(`Failed to put asset "${record.id}" into IndexedDB: ${message}`));
       }
 
       request.onsuccess = () => {
@@ -184,20 +153,13 @@ export async function saveWorldGlbAsset(asset: WorldGlbAsset): Promise<void> {
  * @param id The unique asset identifier
  * @returns Promise resolving to WorldGlbAsset or null
  */
-export async function loadWorldGlbAsset(
-  id: string,
-): Promise<WorldGlbAsset | null> {
+export async function loadWorldGlbAsset(id: string): Promise<WorldGlbAsset | null> {
   if (!id || typeof id !== "string" || id.trim().length === 0) {
-    throw new Error(
-      "A valid non-empty asset ID must be provided to loadWorldGlbAsset.",
-    );
+    throw new Error("A valid non-empty asset ID must be provided to loadWorldGlbAsset.");
   }
 
   const cleanId = id.trim();
-  const bundledAsset = await loadBundledWorldGlbAsset(
-    cleanId,
-    prepareWorldGlbAsset,
-  );
+  const bundledAsset = await loadBundledWorldGlbAsset(cleanId, prepareWorldGlbAsset);
   if (bundledAsset) return bundledAsset;
 
   const asset = await withWorldGlbStore("readonly", (store) => {
@@ -207,11 +169,7 @@ export async function loadWorldGlbAsset(
         request = store.get(cleanId);
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        return reject(
-          new Error(
-            `Failed to request asset "${cleanId}" from IndexedDB: ${message}`,
-          ),
-        );
+        return reject(new Error(`Failed to request asset "${cleanId}" from IndexedDB: ${message}`));
       }
 
       request.onsuccess = () => {
@@ -238,9 +196,7 @@ export async function loadWorldGlbAsset(
           });
         } else {
           reject(
-            new Error(
-              `Persisted record for asset "${cleanId}" in IndexedDB is corrupted or has an invalid structure.`,
-            ),
+            new Error(`Persisted record for asset "${cleanId}" in IndexedDB is corrupted or has an invalid structure.`),
           );
         }
       };
@@ -256,10 +212,8 @@ export async function loadWorldGlbAsset(
   });
 
   if (!asset) return null;
-  const { WORLD_GLB_THUMBNAIL_VERSION } =
-    await import("./world-glb-preview.ts");
-  if ((asset.thumbnailVersion ?? 0) >= WORLD_GLB_THUMBNAIL_VERSION)
-    return asset;
+  const { WORLD_GLB_THUMBNAIL_VERSION } = await import("./world-glb-preview.ts");
+  if ((asset.thumbnailVersion ?? 0) >= WORLD_GLB_THUMBNAIL_VERSION) return asset;
 
   try {
     const { renderGlbThumbnail } = await import("./world-glb-preview.ts");
@@ -284,9 +238,7 @@ export async function loadWorldGlbAsset(
  */
 export async function deleteWorldGlbAsset(id: string): Promise<void> {
   if (!id || typeof id !== "string" || id.trim().length === 0) {
-    throw new Error(
-      "A valid non-empty asset ID must be provided to deleteWorldGlbAsset.",
-    );
+    throw new Error("A valid non-empty asset ID must be provided to deleteWorldGlbAsset.");
   }
 
   const cleanId = id.trim();
@@ -299,11 +251,7 @@ export async function deleteWorldGlbAsset(id: string): Promise<void> {
         request = store.delete(cleanId);
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        return reject(
-          new Error(
-            `Failed to issue delete request for asset "${cleanId}": ${message}`,
-          ),
-        );
+        return reject(new Error(`Failed to issue delete request for asset "${cleanId}": ${message}`));
       }
 
       request.onsuccess = () => {

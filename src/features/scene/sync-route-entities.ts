@@ -1,9 +1,5 @@
 import { computeDerivedTransfers } from "@/domain/transfer-planner";
-import {
-  getMissionRouteWaypoints,
-  getMissionRoutes,
-  getMissionStart,
-} from "@/domain/mission-model";
+import { getMissionRouteWaypoints, getMissionRoutes, getMissionStart } from "@/domain/mission-model";
 import {
   droneMarkerImage,
   enuToLngLat,
@@ -100,21 +96,14 @@ export function addRouteEntities({
       const g = enuToLngLat(mid.x, mid.y, origin);
       viewer.entities.add({
         id: `ms-transfer-len-${transfer.id}`,
-        position: Cesium.Cartesian3.fromDegrees(
-          g.lng,
-          g.lat,
-          renderedHeight(mid),
-        ),
+        position: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, renderedHeight(mid)),
         label: {
           ...legLabelStyle,
           text: `${formatDistance(transfer.distanceM, preferences.unitSystem)} · Transfer`,
           font: "italic 600 12px sans-serif",
           fillColor: Cesium.Color.fromCssColorString("#c4b5fd"),
           pixelOffset: new Cesium.Cartesian2(0, -20),
-          distanceDisplayCondition: new Cesium.DistanceDisplayCondition(
-            0,
-            ROUTE_DISTANCE_LABEL_DETAIL_DISTANCE_M,
-          ),
+          distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, ROUTE_DISTANCE_LABEL_DETAIL_DISTANCE_M),
           disableDepthTestDistance: Number.POSITIVE_INFINITY,
         },
       });
@@ -131,16 +120,9 @@ export function addRouteEntities({
     const areaWaypoints = mission.waypoints
       .filter((waypoint) => waypoint.generatedByArea === area.id)
       .sort((a, b) => a.seq - b.seq);
-    const stride = Math.max(
-      1,
-      Math.ceil(areaWaypoints.length / MAX_AREA_WAYPOINT_LABELS_PER_AREA),
-    );
+    const stride = Math.max(1, Math.ceil(areaWaypoints.length / MAX_AREA_WAYPOINT_LABELS_PER_AREA));
     areaWaypoints.forEach((waypoint, index) => {
-      if (
-        index === 0 ||
-        index === areaWaypoints.length - 1 ||
-        index % stride === 0
-      ) {
+      if (index === 0 || index === areaWaypoints.length - 1 || index % stride === 0) {
         sampledAreaWaypointIds.add(waypoint.id);
       }
     });
@@ -157,24 +139,15 @@ export function addRouteEntities({
       wp.id !== focusedPhotoWaypointId &&
       wp.actions.some((action) => action.kind === "photo");
     const showWaypointLabel =
-      preferences.showWaypointLabels &&
-      (selected || !wp.generatedByArea || sampledAreaWaypointIds.has(wp.id));
+      preferences.showWaypointLabels && (selected || !wp.generatedByArea || sampledAreaWaypointIds.has(wp.id));
     viewer.entities.add({
       id: `ms-wp-${wp.id}`,
       name: isDetour ? `Generated detour ${wp.seq}` : `Waypoint ${wp.seq}`,
       show: !isHiddenPhotoWaypoint,
-      position: Cesium.Cartesian3.fromDegrees(
-        g.lng,
-        g.lat,
-        renderedHeight(wp),
-      ),
+      position: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, renderedHeight(wp)),
       point: {
         pixelSize: selected ? 16 : 11,
-        color: selected
-          ? Cesium.Color.WHITE
-          : isDetour
-            ? cssColor("--destructive", 1)
-            : cssColor("--primary", 1),
+        color: selected ? Cesium.Color.WHITE : isDetour ? cssColor("--destructive", 1) : cssColor("--primary", 1),
         outlineColor: selected
           ? isDetour
             ? cssColor("--destructive", 1)
@@ -196,10 +169,7 @@ export function addRouteEntities({
             pixelOffset: new Cesium.Cartesian2(0, 18),
             distanceDisplayCondition: selected
               ? undefined
-              : new Cesium.DistanceDisplayCondition(
-                  0,
-                  WAYPOINT_LABEL_DETAIL_DISTANCE_M,
-                ),
+              : new Cesium.DistanceDisplayCondition(0, WAYPOINT_LABEL_DETAIL_DISTANCE_M),
             disableDepthTestDistance: Number.POSITIVE_INFINITY,
           }
         : undefined,
@@ -227,21 +197,14 @@ export function addRouteEntities({
       const g = enuToLngLat(mid.x, mid.y, origin);
       viewer.entities.add({
         id: `ms-route-len-${r.id}-${i}`,
-        position: Cesium.Cartesian3.fromDegrees(
-          g.lng,
-          g.lat,
-          renderedHeight(mid),
-        ),
+        position: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, renderedHeight(mid)),
         label: {
           ...legLabelStyle,
           text: formatDistance(lengthM, preferences.unitSystem),
           font: "600 12px sans-serif",
           fillColor: Cesium.Color.WHITE,
           pixelOffset: new Cesium.Cartesian2(0, -20),
-          distanceDisplayCondition: new Cesium.DistanceDisplayCondition(
-            0,
-            ROUTE_DISTANCE_LABEL_DETAIL_DISTANCE_M,
-          ),
+          distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, ROUTE_DISTANCE_LABEL_DETAIL_DISTANCE_M),
           disableDepthTestDistance: Number.POSITIVE_INFINITY,
         },
       });
@@ -251,32 +214,17 @@ export function addRouteEntities({
   for (let j = 1; j < mission.waypoints.length; j += 1) {
     const a = mission.waypoints[j - 1];
     const b = mission.waypoints[j];
-    if (
-      a.generatedByArea ||
-      a.generatedByAvoid ||
-      b.generatedByArea ||
-      b.generatedByAvoid
-    )
-      continue;
+    if (a.generatedByArea || a.generatedByAvoid || b.generatedByArea || b.generatedByAvoid) continue;
     if (a.routeId && b.routeId && a.routeId !== b.routeId) continue;
     const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 };
     const g = enuToLngLat(mid.x, mid.y, origin);
     // 22 px billboard (constant screen size): white disc with the `+`
     // glyph baked in — an ≥16 px hit target with the affordance inside.
-    const plusCss = safeColor(
-      Cesium,
-      themeColor("--primary"),
-      "--primary",
-      1,
-    ).toCssColorString();
+    const plusCss = safeColor(Cesium, themeColor("--primary"), "--primary", 1).toCssColorString();
     viewer.entities.add({
       id: `ms-route-insert-${j}`,
       show: false,
-      position: Cesium.Cartesian3.fromDegrees(
-        g.lng,
-        g.lat,
-        renderedHeight(mid),
-      ),
+      position: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, renderedHeight(mid)),
       billboard: {
         image: plusMarkerImage(plusCss),
         width: 22,
@@ -299,14 +247,7 @@ export function addRouteEntities({
       renderedHeight({ ...startXy, z: Math.max(startXy.z, 0.5) }),
     ),
     billboard: {
-      image: droneMarkerImage(
-        safeColor(
-          Cesium,
-          themeColor("--primary"),
-          "--primary",
-          1,
-        ).toCssColorString(),
-      ),
+      image: droneMarkerImage(safeColor(Cesium, themeColor("--primary"), "--primary", 1).toCssColorString()),
       width: 38,
       height: 38,
       verticalOrigin: Cesium.VerticalOrigin.CENTER,

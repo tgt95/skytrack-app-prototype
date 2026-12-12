@@ -41,13 +41,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "skytrack-ui/tooltip";
-import {
-  CaretDownIcon,
-  CaretUpIcon,
-  CaretUpDownIcon,
-  CheckIcon,
-  XIcon,
-} from "@phosphor-icons/react";
+import { CaretDownIcon, CaretUpIcon, CaretUpDownIcon, CheckIcon, XIcon } from "@phosphor-icons/react";
 import { TimelineActionDetail } from "./mission-insights-report-timeline-action-detail";
 import { type MissionInsightsReportTab } from "@/features/studio/mission-report-url";
 
@@ -68,12 +62,7 @@ export function EventFilter({
       <Menu>
         <MenuTrigger
           render={
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className={active ? "gap-2 rounded-r-none" : "gap-2"}
-            />
+            <Button type="button" variant="outline" size="sm" className={active ? "gap-2 rounded-r-none" : "gap-2"} />
           }
         >
           {label}
@@ -83,23 +72,11 @@ export function EventFilter({
         <MenuPortal>
           <MenuPositioner side="bottom" align="end" sideOffset={4}>
             <MenuPopup aria-label={`${label} filter`}>
-              <MenuRadioGroup
-                value={value}
-                onValueChange={(next) => onValueChange(next)}
-              >
+              <MenuRadioGroup value={value} onValueChange={(next) => onValueChange(next)}>
                 {options.map((option) => (
-                  <MenuRadioItem
-                    key={option.value}
-                    value={option.value}
-                    inset
-                    className="!pl-8"
-                  >
+                  <MenuRadioItem key={option.value} value={option.value} inset className="!pl-8">
                     <MenuRadioItemIndicator>
-                      <CheckIcon
-                        aria-hidden="true"
-                        weight="bold"
-                        className="size-3.5"
-                      />
+                      <CheckIcon aria-hidden="true" weight="bold" className="size-3.5" />
                     </MenuRadioItemIndicator>
                     {option.label}
                   </MenuRadioItem>
@@ -139,23 +116,14 @@ function SortableHeader({
   onSort: () => void;
   className?: string;
 }) {
-  const SortIcon =
-    sort === "asc"
-      ? CaretUpIcon
-      : sort === "desc"
-        ? CaretDownIcon
-        : CaretUpDownIcon;
+  const SortIcon = sort === "asc" ? CaretUpIcon : sort === "desc" ? CaretDownIcon : CaretUpDownIcon;
 
   return (
     <Button
       type="button"
       variant="ghost"
       size="sm"
-      aria-label={
-        sort
-          ? `Sort by ${label}, ${sort === "asc" ? "ascending" : "descending"}`
-          : `Sort by ${label}`
-      }
+      aria-label={sort ? `Sort by ${label}, ${sort === "asc" ? "ascending" : "descending"}` : `Sort by ${label}`}
       onClick={onSort}
       className={`h-auto w-full cursor-pointer justify-start gap-1.5 p-0 !px-0 font-medium hover:text-foreground focus-visible:underline ${className}`}
     >
@@ -173,29 +141,19 @@ function cycleSort(current: TableSort, key: string): TableSort {
   return null;
 }
 
-function compareSortValues(
-  left: string | number,
-  right: string | number,
-): number {
-  if (typeof left === "number" && typeof right === "number")
-    return left - right;
+function compareSortValues(left: string | number, right: string | number): number {
+  if (typeof left === "number" && typeof right === "number") return left - right;
   return String(left).localeCompare(String(right), undefined, {
     numeric: true,
     sensitivity: "base",
   });
 }
 
-function sortedRows<T>(
-  rows: T[],
-  sort: TableSort,
-  getValue: (row: T, key: string) => string | number,
-): T[] {
+function sortedRows<T>(rows: T[], sort: TableSort, getValue: (row: T, key: string) => string | number): T[] {
   if (!sort) return rows;
   const direction = sort.direction === "asc" ? 1 : -1;
   return [...rows].sort(
-    (left, right) =>
-      direction *
-      compareSortValues(getValue(left, sort.key), getValue(right, sort.key)),
+    (left, right) => direction * compareSortValues(getValue(left, sort.key), getValue(right, sort.key)),
   );
 }
 
@@ -223,20 +181,12 @@ function ActionsTable({
     const rawStep = durationSeconds / 5;
     const magnitude = 10 ** Math.floor(Math.log10(rawStep));
     const normalizedStep = rawStep / magnitude;
-    const multiplier =
-      normalizedStep <= 1.5
-        ? 1
-        : normalizedStep <= 3.5
-          ? 2
-          : normalizedStep <= 7.5
-            ? 5
-            : 10;
+    const multiplier = normalizedStep <= 1.5 ? 1 : normalizedStep <= 3.5 ? 2 : normalizedStep <= 7.5 ? 5 : 10;
     tickStep = magnitude * multiplier;
     while (Math.floor(durationSeconds / tickStep) > 5) {
       const stepMagnitude = 10 ** Math.floor(Math.log10(tickStep));
       const normalizedTickStep = tickStep / stepMagnitude;
-      const nextMultiplier =
-        normalizedTickStep < 1.5 ? 2 : normalizedTickStep < 3.5 ? 5 : 10;
+      const nextMultiplier = normalizedTickStep < 1.5 ? 2 : normalizedTickStep < 3.5 ? 5 : 10;
       tickStep = stepMagnitude * nextMultiplier;
     }
   }
@@ -244,18 +194,15 @@ function ActionsTable({
     durationSeconds === null || durationSeconds <= 0
       ? [{ fraction: 0, label: "—" }]
       : (() => {
-          const tickSeconds = Array.from(
-            { length: Math.floor(durationSeconds / tickStep) + 1 },
-            (_, index) => Number((index * tickStep).toPrecision(6)),
+          const tickSeconds = Array.from({ length: Math.floor(durationSeconds / tickStep) + 1 }, (_, index) =>
+            Number((index * tickStep).toPrecision(6)),
           );
           if (tickSeconds[tickSeconds.length - 1] < durationSeconds) {
             tickSeconds.push(durationSeconds);
           }
           return tickSeconds.map((seconds) => ({
             fraction: seconds / durationSeconds,
-            label: `${
-              Number.isInteger(seconds) ? seconds : seconds.toFixed(1)
-            }s`,
+            label: `${Number.isInteger(seconds) ? seconds : seconds.toFixed(1)}s`,
           }));
         })();
 
@@ -279,12 +226,8 @@ function ActionsTable({
       header: "Action",
       cell: ({ row }) => (
         <div className="flex min-w-0 flex-col gap-1">
-          <span className="font-medium text-foreground">
-            {row.original.name}
-          </span>
-          <span className="break-words text-muted-foreground">
-            {row.original.summary}
-          </span>
+          <span className="font-medium text-foreground">{row.original.name}</span>
+          <span className="break-words text-muted-foreground">{row.original.summary}</span>
         </div>
       ),
     },
@@ -294,8 +237,7 @@ function ActionsTable({
       header: "Start · action duration",
       cell: ({ row }) => (
         <span className="whitespace-nowrap tabular-nums">
-          +{numberValue(row.original.action.t0_s)?.toFixed(1) ?? "—"} s ·{" "}
-          {row.original.duration}
+          +{numberValue(row.original.action.t0_s)?.toFixed(1) ?? "—"} s · {row.original.duration}
         </span>
       ),
     },
@@ -304,11 +246,7 @@ function ActionsTable({
       accessorFn: (row) => numberValue(row.action.t0_s) ?? -1,
       enableSorting: false,
       header: () => (
-        <div
-          className="flex min-w-[28rem] flex-col gap-1"
-          role="group"
-          aria-label="Run timeline scale"
-        >
+        <div className="flex min-w-[28rem] flex-col gap-1" role="group" aria-label="Run timeline scale">
           <span className="sr-only">Run timeline scale</span>
           {/* <div
             aria-hidden="true"
@@ -344,8 +282,7 @@ function ActionsTable({
       cell: ({ row }) => {
         const start = numberValue(row.original.action.t0_s);
         const end = numberValue(row.original.action.t1_s);
-        const hasInterval =
-          start !== null && end !== null && end > start && durationSeconds;
+        const hasInterval = start !== null && end !== null && end > start && durationSeconds;
         const left = hasInterval ? (start / durationSeconds) * 100 : 0;
         const width = hasInterval ? ((end - start) / durationSeconds) * 100 : 0;
         const tone =
@@ -382,8 +319,7 @@ function ActionsTable({
                   <TooltipArrow />
                   <span className="font-medium">{row.original.name}</span>
                   <span>
-                    {row.original.status} · Start {row.original.start} ·
-                    Duration {row.original.duration}
+                    {row.original.status} · Start {row.original.start} · Duration {row.original.duration}
                   </span>
                 </TooltipPopup>
               </TooltipPositioner>
@@ -399,8 +335,7 @@ function ActionsTable({
       meta: { align: "right" },
       cell: ({ row }) => (
         <span className="whitespace-nowrap tabular-nums">
-          {row.original.artifactCount}{" "}
-          {row.original.artifactCount <= 1 ? "artifact" : "artifacts"}
+          {row.original.artifactCount} {row.original.artifactCount <= 1 ? "artifact" : "artifacts"}
         </span>
       ),
     },
@@ -445,28 +380,18 @@ function eventIdForIssue(
 ) {
   if (!issueCode) return null;
 
-  const directEvent = events.find((event) =>
-    event.type.split(/\s+/).includes(issueCode),
-  );
+  const directEvent = events.find((event) => event.type.split(/\s+/).includes(issueCode));
   if (directEvent) return directEvent.id;
 
-  const diagnostic = diagnostics.find(
-    (item) => textValue(item.code, "") === issueCode,
-  );
+  const diagnostic = diagnostics.find((item) => textValue(item.code, "") === issueCode);
   if (!diagnostic) return null;
 
   const issueTime = numberValue(diagnostic.time_s);
   const issueComponent = textValue(diagnostic.component, "");
-  const relatedEvent = events.find(
-    (event) => event.time === issueTime && event.component === issueComponent,
-  );
+  const relatedEvent = events.find((event) => event.time === issueTime && event.component === issueComponent);
   if (relatedEvent) return relatedEvent.id;
 
-  return (
-    gaps.find(
-      (gap) => gap.time === issueTime && gap.component === issueComponent,
-    )?.id ?? null
-  );
+  return gaps.find((gap) => gap.time === issueTime && gap.component === issueComponent)?.id ?? null;
 }
 
 function EventStreamTable({
@@ -519,8 +444,7 @@ function EventStreamTable({
   });
   const selectedRowRef = useRef<HTMLTableRowElement | null>(null);
   const selectedRowVisible = displayedRows.some(
-    (row) =>
-      (row.kind === "event" ? row.event.id : row.gap.id) === selectedRowId,
+    (row) => (row.kind === "event" ? row.event.id : row.gap.id) === selectedRowId,
   );
 
   useEffect(() => {
@@ -534,14 +458,9 @@ function EventStreamTable({
     return () => window.cancelAnimationFrame(frame);
   }, [selectedRowId, selectedRowVisible, selectionRequest]);
 
-  const directionFor = (key: string) =>
-    sort?.key === key ? sort.direction : undefined;
+  const directionFor = (key: string) => (sort?.key === key ? sort.direction : undefined);
   const ariaSortFor = (key: string) =>
-    sort?.key === key
-      ? sort.direction === "asc"
-        ? ("ascending" as const)
-        : ("descending" as const)
-      : undefined;
+    sort?.key === key ? (sort.direction === "asc" ? ("ascending" as const) : ("descending" as const)) : undefined;
 
   return (
     <div className="min-w-0 overflow-x-auto">
@@ -559,9 +478,7 @@ function EventStreamTable({
               <SortableHeader
                 label="Sequence"
                 sort={directionFor("sequence")}
-                onSort={() =>
-                  setSort((current) => cycleSort(current, "sequence"))
-                }
+                onSort={() => setSort((current) => cycleSort(current, "sequence"))}
                 className="justify-end"
               />
             </th>
@@ -596,9 +513,7 @@ function EventStreamTable({
               <SortableHeader
                 label="Component"
                 sort={directionFor("component")}
-                onSort={() =>
-                  setSort((current) => cycleSort(current, "component"))
-                }
+                onSort={() => setSort((current) => cycleSort(current, "component"))}
               />
             </th>
           </tr>
@@ -621,12 +536,8 @@ function EventStreamTable({
                   aria-current={selected ? "true" : undefined}
                   className={rowClassName}
                 >
-                  <td className="px-3 py-2 text-right tabular-nums">
-                    {row.event.sequence.toLocaleString()}
-                  </td>
-                  <td className="px-3 py-2 text-right tabular-nums">
-                    {row.event.timeLabel}
-                  </td>
+                  <td className="px-3 py-2 text-right tabular-nums">{row.event.sequence.toLocaleString()}</td>
+                  <td className="px-3 py-2 text-right tabular-nums">{row.event.timeLabel}</td>
                   <td className="px-3 py-2">
                     <span className="inline-flex items-center gap-2">
                       <Badge
@@ -634,9 +545,7 @@ function EventStreamTable({
                         status={row.event.status === "secondary" ? "default" : row.event.status}
                         variant="subtle"
                         className={`size-2 min-w-2 rounded-full p-0 ${
-                          row.event.status === "secondary"
-                            ? "bg-muted-foreground"
-                            : ""
+                          row.event.status === "secondary" ? "bg-muted-foreground" : ""
                         }`}
                         aria-hidden="true"
                       />
@@ -662,23 +571,13 @@ function EventStreamTable({
                   aria-current={selected ? "true" : undefined}
                   className={rowClassName}
                 >
-                  <td className="px-3 py-2 text-right text-warning">
-                    Sequence gap
-                  </td>
-                  <td className="px-3 py-2 text-right tabular-nums">
-                    {row.gap.time.toFixed(1)} s
-                  </td>
+                  <td className="px-3 py-2 text-right text-warning">Sequence gap</td>
+                  <td className="px-3 py-2 text-right tabular-nums">{row.gap.time.toFixed(1)} s</td>
                   <td className="px-3 py-2">
                     <span className="inline-flex items-center gap-2">
-                      <Badge
-                        count=""
-                        status="warning"
-                        className="size-2 min-w-2 rounded-full p-0"
-                        aria-hidden="true"
-                      />
+                      <Badge count="" status="warning" className="size-2 min-w-2 rounded-full p-0" aria-hidden="true" />
                       <span>
-                        {row.gap.missing} events missing (sequence{" "}
-                        {row.gap.from}–{row.gap.to}) ·{" "}
+                        {row.gap.missing} events missing (sequence {row.gap.from}–{row.gap.to}) ·{" "}
                         <code className="text-sm">EVENTS_DROPPED</code>
                       </span>
                     </span>
@@ -691,10 +590,7 @@ function EventStreamTable({
             })
           ) : (
             <tr>
-              <td
-                colSpan={4}
-                className="px-3 py-8 text-center text-muted-foreground"
-              >
+              <td colSpan={4} className="px-3 py-8 text-center text-muted-foreground">
                 No events match these filters.
               </td>
             </tr>
@@ -726,29 +622,15 @@ export function TimelineTab({
   const diagnostics = asRecords(asRecord(report.diagnostics).items);
   const stream = asRecords(report.event_streams)[0] ?? {};
   const gaps = asRecords(stream.sequence_gaps);
-  const droppedCount = gaps.reduce(
-    (sum, gap) => sum + (numberValue(gap.missing) ?? 0),
-    0,
-  );
-  const gapRows = useMemo(
-    () => sequenceGapRows(report, sample.key),
-    [report, sample.key],
-  );
+  const droppedCount = gaps.reduce((sum, gap) => sum + (numberValue(gap.missing) ?? 0), 0);
+  const gapRows = useMemo(() => sequenceGapRows(report, sample.key), [report, sample.key]);
   const eventTypes = [
-    ...new Set([
-      ...events.map((event) => event.type),
-      ...(gapRows.length ? ["Sequence gap"] : []),
-    ]),
+    ...new Set([...events.map((event) => event.type), ...(gapRows.length ? ["Sequence gap"] : [])]),
   ].sort();
   const eventComponents = [
-    ...new Set([
-      ...events.map((event) => event.component),
-      ...gapRows.map((gap) => gap.component),
-    ]),
+    ...new Set([...events.map((event) => event.component), ...gapRows.map((gap) => gap.component)]),
   ].sort();
-  const [timelineView, setTimelineView] = useState(
-    selectedIssueCode ? "events" : "actions",
-  );
+  const [timelineView, setTimelineView] = useState(selectedIssueCode ? "events" : "actions");
   const [eventType, setEventType] = useState("all");
   const [eventComponent, setEventComponent] = useState("all");
   const [eventSearch, setEventSearch] = useState("");
@@ -767,12 +649,7 @@ export function TimelineTab({
     setEventSearch("");
   }, [selectedIssueCode, selectedIssueRequest]);
 
-  const selectedEventId = eventIdForIssue(
-    selectedIssueCode,
-    events,
-    gapRows,
-    diagnostics,
-  );
+  const selectedEventId = eventIdForIssue(selectedIssueCode, events, gapRows, diagnostics);
 
   const filteredEvents = events.filter(
     (row) =>
@@ -806,10 +683,7 @@ export function TimelineTab({
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      <section
-        className="flex min-w-0 flex-col gap-4"
-        aria-labelledby="run-activity-heading"
-      >
+      <section className="flex min-w-0 flex-col gap-4" aria-labelledby="run-activity-heading">
         {/* <header className="flex min-w-0 flex-wrap items-center justify-between gap-3">
           <h2 id="run-activity-heading" className="h4 m-0">
             Run activity
@@ -829,10 +703,7 @@ export function TimelineTab({
               Events
             </TabsTab>
           </TabsList>
-          <TabsPanel
-            value="actions"
-            className="flex min-w-0 flex-col gap-4 pt-3"
-          >
+          <TabsPanel value="actions" className="flex min-w-0 flex-col gap-4 pt-3">
             <ActionsTable
               report={report}
               actions={actions}
@@ -842,30 +713,20 @@ export function TimelineTab({
               onNavigate={onNavigate}
             />
           </TabsPanel>
-          <TabsPanel
-            value="events"
-            className="flex min-w-0 flex-col gap-4 pt-3"
-          >
-            <section
-              className="flex min-w-0 flex-col gap-3"
-              aria-labelledby="event-stream-heading"
-            >
+          <TabsPanel value="events" className="flex min-w-0 flex-col gap-4 pt-3">
+            <section className="flex min-w-0 flex-col gap-3" aria-labelledby="event-stream-heading">
               <header className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
                 <div id="event-stream-heading" className="h4">
                   Event stream
                 </div>
                 <span className="w-full text-sm text-muted-foreground">
-                  <code className="text-sm text-foreground">
-                    events/events.jsonl
-                  </code>
+                  <code className="text-sm text-foreground">events/events.jsonl</code>
                   {" · "}
                   {firstSequence !== null && lastSequence !== null
                     ? `Sequence ${firstSequence.toLocaleString()}–${lastSequence.toLocaleString()}`
                     : "Sequence unavailable"}
                   {gapRows.length
-                    ? ` · ${gapRows.length} ${
-                        gapRows.length === 1 ? "gap" : "gaps"
-                      }: sequence ${gapRows
+                    ? ` · ${gapRows.length} ${gapRows.length === 1 ? "gap" : "gaps"}: sequence ${gapRows
                         .map((gap) => `${gap.from}–${gap.to}`)
                         .join(", ")}`
                     : " · 0 gaps"}

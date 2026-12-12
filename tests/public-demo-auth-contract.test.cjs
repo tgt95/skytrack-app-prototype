@@ -24,9 +24,6 @@ test("public demo exit clears the local demo-entry state", () => {
   const app = read("src/App.tsx");
 
   assert.match(app, /handleExitDemo/);
-  assert.match(
-    app,
-    /window\.localStorage\.removeItem\(STORAGE_KEYS\.authentication\)/,
-  );
+  assert.match(app, /window\.localStorage\.removeItem\(STORAGE_KEYS\.authentication\)/);
   assert.match(app, /setDemoEntered\(false\)/);
 });

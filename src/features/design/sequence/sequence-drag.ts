@@ -16,9 +16,7 @@ export type SequenceDragItem =
   | { kind: "ai-workflow-stop"; id: string; routeId: string };
 export type SequenceDropPosition = "before" | "after";
 
-export function sequenceDropPosition(
-  event: DragEvent<HTMLElement>,
-): SequenceDropPosition {
+export function sequenceDropPosition(event: DragEvent<HTMLElement>): SequenceDropPosition {
   const bounds = event.currentTarget.getBoundingClientRect();
   return event.clientY < bounds.top + bounds.height / 2 ? "before" : "after";
 }
@@ -27,13 +25,9 @@ export function hasSequenceDrag(event: DragEvent<HTMLElement>): boolean {
   return Array.from(event.dataTransfer.types).includes(SEQUENCE_DRAG_MIME);
 }
 
-export function readSequenceDragItem(
-  event: DragEvent<HTMLElement>,
-): SequenceDragItem | null {
+export function readSequenceDragItem(event: DragEvent<HTMLElement>): SequenceDragItem | null {
   try {
-    const value = JSON.parse(
-      event.dataTransfer.getData(SEQUENCE_DRAG_MIME),
-    ) as SequenceDragItem;
+    const value = JSON.parse(event.dataTransfer.getData(SEQUENCE_DRAG_MIME)) as SequenceDragItem;
     if (
       value &&
       (value.kind === "waypoint" ||
@@ -48,10 +42,7 @@ export function readSequenceDragItem(
   return null;
 }
 
-export function writeSequenceDragItem(
-  event: DragEvent<HTMLElement>,
-  item: SequenceDragItem,
-) {
+export function writeSequenceDragItem(event: DragEvent<HTMLElement>, item: SequenceDragItem) {
   event.dataTransfer.setData(SEQUENCE_DRAG_MIME, JSON.stringify(item));
   event.dataTransfer.effectAllowed = "move";
 }

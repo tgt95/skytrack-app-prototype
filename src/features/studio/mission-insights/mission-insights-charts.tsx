@@ -12,12 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from "skytrack-ui/chart";
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "skytrack-ui/chart";
 import type { MissionInsightSample } from "./mission-insights-data";
 import { replayTimeline } from "./replay-sample";
 
@@ -59,23 +54,12 @@ function obstacleIntervals() {
     if (event.tag !== "EXPLORE" || !event.msg.includes("ON PATH")) return [];
     const end = events
       .slice(index + 1)
-      .find(
-        (next) =>
-          next.seg === event.seg &&
-          next.tag === "EXPLORE" &&
-          next.msg.includes("path clear"),
-      )?.t;
+      .find((next) => next.seg === event.seg && next.tag === "EXPLORE" && next.msg.includes("path clear"))?.t;
     return [{ start: event.t, end: end ?? event.t + 1 }];
   });
 }
 
-function TelemetryTooltip({
-  active,
-  payload,
-}: {
-  active?: boolean;
-  payload?: Array<{ payload?: TelemetryPoint }>;
-}) {
+function TelemetryTooltip({ active, payload }: { active?: boolean; payload?: Array<{ payload?: TelemetryPoint }> }) {
   const point = payload?.[0]?.payload;
   if (!active || !point) return null;
 
@@ -107,15 +91,10 @@ function TelemetryTooltip({
         {values.map(({ label, value, unit, color }) => (
           <li key={label} className="flex items-center justify-between gap-5">
             <span className="flex items-center gap-2">
-              <span
-                className="size-2 rounded-full"
-                style={{ backgroundColor: color }}
-              />
+              <span className="size-2 rounded-full" style={{ backgroundColor: color }} />
               {label}
             </span>
-            <span className="tabular-nums">
-              {value === null ? "—" : `${value.toFixed(2)} ${unit}`}
-            </span>
+            <span className="tabular-nums">{value === null ? "—" : `${value.toFixed(2)} ${unit}`}</span>
           </li>
         ))}
       </ul>
@@ -174,43 +153,24 @@ export function MissionInsightsTelemetryCharts({
           time,
           altitude: altitudeValue,
           altitudeLane:
-            altitudeValue === null
-              ? null
-              : 2.16 +
-                normalize(altitudeValue, altitudeMin, altitudeMax)! * 0.68,
+            altitudeValue === null ? null : 2.16 + normalize(altitudeValue, altitudeMin, altitudeMax)! * 0.68,
           speed: speedValue,
-          speedLane:
-            speedValue === null
-              ? null
-              : 1.16 + normalize(speedValue, speedMin, speedMax)! * 0.68,
+          speedLane: speedValue === null ? null : 1.16 + normalize(speedValue, speedMin, speedMax)! * 0.68,
           nearestDepth: depthValue,
-          nearestDepthLane:
-            depthValue === null
-              ? null
-              : 0.16 + normalize(depthValue, depthMin, depthMax)! * 0.68,
+          nearestDepthLane: depthValue === null ? null : 0.16 + normalize(depthValue, depthMin, depthMax)! * 0.68,
         };
       }),
       intervals: obstacleIntervals(),
     };
   }, []);
   const timelineData = useMemo(
-    () =>
-      data.filter(
-        (point) =>
-          point.time >= 0 && point.time <= replayTimeline.durationSeconds,
-      ),
+    () => data.filter((point) => point.time >= 0 && point.time <= replayTimeline.durationSeconds),
     [data],
   );
-  const startIndex = Math.min(
-    brushRange?.startIndex ?? 0,
-    timelineData.length - 1,
-  );
+  const startIndex = Math.min(brushRange?.startIndex ?? 0, timelineData.length - 1);
   const endIndex = Math.max(
     startIndex,
-    Math.min(
-      brushRange?.endIndex ?? timelineData.length - 1,
-      timelineData.length - 1,
-    ),
+    Math.min(brushRange?.endIndex ?? timelineData.length - 1, timelineData.length - 1),
   );
   const isZoomed = startIndex > 0 || endIndex < timelineData.length - 1;
   const rangeStart = isZoomed ? (timelineData[startIndex]?.time ?? 0) : 0;
@@ -220,55 +180,28 @@ export function MissionInsightsTelemetryCharts({
   const changeZoom = (factor: number, requestedCenter?: number) => {
     const total = timelineData.length;
     const currentSpan = endIndex - startIndex + 1;
-    const nextSpan = Math.max(
-      2,
-      Math.min(total, Math.round(currentSpan * factor)),
-    );
-    const foundCenter = timelineData.findIndex(
-      (point) => point.time >= currentTime,
-    );
+    const nextSpan = Math.max(2, Math.min(total, Math.round(currentSpan * factor)));
+    const foundCenter = timelineData.findIndex((point) => point.time >= currentTime);
     const currentCenter = Math.max(
       startIndex,
       Math.min(
         endIndex,
-        requestedCenter ??
-          (isZoomed
-            ? Math.round((startIndex + endIndex) / 2)
-            : Math.max(0, foundCenter)),
+        requestedCenter ?? (isZoomed ? Math.round((startIndex + endIndex) / 2) : Math.max(0, foundCenter)),
       ),
     );
-    const anchorRatio =
-      endIndex === startIndex
-        ? 0.5
-        : (currentCenter - startIndex) / (endIndex - startIndex);
-    const nextStart = Math.max(
-      0,
-      Math.min(
-        total - nextSpan,
-        Math.round(currentCenter - anchorRatio * (nextSpan - 1)),
-      ),
-    );
+    const anchorRatio = endIndex === startIndex ? 0.5 : (currentCenter - startIndex) / (endIndex - startIndex);
+    const nextStart = Math.max(0, Math.min(total - nextSpan, Math.round(currentCenter - anchorRatio * (nextSpan - 1))));
     const nextEnd = nextStart + nextSpan - 1;
-    setBrushRange(
-      nextSpan >= total ? null : { startIndex: nextStart, endIndex: nextEnd },
-    );
+    setBrushRange(nextSpan >= total ? null : { startIndex: nextStart, endIndex: nextEnd });
   };
   const handleTelemetryWheel = (event: WheelEvent) => {
     event.preventDefault();
     const bounds = chartZoomRef.current?.getBoundingClientRect();
     if (!bounds) return;
-    const pointerRatio = Math.max(
-      0,
-      Math.min(1, (event.clientX - bounds.left) / Math.max(bounds.width, 1)),
-    );
+    const pointerRatio = Math.max(0, Math.min(1, (event.clientX - bounds.left) / Math.max(bounds.width, 1)));
     const pointerTime = rangeStart + pointerRatio * (rangeEnd - rangeStart);
-    const pointerIndex = timelineData.findIndex(
-      (point) => point.time >= pointerTime,
-    );
-    changeZoom(
-      event.deltaY < 0 ? 0.8 : 1.25,
-      pointerIndex < 0 ? timelineData.length - 1 : pointerIndex,
-    );
+    const pointerIndex = timelineData.findIndex((point) => point.time >= pointerTime);
+    changeZoom(event.deltaY < 0 ? 0.8 : 1.25, pointerIndex < 0 ? timelineData.length - 1 : pointerIndex);
   };
   useEffect(() => {
     const element = chartZoomRef.current;
@@ -286,21 +219,12 @@ export function MissionInsightsTelemetryCharts({
   };
 
   return (
-    <section
-      className="flex min-w-0 flex-col gap-4"
-      aria-labelledby="ms-shared-replay-telemetry-title"
-    >
-      <h3
-        id="ms-shared-replay-telemetry-title"
-        className="m-0 text-lg font-medium text-foreground"
-      >
+    <section className="flex min-w-0 flex-col gap-4" aria-labelledby="ms-shared-replay-telemetry-title">
+      <h3 id="ms-shared-replay-telemetry-title" className="m-0 text-lg font-medium text-foreground">
         Shared replay telemetry
       </h3>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span
-          className="text-sm tabular-nums text-muted-foreground"
-          aria-live="polite"
-        >
+        <span className="text-sm tabular-nums text-muted-foreground" aria-live="polite">
           Timeline range: {rangeStart.toFixed(1)}–{rangeEnd.toFixed(1)} s
         </span>
       </div>
@@ -331,12 +255,7 @@ export function MissionInsightsTelemetryCharts({
                 ifOverflow="hidden"
               />
             ))}
-            <CartesianGrid
-              horizontal={false}
-              vertical
-              stroke="var(--border)"
-              strokeDasharray="3 3"
-            />
+            <CartesianGrid horizontal={false} vertical stroke="var(--border)" strokeDasharray="3 3" />
             <ReferenceLine y={1} stroke="var(--border)" />
             <ReferenceLine y={2} stroke="var(--border)" />
             <XAxis
@@ -364,11 +283,7 @@ export function MissionInsightsTelemetryCharts({
               }
             />
             <ChartTooltip content={<TelemetryTooltip />} />
-            <ReferenceLine
-              x={currentTime}
-              stroke="var(--foreground)"
-              strokeDasharray="4 4"
-            />
+            <ReferenceLine x={currentTime} stroke="var(--foreground)" strokeDasharray="4 4" />
             <Line
               type="monotone"
               dataKey="altitudeLane"
@@ -405,10 +320,7 @@ export function MissionInsightsTelemetryCharts({
               startIndex={startIndex}
               endIndex={endIndex}
               onChange={(range) => {
-                if (
-                  typeof range?.startIndex === "number" &&
-                  typeof range.endIndex === "number"
-                ) {
+                if (typeof range?.startIndex === "number" && typeof range.endIndex === "number") {
                   setBrushRange({
                     startIndex: range.startIndex,
                     endIndex: range.endIndex,
@@ -430,12 +342,10 @@ export function MissionInsightsTelemetryCharts({
           <span className="size-2 rounded-full bg-(--chart-2)" /> Speed (m/s)
         </li>
         <li className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-(--chart-3)" /> Nearest depth
-          point in flight band (m)
+          <span className="size-2 rounded-full bg-(--chart-3)" /> Nearest depth point in flight band (m)
         </li>
         <li className="flex items-center gap-1.5">
-          <span className="h-2 w-3 rounded-sm bg-(--destructive)/30" /> EXPLORE
-          obstacle on path
+          <span className="h-2 w-3 rounded-sm bg-(--destructive)/30" /> EXPLORE obstacle on path
         </li>
       </ul>
     </section>
@@ -458,15 +368,9 @@ function DistributionChart({
   const total = rows.reduce((sum, [, count]) => sum + count, 0);
 
   return (
-    <section
-      className="flex min-w-0 flex-col gap-4"
-      aria-labelledby={`ms-${title.toLowerCase().replaceAll(" ", "-")}`}
-    >
+    <section className="flex min-w-0 flex-col gap-4" aria-labelledby={`ms-${title.toLowerCase().replaceAll(" ", "-")}`}>
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h2
-          id={`ms-${title.toLowerCase().replaceAll(" ", "-")}`}
-          className="h4 m-0"
-        >
+        <h2 id={`ms-${title.toLowerCase().replaceAll(" ", "-")}`} className="h4 m-0">
           {title}
         </h2>
         <span className="tabular-nums">
@@ -478,39 +382,12 @@ function DistributionChart({
         config={config}
         aria-label={`${title} distribution, ${total} total`}
       >
-        <BarChart
-          data={data}
-          accessibilityLayer
-          layout="vertical"
-          margin={{ left: 8, right: 16, top: 4, bottom: 4 }}
-        >
-          <CartesianGrid
-            stroke="var(--border)"
-            strokeDasharray="3 3"
-            horizontal={false}
-          />
-          <XAxis
-            type="number"
-            allowDecimals={false}
-            tickLine={false}
-            axisLine={false}
-          />
-          <YAxis
-            type="category"
-            dataKey="name"
-            width={116}
-            tickLine={false}
-            axisLine={false}
-          />
-          <ChartTooltip
-            content={<ChartTooltipContent className="rounded-(--radius)" />}
-          />
-          <Bar
-            dataKey="count"
-            name="Count"
-            radius={0}
-            isAnimationActive={false}
-          >
+        <BarChart data={data} accessibilityLayer layout="vertical" margin={{ left: 8, right: 16, top: 4, bottom: 4 }}>
+          <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" horizontal={false} />
+          <XAxis type="number" allowDecimals={false} tickLine={false} axisLine={false} />
+          <YAxis type="category" dataKey="name" width={116} tickLine={false} axisLine={false} />
+          <ChartTooltip content={<ChartTooltipContent className="rounded-(--radius)" />} />
+          <Bar dataKey="count" name="Count" radius={0} isAnimationActive={false}>
             {data.map((row, index) => (
               <Cell key={row.name} fill={colors[index % colors.length]} />
             ))}
@@ -529,22 +406,13 @@ function DistributionChart({
   );
 }
 
-export function MissionInsightsDistributions({
-  sample,
-}: {
-  sample: MissionInsightSample;
-}) {
+export function MissionInsightsDistributions({ sample }: { sample: MissionInsightSample }) {
   return (
     <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-2">
       <DistributionChart
         title="Actions by status"
         rows={sample.actions}
-        colors={[
-          "var(--success)",
-          "var(--warning)",
-          "var(--destructive)",
-          "var(--muted-foreground)",
-        ]}
+        colors={["var(--success)", "var(--warning)", "var(--destructive)", "var(--muted-foreground)"]}
       />
       <DistributionChart
         title="Files by type"

@@ -1,160 +1,172 @@
 import {
-  DEFAULT_AREA_RECON_FLIGHT_SETTINGS, DEFAULT_RECON_FLIGHT_SETTINGS, WORLDS,
-  actionLabel, normalizeWindEnvironment, reconSettingsFrom, round2, uid,
-  type AvoidZone, type CameraActionKind, type EnuPoint, type GeoOrigin,
-  type MissionArea, type MissionAIWorkflow, type MissionRouteMeta,
-  type MissionSequenceItem, type ReconFlightSettings, type StudioMission,
-  type WindEnvironmentSettings, type Waypoint, type WaypointAction
-} from './mission-types'
-import {
-  getMissionRoutes,
-  getMissionSequence,
-  normalizeMissionRoutes,
-  renumber
-} from './mission-sequence'
-import { isValidGeoOrigin } from './geo-math'
-import { generateAreaCapturePath, generateAreaScan } from './area-scan'
-import { withAvoidDetours } from './avoid-detour'
+  DEFAULT_AREA_RECON_FLIGHT_SETTINGS,
+  DEFAULT_RECON_FLIGHT_SETTINGS,
+  WORLDS,
+  actionLabel,
+  normalizeWindEnvironment,
+  reconSettingsFrom,
+  round2,
+  uid,
+  type AvoidZone,
+  type CameraActionKind,
+  type EnuPoint,
+  type GeoOrigin,
+  type MissionArea,
+  type MissionAIWorkflow,
+  type MissionRouteMeta,
+  type MissionSequenceItem,
+  type ReconFlightSettings,
+  type StudioMission,
+  type WindEnvironmentSettings,
+  type Waypoint,
+  type WaypointAction,
+} from "./mission-types";
+import { getMissionRoutes, getMissionSequence, normalizeMissionRoutes, renumber } from "./mission-sequence";
+import { isValidGeoOrigin } from "./geo-math";
+import { generateAreaCapturePath, generateAreaScan } from "./area-scan";
+import { withAvoidDetours } from "./avoid-detour";
 
 /* ------------------------- code view (mock logic) ------------------------- */
 
 interface CodeRoute {
-  id?: string
-  label?: string
-  targetSpeedMS?: number
-  reconnaissance?: ReconFlightSettings
+  id?: string;
+  label?: string;
+  targetSpeedMS?: number;
+  reconnaissance?: ReconFlightSettings;
 }
 
 interface CodeSequenceItem {
-  type?: 'route' | 'area'
-  id?: string
+  type?: "route" | "area";
+  id?: string;
 }
 
 interface CodeWaypoint {
-  x: number
-  y: number
-  z: number
-  actions?: string[]
-  actionCameraPitchDeg?: (number | null)[]
-  actionGimbalAnglesDeg?: Array<{ roll: number; pitch: number; yaw: number } | null>
-  routeId?: string
+  x: number;
+  y: number;
+  z: number;
+  actions?: string[];
+  actionCameraPitchDeg?: (number | null)[];
+  actionGimbalAnglesDeg?: Array<{ roll: number; pitch: number; yaw: number } | null>;
+  routeId?: string;
   /** Export key of the Area that generated this waypoint (opaque, remapped on import). */
-  generatedByArea?: string
+  generatedByArea?: string;
   /** Export key of the Avoid that generated this waypoint (opaque, remapped on import). */
-  generatedByAvoid?: string
-  altitudeOverrideM?: number
+  generatedByAvoid?: string;
+  altitudeOverrideM?: number;
 }
 
 interface CodeAIWorkflow {
-  id?: string
-  label?: string
-  sequenceType?: "route" | "area"
-  sequenceId?: string
-  startWaypointIndex?: number
-  stopWaypointIndex?: number | null
-  startAfterActionIndex?: number
-  modelId?: string | null
-  objectClass?: string
-  confidenceScore?: number
-  ifActions?: Array<{ kind?: string; mode?: string }>
-  elseActions?: Array<{ kind?: string; mode?: string }>
+  id?: string;
+  label?: string;
+  sequenceType?: "route" | "area";
+  sequenceId?: string;
+  startWaypointIndex?: number;
+  stopWaypointIndex?: number | null;
+  startAfterActionIndex?: number;
+  modelId?: string | null;
+  objectClass?: string;
+  confidenceScore?: number;
+  ifActions?: Array<{ kind?: string; mode?: string }>;
+  elseActions?: Array<{ kind?: string; mode?: string }>;
 }
 
 interface CodeArea {
-  id?: string
-  label?: string
-  points?: EnuPoint[]
-  shape?: 'polygon' | 'cylinder'
-  center?: EnuPoint
-  radiusM?: number
-  lineSpacingM?: number
-  orientationDeg?: number
-  paddingM?: number
-  baseAltM?: number
-  reconnaissance?: ReconFlightSettings
+  id?: string;
+  label?: string;
+  points?: EnuPoint[];
+  shape?: "polygon" | "cylinder";
+  center?: EnuPoint;
+  radiusM?: number;
+  lineSpacingM?: number;
+  orientationDeg?: number;
+  paddingM?: number;
+  baseAltM?: number;
+  reconnaissance?: ReconFlightSettings;
 }
 
 interface CodeAvoid {
-  id?: string
-  label?: string
-  points?: EnuPoint[]
-  shape?: 'polygon' | 'cylinder'
-  center?: EnuPoint
-  radiusM?: number
-  heightM?: number
-  clearanceM?: number
-  baseAltM?: number
-  type?: 'obstacle' | 'privacy'
-  zoneKind?: 'exclusion' | 'inclusion' | 'noLanding'
+  id?: string;
+  label?: string;
+  points?: EnuPoint[];
+  shape?: "polygon" | "cylinder";
+  center?: EnuPoint;
+  radiusM?: number;
+  heightM?: number;
+  clearanceM?: number;
+  baseAltM?: number;
+  type?: "obstacle" | "privacy";
+  zoneKind?: "exclusion" | "inclusion" | "noLanding";
 }
 
 interface CodeMission {
-  name?: string
-  world?: string
-  worldType?: '2D' | '3D'
-  vehicle?: string
-  droneId?: string
-  speed?: number
-  takeoffAlt?: number
-  safety?: string
-  returnHome?: boolean
+  name?: string;
+  world?: string;
+  worldType?: "2D" | "3D";
+  vehicle?: string;
+  droneId?: string;
+  speed?: number;
+  takeoffAlt?: number;
+  safety?: string;
+  returnHome?: boolean;
   /** Ground-level Home location in the mission-local ENU frame. */
-  home?: EnuPoint
+  home?: EnuPoint;
   /** Geographic anchor of the local frame. Absent = legacy default. */
-  origin?: GeoOrigin
-  routes?: CodeRoute[]
-  sequenceOrder?: CodeSequenceItem[]
-  aiWorkflows?: CodeAIWorkflow[]
-  waypoints?: CodeWaypoint[]
-  areas?: CodeArea[]
-  avoids?: CodeAvoid[]
-  windEnvironment?: WindEnvironmentSettings
+  origin?: GeoOrigin;
+  routes?: CodeRoute[];
+  sequenceOrder?: CodeSequenceItem[];
+  aiWorkflows?: CodeAIWorkflow[];
+  waypoints?: CodeWaypoint[];
+  areas?: CodeArea[];
+  avoids?: CodeAvoid[];
+  windEnvironment?: WindEnvironmentSettings;
 }
 
 const ACTION_ALIASES: Record<string, CameraActionKind> = {
-  photo: 'photo',
-  'video-start': 'video-start',
-  'video-stop': 'video-stop',
-  'lidar-scan': 'lidar-scan',
-  'gimbal-angle': 'gimbal-angle',
-  video_start: 'video-start',
-  video_stop: 'video-stop',
-  lidar: 'lidar-scan'
-}
+  photo: "photo",
+  "video-start": "video-start",
+  "video-stop": "video-stop",
+  "lidar-scan": "lidar-scan",
+  "gimbal-angle": "gimbal-angle",
+  video_start: "video-start",
+  video_stop: "video-stop",
+  lidar: "lidar-scan",
+};
 
 /* Code JSON zone identity: export keys are opaque strings (currently the
    internal zone id). Import never reuses them as internal ids; it mints fresh
    internal ids and remaps provenance through first-wins maps below. */
 function codeZoneKey(raw: unknown): string | null {
-  if (typeof raw !== 'string') return null
-  const trimmed = raw.trim()
-  if (!trimmed || trimmed.length > 128) return null
-  return trimmed
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 128) return null;
+  return trimmed;
 }
 
 /* Code JSON numeric guard: JSON import must never let a string/NaN/Infinity
    poison geometry. Non-finite values fall back to the documented default. */
 function safeNonNegative(value: unknown, fallback: number): number {
-  return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : fallback
+  return typeof value === "number" && Number.isFinite(value) ? Math.max(0, value) : fallback;
 }
 
 function finitePoint(value: unknown): value is EnuPoint {
-  if (typeof value !== 'object' || value === null) return false
-  const point = value as Partial<EnuPoint>
-  return typeof point.x === 'number' && Number.isFinite(point.x) && typeof point.y === 'number' && Number.isFinite(point.y)
+  if (typeof value !== "object" || value === null) return false;
+  const point = value as Partial<EnuPoint>;
+  return (
+    typeof point.x === "number" && Number.isFinite(point.x) && typeof point.y === "number" && Number.isFinite(point.y)
+  );
 }
 
 export function missionToCode(mission: StudioMission): string {
-  const norm = normalizeMissionRoutes(mission)
+  const norm = normalizeMissionRoutes(mission);
   const code: CodeMission = {
     name: norm.name,
     world: norm.world,
-    worldType: norm.worldType ?? '3D',
+    worldType: norm.worldType ?? "3D",
     vehicle: norm.vehicle,
     ...(norm.droneId ? { droneId: norm.droneId } : {}),
     speed: norm.targetSpeedMS,
     takeoffAlt: norm.takeoffAltM,
-    safety: norm.safetyMode ?? 'obstacle',
+    safety: norm.safetyMode ?? "obstacle",
     ...(norm.windEnvironment ? { windEnvironment: { ...norm.windEnvironment } } : {}),
     returnHome: norm.returnHomeOnEnd,
     home: { ...norm.spawn },
@@ -162,96 +174,141 @@ export function missionToCode(mission: StudioMission): string {
     routes: (norm.routes ?? []).map((r) => ({
       id: r.id,
       label: r.label,
-      ...(typeof r.targetSpeedMS === 'number' ? { targetSpeedMS: r.targetSpeedMS } : {}),
-      ...(r.reconnaissance ? { reconnaissance: r.reconnaissance } : {})
+      ...(typeof r.targetSpeedMS === "number" ? { targetSpeedMS: r.targetSpeedMS } : {}),
+      ...(r.reconnaissance ? { reconnaissance: r.reconnaissance } : {}),
     })),
     sequenceOrder: getMissionSequence(norm).map((item) => ({ type: item.type, id: item.id })),
     aiWorkflows: (norm.aiWorkflows ?? []).flatMap((workflow) => {
-      const startWaypointIndex = norm.waypoints.findIndex((waypoint) => waypoint.id === workflow.startWaypointId)
-      const stopWaypointIndex = workflow.stopWaypointId === null
-        ? null
-        : norm.waypoints.findIndex((waypoint) => waypoint.id === workflow.stopWaypointId)
-      if (startWaypointIndex < 0 || (stopWaypointIndex !== null && stopWaypointIndex < 0)) return []
-      const start = norm.waypoints[startWaypointIndex]
-      const startAfterActionIndex = workflow.startAfterActionId === null
-        ? 0
-        : start.actions.findIndex((action) => action.id === workflow.startAfterActionId) + 1
-      return [{
-        id: workflow.id,
-        label: workflow.label,
-        sequenceType: workflow.sequenceType,
-        sequenceId: workflow.sequenceId,
-        startWaypointIndex,
-        stopWaypointIndex,
-        startAfterActionIndex,
-        modelId: workflow.modelId,
-        objectClass: workflow.objectClass,
-        confidenceScore: workflow.confidenceScore,
-        ifActions: workflow.ifActions.map(({ kind, mode }) => ({ kind, mode })),
-        elseActions: workflow.elseActions.map(({ kind, mode }) => ({ kind, mode })),
-      }]
+      const startWaypointIndex = norm.waypoints.findIndex((waypoint) => waypoint.id === workflow.startWaypointId);
+      const stopWaypointIndex =
+        workflow.stopWaypointId === null
+          ? null
+          : norm.waypoints.findIndex((waypoint) => waypoint.id === workflow.stopWaypointId);
+      if (startWaypointIndex < 0 || (stopWaypointIndex !== null && stopWaypointIndex < 0)) return [];
+      const start = norm.waypoints[startWaypointIndex];
+      const startAfterActionIndex =
+        workflow.startAfterActionId === null
+          ? 0
+          : start.actions.findIndex((action) => action.id === workflow.startAfterActionId) + 1;
+      return [
+        {
+          id: workflow.id,
+          label: workflow.label,
+          sequenceType: workflow.sequenceType,
+          sequenceId: workflow.sequenceId,
+          startWaypointIndex,
+          stopWaypointIndex,
+          startAfterActionIndex,
+          modelId: workflow.modelId,
+          objectClass: workflow.objectClass,
+          confidenceScore: workflow.confidenceScore,
+          ifActions: workflow.ifActions.map(({ kind, mode }) => ({ kind, mode })),
+          elseActions: workflow.elseActions.map(({ kind, mode }) => ({ kind, mode })),
+        },
+      ];
     }),
     waypoints: norm.waypoints.map((w) => ({
       x: Math.round(w.x * 100) / 100,
       y: Math.round(w.y * 100) / 100,
       z: Math.round(w.z * 100) / 100,
       actions: w.actions.map((a) => a.kind),
-      ...(w.actions.some((a) => a.kind !== 'gimbal-angle' && typeof a.gimbalPitchDeg === 'number')
-        ? { actionCameraPitchDeg: w.actions.map((a) => a.kind !== 'gimbal-angle' && typeof a.gimbalPitchDeg === 'number' ? a.gimbalPitchDeg : null) }
+      ...(w.actions.some((a) => a.kind !== "gimbal-angle" && typeof a.gimbalPitchDeg === "number")
+        ? {
+            actionCameraPitchDeg: w.actions.map((a) =>
+              a.kind !== "gimbal-angle" && typeof a.gimbalPitchDeg === "number" ? a.gimbalPitchDeg : null,
+            ),
+          }
         : {}),
-      ...(w.actions.some((a) => a.kind === 'gimbal-angle') ? { actionGimbalAnglesDeg: w.actions.map((a) => a.kind === 'gimbal-angle' ? { roll: a.gimbalRollDeg ?? 0, pitch: a.gimbalPitchDeg ?? 0, yaw: a.gimbalYawDeg ?? 0 } : null) } : {}),
+      ...(w.actions.some((a) => a.kind === "gimbal-angle")
+        ? {
+            actionGimbalAnglesDeg: w.actions.map((a) =>
+              a.kind === "gimbal-angle"
+                ? { roll: a.gimbalRollDeg ?? 0, pitch: a.gimbalPitchDeg ?? 0, yaw: a.gimbalYawDeg ?? 0 }
+                : null,
+            ),
+          }
+        : {}),
       ...(w.routeId ? { routeId: w.routeId } : {}),
       ...(w.generatedByArea ? { generatedByArea: w.generatedByArea } : {}),
       ...(w.generatedByAvoid ? { generatedByAvoid: w.generatedByAvoid } : {}),
-      ...(Number.isFinite(w.altitudeOverrideM) ? { altitudeOverrideM: w.altitudeOverrideM } : {})
+      ...(Number.isFinite(w.altitudeOverrideM) ? { altitudeOverrideM: w.altitudeOverrideM } : {}),
     })),
-    areas: norm.areas.map((a) => ({ id: a.id, label: a.label, points: a.points, ...(a.shape ? { shape: a.shape } : {}), ...(a.center ? { center: a.center } : {}), ...(typeof a.radiusM === 'number' ? { radiusM: a.radiusM } : {}), lineSpacingM: a.lineSpacingM ?? 6, orientationDeg: a.orientationDeg ?? 0, paddingM: a.paddingM ?? 0, baseAltM: a.baseAltM ?? 0, ...(a.reconnaissance ? { reconnaissance: a.reconnaissance } : {}) })),
-    avoids: norm.avoids.map((a) => ({ id: a.id, label: a.label, points: a.points, ...(a.shape ? { shape: a.shape } : {}), ...(a.center ? { center: a.center } : {}), ...(typeof a.radiusM === 'number' ? { radiusM: a.radiusM } : {}), heightM: a.heightM ?? 15, clearanceM: a.clearanceM ?? 2, baseAltM: a.baseAltM ?? 0, ...(a.type ? { type: a.type } : {}), zoneKind: a.zoneKind ?? 'exclusion' }))
-  }
-  return JSON.stringify(code, null, 2)
+    areas: norm.areas.map((a) => ({
+      id: a.id,
+      label: a.label,
+      points: a.points,
+      ...(a.shape ? { shape: a.shape } : {}),
+      ...(a.center ? { center: a.center } : {}),
+      ...(typeof a.radiusM === "number" ? { radiusM: a.radiusM } : {}),
+      lineSpacingM: a.lineSpacingM ?? 6,
+      orientationDeg: a.orientationDeg ?? 0,
+      paddingM: a.paddingM ?? 0,
+      baseAltM: a.baseAltM ?? 0,
+      ...(a.reconnaissance ? { reconnaissance: a.reconnaissance } : {}),
+    })),
+    avoids: norm.avoids.map((a) => ({
+      id: a.id,
+      label: a.label,
+      points: a.points,
+      ...(a.shape ? { shape: a.shape } : {}),
+      ...(a.center ? { center: a.center } : {}),
+      ...(typeof a.radiusM === "number" ? { radiusM: a.radiusM } : {}),
+      heightM: a.heightM ?? 15,
+      clearanceM: a.clearanceM ?? 2,
+      baseAltM: a.baseAltM ?? 0,
+      ...(a.type ? { type: a.type } : {}),
+      zoneKind: a.zoneKind ?? "exclusion",
+    })),
+  };
+  return JSON.stringify(code, null, 2);
 }
 
 export function missionFromCode(
   text: string,
-  base: StudioMission
+  base: StudioMission,
 ): { mission: StudioMission | null; error: string | null } {
-  let parsed: unknown
+  let parsed: unknown;
   try {
-    parsed = JSON.parse(text) as unknown
+    parsed = JSON.parse(text) as unknown;
   } catch {
-    return { mission: null, error: 'Code is not valid JSON. Fix parsing before applying.' }
+    return { mission: null, error: "Code is not valid JSON. Fix parsing before applying." };
   }
-  if (typeof parsed !== 'object' || parsed === null) {
-    return { mission: null, error: 'Code must be a JSON object with a “waypoints” array.' }
+  if (typeof parsed !== "object" || parsed === null) {
+    return { mission: null, error: "Code must be a JSON object with a “waypoints” array." };
   }
-  const code = parsed as CodeMission
+  const code = parsed as CodeMission;
   if (!Array.isArray(code.waypoints)) {
-    return { mission: null, error: 'Code must include a “waypoints” array.' }
+    return { mission: null, error: "Code must include a “waypoints” array." };
   }
-  const importedWorldType = code.worldType === '2D' || code.worldType === '3D'
-    ? code.worldType
-    : (base.worldType ?? '3D')
+  const importedWorldType =
+    code.worldType === "2D" || code.worldType === "3D" ? code.worldType : (base.worldType ?? "3D");
 
-  const routeKeyToId = new Map<string, string>()
-  const seenRouteKeys = new Set<string>()
-  const routes: MissionRouteMeta[] = []
-  const rawRoutes = Array.isArray(code.routes) ? code.routes : []
+  const routeKeyToId = new Map<string, string>();
+  const seenRouteKeys = new Set<string>();
+  const routes: MissionRouteMeta[] = [];
+  const rawRoutes = Array.isArray(code.routes) ? code.routes : [];
   for (let i = 0; i < rawRoutes.length; i += 1) {
-    const r = rawRoutes[i]
-    const rawKey = codeZoneKey((r as CodeRoute | null)?.id)
-    const internalId = uid('route')
+    const r = rawRoutes[i];
+    const rawKey = codeZoneKey((r as CodeRoute | null)?.id);
+    const internalId = uid("route");
     if (rawKey && !seenRouteKeys.has(rawKey)) {
-      seenRouteKeys.add(rawKey)
-      routeKeyToId.set(rawKey, internalId)
+      seenRouteKeys.add(rawKey);
+      routeKeyToId.set(rawKey, internalId);
     } else if (rawKey) {
-      seenRouteKeys.add(rawKey)
+      seenRouteKeys.add(rawKey);
     }
     routes.push({
       id: internalId,
-      label: typeof (r as CodeRoute | null)?.label === 'string' && (r as CodeRoute).label ? (r as CodeRoute).label as string : `Route ${i + 1}`,
-      targetSpeedMS: typeof (r as CodeRoute | null)?.targetSpeedMS === 'number' && Number.isFinite((r as CodeRoute).targetSpeedMS) ? (r as CodeRoute).targetSpeedMS : undefined,
-      reconnaissance: reconSettingsFrom((r as CodeRoute | null)?.reconnaissance)
-    })
+      label:
+        typeof (r as CodeRoute | null)?.label === "string" && (r as CodeRoute).label
+          ? ((r as CodeRoute).label as string)
+          : `Route ${i + 1}`,
+      targetSpeedMS:
+        typeof (r as CodeRoute | null)?.targetSpeedMS === "number" && Number.isFinite((r as CodeRoute).targetSpeedMS)
+          ? (r as CodeRoute).targetSpeedMS
+          : undefined,
+      reconnaissance: reconSettingsFrom((r as CodeRoute | null)?.reconnaissance),
+    });
   }
 
   /* Zone identity mapping (safe, first-wins):
@@ -265,97 +322,114 @@ export function missionFromCode(
        so a cross-kind collision safely falls back to authored.
      - Unknown provenance (key absent from map) falls back to authored so no
        point is silently dropped or mis-attributed. */
-  const areaKeyToId = new Map<string, string>()
-  const seenAreaKeys = new Set<string>()
-  const areas: MissionArea[] = []
-  const rawAreas = Array.isArray(code.areas) ? code.areas : []
+  const areaKeyToId = new Map<string, string>();
+  const seenAreaKeys = new Set<string>();
+  const areas: MissionArea[] = [];
+  const rawAreas = Array.isArray(code.areas) ? code.areas : [];
   for (let i = 0; i < rawAreas.length; i += 1) {
-    const z = rawAreas[i]
-    const rawKey = codeZoneKey((z as CodeArea | null)?.id)
-    const internalId = uid('area')
+    const z = rawAreas[i];
+    const rawKey = codeZoneKey((z as CodeArea | null)?.id);
+    const internalId = uid("area");
     if (rawKey && !seenAreaKeys.has(rawKey)) {
-      seenAreaKeys.add(rawKey)
-      areaKeyToId.set(rawKey, internalId)
+      seenAreaKeys.add(rawKey);
+      areaKeyToId.set(rawKey, internalId);
     } else if (rawKey) {
-      seenAreaKeys.add(rawKey)
+      seenAreaKeys.add(rawKey);
     }
     const area: MissionArea = {
       id: internalId,
-      label: typeof (z as CodeArea | null)?.label === 'string' && (z as CodeArea).label ? (z as CodeArea).label as string : `Area ${i + 1}`,
+      label:
+        typeof (z as CodeArea | null)?.label === "string" && (z as CodeArea).label
+          ? ((z as CodeArea).label as string)
+          : `Area ${i + 1}`,
       points: Array.isArray((z as CodeArea | null)?.points)
         ? ((z as CodeArea).points as unknown[]).filter(finitePoint)
         : [],
-      shape: (z as CodeArea | null)?.shape === 'cylinder' ? 'cylinder' : 'polygon',
+      shape: (z as CodeArea | null)?.shape === "cylinder" ? "cylinder" : "polygon",
       center: finitePoint((z as CodeArea | null)?.center) ? (z as CodeArea).center : undefined,
-      radiusM: typeof (z as CodeArea | null)?.radiusM === 'number' && Number.isFinite((z as CodeArea).radiusM) ? Math.max(0, (z as CodeArea).radiusM as number) : undefined,
+      radiusM:
+        typeof (z as CodeArea | null)?.radiusM === "number" && Number.isFinite((z as CodeArea).radiusM)
+          ? Math.max(0, (z as CodeArea).radiusM as number)
+          : undefined,
       lineSpacingM: (() => {
-        const raw = (z as CodeArea | null)?.lineSpacingM
-        return typeof raw === 'number' && Number.isFinite(raw) ? Math.min(100, Math.max(0.25, raw)) : 6
+        const raw = (z as CodeArea | null)?.lineSpacingM;
+        return typeof raw === "number" && Number.isFinite(raw) ? Math.min(100, Math.max(0.25, raw)) : 6;
       })(),
       orientationDeg: (() => {
-        const raw = (z as CodeArea | null)?.orientationDeg
-        return typeof raw === 'number' && Number.isFinite(raw) ? raw : 0
+        const raw = (z as CodeArea | null)?.orientationDeg;
+        return typeof raw === "number" && Number.isFinite(raw) ? raw : 0;
       })(),
       paddingM: safeNonNegative((z as CodeArea | null)?.paddingM, 0),
-      reconnaissance: reconSettingsFrom(
-        (z as CodeArea | null)?.reconnaissance,
-        importedWorldType === '2D' ? DEFAULT_AREA_RECON_FLIGHT_SETTINGS.enabled : DEFAULT_RECON_FLIGHT_SETTINGS.enabled
-      ) ?? (importedWorldType === '2D' ? { ...DEFAULT_AREA_RECON_FLIGHT_SETTINGS } : undefined)
-    }
-    area.baseAltM = safeNonNegative((z as CodeArea | null)?.baseAltM, 0)
-    area.scanLines = generateAreaScan(area)
-    areas.push(area)
+      reconnaissance:
+        reconSettingsFrom(
+          (z as CodeArea | null)?.reconnaissance,
+          importedWorldType === "2D"
+            ? DEFAULT_AREA_RECON_FLIGHT_SETTINGS.enabled
+            : DEFAULT_RECON_FLIGHT_SETTINGS.enabled,
+        ) ?? (importedWorldType === "2D" ? { ...DEFAULT_AREA_RECON_FLIGHT_SETTINGS } : undefined),
+    };
+    area.baseAltM = safeNonNegative((z as CodeArea | null)?.baseAltM, 0);
+    area.scanLines = generateAreaScan(area);
+    areas.push(area);
   }
-  const sequenceOrder: MissionSequenceItem[] = []
-  const rawSequence = Array.isArray(code.sequenceOrder) ? code.sequenceOrder : []
+  const sequenceOrder: MissionSequenceItem[] = [];
+  const rawSequence = Array.isArray(code.sequenceOrder) ? code.sequenceOrder : [];
   for (const rawItem of rawSequence) {
-    const item = rawItem as CodeSequenceItem | null
-    const rawKey = codeZoneKey(item?.id)
-    if (!rawKey || (item?.type !== 'route' && item?.type !== 'area')) continue
-    const id = item.type === 'route' ? routeKeyToId.get(rawKey) : areaKeyToId.get(rawKey)
+    const item = rawItem as CodeSequenceItem | null;
+    const rawKey = codeZoneKey(item?.id);
+    if (!rawKey || (item?.type !== "route" && item?.type !== "area")) continue;
+    const id = item.type === "route" ? routeKeyToId.get(rawKey) : areaKeyToId.get(rawKey);
     if (id && !sequenceOrder.some((entry) => entry.type === item.type && entry.id === id)) {
-      sequenceOrder.push({ type: item.type, id })
+      sequenceOrder.push({ type: item.type, id });
     }
   }
   // Code can be edited by hand, so generatedByArea alone is not enough to
   // prove that a waypoint still belongs to the current scan path. Only keep
   // its per-waypoint altitude override when XY still matches the generated
   // point and Z matches the serialized 0.01 m precision.
-  const areaTraversalById = new Map(areas.map((area) => [
-    area.id,
-    generateAreaCapturePath(area).map((point) => ({ x: round2(point.x), y: round2(point.y) }))
-  ]))
-  const avoidKeyToId = new Map<string, string>()
-  const seenAvoidKeys = new Set<string>()
-  const avoids: AvoidZone[] = []
-  const rawAvoids = Array.isArray(code.avoids) ? code.avoids : []
+  const areaTraversalById = new Map(
+    areas.map((area) => [
+      area.id,
+      generateAreaCapturePath(area).map((point) => ({ x: round2(point.x), y: round2(point.y) })),
+    ]),
+  );
+  const avoidKeyToId = new Map<string, string>();
+  const seenAvoidKeys = new Set<string>();
+  const avoids: AvoidZone[] = [];
+  const rawAvoids = Array.isArray(code.avoids) ? code.avoids : [];
   for (let i = 0; i < rawAvoids.length; i += 1) {
-    const z = rawAvoids[i]
-    const rawKey = codeZoneKey((z as CodeAvoid | null)?.id)
-    const internalId = uid('avoid')
+    const z = rawAvoids[i];
+    const rawKey = codeZoneKey((z as CodeAvoid | null)?.id);
+    const internalId = uid("avoid");
     if (rawKey && !seenAvoidKeys.has(rawKey)) {
-      seenAvoidKeys.add(rawKey)
-      avoidKeyToId.set(rawKey, internalId)
+      seenAvoidKeys.add(rawKey);
+      avoidKeyToId.set(rawKey, internalId);
     } else if (rawKey) {
-      seenAvoidKeys.add(rawKey)
+      seenAvoidKeys.add(rawKey);
     }
     avoids.push({
       id: internalId,
-      label: typeof (z as CodeAvoid | null)?.label === 'string' && (z as CodeAvoid).label ? (z as CodeAvoid).label as string : `Avoid ${i + 1}`,
+      label:
+        typeof (z as CodeAvoid | null)?.label === "string" && (z as CodeAvoid).label
+          ? ((z as CodeAvoid).label as string)
+          : `Avoid ${i + 1}`,
       points: Array.isArray((z as CodeAvoid | null)?.points)
         ? ((z as CodeAvoid).points as unknown[]).filter(finitePoint)
         : [],
-      shape: (z as CodeAvoid | null)?.shape === 'cylinder' ? 'cylinder' : 'polygon',
+      shape: (z as CodeAvoid | null)?.shape === "cylinder" ? "cylinder" : "polygon",
       center: finitePoint((z as CodeAvoid | null)?.center) ? (z as CodeAvoid).center : undefined,
-      radiusM: typeof (z as CodeAvoid | null)?.radiusM === 'number' && Number.isFinite((z as CodeAvoid).radiusM) ? Math.max(0, (z as CodeAvoid).radiusM as number) : undefined,
+      radiusM:
+        typeof (z as CodeAvoid | null)?.radiusM === "number" && Number.isFinite((z as CodeAvoid).radiusM)
+          ? Math.max(0, (z as CodeAvoid).radiusM as number)
+          : undefined,
       heightM: safeNonNegative((z as CodeAvoid | null)?.heightM, 15),
       clearanceM: safeNonNegative((z as CodeAvoid | null)?.clearanceM, 2),
       baseAltM: safeNonNegative((z as CodeAvoid | null)?.baseAltM, 0),
-      type: (z as CodeAvoid | null)?.type === 'privacy' ? 'privacy' : 'obstacle',
-      zoneKind: ['inclusion', 'noLanding'].includes(String((z as CodeAvoid | null)?.zoneKind))
+      type: (z as CodeAvoid | null)?.type === "privacy" ? "privacy" : "obstacle",
+      zoneKind: ["inclusion", "noLanding"].includes(String((z as CodeAvoid | null)?.zoneKind))
         ? (z as CodeAvoid).zoneKind
-        : 'exclusion'
-    })
+        : "exclusion",
+    });
   }
   /* Waypoint provenance rehydration:
      - Valid generatedByArea resolves to the imported Area internal id and is
@@ -367,162 +441,217 @@ export function missionFromCode(
        duplicates pointing past the first zone) falls back to authored.
      - A waypoint carrying both valid flags keeps the Area flag in the base;
        the Avoid flag is dropped because Avoids are recomputed. */
-  const baseWaypoints: Waypoint[] = []
-  const importedWaypointIds = new Map<number, string>()
-  const importedAvoidOverrides: Array<{ avoidId: string; x: number; y: number; altitudeOverrideM: number }> = []
+  const baseWaypoints: Waypoint[] = [];
+  const importedWaypointIds = new Map<number, string>();
+  const importedAvoidOverrides: Array<{ avoidId: string; x: number; y: number; altitudeOverrideM: number }> = [];
   for (let i = 0; i < code.waypoints.length; i += 1) {
-    const w = code.waypoints[i]
+    const w = code.waypoints[i];
     if (
-      typeof w?.x !== 'number' || !Number.isFinite(w.x) ||
-      typeof w?.y !== 'number' || !Number.isFinite(w.y) ||
-      typeof w?.z !== 'number' || !Number.isFinite(w.z)
+      typeof w?.x !== "number" ||
+      !Number.isFinite(w.x) ||
+      typeof w?.y !== "number" ||
+      !Number.isFinite(w.y) ||
+      typeof w?.z !== "number" ||
+      !Number.isFinite(w.z)
     ) {
-      return { mission: null, error: `Waypoint ${i + 1} needs numeric x, y and z.` }
+      return { mission: null, error: `Waypoint ${i + 1} needs numeric x, y and z.` };
     }
-    const actions: WaypointAction[] = []
+    const actions: WaypointAction[] = [];
     for (const raw of w.actions ?? []) {
-      const kind = ACTION_ALIASES[String(raw)]
-      if (!kind) return { mission: null, error: `Waypoint ${i + 1}: unknown action “${String(raw)}”.` }
-      const cameraPitch = w.actionCameraPitchDeg?.[actions.length]
-      const gimbalAngles = w.actionGimbalAnglesDeg?.[actions.length]
+      const kind = ACTION_ALIASES[String(raw)];
+      if (!kind) return { mission: null, error: `Waypoint ${i + 1}: unknown action “${String(raw)}”.` };
+      const cameraPitch = w.actionCameraPitchDeg?.[actions.length];
+      const gimbalAngles = w.actionGimbalAnglesDeg?.[actions.length];
       actions.push({
-        id: uid('act'),
+        id: uid("act"),
         kind,
         label: actionLabel(kind),
-        ...(kind === 'gimbal-angle' ? { gimbalRollDeg: typeof gimbalAngles?.roll === 'number' && Number.isFinite(gimbalAngles.roll) ? Math.min(45, Math.max(-45, gimbalAngles.roll)) : 0, gimbalPitchDeg: typeof gimbalAngles?.pitch === 'number' && Number.isFinite(gimbalAngles.pitch) ? Math.min(45, Math.max(-90, gimbalAngles.pitch)) : 0, gimbalYawDeg: typeof gimbalAngles?.yaw === 'number' && Number.isFinite(gimbalAngles.yaw) ? Math.min(180, Math.max(-180, gimbalAngles.yaw)) : 0 } : typeof cameraPitch === 'number' && Number.isFinite(cameraPitch) ? { gimbalPitchDeg: Math.min(0, Math.max(-90, cameraPitch)) } : {})
-      })
+        ...(kind === "gimbal-angle"
+          ? {
+              gimbalRollDeg:
+                typeof gimbalAngles?.roll === "number" && Number.isFinite(gimbalAngles.roll)
+                  ? Math.min(45, Math.max(-45, gimbalAngles.roll))
+                  : 0,
+              gimbalPitchDeg:
+                typeof gimbalAngles?.pitch === "number" && Number.isFinite(gimbalAngles.pitch)
+                  ? Math.min(45, Math.max(-90, gimbalAngles.pitch))
+                  : 0,
+              gimbalYawDeg:
+                typeof gimbalAngles?.yaw === "number" && Number.isFinite(gimbalAngles.yaw)
+                  ? Math.min(180, Math.max(-180, gimbalAngles.yaw))
+                  : 0,
+            }
+          : typeof cameraPitch === "number" && Number.isFinite(cameraPitch)
+            ? { gimbalPitchDeg: Math.min(0, Math.max(-90, cameraPitch)) }
+            : {}),
+      });
     }
-    const rawAreaKey = codeZoneKey((w as CodeWaypoint | null)?.generatedByArea)
-    const rawAvoidKey = codeZoneKey((w as CodeWaypoint | null)?.generatedByAvoid)
-    const rawRouteKey = codeZoneKey((w as CodeWaypoint | null)?.routeId)
-    const areaId = rawAreaKey ? (areaKeyToId.get(rawAreaKey) ?? undefined) : undefined
-    const areaCapturePath = areaId ? (areaTraversalById.get(areaId) ?? []) : []
-    if (areaId && areaCapturePath.length === 0) continue
+    const rawAreaKey = codeZoneKey((w as CodeWaypoint | null)?.generatedByArea);
+    const rawAvoidKey = codeZoneKey((w as CodeWaypoint | null)?.generatedByAvoid);
+    const rawRouteKey = codeZoneKey((w as CodeWaypoint | null)?.routeId);
+    const areaId = rawAreaKey ? (areaKeyToId.get(rawAreaKey) ?? undefined) : undefined;
+    const areaCapturePath = areaId ? (areaTraversalById.get(areaId) ?? []) : [];
+    if (areaId && areaCapturePath.length === 0) continue;
     const areaCoordinatesMatch = areaId
       ? areaCapturePath.some((point) => Math.abs(point.x - w.x) <= 0.05 && Math.abs(point.y - w.y) <= 0.05)
-      : false
-    const avoidId = rawAvoidKey ? (avoidKeyToId.get(rawAvoidKey) ?? undefined) : undefined
-    const routeId = rawRouteKey ? (routeKeyToId.get(rawRouteKey) ?? undefined) : undefined
-    const altitudeOverrideM = typeof (w as CodeWaypoint | null)?.altitudeOverrideM === 'number' && Number.isFinite((w as CodeWaypoint).altitudeOverrideM)
-      ? (w as CodeWaypoint).altitudeOverrideM as number
-      : undefined
+      : false;
+    const avoidId = rawAvoidKey ? (avoidKeyToId.get(rawAvoidKey) ?? undefined) : undefined;
+    const routeId = rawRouteKey ? (routeKeyToId.get(rawRouteKey) ?? undefined) : undefined;
+    const altitudeOverrideM =
+      typeof (w as CodeWaypoint | null)?.altitudeOverrideM === "number" &&
+      Number.isFinite((w as CodeWaypoint).altitudeOverrideM)
+        ? ((w as CodeWaypoint).altitudeOverrideM as number)
+        : undefined;
     if (avoidId && !areaId) {
       if (Number.isFinite(altitudeOverrideM) && round2(w.z) === round2(altitudeOverrideM as number)) {
-        importedAvoidOverrides.push({ avoidId, x: w.x, y: w.y, altitudeOverrideM: altitudeOverrideM as number })
+        importedAvoidOverrides.push({ avoidId, x: w.x, y: w.y, altitudeOverrideM: altitudeOverrideM as number });
       }
-      continue
+      continue;
     }
-    const wp: Waypoint = { id: uid('wp'), seq: 0, x: w.x, y: w.y, z: w.z, actions }
-    importedWaypointIds.set(i, wp.id)
-    if (areaId) wp.generatedByArea = areaId
+    const wp: Waypoint = { id: uid("wp"), seq: 0, x: w.x, y: w.y, z: w.z, actions };
+    importedWaypointIds.set(i, wp.id);
+    if (areaId) wp.generatedByArea = areaId;
     if (
-      areaId && areaCoordinatesMatch && Number.isFinite(altitudeOverrideM) &&
+      areaId &&
+      areaCoordinatesMatch &&
+      Number.isFinite(altitudeOverrideM) &&
       round2(w.z) === round2(altitudeOverrideM as number)
-    ) wp.altitudeOverrideM = altitudeOverrideM
-    if (routeId) wp.routeId = routeId
-    baseWaypoints.push(wp)
+    )
+      wp.altitudeOverrideM = altitudeOverrideM;
+    if (routeId) wp.routeId = routeId;
+    baseWaypoints.push(wp);
   }
-  const importWorkflowActions = (rawActions: unknown): MissionAIWorkflow['ifActions'] => {
-    if (!Array.isArray(rawActions)) return []
-    return rawActions.flatMap((raw): MissionAIWorkflow['ifActions'] => {
-      if (typeof raw !== 'object' || raw === null) return []
-      const action = raw as { kind?: unknown; mode?: unknown }
-      if (action.kind === 'camera-trigger' && ['snapshot', 'recording-on', 'recording-off'].includes(String(action.mode))) {
-        return [{ id: uid('ai-action'), kind: 'camera-trigger', mode: action.mode as 'snapshot' | 'recording-on' | 'recording-off' }]
+  const importWorkflowActions = (rawActions: unknown): MissionAIWorkflow["ifActions"] => {
+    if (!Array.isArray(rawActions)) return [];
+    return rawActions.flatMap((raw): MissionAIWorkflow["ifActions"] => {
+      if (typeof raw !== "object" || raw === null) return [];
+      const action = raw as { kind?: unknown; mode?: unknown };
+      if (
+        action.kind === "camera-trigger" &&
+        ["snapshot", "recording-on", "recording-off"].includes(String(action.mode))
+      ) {
+        return [
+          {
+            id: uid("ai-action"),
+            kind: "camera-trigger",
+            mode: action.mode as "snapshot" | "recording-on" | "recording-off",
+          },
+        ];
       }
-      if (action.kind === 'spray' && ['start', 'stop'].includes(String(action.mode))) {
-        return [{ id: uid('ai-action'), kind: 'spray', mode: action.mode as 'start' | 'stop' }]
+      if (action.kind === "spray" && ["start", "stop"].includes(String(action.mode))) {
+        return [{ id: uid("ai-action"), kind: "spray", mode: action.mode as "start" | "stop" }];
       }
-      return []
-    })
-  }
-  const aiWorkflows: MissionAIWorkflow[] = (Array.isArray(code.aiWorkflows) ? code.aiWorkflows : []).flatMap((raw, index) => {
-    if (!raw || (raw.sequenceType !== 'route' && raw.sequenceType !== 'area')) return []
-    const rawSequenceId = codeZoneKey(raw.sequenceId)
-    if (!rawSequenceId || !Number.isInteger(raw.startWaypointIndex)) return []
-    const sequenceId = raw.sequenceType === 'route'
-      ? routeKeyToId.get(rawSequenceId)
-      : areaKeyToId.get(rawSequenceId)
-    const startWaypointId = importedWaypointIds.get(raw.startWaypointIndex as number)
-    const stopIndex = raw.stopWaypointIndex
-    const stopWaypointId = stopIndex === null
-      ? null
-      : Number.isInteger(stopIndex) ? importedWaypointIds.get(stopIndex as number) ?? null : null
-    const startWaypoint = baseWaypoints.find((waypoint) => waypoint.id === startWaypointId)
-    if (!sequenceId || !startWaypointId || !startWaypoint || (stopIndex !== null && !stopWaypointId)) return []
-    const afterIndex = Number.isInteger(raw.startAfterActionIndex)
-      ? Math.max(0, raw.startAfterActionIndex as number)
-      : 0
-    return [{
-      id: uid('ai-flow'),
-      label: typeof raw.label === 'string' && raw.label.trim() ? raw.label.slice(0, 100) : `AI Flow ${index + 1}`,
-      sequenceType: raw.sequenceType,
-      sequenceId,
-      startWaypointId,
-      stopWaypointId,
-      startAfterActionId: afterIndex > 0 ? startWaypoint.actions[afterIndex - 1]?.id ?? null : null,
-      modelId: typeof raw.modelId === 'string' && raw.modelId.length <= 128 ? raw.modelId : null,
-      objectClass: typeof raw.objectClass === 'string' ? raw.objectClass.slice(0, 120) : 'Person',
-      confidenceScore: typeof raw.confidenceScore === 'number' && Number.isFinite(raw.confidenceScore)
-        ? Math.max(0, Math.min(1, raw.confidenceScore))
-        : 0.5,
-      ifActions: importWorkflowActions(raw.ifActions),
-      elseActions: importWorkflowActions(raw.elseActions),
-    }]
-  })
+      return [];
+    });
+  };
+  const aiWorkflows: MissionAIWorkflow[] = (Array.isArray(code.aiWorkflows) ? code.aiWorkflows : []).flatMap(
+    (raw, index) => {
+      if (!raw || (raw.sequenceType !== "route" && raw.sequenceType !== "area")) return [];
+      const rawSequenceId = codeZoneKey(raw.sequenceId);
+      if (!rawSequenceId || !Number.isInteger(raw.startWaypointIndex)) return [];
+      const sequenceId =
+        raw.sequenceType === "route" ? routeKeyToId.get(rawSequenceId) : areaKeyToId.get(rawSequenceId);
+      const startWaypointId = importedWaypointIds.get(raw.startWaypointIndex as number);
+      const stopIndex = raw.stopWaypointIndex;
+      const stopWaypointId =
+        stopIndex === null
+          ? null
+          : Number.isInteger(stopIndex)
+            ? (importedWaypointIds.get(stopIndex as number) ?? null)
+            : null;
+      const startWaypoint = baseWaypoints.find((waypoint) => waypoint.id === startWaypointId);
+      if (!sequenceId || !startWaypointId || !startWaypoint || (stopIndex !== null && !stopWaypointId)) return [];
+      const afterIndex = Number.isInteger(raw.startAfterActionIndex)
+        ? Math.max(0, raw.startAfterActionIndex as number)
+        : 0;
+      return [
+        {
+          id: uid("ai-flow"),
+          label: typeof raw.label === "string" && raw.label.trim() ? raw.label.slice(0, 100) : `AI Flow ${index + 1}`,
+          sequenceType: raw.sequenceType,
+          sequenceId,
+          startWaypointId,
+          stopWaypointId,
+          startAfterActionId: afterIndex > 0 ? (startWaypoint.actions[afterIndex - 1]?.id ?? null) : null,
+          modelId: typeof raw.modelId === "string" && raw.modelId.length <= 128 ? raw.modelId : null,
+          objectClass: typeof raw.objectClass === "string" ? raw.objectClass.slice(0, 120) : "Person",
+          confidenceScore:
+            typeof raw.confidenceScore === "number" && Number.isFinite(raw.confidenceScore)
+              ? Math.max(0, Math.min(1, raw.confidenceScore))
+              : 0.5,
+          ifActions: importWorkflowActions(raw.ifActions),
+          elseActions: importWorkflowActions(raw.elseActions),
+        },
+      ];
+    },
+  );
   const next: StudioMission = {
     ...base,
-    name: typeof code.name === 'string' && code.name ? code.name : base.name,
-    world: typeof code.world === 'string' && (WORLDS as readonly string[]).includes(code.world) ? code.world : base.world,
+    name: typeof code.name === "string" && code.name ? code.name : base.name,
+    world:
+      typeof code.world === "string" && (WORLDS as readonly string[]).includes(code.world) ? code.world : base.world,
     worldType: importedWorldType,
     // Code JSON carries the mission anchor when present: a valid origin
     // replaces the base anchor with local x/y preserved; legacy JSON without
     // one keeps the base anchor (or its default). An invalid origin value
     // keeps the base anchor rather than poison geometry.
-    origin: isValidGeoOrigin(code.origin)
-      ? { ...code.origin }
-      : base.origin,
+    origin: isValidGeoOrigin(code.origin) ? { ...code.origin } : base.origin,
     vehicle:
-      typeof code.vehicle === 'string' && code.vehicle.trim().length > 0 && code.vehicle.length <= 120
+      typeof code.vehicle === "string" && code.vehicle.trim().length > 0 && code.vehicle.length <= 120
         ? code.vehicle
         : base.vehicle,
-    droneId: typeof code.droneId === 'string' && code.droneId.length > 0 && code.droneId.length <= 128
-      ? code.droneId
-      : base.droneId,
-    targetSpeedMS: typeof code.speed === 'number' && Number.isFinite(code.speed) && code.speed > 0 ? code.speed : base.targetSpeedMS,
-    takeoffAltM: typeof code.takeoffAlt === 'number' && Number.isFinite(code.takeoffAlt) && code.takeoffAlt >= 0 ? code.takeoffAlt : base.takeoffAltM,
-    safetyMode: code.safety === 'privacy' ? 'privacy' : code.safety === 'off' ? 'off' : (base.safetyMode ?? 'obstacle'),
-    windEnvironment: code.windEnvironment === undefined
-      ? base.windEnvironment
-      : normalizeWindEnvironment(code.windEnvironment),
-    returnHomeOnEnd: typeof code.returnHome === 'boolean' ? code.returnHome : base.returnHomeOnEnd,
+    droneId:
+      typeof code.droneId === "string" && code.droneId.length > 0 && code.droneId.length <= 128
+        ? code.droneId
+        : base.droneId,
+    targetSpeedMS:
+      typeof code.speed === "number" && Number.isFinite(code.speed) && code.speed > 0 ? code.speed : base.targetSpeedMS,
+    takeoffAltM:
+      typeof code.takeoffAlt === "number" && Number.isFinite(code.takeoffAlt) && code.takeoffAlt >= 0
+        ? code.takeoffAlt
+        : base.takeoffAltM,
+    safetyMode: code.safety === "privacy" ? "privacy" : code.safety === "off" ? "off" : (base.safetyMode ?? "obstacle"),
+    windEnvironment:
+      code.windEnvironment === undefined ? base.windEnvironment : normalizeWindEnvironment(code.windEnvironment),
+    returnHomeOnEnd: typeof code.returnHome === "boolean" ? code.returnHome : base.returnHomeOnEnd,
     spawn: finitePoint(code.home) ? { x: code.home.x, y: code.home.y } : base.spawn,
     routes: routes.length > 0 ? routes : undefined,
     sequenceOrder: sequenceOrder.length > 0 ? sequenceOrder : undefined,
     aiWorkflows,
     waypoints: baseWaypoints,
     areas,
-    avoids
-  }
-  const normalizedNext = normalizeMissionRoutes(next)
-  const normalizedRoutes = getMissionRoutes(normalizedNext)
-  const orderedBaseWaypoints = renumber(getMissionSequence(normalizedNext).flatMap((item) => {
-    if (item.type === 'route') {
-      const routeIndex = normalizedRoutes.findIndex((route) => route.id === item.id)
-      return normalizedNext.waypoints.filter((waypoint) =>
-        !waypoint.generatedByArea && !waypoint.generatedByAvoid &&
-        (waypoint.routeId === item.id || (!waypoint.routeId && routeIndex === 0))
-      )
-    }
-    return normalizedNext.waypoints.filter((waypoint) => waypoint.generatedByArea === item.id)
-  }))
-  const generated = withAvoidDetours({ ...normalizedNext, waypoints: orderedBaseWaypoints })
+    avoids,
+  };
+  const normalizedNext = normalizeMissionRoutes(next);
+  const normalizedRoutes = getMissionRoutes(normalizedNext);
+  const orderedBaseWaypoints = renumber(
+    getMissionSequence(normalizedNext).flatMap((item) => {
+      if (item.type === "route") {
+        const routeIndex = normalizedRoutes.findIndex((route) => route.id === item.id);
+        return normalizedNext.waypoints.filter(
+          (waypoint) =>
+            !waypoint.generatedByArea &&
+            !waypoint.generatedByAvoid &&
+            (waypoint.routeId === item.id || (!waypoint.routeId && routeIndex === 0)),
+        );
+      }
+      return normalizedNext.waypoints.filter((waypoint) => waypoint.generatedByArea === item.id);
+    }),
+  );
+  const generated = withAvoidDetours({ ...normalizedNext, waypoints: orderedBaseWaypoints });
   if (importedAvoidOverrides.length > 0) {
     generated.waypoints = generated.waypoints.map((waypoint) => {
-      if (!waypoint.generatedByAvoid) return waypoint
-      const override = importedAvoidOverrides.find((item) => item.avoidId === waypoint.generatedByAvoid && Math.abs(item.x - waypoint.x) <= 0.05 && Math.abs(item.y - waypoint.y) <= 0.05)
-      return override ? { ...waypoint, z: override.altitudeOverrideM, altitudeOverrideM: override.altitudeOverrideM } : waypoint
-    })
+      if (!waypoint.generatedByAvoid) return waypoint;
+      const override = importedAvoidOverrides.find(
+        (item) =>
+          item.avoidId === waypoint.generatedByAvoid &&
+          Math.abs(item.x - waypoint.x) <= 0.05 &&
+          Math.abs(item.y - waypoint.y) <= 0.05,
+      );
+      return override
+        ? { ...waypoint, z: override.altitudeOverrideM, altitudeOverrideM: override.altitudeOverrideM }
+        : waypoint;
+    });
   }
-  return { mission: normalizeMissionRoutes(generated), error: null }
+  return { mission: normalizeMissionRoutes(generated), error: null };
 }

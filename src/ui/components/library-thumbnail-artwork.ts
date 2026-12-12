@@ -21,17 +21,10 @@ export const LIBRARY_THUMBNAIL_ARTWORKS = {
   "world-empty-state": worldThumbnail,
 } as const;
 
-export type LibraryThumbnailArtworkKind =
-  keyof typeof LIBRARY_THUMBNAIL_ARTWORKS;
+export type LibraryThumbnailArtworkKind = keyof typeof LIBRARY_THUMBNAIL_ARTWORKS;
 
-export function normalizeLibraryThumbnailArtwork(
-  kind: LibraryThumbnailArtworkKind,
-  occupancy: number,
-) {
-  return normalizeEmptyStateSvg(
-    LIBRARY_THUMBNAIL_ARTWORKS[kind],
-    occupancy,
-  ).transparent.replace(
+export function normalizeLibraryThumbnailArtwork(kind: LibraryThumbnailArtworkKind, occupancy: number) {
+  return normalizeEmptyStateSvg(LIBRARY_THUMBNAIL_ARTWORKS[kind], occupancy).transparent.replace(
     "<svg ",
     '<svg class="block size-full" preserveAspectRatio="xMidYMid meet" ',
   );

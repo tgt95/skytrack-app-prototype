@@ -1,11 +1,7 @@
 /* Local syntax-highlighted Python draft editor. Script contents remain a non-executing UI draft. */
 
 import { useRef, useState } from "react";
-import {
-  CodeBlockContent,
-  CodeBlockLine,
-  useHighlightedCode,
-} from "skytrack-ui/code-block";
+import { CodeBlockContent, CodeBlockLine, useHighlightedCode } from "skytrack-ui/code-block";
 
 export const PYTHON_SAMPLE = `"""This sample demonstrates how to control a drone using Python. You can customize the flight scenario by adding additional steps."""
 
@@ -33,13 +29,7 @@ def main() -> None:
 if __name__ == "__main__":
     main()`;
 
-export function PythonEditor({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-}) {
+export function PythonEditor({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const mirrorRef = useRef<HTMLDivElement>(null);
   const [activeLine, setActiveLine] = useState(1);
   const lines = value.split("\n");
@@ -72,10 +62,7 @@ export function PythonEditor({
           }}
         >
           {highlightedLines.map((line, index) => (
-            <CodeBlockLine
-              key={index}
-              variant={activeLine === index + 1 ? "highlighted" : "default"}
-            >
+            <CodeBlockLine key={index} variant={activeLine === index + 1 ? "highlighted" : "default"}>
               {line || "\u00a0"}
             </CodeBlockLine>
           ))}
@@ -93,9 +80,7 @@ export function PythonEditor({
         onChange={(event) => onChange(event.target.value)}
         onDragOver={(event) => {
           if (
-            event.dataTransfer.types.includes(
-              "application/x-skytrack-ai-model-path",
-            ) ||
+            event.dataTransfer.types.includes("application/x-skytrack-ai-model-path") ||
             event.dataTransfer.types.includes("text/plain")
           ) {
             event.preventDefault();
@@ -106,9 +91,8 @@ export function PythonEditor({
           event.preventDefault();
           event.stopPropagation();
           const path =
-            event.dataTransfer.getData(
-              "application/x-skytrack-ai-model-path",
-            ) || event.dataTransfer.getData("text/plain");
+            event.dataTransfer.getData("application/x-skytrack-ai-model-path") ||
+            event.dataTransfer.getData("text/plain");
           if (!path) return;
           const input = event.currentTarget;
           const start = input.selectionStart;
@@ -127,18 +111,10 @@ export function PythonEditor({
           }
         }}
         onClick={(event) =>
-          setActiveLine(
-            event.currentTarget.value
-              .slice(0, event.currentTarget.selectionStart)
-              .split("\n").length,
-          )
+          setActiveLine(event.currentTarget.value.slice(0, event.currentTarget.selectionStart).split("\n").length)
         }
         onKeyUp={(event) =>
-          setActiveLine(
-            event.currentTarget.value
-              .slice(0, event.currentTarget.selectionStart)
-              .split("\n").length,
-          )
+          setActiveLine(event.currentTarget.value.slice(0, event.currentTarget.selectionStart).split("\n").length)
         }
         spellCheck={false}
         wrap="soft"

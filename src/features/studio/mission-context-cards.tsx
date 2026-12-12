@@ -1,9 +1,4 @@
-import {
-  CaretDownIcon,
-  DroneIcon,
-  GlobeHemisphereWestIcon,
-  PlusIcon,
-} from "@phosphor-icons/react";
+import { CaretDownIcon, DroneIcon, GlobeHemisphereWestIcon, PlusIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import {
   Select,
@@ -53,14 +48,8 @@ export function MissionContextCards({
           items={droneChoices}
           value={selectedDroneValue}
           onValueChange={(value: unknown) => {
-            const selected = droneChoices.find(
-              (choice) => choice.value === String(value),
-            );
-            if (selected)
-              onSelectVehicle(
-                selected.value,
-                selected.label.replace(/ \(legacy\)$/, ""),
-              );
+            const selected = droneChoices.find((choice) => choice.value === String(value));
+            if (selected) onSelectVehicle(selected.value, selected.label.replace(/ \(legacy\)$/, ""));
           }}
         >
           <SelectTrigger
@@ -68,15 +57,24 @@ export function MissionContextCards({
             data-testid="ms-drone-select"
             aria-label={`Vehicle: ${mission.vehicle}`}
           >
-            <span className="ms-drone-thumb flex-[0_0_auto] inline-flex items-center justify-center w-10 h-10 text-[1.375rem] border border-border rounded-(--radius) bg-(--background) text-muted-foreground [@media_(max-width:_61.25rem)]:w-8 [@media_(max-width:_61.25rem)]:h-8 [@media_(max-width:_61.25rem)]:text-lg" aria-hidden="true">
+            <span
+              className="ms-drone-thumb flex-[0_0_auto] inline-flex items-center justify-center w-10 h-10 text-[1.375rem] border border-border rounded-(--radius) bg-(--background) text-muted-foreground [@media_(max-width:_61.25rem)]:w-8 [@media_(max-width:_61.25rem)]:h-8 [@media_(max-width:_61.25rem)]:text-lg"
+              aria-hidden="true"
+            >
               <DroneIcon />
             </span>
             <span className="ms-drone-meta flex-[1_1_auto] flex flex-col justify-center gap-1 min-w-0">
               <span className="ms-drone-name-row flex items-center gap-1.5 min-w-0">
-                <span className="ms-drone-name flex-[0_1_auto] text-sm font-semibold overflow-hidden text-ellipsis whitespace-nowrap min-w-0 max-w-55 [@media_(max-width:_61.25rem)]:max-w-35" title={mission.vehicle}>
+                <span
+                  className="ms-drone-name flex-[0_1_auto] text-sm font-semibold overflow-hidden text-ellipsis whitespace-nowrap min-w-0 max-w-55 [@media_(max-width:_61.25rem)]:max-w-35"
+                  title={mission.vehicle}
+                >
                   {mission.vehicle}
                 </span>
-                <CaretDownIcon aria-hidden="true" className="ms-drone-caret flex-[0_0_auto] text-sm text-muted-foreground" />
+                <CaretDownIcon
+                  aria-hidden="true"
+                  className="ms-drone-caret flex-[0_0_auto] text-sm text-muted-foreground"
+                />
               </span>
               <span className="ms-drone-routes text-xs text-muted-foreground">All routes</span>
             </span>
@@ -126,15 +124,24 @@ export function MissionContextCards({
           aria-label={`Choose world and mission type; current world ${mission.world}, ${mission.worldType ?? "3D"}`}
           onClick={onOpenWorldPicker}
         >
-          <span className="ms-drone-thumb flex-[0_0_auto] inline-flex items-center justify-center w-10 h-10 text-[1.375rem] border border-border rounded-(--radius) bg-(--background) text-muted-foreground [@media_(max-width:_61.25rem)]:w-8 [@media_(max-width:_61.25rem)]:h-8 [@media_(max-width:_61.25rem)]:text-lg" aria-hidden="true">
+          <span
+            className="ms-drone-thumb flex-[0_0_auto] inline-flex items-center justify-center w-10 h-10 text-[1.375rem] border border-border rounded-(--radius) bg-(--background) text-muted-foreground [@media_(max-width:_61.25rem)]:w-8 [@media_(max-width:_61.25rem)]:h-8 [@media_(max-width:_61.25rem)]:text-lg"
+            aria-hidden="true"
+          >
             <GlobeHemisphereWestIcon />
           </span>
           <span className="ms-drone-meta flex-[1_1_auto] flex flex-col justify-center gap-1 min-w-0 justify-center">
             <span className="ms-drone-name-row flex items-center gap-1.5 min-w-0">
-              <span className="ms-drone-name flex-[0_1_auto] text-sm font-semibold overflow-hidden text-ellipsis whitespace-nowrap min-w-0 max-w-55 [@media_(max-width:_61.25rem)]:max-w-35" title={mission.world}>
+              <span
+                className="ms-drone-name flex-[0_1_auto] text-sm font-semibold overflow-hidden text-ellipsis whitespace-nowrap min-w-0 max-w-55 [@media_(max-width:_61.25rem)]:max-w-35"
+                title={mission.world}
+              >
                 {mission.world}
               </span>
-              <CaretDownIcon aria-hidden="true" className="ms-drone-caret flex-[0_0_auto] text-sm text-muted-foreground" />
+              <CaretDownIcon
+                aria-hidden="true"
+                className="ms-drone-caret flex-[0_0_auto] text-sm text-muted-foreground"
+              />
             </span>
             <span className="ms-drone-routes text-xs text-muted-foreground">{mission.worldType ?? "3D"}</span>
           </span>

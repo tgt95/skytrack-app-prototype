@@ -26,55 +26,30 @@ import {
 import { RELEASE_NOTES, type ReleaseNote } from "./release-notes-data";
 
 const markdownComponents: Components = {
-  h1: ({ children }) => (
-    <h1 className="heading m-0 text-base font-semibold">{children}</h1>
-  ),
-  h2: ({ children }) => (
-    <h2 className="heading m-0 text-base font-semibold">{children}</h2>
-  ),
-  h3: ({ children }) => (
-    <h3 className="heading m-0 text-sm font-semibold">{children}</h3>
-  ),
+  h1: ({ children }) => <h1 className="heading m-0 text-base font-semibold">{children}</h1>,
+  h2: ({ children }) => <h2 className="heading m-0 text-base font-semibold">{children}</h2>,
+  h3: ({ children }) => <h3 className="heading m-0 text-sm font-semibold">{children}</h3>,
   p: ({ children }) => <p className="m-0 leading-6">{children}</p>,
-  ul: ({ children }) => (
-    <ul className="m-0 list-disc space-y-2 pl-5">{children}</ul>
-  ),
-  ol: ({ children }) => (
-    <ol className="m-0 list-decimal space-y-2 pl-5">{children}</ol>
-  ),
+  ul: ({ children }) => <ul className="m-0 list-disc space-y-2 pl-5">{children}</ul>,
+  ol: ({ children }) => <ol className="m-0 list-decimal space-y-2 pl-5">{children}</ol>,
   li: ({ children }) => <li className="pl-0.5 leading-6">{children}</li>,
   a: ({ children, href }) => (
-    <a
-      className="text-(--primary) underline underline-offset-2"
-      href={href}
-      rel="noreferrer"
-      target="_blank"
-    >
+    <a className="text-(--primary) underline underline-offset-2" href={href} rel="noreferrer" target="_blank">
       {children}
     </a>
   ),
   blockquote: ({ children }) => (
-    <blockquote className="m-0 border-l-2 border-(--border) pl-3 italic">
-      {children}
-    </blockquote>
+    <blockquote className="m-0 border-l-2 border-(--border) pl-3 italic">{children}</blockquote>
   ),
   code: ({ children }) => (
-    <code className="rounded-(--radius) bg-(--muted) px-1 py-0.5 font-mono text-xs">
-      {children}
-    </code>
+    <code className="rounded-(--radius) bg-(--muted) px-1 py-0.5 font-mono text-xs">{children}</code>
   ),
-  pre: ({ children }) => (
-    <pre className="m-0 overflow-x-auto rounded-(--radius) bg-(--muted) p-3">
-      {children}
-    </pre>
-  ),
+  pre: ({ children }) => <pre className="m-0 overflow-x-auto rounded-(--radius) bg-(--muted) p-3">{children}</pre>,
 };
 
 export function ReleaseNotesPopover() {
   const [open, setOpen] = useState(false);
-  const [selectedRelease, setSelectedRelease] = useState<ReleaseNote | null>(
-    null,
-  );
+  const [selectedRelease, setSelectedRelease] = useState<ReleaseNote | null>(null);
 
   return (
     <>
@@ -99,17 +74,10 @@ export function ReleaseNotesPopover() {
             >
               <PopoverArrow />
               <div className="px-2 pb-2 pt-1">
-                <PopoverTitle className="heading text-base font-semibold">
-                  What's new?
-                </PopoverTitle>
-                <p className="mb-0 mt-1 text-sm text-muted-foreground">
-                  Recent updates to SkyTrack.
-                </p>
+                <PopoverTitle className="heading text-base font-semibold">What's new?</PopoverTitle>
+                <p className="mb-0 mt-1 text-sm text-muted-foreground">Recent updates to SkyTrack.</p>
               </div>
-              <div
-                className="flex flex-col gap-1"
-                aria-label="Recent release notes"
-              >
+              <div className="flex flex-col gap-1" aria-label="Recent release notes">
                 {RELEASE_NOTES.map((release, index) => (
                   <button
                     key={release.id}
@@ -122,12 +90,7 @@ export function ReleaseNotesPopover() {
                     data-testid={`ms-lib-release-note-${release.id}`}
                   >
                     <div className="flex items-center h-4">
-                      <Badge
-                        status="error"
-                        dot={true}
-                        aria-hidden="true"
-                        className="shrink-0 rounded-(--radius)"
-                      />
+                      <Badge status="error" dot={true} aria-hidden="true" className="shrink-0 rounded-(--radius)" />
                     </div>
                     <span className="min-w-0 flex-1">
                       <span className="mb-1 flex items-center gap-2 text-xs text-muted-foreground">
@@ -138,12 +101,8 @@ export function ReleaseNotesPopover() {
                           </span>
                         ) : null}
                       </span>
-                      <span className="block text-sm font-medium leading-5">
-                        {release.title}
-                      </span>
-                      <span className="mt-0.5 block text-sm text-muted-foreground">
-                        {release.category}
-                      </span>
+                      <span className="block text-sm font-medium leading-5">{release.title}</span>
+                      <span className="mt-0.5 block text-sm text-muted-foreground">{release.category}</span>
                     </span>
                   </button>
                 ))}
@@ -168,30 +127,19 @@ export function ReleaseNotesPopover() {
             {selectedRelease ? (
               <>
                 <DialogHeader>
-                  <p className="m-0 text-sm font-medium text-primary">
-                    {selectedRelease.category}
-                  </p>
-                  <DialogTitle className="heading">
-                    {selectedRelease.title}
-                  </DialogTitle>
+                  <p className="m-0 text-sm font-medium text-primary">{selectedRelease.category}</p>
+                  <DialogTitle className="heading">{selectedRelease.title}</DialogTitle>
                   <DialogDescription>
-                    <time dateTime={selectedRelease.dateTime}>
-                      {selectedRelease.date}
-                    </time>
+                    <time dateTime={selectedRelease.dateTime}>{selectedRelease.date}</time>
                     {" · "}
                     {selectedRelease.summary}
                   </DialogDescription>
                 </DialogHeader>
                 <div className="flex flex-col gap-3 text-base text-muted-foreground">
-                  <ReactMarkdown components={markdownComponents}>
-                    {selectedRelease.content}
-                  </ReactMarkdown>
+                  <ReactMarkdown components={markdownComponents}>{selectedRelease.content}</ReactMarkdown>
                 </div>
                 <DialogFooter className="flex-row flex-wrap items-center justify-end">
-                  <DialogClose
-                    className="w-auto flex-[0_0_auto]"
-                    size="default"
-                  >
+                  <DialogClose className="w-auto flex-[0_0_auto]" size="default">
                     Close
                   </DialogClose>
                 </DialogFooter>

@@ -1,35 +1,27 @@
-import {
-  asRecord,
-  textValue,
-  type JsonRecord,
-} from "./mission-insights-report-data";
+import { asRecord, textValue, type JsonRecord } from "./mission-insights-report-data";
 
 export function copyableArtifactPath(artifact: JsonRecord): string {
   const metadata = asRecord(artifact.metadata);
   const file = asRecord(metadata.file);
   const availability = asRecord(artifact.availability);
-  return textValue(
-    availability.location,
-    textValue(file.local_path, textValue(artifact.uri, "")),
-  ).replaceAll("\\", "/");
+  return textValue(availability.location, textValue(file.local_path, textValue(artifact.uri, ""))).replaceAll(
+    "\\",
+    "/",
+  );
 }
 
 export function sanitizedReportPath(artifact: JsonRecord): string {
   const metadata = asRecord(artifact.metadata);
   const file = asRecord(metadata.file);
   const availability = asRecord(artifact.availability);
-  const source = textValue(
-    availability.location,
-    textValue(file.local_path, textValue(artifact.uri, "")),
-  ).replaceAll("\\", "/");
+  const source = textValue(availability.location, textValue(file.local_path, textValue(artifact.uri, ""))).replaceAll(
+    "\\",
+    "/",
+  );
   if (!source) return textValue(file.name, textValue(artifact.type));
 
-  const normalized = source.startsWith("sample://")
-    ? source.slice("sample://".length)
-    : source;
-  const parts = normalized
-    .split("/")
-    .filter((part) => part && part !== "." && part !== "..");
+  const normalized = source.startsWith("sample://") ? source.slice("sample://".length) : source;
+  const parts = normalized.split("/").filter((part) => part && part !== "." && part !== "..");
   const runsIndex = parts.lastIndexOf("runs");
   if (runsIndex >= 0 && parts[runsIndex + 1]) {
     return parts.slice(runsIndex + 2).join("/") || parts.at(-1)!;

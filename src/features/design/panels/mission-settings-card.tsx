@@ -1,8 +1,4 @@
-import {
-  CaretDownIcon,
-  CaretUpIcon,
-  QuestionIcon,
-} from "@phosphor-icons/react";
+import { CaretDownIcon, CaretUpIcon, QuestionIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import { Alert, AlertDescription } from "skytrack-ui/alert";
 import {
@@ -28,12 +24,7 @@ import {
   TooltipTrigger,
 } from "skytrack-ui/tooltip";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
-import {
-  distanceFromDisplay,
-  distanceToDisplay,
-  distanceUnit,
-  useMeasurementSystem,
-} from "@/shared/measurement-units";
+import { distanceFromDisplay, distanceToDisplay, distanceUnit, useMeasurementSystem } from "@/shared/measurement-units";
 import { InspectorField } from "@/features/design/controls/inspector-field";
 import {
   SAFETY_OPTIONS,
@@ -52,21 +43,21 @@ export interface MissionSettingsCardProps {
   onAnnounce: (message: string) => void;
 }
 
-export function MissionChecksCard({
-  issues,
-  hidden = false,
-}: {
-  issues: ValidationIssue[];
-  hidden?: boolean;
-}) {
+export function MissionChecksCard({ issues, hidden = false }: { issues: ValidationIssue[]; hidden?: boolean }) {
   if (hidden) return null;
   const errors = issues.filter((issue) => issue.level === "error");
   const warnings = issues.filter((issue) => issue.level === "warning");
   return (
-    <section className="ms-card border border-border rounded-(--radius) bg-background p-3 flex flex-col gap-2" aria-label="Validation">
+    <section
+      className="ms-card border border-border rounded-(--radius) bg-background p-3 flex flex-col gap-2"
+      aria-label="Validation"
+    >
       <div className="text-sm font-semibold">Checks</div>
       {issues.length === 0 ? (
-        <p className="ms-issue m-0 text-sm border border-border rounded-(--radius) py-1.5 px-2 bg-card [&.is-error]:border-destructive [&.is-error]:text-destructive [&.is-warning]:border-border [&.is-warning]:text-muted-foreground [&.is-ok]:border-primary is-ok" role="status">
+        <p
+          className="ms-issue m-0 text-sm border border-border rounded-(--radius) py-1.5 px-2 bg-card [&.is-error]:border-destructive [&.is-error]:text-destructive [&.is-warning]:border-border [&.is-warning]:text-muted-foreground [&.is-ok]:border-primary is-ok"
+          role="status"
+        >
           Valid mission — Simulation is available.
         </p>
       ) : (
@@ -97,12 +88,8 @@ export default function MissionSettingsCard({
   onAnnounce,
 }: MissionSettingsCardProps) {
   const unitSystem = useMeasurementSystem();
-  const takeoffChoices = Array.from(
-    new Set([mission.takeoffAltM, 2, 5, 10, 12, 15, 20, 30]),
-  ).sort((a, b) => a - b);
-  const takeoffChoicesDisplay = takeoffChoices.map((value) =>
-    distanceToDisplay(value, unitSystem),
-  );
+  const takeoffChoices = Array.from(new Set([mission.takeoffAltM, 2, 5, 10, 12, 15, 20, 30])).sort((a, b) => a - b);
+  const takeoffChoicesDisplay = takeoffChoices.map((value) => distanceToDisplay(value, unitSystem));
   return (
     <section
       // className="ms-card  in-[.ms-pane-head]:m-0 in-[.ms-pane-head]:[border:0] in-[.ms-pane-head]:rounded-none in-[.ms-pane-head]:bg-transparent"
@@ -141,26 +128,17 @@ export default function MissionSettingsCard({
             size="icon-xs"
             variant="ghost"
             aria-expanded={open}
-            aria-label={
-              open ? "Collapse mission settings" : "Expand mission settings"
-            }
+            aria-label={open ? "Collapse mission settings" : "Expand mission settings"}
             data-testid="ms-settings-toggle"
             onClick={() => onOpenChange(!open)}
           >
-            {open ? (
-              <CaretUpIcon aria-hidden="true" />
-            ) : (
-              <CaretDownIcon aria-hidden="true" />
-            )}
+            {open ? <CaretUpIcon aria-hidden="true" /> : <CaretDownIcon aria-hidden="true" />}
           </Button>
         </SkyTooltip>
       </div>
       {open ? (
         <div className="flex flex-col gap-3">
-          <InspectorField
-            label={`Take-off altitude (${distanceUnit(unitSystem)})`}
-            labelId="ms-takeoff-label"
-          >
+          <InspectorField label={`Take-off altitude (${distanceUnit(unitSystem)})`} labelId="ms-takeoff-label">
             <Select<string>
               items={takeoffChoicesDisplay.map((value) => ({
                 value: String(value),
@@ -169,12 +147,7 @@ export default function MissionSettingsCard({
               value={String(distanceToDisplay(mission.takeoffAltM, unitSystem))}
               onValueChange={(value: unknown) => {
                 const next = distanceFromDisplay(Number(value), unitSystem);
-                if (
-                  !Number.isFinite(next) ||
-                  next < 0 ||
-                  next === mission.takeoffAltM
-                )
-                  return;
+                if (!Number.isFinite(next) || next < 0 || next === mission.takeoffAltM) return;
                 onUpdateMission(
                   { ...mission, takeoffAltM: Math.round(next * 100) / 100 },
                   `Take-off altitude set to ${next.toFixed(2)} ${distanceUnit(unitSystem)}.`,
@@ -214,15 +187,9 @@ export default function MissionSettingsCard({
               value={safetyModeOf(mission)}
               onValueChange={(value: unknown) => {
                 const mode = String(value) as SafetyMode;
-                if (
-                  mode === safetyModeOf(mission) ||
-                  (mode !== "obstacle" && mode !== "privacy" && mode !== "off")
-                )
+                if (mode === safetyModeOf(mission) || (mode !== "obstacle" && mode !== "privacy" && mode !== "off"))
                   return;
-                onUpdateMission(
-                  { ...mission, safetyMode: mode },
-                  "Safety options updated.",
-                );
+                onUpdateMission({ ...mission, safetyMode: mode }, "Safety options updated.");
               }}
             >
               <SelectTrigger

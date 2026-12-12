@@ -16,10 +16,7 @@ export interface BundledWorldAsset {
   previewUrl: string;
 }
 
-const assetUrls: Record<
-  string,
-  Pick<BundledWorldAsset, "url" | "previewUrl">
-> = {
+const assetUrls: Record<string, Pick<BundledWorldAsset, "url" | "previewUrl">> = {
   "bundled-world-750-railroad-ave": {
     url: railroadUrl,
     previewUrl: railroadPreviewUrl,
@@ -35,19 +32,14 @@ const assetUrls: Record<
 };
 
 /** World records come from JSON; Vite resolves the shipped binary URLs here. */
-export const BUNDLED_WORLD_ASSETS: BundledWorldAsset[] =
-  bundledWorldsSeed.worlds.map((world) => {
-    const urls = assetUrls[world.id];
-    if (!urls) throw new Error(`Missing bundled World asset URLs: ${world.id}`);
-    return { ...world, ...urls };
-  });
+export const BUNDLED_WORLD_ASSETS: BundledWorldAsset[] = bundledWorldsSeed.worlds.map((world) => {
+  const urls = assetUrls[world.id];
+  if (!urls) throw new Error(`Missing bundled World asset URLs: ${world.id}`);
+  return { ...world, ...urls };
+});
 
-const assetsById = new Map(
-  BUNDLED_WORLD_ASSETS.map((asset) => [asset.id, asset]),
-);
+const assetsById = new Map(BUNDLED_WORLD_ASSETS.map((asset) => [asset.id, asset]));
 
-export function bundledWorldAssetById(
-  id: string,
-): BundledWorldAsset | undefined {
+export function bundledWorldAssetById(id: string): BundledWorldAsset | undefined {
   return assetsById.get(id);
 }

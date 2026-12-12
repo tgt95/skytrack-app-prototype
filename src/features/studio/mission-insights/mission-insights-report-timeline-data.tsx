@@ -7,11 +7,7 @@ import {
   textValue,
   numberValue,
 } from "./mission-insights-report-data";
-import {
-  formatValue,
-  statusLabel,
-  recordDuration,
-} from "./mission-insights-report-shared.tsx";
+import { formatValue, statusLabel, recordDuration } from "./mission-insights-report-shared.tsx";
 
 export type ActionRow = {
   id: string;
@@ -30,10 +26,7 @@ export function actionRows(report: JsonRecord): ActionRow[] {
   const models = asRecords(report.ai_models);
 
   function inputSummary(key: string, value: unknown): string {
-    const model =
-      key === "model_id"
-        ? models.find((candidate) => candidate.model_id === value)
-        : undefined;
+    const model = key === "model_id" ? models.find((candidate) => candidate.model_id === value) : undefined;
     if (key === "model_id") {
       return `Model ${textValue(model?.name, formatValue(value))}`;
     }
@@ -64,16 +57,11 @@ export function actionRows(report: JsonRecord): ActionRow[] {
     }
     const outputSummary = Object.entries(outputs).flatMap(([key, value]) => {
       const artifactId = typeof value === "string" ? value : "";
-      const artifact = artifacts.find(
-        (item) => item.artifact_id === artifactId,
-      );
+      const artifact = artifacts.find((item) => item.artifact_id === artifactId);
       if (!artifact) return [];
       const artifactMetadata = asRecord(artifact.metadata);
       const fileMetadata = asRecord(artifactMetadata.file);
-      const outputFileName = textValue(
-        fileMetadata.name,
-        textValue(artifact.uri, "").split("/").at(-1) ?? "",
-      );
+      const outputFileName = textValue(fileMetadata.name, textValue(artifact.uri, "").split("/").at(-1) ?? "");
       if (!outputFileName) return [];
       if (key === "video_artifact_id") return [`Video ${outputFileName}`];
       if (key === "map_artifact_id") return [`Map ${outputFileName}`];
@@ -82,26 +70,18 @@ export function actionRows(report: JsonRecord): ActionRow[] {
     const error = asRecord(action.error);
     const actionId = textValue(action.action_id);
     const artifactCount = artifacts.filter(
-      (artifact) =>
-        textValue(asRecord(artifact.context).action_id) === actionId,
+      (artifact) => textValue(asRecord(artifact.context).action_id) === actionId,
     ).length;
     return {
       id: textValue(action.action_id),
       name: textValue(action.name),
-      type:
-        textValue(action.type) === "navigation.takeoff"
-          ? "mode.takeoff"
-          : textValue(action.type),
+      type: textValue(action.type) === "navigation.takeoff" ? "mode.takeoff" : textValue(action.type),
       status: statusLabel(action.status),
-      start:
-        numberValue(action.t0_s) === null
-          ? "—"
-          : `${numberValue(action.t0_s)!.toFixed(1)} s`,
+      start: numberValue(action.t0_s) === null ? "—" : `${numberValue(action.t0_s)!.toFixed(1)} s`,
       duration: recordDuration(action),
       summary:
-        [...inputSummaries, ...outputSummary, textValue(error.code, "")]
-          .filter(Boolean)
-          .join(" · ") || "No input or output summary is recorded.",
+        [...inputSummaries, ...outputSummary, textValue(error.code, "")].filter(Boolean).join(" · ") ||
+        "No input or output summary is recorded.",
       artifactCount,
       action,
     };
@@ -118,8 +98,7 @@ export type TimelineEventRow = {
   status: "secondary" | "success" | "warning" | "error";
 };
 
-export type TimelineEventSampleKey =
-  "simulation-succeeded" | "simulation-failed" | "real-succeeded";
+export type TimelineEventSampleKey = "simulation-succeeded" | "simulation-failed" | "real-succeeded";
 
 type EventSample = Omit<TimelineEventRow, "id" | "timeLabel">;
 
@@ -270,9 +249,7 @@ export type SequenceGapSample = {
   component: "event-bridge";
 };
 
-export function eventRows(
-  sampleKey: TimelineEventSampleKey,
-): TimelineEventRow[] {
+export function eventRows(sampleKey: TimelineEventSampleKey): TimelineEventRow[] {
   return eventSamples[sampleKey].map((event) => ({
     ...event,
     id: `${sampleKey}-${event.sequence}`,
@@ -280,10 +257,7 @@ export function eventRows(
   }));
 }
 
-export function sequenceGapRows(
-  report: JsonRecord,
-  sampleKey: TimelineEventSampleKey,
-): SequenceGapSample[] {
+export function sequenceGapRows(report: JsonRecord, sampleKey: TimelineEventSampleKey): SequenceGapSample[] {
   if (sampleKey !== "simulation-failed") return [];
 
   const stream = asRecords(report.event_streams)[0] ?? {};

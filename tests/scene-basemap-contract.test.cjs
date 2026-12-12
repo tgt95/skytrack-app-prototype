@@ -11,10 +11,7 @@ test("scene basemap hook preserves viewer guards and imagery-free Blank space", 
   assert.match(scene, /useMissionSceneWorldLayers\(\{/);
   assert.match(worldLayers, /useSceneBasemap\(\{/);
   assert.match(worldLayers, /viewer: viewerRef\.current/);
-  assert.match(
-    basemap,
-    /!viewer \|\| viewer\.isDestroyed\(\) \|\| status !== "ready"/,
-  );
+  assert.match(basemap, /!viewer \|\| viewer\.isDestroyed\(\) \|\| status !== "ready"/);
   assert.match(basemap, /worldType !== "2D" && world === "Blank space"/);
   assert.match(basemap, /viewer\.imageryLayers\.removeAll\(\)/);
 });

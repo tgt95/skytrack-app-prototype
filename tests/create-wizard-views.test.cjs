@@ -4,8 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const libraryDirectory = path.resolve(__dirname, "../src/features/library");
-const read = (relativePath) =>
-  fs.readFileSync(path.join(libraryDirectory, relativePath), "utf8");
+const read = (relativePath) => fs.readFileSync(path.join(libraryDirectory, relativePath), "utf8");
 
 test("create wizard keeps orchestration in the parent and delegates its views", () => {
   const parent = read("create-wizard.tsx");
@@ -30,10 +29,7 @@ test("create wizard keeps orchestration in the parent and delegates its views", 
     assert.ok(parent.includes(contract), `parent should keep ${contract}`);
   }
 
-  assert.doesNotMatch(
-    parent,
-    /<FieldControl\b|<RadioGroup\b|<MissionThumbnail\b/,
-  );
+  assert.doesNotMatch(parent, /<FieldControl\b|<RadioGroup\b|<MissionThumbnail\b/);
 });
 
 test("wizard step views preserve the labels, empty states, and test hooks", () => {
@@ -55,11 +51,7 @@ test("wizard step views preserve the labels, empty states, and test hooks", () =
     assert.ok(world.includes(hook), `World step should preserve ${hook}`);
   }
 
-  for (const hook of [
-    "ms-wizard-drone-label",
-    "Firmware not specified",
-    "Add a Drone profile",
-  ]) {
+  for (const hook of ["ms-wizard-drone-label", "Firmware not specified", "Add a Drone profile"]) {
     assert.ok(drone.includes(hook), `Drone step should preserve ${hook}`);
   }
 });
@@ -68,10 +60,7 @@ test("terrain Dropzone remains separate from the 3D World GLB picker", () => {
   const world = read("create-wizard/world-step.tsx");
   const importDrawer = read("dialogs/map-data-import-drawer.tsx");
 
-  assert.match(
-    world,
-    /import\s*\{\s*Dropzone\s*\}\s*from\s*["']skytrack-ui\/dropzone["']/,
-  );
+  assert.match(world, /import\s*\{\s*Dropzone\s*\}\s*from\s*["']skytrack-ui\/dropzone["']/);
   assert.match(world, /data-testid=["']ms-wizard-filebtn["']/);
   assert.match(world, /"Choose elevation file"/);
   assert.ok(world.includes("multiple={false}"));
@@ -84,9 +73,6 @@ test("terrain Dropzone remains separate from the 3D World GLB picker", () => {
   assert.match(world, /data-testid=["']ms-wizard-world-file-dropzone["']/);
   assert.match(world, /accept=["']\.glb,model\/gltf-binary["']/);
   assert.match(world, /await onImportWorld\(worldFile, cleanName\)/);
-  assert.match(
-    importDrawer,
-    /accept=["'][^"']*\.geojson[^"']*\.gpkg[^"']*\.tif[^"']*\.tiff/,
-  );
+  assert.match(importDrawer, /accept=["'][^"']*\.geojson[^"']*\.gpkg[^"']*\.tif[^"']*\.tiff/);
   assert.match(importDrawer, /Include at least one map feature file/);
 });

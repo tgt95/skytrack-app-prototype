@@ -13,10 +13,7 @@ export function projectWindAngleFace(bearingDeg: number) {
     const horizontal = Math.cos(angle);
     return {
       x: CENTER.x + SPHERE_RADIUS * horizontal * Math.cos(bearing),
-      y:
-        CENTER.y +
-        29 * horizontal * Math.sin(bearing) -
-        SPHERE_RADIUS * Math.sin(angle),
+      y: CENTER.y + 29 * horizontal * Math.sin(bearing) - SPHERE_RADIUS * Math.sin(angle),
     };
   });
 }
@@ -36,17 +33,11 @@ export function pointAtCompassBearing(bearingDeg: number, radialScale = 1) {
   };
 }
 
-export function pointAtElevation(
-  horizontalTarget: { x: number; y: number },
-  angle: number,
-  radialScale = 1,
-) {
+export function pointAtElevation(horizontalTarget: { x: number; y: number }, angle: number, radialScale = 1) {
   const horizontalScale = Math.cos(angle);
   const verticalScale = Math.sin(angle);
   return {
-    x:
-      CENTER.x +
-      (horizontalTarget.x - CENTER.x) * horizontalScale * radialScale,
+    x: CENTER.x + (horizontalTarget.x - CENTER.x) * horizontalScale * radialScale,
     y:
       CENTER.y +
       (horizontalTarget.y - CENTER.y) * horizontalScale * radialScale -
@@ -55,25 +46,17 @@ export function pointAtElevation(
 }
 
 export function sectorPath(points: { x: number; y: number }[]) {
-  return `M${CENTER.x},${CENTER.y} ${points
-    .map((point) => `L${point.x},${point.y}`)
-    .join(" ")} Z`;
+  return `M${CENTER.x},${CENTER.y} ${points.map((point) => `L${point.x},${point.y}`).join(" ")} Z`;
 }
 
-export function pointAlongPolyline(
-  points: { x: number; y: number }[],
-  progress: number,
-) {
+export function pointAlongPolyline(points: { x: number; y: number }[], progress: number) {
   const segments = points.slice(1).map((point, index) => {
     const start = points[index];
     const dx = point.x - start.x;
     const dy = point.y - start.y;
     return { start, dx, dy, length: Math.hypot(dx, dy) };
   });
-  const totalLength = segments.reduce(
-    (sum, segment) => sum + segment.length,
-    0,
-  );
+  const totalLength = segments.reduce((sum, segment) => sum + segment.length, 0);
   let distance = Math.min(1, Math.max(0, progress)) * totalLength;
 
   for (const segment of segments) {

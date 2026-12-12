@@ -37,17 +37,10 @@ export function zoomSceneCameraSafely({
     const cartographic = Cesium.Cartographic.fromCartesian(position);
     if (!cartographic) return 0;
     let groundHeight = viewer.scene.globe.getHeight(cartographic) ?? 0;
-    const normal = Cesium.Ellipsoid.WGS84.geodeticSurfaceNormal(
-      position,
-      new Cesium.Cartesian3(),
-    );
+    const normal = Cesium.Ellipsoid.WGS84.geodeticSurfaceNormal(position, new Cesium.Cartesian3());
     const rayOrigin = Cesium.Cartesian3.add(
       position,
-      Cesium.Cartesian3.multiplyByScalar(
-        normal,
-        10000,
-        new Cesium.Cartesian3(),
-      ),
+      Cesium.Cartesian3.multiplyByScalar(normal, 10000, new Cesium.Cartesian3()),
       new Cesium.Cartesian3(),
     );
     const ray = {
@@ -55,13 +48,7 @@ export function zoomSceneCameraSafely({
       direction: Cesium.Cartesian3.negate(normal, new Cesium.Cartesian3()),
     };
     for (const triangle of terrainTriangles) {
-      const hit = Cesium.IntersectionTests.rayTriangle(
-        ray,
-        triangle[0],
-        triangle[1],
-        triangle[2],
-        false,
-      );
+      const hit = Cesium.IntersectionTests.rayTriangle(ray, triangle[0], triangle[1], triangle[2], false);
       if (!hit) continue;
       const height = Cesium.Cartographic.fromCartesian(hit)?.height;
       if (typeof height === "number" && Number.isFinite(height)) {
@@ -73,74 +60,33 @@ export function zoomSceneCameraSafely({
 
   const isAboveGround = (position: Cartesian3): boolean => {
     const cartographic = Cesium.Cartographic.fromCartesian(position);
-    return (
-      !!cartographic &&
-      cartographic.height >=
-        groundHeightAt(position) + CAMERA_GROUND_CLEARANCE_M
-    );
+    return !!cartographic && cartographic.height >= groundHeightAt(position) + CAMERA_GROUND_CLEARANCE_M;
   };
 
-  const pathStaysAboveGround = (
-    start: Cartesian3,
-    end: Cartesian3,
-  ): boolean => {
-    const delta = Cesium.Cartesian3.subtract(
-      end,
-      start,
-      new Cesium.Cartesian3(),
-    );
+  const pathStaysAboveGround = (start: Cartesian3, end: Cartesian3): boolean => {
+    const delta = Cesium.Cartesian3.subtract(end, start, new Cesium.Cartesian3());
     const distance = Cesium.Cartesian3.magnitude(delta);
     if (distance <= 0) return true;
-    const ray = new Cesium.Ray(
-      start,
-      Cesium.Cartesian3.divideByScalar(
-        delta,
-        distance,
-        new Cesium.Cartesian3(),
-      ),
-    );
-    const ellipsoidHit = Cesium.IntersectionTests.rayEllipsoid(
-      ray,
-      Cesium.Ellipsoid.WGS84,
-    );
-    if (
-      ellipsoidHit &&
-      ellipsoidHit.stop >= 0 &&
-      ellipsoidHit.start <= distance
-    ) {
+    const ray = new Cesium.Ray(start, Cesium.Cartesian3.divideByScalar(delta, distance, new Cesium.Cartesian3()));
+    const ellipsoidHit = Cesium.IntersectionTests.rayEllipsoid(ray, Cesium.Ellipsoid.WGS84);
+    if (ellipsoidHit && ellipsoidHit.stop >= 0 && ellipsoidHit.start <= distance) {
       return false;
     }
     for (const triangle of terrainTriangles) {
-      const hit = Cesium.IntersectionTests.rayTriangle(
-        ray,
-        triangle[0],
-        triangle[1],
-        triangle[2],
-        false,
-      );
-      if (hit && Cesium.Cartesian3.distance(start, hit) <= distance)
-        return false;
+      const hit = Cesium.IntersectionTests.rayTriangle(ray, triangle[0], triangle[1], triangle[2], false);
+      if (hit && Cesium.Cartesian3.distance(start, hit) <= distance) return false;
     }
     return true;
   };
 
   function applyCursorAnchor(position: Cartesian2, anchor?: Cartesian3) {
-    const fixedAnchor =
-      anchor ?? camera.pickEllipsoid(position, viewer.scene.globe.ellipsoid);
+    const fixedAnchor = anchor ?? camera.pickEllipsoid(position, viewer.scene.globe.ellipsoid);
     if (!fixedAnchor) return;
     const after = camera.pickEllipsoid(position, viewer.scene.globe.ellipsoid);
     if (!after) return;
-    const correction = Cesium.Cartesian3.subtract(
-      fixedAnchor,
-      after,
-      new Cesium.Cartesian3(),
-    );
+    const correction = Cesium.Cartesian3.subtract(fixedAnchor, after, new Cesium.Cartesian3());
     camera.setView({
-      destination: Cesium.Cartesian3.add(
-        camera.positionWC,
-        correction,
-        new Cesium.Cartesian3(),
-      ),
+      destination: Cesium.Cartesian3.add(camera.positionWC, correction, new Cesium.Cartesian3()),
       orientation: {
         heading: camera.heading,
         pitch: camera.pitch,
@@ -165,23 +111,14 @@ export function zoomSceneCameraSafely({
   }
 
   const recoveredPosition = camera.positionWC.clone();
-  const cursorAnchor = anchorPosition
-    ? camera.pickEllipsoid(anchorPosition, viewer.scene.globe.ellipsoid)
-    : undefined;
+  const cursorAnchor = anchorPosition ? camera.pickEllipsoid(anchorPosition, viewer.scene.globe.ellipsoid) : undefined;
   if (!zoomIn) {
     camera.zoomOut(amountM);
-    if (cursorAnchor && anchorPosition)
-      applyCursorAnchor(anchorPosition, cursorAnchor);
-    if (
-      !isAboveGround(camera.positionWC) ||
-      !pathStaysAboveGround(recoveredPosition, camera.positionWC)
-    ) {
+    if (cursorAnchor && anchorPosition) applyCursorAnchor(anchorPosition, cursorAnchor);
+    if (!isAboveGround(camera.positionWC) || !pathStaysAboveGround(recoveredPosition, camera.positionWC)) {
       camera.setView({ destination: recoveredPosition, orientation });
       camera.zoomOut(amountM);
-      if (
-        !isAboveGround(camera.positionWC) ||
-        !pathStaysAboveGround(recoveredPosition, camera.positionWC)
-      ) {
+      if (!isAboveGround(camera.positionWC) || !pathStaysAboveGround(recoveredPosition, camera.positionWC)) {
         camera.setView({ destination: recoveredPosition, orientation });
       }
     }
@@ -191,37 +128,18 @@ export function zoomSceneCameraSafely({
 
   // Limit the forward step to the visible globe hit, preventing a large
   // wheel delta from tunnelling through the ellipsoid in a single event.
-  const center = new Cesium.Cartesian2(
-    viewer.canvas.clientWidth / 2,
-    viewer.canvas.clientHeight / 2,
-  );
+  const center = new Cesium.Cartesian2(viewer.canvas.clientWidth / 2, viewer.canvas.clientHeight / 2);
   const centerRay = camera.getPickRay(center);
-  const groundHit = centerRay
-    ? viewer.scene.globe.pick(centerRay, viewer.scene)
-    : undefined;
-  let hitDistance = groundHit
-    ? Cesium.Cartesian3.distance(camera.positionWC, groundHit)
-    : Number.POSITIVE_INFINITY;
+  const groundHit = centerRay ? viewer.scene.globe.pick(centerRay, viewer.scene) : undefined;
+  let hitDistance = groundHit ? Cesium.Cartesian3.distance(camera.positionWC, groundHit) : Number.POSITIVE_INFINITY;
   if (centerRay) {
     for (const triangle of terrainTriangles) {
-      const hit = Cesium.IntersectionTests.rayTriangle(
-        centerRay,
-        triangle[0],
-        triangle[1],
-        triangle[2],
-        false,
-      );
+      const hit = Cesium.IntersectionTests.rayTriangle(centerRay, triangle[0], triangle[1], triangle[2], false);
       if (!hit) continue;
-      hitDistance = Math.min(
-        hitDistance,
-        Cesium.Cartesian3.distance(camera.positionWC, hit),
-      );
+      hitDistance = Math.min(hitDistance, Cesium.Cartesian3.distance(camera.positionWC, hit));
     }
   }
-  const maxStep = Math.min(
-    amountM,
-    Math.max(0, hitDistance - CAMERA_GROUND_CLEARANCE_M),
-  );
+  const maxStep = Math.min(amountM, Math.max(0, hitDistance - CAMERA_GROUND_CLEARANCE_M));
   if (maxStep <= 0) {
     viewer.scene.requestRender();
     return;
@@ -229,12 +147,8 @@ export function zoomSceneCameraSafely({
 
   const applyStep = (stepM: number): boolean => {
     camera.zoomIn(stepM);
-    if (cursorAnchor && anchorPosition)
-      applyCursorAnchor(anchorPosition, cursorAnchor);
-    return (
-      isAboveGround(camera.positionWC) &&
-      pathStaysAboveGround(recoveredPosition, camera.positionWC)
-    );
+    if (cursorAnchor && anchorPosition) applyCursorAnchor(anchorPosition, cursorAnchor);
+    return isAboveGround(camera.positionWC) && pathStaysAboveGround(recoveredPosition, camera.positionWC);
   };
 
   // Find the largest safe part of this zoom step. Reapplying from the same
@@ -252,7 +166,6 @@ export function zoomSceneCameraSafely({
       high = step;
     }
   }
-  if (accepted === 0)
-    camera.setView({ destination: recoveredPosition, orientation });
+  if (accepted === 0) camera.setView({ destination: recoveredPosition, orientation });
   viewer.scene.requestRender();
 }

@@ -40,11 +40,7 @@ export function MissionInsightsOutputDrawer({
   }
 
   return (
-    <Drawer
-      open={output !== null}
-      onOpenChange={onOpenChange}
-      swipeDirection="right"
-    >
+    <Drawer open={output !== null} onOpenChange={onOpenChange} swipeDirection="right">
       <DrawerPortal>
         <DrawerBackdrop />
         <DrawerViewport side="right">
@@ -58,9 +54,7 @@ export function MissionInsightsOutputDrawer({
                 <header className="flex min-w-0 items-start justify-between gap-4">
                   <div className="min-w-0">
                     <DrawerTitle className="h4 m-0">{output.name}</DrawerTitle>
-                    <DrawerDescription className="mt-2">
-                      {output.summary}
-                    </DrawerDescription>
+                    <DrawerDescription className="mt-2">{output.summary}</DrawerDescription>
                   </div>
                   <Button
                     variant="outline"
@@ -81,9 +75,7 @@ export function MissionInsightsOutputDrawer({
                     >
                       Download from Mission Computer ({output.remoteFileCount})
                     </Button>
-                    <span className="text-muted-foreground">
-                      Remote download is unavailable in this preview.
-                    </span>
+                    <span className="text-muted-foreground">Remote download is unavailable in this preview.</span>
                   </div>
                 ) : null}
                 <div className="min-h-0 flex-1 overflow-y-auto pr-1">
@@ -108,21 +100,13 @@ export function MissionInsightsOutputDrawer({
                         aria-labelledby={`ms-output-${output.id}-${index}`}
                       >
                         {index > 0 ? <Separator /> : null}
-                        <h3
-                          id={`ms-output-${output.id}-${index}`}
-                          className="m-0 text-lg font-medium text-foreground"
-                        >
+                        <h3 id={`ms-output-${output.id}-${index}`} className="m-0 text-lg font-medium text-foreground">
                           {section.title}
                         </h3>
                         <dl className="m-0 grid min-w-0 grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-[minmax(7rem,0.7fr)_minmax(0,1.8fr)]">
                           {section.rows.map(([label, value, copyValue]) => (
-                            <div
-                              key={`${section.title}-${label}`}
-                              className="contents"
-                            >
-                              <dt className="text-muted-foreground">
-                                {label}
-                              </dt>
+                            <div key={`${section.title}-${label}`} className="contents">
+                              <dt className="text-muted-foreground">{label}</dt>
                               <dd className="m-0 min-w-0 break-words">
                                 {value}
                                 {copyValue ? (
@@ -134,8 +118,7 @@ export function MissionInsightsOutputDrawer({
                                       title={`Copy path: ${copyValue}`}
                                       aria-label={`Copy path for ${label}`}
                                     >
-                                      {copyNotice ===
-                                      `${label} path copied.` ? (
+                                      {copyNotice === `${label} path copied.` ? (
                                         <CheckIcon aria-hidden="true" />
                                       ) : (
                                         <ClipboardIcon aria-hidden="true" />
@@ -161,11 +144,7 @@ export function MissionInsightsOutputDrawer({
                   </div>
                 </div>
                 {copyNotice ? (
-                  <p
-                    role="status"
-                    aria-live="polite"
-                    className="m-0 text-muted-foreground"
-                  >
+                  <p role="status" aria-live="polite" className="m-0 text-muted-foreground">
                     {copyNotice}
                   </p>
                 ) : null}

@@ -1,9 +1,5 @@
 import type { Viewer } from "cesium";
-import type {
-  GeoOrigin,
-  SceneSelection,
-  StudioMission,
-} from "@/domain/mission-model";
+import type { GeoOrigin, SceneSelection, StudioMission } from "@/domain/mission-model";
 import type { SceneToken } from "./mission-scene-helpers";
 
 export type CesiumNamespace = typeof import("cesium");

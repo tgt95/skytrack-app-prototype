@@ -6,8 +6,7 @@ export interface DevScenarioActionProps {
 
 export type DevScenarioSlotId = string;
 
-export type DevScenarioScope =
-  { kind: "global" } | { kind: "route"; routeId: string };
+export type DevScenarioScope = { kind: "global" } | { kind: "route"; routeId: string };
 
 export interface DevScenarioDefinition {
   id: string;

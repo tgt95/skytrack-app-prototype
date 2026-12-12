@@ -1,9 +1,4 @@
-import {
-  useCallback,
-  type Dispatch,
-  type MutableRefObject,
-  type SetStateAction,
-} from "react";
+import { useCallback, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
 import type { SceneTool } from "@/domain/mission-model";
 import type { SceneReadiness } from "@/features/scene/mission-scene";
 import type { Stage } from "./studio-map-overlays";
@@ -36,8 +31,7 @@ export function useStudioStageActions({
     (next: AppTab) => {
       setAppTab(next);
       if (next === "plan") say("Plan tab. Mission planner.");
-      else if (next === "fly")
-        say("Flight execution requires an active vehicle connection.");
+      else if (next === "fly") say("Flight execution requires an active vehicle connection.");
       else say("Showing mission reports.");
     },
     [say, setAppTab],
@@ -46,10 +40,7 @@ export function useStudioStageActions({
   const gotoStage = useCallback(
     (next: Stage) => {
       setAppTab("plan");
-      if (
-        next === "simulation" &&
-        (!gate.ok || sceneReadinessRef.current !== "ready")
-      ) {
+      if (next === "simulation" && (!gate.ok || sceneReadinessRef.current !== "ready")) {
         say(
           `Simulation locked. ${gate.reason ?? sceneGateReason(sceneReadinessRef.current) ?? "3D scene is not ready."}`,
         );
@@ -59,22 +50,9 @@ export function useStudioStageActions({
       setTool("select");
       setPending([]);
       setSimSettingsOpen(next === "simulation");
-      say(
-        next === "simulation"
-          ? "Simulation stage. Design preserved."
-          : "Design stage.",
-      );
+      say(next === "simulation" ? "Simulation stage. Design preserved." : "Design stage.");
     },
-    [
-      gate,
-      say,
-      sceneReadinessRef,
-      setAppTab,
-      setPending,
-      setSimSettingsOpen,
-      setStage,
-      setTool,
-    ],
+    [gate, say, sceneReadinessRef, setAppTab, setPending, setSimSettingsOpen, setStage, setTool],
   );
 
   return { gotoAppTab, gotoStage };

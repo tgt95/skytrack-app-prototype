@@ -1,7 +1,4 @@
-import {
-  DEFAULT_DRONE_GEOMETRY,
-  type DroneGeometry,
-} from "@/domain/drone-geometry";
+import { DEFAULT_DRONE_GEOMETRY, type DroneGeometry } from "@/domain/drone-geometry";
 import type { WorkspaceDroneProfile } from "@/features/library/database/drone-store";
 
 export const QUAD_ARCHETYPE_OPTIONS = ["custom", "blank-legacy"] as const;
@@ -36,9 +33,7 @@ export function applyQuadArchetype(
   profile: WorkspaceDroneProfile,
   archetypeId: QuadArchetypeShape,
 ): WorkspaceDroneProfile {
-  const archetype = QUAD_DRONE_ARCHETYPES.find(
-    (item) => item.id === archetypeId,
-  );
+  const archetype = QUAD_DRONE_ARCHETYPES.find((item) => item.id === archetypeId);
   if (!archetype) return profile;
 
   return {
@@ -52,8 +47,6 @@ export function applyQuadArchetype(
 }
 
 /** All drone profiles use the Blank quadcopter preview, driven by their form values. */
-export function resolveQuadArchetypeShape(
-  _profileCode: string | null | undefined,
-): QuadArchetypeShape {
+export function resolveQuadArchetypeShape(_profileCode: string | null | undefined): QuadArchetypeShape {
   return "blank-legacy";
 }

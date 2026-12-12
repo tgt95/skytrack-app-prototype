@@ -1,7 +1,4 @@
-import {
-  FieldLabel,
-  FieldRoot,
-} from "skytrack-ui/field";
+import { FieldLabel, FieldRoot } from "skytrack-ui/field";
 import {
   Select,
   SelectIcon,
@@ -43,19 +40,12 @@ export function SourceMissionField({
         onValueChange={(next: unknown) => {
           const id = String(next);
           const selected = missions.find((mission) => mission.id === id);
-          onChange(
-            id,
-            selected ? `${selected.projectName} · ${selected.missionName}` : "",
-          );
+          onChange(id, selected ? `${selected.projectName} · ${selected.missionName}` : "");
         }}
       >
         <SelectTrigger>
           <SelectValue
-            placeholder={
-              missions.length
-                ? "Select a saved 2D mission"
-                : "No saved 2D missions in this Workspace"
-            }
+            placeholder={missions.length ? "Select a saved 2D mission" : "No saved 2D missions in this Workspace"}
           />
           <SelectIcon />
         </SelectTrigger>

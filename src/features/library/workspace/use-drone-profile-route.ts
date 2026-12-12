@@ -57,15 +57,5 @@ export function useDroneProfileRoute({
     if (editor?.mode !== "edit" || editor.profile.id !== profile.id) {
       setEditor({ mode: "edit", profile });
     }
-  }, [
-    createId,
-    currentUserName,
-    editor,
-    onAnnounce,
-    onNavigate,
-    profiles,
-    route,
-    setEditor,
-    workspaceId,
-  ]);
+  }, [createId, currentUserName, editor, onAnnounce, onNavigate, profiles, route, setEditor, workspaceId]);
 }

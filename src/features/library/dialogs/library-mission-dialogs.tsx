@@ -11,20 +11,11 @@ import {
   DialogPortal,
   DialogTitle,
 } from "skytrack-ui/dialog";
-import {
-  CloneProjectPicker,
-  MissionDialog,
-  ProjectDialog,
-} from "./library-dialogs.tsx";
+import { CloneProjectPicker, MissionDialog, ProjectDialog } from "./library-dialogs.tsx";
 import { ShareDialog } from "./mission-share-dialog.tsx";
-import CreateMissionWizard, {
-  type WizardResult,
-} from "@/features/library/create-wizard";
+import CreateMissionWizard, { type WizardResult } from "@/features/library/create-wizard";
 import { useWorldGlbImport } from "@/features/library/use-world-glb-import";
-import type {
-  LibProject,
-  SharedMissionRole,
-} from "@/features/library/database/store";
+import type { LibProject, SharedMissionRole } from "@/features/library/database/store";
 import type { WorkspaceDroneProfile } from "@/features/library/database/drone-store";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 import type { WorkspaceMapDatasetRecord } from "@/features/library/database/workspace-resources-store";
@@ -36,10 +27,7 @@ type MissionDlg = {
   missionId: string;
   initialName: string;
 } | null;
-type ProjectDlg =
-  | { mode: "create" }
-  | { mode: "rename"; projectId: string; initialName: string }
-  | null;
+type ProjectDlg = { mode: "create" } | { mode: "rename"; projectId: string; initialName: string } | null;
 type ShareDlg = { projectId: string; missionId: string; name: string } | null;
 type MissionDelete = {
   projectId: string;
@@ -64,16 +52,10 @@ export interface LibraryMissionSetupDialogsProps {
   drones: WorkspaceDroneProfile[];
   worlds: WorkspaceWorldRecord[];
   mapDatasets: WorkspaceMapDatasetRecord[];
-  onImportMapData: (
-    name: string,
-    files: MapDataFileRecord[],
-  ) => Promise<WorkspaceMapDatasetRecord>;
+  onImportMapData: (name: string, files: MapDataFileRecord[]) => Promise<WorkspaceMapDatasetRecord>;
   worldImport: {
     workspaceId: string;
-    persistWorldProfile: (
-      profile: WorkspaceWorldRecord,
-      mode: "create" | "edit",
-    ) => boolean;
+    persistWorldProfile: (profile: WorkspaceWorldRecord, mode: "create" | "edit") => boolean;
   };
   submitWizard: (result: WizardResult) => void;
   projectDlg: ProjectDlg;
@@ -110,11 +92,7 @@ export function LibraryMissionSetupDialogs({
   return (
     <>
       {/* Mission rename dialog. */}
-      <MissionDialog
-        dlg={missionDlg}
-        onClose={() => setMissionDlg(null)}
-        onSubmit={submitMissionDlg}
-      />
+      <MissionDialog dlg={missionDlg} onClose={() => setMissionDlg(null)} onSubmit={submitMissionDlg} />
       {/* Guided creation (Figma 631:29818): General → World → Drone. */}
       <CreateMissionWizard
         key={`wizard-${wizardKey}`}
@@ -252,8 +230,8 @@ export function LibraryMissionActionDialogs({
               <DialogDescription>
                 {deleteMission ? (
                   <>
-                    Do you want to delete the &ldquo;{deleteMission.name}&rdquo;
-                    mission? This action can&apos;t be reversed.
+                    Do you want to delete the &ldquo;{deleteMission.name}&rdquo; mission? This action can&apos;t be
+                    reversed.
                   </>
                 ) : null}
               </DialogDescription>
@@ -289,12 +267,10 @@ export function LibraryMissionActionDialogs({
               <DialogDescription>
                 {deleteProject ? (
                   <>
-                    The &ldquo;{deleteProject.name}&rdquo; project contains{" "}
-                    {deleteProject.missionCount} mission
-                    {deleteProject.missionCount === 1 ? "" : "s"}. Deleting it
-                    will also permanently delete {deleteProject.missionCount}{" "}
-                    mission{deleteProject.missionCount === 1 ? "" : "s"}. This
-                    action can&apos;t be reversed.
+                    The &ldquo;{deleteProject.name}&rdquo; project contains {deleteProject.missionCount} mission
+                    {deleteProject.missionCount === 1 ? "" : "s"}. Deleting it will also permanently delete{" "}
+                    {deleteProject.missionCount} mission{deleteProject.missionCount === 1 ? "" : "s"}. This action
+                    can&apos;t be reversed.
                   </>
                 ) : null}
               </DialogDescription>

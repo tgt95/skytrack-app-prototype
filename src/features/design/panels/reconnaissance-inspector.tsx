@@ -1,10 +1,6 @@
 import { ArrowLeftIcon, CaretRightIcon, InfoIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
-import {
-  Collapsible,
-  CollapsiblePanel,
-  CollapsibleTrigger,
-} from "skytrack-ui/collapsible";
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "skytrack-ui/collapsible";
 import {
   getEffectiveGimbalAnglesByAction,
   resolveReconCameraSpec,
@@ -55,19 +51,12 @@ export function ReconSettingsPage({
       <header className="sticky top-0 z-2 w-full min-w-0 border-b border-border bg-card p-4">
         <div className="flex min-w-0 items-center gap-2">
           <SkyTooltip>
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              aria-label="Back to design"
-              onClick={onBack}
-            >
+            <Button size="icon-sm" variant="ghost" aria-label="Back to design" onClick={onBack}>
               <ArrowLeftIcon aria-hidden="true" />
             </Button>
           </SkyTooltip>
           <h2 className="m-0 min-w-0 text-lg font-semibold">
-            {target.kind === "area"
-              ? "Area reconnaissance settings"
-              : "Route reconnaissance settings"}
+            {target.kind === "area" ? "Area reconnaissance settings" : "Route reconnaissance settings"}
           </h2>
         </div>
       </header>
@@ -110,17 +99,11 @@ export function ReconCaptureSummary({
 }) {
   const unitSystem = useMeasurementSystem();
   const captureCount = waypoints.reduce(
-    (sum, waypoint) =>
-      sum + waypoint.actions.filter((action) => action.kind === "photo").length,
+    (sum, waypoint) => sum + waypoint.actions.filter((action) => action.kind === "photo").length,
     0,
   );
-  const minutes = Math.max(
-    0,
-    (pathLength / Math.max(0.5, settings.flightSpeedMS) + captureCount) / 60,
-  );
-  const resolvedCamera = resolveReconCameraSpec(
-    resolveDroneCameraProfile(mission.droneId, mission.vehicle),
-  );
+  const minutes = Math.max(0, (pathLength / Math.max(0.5, settings.flightSpeedMS) + captureCount) / 60);
+  const resolvedCamera = resolveReconCameraSpec(resolveDroneCameraProfile(mission.droneId, mission.vehicle));
   const batteryPct = Math.min(99, Math.round((minutes / 27) * 100));
   const gsd = getMockReconGsdCmPerPx(settings.altitudeM, resolvedCamera);
   const gimbalAnglesByAction = getEffectiveGimbalAnglesByAction(mission);
@@ -129,18 +112,11 @@ export function ReconCaptureSummary({
       waypoints.flatMap((waypoint) =>
         waypoint.actions
           .filter((action) => action.kind === "photo")
-          .map(
-            (action) =>
-              gimbalAnglesByAction.get(action.id)?.pitch ??
-              settings.gimbalPitchDeg,
-          ),
+          .map((action) => gimbalAnglesByAction.get(action.id)?.pitch ?? settings.gimbalPitchDeg),
       ),
     ),
   );
-  const pitchSummary =
-    pitches.length > 1
-      ? "Mixed"
-      : `${(pitches[0] ?? settings.gimbalPitchDeg).toFixed(0)}°`;
+  const pitchSummary = pitches.length > 1 ? "Mixed" : `${(pitches[0] ?? settings.gimbalPitchDeg).toFixed(0)}°`;
   const formatCameraMm = (num: number) => Number(num.toFixed(2));
   const estimateNote = formatMeasurementText(
     `* Payload (${formatCameraMm(resolvedCamera.sensorWidthMm)} mm sensor, ${formatCameraMm(resolvedCamera.focalLengthMm)} mm focal length, ${Math.round(resolvedCamera.resolutionWidthPx)} px) and fixed 27-minute battery. This segment estimate excludes Home launch, transfers, and return; Preview includes the full route at planned mission speed.${altitudeAgl ? " Area AGL uses flat z=0; terrain is omitted." : ""} Planning estimates only.`,
@@ -160,18 +136,13 @@ export function ReconCaptureSummary({
         </div>
       </div>
       <div className="flex flex-col gap-1 min-w-0">
-        <span className="text-sm text-muted-foreground">
-          {altitudeAgl ? "Altitude AGL" : "Altitude"}
-        </span>
+        <span className="text-sm text-muted-foreground">{altitudeAgl ? "Altitude AGL" : "Altitude"}</span>
         <div className="overflow-hidden text-foreground text-sm tabular-nums font-medium text-ellipsis whitespace-nowrap">
-          {distanceToDisplay(settings.altitudeM, unitSystem)}{" "}
-          {distanceUnit(unitSystem)}
+          {distanceToDisplay(settings.altitudeM, unitSystem)} {distanceUnit(unitSystem)}
         </div>
       </div>
       <div className="flex flex-col gap-1 min-w-0">
-        <span className="text-sm text-muted-foreground">
-          Front / Side overlap
-        </span>
+        <span className="text-sm text-muted-foreground">Front / Side overlap</span>
         <div className="overflow-hidden text-foreground text-sm tabular-nums font-medium text-ellipsis whitespace-nowrap">
           {settings.frontOverlapPct}% / {settings.sideOverlapPct}%
         </div>
@@ -198,10 +169,7 @@ export function ReconCaptureSummary({
         <CollapsibleTrigger className="group flex w-fit cursor-pointer items-center gap-1.5 select-none">
           <InfoIcon aria-hidden="true" className="size-3.5" />
           <span>About these estimates</span>
-          <CaretRightIcon
-            aria-hidden="true"
-            className="size-3 transition-transform group-data-panel-open:rotate-90"
-          />
+          <CaretRightIcon aria-hidden="true" className="size-3 transition-transform group-data-panel-open:rotate-90" />
         </CollapsibleTrigger>
         <CollapsiblePanel className="pt-1">
           <p className="m-0 leading-[1.4]">{estimateNote}</p>

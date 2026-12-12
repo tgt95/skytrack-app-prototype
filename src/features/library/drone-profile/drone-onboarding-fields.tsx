@@ -4,11 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "skytrack-ui/card";
 import { CheckboxRoot } from "skytrack-ui/checkbox";
 import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
 import { InputAdornment } from "skytrack-ui/input";
-import {
-  NumberField,
-  NumberFieldGroup,
-  NumberFieldInput,
-} from "skytrack-ui/number-field";
+import { NumberField, NumberFieldGroup, NumberFieldInput } from "skytrack-ui/number-field";
 import {
   DRONE_CAMERA_SLOTS,
   DRONE_SENSOR_TYPES,
@@ -37,18 +33,10 @@ function DataNumberField({
   return (
     <FieldRoot orientation="vertical" className="ms-field flex flex-col gap-1">
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <NumberField
-        className="w-full"
-        value={value}
-        onValueChange={onChange}
-        step={step}
-      >
+      <NumberField className="w-full" value={value} onValueChange={onChange} step={step}>
         <NumberFieldGroup className="w-full">
           <NumberFieldInput id={id} className="w-full min-w-0 flex-1" />
-          <InputAdornment
-            position="end"
-            className="border-s border-input px-2 text-xs"
-          >
+          <InputAdornment position="end" className="border-s border-input px-2 text-xs">
             {unit}
           </InputAdornment>
         </NumberFieldGroup>
@@ -66,13 +54,7 @@ function ReadonlyDataField({ label, value }: { label: string; value: string }) {
   );
 }
 
-function DataCard({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
+function DataCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <Card as="section">
       <CardHeader>
@@ -94,14 +76,11 @@ function SensorRow({
   onChange: (sensor: DroneSensorProfile) => void;
   onRemove: () => void;
 }) {
-  const patch = (values: Partial<DroneSensorProfile>) =>
-    onChange({ ...sensor, ...values });
+  const patch = (values: Partial<DroneSensorProfile>) => onChange({ ...sensor, ...values });
   return (
     <section className="grid gap-4 p-4 bg-muted rounded-(--radius)">
       <div className="flex items-center justify-between gap-3">
-        <div className="text-base font-medium text-foreground">
-          {sensor.sensorType}
-        </div>
+        <div className="text-base font-medium text-foreground">{sensor.sensorType}</div>
         <Button
           type="button"
           variant="outline"
@@ -131,17 +110,13 @@ function SensorRow({
           value={sensor.frequencyHz}
           unit="Hz"
           step={1}
-          onChange={(frequencyHz) =>
-            frequencyHz !== null && patch({ frequencyHz })
-          }
+          onChange={(frequencyHz) => frequencyHz !== null && patch({ frequencyHz })}
         />
         <FieldRoot className="flex flex-row items-center gap-2">
           <FieldLabel className="flex items-center gap-2 font-normal">
             <CheckboxRoot
               checked={sensor.enabled}
-              onCheckedChange={(checked) =>
-                patch({ enabled: checked === true })
-              }
+              onCheckedChange={(checked) => patch({ enabled: checked === true })}
             />
             Sensor on
           </FieldLabel>
@@ -212,17 +187,15 @@ export function DroneOnboardingFields({
   ) => void;
   onAppearanceGlbRotationChange?: (rotationDegrees: number) => void;
 }) {
-  const patchCalibration = (
-    patch: Partial<DroneOnboardingData["calibration"]>,
-  ) => onPatch({ calibration: { ...data.calibration, ...patch } });
+  const patchCalibration = (patch: Partial<DroneOnboardingData["calibration"]>) =>
+    onPatch({ calibration: { ...data.calibration, ...patch } });
   return (
     <div className="flex flex-col gap-4">
       {section === "sensors" && (
         <>
           <DataCard title="Sensors">
             <p className="m-0 text-muted-foreground text-sm">
-              Sensor positions and orientation are measured from the unloaded
-              body centre.
+              Sensor positions and orientation are measured from the unloaded body centre.
             </p>
             {data.sensors.map((sensor, index) => (
               <SensorRow
@@ -279,16 +252,11 @@ export function DroneOnboardingFields({
             label="Calibration source"
             value={data.calibration.source}
             options={["derived", "measured"] as const}
-            formatOption={(value) =>
-              value === "derived" ? "Derived from geometry" : "Measured"
-            }
+            formatOption={(value) => (value === "derived" ? "Derived from geometry" : "Measured")}
             onChange={(source) => patchCalibration({ source })}
           />
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <ReadonlyDataField
-              label="Takeoff mass with battery and payload"
-              value={`${totalMassKg.toFixed(2)} kg`}
-            />
+            <ReadonlyDataField label="Takeoff mass with battery and payload" value={`${totalMassKg.toFixed(2)} kg`} />
             {data.calibration.source === "measured" && (
               <TextField
                 label="Measured on"
@@ -334,22 +302,10 @@ export function DroneOnboardingFields({
             glbSourceBytes={appearanceGlbSourceBytes}
             rotationDegrees={appearanceGlbRotationDegrees}
             onModeChange={(mode) => onAppearanceModeChange?.(mode)}
-            onImport={(
-              thumbnailDataUrl,
-              fileName,
-              sourceBytes,
-              rotationDegrees,
-            ) =>
-              onAppearanceGlbImport?.(
-                thumbnailDataUrl,
-                fileName,
-                sourceBytes,
-                rotationDegrees,
-              )
+            onImport={(thumbnailDataUrl, fileName, sourceBytes, rotationDegrees) =>
+              onAppearanceGlbImport?.(thumbnailDataUrl, fileName, sourceBytes, rotationDegrees)
             }
-            onRotationChange={(rotationDegrees) =>
-              onAppearanceGlbRotationChange?.(rotationDegrees)
-            }
+            onRotationChange={(rotationDegrees) => onAppearanceGlbRotationChange?.(rotationDegrees)}
           />
         </DataCard>
       )}

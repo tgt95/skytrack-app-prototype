@@ -37,17 +37,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "skytrack-ui/select";
-import {
-  Slider,
-  SliderControl,
-  SliderIndicator,
-  SliderThumb,
-  SliderTrack,
-} from "skytrack-ui/slider";
-import type {
-  ReplayCamera,
-  ReplayLayers,
-} from "./mission-insights-flight-scene";
+import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "skytrack-ui/slider";
+import type { ReplayCamera, ReplayLayers } from "./mission-insights-flight-scene";
 import { formatDurationClock } from "@/shared/date-time";
 
 const speedOptions = [
@@ -113,9 +104,7 @@ export function MissionInsightsReplayControls({
         min={0}
         max={maxTime}
         step={0.1}
-        onValueChange={(value) =>
-          onSeek(typeof value === "number" ? value : (value[0] ?? 0))
-        }
+        onValueChange={(value) => onSeek(typeof value === "number" ? value : (value[0] ?? 0))}
         aria-label="Replay timeline"
       >
         <SliderControl className="p-2">
@@ -144,11 +133,7 @@ export function MissionInsightsReplayControls({
             aria-label={playing ? "Pause replay" : "Play replay"}
             aria-pressed={playing}
           >
-            {playing ? (
-              <PauseIcon aria-hidden="true" />
-            ) : (
-              <PlayIcon aria-hidden="true" />
-            )}
+            {playing ? <PauseIcon aria-hidden="true" /> : <PlayIcon aria-hidden="true" />}
           </Button>
           <Button
             type="button"
@@ -189,10 +174,7 @@ export function MissionInsightsReplayControls({
               className="h-8 min-w-0 border-0 bg-transparent px-1 text-card-foreground shadow-none hover:bg-muted"
               aria-label="Playback speed"
             >
-              <SelectValue>
-                {speedOptions.find((option) => option.value === speed)?.label ??
-                  "1×"}
-              </SelectValue>
+              <SelectValue>{speedOptions.find((option) => option.value === speed)?.label ?? "1×"}</SelectValue>
               <SelectIcon className="text-muted-foreground" />
             </SelectTrigger>
             <SelectPortal>
@@ -231,18 +213,9 @@ export function MissionInsightsReplayControls({
                   >
                     <MenuGroupLabel>Camera</MenuGroupLabel>
                     {cameraOptions.map(([value, label]) => (
-                      <MenuRadioItem
-                        key={value}
-                        value={value}
-                        inset
-                        className="!pl-8"
-                      >
+                      <MenuRadioItem key={value} value={value} inset className="!pl-8">
                         <MenuRadioItemIndicator>
-                          <CheckIcon
-                            aria-hidden="true"
-                            weight="bold"
-                            className="size-3.5"
-                          />
+                          <CheckIcon aria-hidden="true" weight="bold" className="size-3.5" />
                         </MenuRadioItemIndicator>
                         {label}
                       </MenuRadioItem>
@@ -256,9 +229,7 @@ export function MissionInsightsReplayControls({
                         key={key}
                         checked={layers[key]}
                         className="!pl-8"
-                        onCheckedChange={(checked) =>
-                          onLayerChange(key, checked)
-                        }
+                        onCheckedChange={(checked) => onLayerChange(key, checked)}
                         inset
                       >
                         <MenuCheckboxItemIndicator />
@@ -280,11 +251,7 @@ export function MissionInsightsReplayControls({
             aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
             title={fullscreen ? "Exit fullscreen" : "Fullscreen"}
           >
-            {fullscreen ? (
-              <ArrowsInSimpleIcon aria-hidden="true" />
-            ) : (
-              <ArrowsOutSimpleIcon aria-hidden="true" />
-            )}
+            {fullscreen ? <ArrowsInSimpleIcon aria-hidden="true" /> : <ArrowsOutSimpleIcon aria-hidden="true" />}
           </Button>
         </div>
       </div>

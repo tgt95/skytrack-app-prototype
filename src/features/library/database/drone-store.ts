@@ -1,14 +1,7 @@
-import {
-  DEFAULT_DRONE_GEOMETRY,
-  isDroneGeometry,
-  validateDroneGeometry,
-} from "@/domain/drone-geometry";
+import { DEFAULT_DRONE_GEOMETRY, isDroneGeometry, validateDroneGeometry } from "@/domain/drone-geometry";
 import { normalizeDroneOnboardingData } from "@/domain/drone-onboarding";
 import { STORAGE_KEYS } from "@/shared/storage-keys";
-import {
-  isDroneCameraProfile,
-  normalizeCameraProfiles,
-} from "./drone-camera-catalog";
+import { isDroneCameraProfile, normalizeCameraProfiles } from "./drone-camera-catalog";
 import {
   DRONE_COMPONENT_GROUPS,
   DRONE_COMPONENT_INSTALL_STATES,
@@ -24,11 +17,7 @@ import {
   type DroneHardwareSpecification,
   type WorkspaceDroneProfile,
 } from "./drone-store-types";
-import {
-  blankProfileFromFixture,
-  newDroneHardwareComponent,
-  seedDroneProfiles,
-} from "./drone-store-fixtures";
+import { blankProfileFromFixture, newDroneHardwareComponent, seedDroneProfiles } from "./drone-store-fixtures";
 
 export * from "./drone-store-types";
 export { newDroneHardwareComponent } from "./drone-store-fixtures";
@@ -64,44 +53,25 @@ interface LegacyWorkspaceDroneProfile {
 }
 
 function isFirmwareFamily(value: unknown): value is DroneFirmwareFamily {
-  return (
-    value === "PX4" ||
-    value === "ArduPilot" ||
-    value === "DJI" ||
-    value === "Other" ||
-    value === "Unspecified"
-  );
+  return value === "PX4" || value === "ArduPilot" || value === "DJI" || value === "Other" || value === "Unspecified";
 }
 
 function isComponentGroup(value: unknown): value is DroneComponentGroup {
-  return (
-    typeof value === "string" &&
-    (DRONE_COMPONENT_GROUPS as readonly string[]).includes(value)
-  );
+  return typeof value === "string" && (DRONE_COMPONENT_GROUPS as readonly string[]).includes(value);
 }
 
 function isInstallState(value: unknown): value is DroneComponentInstallState {
-  return (
-    typeof value === "string" &&
-    (DRONE_COMPONENT_INSTALL_STATES as readonly string[]).includes(value)
-  );
+  return typeof value === "string" && (DRONE_COMPONENT_INSTALL_STATES as readonly string[]).includes(value);
 }
 
 function isDataSourceType(value: unknown): value is DroneDataSourceType {
-  return (
-    typeof value === "string" &&
-    (DRONE_DATA_SOURCE_TYPES as readonly string[]).includes(value)
-  );
+  return typeof value === "string" && (DRONE_DATA_SOURCE_TYPES as readonly string[]).includes(value);
 }
 
 function isSpecification(value: unknown): value is DroneHardwareSpecification {
   if (typeof value !== "object" || value === null) return false;
   const item = value as Partial<DroneHardwareSpecification>;
-  return (
-    typeof item.id === "string" &&
-    typeof item.label === "string" &&
-    typeof item.value === "string"
-  );
+  return typeof item.id === "string" && typeof item.label === "string" && typeof item.value === "string";
 }
 
 function isComponent(value: unknown): value is DroneHardwareComponent {
@@ -127,10 +97,7 @@ function isComponent(value: unknown): value is DroneHardwareComponent {
 }
 
 function isOptionalNumber(value: unknown): value is number | null {
-  return (
-    value === null ||
-    (typeof value === "number" && Number.isFinite(value) && value >= 0)
-  );
+  return value === null || (typeof value === "number" && Number.isFinite(value) && value >= 0);
 }
 
 function isOptionalDroneThumbnail(value: unknown): value is string | undefined {
@@ -150,18 +117,13 @@ function isProfile(value: unknown): value is WorkspaceDroneProfile {
   return (
     typeof profile.id === "string" &&
     typeof profile.workspaceId === "string" &&
-    (profile.ownerName === undefined ||
-      typeof profile.ownerName === "string") &&
+    (profile.ownerName === undefined || typeof profile.ownerName === "string") &&
     typeof profile.name === "string" &&
     (profile.appearanceMode === undefined ||
-      (DRONE_APPEARANCE_MODES as readonly string[]).includes(
-        profile.appearanceMode,
-      )) &&
+      (DRONE_APPEARANCE_MODES as readonly string[]).includes(profile.appearanceMode)) &&
     isOptionalDroneThumbnail(profile.appearanceGlbThumbnailDataUrl) &&
-    (profile.appearanceGlbFileName === undefined ||
-      typeof profile.appearanceGlbFileName === "string") &&
-    (profile.manufacturer === undefined ||
-      typeof profile.manufacturer === "string") &&
+    (profile.appearanceGlbFileName === undefined || typeof profile.appearanceGlbFileName === "string") &&
+    (profile.manufacturer === undefined || typeof profile.manufacturer === "string") &&
     (profile.model === undefined || typeof profile.model === "string") &&
     typeof profile.missionUseCase === "string" &&
     isDataSourceType(profile.profileSourceType) &&
@@ -187,23 +149,16 @@ function isProfile(value: unknown): value is WorkspaceDroneProfile {
     Array.isArray(profile.components) &&
     profile.components.every(isComponent) &&
     (profile.cameraProfiles === undefined ||
-      (Array.isArray(profile.cameraProfiles) &&
-        profile.cameraProfiles.every(isDroneCameraProfile))) &&
+      (Array.isArray(profile.cameraProfiles) && profile.cameraProfiles.every(isDroneCameraProfile))) &&
     isOptionalDroneThumbnail(profile.thumbnailDataUrl)
   );
 }
 
-function withGeometryDefaults(
-  profiles: WorkspaceDroneProfile[],
-): WorkspaceDroneProfile[] {
+function withGeometryDefaults(profiles: WorkspaceDroneProfile[]): WorkspaceDroneProfile[] {
   return profiles.map((profile) => {
     const geometry = profile.geometry;
-    const valid =
-      isDroneGeometry(geometry) &&
-      Object.keys(validateDroneGeometry(geometry)).length === 0;
-    const normalizedGeometry = valid
-      ? { ...DEFAULT_DRONE_GEOMETRY, ...geometry }
-      : { ...DEFAULT_DRONE_GEOMETRY };
+    const valid = isDroneGeometry(geometry) && Object.keys(validateDroneGeometry(geometry)).length === 0;
+    const normalizedGeometry = valid ? { ...DEFAULT_DRONE_GEOMETRY, ...geometry } : { ...DEFAULT_DRONE_GEOMETRY };
     const payloads = [
       ...(normalizedGeometry.payload ? [normalizedGeometry.payload] : []),
       ...(normalizedGeometry.additionalPayloads ?? []),
@@ -233,9 +188,7 @@ function withGeometryDefaults(
   });
 }
 
-function isLegacyComponent(
-  value: unknown,
-): value is LegacyDroneHardwareComponent {
+function isLegacyComponent(value: unknown): value is LegacyDroneHardwareComponent {
   if (typeof value !== "object" || value === null) return false;
   const item = value as Partial<LegacyDroneHardwareComponent>;
   return (
@@ -268,15 +221,9 @@ function isLegacyProfile(value: unknown): value is LegacyWorkspaceDroneProfile {
   );
 }
 
-function migrateLegacyProfile(
-  profile: LegacyWorkspaceDroneProfile,
-): WorkspaceDroneProfile {
+function migrateLegacyProfile(profile: LegacyWorkspaceDroneProfile): WorkspaceDroneProfile {
   return {
-    ...blankProfileFromFixture(
-      profile.workspaceId,
-      { id: profile.id, name: profile.name },
-      profile.legacyLabels,
-    ),
+    ...blankProfileFromFixture(profile.workspaceId, { id: profile.id, name: profile.name }, profile.legacyLabels),
     ...profile,
     profileSourceType: "Unverified",
     profileSourceLabel: "",
@@ -303,12 +250,9 @@ const LEGACY_DEMO_COPY: Record<string, string> = {
   "Raspberry Pi5 8GB": "Raspberry Pi 5 8GB",
 };
 
-function normalizeDemoDroneCopy(
-  profiles: WorkspaceDroneProfile[],
-): WorkspaceDroneProfile[] {
+function normalizeDemoDroneCopy(profiles: WorkspaceDroneProfile[]): WorkspaceDroneProfile[] {
   return profiles.map((profile) => {
-    if (profile.id !== "mini-pro-v6" && profile.id !== "mini-base")
-      return profile;
+    if (profile.id !== "mini-pro-v6" && profile.id !== "mini-base") return profile;
     return {
       ...profile,
       airframe: LEGACY_DEMO_COPY[profile.airframe] ?? profile.airframe,
@@ -320,27 +264,19 @@ function normalizeDemoDroneCopy(
   });
 }
 
-function mergeSeedDroneSeeds(
-  profiles: WorkspaceDroneProfile[],
-): WorkspaceDroneProfile[] {
+function mergeSeedDroneSeeds(profiles: WorkspaceDroneProfile[]): WorkspaceDroneProfile[] {
   const seeds = seedDroneProfiles();
   const merged = profiles.map((profile) => {
     const seed = seeds.find(
       (candidate) =>
         candidate.workspaceId === profile.workspaceId &&
-        (candidate.id === profile.id ||
-          candidate.name.toLocaleLowerCase() ===
-            profile.name.toLocaleLowerCase()),
+        (candidate.id === profile.id || candidate.name.toLocaleLowerCase() === profile.name.toLocaleLowerCase()),
     );
     if (!seed) return profile;
     return {
       ...profile,
-      ...(seed.ownerName && !profile.ownerName
-        ? { ownerName: seed.ownerName }
-        : {}),
-      ...(seed.thumbnailDataUrl && !profile.thumbnailDataUrl
-        ? { thumbnailDataUrl: seed.thumbnailDataUrl }
-        : {}),
+      ...(seed.ownerName && !profile.ownerName ? { ownerName: seed.ownerName } : {}),
+      ...(seed.thumbnailDataUrl && !profile.thumbnailDataUrl ? { thumbnailDataUrl: seed.thumbnailDataUrl } : {}),
       ...(seed.cameraProfiles?.length &&
       (normalizeCameraProfiles(profile.cameraProfiles).length === 0 ||
         normalizeCameraProfiles(profile.cameraProfiles).every((item) =>
@@ -355,8 +291,7 @@ function mergeSeedDroneSeeds(
       !merged.some(
         (profile) =>
           profile.workspaceId === seed.workspaceId &&
-          (profile.id === seed.id ||
-            profile.name.toLocaleLowerCase() === seed.name.toLocaleLowerCase()),
+          (profile.id === seed.id || profile.name.toLocaleLowerCase() === seed.name.toLocaleLowerCase()),
       ),
   );
   return [...merged, ...missingSeedProfiles];
@@ -374,9 +309,7 @@ export function loadDroneProfiles(): WorkspaceDroneProfile[] {
         Array.isArray(current.profiles) &&
         current.profiles.every(isProfile)
       ) {
-        return mergeSeedDroneSeeds(
-          normalizeDemoDroneCopy(withGeometryDefaults(current.profiles)),
-        );
+        return mergeSeedDroneSeeds(normalizeDemoDroneCopy(withGeometryDefaults(current.profiles)));
       }
     }
 
@@ -386,16 +319,10 @@ export function loadDroneProfiles(): WorkspaceDroneProfile[] {
       version?: unknown;
       profiles?: unknown;
     };
-    if (
-      legacy.version !== 1 ||
-      !Array.isArray(legacy.profiles) ||
-      !legacy.profiles.every(isLegacyProfile)
-    )
+    if (legacy.version !== 1 || !Array.isArray(legacy.profiles) || !legacy.profiles.every(isLegacyProfile))
       return seeded;
     const migrated = mergeSeedDroneSeeds(
-      normalizeDemoDroneCopy(
-        withGeometryDefaults(legacy.profiles.map(migrateLegacyProfile)),
-      ),
+      normalizeDemoDroneCopy(withGeometryDefaults(legacy.profiles.map(migrateLegacyProfile))),
     );
     saveDroneProfiles(migrated);
     return migrated;
@@ -415,10 +342,7 @@ export function saveDroneProfiles(profiles: WorkspaceDroneProfile[]): boolean {
   }
 }
 
-export function newDroneProfile(
-  id: string,
-  workspaceId: string,
-): WorkspaceDroneProfile {
+export function newDroneProfile(id: string, workspaceId: string): WorkspaceDroneProfile {
   const blankProfile = blankProfileFromFixture(workspaceId, {
     id,
     name: "New drone",

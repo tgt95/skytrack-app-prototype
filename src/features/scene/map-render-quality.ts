@@ -1,8 +1,6 @@
 import type { MissionDesignPreferences } from "@/shared/mission-design-preferences";
 
-export function mapRenderResolutionScale(
-  quality: MissionDesignPreferences["mapRenderQuality"],
-): number {
+export function mapRenderResolutionScale(quality: MissionDesignPreferences["mapRenderQuality"]): number {
   switch (quality) {
     case "performance":
       return 0.5;

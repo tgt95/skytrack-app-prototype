@@ -6,18 +6,13 @@ import {
   type MissionStudioRoute,
   type WorldRouteView,
 } from "@/features/library/router";
-import {
-  getWorkspace,
-  readActiveWorkspaceId,
-} from "@/features/library/workspace/workspace-data";
+import { getWorkspace, readActiveWorkspaceId } from "@/features/library/workspace/workspace-data";
 
 export function libraryRouteState(route: MissionStudioRoute) {
   return route.kind === "library"
     ? {
         section: route.section,
-        workspaceSlug: isWorkspaceScopedSection(route.section)
-          ? route.workspaceSlug
-          : undefined,
+        workspaceSlug: isWorkspaceScopedSection(route.section) ? route.workspaceSlug : undefined,
         projectId: route.projectId ?? null,
         droneEditorRoute: route.droneEditor ?? null,
         worldView: route.worldView ?? null,
@@ -33,11 +28,7 @@ export function libraryRouteState(route: MissionStudioRoute) {
 
 export function createLibraryNavigate(
   route: MissionStudioRoute,
-  navigateRoute: (
-    route: MissionStudioRoute,
-    replace?: boolean,
-    animate?: boolean,
-  ) => void,
+  navigateRoute: (route: MissionStudioRoute, replace?: boolean, animate?: boolean) => void,
 ): LibraryNavigate {
   return (
     section: LibrarySection,
@@ -61,10 +52,7 @@ export function createLibraryNavigate(
         ...(droneEditor ? { droneEditor } : {}),
         ...(worldView ? { worldView } : {}),
       },
-      section === "drones" &&
-        !droneEditor &&
-        route.kind === "library" &&
-        Boolean(route.droneEditor),
+      section === "drones" && !droneEditor && route.kind === "library" && Boolean(route.droneEditor),
       animateRoute,
     );
   };

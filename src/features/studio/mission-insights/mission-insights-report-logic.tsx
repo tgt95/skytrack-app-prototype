@@ -1,9 +1,4 @@
-import {
-  CheckCircleIcon,
-  XCircleIcon,
-  DownloadSimpleIcon,
-  ArrowCircleDownRightIcon,
-} from "@phosphor-icons/react";
+import { CheckCircleIcon, XCircleIcon, DownloadSimpleIcon, ArrowCircleDownRightIcon } from "@phosphor-icons/react";
 import { type MissionInsightSample } from "./mission-insights-data";
 import {
   reportForSample,
@@ -15,10 +10,7 @@ import {
   missionLogicLineCount,
   missionLogicLanguage,
 } from "./mission-insights-report-data";
-import {
-  copyableArtifactPath,
-  displayLocalPath,
-} from "./mission-insights-report-media-path";
+import { copyableArtifactPath, displayLocalPath } from "./mission-insights-report-media-path";
 import { MediaPathActions } from "./mission-insights-report-media-path-actions";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
@@ -33,22 +25,14 @@ import {
 } from "skytrack-ui/code-block";
 import { formatByteCount } from "@/shared/file-size";
 
-export function MissionLogicTab({
-  sample,
-  onApply,
-}: {
-  sample: MissionInsightSample;
-  onApply: () => void;
-}) {
+export function MissionLogicTab({ sample, onApply }: { sample: MissionInsightSample; onApply: () => void }) {
   const report = reportForSample(sample);
   const definition = asRecord(report.mission_definition);
   const file = asRecord(definition.definition_file);
   const sdk = asRecord(definition.sdk);
   const revision = asRecord(definition.source_revision);
   const sourceArtifact =
-    reportArtifacts(report).find(
-      (artifact) => artifact.artifact_id === definition.definition_artifact_id,
-    ) ?? {};
+    reportArtifacts(report).find((artifact) => artifact.artifact_id === definition.definition_artifact_id) ?? {};
   const availability = asRecord(asRecord(sourceArtifact).availability);
   const source = missionLogicSource(sample);
   const language = missionLogicLanguage(sample);
@@ -57,15 +41,11 @@ export function MissionLogicTab({
   const availabilityState = textValue(availability.state, "Not supplied");
   const fileSize = numberValue(file.size_bytes);
   const localPath = displayLocalPath(sourceArtifact);
-  const sdkValue = sdk.name
-    ? `${textValue(sdk.name)} ${textValue(sdk.version, "")}`
-    : "—";
+  const sdkValue = sdk.name ? `${textValue(sdk.name)} ${textValue(sdk.version, "")}` : "—";
 
   function downloadSource() {
     const fileType =
-      language.toLowerCase() === "python"
-        ? "text/x-python;charset=utf-8"
-        : "application/json;charset=utf-8";
+      language.toLowerCase() === "python" ? "text/x-python;charset=utf-8" : "application/json;charset=utf-8";
     const blob = new Blob([source], { type: fileType });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -109,10 +89,7 @@ export function MissionLogicTab({
               <CodeBlockCopyButton value={source} />
             </CodeBlockActions>
           </CodeBlockHeader>
-          <CodeBlockContent
-            language={language.toLowerCase()}
-            className="h-[38rem] max-h-[70vh]"
-          >
+          <CodeBlockContent language={language.toLowerCase()} className="h-[38rem] max-h-[70vh]">
             {source}
           </CodeBlockContent>
         </CodeBlock>
@@ -122,10 +99,7 @@ export function MissionLogicTab({
         <KeyValueList
           columns="grid-cols-1"
           rows={[
-            [
-              "File size",
-              fileSize === null ? "Not supplied" : formatByteCount(fileSize),
-            ],
+            ["File size", fileSize === null ? "Not supplied" : formatByteCount(fileSize)],
             ["Line count", `${lineCount} lines`],
             ...(definition.authoring_mode === "design"
               ? ([["Authored in", "Mission Studio · Design"]] as const)
@@ -136,22 +110,11 @@ export function MissionLogicTab({
             ["Source revision", textValue(revision.value)],
             [
               "Availability",
-              <span
-                key="availability"
-                className="inline-flex items-center gap-1.5 text-foreground"
-              >
+              <span key="availability" className="inline-flex items-center gap-1.5 text-foreground">
                 {availabilityState === "local" ? (
-                  <CheckCircleIcon
-                    className="size-4 shrink-0 text-success"
-                    weight="fill"
-                    aria-hidden="true"
-                  />
+                  <CheckCircleIcon className="size-4 shrink-0 text-success" weight="fill" aria-hidden="true" />
                 ) : (
-                  <XCircleIcon
-                    className="size-4 shrink-0 text-muted-foreground"
-                    weight="fill"
-                    aria-hidden="true"
-                  />
+                  <XCircleIcon className="size-4 shrink-0 text-muted-foreground" weight="fill" aria-hidden="true" />
                 )}
                 {availabilityState === "local" ? "Local" : availabilityState}
               </span>,
@@ -161,20 +124,11 @@ export function MissionLogicTab({
               : ([
                   [
                     "Local path",
-                    <span
-                      className="flex min-w-0 items-center gap-2"
-                      key="path"
-                    >
-                      <code
-                        className="min-w-0 flex-1 truncate text-foreground"
-                        title={localPath}
-                      >
+                    <span className="flex min-w-0 items-center gap-2" key="path">
+                      <code className="min-w-0 flex-1 truncate text-foreground" title={localPath}>
                         {localPath}
                       </code>
-                      <MediaPathActions
-                        value={localPath}
-                        copyValue={copyableArtifactPath(sourceArtifact)}
-                      />
+                      <MediaPathActions value={localPath} copyValue={copyableArtifactPath(sourceArtifact)} />
                     </span>,
                   ],
                 ] as const)),

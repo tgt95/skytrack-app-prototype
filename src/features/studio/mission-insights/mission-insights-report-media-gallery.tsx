@@ -1,10 +1,4 @@
-import {
-  FileImageIcon,
-  FileVideoIcon,
-  ListBulletsIcon,
-  PlayIcon,
-  SquaresFourIcon,
-} from "@phosphor-icons/react";
+import { FileImageIcon, FileVideoIcon, ListBulletsIcon, PlayIcon, SquaresFourIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { Badge } from "skytrack-ui/badge";
@@ -25,15 +19,13 @@ import {
 import type { InsightMedia } from "./mission-insights-report-data";
 
 export type MediaFilter = "all" | "images" | "videos" | "detections";
-export type MediaBrowserSelection =
-  "images" | "videos" | "detections" | "other-files";
+export type MediaBrowserSelection = "images" | "videos" | "detections" | "other-files";
 export type MediaViewMode = "grid" | "list";
 
 export function matchesMediaFilter(item: InsightMedia, filter: MediaFilter) {
   if (filter === "images") return item.kind === "image";
   if (filter === "videos") return item.kind === "video";
-  if (filter === "detections")
-    return item.detectionCount > 0 || item.detectionEventsDuringRecording > 0;
+  if (filter === "detections") return item.detectionCount > 0 || item.detectionEventsDuringRecording > 0;
   return true;
 }
 
@@ -88,23 +80,16 @@ export function MediaBrowserFilters({
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.value}>
                     <SidebarMenuButton
-                      size='default'
+                      size="default"
                       isActive={selection === item.value}
                       onClick={() => {
                         onChange(item.value);
                         if (isMobile) setOpenMobile(false);
                       }}
                     >
-                      <item.Icon
-                        className="size-4 shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span className="min-w-0 flex-1 truncate">
-                        {item.label}
-                      </span>
-                      <span className="ml-auto text-xs tabular-nums text-muted-foreground">
-                        {item.count}
-                      </span>
+                      <item.Icon className="size-4 shrink-0" aria-hidden="true" />
+                      <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                      <span className="ml-auto text-xs tabular-nums text-muted-foreground">{item.count}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
@@ -147,17 +132,8 @@ export function MediaFileSearchBar({
       </div>
       <div className="flex items-center justify-end gap-2">
         {showViewMode ? (
-          <Tabs
-            value={viewMode}
-            onValueChange={(value) => onViewModeChange(value as MediaViewMode)}
-            className="w-fit"
-          >
-            <TabsList
-              variant="filled"
-              size="sm"
-              showIndicator={false}
-              aria-label="Media view mode"
-            >
+          <Tabs value={viewMode} onValueChange={(value) => onViewModeChange(value as MediaViewMode)} className="w-fit">
+            <TabsList variant="filled" size="sm" showIndicator={false} aria-label="Media view mode">
               <TabsTab value="grid" aria-label="Grid view" title="Grid view">
                 <SquaresFourIcon aria-hidden="true" />
               </TabsTab>
@@ -190,26 +166,20 @@ export function MediaBrowserFileList({
 }) {
   const recordCount = media.length;
   return (
-    <section
-      className="flex min-h-0 min-w-0 flex-col gap-4 p-6 xl:h-full"
-      aria-label="Media records"
-    >
+    <section className="flex min-h-0 min-w-0 flex-col gap-4 p-6 xl:h-full" aria-label="Media records">
       {searchBar}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
         <p className="m-0 text-xs sub-heading">{recordCount} records</p>
         {recordCount ? (
           <ul
             className={`m-0 grid min-h-0 flex-1 list-none gap-3 overflow-y-auto p-0 ${
-              viewMode === "grid"
-                ? "grid-cols-2 sm:grid-cols-3 content-start"
-                : "grid-cols-1 content-start"
+              viewMode === "grid" ? "grid-cols-2 sm:grid-cols-3 content-start" : "grid-cols-1 content-start"
             }`}
             aria-label="Files"
           >
             {media.map((item) => {
               const selected = item.id === selectedId;
-              const Icon =
-                item.kind === "video" ? FileVideoIcon : FileImageIcon;
+              const Icon = item.kind === "video" ? FileVideoIcon : FileImageIcon;
               const status = mediaStatusLabel(item);
               return (
                 <li key={item.id} className="min-w-0">
@@ -217,9 +187,7 @@ export function MediaBrowserFileList({
                     type="button"
                     aria-pressed={selected}
                     className={`flex h-full min-h-16 w-full cursor-pointer appearance-none items-center gap-3 rounded-(--radius) border px-3 py-3 text-left [font:inherit] transition-colors focus-visible:outline-2 focus-visible:outline-(--ring) focus-visible:outline-offset-2 ${
-                      viewMode === "grid"
-                        ? "flex-col items-start justify-start gap-2"
-                        : "justify-start gap-3"
+                      viewMode === "grid" ? "flex-col items-start justify-start gap-2" : "justify-start gap-3"
                     } ${
                       selected
                         ? "border-primary bg-secondary text-secondary-foreground"
@@ -229,24 +197,15 @@ export function MediaBrowserFileList({
                   >
                     <span
                       className={`relative flex items-center justify-center overflow-hidden rounded-(--radius) border border-border bg-(--muted) ${
-                        viewMode === "grid"
-                          ? "aspect-video w-full"
-                          : "aspect-video w-24 shrink-0"
+                        viewMode === "grid" ? "aspect-video w-full" : "aspect-video w-24 shrink-0"
                       }`}
                     >
                       {item.imageUrl ? (
-                        <img
-                          src={item.imageUrl}
-                          alt=""
-                          aria-hidden="true"
-                          className="size-full object-cover"
-                        />
+                        <img src={item.imageUrl} alt="" aria-hidden="true" className="size-full object-cover" />
                       ) : (
                         <Icon
                           className={
-                            viewMode === "grid"
-                              ? "size-8 text-muted-foreground"
-                              : "size-5 text-muted-foreground"
+                            viewMode === "grid" ? "size-8 text-muted-foreground" : "size-5 text-muted-foreground"
                           }
                           aria-hidden="true"
                         />
@@ -254,11 +213,7 @@ export function MediaBrowserFileList({
                       {item.kind === "video" && item.imageUrl ? (
                         <div className="absolute inset-0 w-full h-full flex items-center justify-center pointer-events-none">
                           <span className="flex items-center justify-center size-7 rounded-full bg-background/90 text-foreground">
-                            <PlayIcon
-                              className="size-4"
-                              aria-hidden="true"
-                              weight="fill"
-                            />
+                            <PlayIcon className="size-4" aria-hidden="true" weight="fill" />
                           </span>
                         </div>
                       ) : null}
@@ -279,9 +234,7 @@ export function MediaBrowserFileList({
                       }`}
                     >
                       <span className="flex w-full min-w-0 items-center justify-between gap-2">
-                        <span className="min-w-0 flex-1 truncate font-medium">
-                          {item.name}
-                        </span>
+                        <span className="min-w-0 flex-1 truncate font-medium">{item.name}</span>
                         {viewMode === "list" && status ? (
                           <Badge
                             className="shrink-0 rounded-(--radius)"
@@ -293,39 +246,24 @@ export function MediaBrowserFileList({
                       </span>
                       <span
                         className={`flex w-full min-w-0 items-center gap-1.5 text-sm text-muted-foreground ${
-                          viewMode === "grid"
-                            ? "flex-wrap gap-y-1"
-                            : "overflow-hidden"
+                          viewMode === "grid" ? "flex-wrap gap-y-1" : "overflow-hidden"
                         }`}
                       >
                         <span className="shrink-0">
-                          {item.kind === "video" &&
-                          item.detectionEventsDuringRecording > 0
+                          {item.kind === "video" && item.detectionEventsDuringRecording > 0
                             ? `${item.detectionEventsDuringRecording} detections`
                             : `${item.detectionCount} detections`}
                         </span>
-                        {viewMode === "list" ? (
-                          <span aria-hidden="true">·</span>
-                        ) : null}
-                        <span
-                          className={
-                            viewMode === "list"
-                              ? "truncate"
-                              : "basis-full break-words"
-                          }
-                        >
+                        {viewMode === "list" ? <span aria-hidden="true">·</span> : null}
+                        <span className={viewMode === "list" ? "truncate" : "basis-full break-words"}>
                           {mediaSourceLabel(item)}
                         </span>
                         {viewMode === "list" && item.captureTime !== null ? (
-                          <span className="shrink-0 ml-auto">
-                            +{item.captureTime.toFixed(1)} s
-                          </span>
+                          <span className="shrink-0 ml-auto">+{item.captureTime.toFixed(1)} s</span>
                         ) : null}
                       </span>
                       {viewMode === "grid" && item.captureTime !== null ? (
-                        <span className="text-xs text-muted-foreground mt-1">
-                          +{item.captureTime.toFixed(1)} s
-                        </span>
+                        <span className="text-xs text-muted-foreground mt-1">+{item.captureTime.toFixed(1)} s</span>
                       ) : null}
                     </span>
                   </button>
@@ -334,9 +272,7 @@ export function MediaBrowserFileList({
             })}
           </ul>
         ) : (
-          <p className="m-0 py-6 text-sm text-muted-foreground">
-            {emptyMessage}
-          </p>
+          <p className="m-0 py-6 text-sm text-muted-foreground">{emptyMessage}</p>
         )}
       </div>
     </section>

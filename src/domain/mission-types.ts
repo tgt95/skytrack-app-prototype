@@ -1,6 +1,6 @@
 /* Core Mission Studio domain types, defaults, and shared model helpers. */
-import type { MissionZoneKind, ZoneTool } from './mission-zone-types'
-export { isZoneTool, zoneKindForTool, zoneKindOf, type MissionZoneKind, type ZoneTool } from './mission-zone-types'
+import type { MissionZoneKind, ZoneTool } from "./mission-zone-types";
+export { isZoneTool, zoneKindForTool, zoneKindOf, type MissionZoneKind, type ZoneTool } from "./mission-zone-types";
 
 export interface EnuPoint {
   x: number;
@@ -95,8 +95,7 @@ export const DEFAULT_MISSION_ORIGIN: GeoOrigin = {
   lng: -117.1645,
 };
 
-export type CameraActionKind =
-  "photo" | "video-start" | "video-stop" | "lidar-scan" | "gimbal-angle";
+export type CameraActionKind = "photo" | "video-start" | "video-stop" | "lidar-scan" | "gimbal-angle";
 
 export interface ReconFlightSettings {
   enabled: boolean;
@@ -138,7 +137,9 @@ export interface WaypointAction {
   kind: CameraActionKind;
   label: string;
   /** Legacy per-action pitch, retained when hydrating older snapshots. */
-  gimbalPitchDeg?: number; gimbalRollDeg?: number; gimbalYawDeg?: number;
+  gimbalPitchDeg?: number;
+  gimbalRollDeg?: number;
+  gimbalYawDeg?: number;
 }
 
 export type AIWorkflowActionKind = "camera-trigger" | "spray";
@@ -211,9 +212,7 @@ export function getAreaFlightAltitudeM(
 ): number {
   const baseAltitudeM = Math.max(0, area.baseAltM ?? 0);
   if (worldType === "2D") {
-    return (
-      area.reconnaissance?.altitudeM ?? DEFAULT_RECON_FLIGHT_SETTINGS.altitudeM
-    );
+    return area.reconnaissance?.altitudeM ?? DEFAULT_RECON_FLIGHT_SETTINGS.altitudeM;
   }
   return Math.max(baseAltitudeM, takeoffAltitudeM);
 }
@@ -323,45 +322,24 @@ export function safetyModeOf(mission: StudioMission): SafetyMode {
   return mission.safetyMode ?? "obstacle";
 }
 
-export function windEnvironmentOf(
-  mission: Pick<StudioMission, "windEnvironment">,
-): WindEnvironmentSettings {
+export function windEnvironmentOf(mission: Pick<StudioMission, "windEnvironment">): WindEnvironmentSettings {
   return mission.windEnvironment ?? DEFAULT_WIND_ENVIRONMENT;
 }
 
-export function normalizeWindEnvironment(
-  value: unknown,
-): WindEnvironmentSettings {
+export function normalizeWindEnvironment(value: unknown): WindEnvironmentSettings {
   if (typeof value !== "object" || value === null) {
     return { ...DEFAULT_WIND_ENVIRONMENT };
   }
   const raw = value as Partial<WindEnvironmentSettings>;
-  const bounded = (
-    candidate: unknown,
-    fallback: number,
-    min: number,
-    max: number,
-  ) =>
-    typeof candidate === "number" && Number.isFinite(candidate)
-      ? Math.min(max, Math.max(min, candidate))
-      : fallback;
+  const bounded = (candidate: unknown, fallback: number, min: number, max: number) =>
+    typeof candidate === "number" && Number.isFinite(candidate) ? Math.min(max, Math.max(min, candidate)) : fallback;
   return {
     enabled: raw.enabled === true,
     controlBy: raw.controlBy === "force" ? "force" : "equivalent-speed",
     forceN: bounded(raw.forceN, DEFAULT_WIND_ENVIRONMENT.forceN, 0, 20),
     speedMS: bounded(raw.speedMS, DEFAULT_WIND_ENVIRONMENT.speedMS, 0, 20),
-    azimuthDeg: bounded(
-      raw.azimuthDeg,
-      DEFAULT_WIND_ENVIRONMENT.azimuthDeg,
-      0,
-      360,
-    ),
-    elevationDeg: bounded(
-      raw.elevationDeg,
-      DEFAULT_WIND_ENVIRONMENT.elevationDeg,
-      -90,
-      90,
-    ),
+    azimuthDeg: bounded(raw.azimuthDeg, DEFAULT_WIND_ENVIRONMENT.azimuthDeg, 0, 360),
+    elevationDeg: bounded(raw.elevationDeg, DEFAULT_WIND_ENVIRONMENT.elevationDeg, -90, 90),
   };
 }
 
@@ -373,13 +351,7 @@ export interface VehicleSpec {
   note: string;
 }
 
-export const WORLDS = [
-  "Blank space",
-  "Courtyard block",
-  "Rooftop pad",
-  "Rolling hills",
-  "Mountain ridge",
-] as const;
+export const WORLDS = ["Blank space", "Courtyard block", "Rooftop pad", "Rolling hills", "Mountain ridge"] as const;
 
 export const VEHICLES: VehicleSpec[] = [
   {
@@ -431,9 +403,7 @@ export function uid(prefix: string): string {
 
 /** Rebuild nested Recon settings from supported fields so old snapshots cannot
     keep exporting removed or unknown options such as `gridAngleDeg`. */
-export function canonicalizeReconSettings<
-  T extends { reconnaissance?: ReconFlightSettings },
->(item: T): T {
+export function canonicalizeReconSettings<T extends { reconnaissance?: ReconFlightSettings }>(item: T): T {
   const canonical = { ...item };
   const reconnaissance = reconSettingsFrom(item.reconnaissance);
   if (reconnaissance) canonical.reconnaissance = reconnaissance;
@@ -469,8 +439,10 @@ export function actionLabel(kind: CameraActionKind): string {
       return "Camera Start recording";
     case "video-stop":
       return "Camera Stop recording";
-    case "lidar-scan": return "LiDAR scan";
-    case "gimbal-angle": return "Gimbal angle";
+    case "lidar-scan":
+      return "LiDAR scan";
+    case "gimbal-angle":
+      return "Gimbal angle";
   }
 }
 
@@ -483,51 +455,17 @@ export function reconSettingsFrom(
 ): ReconFlightSettings | undefined {
   if (typeof value !== "object" || value === null) return undefined;
   const raw = value as Partial<ReconFlightSettings>;
-  const bounded = (
-    candidate: unknown,
-    fallback: number,
-    min: number,
-    max: number,
-  ) =>
-    typeof candidate === "number" && Number.isFinite(candidate)
-      ? Math.min(max, Math.max(min, candidate))
-      : fallback;
+  const bounded = (candidate: unknown, fallback: number, min: number, max: number) =>
+    typeof candidate === "number" && Number.isFinite(candidate) ? Math.min(max, Math.max(min, candidate)) : fallback;
   return {
     enabled: typeof raw.enabled === "boolean" ? raw.enabled : enabledFallback,
-    altitudeM: bounded(
-      raw.altitudeM,
-      DEFAULT_RECON_FLIGHT_SETTINGS.altitudeM,
-      2,
-      500,
-    ),
-    frontOverlapPct: bounded(
-      raw.frontOverlapPct,
-      DEFAULT_RECON_FLIGHT_SETTINGS.frontOverlapPct,
-      0,
-      95,
-    ),
-    sideOverlapPct: bounded(
-      raw.sideOverlapPct,
-      DEFAULT_RECON_FLIGHT_SETTINGS.sideOverlapPct,
-      0,
-      95,
-    ),
-    gimbalPitchDeg: bounded(
-      raw.gimbalPitchDeg,
-      DEFAULT_RECON_FLIGHT_SETTINGS.gimbalPitchDeg,
-      -90,
-      0,
-    ),
-    flightSpeedMS: bounded(
-      raw.flightSpeedMS,
-      DEFAULT_RECON_FLIGHT_SETTINGS.flightSpeedMS,
-      0.5,
-      20,
-    ),
+    altitudeM: bounded(raw.altitudeM, DEFAULT_RECON_FLIGHT_SETTINGS.altitudeM, 2, 500),
+    frontOverlapPct: bounded(raw.frontOverlapPct, DEFAULT_RECON_FLIGHT_SETTINGS.frontOverlapPct, 0, 95),
+    sideOverlapPct: bounded(raw.sideOverlapPct, DEFAULT_RECON_FLIGHT_SETTINGS.sideOverlapPct, 0, 95),
+    gimbalPitchDeg: bounded(raw.gimbalPitchDeg, DEFAULT_RECON_FLIGHT_SETTINGS.gimbalPitchDeg, -90, 0),
+    flightSpeedMS: bounded(raw.flightSpeedMS, DEFAULT_RECON_FLIGHT_SETTINGS.flightSpeedMS, 0.5, 20),
     flightPattern: raw.flightPattern === "double" ? "double" : "single",
     terrainAwareness:
-      typeof raw.terrainAwareness === "boolean"
-        ? raw.terrainAwareness
-        : DEFAULT_RECON_FLIGHT_SETTINGS.terrainAwareness,
+      typeof raw.terrainAwareness === "boolean" ? raw.terrainAwareness : DEFAULT_RECON_FLIGHT_SETTINGS.terrainAwareness,
   };
 }

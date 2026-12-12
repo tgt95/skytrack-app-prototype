@@ -1,14 +1,6 @@
-import {
-  DB_KEY,
-  loadProjects,
-  saveProjects,
-} from "@/features/library/database/store";
+import { DB_KEY, loadProjects, saveProjects } from "@/features/library/database/store";
 import { STORAGE_KEYS } from "@/shared/storage-keys";
-import {
-  DRONE_DB_KEY,
-  loadDroneProfiles,
-  saveDroneProfiles,
-} from "@/features/library/database/drone-store";
+import { DRONE_DB_KEY, loadDroneProfiles, saveDroneProfiles } from "@/features/library/database/drone-store";
 import {
   loadWorkspaceResources,
   saveWorkspaceResources,
@@ -26,12 +18,7 @@ import {
   saveMapDataAsset,
 } from "@/features/library/database/world-map-data-store";
 import type { MapDataAsset } from "@/features/library/database/world-map-data-store";
-import {
-  isSeedWorkspace,
-  removeWorkspaceFromRegistry,
-  WORKSPACES,
-  WORKSPACES_STORAGE_KEY,
-} from "./workspace-data";
+import { isSeedWorkspace, removeWorkspaceFromRegistry, WORKSPACES, WORKSPACES_STORAGE_KEY } from "./workspace-data";
 
 const STORAGE_KEYS_TO_RESTORE = [
   DB_KEY,
@@ -44,9 +31,7 @@ const STORAGE_KEYS_TO_RESTORE = [
 type StoredAsset<T> = { id: string; asset: T };
 
 function captureStorage(): Map<string, string | null> {
-  return new Map(
-    STORAGE_KEYS_TO_RESTORE.map((key) => [key, localStorage.getItem(key)]),
-  );
+  return new Map(STORAGE_KEYS_TO_RESTORE.map((key) => [key, localStorage.getItem(key)]));
 }
 
 function restoreStorage(snapshot: Map<string, string | null>): void {
@@ -79,12 +64,9 @@ export async function deleteWorkspace(id: string) {
   const droneProfiles = loadDroneProfiles();
   const resources = loadWorkspaceResources();
   const worlds = resources.worlds.filter(
-    (world) =>
-      world.workspaceId === id && world.glbAssetId?.startsWith("world-glb-"),
+    (world) => world.workspaceId === id && world.glbAssetId?.startsWith("world-glb-"),
   );
-  const mapDatasets = resources.mapDatasets.filter(
-    (dataset) => dataset.workspaceId === id && dataset.mapDataAssetId,
-  );
+  const mapDatasets = resources.mapDatasets.filter((dataset) => dataset.workspaceId === id && dataset.mapDataAssetId);
 
   const worldAssets: StoredAsset<WorldGlbAsset>[] = [];
   for (const world of worlds) {
@@ -107,23 +89,15 @@ export async function deleteWorkspace(id: string) {
 
     if (
       !saveProjects(projects.filter((project) => project.workspaceId !== id)) ||
-      !saveDroneProfiles(
-        droneProfiles.filter((profile) => profile.workspaceId !== id),
-      ) ||
+      !saveDroneProfiles(droneProfiles.filter((profile) => profile.workspaceId !== id)) ||
       !saveWorkspaceResources({
         ...resources,
         worlds: resources.worlds.filter((world) => world.workspaceId !== id),
-        mapDatasets: resources.mapDatasets.filter(
-          (dataset) => dataset.workspaceId !== id,
-        ),
-        aiModels: resources.aiModels.filter(
-          (model) => model.workspaceId !== id,
-        ),
+        mapDatasets: resources.mapDatasets.filter((dataset) => dataset.workspaceId !== id),
+        aiModels: resources.aiModels.filter((model) => model.workspaceId !== id),
       })
     ) {
-      throw new Error(
-        "Workspace data could not be removed from browser storage.",
-      );
+      throw new Error("Workspace data could not be removed from browser storage.");
     }
     localStorage.removeItem(STORAGE_KEYS.legacyDroneProfiles);
 

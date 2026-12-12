@@ -43,12 +43,7 @@ export function DesignPanelTabs({
           </TabsTab>
         </TabsList>
       </Tabs>
-      {!previewView ? (
-        <AIModelManagerControl
-          open={aiModelsOpen}
-          onOpenChange={onAIModelsOpenChange}
-        />
-      ) : null}
+      {!previewView ? <AIModelManagerControl open={aiModelsOpen} onOpenChange={onAIModelsOpenChange} /> : null}
     </div>
   );
 }

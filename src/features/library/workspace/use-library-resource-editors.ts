@@ -20,11 +20,9 @@ type AIModelPackageInput = {
 };
 
 export function useLibraryResourceEditors() {
-  const [droneEditor, setDroneEditor] =
-    useState<LibraryResourceEditor<WorkspaceDroneProfile>>(null);
+  const [droneEditor, setDroneEditor] = useState<LibraryResourceEditor<WorkspaceDroneProfile>>(null);
   const [deleteDroneId, setDeleteDroneId] = useState<string | null>(null);
-  const [worldEditor, setWorldEditor] =
-    useState<LibraryResourceEditor<WorkspaceWorldRecord>>(null);
+  const [worldEditor, setWorldEditor] = useState<LibraryResourceEditor<WorkspaceWorldRecord>>(null);
   const [deleteWorldId, setDeleteWorldId] = useState<string | null>(null);
   const [importModelOpen, setImportModelOpen] = useState(false);
   const [deleteModelId, setDeleteModelId] = useState<string | null>(null);
@@ -75,16 +73,9 @@ export function createLibraryResourceEditorActions({
   deleteDroneReferences: readonly MissionReference[];
   deleteWorldReferences: readonly MissionReference[];
   modelToDelete: WorkspaceAIModelRecord | null;
-  persistDroneProfile: (
-    profile: WorkspaceDroneProfile,
-    mode: "create" | "edit",
-    originalName?: string,
-  ) => boolean;
+  persistDroneProfile: (profile: WorkspaceDroneProfile, mode: "create" | "edit", originalName?: string) => boolean;
   removeDroneProfile: (id: string) => boolean;
-  persistWorldProfile: (
-    profile: WorkspaceWorldRecord,
-    mode: "create" | "edit",
-  ) => boolean;
+  persistWorldProfile: (profile: WorkspaceWorldRecord, mode: "create" | "edit") => boolean;
   removeWorldProfile: (id: string) => boolean;
   persistAIModel: (model: AIModelPackageInput) => boolean;
   removeAIModel: (id: string) => boolean;
@@ -97,10 +88,7 @@ export function createLibraryResourceEditorActions({
 }) {
   const saveDroneProfile = (profile: WorkspaceDroneProfile) => {
     if (!droneEditor) return;
-    if (
-      persistDroneProfile(profile, droneEditor.mode, droneEditor.profile.name)
-    )
-      closeDroneEditor();
+    if (persistDroneProfile(profile, droneEditor.mode, droneEditor.profile.name)) closeDroneEditor();
   };
 
   const deleteDrone = () => {

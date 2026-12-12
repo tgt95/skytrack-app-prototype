@@ -142,18 +142,10 @@ export default function StudioSceneViewport({
         />
       ) : null}
       {simActive && lidarOn && plan ? (
-        <LidarPreview
-          plan={plan}
-          clockRef={simClockRef}
-          reducedMotion={reducedMotion}
-        />
+        <LidarPreview plan={plan} clockRef={simClockRef} reducedMotion={reducedMotion} />
       ) : null}
       {drawing && stageIsDesign && !toolIsArea ? (
-        <DrawingAltitudeRuler
-          value={drawingAltM}
-          onCommit={onDrawingAltitudeCommit}
-          onAnnounce={onAnnounce}
-        />
+        <DrawingAltitudeRuler value={drawingAltM} onCommit={onDrawingAltitudeCommit} onAnnounce={onAnnounce} />
       ) : null}
       <StudioMapControls
         worldType={mission.worldType}

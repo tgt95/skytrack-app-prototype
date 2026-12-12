@@ -6,13 +6,7 @@ import {
   NumberFieldIncrement,
   NumberFieldInput,
 } from "skytrack-ui/number-field";
-import {
-  Slider,
-  SliderControl,
-  SliderIndicator,
-  SliderThumb,
-  SliderTrack,
-} from "skytrack-ui/slider";
+import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "skytrack-ui/slider";
 import { Switch, SwitchThumb } from "skytrack-ui/switch";
 import type { SimSettings } from "./simulation-types";
 import { InspectorField } from "@/features/design/controls/inspector-field";
@@ -25,12 +19,7 @@ export interface SimulationSettingsFormProps {
   maxSeq?: number;
 }
 
-export function SimulationSettingsForm({
-  settings,
-  onChange,
-  onClose,
-  maxSeq = 99,
-}: SimulationSettingsFormProps) {
+export function SimulationSettingsForm({ settings, onChange, onClose, maxSeq = 99 }: SimulationSettingsFormProps) {
   return (
     <div className="flex flex-col gap-3">
       <InspectorField label="Run times" labelId="ms-sim-run-times-label">
@@ -49,13 +38,9 @@ export function SimulationSettingsForm({
             }}
           >
             <NumberFieldGroup size="sm" className="w-full">
-              <NumberFieldDecrement aria-label="Decrease run times">
-                −
-              </NumberFieldDecrement>
+              <NumberFieldDecrement aria-label="Decrease run times">−</NumberFieldDecrement>
               <NumberFieldInput size="sm" aria-label="Run times" />
-              <NumberFieldIncrement aria-label="Increase run times">
-                +
-              </NumberFieldIncrement>
+              <NumberFieldIncrement aria-label="Increase run times">+</NumberFieldIncrement>
             </NumberFieldGroup>
           </NumberField>
           <p className="ms-hint m-0 text-xs text-muted-foreground leading-[1.5]">Enter 1–20.</p>
@@ -73,8 +58,7 @@ export function SimulationSettingsForm({
           step={0.25}
           onValueChange={(v: number | readonly number[]) => {
             const first = typeof v === "number" ? v : v[0];
-            if (typeof first === "number")
-              onChange({ ...settings, speedFactor: first });
+            if (typeof first === "number") onChange({ ...settings, speedFactor: first });
           }}
         >
           <SliderControl>
@@ -85,10 +69,7 @@ export function SimulationSettingsForm({
           </SliderControl>
         </Slider>
       </InspectorField>
-      <InspectorField
-        label="Reduced motion"
-        labelId="ms-sim-reduced-motion-label"
-      >
+      <InspectorField label="Reduced motion" labelId="ms-sim-reduced-motion-label">
         <label
           className="flex w-100/2 max-w-50 items-center gap-2 text-[0.8125rem] cursor-pointer"
           data-testid="ms-switchrow"
@@ -96,9 +77,7 @@ export function SimulationSettingsForm({
           <Switch
             checked={settings.reducedMotion}
             size="sm"
-            onCheckedChange={(v: boolean) =>
-              onChange({ ...settings, reducedMotion: v })
-            }
+            onCheckedChange={(v: boolean) => onChange({ ...settings, reducedMotion: v })}
             aria-label="Reduced motion"
           >
             <SwitchThumb />
@@ -106,10 +85,7 @@ export function SimulationSettingsForm({
           Step vehicle, no camera glide
         </label>
       </InspectorField>
-      <InspectorField
-        label="Inject failure at waypoint (0 = none)"
-        labelId="ms-sim-failure-label"
-      >
+      <InspectorField label="Inject failure at waypoint (0 = none)" labelId="ms-sim-failure-label">
         <div className="w-100/2 max-w-50">
           <NumberField
             value={settings.mockFailureAtSeq}
@@ -120,21 +96,14 @@ export function SimulationSettingsForm({
               if (v !== null)
                 onChange({
                   ...settings,
-                  mockFailureAtSeq: Math.min(
-                    maxSeq,
-                    Math.max(0, Math.round(v)),
-                  ),
+                  mockFailureAtSeq: Math.min(maxSeq, Math.max(0, Math.round(v))),
                 });
             }}
           >
             <NumberFieldGroup size="sm" className="w-full">
-              <NumberFieldDecrement aria-label="Decrease failure waypoint">
-                −
-              </NumberFieldDecrement>
+              <NumberFieldDecrement aria-label="Decrease failure waypoint">−</NumberFieldDecrement>
               <NumberFieldInput size="sm" aria-label="Failure waypoint" />
-              <NumberFieldIncrement aria-label="Increase failure waypoint">
-                +
-              </NumberFieldIncrement>
+              <NumberFieldIncrement aria-label="Increase failure waypoint">+</NumberFieldIncrement>
             </NumberFieldGroup>
           </NumberField>
         </div>

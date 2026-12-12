@@ -1,9 +1,4 @@
-import {
-  useRef,
-  type ComponentProps,
-  type KeyboardEvent,
-  type PointerEvent,
-} from "react";
+import { useRef, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
 import DesignPanel, { ZoneDraftPanel } from "@/features/design/design-panel";
 import RouteDraftPanel from "@/features/design/drawing/route-draft-panel";
 import { AIModelPickerPanel } from "@/features/design/panels/ai-model-picker-panel";
@@ -22,13 +17,9 @@ const INSPECTOR_RESIZE_STEP = 24;
 
 function availableInspectorWidth(): number {
   const body = document.querySelector<HTMLElement>('[data-testid="ms-body"]');
-  const rail = document.querySelector<HTMLElement>(
-    'aside[aria-label="Mission navigation and tools"]',
-  );
+  const rail = document.querySelector<HTMLElement>('aside[aria-label="Mission navigation and tools"]');
   return (
-    (body?.clientWidth ??
-      document.documentElement.clientWidth ??
-      window.innerWidth) -
+    (body?.clientWidth ?? document.documentElement.clientWidth ?? window.innerWidth) -
     (rail?.getBoundingClientRect().width ?? 56) -
     MIN_MAP_WIDTH
   );
@@ -36,17 +27,11 @@ function availableInspectorWidth(): number {
 
 function maxInspectorWidth(extraPanelWidth: number): number {
   const availableWidth = availableInspectorWidth() - extraPanelWidth;
-  return Math.max(
-    MIN_INSPECTOR_WIDTH,
-    Math.min(MAX_INSPECTOR_WIDTH, Math.round(availableWidth)),
-  );
+  return Math.max(MIN_INSPECTOR_WIDTH, Math.min(MAX_INSPECTOR_WIDTH, Math.round(availableWidth)));
 }
 
 function clampInspectorWidth(width: number, extraPanelWidth = 0): number {
-  const maxWidth = Math.max(
-    MIN_INSPECTOR_WIDTH,
-    maxInspectorWidth(extraPanelWidth),
-  );
+  const maxWidth = Math.max(MIN_INSPECTOR_WIDTH, maxInspectorWidth(extraPanelWidth));
   return Math.round(Math.min(maxWidth, Math.max(MIN_INSPECTOR_WIDTH, width)));
 }
 
@@ -85,16 +70,9 @@ export default function StudioInspector({
   } | null>(null);
   const compactViewport = window.matchMedia("(max-width: 61.25rem)").matches;
   const modelPickerVisible =
-    stageIsDesign &&
-    !design.previewView &&
-    !routeDraftActive &&
-    !zoneDraftActive &&
-    design.aiModelsOpen;
+    stageIsDesign && !design.previewView && !routeDraftActive && !zoneDraftActive && design.aiModelsOpen;
   const extraPanelWidth = modelPickerVisible
-    ? Math.min(
-        AI_MODEL_PANEL_WIDTH,
-        Math.max(0, availableInspectorWidth() - MIN_INSPECTOR_WIDTH),
-      )
+    ? Math.min(AI_MODEL_PANEL_WIDTH, Math.max(0, availableInspectorWidth() - MIN_INSPECTOR_WIDTH))
     : 0;
   const defaultInspectorWidth =
     !compactViewport && stageIsDesign && codeView && !routeDraftActive
@@ -108,9 +86,7 @@ export default function StudioInspector({
       : clampInspectorWidth(inspectorWidth, extraPanelWidth);
   const aiModelPanelWidth = extraPanelWidth;
   const customFlexBasis =
-    !compactViewport && (inspectorWidth !== null || modelPickerVisible)
-      ? `${currentInspectorWidth}px`
-      : undefined;
+    !compactViewport && (inspectorWidth !== null || modelPickerVisible) ? `${currentInspectorWidth}px` : undefined;
 
   const onResizePointerDown = (event: PointerEvent<HTMLDivElement>) => {
     const bounds = inspectorRef.current?.getBoundingClientRect();
@@ -128,10 +104,7 @@ export default function StudioInspector({
     const activeDrag = resizePointer.current;
     if (!activeDrag || activeDrag.pointerId !== event.pointerId) return;
     onInspectorWidthChange(
-      clampInspectorWidth(
-        activeDrag.startWidth + activeDrag.startX - event.clientX,
-        extraPanelWidth,
-      ),
+      clampInspectorWidth(activeDrag.startWidth + activeDrag.startX - event.clientX, extraPanelWidth),
     );
   };
 
@@ -145,9 +118,7 @@ export default function StudioInspector({
 
   const onResizeKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const currentWidth =
-      (inspectorWidth === null
-        ? null
-        : clampInspectorWidth(inspectorWidth, extraPanelWidth)) ??
+      (inspectorWidth === null ? null : clampInspectorWidth(inspectorWidth, extraPanelWidth)) ??
       inspectorRef.current?.getBoundingClientRect().width ??
       400;
     const widthChange =
@@ -162,9 +133,7 @@ export default function StudioInspector({
               : null;
     if (widthChange === null) return;
     event.preventDefault();
-    onInspectorWidthChange(
-      clampInspectorWidth(currentWidth + widthChange, extraPanelWidth),
-    );
+    onInspectorWidthChange(clampInspectorWidth(currentWidth + widthChange, extraPanelWidth));
   };
 
   if (!visible) return null;
@@ -210,10 +179,7 @@ export default function StudioInspector({
         aria-label="Resize inspector panel"
         aria-orientation="vertical"
         aria-valuemin={MIN_INSPECTOR_WIDTH}
-        aria-valuemax={clampInspectorWidth(
-          MAX_INSPECTOR_WIDTH,
-          extraPanelWidth,
-        )}
+        aria-valuemax={clampInspectorWidth(MAX_INSPECTOR_WIDTH, extraPanelWidth)}
         aria-valuenow={Math.round(currentInspectorWidth)}
         aria-valuetext={`${Math.round(currentInspectorWidth)} pixels wide`}
         tabIndex={0}

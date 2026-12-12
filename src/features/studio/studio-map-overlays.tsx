@@ -68,8 +68,7 @@ export default function StudioMapOverlays({
   if (appTab !== "plan") {
     const title = appTab === "fly" ? "Fly" : "Report";
     const testId = "ms-fly-placeholder";
-    const description =
-      appTab === "fly" ? "Flight monitoring" : "Mission reports";
+    const description = appTab === "fly" ? "Flight monitoring" : "Mission reports";
     const isReport = appTab === "report";
     return (
       <div
@@ -89,18 +88,13 @@ export default function StudioMapOverlays({
           data-testid={isReport ? "ms-report" : testId}
         >
           {isReport ? (
-            <SimulationReportTable
-              onSubpageChange={onReportSubpageChange}
-              onOpenMissionDesign={onOpenMissionDesign}
-            />
+            <SimulationReportTable onSubpageChange={onReportSubpageChange} onOpenMissionDesign={onOpenMissionDesign} />
           ) : (
             <>
               <h2 className="h4 m-0" data-testid="ms-placeholder-title">
                 {title}
               </h2>
-              <p className="ms-hint m-0 text-xs text-muted-foreground leading-[1.5]">
-                {description}
-              </p>
+              <p className="ms-hint m-0 text-xs text-muted-foreground leading-[1.5]">{description}</p>
             </>
           )}
         </section>
@@ -122,8 +116,7 @@ export default function StudioMapOverlays({
           value={[stage]}
           onValueChange={(next: string[]) => {
             const first = next[0];
-            if (first === "design" || first === "simulation")
-              onStageChange(first);
+            if (first === "design" || first === "simulation") onStageChange(first);
           }}
           aria-label="Mission stage"
         >
@@ -134,11 +127,7 @@ export default function StudioMapOverlays({
             aria-current={stage === "design" ? "step" : undefined}
             data-active={stage === "design" ? "" : undefined}
           >
-            <span
-              className={stageNumberClassName}
-              data-active={stage === "design" ? "" : undefined}
-              aria-hidden="true"
-            >
+            <span className={stageNumberClassName} data-active={stage === "design" ? "" : undefined} aria-hidden="true">
               1
             </span>
             <span className="ms-stage-label">Design</span>
@@ -180,17 +169,9 @@ export default function StudioMapOverlays({
                       tabIndex={0}
                       onClick={(event) => {
                         event.preventDefault();
-                        onAnnounce(
-                          `Simulation locked. ${
-                            gate.reason ?? "Mission is not valid."
-                          }`,
-                        );
+                        onAnnounce(`Simulation locked. ${gate.reason ?? "Mission is not valid."}`);
                       }}
-                      title={
-                        gate.reason
-                          ? `Simulation locked — ${gate.reason}`
-                          : "Simulation locked"
-                      }
+                      title={gate.reason ? `Simulation locked — ${gate.reason}` : "Simulation locked"}
                     />
                   }
                 >
@@ -207,9 +188,7 @@ export default function StudioMapOverlays({
                   <TooltipPositioner side="bottom" sideOffset={8}>
                     <TooltipPopup>
                       <TooltipArrow />
-                      {gate.reason
-                        ? `Simulation locked — ${gate.reason}`
-                        : "Simulation locked"}
+                      {gate.reason ? `Simulation locked — ${gate.reason}` : "Simulation locked"}
                     </TooltipPopup>
                   </TooltipPositioner>
                 </TooltipPortal>
@@ -224,16 +203,9 @@ export default function StudioMapOverlays({
           role="status"
           data-testid="ms-drawbar"
         >
-          <div
-            className=" flex items-center gap-3 min-w-0 text-muted-foreground"
-            data-testid="ms-drawbar-copy"
-          >
+          <div className=" flex items-center gap-3 min-w-0 text-muted-foreground" data-testid="ms-drawbar-copy">
             {tool === "avoid" ? (
-              <Toolbar
-                orientation="horizontal"
-                aria-label="Exclusion-zone footprint shape"
-                className="flex-[0_0_auto]"
-              >
+              <Toolbar orientation="horizontal" aria-label="Exclusion-zone footprint shape" className="flex-[0_0_auto]">
                 <ToolbarGroup>
                   <ToolbarButton
                     type="button"
@@ -243,11 +215,7 @@ export default function StudioMapOverlays({
                     disabled={pendingCount > 0}
                     onClick={() => onPendingShapeChange("polygon")}
                   >
-                    <AreaIcon
-                      aria-hidden="true"
-                      className="w-4 h-4 fill-[currentColor] stroke-none"
-                    />{" "}
-                    Polygon
+                    <AreaIcon aria-hidden="true" className="w-4 h-4 fill-[currentColor] stroke-none" /> Polygon
                   </ToolbarButton>
                   <ToolbarButton
                     type="button"

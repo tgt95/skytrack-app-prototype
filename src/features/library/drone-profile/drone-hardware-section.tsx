@@ -1,9 +1,6 @@
 import { PlusIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
-import type {
-  DroneHardwareComponent,
-  DroneHardwareSpecification,
-} from "@/features/library/database/drone-store";
+import type { DroneHardwareComponent, DroneHardwareSpecification } from "@/features/library/database/drone-store";
 import { DroneComponentRow } from "./drone-component-row";
 
 export function DroneHardwareSection({
@@ -18,10 +15,7 @@ export function DroneHardwareSection({
   components: DroneHardwareComponent[];
   onAddComponent: () => void;
   onRemoveComponent: (componentId: string) => void;
-  onPatchComponent: (
-    componentId: string,
-    patch: Partial<DroneHardwareComponent>,
-  ) => void;
+  onPatchComponent: (componentId: string, patch: Partial<DroneHardwareComponent>) => void;
   onAddSpecification: (componentId: string) => void;
   onPatchSpecification: (
     componentId: string,
@@ -31,24 +25,17 @@ export function DroneHardwareSection({
   onRemoveSpecification: (componentId: string, specificationId: string) => void;
 }) {
   return (
-    <section
-      className="ms-drone-form-section flex flex-col gap-3"
-      aria-labelledby="ms-drone-hardware-title"
-    >
+    <section className="ms-drone-form-section flex flex-col gap-3" aria-labelledby="ms-drone-hardware-title">
       <div
         className="ms-drone-section-heading flex flex-col gap-0.75 items-center justify-between [@media_(max-width:_45rem)]:items-start"
         data-testid="ms-drone-components-heading"
       >
         <div>
-          <h2
-            id="ms-drone-hardware-title"
-            className="heading m-0 text-sm font-semibold"
-          >
+          <h2 id="ms-drone-hardware-title" className="heading m-0 text-sm font-semibold">
             Hardware components
           </h2>
           <p className="m-0 text-muted-foreground text-xs leading-[1.5]">
-            Track subsystem, part identity, specifications, installation state,
-            and source. Unknown details stay blank.
+            Track subsystem, part identity, specifications, installation state, and source. Unknown details stay blank.
           </p>
         </div>
         <Button size="sm" variant="outline" onClick={onAddComponent}>
@@ -60,10 +47,7 @@ export function DroneHardwareSection({
           No hardware components added.
         </p>
       ) : (
-        <div
-          className=" flex flex-col gap-2"
-          data-testid="ms-drone-component-list"
-        >
+        <div className=" flex flex-col gap-2" data-testid="ms-drone-component-list">
           {components.map((component, index) => (
             <DroneComponentRow
               key={component.id}
@@ -75,9 +59,7 @@ export function DroneHardwareSection({
               onPatchSpecification={(specificationId, patch) =>
                 onPatchSpecification(component.id, specificationId, patch)
               }
-              onRemoveSpecification={(specificationId) =>
-                onRemoveSpecification(component.id, specificationId)
-              }
+              onRemoveSpecification={(specificationId) => onRemoveSpecification(component.id, specificationId)}
             />
           ))}
         </div>

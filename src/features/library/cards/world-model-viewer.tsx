@@ -1,16 +1,9 @@
-import {
-  ArrowCounterClockwiseIcon,
-  HandIcon,
-  MinusIcon,
-  PlusIcon,
-} from "@phosphor-icons/react";
+import { ArrowCounterClockwiseIcon, HandIcon, MinusIcon, PlusIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "skytrack-ui/button";
 
 type PreviewStatus = "loading" | "ready" | "error" | "unavailable";
-type OrbitControlsInstance = InstanceType<
-  typeof import("three/addons/controls/OrbitControls.js").OrbitControls
->;
+type OrbitControlsInstance = InstanceType<typeof import("three/addons/controls/OrbitControls.js").OrbitControls>;
 
 function disposeModel(root: import("three").Object3D): void {
   const disposedTextures = new Set<import("three").Texture>();
@@ -18,16 +11,10 @@ function disposeModel(root: import("three").Object3D): void {
     if (!(object as import("three").Mesh).isMesh) return;
     const mesh = object as import("three").Mesh;
     mesh.geometry?.dispose();
-    const materials = Array.isArray(mesh.material)
-      ? mesh.material
-      : [mesh.material];
+    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     for (const material of materials) {
       for (const value of Object.values(material)) {
-        if (
-          !value ||
-          typeof value !== "object" ||
-          !(value as import("three").Texture).isTexture
-        ) {
+        if (!value || typeof value !== "object" || !(value as import("three").Texture).isTexture) {
           continue;
         }
         const texture = value as import("three").Texture;
@@ -40,21 +27,13 @@ function disposeModel(root: import("three").Object3D): void {
   });
 }
 
-export function WorldModelViewer({
-  assetId,
-  worldName,
-}: {
-  assetId?: string;
-  worldName: string;
-}) {
+export function WorldModelViewer({ assetId, worldName }: { assetId?: string; worldName: string }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const controlsRef = useRef<OrbitControlsInstance | null>(null);
   const zoomRef = useRef<((direction: -1 | 1) => void) | null>(null);
   const resetRef = useRef<(() => void) | null>(null);
   const mouseMapRef = useRef<{ pan: number; rotate: number } | null>(null);
-  const [status, setStatus] = useState<PreviewStatus>(
-    assetId ? "loading" : "unavailable",
-  );
+  const [status, setStatus] = useState<PreviewStatus>(assetId ? "loading" : "unavailable");
   const [errorMessage, setErrorMessage] = useState("");
   const [panMode, setPanMode] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -117,22 +96,18 @@ export function WorldModelViewer({
 
     const start = async () => {
       try {
-        const [worldAssetAccess, THREE, { GLTFLoader }, { OrbitControls }] =
-          await Promise.all([
-            import("@/features/library/database/world-glb-asset-access"),
-            import("three"),
-            import("three/addons/loaders/GLTFLoader.js"),
-            import("three/addons/controls/OrbitControls.js"),
-          ]);
+        const [worldAssetAccess, THREE, { GLTFLoader }, { OrbitControls }] = await Promise.all([
+          import("@/features/library/database/world-glb-asset-access"),
+          import("three"),
+          import("three/addons/loaders/GLTFLoader.js"),
+          import("three/addons/controls/OrbitControls.js"),
+        ]);
         const modelBlob = await worldAssetAccess.loadWorldGlbModel(assetId);
         if (!modelBlob) {
           throw new Error("The GLB model for this World could not be found.");
         }
 
-        const gltf = await new GLTFLoader().parseAsync(
-          await modelBlob.arrayBuffer(),
-          "",
-        );
+        const gltf = await new GLTFLoader().parseAsync(await modelBlob.arrayBuffer(), "");
         const root = gltf.scene ?? gltf.scenes[0];
         if (!root) {
           throw new Error("This file does not contain a visible 3D scene.");
@@ -149,10 +124,7 @@ export function WorldModelViewer({
         }
 
         const center = bounds.getCenter(new THREE.Vector3());
-        const radius = Math.max(
-          bounds.getBoundingSphere(new THREE.Sphere()).radius,
-          0.1,
-        );
+        const radius = Math.max(bounds.getBoundingSphere(new THREE.Sphere()).radius, 0.1);
         const modelGroup = new THREE.Group();
         modelGroup.add(root);
         modelGroup.position.copy(center).multiplyScalar(-1);
@@ -173,19 +145,11 @@ export function WorldModelViewer({
         const container = canvas.parentElement;
         const width = Math.max(container?.clientWidth ?? 0, 1);
         const height = Math.max(container?.clientHeight ?? 0, 1);
-        const camera = new THREE.PerspectiveCamera(
-          42,
-          width / height,
-          0.01,
-          100000,
-        );
+        const camera = new THREE.PerspectiveCamera(42, width / height, 0.01, 100000);
         const halfFovY = THREE.MathUtils.degToRad(camera.fov) / 2;
         const halfFovX = Math.atan(Math.tan(halfFovY) * camera.aspect);
-        const distance =
-          (radius / Math.sin(Math.min(halfFovY, halfFovX))) * 1.1;
-        const initialPosition = new THREE.Vector3(1, 1, 1)
-          .normalize()
-          .multiplyScalar(distance);
+        const distance = (radius / Math.sin(Math.min(halfFovY, halfFovX))) * 1.1;
+        const initialPosition = new THREE.Vector3(1, 1, 1).normalize().multiplyScalar(distance);
         camera.position.copy(initialPosition);
         camera.up.set(0, 1, 0);
         camera.lookAt(0, 0, 0);
@@ -217,9 +181,7 @@ export function WorldModelViewer({
           pan: THREE.MOUSE.PAN,
           rotate: THREE.MOUSE.ROTATE,
         };
-        nextControls.mouseButtons.LEFT = panModeRef.current
-          ? THREE.MOUSE.PAN
-          : THREE.MOUSE.ROTATE;
+        nextControls.mouseButtons.LEFT = panModeRef.current ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
 
         const requestRender = () => {
           if (cancelled || renderFrame || !renderer) return;
@@ -240,9 +202,7 @@ export function WorldModelViewer({
             nextControls.minDistance,
             nextControls.maxDistance,
           );
-          camera.position
-            .copy(nextControls.target)
-            .add(offset.normalize().multiplyScalar(nextDistance));
+          camera.position.copy(nextControls.target).add(offset.normalize().multiplyScalar(nextDistance));
           nextControls.update();
         };
         resetRef.current = () => {
@@ -273,10 +233,7 @@ export function WorldModelViewer({
       } catch (error) {
         if (cancelled) return;
         releaseResources();
-        const message =
-          error instanceof Error
-            ? error.message
-            : "The 3D preview could not be loaded.";
+        const message = error instanceof Error ? error.message : "The 3D preview could not be loaded.";
         setErrorMessage(message);
         setStatus("error");
       }
@@ -292,10 +249,7 @@ export function WorldModelViewer({
   const retry = () => setAttempt((current) => current + 1);
 
   return (
-    <section
-      className="ms-world-preview-viewer flex min-w-0 flex-col"
-      aria-label={`${worldName} 3D preview`}
-    >
+    <section className="ms-world-preview-viewer flex min-w-0 flex-col" aria-label={`${worldName} 3D preview`}>
       <div className="ms-world-preview-canvas-wrap relative h-[min(58dvh,38rem)] min-h-72 overflow-hidden rounded-(--radius) bg-[#454b59] [@media_(max-width:_48rem)]:h-[44dvh] [@media_(max-width:_48rem)]:min-h-52">
         <canvas
           ref={canvasRef}
@@ -303,12 +257,18 @@ export function WorldModelViewer({
           aria-label={`Interactive 3D model of ${worldName}`}
         />
         {status === "loading" ? (
-          <div className="ms-world-preview-state absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[color-mix(in_srgb,var(--background)_55%,transparent)] p-4 text-center text-sm text-foreground" role="status">
+          <div
+            className="ms-world-preview-state absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[color-mix(in_srgb,var(--background)_55%,transparent)] p-4 text-center text-sm text-foreground"
+            role="status"
+          >
             Loading 3D preview…
           </div>
         ) : null}
         {status === "unavailable" ? (
-          <div className="ms-world-preview-state absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[color-mix(in_srgb,var(--background)_55%,transparent)] p-4 text-center text-sm text-foreground" role="status">
+          <div
+            className="ms-world-preview-state absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[color-mix(in_srgb,var(--background)_55%,transparent)] p-4 text-center text-sm text-foreground"
+            role="status"
+          >
             This World has no 3D model to preview.
           </div>
         ) : null}
@@ -341,28 +301,13 @@ export function WorldModelViewer({
               >
                 <HandIcon aria-hidden="true" /> Pan
               </Button>
-              <Button
-                size="icon-sm"
-                variant="outline"
-                aria-label="Zoom out"
-                onClick={() => zoomRef.current?.(-1)}
-              >
+              <Button size="icon-sm" variant="outline" aria-label="Zoom out" onClick={() => zoomRef.current?.(-1)}>
                 <MinusIcon aria-hidden="true" />
               </Button>
-              <Button
-                size="icon-sm"
-                variant="outline"
-                aria-label="Zoom in"
-                onClick={() => zoomRef.current?.(1)}
-              >
+              <Button size="icon-sm" variant="outline" aria-label="Zoom in" onClick={() => zoomRef.current?.(1)}>
                 <PlusIcon aria-hidden="true" />
               </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                aria-label="Reset 3D view"
-                onClick={() => resetRef.current?.()}
-              >
+              <Button size="sm" variant="outline" aria-label="Reset 3D view" onClick={() => resetRef.current?.()}>
                 <ArrowCounterClockwiseIcon aria-hidden="true" /> Reset
               </Button>
             </div>

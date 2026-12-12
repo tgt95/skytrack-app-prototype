@@ -1,15 +1,7 @@
 import { DotsThreeIcon } from "@phosphor-icons/react";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
-import {
-  Menu,
-  MenuItem,
-  MenuPopup,
-  MenuPortal,
-  MenuPositioner,
-  MenuSeparator,
-  MenuTrigger,
-} from "skytrack-ui/menu";
+import { Menu, MenuItem, MenuPopup, MenuPortal, MenuPositioner, MenuSeparator, MenuTrigger } from "skytrack-ui/menu";
 import { Toggle } from "skytrack-ui/toggle";
 import { ToggleGroup } from "skytrack-ui/toggle-group";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
@@ -59,7 +51,8 @@ export default function AvoidInspectorCard({
           </span>
         </div>
         <span className="ms-route-stats text-xs text-muted-foreground block flex-[1_1_0] ml-auto min-w-0 overflow-hidden text-right text-ellipsis whitespace-nowrap max-sm:ml-0 max-sm:text-left">
-          <Badge className="rounded-(--radius)"
+          <Badge
+            className="rounded-(--radius)"
             count={zone.type === "privacy" ? "People / Privacy" : "Obstacle"}
             variant="subtle"
             size="sm"
@@ -99,10 +92,7 @@ export default function AvoidInspectorCard({
               onCancelEdit();
             } else if (event.key === "Enter") {
               event.stopPropagation();
-              if (
-                event.target instanceof HTMLElement &&
-                event.target.getAttribute("role") === "slider"
-              ) {
+              if (event.target instanceof HTMLElement && event.target.getAttribute("role") === "slider") {
                 event.preventDefault();
                 event.currentTarget.requestSubmit();
               }
@@ -114,8 +104,7 @@ export default function AvoidInspectorCard({
           }}
         >
           <p className="ms-hint m-0 text-xs text-muted-foreground leading-[1.5] p-3">
-            Choose whether this is a static physical obstacle or a
-            people/privacy exclusion zone.
+            Choose whether this is a static physical obstacle or a people/privacy exclusion zone.
           </p>
           <ToggleGroup
             value={[draft.type ?? "obstacle"]}
@@ -125,8 +114,7 @@ export default function AvoidInspectorCard({
             className="ms-avoid-type-toggle mb-2.5"
             onValueChange={(values) => {
               const value = values[0];
-              if (value === "obstacle" || value === "privacy")
-                onPreviewDraft({ ...draft, type: value });
+              if (value === "obstacle" || value === "privacy") onPreviewDraft({ ...draft, type: value });
             }}
           >
             <Toggle value="obstacle">Obstacle</Toggle>
@@ -161,12 +149,7 @@ export default function AvoidInspectorCard({
             }
           />
           <div className="ms-btnrow flex justify-end flex-row gap-1.5">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={onCancelEdit}
-            >
+            <Button type="button" size="sm" variant="outline" onClick={onCancelEdit}>
               Cancel
             </Button>
             <Button type="submit" size="sm" variant="default">

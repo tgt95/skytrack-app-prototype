@@ -1,32 +1,13 @@
-import {
-  Fragment,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-} from "react";
-import {
-  CaretDownIcon,
-  CaretRightIcon,
-  CaretUpIcon,
-} from "@phosphor-icons/react";
-import {
-  MissionInsightsFlightScene,
-  type ReplayCamera,
-  type ReplayLayers,
-} from "./mission-insights-flight-scene";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { CaretDownIcon, CaretRightIcon, CaretUpIcon } from "@phosphor-icons/react";
+import { MissionInsightsFlightScene, type ReplayCamera, type ReplayLayers } from "./mission-insights-flight-scene";
 import { MissionInsightsTelemetryCharts } from "./mission-insights-charts";
 import { MissionInsightsPlannerEvents } from "./mission-insights-planner-events";
 import { MissionInsightsReplayControls } from "./mission-insights-replay-controls";
 import type { MissionInsightSample } from "./mission-insights-data";
 import { replayTimeline } from "./replay-sample";
 import { formatDecimalSeconds } from "@/shared/date-time";
-import {
-  reportArtifacts,
-  reportForSample,
-} from "./mission-insights-report-data";
+import { reportArtifacts, reportForSample } from "./mission-insights-report-data";
 
 const replayLegend = [
   {
@@ -38,8 +19,7 @@ const replayLegend = [
   {
     label: "Depth frame · median line",
     color: "bg-destructive",
-    title:
-      "One depth-camera observation panel per frame; line marks median point height.",
+    title: "One depth-camera observation panel per frame; line marks median point height.",
   },
   {
     label: "Upper height band",
@@ -69,16 +49,11 @@ function compassDirection(heading: number) {
 }
 
 function formatWallClock(seconds: number) {
-  const [startHours = 0, startMinutes = 0, startSeconds = 0] =
-    replayTimeline.startClock.split(":").map(Number);
-  const totalSeconds =
-    startHours * 3600 + startMinutes * 60 + startSeconds + seconds;
+  const [startHours = 0, startMinutes = 0, startSeconds = 0] = replayTimeline.startClock.split(":").map(Number);
+  const totalSeconds = startHours * 3600 + startMinutes * 60 + startSeconds + seconds;
   const normalizedSeconds = ((totalSeconds % 86400) + 86400) % 86400;
   const hours = String(Math.floor(normalizedSeconds / 3600)).padStart(2, "0");
-  const minutes = String(Math.floor((normalizedSeconds % 3600) / 60)).padStart(
-    2,
-    "0",
-  );
+  const minutes = String(Math.floor((normalizedSeconds % 3600) / 60)).padStart(2, "0");
   const wallSeconds = (normalizedSeconds % 60).toFixed(1).padStart(4, "0");
   return `${hours}:${minutes}:${wallSeconds}`;
 }
@@ -96,10 +71,7 @@ function positionAt(time: number) {
   }
   const left = samples[rightIndex - 1];
   const right = samples[rightIndex];
-  const amount = Math.max(
-    0,
-    Math.min(1, (time - left.t) / Math.max(0.001, right.t - left.t)),
-  );
+  const amount = Math.max(0, Math.min(1, (time - left.t) / Math.max(0.001, right.t - left.t)));
   const lerp = (a: number, b: number) => a + (b - a) * amount;
   const down = lerp(left.d, right.d);
   return {
@@ -123,10 +95,7 @@ function attitudeAt(time: number) {
   if (rightIndex === 0) return samples[0];
   const left = samples[rightIndex - 1];
   const right = samples[rightIndex];
-  const amount = Math.max(
-    0,
-    Math.min(1, (time - left.t) / Math.max(0.001, right.t - left.t)),
-  );
+  const amount = Math.max(0, Math.min(1, (time - left.t) / Math.max(0.001, right.t - left.t)));
   const yawDelta = ((right.yaw - left.yaw + 540) % 360) - 180;
   return {
     t: time,
@@ -196,9 +165,7 @@ export function MissionInsightsFlightReplay({
   });
   const [selectedEvent, setSelectedEvent] = useState<number | null>(null);
   const [replayFullscreen, setReplayFullscreen] = useState(false);
-  const [replaySurfaceHeight, setReplaySurfaceHeight] = useState<number | null>(
-    null,
-  );
+  const [replaySurfaceHeight, setReplaySurfaceHeight] = useState<number | null>(null);
   const replaySurfaceRef = useRef<HTMLDivElement>(null);
   const timeRef = useRef(time);
   timeRef.current = time;
@@ -208,18 +175,9 @@ export function MissionInsightsFlightReplay({
   const attitude = attitudeAt(time);
   const heading = ((attitude.yaw % 360) + 360) % 360;
   const headingDirection = compassDirection(heading);
-  const nearestDepth = useMemo(
-    () => replayTimeline.depth.filter((frame) => frame.t <= time).at(-1),
-    [time],
-  );
-  const currentObservation = depthObservations
-    .filter(({ frame }) => frame.t <= time)
-    .at(-1);
-  const distanceToTarget = Math.hypot(
-    current.tn - current.n,
-    current.te - current.e,
-    -current.td - current.altitude,
-  );
+  const nearestDepth = useMemo(() => replayTimeline.depth.filter((frame) => frame.t <= time).at(-1), [time]);
+  const currentObservation = depthObservations.filter(({ frame }) => frame.t <= time).at(-1);
+  const distanceToTarget = Math.hypot(current.tn - current.n, current.te - current.e, -current.td - current.altitude);
   const stateRows: ReadonlyArray<readonly [string, string]> = [
     ["Time", `${time.toFixed(2)} s`],
     ["Clock", formatWallClock(time)],
@@ -229,33 +187,15 @@ export function MissionInsightsFlightReplay({
     ["East", `${current.e.toFixed(2)} m`],
     ["Altitude", `${current.altitude.toFixed(2)} m`],
     ["Speed", `${current.spd.toFixed(2)} m/s`],
-    [
-      "Heading",
-      `${String(Math.round(heading)).padStart(3, "0")}° ${headingDirection}`,
-    ],
-    [
-      "Roll / pitch",
-      `${attitude.roll.toFixed(1)}° / ${attitude.pitch.toFixed(1)}°`,
-    ],
-    [
-      "Target",
-      `N${current.tn.toFixed(1)} E${current.te.toFixed(
-        1,
-      )} · alt ${(-current.td).toFixed(1)} m`,
-    ],
+    ["Heading", `${String(Math.round(heading)).padStart(3, "0")}° ${headingDirection}`],
+    ["Roll / pitch", `${attitude.roll.toFixed(1)}° / ${attitude.pitch.toFixed(1)}°`],
+    ["Target", `N${current.tn.toFixed(1)} E${current.te.toFixed(1)} · alt ${(-current.td).toFixed(1)} m`],
     ["Dist to target", `${distanceToTarget.toFixed(2)} m`],
-    [
-      "Nearest depth pt",
-      nearestDepth && nearestDepth.near !== null
-        ? `${nearestDepth.near.toFixed(2)} m`
-        : "—",
-    ],
+    ["Nearest depth pt", nearestDepth && nearestDepth.near !== null ? `${nearestDepth.near.toFixed(2)} m` : "—"],
     [
       "Depth frame",
       currentObservation
-        ? `${
-            currentObservation.frame.n_pts
-          } pts @ ${currentObservation.range.toFixed(1)} m${
+        ? `${currentObservation.frame.n_pts} pts @ ${currentObservation.range.toFixed(1)} m${
             currentObservation.mixed ? " (mixed)" : ""
           }`
         : "—",
@@ -263,9 +203,7 @@ export function MissionInsightsFlightReplay({
     [
       "Seen height",
       currentObservation
-        ? `${currentObservation.bottom.toFixed(
-            1,
-          )}–${currentObservation.top.toFixed(
+        ? `${currentObservation.bottom.toFixed(1)}–${currentObservation.top.toFixed(
             1,
           )} m, median ${currentObservation.medianAltitude.toFixed(1)} m`
         : "—",
@@ -279,9 +217,7 @@ export function MissionInsightsFlightReplay({
 
     const syncHeight = (height: number) => {
       const nextHeight = Math.ceil(height);
-      setReplaySurfaceHeight((currentHeight) =>
-        currentHeight === nextHeight ? currentHeight : nextHeight,
-      );
+      setReplaySurfaceHeight((currentHeight) => (currentHeight === nextHeight ? currentHeight : nextHeight));
     };
     const observer = new ResizeObserver(([entry]) => {
       if (entry) syncHeight(entry.contentRect.height);
@@ -322,13 +258,10 @@ export function MissionInsightsFlightReplay({
 
   useEffect(() => {
     const syncFullscreenState = () => {
-      setReplayFullscreen(
-        document.fullscreenElement === replaySurfaceRef.current,
-      );
+      setReplayFullscreen(document.fullscreenElement === replaySurfaceRef.current);
     };
     document.addEventListener("fullscreenchange", syncFullscreenState);
-    return () =>
-      document.removeEventListener("fullscreenchange", syncFullscreenState);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreenState);
   }, []);
 
   const seek = useCallback(
@@ -340,8 +273,7 @@ export function MissionInsightsFlightReplay({
 
   function handleKeyboard(event: KeyboardEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement;
-    if (target.closest('button, input, [role="slider"], [role="combobox"]'))
-      return;
+    if (target.closest('button, input, [role="slider"], [role="combobox"]')) return;
     if (event.key === " ") {
       event.preventDefault();
       setPlaying((value) => !value);
@@ -382,10 +314,7 @@ export function MissionInsightsFlightReplay({
       <div>
         <dl className="m-0 grid min-w-0 grid-cols-2 gap-0 sm:grid-cols-4 border border-b-0 border-border">
           {sample.replayStats.slice(0, 4).map(([label, value]) => (
-            <div
-              key={label}
-              className="flex min-w-0 flex-col gap-0 not-last:border-r border-border p-3"
-            >
+            <div key={label} className="flex min-w-0 flex-col gap-0 not-last:border-r border-border p-3">
               <dt className="order-2 text-muted-foreground">{label}</dt>
               <dd className="h4 order-1 m-0 tabular-nums">{value}</dd>
             </div>
@@ -397,16 +326,10 @@ export function MissionInsightsFlightReplay({
             <div
               ref={replaySurfaceRef}
               className={`relative min-w-0 ${
-                replayFullscreen
-                  ? "flex h-dvh w-screen min-w-0 flex-col gap-2 bg-background p-4"
-                  : ""
+                replayFullscreen ? "flex h-dvh w-screen min-w-0 flex-col gap-2 bg-background p-4" : ""
               }`}
             >
-              <div
-                className={`relative min-w-0 ${
-                  replayFullscreen ? "min-h-0 flex-1" : ""
-                }`}
-              >
+              <div className={`relative min-w-0 ${replayFullscreen ? "min-h-0 flex-1" : ""}`}>
                 <MissionInsightsFlightScene
                   time={time}
                   cameraMode={cameraMode}
@@ -415,42 +338,29 @@ export function MissionInsightsFlightReplay({
                 />
                 <section
                   className={`absolute bottom-3 right-3 z-10 flex flex-col gap-2 rounded-(--radius) border border-border bg-background/90 p-3 text-foreground shadow-sm backdrop-blur-sm ${
-                    telemetryExpanded
-                      ? "w-[min(22rem,calc(100%-1.5rem))]"
-                      : "w-fit max-w-[calc(100%-1.5rem)]"
+                    telemetryExpanded ? "w-[min(22rem,calc(100%-1.5rem))]" : "w-fit max-w-[calc(100%-1.5rem)]"
                   }`}
                   aria-label="Replay telemetry"
                 >
                   <button
                     type="button"
                     className={`inline-flex items-center justify-between gap-2 rounded-(--radius) p-0 text-left text-xs sub-heading hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${
-                      telemetryExpanded
-                        ? "w-full"
-                        : "w-fit max-w-full flex-wrap"
+                      telemetryExpanded ? "w-full" : "w-fit max-w-full flex-wrap"
                     }`}
                     aria-expanded={telemetryExpanded}
                     aria-controls="ms-replay-telemetry-content"
-                    onClick={() =>
-                      setTelemetryExpanded((expanded) => !expanded)
-                    }
+                    onClick={() => setTelemetryExpanded((expanded) => !expanded)}
                   >
                     <span>Drone heading</span>
                     {!telemetryExpanded ? (
                       <>
                         <span className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">
-                          {String(Math.round(heading)).padStart(3, "0")}°{" "}
-                          {headingDirection}
+                          {String(Math.round(heading)).padStart(3, "0")}° {headingDirection}
                         </span>
                         <span className="flex flex-wrap items-center gap-x-2 text-xs font-normal text-muted-foreground">
-                          <span className="whitespace-nowrap">
-                            {time.toFixed(1)}s
-                          </span>
-                          <span className="whitespace-nowrap">
-                            Alt {current.altitude.toFixed(1)}m
-                          </span>
-                          <span className="whitespace-nowrap">
-                            Spd {current.spd.toFixed(1)}m/s
-                          </span>
+                          <span className="whitespace-nowrap">{time.toFixed(1)}s</span>
+                          <span className="whitespace-nowrap">Alt {current.altitude.toFixed(1)}m</span>
+                          <span className="whitespace-nowrap">Spd {current.spd.toFixed(1)}m/s</span>
                         </span>
                       </>
                     ) : null}
@@ -463,20 +373,14 @@ export function MissionInsightsFlightReplay({
                   <div
                     id="ms-replay-telemetry-content"
                     hidden={!telemetryExpanded}
-                    className={
-                      telemetryExpanded
-                        ? "flex min-w-0 flex-col gap-2"
-                        : "hidden"
-                    }
+                    className={telemetryExpanded ? "flex min-w-0 flex-col gap-2" : "hidden"}
                   >
                     <div className="flex flex-row items-start gap-3 w-full">
                       <div className="flex shrink-0 flex-col items-center gap-1">
                         <div
                           className="relative size-20 rounded-full border border-border bg-card/90"
                           role="img"
-                          aria-label={`Drone heading ${Math.round(
-                            heading,
-                          )} degrees ${headingDirection}`}
+                          aria-label={`Drone heading ${Math.round(heading)} degrees ${headingDirection}`}
                         >
                           <span className="absolute left-1/2 top-1 -translate-x-1/2 text-[0.625rem] font-medium text-muted-foreground">
                             N
@@ -507,8 +411,7 @@ export function MissionInsightsFlightReplay({
                           </svg>
                         </div>
                         <span className="text-xs font-semibold tabular-nums">
-                          {String(Math.round(heading)).padStart(3, "0")}°{" "}
-                          {headingDirection}
+                          {String(Math.round(heading)).padStart(3, "0")}° {headingDirection}
                         </span>
                       </div>
                       <div className="grid min-w-0 flex-1 grid-cols-2 gap-x-3 gap-y-1 text-xs">
@@ -516,17 +419,11 @@ export function MissionInsightsFlightReplay({
                           {formatDecimalSeconds(time)} · {current.seg}
                         </span>
                         <span className="text-muted-foreground">Altitude</span>
-                        <span className="font-medium text-right tabular-nums">
-                          {current.altitude.toFixed(1)} m
-                        </span>
+                        <span className="font-medium text-right tabular-nums">{current.altitude.toFixed(1)} m</span>
                         <span className="text-muted-foreground">Speed</span>
-                        <span className="font-medium text-right tabular-nums">
-                          {current.spd.toFixed(1)} m/s
-                        </span>
+                        <span className="font-medium text-right tabular-nums">{current.spd.toFixed(1)} m/s</span>
                         <span className="text-muted-foreground">To target</span>
-                        <span className="font-medium text-right tabular-nums">
-                          {distanceToTarget.toFixed(1)} m
-                        </span>
+                        <span className="font-medium text-right tabular-nums">{distanceToTarget.toFixed(1)} m</span>
                       </div>
                     </div>
                     <details className="group border-t border-border pt-2 text-xs">
@@ -541,30 +438,18 @@ export function MissionInsightsFlightReplay({
                         {stateRows
                           .filter(
                             ([label]) =>
-                              ![
-                                "Time",
-                                "Segment",
-                                "Altitude",
-                                "Speed",
-                                "Heading",
-                                "Dist to target",
-                              ].includes(label),
+                              !["Time", "Segment", "Altitude", "Speed", "Heading", "Dist to target"].includes(label),
                           )
                           .map(([label, value]) => (
                             <Fragment key={label}>
                               <dt className="text-muted-foreground">{label}</dt>
-                              <dd className="m-0 break-words font-medium text-right tabular-nums">
-                                {value}
-                              </dd>
+                              <dd className="m-0 break-words font-medium text-right tabular-nums">{value}</dd>
                             </Fragment>
                           ))}
                       </dl>
                     </details>
                     {seekNotice ? (
-                      <p
-                        role="status"
-                        className="m-0 text-xs text-muted-foreground"
-                      >
+                      <p role="status" className="m-0 text-xs text-muted-foreground">
                         {seekNotice}
                       </p>
                     ) : null}
@@ -608,15 +493,8 @@ export function MissionInsightsFlightReplay({
             aria-label="Replay scene legend"
           >
             {replayLegend.map(({ label, color, title }) => (
-              <li
-                key={label}
-                className="inline-flex items-center gap-1.5"
-                title={title}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`size-3 shrink-0 rounded-sm ${color}`}
-                />
+              <li key={label} className="inline-flex items-center gap-1.5" title={title}>
+                <span aria-hidden="true" className={`size-3 shrink-0 rounded-sm ${color}`} />
                 {label}
               </li>
             ))}

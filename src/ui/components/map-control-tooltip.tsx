@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react'
+import type { ReactElement, ReactNode } from "react";
 import {
   Tooltip,
   TooltipArrow,
@@ -6,20 +6,31 @@ import {
   TooltipPortal,
   TooltipPositioner,
   TooltipProvider,
-  TooltipTrigger
-} from 'skytrack-ui/tooltip'
+  TooltipTrigger,
+} from "skytrack-ui/tooltip";
 
-export default function MapControlTooltip({ label, trigger, children }: { label: string; trigger: ReactElement; children?: ReactNode }) {
+export default function MapControlTooltip({
+  label,
+  trigger,
+  children,
+}: {
+  label: string;
+  trigger: ReactElement;
+  children?: ReactNode;
+}) {
   return (
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger render={trigger}>{children}</TooltipTrigger>
         <TooltipPortal>
-          <TooltipPositioner side='left' sideOffset={8}>
-            <TooltipPopup><TooltipArrow />{label}</TooltipPopup>
+          <TooltipPositioner side="left" sideOffset={8}>
+            <TooltipPopup>
+              <TooltipArrow />
+              {label}
+            </TooltipPopup>
           </TooltipPositioner>
         </TooltipPortal>
       </Tooltip>
     </TooltipProvider>
-  )
+  );
 }

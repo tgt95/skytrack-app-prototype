@@ -7,11 +7,7 @@ import { CheckboxRoot } from "skytrack-ui/checkbox";
 import { InputAdornment } from "skytrack-ui/input";
 import { Switch, SwitchThumb } from "skytrack-ui/switch";
 import { ChoiceButton, ChoiceGroup } from "skytrack-ui/choice-button";
-import {
-  NumberField,
-  NumberFieldGroup,
-  NumberFieldInput,
-} from "skytrack-ui/number-field";
+import { NumberField, NumberFieldGroup, NumberFieldInput } from "skytrack-ui/number-field";
 import {
   DRONE_GEOMETRY_FIELDS,
   validateDroneGeometry,
@@ -22,10 +18,7 @@ import {
   getDronePayloads,
 } from "@/domain/drone-geometry";
 import { TextField } from "./drone-profile-fields";
-import {
-  QUAD_DRONE_ARCHETYPES,
-  type QuadArchetypeId,
-} from "./quad-drone-archetypes";
+import { QUAD_DRONE_ARCHETYPES, type QuadArchetypeId } from "./quad-drone-archetypes";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "skytrack-ui/tabs";
 
 export type DroneProfileSource = "custom" | "class" | "catalog";
@@ -33,11 +26,7 @@ export type DroneSizeClass = "small" | "medium" | "large";
 
 const CATALOG_ARCHETYPES = QUAD_DRONE_ARCHETYPES;
 
-const SIZE_CLASS_OPTIONS: readonly DroneSizeClass[] = [
-  "small",
-  "medium",
-  "large",
-];
+const SIZE_CLASS_OPTIONS: readonly DroneSizeClass[] = ["small", "medium", "large"];
 
 const SIZE_CLASS_LABELS: Record<DroneSizeClass, string> = {
   small: "Small",
@@ -88,10 +77,7 @@ function GeometryField({
             aria-describedby={error ? `${id}-error` : undefined}
             className="w-full min-w-0 flex-1"
           />
-          <InputAdornment
-            position="end"
-            className="border-s border-input px-2 text-xs"
-          >
+          <InputAdornment position="end" className="border-s border-input px-2 text-xs">
             {unit}
           </InputAdornment>
         </NumberFieldGroup>
@@ -105,13 +91,7 @@ function GeometryField({
   );
 }
 
-function GeometryCard({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
+function GeometryCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <Card as="section">
       <CardHeader>
@@ -157,14 +137,7 @@ export function DroneGeometryFields({
     { title: "Body box", fields: ["bodyX", "bodyY", "bodyZ"] },
     {
       title: "Rotor hubs and motor",
-      fields: [
-        "hubX",
-        "hubY",
-        "rotorZ",
-        "propellerDiameter",
-        "maxRpm",
-        "thrustPerRotorN",
-      ],
+      fields: ["hubX", "hubY", "rotorZ", "propellerDiameter", "maxRpm", "thrustPerRotorN"],
     },
     {
       title: "Landing gear · two box skids",
@@ -176,26 +149,16 @@ export function DroneGeometryFields({
     <div className="flex flex-col gap-4">
       <GeometryCard title="Profile">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {archetypeId !== undefined &&
-          profileSource !== undefined &&
-          onProfileSourceChange &&
-          onArchetypeChange ? (
+          {archetypeId !== undefined && profileSource !== undefined && onProfileSourceChange && onArchetypeChange ? (
             <div className="flex min-w-0 flex-col gap-2 md:col-span-2">
               <FieldRoot className="flex min-w-0 flex-col gap-2">
                 <FieldLabel id="drone-profile-source-label">Source</FieldLabel>
                 <Tabs
                   value={profileSource}
-                  onValueChange={(next) =>
-                    onProfileSourceChange(String(next) as DroneProfileSource)
-                  }
+                  onValueChange={(next) => onProfileSourceChange(String(next) as DroneProfileSource)}
                   className="min-w-0 gap-2"
                 >
-                  <TabsList
-                    aria-labelledby="drone-profile-source-label"
-                    variant="filled"
-                    size="default"
-                    width="full"
-                  >
+                  <TabsList aria-labelledby="drone-profile-source-label" variant="filled" size="default" width="full">
                     <TabsTab value="custom">Custom</TabsTab>
                     <TabsTab value="class">Class</TabsTab>
                     <TabsTab value="catalog">SkyTrack Catalog</TabsTab>
@@ -237,16 +200,8 @@ export function DroneGeometryFields({
                       </FieldLabel> */}
                       <ChoiceGroup
                         aria-labelledby="drone-catalog-profile-label"
-                        value={
-                          CATALOG_ARCHETYPES.some(
-                            (item) => item.id === archetypeId,
-                          )
-                            ? archetypeId
-                            : ""
-                        }
-                        onValueChange={(next: unknown) =>
-                          onArchetypeChange(String(next) as QuadArchetypeId)
-                        }
+                        value={CATALOG_ARCHETYPES.some((item) => item.id === archetypeId) ? archetypeId : ""}
+                        onValueChange={(next: unknown) => onArchetypeChange(String(next) as QuadArchetypeId)}
                         className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3"
                       >
                         {CATALOG_ARCHETYPES.map((archetype) => (
@@ -255,9 +210,7 @@ export function DroneGeometryFields({
                             value={archetype.id}
                             aria-label={`${archetype.name}, ${
                               archetype.frameSizeMm
-                            } mm frame, ${archetype.propDiameterIn.toFixed(
-                              1,
-                            )} inch props`}
+                            } mm frame, ${archetype.propDiameterIn.toFixed(1)} inch props`}
                             size="sm"
                             selectedVariant="subtle"
                             showCheckmark={false}
@@ -266,8 +219,7 @@ export function DroneGeometryFields({
                             <span className="flex min-w-0 flex-col items-start gap-1">
                               <span>{archetype.name}</span>
                               <span className="text-xs text-muted-foreground">
-                                {archetype.frameSizeMm} mm frame ·{" "}
-                                {archetype.propDiameterIn.toFixed(1)} in props
+                                {archetype.frameSizeMm} mm frame · {archetype.propDiameterIn.toFixed(1)} in props
                               </span>
                             </span>
                           </ChoiceButton>
@@ -296,19 +248,11 @@ export function DroneGeometryFields({
                         await onImportProfile(file);
                         setImportStatus(`Imported ${file.name}.`);
                       } catch (cause) {
-                        setImportError(
-                          cause instanceof Error
-                            ? cause.message
-                            : "Profile could not be imported.",
-                        );
+                        setImportError(cause instanceof Error ? cause.message : "Profile could not be imported.");
                       }
                     }}
                   />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => importInputRef.current?.click()}
-                  >
+                  <Button type="button" variant="outline" onClick={() => importInputRef.current?.click()}>
                     <PlusIcon aria-hidden="true" />
                     Import profile
                   </Button>
@@ -318,10 +262,7 @@ export function DroneGeometryFields({
                     </p>
                   )}
                   {importStatus && (
-                    <p
-                      className="m-0 text-sm text-muted-foreground"
-                      role="status"
-                    >
+                    <p className="m-0 text-sm text-muted-foreground" role="status">
                       {importStatus}
                     </p>
                   )}
@@ -356,12 +297,7 @@ export function DroneGeometryFields({
               error={errors.baseMassKg}
               onChange={(value) =>
                 onPatch({
-                  baseMassKg:
-                    value -
-                    getDronePayloads(geometry).reduce(
-                      (sum, payload) => sum + payload.massKg,
-                      0,
-                    ),
+                  baseMassKg: value - getDronePayloads(geometry).reduce((sum, payload) => sum + payload.massKg, 0),
                 })
               }
             />
@@ -381,10 +317,7 @@ export function DroneGeometryFields({
                   value={geometry[key]}
                   unit={meta.unit}
                   step={meta.step}
-                  error={
-                    errors[key] ??
-                    (key === "rotorZ" ? errors.rotorClearance : undefined)
-                  }
+                  error={errors[key] ?? (key === "rotorZ" ? errors.rotorClearance : undefined)}
                   onChange={(value) => onPatch({ [key]: value })}
                 />
               );
@@ -396,9 +329,7 @@ export function DroneGeometryFields({
               className="mt-4 grid gap-4 rounded-(--radius) bg-muted p-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="text-base font-medium text-foreground">
-                  Advanced motor / propeller
-                </div>
+                <div className="text-base font-medium text-foreground">Advanced motor / propeller</div>
                 <Switch
                   checked={advancedSettingsOpen}
                   onCheckedChange={(checked) => {
@@ -421,8 +352,7 @@ export function DroneGeometryFields({
                         onCheckedChange={(checked) =>
                           onPatch({
                             advancedMotor: {
-                              ...(geometry.advancedMotor ??
-                                DEFAULT_ADVANCED_MOTOR),
+                              ...(geometry.advancedMotor ?? DEFAULT_ADVANCED_MOTOR),
                               enabled: checked === true,
                             },
                           })
@@ -435,42 +365,12 @@ export function DroneGeometryFields({
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                       {(
                         [
-                          [
-                            "fixedMotorMassKg",
-                            "Fixed motor mass / rotor",
-                            "kg",
-                            0.001,
-                          ],
-                          [
-                            "rotatingMassKg",
-                            "Rotating mass / rotor",
-                            "kg",
-                            0.001,
-                          ],
-                          [
-                            "rotorInertiaKgM2",
-                            "Rotor inertia Jr",
-                            "kg·m²",
-                            0.000001,
-                          ],
-                          [
-                            "motorSpinUpS",
-                            "Motor spin-up time constant",
-                            "s",
-                            0.001,
-                          ],
-                          [
-                            "motorSpinDownS",
-                            "Motor spin-down time constant",
-                            "s",
-                            0.001,
-                          ],
-                          [
-                            "reactionTorquePerThrust",
-                            "Reaction torque / thrust",
-                            "m",
-                            0.01,
-                          ],
+                          ["fixedMotorMassKg", "Fixed motor mass / rotor", "kg", 0.001],
+                          ["rotatingMassKg", "Rotating mass / rotor", "kg", 0.001],
+                          ["rotorInertiaKgM2", "Rotor inertia Jr", "kg·m²", 0.000001],
+                          ["motorSpinUpS", "Motor spin-up time constant", "s", 0.001],
+                          ["motorSpinDownS", "Motor spin-down time constant", "s", 0.001],
+                          ["reactionTorquePerThrust", "Reaction torque / thrust", "m", 0.01],
                         ] as const
                       ).map(([key, label, unit, step]) => {
                         const value = geometry.advancedMotor?.[key] ?? 0;
@@ -482,16 +382,11 @@ export function DroneGeometryFields({
                             value={value}
                             unit={unit}
                             step={step}
-                            error={
-                              !Number.isFinite(value) || value < 0
-                                ? errors.advancedMotor
-                                : undefined
-                            }
+                            error={!Number.isFinite(value) || value < 0 ? errors.advancedMotor : undefined}
                             onChange={(nextValue) =>
                               onPatch({
                                 advancedMotor: {
-                                  ...(geometry.advancedMotor ??
-                                    DEFAULT_ADVANCED_MOTOR),
+                                  ...(geometry.advancedMotor ?? DEFAULT_ADVANCED_MOTOR),
                                   [key]: nextValue,
                                 },
                               })
@@ -522,10 +417,7 @@ export function DronePayloadFields({
   errors: ReturnType<typeof validateDroneGeometry>;
   onAddPayload: () => void;
   onRemovePayload: (index: number) => void;
-  onPatchPayload: (
-    index: number,
-    patch: Partial<NonNullable<DroneGeometry["payload"]>>,
-  ) => void;
+  onPatchPayload: (index: number, patch: Partial<NonNullable<DroneGeometry["payload"]>>) => void;
 }) {
   const payloads = getDronePayloads(geometry);
   return (
@@ -534,24 +426,15 @@ export function DronePayloadFields({
         {payloads.length > 0 ? (
           <div className="grid gap-6">
             <p className="m-0 text-muted-foreground text-sm">
-              Payload mass is included in total mass. Positions are measured
-              from the unloaded body centre.
+              Payload mass is included in total mass. Positions are measured from the unloaded body centre.
             </p>
             {payloads.map((payload, index) => (
-              <section
-                key={payload.id ?? `payload-${index}`}
-                className="grid gap-4 p-4 bg-muted rounded-(--radius)"
-              >
+              <section key={payload.id ?? `payload-${index}`} className="grid gap-4 p-4 bg-muted rounded-(--radius)">
                 <div className="flex items-center justify-between gap-4">
                   <div className="text-base font-medium text-foreground">
                     {payload.name?.trim() || `Payload ${index + 1}`}
                   </div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon-sm"
-                    onClick={() => onRemovePayload(index)}
-                  >
+                  <Button type="button" variant="outline" size="icon-sm" onClick={() => onRemovePayload(index)}>
                     <TrashIcon />
                   </Button>
                 </div>
@@ -565,23 +448,13 @@ export function DronePayloadFields({
                   <TextField
                     label="Description"
                     value={payload.description ?? ""}
-                    onChange={(description) =>
-                      onPatchPayload(index, { description })
-                    }
+                    onChange={(description) => onPatchPayload(index, { description })}
                     placeholder="e.g. Downward camera, spray tank"
                   />
                 </div>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   {(
-                    [
-                      "massKg",
-                      "boxX",
-                      "boxY",
-                      "boxZ",
-                      "positionX",
-                      "positionY",
-                      "positionZ",
-                    ] as Exclude<
+                    ["massKg", "boxX", "boxY", "boxZ", "positionX", "positionY", "positionZ"] as Exclude<
                       DronePayloadGeometryKey,
                       "id" | "name" | "description"
                     >[]
@@ -590,9 +463,7 @@ export function DronePayloadFields({
                       key === "massKg"
                         ? { label: "Payload mass", unit: "kg", step: 0.1 }
                         : {
-                            label: key
-                              .replace(/([A-Z])/g, " $1")
-                              .replace(/^./, (char) => char.toUpperCase()),
+                            label: key.replace(/([A-Z])/g, " $1").replace(/^./, (char) => char.toUpperCase()),
                             unit: "m",
                             step: 0.01,
                           };
@@ -605,9 +476,7 @@ export function DronePayloadFields({
                         unit={meta.unit}
                         step={meta.step}
                         error={errors[`payload.${index}.${key}`]}
-                        onChange={(value) =>
-                          onPatchPayload(index, { [key]: value })
-                        }
+                        onChange={(value) => onPatchPayload(index, { [key]: value })}
                       />
                     );
                   })}

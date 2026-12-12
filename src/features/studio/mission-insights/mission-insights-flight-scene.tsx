@@ -81,9 +81,7 @@ export function MissionInsightsFlightScene({
         muted: colorFromToken("--muted-foreground", "#858585"),
         border: colorFromToken("--border", "#414141"),
       };
-      const positions = replayTimeline.samples.map((sample) =>
-        vectorFor(sample.n, sample.e, -sample.d),
-      );
+      const positions = replayTimeline.samples.map((sample) => vectorFor(sample.n, sample.e, -sample.d));
       const minX = Math.min(...positions.map((point) => point.x));
       const maxX = Math.max(...positions.map((point) => point.x));
       const minZ = Math.min(...positions.map((point) => point.z));
@@ -91,22 +89,14 @@ export function MissionInsightsFlightScene({
       const span = Math.max(maxX - minX, maxZ - minZ, 8);
       const center = new THREE.Vector3((minX + maxX) / 2, 0, (minZ + maxZ) / 2);
 
-      const grid = new THREE.GridHelper(
-        span + 8,
-        Math.ceil(span + 8),
-        tokenColors.border,
-        tokenColors.border,
-      );
+      const grid = new THREE.GridHelper(span + 8, Math.ceil(span + 8), tokenColors.border, tokenColors.border);
       grid.material.transparent = true;
       grid.material.opacity = 0.55;
       scene.add(grid);
 
       const route = makeLine(positions, tokenColors.muted, 0.6, true);
       scene.add(route);
-      const trail = makeLine(
-        [positions[0]],
-        tokenColors.primary,
-      ) as SceneRuntime["trail"];
+      const trail = makeLine([positions[0]], tokenColors.primary) as SceneRuntime["trail"];
       scene.add(trail);
 
       const drone = new THREE.Group();
@@ -209,15 +199,9 @@ export function MissionInsightsFlightScene({
       runtime.resizeObserver.disconnect();
       runtime.controls.dispose();
       runtime.scene.traverse((object) => {
-        if (
-          object instanceof THREE.Mesh ||
-          object instanceof THREE.Line ||
-          object instanceof THREE.Points
-        ) {
+        if (object instanceof THREE.Mesh || object instanceof THREE.Line || object instanceof THREE.Points) {
           object.geometry.dispose();
-          const materials = Array.isArray(object.material)
-            ? object.material
-            : [object.material];
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
           materials.forEach((material) => material.dispose());
         }
       });
@@ -233,9 +217,7 @@ export function MissionInsightsFlightScene({
     const runtime = runtimeRef.current;
     if (!runtime) return;
     const position = interpolatePosition(time);
-    runtime.drone.position.copy(
-      vectorFor(position.n, position.e, position.alt),
-    );
+    runtime.drone.position.copy(vectorFor(position.n, position.e, position.alt));
     runtime.drone.rotation.y = (-position.yaw * Math.PI) / 180;
 
     const visited = replayTimeline.samples
@@ -248,24 +230,19 @@ export function MissionInsightsFlightScene({
     for (const visual of runtime.depthVisuals) {
       const past = visual.time <= time;
       const visible =
-        (past || layers.future) &&
-        (layers.nearGround || visual.top >= 0.8) &&
-        (layers.mixedRange || !visual.mixed);
+        (past || layers.future) && (layers.nearGround || visual.top >= 0.8) && (layers.mixedRange || !visual.mixed);
       const current = past && time - visual.time < 1.6;
       visual.panel.visible = visible;
       visual.edge.visible = visible;
       visual.median.visible = visible;
       visual.dot.visible = visible;
       visual.ray.visible = visible && current;
-      visual.clearPoints.visible =
-        visible && layers.seenEmptyLater && (past || layers.future);
+      visual.clearPoints.visible = visible && layers.seenEmptyLater && (past || layers.future);
       visual.panel.material.opacity = current ? 0.42 : past ? 0.18 : 0.06;
     }
 
     const shouldFollowDrone = layers.follow || cameraMode === "chase";
-    const target = shouldFollowDrone
-      ? vectorFor(position.n, position.e, position.alt)
-      : runtime.center;
+    const target = shouldFollowDrone ? vectorFor(position.n, position.e, position.alt) : runtime.center;
     const cameraPresetChanged = cameraModeRef.current !== cameraMode;
     const followChanged = followRef.current !== layers.follow;
     if (cameraPresetChanged || followChanged) {
@@ -274,24 +251,12 @@ export function MissionInsightsFlightScene({
       if (cameraMode === "top") {
         runtime.camera.position.set(target.x, offset * 1.8, target.z + 0.01);
       } else if (cameraMode === "side") {
-        runtime.camera.position.set(
-          target.x + offset * 1.6,
-          offset * 0.42,
-          target.z,
-        );
+        runtime.camera.position.set(target.x + offset * 1.6, offset * 0.42, target.z);
       } else if (cameraMode === "chase") {
         const yaw = (position.yaw * Math.PI) / 180;
-        runtime.camera.position.set(
-          target.x - Math.sin(yaw) * 3.4,
-          target.y + 1.7,
-          target.z + Math.cos(yaw) * 3.4,
-        );
+        runtime.camera.position.set(target.x - Math.sin(yaw) * 3.4, target.y + 1.7, target.z + Math.cos(yaw) * 3.4);
       } else {
-        runtime.camera.position.set(
-          target.x + offset * 0.75,
-          target.y + offset * 0.68,
-          target.z + offset * 0.82,
-        );
+        runtime.camera.position.set(target.x + offset * 0.75, target.y + offset * 0.68, target.z + offset * 0.82);
       }
       runtime.camera.lookAt(target);
     } else if (shouldFollowDrone) {
@@ -314,13 +279,13 @@ export function MissionInsightsFlightScene({
       <div ref={mountRef} className="h-full w-full" />
       {renderError ? (
         <p className="absolute inset-x-4 bottom-4 m-0 rounded-(--radius) border border-border bg-card p-3 text-muted-foreground">
-          The 3D scene could not start in this browser. Replay controls, values,
-          charts, and planner events remain available below.
+          The 3D scene could not start in this browser. Replay controls, values, charts, and planner events remain
+          available below.
         </p>
       ) : null}
       <span className="sr-only">
-        Relative north/east/down flight path. Select a planner event or move
-        the replay slider to update the position marker.
+        Relative north/east/down flight path. Select a planner event or move the replay slider to update the position
+        marker.
       </span>
     </div>
   );

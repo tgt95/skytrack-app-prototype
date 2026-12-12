@@ -37,10 +37,7 @@ export function useWorldGlbAsset(assetId?: string) {
         setLoaded({
           id: assetId,
           asset: null,
-          error:
-            error instanceof Error
-              ? error.message
-              : "This World file could not be opened from browser storage.",
+          error: error instanceof Error ? error.message : "This World file could not be opened from browser storage.",
         });
       });
 

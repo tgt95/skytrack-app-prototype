@@ -2,40 +2,27 @@ import { FolderOpenIcon, PlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyMedia,
-  EmptyTitle,
-} from "skytrack-ui/empty";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
 import { PageHeader } from "skytrack-ui/page-header";
 import { WorldPreviewDialog } from "@/features/library/cards/world-preview-dialog";
 import { WorldThumbnail } from "@/features/library/cards/world-thumbnail";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
-import {
-  LibraryCardFrame,
-  LibraryPageLayout,
-} from "@/features/library/cards/library-presentation.tsx";
+import { LibraryCardFrame, LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
 import { formatMegabytes } from "@/shared/file-size";
 
 function worldSourceSummary(world: WorkspaceWorldRecord): string {
   if (world.sourceType === "mission") {
-    if (world.sourceMissionLabel)
-      return `Source 2D mission · ${world.sourceMissionLabel}`;
+    if (world.sourceMissionLabel) return `Source 2D mission · ${world.sourceMissionLabel}`;
     return world.sourceMissionId ? "Photogrammetry mission" : "";
   }
   if (world.sourceType === "flight-reference") {
-    return world.sourceFlightReference
-      ? `Flight reference · ${world.sourceFlightReference}`
-      : "";
+    return world.sourceFlightReference ? `Flight reference · ${world.sourceFlightReference}` : "";
   }
   return "";
 }
 
 function worldReconstructionSummary(world: WorkspaceWorldRecord): string {
-  return world.reconstructionReference.trim()
-    ? `Reconstruction · ${world.reconstructionReference}`
-    : "";
+  return world.reconstructionReference.trim() ? `Reconstruction · ${world.reconstructionReference}` : "";
 }
 
 export function WorldsPage({
@@ -51,8 +38,7 @@ export function WorldsPage({
   onEdit: (world: WorkspaceWorldRecord) => void;
   onDelete: (worldId: string) => void;
 }) {
-  const [selectedWorld, setSelectedWorld] =
-    useState<WorkspaceWorldRecord | null>(null);
+  const [selectedWorld, setSelectedWorld] = useState<WorkspaceWorldRecord | null>(null);
 
   return (
     <LibraryPageLayout
@@ -62,10 +48,7 @@ export function WorldsPage({
           className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 p-6"
           data-testid="ms-lib-page-header-row"
           title={
-            <span
-              id="ms-lib-worlds-title"
-              data-testid="ms-lib-page-header-copy"
-            >
+            <span id="ms-lib-worlds-title" data-testid="ms-lib-page-header-copy">
               Worlds
             </span>
           }
@@ -125,28 +108,17 @@ export function WorldsPage({
                 {world.glbFileName ? (
                   <span className="text-xs text-muted-foreground leading-[1.5]">
                     {world.glbFileName}
-                    {world.glbFileSize
-                      ? ` · ${formatMegabytes(world.glbFileSize, 1000)}`
-                      : ""}
+                    {world.glbFileSize ? ` · ${formatMegabytes(world.glbFileSize, 1000)}` : ""}
                   </span>
                 ) : null}
                 {world.status !== "Sample" ? (
-                  <Badge
-                    count={world.status}
-                    variant="subtle"
-                    size="sm"
-                    className="self-start rounded-(--radius)"
-                  />
+                  <Badge count={world.status} variant="subtle" size="sm" className="self-start rounded-(--radius)" />
                 ) : null}
                 {worldSourceSummary(world) ? (
-                  <span className="text-sm text-muted-foreground">
-                    {worldSourceSummary(world)}
-                  </span>
+                  <span className="text-sm text-muted-foreground">{worldSourceSummary(world)}</span>
                 ) : null}
                 {worldReconstructionSummary(world) ? (
-                  <span className="text-sm text-muted-foreground">
-                    {worldReconstructionSummary(world)}
-                  </span>
+                  <span className="text-sm text-muted-foreground">{worldReconstructionSummary(world)}</span>
                 ) : null}
               </>
             }
@@ -156,22 +128,13 @@ export function WorldsPage({
       {worlds.length === 0 ? (
         <Empty>
           <EmptyMedia icon={FolderOpenIcon} />
-          <EmptyTitle
-            data-testid="ms-lib-empty-title"
-            role="heading"
-            aria-level={2}
-          >
+          <EmptyTitle data-testid="ms-lib-empty-title" role="heading" aria-level={2}>
             No Worlds yet
           </EmptyTitle>
-          <EmptyDescription>
-            Add a 3D reconstruction to this Workspace.
-          </EmptyDescription>
+          <EmptyDescription>Add a 3D reconstruction to this Workspace.</EmptyDescription>
         </Empty>
       ) : null}
-      <WorldPreviewDialog
-        world={selectedWorld}
-        onClose={() => setSelectedWorld(null)}
-      />
+      <WorldPreviewDialog world={selectedWorld} onClose={() => setSelectedWorld(null)} />
     </LibraryPageLayout>
   );
 }

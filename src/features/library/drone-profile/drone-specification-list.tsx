@@ -10,17 +10,11 @@ export function DroneSpecificationList({
   onRemove,
 }: {
   specifications: DroneHardwareSpecification[];
-  onPatch: (
-    specificationId: string,
-    patch: Partial<DroneHardwareSpecification>,
-  ) => void;
+  onPatch: (specificationId: string, patch: Partial<DroneHardwareSpecification>) => void;
   onRemove: (specificationId: string) => void;
 }) {
   return (
-    <div
-      className=" flex flex-col gap-2"
-      data-testid="ms-drone-specification-list"
-    >
+    <div className=" flex flex-col gap-2" data-testid="ms-drone-specification-list">
       {specifications.map((specification) => (
         <div
           className=" grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2rem] [align-items:end] gap-2 [@media_(max-width:_45rem)]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2rem]"

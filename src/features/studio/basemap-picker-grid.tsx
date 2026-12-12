@@ -27,10 +27,7 @@ export function BasemapPickerGrid({
     <>
       {groups.map((group) => (
         <div key={group.label}>
-          <p
-            className="text-sm font-medium mb-2"
-            data-testid="ms-basemap-group-label"
-          >
+          <p className="text-sm font-medium mb-2" data-testid="ms-basemap-group-label">
             {group.label}
           </p>
           <div className="grid grid-cols-2 gap-2" data-testid="ms-basemap-grid">

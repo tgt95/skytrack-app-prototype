@@ -1,10 +1,5 @@
 import { useRef, useState } from "react";
-import {
-  CheckIcon,
-  CopySimpleIcon,
-  FileIcon,
-  FolderOpenIcon,
-} from "@phosphor-icons/react";
+import { CheckIcon, CopySimpleIcon, FileIcon, FolderOpenIcon } from "@phosphor-icons/react";
 import {
   type JsonRecord,
   asRecords,
@@ -18,11 +13,7 @@ import {
 } from "./mission-insights-report-data";
 import { type MissionInsightSample } from "./mission-insights-data";
 import { type MissionInsightsReportTab } from "@/features/studio/mission-report-url";
-import {
-  statusLabel,
-  statusVariant,
-  KeyValueList,
-} from "./mission-insights-report-shared.tsx";
+import { statusLabel, statusVariant, KeyValueList } from "./mission-insights-report-shared.tsx";
 import { type DataTableColumnDef, DataTable } from "skytrack-ui/data-table";
 import { DetailSection } from "./mission-insights-page-sections";
 import { CategoryChart } from "./mission-insights-report-overview.tsx";
@@ -31,9 +22,7 @@ import { Separator } from "skytrack-ui/separator";
 import { Button } from "skytrack-ui/button";
 import { Meter, MeterIndicator, MeterTrack } from "skytrack-ui/meter";
 
-export function modelRows(
-  report: JsonRecord,
-): Array<JsonRecord & { id: string; name: string; calls: JsonRecord }> {
+export function modelRows(report: JsonRecord): Array<JsonRecord & { id: string; name: string; calls: JsonRecord }> {
   return asRecords(report.ai_models).map((model) => ({
     ...model,
     id: textValue(model.model_id),
@@ -43,14 +32,11 @@ export function modelRows(
 }
 
 function CopyInputPath({ path }: { path: string }) {
-  const [copyState, setCopyState] = useState<"idle" | "copied" | "error">(
-    "idle",
-  );
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
 
   async function copyPath() {
     try {
-      if (!navigator.clipboard?.writeText)
-        throw new Error("Clipboard API is unavailable");
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard API is unavailable");
       await navigator.clipboard.writeText(path);
       setCopyState("copied");
       window.setTimeout(() => setCopyState("idle"), 1600);
@@ -66,20 +52,10 @@ function CopyInputPath({ path }: { path: string }) {
       variant="outline"
       size="icon-sm"
       aria-label={copyState === "error" ? "Copy failed" : "Copy input path"}
-      title={
-        copyState === "copied"
-          ? "Path copied"
-          : copyState === "error"
-            ? "Copy failed"
-            : "Copy input path"
-      }
+      title={copyState === "copied" ? "Path copied" : copyState === "error" ? "Copy failed" : "Copy input path"}
       onClick={copyPath}
     >
-      {copyState === "copied" ? (
-        <CheckIcon aria-hidden="true" />
-      ) : (
-        <CopySimpleIcon aria-hidden="true" />
-      )}
+      {copyState === "copied" ? <CheckIcon aria-hidden="true" /> : <CopySimpleIcon aria-hidden="true" />}
     </Button>
   );
 }
@@ -95,16 +71,12 @@ export function AIModelsTab({
 }) {
   const inventoryRef = useRef<HTMLDivElement>(null);
   const requestTableRef = useRef<HTMLDivElement>(null);
-  const [selectedRequestResult, setSelectedRequestResult] = useState<
-    string | null
-  >(null);
+  const [selectedRequestResult, setSelectedRequestResult] = useState<string | null>(null);
   const report = reportForSample(sample);
   const executionSource = asRecord(report.source);
   const models = modelRows(report);
   const invocationKeys = ["with_results", "zero_results", "failed"] as const;
-  const invocationTotals = models.reduce<
-    Record<(typeof invocationKeys)[number], number>
-  >(
+  const invocationTotals = models.reduce<Record<(typeof invocationKeys)[number], number>>(
     (totals, model) => {
       for (const key of invocationKeys) {
         totals[key] += numberValue(model.calls[key]) ?? 0;
@@ -131,9 +103,7 @@ export function AIModelsTab({
     ["Zero results", invocationTotals.zero_results] as const,
     ["Failed", invocationTotals.failed] as const,
   ];
-  const mediaById = new Map(
-    sampleMedia(sample).map((media) => [media.id, media]),
-  );
+  const mediaById = new Map(sampleMedia(sample).map((media) => [media.id, media]));
   const invocationRows = asRecords(report.invocations).map((invocation) => {
     const inputArtifact = reportArtifacts(report).find(
       (artifact) => artifact.artifact_id === invocation.input_artifact_id,
@@ -142,29 +112,19 @@ export function AIModelsTab({
     const availability = asRecord(asRecord(inputArtifact).availability);
     const inputId = textValue(invocation.input_artifact_id);
     const inputName = textValue(asRecord(inputFile).name, inputId);
-    const inputPath = textValue(
-      availability.location,
-      textValue(asRecord(inputArtifact).local_path, ""),
-    );
+    const inputPath = textValue(availability.location, textValue(asRecord(inputArtifact).local_path, ""));
     const inputPathDisplay = inputPath.startsWith("sample://")
       ? `~/SkyTrack/${inputPath.slice("sample://".length)}`
       : inputPath.replace(/^\/Users\/[^/]+(?=\/)/, "~");
     const outputArtifact = reportArtifacts(report).find(
       (artifact) => artifact.artifact_id === invocation.output_artifact_id,
     );
-    const outputClasses = asRecord(
-      asRecord(asRecord(outputArtifact).metadata).classes,
-    );
-    const confidenceValues = asRecords(
-      asRecord(asRecord(outputArtifact).metadata).objects,
-    )
+    const outputClasses = asRecord(asRecord(asRecord(outputArtifact).metadata).classes);
+    const confidenceValues = asRecords(asRecord(asRecord(outputArtifact).metadata).objects)
       .map((object) => numberValue(object.confidence))
       .filter((confidence): confidence is number => confidence !== null);
     const confidenceScore = confidenceValues.length
-      ? (
-          confidenceValues.reduce((sum, confidence) => sum + confidence, 0) /
-          confidenceValues.length
-        ).toFixed(1)
+      ? (confidenceValues.reduce((sum, confidence) => sum + confidence, 0) / confidenceValues.length).toFixed(1)
       : "—";
     const detectionCount = numberValue(invocation.result_count) ?? 0;
     const detectionClasses = Object.entries(outputClasses)
@@ -188,19 +148,13 @@ export function AIModelsTab({
       duration: `${numberValue(invocation.duration_ms)?.toFixed(0) ?? "—"} ms`,
       result: statusLabel(result),
       resultCode: result,
-      resultStatus: (result === "with_results"
-        ? "success"
-        : statusVariant(result)) as
+      resultStatus: (result === "with_results" ? "success" : statusVariant(result)) as
         "error" | "warning" | "success" | "secondary",
-      detectionSummary: detectionClasses
-        ? `${detectionCount} (${detectionClasses})`
-        : `${detectionCount}`,
+      detectionSummary: detectionClasses ? `${detectionCount} (${detectionClasses})` : `${detectionCount}`,
       error: [errorCode, errorMessage].filter(Boolean).join(": ") || "—",
     };
   });
-  const invocationColumns: DataTableColumnDef<
-    (typeof invocationRows)[number]
-  >[] = [
+  const invocationColumns: DataTableColumnDef<(typeof invocationRows)[number]>[] = [
     {
       id: "Start",
       accessorKey: "time",
@@ -226,10 +180,7 @@ export function AIModelsTab({
             </span>
           )}
           <span className="flex min-w-0 flex-1 flex-col">
-            <span
-              className="truncate font-medium text-foreground"
-              title={row.original.inputName}
-            >
+            <span className="truncate font-medium text-foreground" title={row.original.inputName}>
               {row.original.inputName}
             </span>
           </span>
@@ -254,9 +205,7 @@ export function AIModelsTab({
                 </span>
               </>
             ) : (
-              <span className="min-w-0 truncate">
-                {row.original.inputPathDisplay}
-              </span>
+              <span className="min-w-0 truncate">{row.original.inputPathDisplay}</span>
             )}
           </span>
           {row.original.inputPath ? (
@@ -359,9 +308,7 @@ export function AIModelsTab({
       id: "Model",
       accessorKey: "name",
       header: "Model",
-      cell: ({ row }) => (
-        <span className="text-foreground">{row.original.name}</span>
-      ),
+      cell: ({ row }) => <span className="text-foreground">{row.original.name}</span>,
     },
     {
       id: "AI model version",
@@ -382,16 +329,10 @@ export function AIModelsTab({
       header: "Requests",
       cell: ({ row }) => (
         <div className="flex min-w-0 items-center gap-3">
-          <span className="min-w-0 tabular-nums shrink-0">
-            {row.original.invocationSummary}
-          </span>
+          <span className="min-w-0 tabular-nums shrink-0">{row.original.invocationSummary}</span>
           {row.original.invoked ? (
             <span className="w-full">
-              <Meter
-                value={row.original.withResults}
-                max={row.original.invoked}
-                aria-label="Calls with results"
-              >
+              <Meter value={row.original.withResults} max={row.original.invoked} aria-label="Calls with results">
                 <MeterTrack>
                   <MeterIndicator />
                 </MeterTrack>
@@ -399,11 +340,7 @@ export function AIModelsTab({
             </span>
           ) : null}
           {!row.original.invoked ? (
-            <Badge
-              className="shrink-0 rounded-(--radius)"
-              count="Not invoked"
-              variant="outline"
-            />
+            <Badge className="shrink-0 rounded-(--radius)" count="Not invoked" variant="outline" />
           ) : null}
         </div>
       ),
@@ -421,8 +358,7 @@ export function AIModelsTab({
       <DetailSection title="Model activity">
         {executionSource.kind === "mission_computer" ? (
           <p className="m-0 text-muted-foreground">
-            Execution source:{" "}
-            {textValue(executionSource.label, "Mission Computer")}
+            Execution source: {textValue(executionSource.label, "Mission Computer")}
           </p>
         ) : null}
         <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-2 xl:gap-0">
@@ -433,9 +369,7 @@ export function AIModelsTab({
               unit="Requests"
               layout="cards"
               onCategorySelect={(result) => {
-                setSelectedRequestResult(
-                  result.toLowerCase().replaceAll(" ", "_"),
-                );
+                setSelectedRequestResult(result.toLowerCase().replaceAll(" ", "_"));
                 window.requestAnimationFrame(() => {
                   const invocationModels = models.filter((model) =>
                     asRecords(report.invocations).some(
@@ -444,26 +378,19 @@ export function AIModelsTab({
                         invocationRows.some(
                           (request) =>
                             request.id === invocation.invocation_id &&
-                            request.resultCode ===
-                              result.toLowerCase().replaceAll(" ", "_"),
+                            request.resultCode === result.toLowerCase().replaceAll(" ", "_"),
                         ),
                     ),
                   );
                   const modelsToExpand = invocationModels.length
                     ? invocationModels
-                    : models.filter(
-                        (model) => (numberValue(model.calls.total) ?? 0) > 0,
-                      );
+                    : models.filter((model) => (numberValue(model.calls.total) ?? 0) > 0);
                   modelsToExpand.forEach((model) => {
                     const expander = Array.from(
                       inventoryRef.current?.querySelectorAll<HTMLButtonElement>(
                         'button[aria-label^="Expand details for "]',
                       ) ?? [],
-                    ).find(
-                      (button) =>
-                        button.getAttribute("aria-label") ===
-                        `Expand details for ${model.id}`,
-                    );
+                    ).find((button) => button.getAttribute("aria-label") === `Expand details for ${model.id}`);
                     if (expander) expander.click();
                   });
                   window.requestAnimationFrame(() => {
@@ -477,12 +404,7 @@ export function AIModelsTab({
             />
           </div>
           <div className="xl:border-l xl:border-border xl:pl-6">
-            <CategoryChart
-              title="Detections by class"
-              rows={classRows}
-              unit="Detections"
-              chartType="bar"
-            />
+            <CategoryChart title="Detections by class" rows={classRows} unit="Detections" chartType="bar" />
           </div>
         </div>
       </DetailSection>
@@ -492,20 +414,11 @@ export function AIModelsTab({
           toolbar={
             <div className="flex items-center gap-3">
               {selectedRequestResult ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setSelectedRequestResult(null)}
-                >
+                <Button type="button" variant="outline" size="sm" onClick={() => setSelectedRequestResult(null)}>
                   Show all requests
                 </Button>
               ) : null}
-              <Badge
-                className="rounded-(--radius)"
-                count={`${models.length} configured`}
-                variant="subtle"
-              />
+              <Badge className="rounded-(--radius)" count={`${models.length} configured`} variant="subtle" />
             </div>
           }
         >
@@ -522,13 +435,8 @@ export function AIModelsTab({
             className="min-w-0"
             renderExpandedRow={({ row }) => {
               const model = row.original;
-              const invocations = asRecords(report.invocations).filter(
-                (item) => item.model_id === model.id,
-              );
-              const action = modelActions.find(
-                (item) =>
-                  textValue(asRecord(item.inputs).model_id) === model.id,
-              );
+              const invocations = asRecords(report.invocations).filter((item) => item.model_id === model.id);
+              const action = modelActions.find((item) => textValue(asRecord(item.inputs).model_id) === model.id);
               return (
                 <div className="flex min-w-0 flex-col gap-4">
                   <KeyValueList
@@ -537,62 +445,34 @@ export function AIModelsTab({
                       ["Task", textValue(model.task)],
                       [
                         "Classes",
-                        textValue(
-                          Array.isArray(model.classes)
-                            ? model.classes.join(", ")
-                            : undefined,
-                          "Not supplied",
-                        ),
+                        textValue(Array.isArray(model.classes) ? model.classes.join(", ") : undefined, "Not supplied"),
                       ],
                       ["Producer", textValue(model.producer_type)],
                       ["Execution location", executionLocation(model)],
-                      [
-                        "Inputs processed",
-                        `${numberValue(model.inputs_processed) ?? 0}`,
-                      ],
+                      ["Inputs processed", `${numberValue(model.inputs_processed) ?? 0}`],
                       ["Detections", `${numberValue(model.detections) ?? 0}`],
-                      [
-                        "SHA-256",
-                        <code key="sha">{textValue(model.sha256)}</code>,
-                      ],
+                      ["SHA-256", <code key="sha">{textValue(model.sha256)}</code>],
                     ]}
                   />
                   {action ? (
                     <div className="flex flex-wrap items-center gap-2 text-sm">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => onNavigate("timeline")}
-                      >
-                        View “{textValue(action.name, textValue(action.type))}”
-                        in Timeline
+                      <Button type="button" variant="outline" size="sm" onClick={() => onNavigate("timeline")}>
+                        View “{textValue(action.name, textValue(action.type))}” in Timeline
                       </Button>
                     </div>
                   ) : null}
-                  <div
-                    ref={requestTableRef}
-                    className="flex flex-col gap-3 scroll-mt-24"
-                  >
+                  <div ref={requestTableRef} className="flex flex-col gap-3 scroll-mt-24">
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className="m-0 text-sm font-medium text-foreground">
-                        Requests
-                      </div>
+                      <div className="m-0 text-sm font-medium text-foreground">Requests</div>
                       <Separator className="min-w-0 flex-1" />
                     </div>
                     <DataTable
                       columns={invocationColumns}
                       data={invocations
-                        .map((item) =>
-                          invocationRows.find(
-                            (row) => row.id === item.invocation_id,
-                          ),
-                        )
+                        .map((item) => invocationRows.find((row) => row.id === item.invocation_id))
                         .filter(
                           (row): row is (typeof invocationRows)[number] =>
-                            row !== undefined &&
-                            (!selectedRequestResult ||
-                              row.resultCode === selectedRequestResult),
+                            row !== undefined && (!selectedRequestResult || row.resultCode === selectedRequestResult),
                         )}
                       getRowId={(row) => row.id}
                       pageSize={8}
@@ -619,9 +499,7 @@ export function AIModelsTab({
                       View captures and detections in Media & Files
                     </Button>
                   ) : (
-                    <p className="m-0 text-muted-foreground">
-                      No request output exists for this configured model.
-                    </p>
+                    <p className="m-0 text-muted-foreground">No request output exists for this configured model.</p>
                   )}
                 </div>
               );

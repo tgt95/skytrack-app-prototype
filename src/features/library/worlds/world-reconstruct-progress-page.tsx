@@ -11,11 +11,7 @@ import {
   AlertDialogPortal,
   AlertDialogTitle,
 } from "skytrack-ui/alert-dialog";
-import {
-  Progress,
-  ProgressIndicator,
-  ProgressTrack,
-} from "skytrack-ui/progress";
+import { Progress, ProgressIndicator, ProgressTrack } from "skytrack-ui/progress";
 import { ProgressStepIndicator } from "skytrack-ui/progress-indicator";
 import { Badge } from "skytrack-ui/badge";
 import type { WorkspaceWorldRecord } from "../database/workspace-resources-store";
@@ -42,11 +38,7 @@ export function WorldReconstructProgressPage({
       const next = Math.min(100, (job.overallProgress ?? 0) + 10);
       const active = Math.min(4, Math.floor(next / 20));
       const failed = failScenario && next >= 60;
-      const status = failed
-        ? ("failed" as const)
-        : next >= 100
-          ? ("ready" as const)
-          : ("running" as const);
+      const status = failed ? ("failed" as const) : next >= 100 ? ("ready" as const) : ("running" as const);
       const stages = job.stages.map((stage, index) => ({
         ...stage,
         progress: index < active ? 100 : index === active ? (next % 20) * 5 : 0,
@@ -78,9 +70,7 @@ export function WorldReconstructProgressPage({
               : (job.stages[active]?.label ?? "Packaging World"),
           etaLabel: next >= 100 || failed ? "Complete" : "About 2 minutes",
           stages,
-          errorMessage: failed
-            ? "The source captures could not be aligned."
-            : undefined,
+          errorMessage: failed ? "The source captures could not be aligned." : undefined,
         },
         updatedAt: new Date().toISOString(),
       });
@@ -133,11 +123,7 @@ export function WorldReconstructProgressPage({
   };
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 p-6">
-      <Button
-        variant="ghost"
-        className="self-start"
-        onClick={() => onNavigate("library")}
-      >
+      <Button variant="ghost" className="self-start" onClick={() => onNavigate("library")}>
         ← Back to World Library
       </Button>
       <header className="flex flex-wrap items-start justify-between gap-3">
@@ -147,13 +133,7 @@ export function WorldReconstructProgressPage({
             <Badge count={job.sourceType} variant="subtle" size="sm" />
             <Badge
               count={job.status}
-              status={
-                job.status === "failed"
-                  ? "error"
-                  : job.status === "running"
-                    ? "processing"
-                    : "success"
-              }
+              status={job.status === "failed" ? "error" : job.status === "running" ? "processing" : "success"}
               size="sm"
             />
             {world.worldCode ? <code>{world.worldCode}</code> : null}
@@ -161,9 +141,7 @@ export function WorldReconstructProgressPage({
         </div>
         <div className="flex gap-2">
           {job.status === "ready" ? (
-            <Button onClick={() => onNavigate("edit")}>
-              Open World Editing
-            </Button>
+            <Button onClick={() => onNavigate("edit")}>Open World Editing</Button>
           ) : job.status === "failed" ? (
             <Button
               onClick={() =>
@@ -197,17 +175,14 @@ export function WorldReconstructProgressPage({
         <Alert>
           <AlertTitle>Running in SkyTrack Cloud</AlertTitle>
           <AlertDescription>
-            You can leave this page. Reconstruction continues while you work in
-            the Library.
+            You can leave this page. Reconstruction continues while you work in the Library.
           </AlertDescription>
         </Alert>
       ) : null}
       {job.status === "failed" ? (
         <Alert variant="destructive">
           <AlertTitle>Reconstruction failed</AlertTitle>
-          <AlertDescription>
-            {job.errorMessage ?? "The reconstruction could not be completed."}
-          </AlertDescription>
+          <AlertDescription>{job.errorMessage ?? "The reconstruction could not be completed."}</AlertDescription>
         </Alert>
       ) : null}
       <div className="grid gap-5 md:grid-cols-2">
@@ -254,9 +229,7 @@ export function WorldReconstructProgressPage({
           <AlertDialogPopup aria-label="Cancel reconstruction">
             <AlertDialogHeader>
               <AlertDialogTitle>Cancel reconstruction?</AlertDialogTitle>
-              <AlertDialogDescription>
-                This will stop the current reconstruction.
-              </AlertDialogDescription>
+              <AlertDialogDescription>This will stop the current reconstruction.</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <Button variant="outline" onClick={() => setConfirmCancel(false)}>

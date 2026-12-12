@@ -12,18 +12,14 @@ async function fetchBundledFile(id: string): Promise<File | null> {
   if (!asset) return null;
   const response = await fetch(asset.url);
   if (!response.ok) {
-    throw new Error(
-      `Bundled World file "${asset.fileName}" could not be loaded (${response.status}).`,
-    );
+    throw new Error(`Bundled World file "${asset.fileName}" could not be loaded (${response.status}).`);
   }
   return new File([await response.blob()], asset.fileName, {
     type: "model/gltf-binary",
   });
 }
 
-export async function loadBundledWorldGlbModel(
-  id: string,
-): Promise<File | null> {
+export async function loadBundledWorldGlbModel(id: string): Promise<File | null> {
   const asset = bundledWorldAssetById(id);
   if (!asset) return null;
   const loading = bundledModelLoads.get(id);
@@ -45,9 +41,7 @@ export async function loadBundledWorldGlbModel(
   }
 }
 
-export async function loadBundledWorldGlbThumbnail(
-  id: string,
-): Promise<Blob | null> {
+export async function loadBundledWorldGlbThumbnail(id: string): Promise<Blob | null> {
   const asset = bundledWorldAssetById(id);
   if (!asset) return null;
   const loading = bundledThumbnailLoads.get(id);
@@ -55,9 +49,7 @@ export async function loadBundledWorldGlbThumbnail(
 
   const request = fetch(asset.previewUrl).then((response) => {
     if (!response.ok) {
-      throw new Error(
-        `Bundled World preview for "${asset.fileName}" could not be loaded (${response.status}).`,
-      );
+      throw new Error(`Bundled World preview for "${asset.fileName}" could not be loaded (${response.status}).`);
     }
     return response.blob();
   });
@@ -84,14 +76,11 @@ export async function loadBundledWorldGlbAsset(
   const request = (async () => {
     const file = await loadBundledWorldGlbModel(id);
     if (!file) {
-      throw new Error(
-        `Bundled World model "${bundledAsset.fileName}" was not found.`,
-      );
+      throw new Error(`Bundled World model "${bundledAsset.fileName}" was not found.`);
     }
     const thumbnail = await loadBundledWorldGlbThumbnail(id);
     if (thumbnail) {
-      const { WORLD_GLB_THUMBNAIL_VERSION } =
-        await import("./world-glb-preview.ts");
+      const { WORLD_GLB_THUMBNAIL_VERSION } = await import("./world-glb-preview.ts");
       return {
         id,
         fileName: bundledAsset.fileName,

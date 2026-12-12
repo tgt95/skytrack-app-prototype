@@ -1,13 +1,7 @@
 import { useCallback, useRef } from "react";
-import {
-  mapDataFileSummary,
-  type MapDataFileRecord,
-} from "@/features/map-data/map-data";
+import { mapDataFileSummary, type MapDataFileRecord } from "@/features/map-data/map-data";
 import type { WorkspaceMapDatasetRecord } from "./database/workspace-resources-store";
-import {
-  deleteMapDataAsset,
-  saveMapDataAsset,
-} from "./database/world-map-data-store";
+import { deleteMapDataAsset, saveMapDataAsset } from "./database/world-map-data-store";
 
 export function useMapDataImport({
   workspaceId,
@@ -19,8 +13,7 @@ export function useMapDataImport({
   const importingRef = useRef(false);
   const importDataset = useCallback(
     async (name: string, files: MapDataFileRecord[]) => {
-      if (importingRef.current)
-        throw new Error("Map data is already being imported.");
+      if (importingRef.current) throw new Error("Map data is already being imported.");
       const cleanName = name.trim();
       if (!cleanName) throw new Error("Enter a map dataset name.");
       if (files.length === 0) throw new Error("Select at least one map layer.");
@@ -47,9 +40,7 @@ export function useMapDataImport({
           mapDataHasTerrain: summary.terrainAvailable,
         };
         if (!persistMapDataset(dataset)) {
-          throw new Error(
-            "Map dataset could not be saved in this browser. Check browser storage and try again.",
-          );
+          throw new Error("Map dataset could not be saved in this browser. Check browser storage and try again.");
         }
         return dataset;
       } catch (error) {

@@ -34,13 +34,7 @@ import {
 } from "skytrack-ui/select";
 import { RequiredMarker } from "@/ui/components/required-marker";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "skytrack-ui/tabs";
-import {
-  FieldControl,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-  FieldRoot,
-} from "skytrack-ui/field";
+import { FieldControl, FieldDescription, FieldError, FieldLabel, FieldRoot } from "skytrack-ui/field";
 import type {
   WorkspaceMapDatasetRecord,
   WorkspaceWorldRecord,
@@ -50,11 +44,7 @@ import { MapDataImportDrawer } from "@/features/library/dialogs/map-data-import-
 import { resolveMapDataDatasetSelection } from "./map-data-dataset-selection";
 import type { MapTerrainLayer } from "@/features/map-data/map-data";
 import type { MapDataFileRecord } from "@/features/map-data/map-data";
-import {
-  inspectMapDataFile,
-  parseMapTerrainLayer,
-  parseMapSceneLayer,
-} from "@/features/map-data/map-data";
+import { inspectMapDataFile, parseMapTerrainLayer, parseMapSceneLayer } from "@/features/map-data/map-data";
 import type { MissionMapSceneLayer } from "@/domain/mission-model";
 import { TerrainLayerPreview } from "@/features/map-data/map-data-preview";
 
@@ -71,15 +61,9 @@ type WorldStepProps = {
   worldImportMessage: string | null;
   terrainLayer: MapTerrainLayer | null;
   mapSceneLayer: MissionMapSceneLayer | null;
-  onMapDatasetSelect: (
-    layer: MissionMapSceneLayer | null,
-    terrain: MapTerrainLayer | null,
-  ) => void;
+  onMapDatasetSelect: (layer: MissionMapSceneLayer | null, terrain: MapTerrainLayer | null) => void;
   mapDatasets: WorkspaceMapDatasetRecord[];
-  onImportMapData: (
-    name: string,
-    files: MapDataFileRecord[],
-  ) => Promise<WorkspaceMapDatasetRecord>;
+  onImportMapData: (name: string, files: MapDataFileRecord[]) => Promise<WorkspaceMapDatasetRecord>;
 };
 
 function fileNameAsWorldName(fileName: string) {
@@ -100,9 +84,7 @@ function mapSceneLabel(file: MapDataFileRecord) {
     };
     const name = value.scene?.name ?? value.scene?.landmarks?.[0]?.name;
     if (name) {
-      return `${name}${
-        value.scene?.locality ? ` · ${value.scene.locality}` : ""
-      }`;
+      return `${name}${value.scene?.locality ? ` · ${value.scene.locality}` : ""}`;
     }
   } catch {
     // Use the filename for older scene records without display metadata.
@@ -113,13 +95,9 @@ function mapSceneLabel(file: MapDataFileRecord) {
 function buildingHeightSummary(layer: MissionMapSceneLayer) {
   const buildingCount = layer.buildings.length;
   if (buildingCount === 0) return "";
-  const withHeightData = layer.buildings.filter(
-    (building) => building.heightLabel !== "unknown",
-  ).length;
-  if (withHeightData === 0)
-    return "No building height data; blocks use default heights.";
-  if (withHeightData === buildingCount)
-    return `Height data available for all ${buildingCount} buildings.`;
+  const withHeightData = layer.buildings.filter((building) => building.heightLabel !== "unknown").length;
+  if (withHeightData === 0) return "No building height data; blocks use default heights.";
+  if (withHeightData === buildingCount) return `Height data available for all ${buildingCount} buildings.`;
   return `Height data available for ${withHeightData} of ${buildingCount} buildings; others use default heights.`;
 }
 
@@ -147,8 +125,7 @@ export function WorldStep({
   const [submitting, setSubmitting] = useState(false);
   const [terrainError, setTerrainError] = useState("");
   const [terrainFileName, setTerrainFileName] = useState("");
-  const [selectedDatasetTerrain, setSelectedDatasetTerrain] =
-    useState<MapTerrainLayer | null>(null);
+  const [selectedDatasetTerrain, setSelectedDatasetTerrain] = useState<MapTerrainLayer | null>(null);
   const [mapDatasetId, setMapDatasetId] = useState("");
   const [mapDataImportOpen, setMapDataImportOpen] = useState(false);
   const [mapSceneFiles, setMapSceneFiles] = useState<MapDataFileRecord[]>([]);
@@ -156,10 +133,7 @@ export function WorldStep({
   const [mapDatasetError, setMapDatasetError] = useState("");
   const [loadingMapDataset, setLoadingMapDataset] = useState(false);
 
-  const selectMapDataset = async (
-    datasetId: string,
-    datasetOverride?: WorkspaceMapDatasetRecord,
-  ) => {
+  const selectMapDataset = async (datasetId: string, datasetOverride?: WorkspaceMapDatasetRecord) => {
     const retainedTerrain = selectedDatasetTerrain ? null : terrainLayer;
     setMapDatasetId(datasetId);
     setMapDatasetError("");
@@ -174,8 +148,7 @@ export function WorldStep({
     }
     setMapSceneFiles([]);
     setSelectedMapSceneId("");
-    const dataset =
-      datasetOverride ?? mapDatasets.find((item) => item.id === datasetId);
+    const dataset = datasetOverride ?? mapDatasets.find((item) => item.id === datasetId);
     if (!dataset?.mapDataAssetId) return;
     setLoadingMapDataset(true);
     try {
@@ -191,8 +164,7 @@ export function WorldStep({
       setSelectedDatasetTerrain(selection.datasetTerrain);
       setMapSceneFiles(selection.sceneFiles);
       setSelectedMapSceneId(selection.sceneFile?.id ?? "");
-      if (selection.datasetTerrain)
-        setTerrainFileName(selection.datasetTerrain.sourceFileName);
+      if (selection.datasetTerrain) setTerrainFileName(selection.datasetTerrain.sourceFileName);
       else if (!retainedTerrain) setTerrainFileName("");
     } catch (error) {
       setMapDatasetId("");
@@ -200,11 +172,7 @@ export function WorldStep({
       setMapSceneFiles([]);
       setSelectedMapSceneId("");
       onMapDatasetSelect(null, null);
-      setMapDatasetError(
-        error instanceof Error
-          ? error.message
-          : "Map data could not be loaded.",
-      );
+      setMapDatasetError(error instanceof Error ? error.message : "Map data could not be loaded.");
     } finally {
       setLoadingMapDataset(false);
     }
@@ -226,24 +194,13 @@ export function WorldStep({
     try {
       const layer = parseMapSceneLayer(sceneFile.content, sceneFile.name);
       if (!layer) throw new Error("This scene has no supported map geometry.");
-      const sceneTerrain = parseMapTerrainLayer(
-        sceneFile.content,
-        sceneFile.name,
-      );
-      onMapDatasetSelect(
-        layer,
-        sceneTerrain ?? selectedDatasetTerrain ?? retainedTerrain,
-      );
+      const sceneTerrain = parseMapTerrainLayer(sceneFile.content, sceneFile.name);
+      onMapDatasetSelect(layer, sceneTerrain ?? selectedDatasetTerrain ?? retainedTerrain);
       if (sceneTerrain) setTerrainFileName(sceneTerrain.sourceFileName);
-      else if (selectedDatasetTerrain)
-        setTerrainFileName(selectedDatasetTerrain.sourceFileName);
+      else if (selectedDatasetTerrain) setTerrainFileName(selectedDatasetTerrain.sourceFileName);
       else if (!retainedTerrain) setTerrainFileName("");
     } catch (error) {
-      setMapDatasetError(
-        error instanceof Error
-          ? error.message
-          : "Map scene could not be loaded.",
-      );
+      setMapDatasetError(error instanceof Error ? error.message : "Map scene could not be loaded.");
     } finally {
       setLoadingMapDataset(false);
     }
@@ -285,9 +242,7 @@ export function WorldStep({
       setImportOpen(false);
     } catch (error) {
       setImportError(
-        error instanceof Error
-          ? error.message
-          : "The World could not be imported. Check the GLB file and try again.",
+        error instanceof Error ? error.message : "The World could not be imported. Check the GLB file and try again.",
       );
     } finally {
       setSubmitting(false);
@@ -296,10 +251,7 @@ export function WorldStep({
 
   return (
     <>
-      <TabsPanel
-        value="2"
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
-      >
+      <TabsPanel value="2" className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <FieldRoot name={worldType}>
           <FieldLabel id="ms-wizard-worldtype-label">World type</FieldLabel>
           <Tabs
@@ -312,11 +264,7 @@ export function WorldStep({
             data-testid="ms-wizard-mode-tabs"
             className="flex flex-col gap-4"
           >
-            <TabsList
-              variant="filled"
-              aria-labelledby="ms-wizard-worldtype-label"
-              data-testid="ms-wizard-toggle"
-            >
+            <TabsList variant="filled" aria-labelledby="ms-wizard-worldtype-label" data-testid="ms-wizard-toggle">
               <TabsTab value="2D" variant="filled">
                 2D
               </TabsTab>
@@ -342,26 +290,18 @@ export function WorldStep({
                 </div>
                 <RadioGroup
                   value={worldId}
-                  onValueChange={(value: unknown) =>
-                    onWorldSelect(String(value))
-                  }
+                  onValueChange={(value: unknown) => onWorldSelect(String(value))}
                   aria-labelledby="ms-wizard-world-label"
                   className="w-full"
                 >
                   {worlds.map((world) => (
-                    <label
-                      key={world.id}
-                      className="block w-full cursor-pointer"
-                    >
+                    <label key={world.id} className="block w-full cursor-pointer">
                       <Attachment
                         data-selected={world.id === worldId}
                         className="w-full gap-2.5 px-3 py-2.5 transition-colors hover:border-primary/60 data-[selected=true]:border-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
                       >
                         <AttachmentMedia>
-                          <GlobeHemisphereWestIcon
-                            aria-hidden="true"
-                            className="size-5 text-muted-foreground"
-                          />
+                          <GlobeHemisphereWestIcon aria-hidden="true" className="size-5 text-muted-foreground" />
                         </AttachmentMedia>
                         <AttachmentContent className="gap-1">
                           <AttachmentTitle>{world.name}</AttachmentTitle>
@@ -369,35 +309,24 @@ export function WorldStep({
                             {world.status}
                           </AttachmentDescription>
                         </AttachmentContent>
-                        <RadioRoot
-                          value={world.id}
-                          aria-label={`${world.name} · ${world.status}`}
-                        />
+                        <RadioRoot value={world.id} aria-label={`${world.name} · ${world.status}`} />
                       </Attachment>
                     </label>
                   ))}
                 </RadioGroup>
                 {worlds.length === 0 ? (
                   <FieldDescription>
-                    Import a .glb file to add a 3D World. Imported files stay in
-                    this browser.
+                    Import a .glb file to add a 3D World. Imported files stay in this browser.
                   </FieldDescription>
                 ) : (
                   <FieldDescription>
-                    Select a World or import a .glb file. Imported models will
-                    replace the 3D World in the mission.
+                    Select a World or import a .glb file. Imported models will replace the 3D World in the mission.
                   </FieldDescription>
                 )}
                 {importingWorld ? (
-                  <FieldDescription role="status">
-                    Importing the GLB and creating its local preview…
-                  </FieldDescription>
+                  <FieldDescription role="status">Importing the GLB and creating its local preview…</FieldDescription>
                 ) : null}
-                {worldImportMessage ? (
-                  <FieldDescription role="status">
-                    {worldImportMessage}
-                  </FieldDescription>
-                ) : null}
+                {worldImportMessage ? <FieldDescription role="status">{worldImportMessage}</FieldDescription> : null}
               </FieldRoot>
             </TabsPanel>
           </Tabs>
@@ -406,9 +335,7 @@ export function WorldStep({
           {worldType === "2D" ? (
             <FieldRoot>
               <div className="flex items-center justify-between gap-3">
-                <FieldLabel id="ms-wizard-mapdata-label">
-                  Map data (Optional)
-                </FieldLabel>
+                <FieldLabel id="ms-wizard-mapdata-label">Map data (Optional)</FieldLabel>
                 <Button
                   type="button"
                   size="sm"
@@ -421,11 +348,7 @@ export function WorldStep({
               </div>
               <RadioGroup
                 value={mapDatasetId || "none"}
-                onValueChange={(value: unknown) =>
-                  void selectMapDataset(
-                    String(value) === "none" ? "" : String(value),
-                  )
-                }
+                onValueChange={(value: unknown) => void selectMapDataset(String(value) === "none" ? "" : String(value))}
                 aria-labelledby="ms-wizard-mapdata-label"
                 className="w-full"
               >
@@ -436,18 +359,13 @@ export function WorldStep({
                   >
                     <AttachmentContent className="gap-1">
                       <AttachmentTitle>No map dataset</AttachmentTitle>
-                      <AttachmentDescription>
-                        Start with a basemap
-                      </AttachmentDescription>
+                      <AttachmentDescription>Start with a basemap</AttachmentDescription>
                     </AttachmentContent>
                     <RadioRoot value="none" aria-label="No map dataset" />
                   </Attachment>
                 </label>
                 {mapDatasets.map((dataset) => (
-                  <label
-                    key={dataset.id}
-                    className="block w-full cursor-pointer"
-                  >
+                  <label key={dataset.id} className="block w-full cursor-pointer">
                     <Attachment
                       data-selected={dataset.id === mapDatasetId}
                       className="w-full gap-2.5 px-3 py-2.5 transition-colors hover:border-primary/60 data-[selected=true]:border-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
@@ -458,51 +376,28 @@ export function WorldStep({
                           {(dataset.mapDataFeatureCount ?? 0) > 0
                             ? `${dataset.mapDataFeatureCount} map features`
                             : "Map features"}
-                          {dataset.mapDataHasTerrain
-                            ? " · elevation data included"
-                            : ""}
+                          {dataset.mapDataHasTerrain ? " · elevation data included" : ""}
                         </AttachmentDescription>
                       </AttachmentContent>
-                      <RadioRoot
-                        value={dataset.id}
-                        aria-label={`${dataset.name} map dataset`}
-                      />
+                      <RadioRoot value={dataset.id} aria-label={`${dataset.name} map dataset`} />
                     </Attachment>
                   </label>
                 ))}
               </RadioGroup>
               <FieldDescription>
-                Map features provide building, tree, and landmark context and
-                center the mission on their coverage. OpenStreetMap is selected
-                as the basemap by default. Choose Satellite in the map controls
-                for aerial imagery.
+                Map features provide building, tree, and landmark context and center the mission on their coverage.
+                OpenStreetMap is selected as the basemap by default. Choose Satellite in the map controls for aerial
+                imagery.
               </FieldDescription>
-              {loadingMapDataset ? (
-                <FieldDescription role="status">
-                  Loading map data…
-                </FieldDescription>
-              ) : null}
+              {loadingMapDataset ? <FieldDescription role="status">Loading map data…</FieldDescription> : null}
               {mapSceneFiles.length > 1 ? (
                 <FieldRoot name="mission-map-scene">
-                  <FieldLabel id="ms-wizard-map-scene-label">
-                    Map area
-                  </FieldLabel>
-                  <Select
-                    value={selectedMapSceneId}
-                    onValueChange={(value) =>
-                      void selectMapScene(String(value))
-                    }
-                  >
+                  <FieldLabel id="ms-wizard-map-scene-label">Map area</FieldLabel>
+                  <Select value={selectedMapSceneId} onValueChange={(value) => void selectMapScene(String(value))}>
                     <SelectTrigger aria-labelledby="ms-wizard-map-scene-label">
                       <SelectValue placeholder="Choose a scene">
-                        {mapSceneFiles.find(
-                          (item) => item.id === selectedMapSceneId,
-                        )
-                          ? mapSceneLabel(
-                              mapSceneFiles.find(
-                                (item) => item.id === selectedMapSceneId,
-                              )!,
-                            )
+                        {mapSceneFiles.find((item) => item.id === selectedMapSceneId)
+                          ? mapSceneLabel(mapSceneFiles.find((item) => item.id === selectedMapSceneId)!)
                           : ""}
                       </SelectValue>
                       <SelectIcon />
@@ -514,9 +409,7 @@ export function WorldStep({
                             {mapSceneFiles.map((item) => (
                               <SelectItem key={item.id} value={item.id}>
                                 <SelectItemIndicator />
-                                <SelectItemText>
-                                  {mapSceneLabel(item)}
-                                </SelectItemText>
+                                <SelectItemText>{mapSceneLabel(item)}</SelectItemText>
                               </SelectItem>
                             ))}
                           </SelectList>
@@ -533,35 +426,26 @@ export function WorldStep({
               ) : null}
               {mapSceneLayer ? (
                 <FieldDescription role="status">
-                  {mapSceneLayer.buildings.length} building footprints ·{" "}
-                  {(mapSceneLayer.trees ?? []).length} trees ·{" "}
+                  {mapSceneLayer.buildings.length} building footprints · {(mapSceneLayer.trees ?? []).length} trees ·{" "}
                   {mapSceneLayer.landmarks.length} landmark models
-                  {buildingHeightSummary(mapSceneLayer)
-                    ? ` · ${buildingHeightSummary(mapSceneLayer)}`
-                    : ""}
+                  {buildingHeightSummary(mapSceneLayer) ? ` · ${buildingHeightSummary(mapSceneLayer)}` : ""}
                 </FieldDescription>
               ) : null}
               {mapDatasets.length === 0 ? (
                 <FieldDescription>
-                  Import a map dataset to add local building, tree and elevation
-                  layers.
+                  Import a map dataset to add local building, tree and elevation layers.
                 </FieldDescription>
               ) : null}
             </FieldRoot>
           ) : null}
           {worldType === "2D" ? (
-            <FieldRoot
-              name={worldType}
-              invalid={Boolean(terrainError)}
-              data-testid="ms-wizard-dropzone"
-            >
+            <FieldRoot name={worldType} invalid={Boolean(terrainError)} data-testid="ms-wizard-dropzone">
               <FieldLabel id="ms-wizard-terrain-label">
                 Elevation data{selectedDatasetTerrain ? "" : " (Optional)"}
               </FieldLabel>
               {selectedDatasetTerrain ? (
                 <FieldDescription role="status">
-                  Elevation is included with the selected map dataset. No
-                  separate elevation file is needed.
+                  Elevation is included with the selected map dataset. No separate elevation file is needed.
                 </FieldDescription>
               ) : (
                 <>
@@ -570,15 +454,8 @@ export function WorldStep({
                     data-testid="ms-wizard-filebtn"
                     aria-labelledby="ms-wizard-terrain-label"
                     accept=".tif,.tiff,image/tiff"
-                    hint={
-                      terrainFileName ||
-                      "Choose an elevation GeoTIFF or COG file."
-                    }
-                    buttonLabel={
-                      terrainFileName
-                        ? "Replace elevation file"
-                        : "Choose elevation file"
-                    }
+                    hint={terrainFileName || "Choose an elevation GeoTIFF or COG file."}
+                    buttonLabel={terrainFileName ? "Replace elevation file" : "Choose elevation file"}
                     multiple={false}
                     onFilesSelected={async (files) => {
                       const file = files[0];
@@ -586,31 +463,20 @@ export function WorldStep({
                       try {
                         const parsed = await inspectMapDataFile(file);
                         if (!parsed.terrain) {
-                          throw new Error(
-                            "This file does not contain a supported elevation grid.",
-                          );
+                          throw new Error("This file does not contain a supported elevation grid.");
                         }
-                        onMapDatasetSelect(
-                          parsed.sceneLayer ?? mapSceneLayer,
-                          parsed.terrain,
-                        );
+                        onMapDatasetSelect(parsed.sceneLayer ?? mapSceneLayer, parsed.terrain);
                         setTerrainFileName(file.name);
                         setTerrainError("");
                       } catch (error) {
-                        setTerrainError(
-                          error instanceof Error
-                            ? error.message
-                            : "Elevation data could not be read.",
-                        );
+                        setTerrainError(error instanceof Error ? error.message : "Elevation data could not be read.");
                       }
                     }}
                   />
                   <FieldDescription>
-                    Optional. Supports GeoTIFF and Cloud Optimized GeoTIFF
-                    (.tif, .tiff). The map surface follows its elevation grid
-                    within coverage and stays flat outside it. Vertical
-                    reference: {terrainLayer?.verticalReference ?? "unverified"}
-                    .
+                    Optional. Supports GeoTIFF and Cloud Optimized GeoTIFF (.tif, .tiff). The map surface follows its
+                    elevation grid within coverage and stays flat outside it. Vertical reference:{" "}
+                    {terrainLayer?.verticalReference ?? "unverified"}.
                   </FieldDescription>
                 </>
               )}
@@ -620,35 +486,19 @@ export function WorldStep({
                 </FieldError>
               ) : null}
               {terrainLayer ? (
-                <div
-                  className="grid gap-2"
-                  role="status"
-                  aria-label="Elevation data preview"
-                >
+                <div className="grid gap-2" role="status" aria-label="Elevation data preview">
                   <TerrainLayerPreview terrain={terrainLayer} />
                   <FieldDescription>
-                    {terrainLayer.gridSize} × {terrainLayer.gridSize} samples ·{" "}
-                    {terrainLayer.widthM} m coverage ·{" "}
-                    {(
-                      terrainLayer.widthM /
-                      (terrainLayer.gridSize - 1)
-                    ).toFixed(1)}{" "}
-                    m sample spacing ·{" "}
+                    {terrainLayer.gridSize} × {terrainLayer.gridSize} samples · {terrainLayer.widthM} m coverage ·{" "}
+                    {(terrainLayer.widthM / (terrainLayer.gridSize - 1)).toFixed(1)} m sample spacing ·{" "}
                     {terrainLayer.elevationsM
-                      .reduce(
-                        (minimum, value) => Math.min(minimum, value),
-                        Number.POSITIVE_INFINITY,
-                      )
+                      .reduce((minimum, value) => Math.min(minimum, value), Number.POSITIVE_INFINITY)
                       .toFixed(2)}{" "}
                     to{" "}
                     {terrainLayer.elevationsM
-                      .reduce(
-                        (maximum, value) => Math.max(maximum, value),
-                        Number.NEGATIVE_INFINITY,
-                      )
+                      .reduce((maximum, value) => Math.max(maximum, value), Number.NEGATIVE_INFINITY)
                       .toFixed(2)}{" "}
-                    m elevation. This grid shapes the map surface inside its
-                    coverage. Vertical reference:{" "}
+                    m elevation. This grid shapes the map surface inside its coverage. Vertical reference:{" "}
                     {terrainLayer.verticalReference}.
                   </FieldDescription>
                 </div>
@@ -658,11 +508,7 @@ export function WorldStep({
         </div>
       </TabsPanel>
 
-      <MapDataImportDrawer
-        open={mapDataImportOpen}
-        onOpenChange={setMapDataImportOpen}
-        onImport={importMapData}
-      />
+      <MapDataImportDrawer open={mapDataImportOpen} onOpenChange={setMapDataImportOpen} onImport={importMapData} />
 
       <Dialog
         open={importOpen}
@@ -673,10 +519,7 @@ export function WorldStep({
       >
         <DialogPortal>
           <DialogBackdrop />
-          <DialogPopup
-            aria-label="Import World"
-            data-testid="ms-wizard-import-world-dialog"
-          >
+          <DialogPopup aria-label="Import World" data-testid="ms-wizard-import-world-dialog">
             <DialogHeader>
               <div className="flex items-center gap-3">
                 {/* <Button
@@ -709,14 +552,9 @@ export function WorldStep({
                   aria-label="World name"
                   data-testid="ms-wizard-world-name"
                 />
-                {nameError ? (
-                  <FieldError match={true}>{nameError}</FieldError>
-                ) : null}
+                {nameError ? <FieldError match={true}>{nameError}</FieldError> : null}
               </FieldRoot>
-              <FieldRoot
-                invalid={Boolean(fileError || importError)}
-                data-testid="ms-wizard-world-file-field"
-              >
+              <FieldRoot invalid={Boolean(fileError || importError)} data-testid="ms-wizard-world-file-field">
                 <FieldLabel id="ms-wizard-world-file-label">
                   World file <RequiredMarker />
                 </FieldLabel>
@@ -727,9 +565,7 @@ export function WorldStep({
                   disabled={submitting}
                   aria-labelledby="ms-wizard-world-file-label"
                   data-testid="ms-wizard-world-file-dropzone"
-                  buttonLabel={
-                    worldFile ? "Choose another GLB" : "Choose GLB file"
-                  }
+                  buttonLabel={worldFile ? "Choose another GLB" : "Choose GLB file"}
                   hint="Choose a .glb model or drop it here."
                   onFilesSelected={selectWorldFile}
                 />
@@ -751,11 +587,7 @@ export function WorldStep({
                     </Button>
                   </FieldDescription>
                 ) : null}
-                {fileError || importError ? (
-                  <FieldError match={true}>
-                    {fileError || importError}
-                  </FieldError>
-                ) : null}
+                {fileError || importError ? <FieldError match={true}>{fileError || importError}</FieldError> : null}
               </FieldRoot>
             </div>
             <DialogFooter className="flex-row flex-wrap items-center justify-end">

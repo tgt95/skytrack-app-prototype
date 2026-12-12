@@ -1,9 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const {
-  STORAGE_KEYS,
-  STORAGE_VERSIONS,
-} = require("../src/shared/storage-keys.ts");
+const { STORAGE_KEYS, STORAGE_VERSIONS } = require("../src/shared/storage-keys.ts");
 
 test("browser storage keys and versioned payloads remain explicit compatibility contracts", () => {
   assert.deepEqual(STORAGE_KEYS, {
@@ -47,29 +44,17 @@ test("versioned stores and preference/workspace records round-trip through their
   global.localStorage = storage;
   global.window = { localStorage: storage };
   try {
-    const workspaceDataPath =
-      require.resolve("../src/features/library/workspace/workspace-data.ts");
+    const workspaceDataPath = require.resolve("../src/features/library/workspace/workspace-data.ts");
     const workspaceData = require(workspaceDataPath);
-    const {
-      DEFAULT_WORKSPACE_ID,
-      readActiveWorkspaceId,
-      saveActiveWorkspaceId,
-    } = workspaceData;
+    const { DEFAULT_WORKSPACE_ID, readActiveWorkspaceId, saveActiveWorkspaceId } = workspaceData;
     const createdWorkspace = workspaceData.createWorkspace("Field team");
     assert.equal(createdWorkspace.slug, "field-team");
-    assert.equal(
-      JSON.parse(values.get(STORAGE_KEYS.workspaces)).version,
-      STORAGE_VERSIONS.workspaces,
-    );
+    assert.equal(JSON.parse(values.get(STORAGE_KEYS.workspaces)).version, STORAGE_VERSIONS.workspaces);
     delete require.cache[workspaceDataPath];
-    assert.equal(
-      require(workspaceDataPath).getWorkspaceBySlug("field-team")?.id,
-      createdWorkspace.id,
-    );
+    assert.equal(require(workspaceDataPath).getWorkspaceBySlug("field-team")?.id, createdWorkspace.id);
     const library = require("../src/features/library/database/store.ts");
     const drone = require("../src/features/library/database/drone-store.ts");
-    const bundledAssetsPath =
-      require.resolve("../src/features/library/database/bundled-world-assets.ts");
+    const bundledAssetsPath = require.resolve("../src/features/library/database/bundled-world-assets.ts");
     require.cache[bundledAssetsPath] = {
       id: bundledAssetsPath,
       filename: bundledAssetsPath,
@@ -105,10 +90,7 @@ test("versioned stores and preference/workspace records round-trip through their
       missions: [mission],
     };
     assert.equal(library.saveProjects([project]), true);
-    assert.equal(
-      JSON.parse(values.get(STORAGE_KEYS.libraryDatabase)).version,
-      STORAGE_VERSIONS.libraryDatabase,
-    );
+    assert.equal(JSON.parse(values.get(STORAGE_KEYS.libraryDatabase)).version, STORAGE_VERSIONS.libraryDatabase);
     assert.deepEqual(
       library.loadProjects().find((item) => item.id === project.id),
       {
@@ -141,10 +123,7 @@ test("versioned stores and preference/workspace records round-trip through their
       id: "terrain-reference-mission",
       terrainLayer,
     };
-    assert.equal(
-      library.saveProjects([{ ...project, missions: [terrainMission] }]),
-      true,
-    );
+    assert.equal(library.saveProjects([{ ...project, missions: [terrainMission] }]), true);
     const reloadedTerrainMission = library
       .loadProjects()
       .find((item) => item.id === project.id)
@@ -152,15 +131,9 @@ test("versioned stores and preference/workspace records round-trip through their
     assert.deepEqual(reloadedTerrainMission?.terrainLayer, terrainLayer);
     assert.equal(library.saveProjects([project]), true);
 
-    const profile = drone.newDroneProfile(
-      "guardrail-drone",
-      DEFAULT_WORKSPACE_ID,
-    );
+    const profile = drone.newDroneProfile("guardrail-drone", DEFAULT_WORKSPACE_ID);
     assert.equal(drone.saveDroneProfiles([profile]), true);
-    assert.equal(
-      JSON.parse(values.get(STORAGE_KEYS.droneProfiles)).version,
-      STORAGE_VERSIONS.droneProfiles,
-    );
+    assert.equal(JSON.parse(values.get(STORAGE_KEYS.droneProfiles)).version, STORAGE_VERSIONS.droneProfiles);
     assert.deepEqual(
       drone.loadDroneProfiles().find((item) => item.id === profile.id),
       profile,
@@ -187,10 +160,7 @@ test("versioned stores and preference/workspace records round-trip through their
       aiModels: [],
     };
     assert.equal(resources.saveWorkspaceResources(worldResources), true);
-    assert.equal(
-      JSON.parse(values.get(STORAGE_KEYS.workspaceResources)).version,
-      STORAGE_VERSIONS.workspaceResources,
-    );
+    assert.equal(JSON.parse(values.get(STORAGE_KEYS.workspaceResources)).version, STORAGE_VERSIONS.workspaceResources);
     const loadedResources = resources.loadWorkspaceResources();
     assert.deepEqual(loadedResources.worlds, worldResources.worlds);
     assert.deepEqual(loadedResources.mapDatasets, []);
@@ -288,10 +258,7 @@ test("versioned stores and preference/workspace records round-trip through their
       true,
     );
     const enrichedResources = resources.loadWorkspaceResources();
-    assert.deepEqual(enrichedResources.worlds.slice(-2), [
-      worldResources.worlds[0],
-      enrichedWorld,
-    ]);
+    assert.deepEqual(enrichedResources.worlds.slice(-2), [worldResources.worlds[0], enrichedWorld]);
     assert.equal(
       resources.saveWorkspaceResources({
         ...worldResources,
@@ -300,9 +267,7 @@ test("versioned stores and preference/workspace records round-trip through their
       true,
     );
     assert.equal(
-      resources
-        .loadWorkspaceResources()
-        .worlds.some((world) => world.id === enrichedWorld.id),
+      resources.loadWorkspaceResources().worlds.some((world) => world.id === enrichedWorld.id),
       false,
     );
 
@@ -327,14 +292,8 @@ test("versioned stores and preference/workspace records round-trip through their
       ...missionDesign.DEFAULT_MISSION_DESIGN_PREFERENCES,
       targetSpeedMS: 3.5,
     };
-    assert.equal(
-      missionDesign.saveMissionDesignPreferences(designPreferences),
-      true,
-    );
-    assert.deepEqual(
-      missionDesign.readMissionDesignPreferences(),
-      designPreferences,
-    );
+    assert.equal(missionDesign.saveMissionDesignPreferences(designPreferences), true);
+    assert.deepEqual(missionDesign.readMissionDesignPreferences(), designPreferences);
     assert.equal(
       JSON.parse(values.get(STORAGE_KEYS.missionDesignPreferences)).version,
       STORAGE_VERSIONS.missionDesignPreferences,
@@ -383,12 +342,8 @@ test("legacy map-only World records migrate into reusable map datasets without c
   global.window = { localStorage: storage };
   try {
     const { STORAGE_KEYS } = require("../src/shared/storage-keys.ts");
-    const {
-      DEFAULT_WORKSPACE_ID,
-    } = require("../src/features/library/workspace/workspace-data.ts");
-    const {
-      loadWorkspaceResources,
-    } = require("../src/features/library/database/workspace-resources-store.ts");
+    const { DEFAULT_WORKSPACE_ID } = require("../src/features/library/workspace/workspace-data.ts");
+    const { loadWorkspaceResources } = require("../src/features/library/database/workspace-resources-store.ts");
     const legacyWorld = {
       id: "legacy-map-dataset",
       workspaceId: DEFAULT_WORKSPACE_ID,
@@ -406,10 +361,7 @@ test("legacy map-only World records migrate into reusable map datasets without c
       mapDataFeatureCount: 7,
       mapDataHasTerrain: true,
     };
-    values.set(
-      STORAGE_KEYS.workspaceResources,
-      JSON.stringify({ version: 1, worlds: [legacyWorld], aiModels: [] }),
-    );
+    values.set(STORAGE_KEYS.workspaceResources, JSON.stringify({ version: 1, worlds: [legacyWorld], aiModels: [] }));
 
     const migrated = loadWorkspaceResources();
     assert.deepEqual(migrated.worlds, []);
@@ -425,10 +377,7 @@ test("legacy map-only World records migrate into reusable map datasets without c
         mapDataHasTerrain: legacyWorld.mapDataHasTerrain,
       },
     ]);
-    assert.equal(
-      JSON.parse(values.get(STORAGE_KEYS.workspaceResources)).version,
-      2,
-    );
+    assert.equal(JSON.parse(values.get(STORAGE_KEYS.workspaceResources)).version, 2);
 
     const duplicateId = "world-map-data-legacy-shell";
     values.set(
@@ -467,11 +416,7 @@ test("legacy map-only World records migrate into reusable map datasets without c
       cleaned.worlds.some((world) => world.id === duplicateId),
       false,
     );
-    assert.equal(
-      cleaned.mapDatasets.find((dataset) => dataset.id === duplicateId)
-        .mapDataAssetId,
-      duplicateId,
-    );
+    assert.equal(cleaned.mapDatasets.find((dataset) => dataset.id === duplicateId).mapDataAssetId, duplicateId);
   } finally {
     if (oldLocalStorage === undefined) delete global.localStorage;
     else global.localStorage = oldLocalStorage;

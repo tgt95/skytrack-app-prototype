@@ -8,11 +8,7 @@ import type {
   WorkspaceDroneProfile,
 } from "./drone-store-types";
 
-function specification(
-  id: string,
-  label: string,
-  value: string,
-): DroneHardwareSpecification {
+function specification(id: string, label: string, value: string): DroneHardwareSpecification {
   return { id, label, value };
 }
 
@@ -61,23 +57,9 @@ export function newDroneHardwareComponent(id: string): DroneHardwareComponent {
 }
 
 const MINI_PRO_COMPONENTS: DroneHardwareComponent[] = [
-  component(
-    "mini-pro-jetson",
-    "Companion Computer",
-    "NVIDIA Jetson Orin Nano",
-    "Edge AI, obstacle avoidance",
-  ),
-  component(
-    "mini-pro-pixhawk",
-    "Flight Control",
-    "Pixhawk 6C Mini",
-    "Flight controller",
-  ),
-  component(
-    "mini-pro-stereo-camera",
-    "Imaging & Sensing",
-    "IMX219-83 stereo camera",
-  ),
+  component("mini-pro-jetson", "Companion Computer", "NVIDIA Jetson Orin Nano", "Edge AI, obstacle avoidance"),
+  component("mini-pro-pixhawk", "Flight Control", "Pixhawk 6C Mini", "Flight controller"),
+  component("mini-pro-stereo-camera", "Imaging & Sensing", "IMX219-83 stereo camera"),
   component("mini-pro-battery", "Battery", "4S 5300mAh battery", "", [
     specification("mini-pro-battery-cells", "Cell count", "4S"),
     specification("mini-pro-battery-capacity", "Capacity", "5300 mAh"),
@@ -86,20 +68,10 @@ const MINI_PRO_COMPONENTS: DroneHardwareComponent[] = [
     specification("mini-pro-motor-size", "Motor size", "X3115"),
     specification("mini-pro-motor-kv", "KV", "900 kV"),
   ]),
-  component(
-    "mini-pro-escs",
-    "Electronic Speed Controller (ESC)",
-    "4-in-1 50A ESCs",
-    "",
-    [
-      specification("mini-pro-esc-config", "Configuration", "4-in-1"),
-      specification(
-        "mini-pro-esc-current",
-        "Current rating",
-        "50 A; rating type unspecified",
-      ),
-    ],
-  ),
+  component("mini-pro-escs", "Electronic Speed Controller (ESC)", "4-in-1 50A ESCs", "", [
+    specification("mini-pro-esc-config", "Configuration", "4-in-1"),
+    specification("mini-pro-esc-current", "Current rating", "50 A; rating type unspecified"),
+  ]),
   component("mini-pro-frame", "Frame Kit", "F450 or X450 frame"),
   component("mini-pro-props", "Propeller", "Gemfan 9045 propellers", "", [
     specification("mini-pro-prop-designation", "Model designation", "9045"),
@@ -107,11 +79,7 @@ const MINI_PRO_COMPONENTS: DroneHardwareComponent[] = [
   component("mini-pro-radio", "Radio Control", "Radiomaster Pocket ELRS"),
   component("mini-pro-receiver", "Radio Control", "Radiomaster RP3 V2 ELRS"),
   component("mini-pro-gimbal", "Payload", "SIYI A8 Mini gimbal"),
-  component(
-    "mini-pro-optical-flow",
-    "Imaging & Sensing",
-    "Optical Flow MTF-01p",
-  ),
+  component("mini-pro-optical-flow", "Imaging & Sensing", "Optical Flow MTF-01p"),
   component("mini-pro-data-link", "Communications & Telemetry", "OpenDataLink"),
   component("mini-pro-ubec", "Power Regulation", "UBEC"),
 ];

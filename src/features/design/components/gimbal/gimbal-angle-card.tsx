@@ -1,13 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { GimbalAngles } from "@/domain/mission-model";
 import { NumberField, NumberFieldInput } from "skytrack-ui/number-field";
-import {
-  Slider,
-  SliderControl,
-  SliderIndicator,
-  SliderThumb,
-  SliderTrack,
-} from "skytrack-ui/slider";
+import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "skytrack-ui/slider";
 import { GimbalBlueprintCanvas } from "./gimbal-blueprint-canvas";
 
 const AXES = [
@@ -61,10 +55,7 @@ export function GimbalAngleCard({
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           {AXES.map((axis) => (
-            <div
-              key={axis.key}
-              className="flex flex-col gap-1.5 max-sm:gap-0.5"
-            >
+            <div key={axis.key} className="flex flex-col gap-1.5 max-sm:gap-0.5">
               <label
                 className="col-span-2 text-sm font-medium text-muted-foreground"
                 htmlFor={`${inputId}-${axis.key}`}
@@ -96,8 +87,7 @@ export function GimbalAngleCard({
                   max={axis.max}
                   step={1}
                   onValueChange={(value) => {
-                    if (typeof value === "number" && Number.isFinite(value))
-                      setAxis(axis.key, value);
+                    if (typeof value === "number" && Number.isFinite(value)) setAxis(axis.key, value);
                   }}
                 >
                   <div className="relative flex items-center">

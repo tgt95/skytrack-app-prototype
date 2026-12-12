@@ -44,10 +44,7 @@ const versionDetails = [
 
 const evidenceDetails = [
   ["Evidence folder", "runs/20261022T151204Z/"],
-  [
-    "Files",
-    "manifest.json · readiness.json · observation/telemetry.sqlite · checksums.sha256",
-  ],
+  ["Files", "manifest.json · readiness.json · observation/telemetry.sqlite · checksums.sha256"],
 ] as const;
 
 function DetailSection({
@@ -72,30 +69,20 @@ function DetailSection({
         <h2 id={headingId} className="h4 m-0">
           {title}
         </h2>
-        {toolbar ? (
-          <div className="flex min-w-0 items-center gap-2">{toolbar}</div>
-        ) : null}
+        {toolbar ? <div className="flex min-w-0 items-center gap-2">{toolbar}</div> : null}
       </header>
       {children}
     </section>
   );
 }
 
-function KeyValueList({
-  values,
-  mono = false,
-}: {
-  values: ReadonlyArray<readonly [string, string]>;
-  mono?: boolean;
-}) {
+function KeyValueList({ values, mono = false }: { values: ReadonlyArray<readonly [string, string]>; mono?: boolean }) {
   return (
     <dl className="m-0 grid min-w-0 grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
       {values.map(([label, value]) => (
         <div key={label} className="min-w-0">
           <dt className="text-muted-foreground">{label}</dt>
-          <dd className={`m-0 mt-1 break-words ${mono ? "font-mono" : ""}`}>
-            {value}
-          </dd>
+          <dd className={`m-0 mt-1 break-words ${mono ? "font-mono" : ""}`}>{value}</dd>
         </div>
       ))}
     </dl>
@@ -120,26 +107,11 @@ export function HitlMissionInsightsPreview() {
         title="Mission Insights"
         toolbar={
           <div className="flex flex-wrap items-center gap-2">
-            <Badge
-              className="rounded-(--radius)"
-              count="HITL"
-              variant="outline"
-            />
-            <Badge
-              className="rounded-(--radius)"
-              count="PASS"
-              status="success"
-            />
-            <Toolbar
-              aria-label="Mission Insights actions"
-              className="border-0 bg-transparent p-0"
-            >
+            <Badge className="rounded-(--radius)" count="HITL" variant="outline" />
+            <Badge className="rounded-(--radius)" count="PASS" status="success" />
+            <Toolbar aria-label="Mission Insights actions" className="border-0 bg-transparent p-0">
               <ToolbarGroup>
-                <ToolbarButton
-                  size="sm"
-                  disabled
-                  title="Unavailable in this static preview"
-                >
+                <ToolbarButton size="sm" disabled title="Unavailable in this static preview">
                   Export report
                 </ToolbarButton>
               </ToolbarGroup>
@@ -147,9 +119,7 @@ export function HitlMissionInsightsPreview() {
           </div>
         }
       />
-      <p className="m-0 text-muted-foreground">
-        Mini A8 Pro · Oct 22, 2026 - 15:12
-      </p>
+      <p className="m-0 text-muted-foreground">Mini A8 Pro · Oct 22, 2026 - 15:12</p>
 
       <div className="flex w-full min-w-0 flex-col gap-6 p-6">
         <DetailSection title="Mission result">
@@ -166,22 +136,13 @@ export function HitlMissionInsightsPreview() {
         </DetailSection>
 
         <DetailSection title="Needs attention">
-          <p className="m-0">
-            No fault or trace warning. Trace collection is complete; cleanup
-            returned PASS.
-          </p>
+          <p className="m-0">No fault or trace warning. Trace collection is complete; cleanup returned PASS.</p>
         </DetailSection>
 
         <div className="grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-2">
           <DetailSection
             title="Readiness"
-            toolbar={
-              <Badge
-                className="rounded-(--radius)"
-                count="5 / 5 verdicts"
-                variant="subtle"
-              />
-            }
+            toolbar={<Badge className="rounded-(--radius)" count="5 / 5 verdicts" variant="subtle" />}
           >
             <ul className="m-0 flex list-none flex-col gap-3 p-0">
               {readinessChecks.map((check) => (
@@ -191,15 +152,9 @@ export function HitlMissionInsightsPreview() {
                 >
                   <div className="flex min-w-0 flex-col gap-1">
                     <span className="font-medium">{check.label}</span>
-                    <span className="text-muted-foreground">
-                      {check.detail}
-                    </span>
+                    <span className="text-muted-foreground">{check.detail}</span>
                   </div>
-                  <Badge
-                    className="rounded-(--radius)"
-                    count="PASS"
-                    status="success"
-                  />
+                  <Badge className="rounded-(--radius)" count="PASS" status="success" />
                 </li>
               ))}
             </ul>
@@ -210,16 +165,12 @@ export function HitlMissionInsightsPreview() {
               {flightMetrics.map(([label, value]) => (
                 <div key={label} className="min-w-0">
                   <dt className="text-muted-foreground">{label}</dt>
-                  <dd className="m-0 mt-1 text-lg font-semibold tabular-nums">
-                    {value}
-                  </dd>
+                  <dd className="m-0 mt-1 text-lg font-semibold tabular-nums">{value}</dd>
                 </div>
               ))}
             </dl>
             <div className="flex min-w-0 flex-col gap-3 border-t border-border pt-4">
-              <h3 className="m-0 text-lg font-medium text-foreground">
-                MQTT command & action trace
-              </h3>
+              <h3 className="m-0 text-lg font-medium text-foreground">MQTT command & action trace</h3>
               <div className="flex min-w-0 flex-col gap-3">
                 <div className="flex min-w-0 flex-col gap-1">
                   <code className="font-mono">uav/cmd/takeoff</code>
@@ -248,26 +199,17 @@ export function HitlMissionInsightsPreview() {
             toolbar={
               <div className="flex flex-wrap items-center gap-2">
                 <span>Checksums verified</span>
-                <Badge
-                  className="rounded-(--radius)"
-                  count="PASS"
-                  status="success"
-                />
+                <Badge className="rounded-(--radius)" count="PASS" status="success" />
               </div>
             }
           >
             <KeyValueList values={evidenceDetails} mono />
           </DetailSection>
 
-          <DetailSection
-            title="Comparison with simulation"
-            className="sm:col-span-2"
-          >
+          <DetailSection title="Comparison with simulation" className="sm:col-span-2">
             <div className="min-w-0 overflow-x-auto">
               <table className="w-full min-w-[38rem] border-collapse text-left">
-                <caption className="sr-only">
-                  Simulation and HITL run metrics
-                </caption>
+                <caption className="sr-only">Simulation and HITL run metrics</caption>
                 <thead>
                   <tr className="border-b border-border">
                     <th scope="col" className="p-3 font-medium">
@@ -283,21 +225,14 @@ export function HitlMissionInsightsPreview() {
                 </thead>
                 <tbody>
                   {comparisonRows.map(([metric, simulation, hitl]) => (
-                    <tr
-                      key={metric}
-                      className="border-b border-border last:border-0"
-                    >
+                    <tr key={metric} className="border-b border-border last:border-0">
                       <th scope="row" className="p-3 font-medium">
                         {metric}
                       </th>
                       <td className="p-3">{simulation}</td>
                       <td className="p-3">
                         {metric === "Result" ? (
-                          <Badge
-                            className="rounded-(--radius)"
-                            count={hitl}
-                            status="success"
-                          />
+                          <Badge className="rounded-(--radius)" count={hitl} status="success" />
                         ) : (
                           hitl
                         )}

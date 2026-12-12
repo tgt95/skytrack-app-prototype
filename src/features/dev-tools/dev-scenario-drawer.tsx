@@ -12,32 +12,15 @@ import {
   AlertDialogTitle,
 } from "skytrack-ui/alert-dialog";
 import { Button } from "skytrack-ui/button";
-import {
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerTitle,
-} from "skytrack-ui/drawer";
+import { DrawerClose, DrawerContent, DrawerDescription, DrawerTitle } from "skytrack-ui/drawer";
 import { Input } from "skytrack-ui/input";
 import { Switch, SwitchThumb } from "skytrack-ui/switch";
-import {
-  useDevRouteScenarioControls,
-  useDevScenarioControls,
-} from "@/shared/dev-scenario-state";
-import {
-  GLOBAL_DEV_SCENARIOS,
-  getRouteDevScenarios,
-} from "./scenario-registry";
+import { useDevRouteScenarioControls, useDevScenarioControls } from "@/shared/dev-scenario-state";
+import { GLOBAL_DEV_SCENARIOS, getRouteDevScenarios } from "./scenario-registry";
 import type { DevScenarioDefinition } from "./types";
 
 function scenarioMatchesSearch(scenario: DevScenarioDefinition, query: string) {
-  const searchableText = [
-    scenario.name,
-    scenario.description,
-    ...(scenario.keywords ?? []),
-  ]
-    .join(" ")
-    .toLowerCase();
+  const searchableText = [scenario.name, scenario.description, ...(scenario.keywords ?? [])].join(" ").toLowerCase();
 
   return searchableText.includes(query);
 }
@@ -76,21 +59,13 @@ function ScenarioRows({
             data-testid={`dev-scenario-${scenario.id}`}
           >
             <div className="flex min-w-0 flex-col gap-1">
-              <span className="text-foreground  text-base font-medium">
-                {scenario.name}
-              </span>
-              <span className="text-muted-foreground text-sm">
-                {scenario.description}
-              </span>
+              <span className="text-foreground  text-base font-medium">{scenario.name}</span>
+              <span className="text-muted-foreground text-sm">{scenario.description}</span>
             </div>
             <Switch
               checked={checked}
-              onCheckedChange={(nextChecked) =>
-                setScenarioEnabled(scenario.id, nextChecked)
-              }
-              aria-label={`${checked ? "Turn off" : "Turn on"} ${
-                scenario.name
-              }`}
+              onCheckedChange={(nextChecked) => setScenarioEnabled(scenario.id, nextChecked)}
+              aria-label={`${checked ? "Turn off" : "Turn on"} ${scenario.name}`}
               data-testid={`dev-scenario-toggle-${scenario.id}`}
             >
               <SwitchThumb />
@@ -105,32 +80,23 @@ function ScenarioRows({
 export default function DevScenarioDrawer() {
   const [query, setQuery] = useState("");
   const [clearStorageOpen, setClearStorageOpen] = useState(false);
-  const [clearStorageError, setClearStorageError] = useState<string | null>(
-    null,
-  );
+  const [clearStorageError, setClearStorageError] = useState<string | null>(null);
   const globalControls = useDevScenarioControls();
   const routeControls = useDevRouteScenarioControls();
   const normalizedQuery = query.trim().toLowerCase();
 
-  const routeDefinitions = useMemo(
-    () => getRouteDevScenarios(routeControls.routeId),
-    [routeControls.routeId],
-  );
+  const routeDefinitions = useMemo(() => getRouteDevScenarios(routeControls.routeId), [routeControls.routeId]);
   const currentRouteGlobalScenarios = useMemo(
     () =>
       GLOBAL_DEV_SCENARIOS.filter(
-        (scenario) =>
-          scenario.showInCurrentRoute &&
-          routeControls.routeId?.startsWith("library."),
+        (scenario) => scenario.showInCurrentRoute && routeControls.routeId?.startsWith("library."),
       ),
     [routeControls.routeId],
   );
   const globalScenarios = useMemo(
     () =>
       GLOBAL_DEV_SCENARIOS.filter(
-        (scenario) =>
-          !scenario.showInCurrentRoute &&
-          scenarioMatchesSearch(scenario, normalizedQuery),
+        (scenario) => !scenario.showInCurrentRoute && scenarioMatchesSearch(scenario, normalizedQuery),
       ),
     [normalizedQuery],
   );
@@ -141,17 +107,10 @@ export default function DevScenarioDrawer() {
         ...routeDefinitions.filter(
           (scenario) =>
             !scenario.requiresGlobalScenarioId ||
-            globalControls.enabledScenarioIds.has(
-              scenario.requiresGlobalScenarioId,
-            ),
+            globalControls.enabledScenarioIds.has(scenario.requiresGlobalScenarioId),
         ),
       ].filter((scenario) => scenarioMatchesSearch(scenario, normalizedQuery)),
-    [
-      currentRouteGlobalScenarios,
-      globalControls.enabledScenarioIds,
-      normalizedQuery,
-      routeDefinitions,
-    ],
+    [currentRouteGlobalScenarios, globalControls.enabledScenarioIds, normalizedQuery, routeDefinitions],
   );
   const visibleScenarioCount = globalScenarios.length + routeScenarios.length;
 
@@ -160,9 +119,7 @@ export default function DevScenarioDrawer() {
     try {
       window.localStorage.clear();
     } catch {
-      setClearStorageError(
-        "Could not clear localStorage in this browser. Check browser storage access and try again.",
-      );
+      setClearStorageError("Could not clear localStorage in this browser. Check browser storage access and try again.");
       return;
     }
 
@@ -174,9 +131,7 @@ export default function DevScenarioDrawer() {
       <header className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-2">
           <DrawerTitle className="heading">Dev Tool</DrawerTitle>
-          <DrawerDescription>
-            Search and toggle test scenarios.
-          </DrawerDescription>
+          <DrawerDescription>Search and toggle test scenarios.</DrawerDescription>
         </div>
         <div className="flex min-w-0 flex-row gap-2">
           <Button
@@ -189,12 +144,7 @@ export default function DevScenarioDrawer() {
             <TrashIcon aria-hidden="true" />
             Clear localStorage
           </Button>
-          <DrawerClose
-            size="icon"
-            variant="ghost"
-            className="flex-none"
-            aria-label="Close Dev Tool"
-          >
+          <DrawerClose size="icon" variant="ghost" className="flex-none" aria-label="Close Dev Tool">
             <XIcon aria-hidden="true" />
           </DrawerClose>
         </div>
@@ -211,12 +161,8 @@ export default function DevScenarioDrawer() {
         />
       </label>
 
-      <div
-        className="text-muted-foreground flex-none text-sm"
-        aria-live="polite"
-      >
-        {visibleScenarioCount}{" "}
-        {visibleScenarioCount === 1 ? "scenario" : "scenarios"}
+      <div className="text-muted-foreground flex-none text-sm" aria-live="polite">
+        {visibleScenarioCount} {visibleScenarioCount === 1 ? "scenario" : "scenarios"}
         {` · ${globalScenarios.length} global · ${routeScenarios.length} for this route`}
       </div>
 
@@ -230,33 +176,21 @@ export default function DevScenarioDrawer() {
             enabledScenarioIds={globalControls.enabledScenarioIds}
             setScenarioEnabled={globalControls.setScenarioEnabled}
             emptyMessage={
-              GLOBAL_DEV_SCENARIOS.length === 0
-                ? "No global scenarios registered."
-                : "No matching global scenarios."
+              GLOBAL_DEV_SCENARIOS.length === 0 ? "No global scenarios registered." : "No matching global scenarios."
             }
             ariaLabel="Global scenarios"
           />
         </section>
 
-        <section
-          className="border-t border-solid border-border pt-4"
-          aria-labelledby="dev-tool-route-scenarios"
-        >
+        <section className="border-t border-solid border-border pt-4" aria-labelledby="dev-tool-route-scenarios">
           <div id="dev-tool-route-scenarios" className="h5 mb-1">
             Current route · {routeControls.routeId ?? "Unknown route"}
           </div>
           <ScenarioRows
             scenarios={routeScenarios}
-            enabledScenarioIds={
-              new Set([
-                ...routeControls.enabledScenarioIds,
-                ...globalControls.enabledScenarioIds,
-              ])
-            }
+            enabledScenarioIds={new Set([...routeControls.enabledScenarioIds, ...globalControls.enabledScenarioIds])}
             setScenarioEnabled={(scenarioId, enabled) => {
-              const scenario = routeScenarios.find(
-                (candidate) => candidate.id === scenarioId,
-              );
+              const scenario = routeScenarios.find((candidate) => candidate.id === scenarioId);
               if (scenario?.scope.kind === "global") {
                 globalControls.setScenarioEnabled(scenarioId, enabled);
                 return;
@@ -264,14 +198,11 @@ export default function DevScenarioDrawer() {
               routeControls.setScenarioEnabled(scenarioId, enabled);
             }}
             emptyMessage={
-              routeDefinitions.length === 0 &&
-              currentRouteGlobalScenarios.length === 0
+              routeDefinitions.length === 0 && currentRouteGlobalScenarios.length === 0
                 ? "No route-specific scenarios registered for this route yet."
                 : "No matching scenarios for this route."
             }
-            ariaLabel={`Scenarios for ${
-              routeControls.routeId ?? "unknown route"
-            }`}
+            ariaLabel={`Scenarios for ${routeControls.routeId ?? "unknown route"}`}
           />
         </section>
       </div>
@@ -300,20 +231,14 @@ export default function DevScenarioDrawer() {
           if (open) setClearStorageError(null);
         }}
       >
-        <AlertDialogPortal
-          container={document.body}
-          className="relative z-[2147483647]"
-        >
+        <AlertDialogPortal container={document.body} className="relative z-[2147483647]">
           <AlertDialogBackdrop className="z-40" />
           <AlertDialogPopup>
             <AlertDialogHeader>
-              <AlertDialogTitle>
-                Clear this browser&apos;s app data?
-              </AlertDialogTitle>
+              <AlertDialogTitle>Clear this browser&apos;s app data?</AlertDialogTitle>
               <AlertDialogDescription>
-                This removes all localStorage data for this app, including saved
-                projects, missions, drone profiles, preferences, and sign-in
-                state. This cannot be undone. IndexedDB data is not affected.
+                This removes all localStorage data for this app, including saved projects, missions, drone profiles,
+                preferences, and sign-in state. This cannot be undone. IndexedDB data is not affected.
               </AlertDialogDescription>
               {clearStorageError ? (
                 <p className="text-destructive m-0" role="alert">
@@ -322,16 +247,8 @@ export default function DevScenarioDrawer() {
               ) : null}
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogClose
-                render={<Button variant="outline" size="default" />}
-              >
-                Cancel
-              </AlertDialogClose>
-              <Button
-                variant="destructive"
-                size="default"
-                onClick={clearLocalStorage}
-              >
+              <AlertDialogClose render={<Button variant="outline" size="default" />}>Cancel</AlertDialogClose>
+              <Button variant="destructive" size="default" onClick={clearLocalStorage}>
                 Clear localStorage
               </Button>
             </AlertDialogFooter>

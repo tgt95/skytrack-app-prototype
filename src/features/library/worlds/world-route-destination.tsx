@@ -1,10 +1,7 @@
 import { useState } from "react";
 import type { WorkspaceWorldRecord } from "../database/workspace-resources-store";
 import type { WorldRouteView } from "../router";
-import {
-  SHARED_WORKSPACE_WORLDS,
-  duplicateSharedWorldRecord,
-} from "../database/world-management-store";
+import { SHARED_WORKSPACE_WORLDS, duplicateSharedWorldRecord } from "../database/world-management-store";
 import { WorldReconstructProgressPage } from "./world-reconstruct-progress-page";
 import { WorldDetailPage } from "./world-detail-page";
 import { WorldEditPage } from "./world-edit-page";
@@ -24,10 +21,7 @@ export function WorldRouteDestination({
   worlds: WorkspaceWorldRecord[];
   workspaceId: string;
   currentUserName: string;
-  persistWorld: (
-    world: WorkspaceWorldRecord,
-    mode: "create" | "edit",
-  ) => boolean;
+  persistWorld: (world: WorkspaceWorldRecord, mode: "create" | "edit") => boolean;
   onNavigate: (worldId: string, mode: WorldRouteView["mode"]) => void;
   onBackToLibrary: () => void;
   badSpawn: boolean;
@@ -48,11 +42,7 @@ export function WorldRouteDestination({
       <WorldReconstructProgressPage
         world={activeWorld}
         onSave={update}
-        onNavigate={(mode) =>
-          mode === "library"
-            ? onBackToLibrary()
-            : onNavigate(activeWorld.id, mode)
-        }
+        onNavigate={(mode) => (mode === "library" ? onBackToLibrary() : onNavigate(activeWorld.id, mode))}
       />
     );
   }
@@ -96,11 +86,7 @@ export function WorldRouteDestination({
       initialStep={worldView.step}
       revision={selectedRevision}
       badSpawn={badSpawn}
-      onNavigate={(mode) =>
-        mode === "library"
-          ? onBackToLibrary()
-          : onNavigate(activeWorld.id, "detail")
-      }
+      onNavigate={(mode) => (mode === "library" ? onBackToLibrary() : onNavigate(activeWorld.id, "detail"))}
     />
   );
 }

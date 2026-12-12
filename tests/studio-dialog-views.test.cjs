@@ -35,8 +35,7 @@ test("world picker and mission editor remain controlled leaf views", () => {
   assert.match(edit, /onValueChange=\{onDroneChange\}/);
   assert.match(edit, /onClick=\{onSave\}/);
   assert.match(shortcuts, /finalFocus=\{restoreDialogFocus\}/);
-  for (const source of [world, edit])
-    assert.doesNotMatch(source, /from ["']\.\/studio-dialogs["']/);
+  for (const source of [world, edit]) assert.doesNotMatch(source, /from ["']\.\/studio-dialogs["']/);
 });
 
 test("shortcuts dialog preserves its accessible labels and groups", () => {

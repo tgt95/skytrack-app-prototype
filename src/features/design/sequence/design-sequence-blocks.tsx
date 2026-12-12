@@ -78,22 +78,12 @@ export function DesignSequenceBlocks({
   toggleCollapsed: (key: string) => void;
   routeRecon: (routeId: string) => ReconFlightSettings;
   areaRecon: (areaId: string) => ReconFlightSettings;
-  transferFrom: (
-    kind: "route" | "area",
-    id: string,
-  ) => DerivedTransfer | undefined;
+  transferFrom: (kind: "route" | "area", id: string) => DerivedTransfer | undefined;
   isFinalSequenceItem: (kind: "route" | "area", id: string) => boolean;
   onToggleRouteRecon: (routeId: string, recon: ReconFlightSettings) => void;
-  onOpenRecon: (
-    kind: "route" | "area",
-    id: string,
-    recon: ReconFlightSettings,
-  ) => void;
+  onOpenRecon: (kind: "route" | "area", id: string, recon: ReconFlightSettings) => void;
   onUpdateMission: (next: StudioMission, label?: string) => void;
-  onPreviewMission: (
-    next: StudioMission,
-    options?: { skipRoutingRefresh?: boolean },
-  ) => void;
+  onPreviewMission: (next: StudioMission, options?: { skipRoutingRefresh?: boolean }) => void;
   onCommitPreview: (next: StudioMission, label?: string) => void;
   onSelect: (selection: SceneSelection | null) => void;
   onDeleteRoute: (routeId: string) => void;
@@ -106,11 +96,7 @@ export function DesignSequenceBlocks({
     toActionId?: string,
     position?: SequenceDropPosition,
   ) => void;
-  onInsertActionAt: (
-    wpId: string,
-    actionIndex: number,
-    kind: CameraActionKind,
-  ) => void;
+  onInsertActionAt: (wpId: string, actionIndex: number, kind: CameraActionKind) => void;
   aiModels: AIModelCardModel[];
   onManageAIModels: () => void;
   onDeleteAIModel: (modelId: string) => boolean;
@@ -126,16 +112,13 @@ export function DesignSequenceBlocks({
   onCancelAreaEdit: () => void;
   onCommitAreaEdit: (areaId: string, draft: MissionArea) => void;
 }) {
-  const routeCards = (
-    editingAreaId !== null || editingAvoidId !== null ? [] : routes
-  ).map((route, routeIndex) => ({ id: route.id, routeIndex }));
+  const routeCards = (editingAreaId !== null || editingAvoidId !== null ? [] : routes).map((route, routeIndex) => ({
+    id: route.id,
+    routeIndex,
+  }));
 
   const areaCards = mission.areas
-    .filter(
-      (area) =>
-        editingAvoidId === null &&
-        (editingAreaId === null || editingAreaId === area.id),
-    )
+    .filter((area) => editingAvoidId === null && (editingAreaId === null || editingAreaId === area.id))
     .map((area) => area);
 
   const visibleSequence =
@@ -146,10 +129,7 @@ export function DesignSequenceBlocks({
         : missionSequence;
 
   return (
-    <div
-      className="flex flex-col gap-3 min-w-0"
-      data-testid="ms-sequence-blocks"
-    >
+    <div className="flex flex-col gap-3 min-w-0" data-testid="ms-sequence-blocks">
       {visibleSequence.map((item) => {
         if (item.type === "route") {
           const card = routeCards.find((entry) => entry.id === item.id);
@@ -171,12 +151,8 @@ export function DesignSequenceBlocks({
               transfer={transferFrom("route", route.id)}
               isFinalSequenceItem={isFinalSequenceItem("route", route.id)}
               onToggleCollapsed={() => toggleCollapsed(`route:${route.id}`)}
-              onToggleRecon={() =>
-                onToggleRouteRecon(route.id, routeRecon(route.id))
-              }
-              onOpenRecon={() =>
-                onOpenRecon("route", route.id, routeRecon(route.id))
-              }
+              onToggleRecon={() => onToggleRouteRecon(route.id, routeRecon(route.id))}
+              onOpenRecon={() => onOpenRecon("route", route.id, routeRecon(route.id))}
               onUpdateMission={onUpdateMission}
               onPreviewMission={onPreviewMission}
               onCommitPreview={onCommitPreview}
@@ -233,13 +209,7 @@ export function DesignSequenceBlocks({
                 ),
               };
               onUpdateMission(
-                enabled
-                  ? ensureAreaReconGimbalAction(
-                      next,
-                      area.id,
-                      recon.gimbalPitchDeg,
-                    )
-                  : next,
+                enabled ? ensureAreaReconGimbalAction(next, area.id, recon.gimbalPitchDeg) : next,
                 `${area.label} reconnaissance ${enabled ? "on" : "off"}.`,
               );
             }}
@@ -261,9 +231,7 @@ export function DesignSequenceBlocks({
             onDeleteWaypoint={onDeleteWaypoint}
             onDeleteAction={onDeleteAction}
             onAnnounce={onAnnounce}
-            onPreviewDraft={(nextDraft) =>
-              onPreviewAreaDraft(area.id, nextDraft)
-            }
+            onPreviewDraft={(nextDraft) => onPreviewAreaDraft(area.id, nextDraft)}
             onCancelEdit={onCancelAreaEdit}
             onCommitEdit={(nextDraft) => onCommitAreaEdit(area.id, nextDraft)}
           />

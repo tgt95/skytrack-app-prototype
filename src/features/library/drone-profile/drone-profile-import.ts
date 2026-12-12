@@ -1,13 +1,5 @@
-import {
-  validateDroneGeometry,
-  isDroneGeometry,
-  type DroneGeometry,
-} from "@/domain/drone-geometry";
-import {
-  DRONE_CAMERA_SLOTS,
-  DRONE_SENSOR_TYPES,
-  type DroneOnboardingData,
-} from "@/domain/drone-onboarding";
+import { validateDroneGeometry, isDroneGeometry, type DroneGeometry } from "@/domain/drone-geometry";
+import { DRONE_CAMERA_SLOTS, DRONE_SENSOR_TYPES, type DroneOnboardingData } from "@/domain/drone-onboarding";
 import { DEFAULT_DRONE_PID_GAINS } from "@/domain/drone-tuning";
 
 export interface ImportedDroneProfileData {
@@ -29,19 +21,55 @@ function isOptionalFiniteNumber(value: unknown): boolean {
 function isOnboardingData(value: unknown): value is DroneOnboardingData {
   if (!isRecord(value)) return false;
   const { sensors, sensorNoise, calibration, appearance, manualPid } = value;
-  if (!Array.isArray(sensors) || !isRecord(sensorNoise) || !isRecord(calibration) || !isRecord(appearance) || !isRecord(manualPid)) return false;
-  const sensorFields = ["frequencyHz", "positionX", "positionY", "positionZ", "yawDeg", "pitchDeg", "fovDeg", "nearM", "farM"];
-  if (!sensors.every((item) => isRecord(item) &&
-    typeof item.id === "string" && DRONE_SENSOR_TYPES.includes(item.sensorType as (typeof DRONE_SENSOR_TYPES)[number]) &&
-    DRONE_CAMERA_SLOTS.includes(item.cameraSlot as (typeof DRONE_CAMERA_SLOTS)[number]) && typeof item.enabled === "boolean" &&
-    sensorFields.every((field) => typeof item[field] === "number" && Number.isFinite(item[field])))) return false;
-  if (!["imuNoiseBiasDrift", "gpsErrorMargin", "systemLatency"].every((key) => typeof sensorNoise[key] === "string")) return false;
-  if ((calibration.source !== "derived" && calibration.source !== "measured") ||
-    !["centerOfMassX", "centerOfMassY", "centerOfMassZ", "ixx", "iyy", "izz"].every((key) => isOptionalFiniteNumber(calibration[key])) ||
-    typeof calibration.measuredOn !== "string") return false;
-  if ((appearance.modelType !== "generated" && appearance.modelType !== "imported") ||
+  if (
+    !Array.isArray(sensors) ||
+    !isRecord(sensorNoise) ||
+    !isRecord(calibration) ||
+    !isRecord(appearance) ||
+    !isRecord(manualPid)
+  )
+    return false;
+  const sensorFields = [
+    "frequencyHz",
+    "positionX",
+    "positionY",
+    "positionZ",
+    "yawDeg",
+    "pitchDeg",
+    "fovDeg",
+    "nearM",
+    "farM",
+  ];
+  if (
+    !sensors.every(
+      (item) =>
+        isRecord(item) &&
+        typeof item.id === "string" &&
+        DRONE_SENSOR_TYPES.includes(item.sensorType as (typeof DRONE_SENSOR_TYPES)[number]) &&
+        DRONE_CAMERA_SLOTS.includes(item.cameraSlot as (typeof DRONE_CAMERA_SLOTS)[number]) &&
+        typeof item.enabled === "boolean" &&
+        sensorFields.every((field) => typeof item[field] === "number" && Number.isFinite(item[field])),
+    )
+  )
+    return false;
+  if (!["imuNoiseBiasDrift", "gpsErrorMargin", "systemLatency"].every((key) => typeof sensorNoise[key] === "string"))
+    return false;
+  if (
+    (calibration.source !== "derived" && calibration.source !== "measured") ||
+    !["centerOfMassX", "centerOfMassY", "centerOfMassZ", "ixx", "iyy", "izz"].every((key) =>
+      isOptionalFiniteNumber(calibration[key]),
+    ) ||
+    typeof calibration.measuredOn !== "string"
+  )
+    return false;
+  if (
+    (appearance.modelType !== "generated" && appearance.modelType !== "imported") ||
     (appearance.sizing !== "match-profile" && appearance.sizing !== "custom") ||
-    ![appearance.widthM, appearance.lengthM, appearance.heightM].every((number) => typeof number === "number" && Number.isFinite(number))) return false;
+    ![appearance.widthM, appearance.lengthM, appearance.heightM].every(
+      (number) => typeof number === "number" && Number.isFinite(number),
+    )
+  )
+    return false;
   const pidKeys = Object.keys(DEFAULT_DRONE_PID_GAINS);
   return pidKeys.every((key) => typeof manualPid[key] === "number" && Number.isFinite(manualPid[key]));
 }
@@ -58,7 +86,12 @@ export function parseDroneProfileImport(text: string): ImportedDroneProfileData 
     throw new Error("This file is not valid JSON.");
   }
 
-  if (!isRecord(data) || data.format !== "skytrack-drone-profile" || data.schemaVersion !== 1 || !isRecord(data.profile)) {
+  if (
+    !isRecord(data) ||
+    data.format !== "skytrack-drone-profile" ||
+    data.schemaVersion !== 1 ||
+    !isRecord(data.profile)
+  ) {
     throw new Error("Unsupported profile file. Use the SkyTrack drone profile JSON format, version 1.");
   }
 

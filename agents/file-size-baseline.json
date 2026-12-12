@@ -8,8 +8,8 @@
   "exceptions": [
     {
       "path": "src/domain/mission-serialization.ts",
-      "maxLines": 528,
-      "why": "Mission import/export validation and identity remapping remain one serialization boundary. Keep this reviewed ceiling fixed while a dedicated follow-up separates transformation helpers without changing snapshot semantics."
+      "maxLines": 657,
+      "why": "Mission import/export validation and identity remapping remain one serialization boundary. Keep this reviewed ceiling fixed while a dedicated follow-up separates transformation helpers without changing snapshot semantics. Prettier printWidth 120 reflow at 2026-12-12; format-only, no logic change."
     },
     {
       "path": "src/features/library/library.tsx",
@@ -33,8 +33,8 @@
     },
     {
       "path": "src/features/scene/scene-camera-gestures.ts",
-      "maxLines": 554,
-      "why": "Camera pointer arbitration, gesture state, listener ordering, and disposal are one lifecycle; retain the exact current ceiling so cancellation and restoration ownership stays cohesive."
+      "maxLines": 569,
+      "why": "Camera pointer arbitration, gesture state, listener ordering, and disposal are one lifecycle; retain the exact current ceiling so cancellation and restoration ownership stays cohesive. Prettier printWidth 120 reflow at 2026-12-12; format-only, no logic change."
     },
     {
       "path": "src/features/design/sequence/ai-workflow-card.tsx",
@@ -193,8 +193,8 @@
     },
     {
       "path": "src/features/simulation/wind-particle-overlay.tsx",
-      "maxLines": 472,
-      "why": "Wind particle overlay owns its rendering and animation lifecycle; hold this ceiling until a focused renderer extraction preserves cleanup and visual behavior."
+      "maxLines": 485,
+      "why": "Wind particle overlay owns its rendering and animation lifecycle; hold this ceiling until a focused renderer extraction preserves cleanup and visual behavior. Prettier printWidth 120 reflow at 2026-12-12; format-only, no logic change."
     },
     {
       "path": "src/features/library/drone-profile/drone-geometry-fields.tsx",

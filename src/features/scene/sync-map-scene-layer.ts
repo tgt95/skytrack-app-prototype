@@ -6,26 +6,17 @@ import { enuToLngLat, safeColor } from "./mission-scene-helpers";
 type CesiumNS = typeof import("cesium");
 
 /** Draws imported building footprints as display-only extruded polygons. */
-export function syncMapSceneLayer(
-  viewer: Viewer,
-  Cesium: CesiumNS,
-  mission: StudioMission,
-) {
+export function syncMapSceneLayer(viewer: Viewer, Cesium: CesiumNS, mission: StudioMission) {
   const layer = mission.mapSceneLayer;
   if (!layer) return;
   const origin = missionOrigin(mission);
-  const centerX =
-    (layer.center.lon - origin.lng) *
-    111_320 *
-    Math.cos((origin.lat * Math.PI) / 180);
+  const centerX = (layer.center.lon - origin.lng) * 111_320 * Math.cos((origin.lat * Math.PI) / 180);
   const centerY = (layer.center.lat - origin.lat) * 111_320;
   const roofColor = Cesium.Color.fromCssColorString("#f4f5f6");
   const wallColor = Cesium.Color.fromCssColorString("#dfe2e5");
   const outlineColor = Cesium.Color.fromCssColorString("#c5cacf");
   const treeTrunkColor = safeColor(Cesium, "#76563a", "--muted-foreground", 1);
-  const treeCanopyColors = ["#578b48", "#689b50", "#477b43"].map((color) =>
-    safeColor(Cesium, color, "--primary", 1),
-  );
+  const treeCanopyColors = ["#578b48", "#689b50", "#477b43"].map((color) => safeColor(Cesium, color, "--primary", 1));
 
   if (layer.buildings.length > 0) {
     viewer.shadows = true;
@@ -44,14 +35,11 @@ export function syncMapSceneLayer(
         });
       const hierarchy = new Cesium.PolygonHierarchy(
         coordinates(polygon.outer),
-        polygon.holes.map(
-          (hole) => new Cesium.PolygonHierarchy(coordinates(hole)),
-        ),
+        polygon.holes.map((hole) => new Cesium.PolygonHierarchy(coordinates(hole))),
       );
       const height = Math.min(1000, Math.max(2, building.heightM));
       const id = building.id.replace(/[^a-z0-9_-]/giu, "-").slice(0, 80);
-      const buildingEntityId =
-        `ms-world-map-building-${buildingIndex}-${id}-${polygonIndex}`;
+      const buildingEntityId = `ms-world-map-building-${buildingIndex}-${id}-${polygonIndex}`;
       viewer.entities.add({
         id: buildingEntityId,
         name: building.name || "Imported map building",
@@ -86,33 +74,17 @@ export function syncMapSceneLayer(
     });
   });
   layer.landmarks.forEach((landmark, index) => {
-    const geo = enuToLngLat(
-      centerX + landmark.xM,
-      centerY + landmark.yM,
-      origin,
-    );
-    const position = Cesium.Cartesian3.fromDegrees(
-      geo.lng,
-      geo.lat,
-      landmark.baseElevationM,
-    );
+    const geo = enuToLngLat(centerX + landmark.xM, centerY + landmark.yM, origin);
+    const position = Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, landmark.baseElevationM);
     const orientation = Cesium.Transforms.headingPitchRollQuaternion(
       position,
-      new Cesium.HeadingPitchRoll(
-        Cesium.Math.toRadians(landmark.rotationDeg),
-        0,
-        0,
-      ),
+      new Cesium.HeadingPitchRoll(Cesium.Math.toRadians(landmark.rotationDeg), 0, 0),
     );
-    const brightenDarkGlass = landmark.localModelPath.endsWith(
-      "/landmark-81.glb",
-    );
+    const brightenDarkGlass = landmark.localModelPath.endsWith("/landmark-81.glb");
     viewer.entities.add({
       id: `ms-world-map-landmark-${index}-${landmark.id.replace(/[^a-z0-9_-]/giu, "-").slice(0, 80)}`,
       name: landmark.name,
-      description:
-        landmark.attribution ??
-        `${landmark.heightM.toFixed(1)} m height reference.`,
+      description: landmark.attribution ?? `${landmark.heightM.toFixed(1)} m height reference.`,
       position,
       orientation,
       model: {
@@ -138,16 +110,8 @@ export function syncMapSceneLayer(
     const trunkHeightM = treeHeightM * 0.28;
     const canopyHeightM = treeHeightM * 0.58;
     const trunkRadiusM = Math.max(tree.canopyRadiusM * 0.09, 0.08);
-    const trunkPosition = Cesium.Cartesian3.fromDegrees(
-      geo.lng,
-      geo.lat,
-      trunkHeightM / 2,
-    );
-    const canopyPosition = Cesium.Cartesian3.fromDegrees(
-      geo.lng,
-      geo.lat,
-      trunkHeightM + canopyHeightM / 2,
-    );
+    const trunkPosition = Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, trunkHeightM / 2);
+    const canopyPosition = Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, trunkHeightM + canopyHeightM / 2);
     const orientation = Cesium.Transforms.headingPitchRollQuaternion(
       canopyPosition,
       new Cesium.HeadingPitchRoll(0, 0, 0),
@@ -172,11 +136,7 @@ export function syncMapSceneLayer(
       position: canopyPosition,
       orientation,
       ellipsoid: {
-        radii: new Cesium.Cartesian3(
-          tree.canopyRadiusM,
-          tree.canopyRadiusM,
-          canopyHeightM / 2,
-        ),
+        radii: new Cesium.Cartesian3(tree.canopyRadiusM, tree.canopyRadiusM, canopyHeightM / 2),
         heightReference: Cesium.HeightReference.RELATIVE_TO_GROUND,
         material: treeCanopyColors[index % treeCanopyColors.length],
       },

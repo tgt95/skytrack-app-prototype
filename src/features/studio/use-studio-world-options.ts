@@ -29,23 +29,16 @@ export function useStudioWorldOptions({
   const missionWorldOptions = useMemo<MissionWorldOption[]>(() => {
     if (
       !mission.world ||
-      selectableMissionWorlds.some(
-        (world) => world.id === mission.worldId || world.name === mission.world,
-      )
+      selectableMissionWorlds.some((world) => world.id === mission.worldId || world.name === mission.world)
     ) {
       return selectableMissionWorlds;
     }
 
     const archivedWorld = worldsForWorkspace(workspaceId).find((world) =>
-      mission.worldId
-        ? world.id === mission.worldId
-        : world.name === mission.world,
+      mission.worldId ? world.id === mission.worldId : world.name === mission.world,
     );
     if (archivedWorld) {
-      return [
-        ...selectableMissionWorlds,
-        { ...archivedWorld, status: "Legacy" as const },
-      ];
+      return [...selectableMissionWorlds, { ...archivedWorld, status: "Legacy" as const }];
     }
 
     return [
@@ -69,10 +62,7 @@ export function useStudioWorldOptions({
     const current: WorkspaceResourceState = loadWorkspaceResources();
     const next: WorkspaceResourceState = {
       ...current,
-      worlds: [
-        ...current.worlds.filter((item) => item.id !== world.id),
-        world,
-      ],
+      worlds: [...current.worlds.filter((item) => item.id !== world.id), world],
     };
     if (!saveWorkspaceResources(next)) return false;
     setWorldsRevision((revision) => revision + 1);

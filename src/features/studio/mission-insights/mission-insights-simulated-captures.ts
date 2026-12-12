@@ -1,9 +1,6 @@
 import { useEffect, useState } from "react";
 import type * as Three from "three";
-import {
-  findMissionRecord,
-  loadProjects,
-} from "@/features/library/database/store";
+import { findMissionRecord, loadProjects } from "@/features/library/database/store";
 import { loadWorkspaceResources } from "@/features/library/database/workspace-resources-store";
 import { loadWorldGlbModel } from "@/features/library/database/world-glb-asset-access";
 import type { MissionInsightSample } from "./mission-insights-data";
@@ -13,9 +10,7 @@ const renderedCaptures = new Map<string, string>();
 const pendingRenders = new Map<string, Promise<void>>();
 
 function asRecord(value: unknown): Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : {};
+  return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 }
 
 function asRecords(value: unknown): Record<string, unknown>[] {
@@ -66,9 +61,7 @@ async function renderMissionCaptures(missionId: string) {
   if (typeof window === "undefined") return;
   const mission = missionSnapshot(missionId);
   if (!mission) return;
-  const waypoints = asRecords(mission.waypoints).sort(
-    (a, b) => (numberValue(a.seq) ?? 0) - (numberValue(b.seq) ?? 0),
-  );
+  const waypoints = asRecords(mission.waypoints).sort((a, b) => (numberValue(a.seq) ?? 0) - (numberValue(b.seq) ?? 0));
   const capturePoints = waypoints.flatMap((waypoint) =>
     asRecords(waypoint.actions)
       .filter((action) => action.kind === "photo")
@@ -80,26 +73,16 @@ async function renderMissionCaptures(missionId: string) {
   );
   const recordingFlow = asRecords(mission.aiWorkflows).find((flow) =>
     [...asRecords(flow.ifActions), ...asRecords(flow.elseActions)].some(
-      (action) =>
-        action.kind === "camera-trigger" && action.mode === "recording-on",
+      (action) => action.kind === "camera-trigger" && action.mode === "recording-on",
     ),
   );
-  const recordingWaypoint = waypoints.find(
-    (waypoint) => waypoint.id === textValue(recordingFlow?.startWaypointId, ""),
-  );
+  const recordingWaypoint = waypoints.find((waypoint) => waypoint.id === textValue(recordingFlow?.startWaypointId, ""));
   const aiSnapshotRequests = asRecords(mission.aiWorkflows).flatMap((flow) => {
-    if (flow.objectClass !== "Building" || !textValue(flow.modelId, ""))
-      return [];
-    const snapshotAction = [
-      ...asRecords(flow.ifActions),
-      ...asRecords(flow.elseActions),
-    ].find(
-      (action) =>
-        action.kind === "camera-trigger" && action.mode === "snapshot",
+    if (flow.objectClass !== "Building" || !textValue(flow.modelId, "")) return [];
+    const snapshotAction = [...asRecords(flow.ifActions), ...asRecords(flow.elseActions)].find(
+      (action) => action.kind === "camera-trigger" && action.mode === "snapshot",
     );
-    const waypoint = waypoints.find(
-      (item) => item.id === textValue(flow.startWaypointId, ""),
-    );
+    const waypoint = waypoints.find((item) => item.id === textValue(flow.startWaypointId, ""));
     if (!snapshotAction || !waypoint) return [];
     return [
       {
@@ -133,17 +116,12 @@ async function renderMissionCaptures(missionId: string) {
 
   const worldId = textValue(mission.worldId, "");
   const worldName = textValue(mission.world, "");
-  const world = loadWorkspaceResources().worlds.find(
-    (item) => item.id === worldId || item.name === worldName,
-  );
+  const world = loadWorkspaceResources().worlds.find((item) => item.id === worldId || item.name === worldName);
   const assetId = world?.glbAssetId ?? BUNDLED_LEEVILLE_ASSET_ID;
   const model = await loadWorldGlbModel(assetId);
   if (!model) return;
 
-  const [THREE, { GLTFLoader }] = await Promise.all([
-    import("three"),
-    import("three/addons/loaders/GLTFLoader.js"),
-  ]);
+  const [THREE, { GLTFLoader }] = await Promise.all([import("three"), import("three/addons/loaders/GLTFLoader.js")]);
   const gltf = await new GLTFLoader().parseAsync(await model.arrayBuffer(), "");
   const root = gltf.scene ?? gltf.scenes[0];
   if (!root) return;
@@ -199,9 +177,7 @@ async function renderMissionCaptures(missionId: string) {
     let photoIndex = 0;
     for (const request of renderRequests) {
       const { waypoint, action } = request;
-      const artifactId =
-        request.artifactId ??
-        `art_leeville_capture_${String(++photoIndex).padStart(3, "0")}`;
+      const artifactId = request.artifactId ?? `art_leeville_capture_${String(++photoIndex).padStart(3, "0")}`;
       if (renderedCaptures.has(artifactId)) continue;
 
       const missionX = numberValue(waypoint.x) ?? 0;
@@ -210,24 +186,13 @@ async function renderMissionCaptures(missionId: string) {
       const normalizedY = (missionY - minMissionY) / missionYSpan;
       const x = -modelSize.x / 2 + marginX + normalizedX * sizeX;
       const z = modelSize.z / 2 - marginZ - normalizedY * sizeZ;
-      raycaster.set(
-        new THREE.Vector3(x, modelSize.y / 2 + modelSize.length() + 500, z),
-        new THREE.Vector3(0, -1, 0),
-      );
+      raycaster.set(new THREE.Vector3(x, modelSize.y / 2 + modelSize.length() + 500, z), new THREE.Vector3(0, -1, 0));
       const ground = raycaster.intersectObject(modelContainer, true)[0]?.point;
       const groundY = ground?.y ?? -modelSize.y / 2;
-      const cameraHeight = Math.max(
-        2,
-        Math.min(photoAltitude, modelSize.length() * 0.12),
-      );
+      const cameraHeight = Math.max(2, Math.min(photoAltitude, modelSize.length() * 0.12));
       const cameraPosition = new THREE.Vector3(x, groundY + cameraHeight, z);
-      const pitch = THREE.MathUtils.degToRad(
-        Math.min(-1, Math.max(-90, capturePitch(mission, waypoint, action))),
-      );
-      const next =
-        waypoints[
-          Math.min(waypoints.indexOf(waypoint) + 1, waypoints.length - 1)
-        ];
+      const pitch = THREE.MathUtils.degToRad(Math.min(-1, Math.max(-90, capturePitch(mission, waypoint, action))));
+      const next = waypoints[Math.min(waypoints.indexOf(waypoint) + 1, waypoints.length - 1)];
       const nextX = numberValue(next?.x) ?? missionX;
       const nextY = numberValue(next?.y) ?? missionY;
       const heading = Math.atan2(nextX - missionX, nextY - missionY);
@@ -237,20 +202,13 @@ async function renderMissionCaptures(missionId: string) {
         groundY,
         z - Math.cos(heading) * horizontalDistance,
       );
-      const camera = new THREE.PerspectiveCamera(
-        58,
-        width / height,
-        0.1,
-        10000,
-      );
+      const camera = new THREE.PerspectiveCamera(58, width / height, 0.1, 10000);
       camera.position.copy(cameraPosition);
       camera.up.set(0, 0, -1);
       camera.lookAt(target);
       camera.updateProjectionMatrix();
       renderer.render(scene, camera);
-      const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob(resolve, "image/jpeg", 0.88),
-      );
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.88));
       if (blob) renderedCaptures.set(artifactId, URL.createObjectURL(blob));
     }
   } finally {
@@ -263,20 +221,13 @@ async function renderMissionCaptures(missionId: string) {
       };
       if (!mesh.isMesh) return;
       mesh.geometry?.dispose();
-      const materials = Array.isArray(mesh.material)
-        ? mesh.material
-        : mesh.material
-          ? [mesh.material]
-          : [];
+      const materials = Array.isArray(mesh.material) ? mesh.material : mesh.material ? [mesh.material] : [];
       materials.forEach((material) => material.dispose());
     });
   }
 }
 
-export function useMissionCapturePreviews(
-  sample: MissionInsightSample | null,
-  enabled: boolean,
-) {
+export function useMissionCapturePreviews(sample: MissionInsightSample | null, enabled: boolean) {
   const [, setRevision] = useState(0);
   useEffect(() => {
     const missionId = sample?.missionId;

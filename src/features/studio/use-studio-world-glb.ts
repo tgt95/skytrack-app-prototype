@@ -26,8 +26,12 @@ export function useStudioWorldGlb({
     worldOptions.find((world) => world.id === mission.worldId) ??
     worldOptions.find((world) => world.name === mission.world)
   )?.glbAssetId;
-  const selectedWorld = worldOptions.find((world) => world.id === mission.worldId) ?? worldOptions.find((world) => world.name === mission.world);
-  const selectedRevision = selectedWorld ? worldRevisionFor({ ...selectedWorld, status: selectedWorld.status === "Legacy" ? "Draft" : selectedWorld.status }) : null;
+  const selectedWorld =
+    worldOptions.find((world) => world.id === mission.worldId) ??
+    worldOptions.find((world) => world.name === mission.world);
+  const selectedRevision = selectedWorld
+    ? worldRevisionFor({ ...selectedWorld, status: selectedWorld.status === "Legacy" ? "Draft" : selectedWorld.status })
+    : null;
   const worldAsset = useWorldGlbAsset(selectedAssetId);
   const importer = useWorldGlbImport({ workspaceId, persistWorld });
   const onImportWorld = useCallback(

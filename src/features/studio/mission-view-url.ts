@@ -22,15 +22,9 @@ export function parseMissionViewSearch(search: string): MissionViewState {
   const panelView = params.get("view");
 
   const next: MissionViewState = {
-    appTab:
-      appTab === "fly" || appTab === "report"
-        ? appTab
-        : DEFAULT_VIEW_STATE.appTab,
+    appTab: appTab === "fly" || appTab === "report" ? appTab : DEFAULT_VIEW_STATE.appTab,
     stage: stage === "simulation" ? stage : DEFAULT_VIEW_STATE.stage,
-    panelView:
-      panelView === "code" || panelView === "preview"
-        ? panelView
-        : DEFAULT_VIEW_STATE.panelView,
+    panelView: panelView === "code" || panelView === "preview" ? panelView : DEFAULT_VIEW_STATE.panelView,
   };
 
   if (next.appTab !== "plan") {
@@ -43,10 +37,7 @@ export function parseMissionViewSearch(search: string): MissionViewState {
   return next;
 }
 
-export function serializeMissionViewSearch(
-  state: MissionViewState,
-  currentSearch: string,
-): string {
+export function serializeMissionViewSearch(state: MissionViewState, currentSearch: string): string {
   const params = new URLSearchParams(currentSearch);
   params.delete("tab");
   params.delete("stage");
@@ -63,13 +54,6 @@ export function serializeMissionViewSearch(
   return params.toString();
 }
 
-export function sameMissionViewState(
-  left: MissionViewState,
-  right: MissionViewState,
-): boolean {
-  return (
-    left.appTab === right.appTab &&
-    left.stage === right.stage &&
-    left.panelView === right.panelView
-  );
+export function sameMissionViewState(left: MissionViewState, right: MissionViewState): boolean {
+  return left.appTab === right.appTab && left.stage === right.stage && left.panelView === right.panelView;
 }

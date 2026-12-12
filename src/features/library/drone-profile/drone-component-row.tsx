@@ -42,10 +42,7 @@ export function DroneComponentRow({
   onPatch: (patch: Partial<DroneHardwareComponent>) => void;
   onRemove: () => void;
   onAddSpecification: () => void;
-  onPatchSpecification: (
-    specificationId: string,
-    patch: Partial<DroneHardwareSpecification>,
-  ) => void;
+  onPatchSpecification: (specificationId: string, patch: Partial<DroneHardwareSpecification>) => void;
   onRemoveSpecification: (specificationId: string) => void;
 }) {
   return (
@@ -71,9 +68,7 @@ export function DroneComponentRow({
             label: value,
           }))}
           value={component.group}
-          onValueChange={(value: unknown) =>
-            onPatch({ group: String(value) as DroneComponentGroup })
-          }
+          onValueChange={(value: unknown) => onPatch({ group: String(value) as DroneComponentGroup })}
         >
           <SelectTrigger>
             <SelectValue />
@@ -110,9 +105,7 @@ export function DroneComponentRow({
         <FieldLabel>Role / note</FieldLabel>
         <FieldControl
           value={component.purpose}
-          onValueChange={(value: unknown) =>
-            onPatch({ purpose: String(value) })
-          }
+          onValueChange={(value: unknown) => onPatch({ purpose: String(value) })}
           placeholder="Optional"
         />
       </FieldRoot>
@@ -128,17 +121,9 @@ export function DroneComponentRow({
           <TrashIcon aria-hidden="true" />
         </Button>
       </SkyTooltip>
-      <details
-        className=" col-span-full border-t border-t-border pt-2"
-        data-testid="ms-drone-component-details"
-      >
-        <summary className="w-fit text-muted-foreground text-xs cursor-pointer">
-          Specifications &amp; source
-        </summary>
-        <div
-          className=" flex flex-col gap-4 pt-3"
-          data-testid="ms-drone-component-detail-body"
-        >
+      <details className=" col-span-full border-t border-t-border pt-2" data-testid="ms-drone-component-details">
+        <summary className="w-fit text-muted-foreground text-xs cursor-pointer">Specifications &amp; source</summary>
+        <div className=" flex flex-col gap-4 pt-3" data-testid="ms-drone-component-detail-body">
           <div className="ms-drone-form-grid grid grid-cols-2 gap-3 [@media_(max-width:_45rem)]:grid-cols-[minmax(0,1fr)]">
             <TextField
               label="Manufacturer"
@@ -201,21 +186,13 @@ export function DroneComponentRow({
             data-testid="ms-drone-specifications-heading"
           >
             <div>
-              <h3 className="sub-heading mt-0 mx-0 mb-0.75 text-xs">
-                Key specifications
-              </h3>
+              <h3 className="sub-heading mt-0 mx-0 mb-0.75 text-xs">Key specifications</h3>
               <p className="max-w-140 m-0 text-muted-foreground text-[0.6875rem] leading-[1.45]">
-                Examples: battery chemistry, cell count, capacity, voltage,
-                connector; motor size and KV; ESC current and firmware;
-                propeller diameter, pitch, and blade count.
+                Examples: battery chemistry, cell count, capacity, voltage, connector; motor size and KV; ESC current
+                and firmware; propeller diameter, pitch, and blade count.
               </p>
             </div>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={onAddSpecification}
-            >
+            <Button type="button" size="sm" variant="outline" onClick={onAddSpecification}>
               <PlusIcon aria-hidden="true" /> Add specification
             </Button>
           </div>

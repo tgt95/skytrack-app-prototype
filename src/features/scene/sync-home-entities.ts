@@ -4,34 +4,18 @@ import type { CommittedEntityContext } from "./committed-entity-context";
 import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-elevation";
 
 /** Add the Home point and its departure/return connectors. */
-export function addHomeConnectorEntities({
-  viewer,
-  Cesium,
-  mission,
-  origin,
-  cssColor,
-}: CommittedEntityContext): void {
+export function addHomeConnectorEntities({ viewer, Cesium, mission, origin, cssColor }: CommittedEntityContext): void {
   const home = mission.spawn;
   const landing = getMissionLandingPoint(mission) ?? home;
   const homeGeo = enuToLngLat(home.x, home.y, origin);
-  const homeElevation = missionGroundElevation(
-    viewer,
-    Cesium,
-    mission,
-    origin,
-    home,
-  );
+  const homeElevation = missionGroundElevation(viewer, Cesium, mission, origin, home);
   const landingGeo = enuToLngLat(landing.x, landing.y, origin);
   const renderedHeight = (point: { x: number; y: number; z: number }) =>
     missionRenderedHeight(viewer, Cesium, mission, origin, point);
   viewer.entities.add({
     id: "ms-home-point",
     name: "Drone Home point",
-    position: Cesium.Cartesian3.fromDegrees(
-      homeGeo.lng,
-      homeGeo.lat,
-      homeElevation + 0.8,
-    ),
+    position: Cesium.Cartesian3.fromDegrees(homeGeo.lng, homeGeo.lat, homeElevation + 0.8),
     point: {
       pixelSize: 18,
       color: cssColor("--primary", 1),
@@ -58,12 +42,10 @@ export function addHomeConnectorEntities({
     z: Math.max(0.8, mission.takeoffAltM),
   };
   const missionStart = getMissionStart(mission);
-  const departurePoints = [homeGround, homeLaunch, missionStart].flatMap(
-    (point) => {
-      const geo = enuToLngLat(point.x, point.y, origin);
-      return [geo.lng, geo.lat, renderedHeight(point)];
-    },
-  );
+  const departurePoints = [homeGround, homeLaunch, missionStart].flatMap((point) => {
+    const geo = enuToLngLat(point.x, point.y, origin);
+    return [geo.lng, geo.lat, renderedHeight(point)];
+  });
   viewer.entities.add({
     id: "ms-home-departure",
     name: "Home to mission start",
@@ -88,8 +70,23 @@ export function addHomeConnectorEntities({
           landingGeo.lat,
           renderedHeight({ x: landing.x, y: landing.y, z: 0.8 }),
         ),
-        point: { pixelSize: 16, color: cssColor("--success", 1), outlineColor: Cesium.Color.WHITE, outlineWidth: 3, disableDepthTestDistance: Number.POSITIVE_INFINITY },
-        label: { text: "LAND", font: "700 10px sans-serif", fillColor: Cesium.Color.WHITE, showBackground: true, backgroundColor: cssColor("--success", 0.92), backgroundPadding: new Cesium.Cartesian2(6, 3), pixelOffset: new Cesium.Cartesian2(0, -23), disableDepthTestDistance: Number.POSITIVE_INFINITY },
+        point: {
+          pixelSize: 16,
+          color: cssColor("--success", 1),
+          outlineColor: Cesium.Color.WHITE,
+          outlineWidth: 3,
+          disableDepthTestDistance: Number.POSITIVE_INFINITY,
+        },
+        label: {
+          text: "LAND",
+          font: "700 10px sans-serif",
+          fillColor: Cesium.Color.WHITE,
+          showBackground: true,
+          backgroundColor: cssColor("--success", 0.92),
+          backgroundPadding: new Cesium.Cartesian2(6, 3),
+          pixelOffset: new Cesium.Cartesian2(0, -23),
+          disableDepthTestDistance: Number.POSITIVE_INFINITY,
+        },
       });
     }
     const homeReturn = [

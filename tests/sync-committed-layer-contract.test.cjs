@@ -1,9 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { emptyMission } = require("../src/domain/mission-types.ts");
-const {
-  syncCommittedMissionEntities,
-} = require("../src/features/scene/sync-committed-layer.ts");
+const { syncCommittedMissionEntities } = require("../src/features/scene/sync-committed-layer.ts");
 
 function color(value, alpha = 1) {
   return {
@@ -227,23 +225,12 @@ test("committed entity coordinator preserves IDs, properties, order, layer clean
       focusedPhotoWaypointId: "photo-a",
     }),
   );
-  const added = recording.entities.filter((entity) =>
-    entity.id.startsWith("ms-"),
-  );
+  const added = recording.entities.filter((entity) => entity.id.startsWith("ms-"));
   const byId = new Map(added.map((entity) => [entity.id, entity]));
-  const ids = recording.events
-    .filter((event) => event.startsWith("add:"))
-    .map((event) => event.slice("add:".length));
+  const ids = recording.events.filter((event) => event.startsWith("add:")).map((event) => event.slice("add:".length));
 
-  assert.equal(
-    recording.getValuesReads(),
-    1,
-    "committed layer is enumerated once",
-  );
-  assert.deepEqual(recording.events.slice(0, 2), [
-    "remove:ms-wp-old",
-    "add:ms-home-point",
-  ]);
+  assert.equal(recording.getValuesReads(), 1, "committed layer is enumerated once");
+  assert.deepEqual(recording.events.slice(0, 2), ["remove:ms-wp-old", "add:ms-home-point"]);
   assert.deepEqual(ids.slice(0, 5), [
     "ms-home-point",
     "ms-home-departure",
@@ -252,15 +239,9 @@ test("committed entity coordinator preserves IDs, properties, order, layer clean
     "ms-world-terrain-0-1",
   ]);
   assert.ok(ids.indexOf("ms-area-area-a") < ids.indexOf("ms-avoid-avoid-a"));
-  assert.ok(
-    ids.indexOf("ms-avoid-avoid-a") < ids.indexOf("ms-area-scan-area-a"),
-  );
-  assert.ok(
-    ids.indexOf("ms-area-scan-area-a") < ids.indexOf("ms-avoid-z-avoid-a"),
-  );
-  assert.ok(
-    ids.indexOf("ms-avoid-z-avoid-a") < ids.indexOf("ms-route-route-a"),
-  );
+  assert.ok(ids.indexOf("ms-avoid-avoid-a") < ids.indexOf("ms-area-scan-area-a"));
+  assert.ok(ids.indexOf("ms-area-scan-area-a") < ids.indexOf("ms-avoid-z-avoid-a"));
+  assert.ok(ids.indexOf("ms-avoid-z-avoid-a") < ids.indexOf("ms-route-route-a"));
   assert.ok(ids.indexOf("ms-route-route-a") < ids.indexOf("ms-wp-wp-a"));
   assert.ok(ids.some((id) => id.startsWith("ms-transfer-len-")));
   assert.ok(ids.includes("ms-route-len-route-a-1"));
@@ -272,21 +253,9 @@ test("committed entity coordinator preserves IDs, properties, order, layer clean
   assert.equal(byId.get("ms-route-insert-1").show, false);
   assert.equal(byId.get("ms-vehicle").show, true);
   assert.equal(triangles.length, 128);
-  assert.ok(
-    recording.entities.some((entity) => entity.id === "ms-photo-base-photo-a"),
-  );
-  assert.ok(
-    recording.entities.some((entity) => entity.id === "ms-preview-scan-ray-0"),
-  );
-  assert.ok(
-    recording.entities.some(
-      (entity) => entity.id === "ms-waypoint-ground-guide",
-    ),
-  );
-  assert.ok(
-    recording.entities.some((entity) => entity.id === "ms-search-result"),
-  );
-  assert.ok(
-    recording.entities.some((entity) => entity.id === "unrelated-widget"),
-  );
+  assert.ok(recording.entities.some((entity) => entity.id === "ms-photo-base-photo-a"));
+  assert.ok(recording.entities.some((entity) => entity.id === "ms-preview-scan-ray-0"));
+  assert.ok(recording.entities.some((entity) => entity.id === "ms-waypoint-ground-guide"));
+  assert.ok(recording.entities.some((entity) => entity.id === "ms-search-result"));
+  assert.ok(recording.entities.some((entity) => entity.id === "unrelated-widget"));
 });

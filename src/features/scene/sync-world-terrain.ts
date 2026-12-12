@@ -1,16 +1,8 @@
 import type { Viewer } from "cesium";
 import type { StudioMission } from "@/domain/mission-model";
 import { missionOrigin } from "@/domain/mission-model";
-import {
-  enuToLngLat,
-  safeColor,
-  themeColor,
-  type SceneToken,
-} from "./mission-scene-helpers";
-import {
-  sampleMissionTerrainElevation,
-  syncMapSpaceTerrainProvider,
-} from "./mapspace-terrain-provider";
+import { enuToLngLat, safeColor, themeColor, type SceneToken } from "./mission-scene-helpers";
+import { sampleMissionTerrainElevation, syncMapSpaceTerrainProvider } from "./mapspace-terrain-provider";
 import { WORLD_TERRAIN_FIXTURES } from "./world-terrain-fixtures";
 
 type CesiumNS = typeof import("cesium");
@@ -20,23 +12,15 @@ export type WorldTerrainTriangle = readonly [
   import("cesium").Cartesian3,
 ];
 
-function drawImportedTerrain(
-  Cesium: CesiumNS,
-  mission: StudioMission,
-): WorldTerrainTriangle[] {
+function drawImportedTerrain(Cesium: CesiumNS, mission: StudioMission): WorldTerrainTriangle[] {
   const terrain = mission.terrainLayer;
   if (!terrain || terrain.gridSize < 2) return [];
   const origin = missionOrigin(mission);
   const size = terrain.gridSize;
   const stride = Math.max(1, Math.ceil((size - 1) / 16));
-  const indices = Array.from({ length: size - 1 }, (_, index) => index).filter(
-    (index) => index % stride === 0,
-  );
+  const indices = Array.from({ length: size - 1 }, (_, index) => index).filter((index) => index % stride === 0);
   if (indices.at(-1) !== size - 1) indices.push(size - 1);
-  const centerX =
-    (terrain.center.lon - origin.lng) *
-    111_320 *
-    Math.cos((origin.lat * Math.PI) / 180);
+  const centerX = (terrain.center.lon - origin.lng) * 111_320 * Math.cos((origin.lat * Math.PI) / 180);
   const centerY = (terrain.center.lat - origin.lat) * 111_320;
   const sampleSpacing = terrain.widthM / (size - 1);
   const vertices = indices.map((row) =>
@@ -45,12 +29,7 @@ function drawImportedTerrain(
       const x = centerX - terrain.widthM / 2 + column * sampleSpacing;
       const y = centerY + terrain.widthM / 2 - row * sampleSpacing;
       const geo = enuToLngLat(x, y, origin);
-      const groundElevation = sampleMissionTerrainElevation(
-        Cesium,
-        terrain,
-        geo.lng,
-        geo.lat,
-      );
+      const groundElevation = sampleMissionTerrainElevation(Cesium, terrain, geo.lng, geo.lat);
       return {
         elevation,
         point: Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, groundElevation),
@@ -66,10 +45,7 @@ function drawImportedTerrain(
         vertices[row][column + 1].point,
         vertices[row][column].point,
       ];
-      triangles.push(
-        [corners[0], corners[1], corners[2]],
-        [corners[0], corners[2], corners[3]],
-      );
+      triangles.push([corners[0], corners[1], corners[2]], [corners[0], corners[2], corners[3]]);
     }
   }
   return triangles;
@@ -84,10 +60,7 @@ export function syncWorldTerrain(
 ): WorldTerrainTriangle[] {
   syncMapSpaceTerrainProvider(viewer, Cesium, mission.terrainLayer);
   const origin = missionOrigin(mission);
-  const cssColor = (
-    varName: SceneToken,
-    alpha: number,
-  ): import("cesium").Color =>
+  const cssColor = (varName: SceneToken, alpha: number): import("cesium").Color =>
     safeColor(Cesium, themeColor(varName), varName, alpha);
   const worldTerrainTriangles: WorldTerrainTriangle[] = [];
   // Ground grid (mock studio floor): two alternating-direction strips.
@@ -98,9 +71,7 @@ export function syncWorldTerrain(
     const pts: import("cesium").Cartesian3[] = [];
     let flip = false;
     const at = (g: number): [number, number, number, number] =>
-      horiz
-        ? [flip ? 120 : -120, g, flip ? -120 : 120, g]
-        : [g, flip ? 120 : -120, g, flip ? -120 : 120];
+      horiz ? [flip ? 120 : -120, g, flip ? -120 : 120, g] : [g, flip ? 120 : -120, g, flip ? -120 : 120];
     for (let g = -120; g <= 120; g += 10) {
       const [x1, y1, x2, y2] = at(g);
       const a = enuToLngLat(x1, y1, origin);
@@ -111,11 +82,7 @@ export function syncWorldTerrain(
     }
     return pts;
   };
-  if (
-    !worldModelActive &&
-    mission.worldType !== "2D" &&
-    mission.world === "Blank space"
-  ) {
+  if (!worldModelActive && mission.worldType !== "2D" && mission.world === "Blank space") {
     const gridMat = cssColor("--muted-foreground", 0.22);
     viewer.entities.add({
       id: "ms-grid-x",
@@ -143,49 +110,28 @@ export function syncWorldTerrain(
   // ground without installing or requesting a terrain provider.
   if (mission.terrainLayer) {
     worldTerrainTriangles.push(...drawImportedTerrain(Cesium, mission));
-  } else if (
-    !worldModelActive &&
-    mission.worldType !== "2D" &&
-    mission.world !== "Blank space"
-  ) {
+  } else if (!worldModelActive && mission.worldType !== "2D" && mission.world !== "Blank space") {
     const terrain = WORLD_TERRAIN_FIXTURES[mission.world];
     const rows = terrain?.elevationsM;
     const rowCount = rows?.length ?? 0;
     const columnCount = rows?.[0]?.length ?? 0;
-    if (
-      terrain &&
-      rowCount > 1 &&
-      columnCount > 1 &&
-      rows?.every((row) => row.length === columnCount)
-    ) {
+    if (terrain && rowCount > 1 && columnCount > 1 && rows?.every((row) => row.length === columnCount)) {
       const maxElevation = Math.max(...rows.flat());
-      const terrainTint = safeColor(
-        Cesium,
-        terrain.tint,
-        "--muted-foreground",
-        1,
-      );
+      const terrainTint = safeColor(Cesium, terrain.tint, "--muted-foreground", 1);
       const lowTint = Cesium.Color.fromCssColorString("#456e54");
       const highTint = Cesium.Color.fromCssColorString("#dfb66d");
-      const centerX =
-        mission.spawn.x - ((columnCount - 1) * terrain.sampleSpacingM) / 2;
-      const centerY =
-        mission.spawn.y - ((rowCount - 1) * terrain.sampleSpacingM) / 2;
+      const centerX = mission.spawn.x - ((columnCount - 1) * terrain.sampleSpacingM) / 2;
+      const centerY = mission.spawn.y - ((rowCount - 1) * terrain.sampleSpacingM) / 2;
       // Keep the relief inside the default overview camera frustum. Values
       // are relative to the local surface, not absolute altitude.
       const verticalScale = 2;
       const vertexPositions = rows.map((samples, rowIndex) =>
         samples.map((relativeHeight, columnIndex) => {
           const x = centerX + columnIndex * terrain.sampleSpacingM;
-          const y =
-            centerY + (rowCount - 1 - rowIndex) * terrain.sampleSpacingM;
+          const y = centerY + (rowCount - 1 - rowIndex) * terrain.sampleSpacingM;
           const geo = enuToLngLat(x, y, origin);
-          const sampledGround =
-            viewer.scene.globe.getHeight(
-              Cesium.Cartographic.fromDegrees(geo.lng, geo.lat),
-            ) ?? 0;
-          const height =
-            Math.max(0, sampledGround) + 3 + relativeHeight * verticalScale;
+          const sampledGround = viewer.scene.globe.getHeight(Cesium.Cartographic.fromDegrees(geo.lng, geo.lat)) ?? 0;
+          const height = Math.max(0, sampledGround) + 3 + relativeHeight * verticalScale;
           return Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, height);
         }),
       );
@@ -197,19 +143,14 @@ export function syncWorldTerrain(
             vertexPositions[row][column + 1],
             vertexPositions[row][column],
           ];
-          worldTerrainTriangles.push(
-            [corners[0], corners[1], corners[2]],
-            [corners[0], corners[2], corners[3]],
-          );
+          worldTerrainTriangles.push([corners[0], corners[1], corners[2]], [corners[0], corners[2], corners[3]]);
           const relativeHeights = [
             rows[row + 1][column],
             rows[row + 1][column + 1],
             rows[row][column + 1],
             rows[row][column],
           ];
-          const cellMean =
-            relativeHeights.reduce((sum, value) => sum + value, 0) /
-            relativeHeights.length;
+          const cellMean = relativeHeights.reduce((sum, value) => sum + value, 0) / relativeHeights.length;
           const intensity = maxElevation > 0 ? cellMean / maxElevation : 0;
           const material = Cesium.Color.lerp(
             lowTint,
@@ -217,12 +158,7 @@ export function syncWorldTerrain(
             Math.max(0, Math.min(1, intensity)),
             new Cesium.Color(),
           );
-          const cellTint = Cesium.Color.lerp(
-            material,
-            terrainTint,
-            0.12,
-            new Cesium.Color(),
-          ).withAlpha(0.48);
+          const cellTint = Cesium.Color.lerp(material, terrainTint, 0.12, new Cesium.Color()).withAlpha(0.48);
           viewer.entities.add({
             id: `ms-world-terrain-${row}-${column}`,
             name: `${terrain.label} elevation surface`,

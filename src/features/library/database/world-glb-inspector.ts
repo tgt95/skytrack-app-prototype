@@ -1,7 +1,4 @@
-import type {
-  WorldGlbMetrics,
-  WorldGroundCandidate,
-} from "@/domain/world-management";
+import type { WorldGlbMetrics, WorldGroundCandidate } from "@/domain/world-management";
 
 type JsonRecord = Record<string, unknown>;
 type ParsedGlbJson = JsonRecord & {
@@ -16,21 +13,16 @@ type ParsedGlbJson = JsonRecord & {
 
 function inspectGlbJson(buffer: ArrayBuffer): ParsedGlbJson {
   const view = new DataView(buffer);
-  if (view.byteLength < 20 || view.getUint32(0, true) !== 0x46546c67)
-    throw new Error("Invalid binary glTF file.");
-  if (view.getUint32(4, true) !== 2)
-    throw new Error("Only binary glTF 2.0 files are supported.");
+  if (view.byteLength < 20 || view.getUint32(0, true) !== 0x46546c67) throw new Error("Invalid binary glTF file.");
+  if (view.getUint32(4, true) !== 2) throw new Error("Only binary glTF 2.0 files are supported.");
   let offset = 12;
   while (offset + 8 <= view.byteLength) {
     const length = view.getUint32(offset, true);
     const type = view.getUint32(offset + 4, true);
     offset += 8;
-    if (offset + length > view.byteLength)
-      throw new Error("Binary glTF chunk exceeds file bounds.");
+    if (offset + length > view.byteLength) throw new Error("Binary glTF chunk exceeds file bounds.");
     if (type === 0x4e4f534a) {
-      const text = new TextDecoder()
-        .decode(new Uint8Array(buffer, offset, length))
-        .replace(/[\0\s]+$/g, "");
+      const text = new TextDecoder().decode(new Uint8Array(buffer, offset, length)).replace(/[\0\s]+$/g, "");
       const value: unknown = JSON.parse(text);
       if (!value || typeof value !== "object" || Array.isArray(value))
         throw new Error("Binary glTF JSON chunk is invalid.");
@@ -44,23 +36,15 @@ function inspectGlbJson(buffer: ArrayBuffer): ParsedGlbJson {
 function hasScriptMetadata(value: unknown): boolean {
   if (!value || typeof value !== "object") return false;
   if (Array.isArray(value)) return value.some(hasScriptMetadata);
-  return Object.entries(value).some(
-    ([key, child]) =>
-      /script|javascript|wasm/i.test(key) || hasScriptMetadata(child),
-  );
+  return Object.entries(value).some(([key, child]) => /script|javascript|wasm/i.test(key) || hasScriptMetadata(child));
 }
 
-function dispose(
-  root: import("three").Object3D,
-  textures: Set<import("three").Texture>,
-) {
+function dispose(root: import("three").Object3D, textures: Set<import("three").Texture>) {
   root.traverse((object) => {
     const mesh = object as import("three").Mesh;
     if (!mesh.isMesh) return;
     mesh.geometry?.dispose();
-    for (const material of Array.isArray(mesh.material)
-      ? mesh.material
-      : [mesh.material]) {
+    for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
       for (const value of Object.values(material)) {
         const texture = value as import("three").Texture;
         if (texture?.isTexture && !textures.has(texture)) {
@@ -78,10 +62,7 @@ function groundCandidates(
   root: import("three").Object3D,
   bbox: import("three").Box3,
 ): WorldGroundCandidate[] {
-  const bands = new Map<
-    number,
-    { count: number; normalSum: import("three").Vector3 }
-  >();
+  const bands = new Map<number, { count: number; normalSum: import("three").Vector3 }>();
   const span = Math.max(bbox.max.y - bbox.min.y, 0.001);
   root.updateMatrixWorld(true);
   root.traverse((object) => {
@@ -93,18 +74,10 @@ function groundCandidates(
     const index = geometry.getIndex();
     const count = index ? index.count : position.count;
     for (let i = 0; i + 2 < count; i += 3) {
-      const ids = [0, 1, 2].map((corner) =>
-        index ? index.getX(i + corner) : i + corner,
-      );
-      const a = new THREE.Vector3()
-        .fromBufferAttribute(position, ids[0])
-        .applyMatrix4(mesh.matrixWorld);
-      const b = new THREE.Vector3()
-        .fromBufferAttribute(position, ids[1])
-        .applyMatrix4(mesh.matrixWorld);
-      const c = new THREE.Vector3()
-        .fromBufferAttribute(position, ids[2])
-        .applyMatrix4(mesh.matrixWorld);
+      const ids = [0, 1, 2].map((corner) => (index ? index.getX(i + corner) : i + corner));
+      const a = new THREE.Vector3().fromBufferAttribute(position, ids[0]).applyMatrix4(mesh.matrixWorld);
+      const b = new THREE.Vector3().fromBufferAttribute(position, ids[1]).applyMatrix4(mesh.matrixWorld);
+      const c = new THREE.Vector3().fromBufferAttribute(position, ids[2]).applyMatrix4(mesh.matrixWorld);
       const weightedNormal = b.sub(a).cross(c.sub(a));
       const areaWeight = weightedNormal.length();
       if (!areaWeight) continue;
@@ -121,9 +94,7 @@ function groundCandidates(
       bands.set(band, candidate);
     }
   });
-  const top = [...bands.entries()]
-    .sort((a, b) => b[1].count - a[1].count)
-    .slice(0, 4);
+  const top = [...bands.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 4);
   if (!top.length)
     return [
       {
@@ -136,24 +107,13 @@ function groundCandidates(
       },
     ];
   return top.map(([band, data], index) => {
-    const normalYUp =
-      data.normalSum.lengthSq() > 1e-12
-        ? data.normalSum.normalize()
-        : new THREE.Vector3(0, 1, 0);
+    const normalYUp = data.normalSum.lengthSq() > 1e-12 ? data.normalSum.normalize() : new THREE.Vector3(0, 1, 0);
     const pointCount = data.count;
     return {
       id: `ground-candidate-${index + 1}`,
-      label:
-        index === 0
-          ? "Largest upward-facing surface"
-          : `Upward-facing surface ${index + 1}`,
+      label: index === 0 ? "Largest upward-facing surface" : `Upward-facing surface ${index + 1}`,
       pointCount,
-      quality:
-        pointCount >= 100
-          ? "clean"
-          : pointCount >= 10
-            ? "partial"
-            : "ambiguous",
+      quality: pointCount >= 100 ? "clean" : pointCount >= 10 ? "partial" : "ambiguous",
       normalYUp: { x: normalYUp.x, y: normalYUp.y, z: normalYUp.z },
       offsetZ: bbox.min.y + (band / 20) * span,
     };
@@ -168,10 +128,7 @@ export async function inspectWorldGlbBuffer(
   groundCandidates: WorldGroundCandidate[];
 }> {
   const json = inspectGlbJson(buffer);
-  const [THREE, { GLTFLoader }] = await Promise.all([
-    import("three"),
-    import("three/addons/loaders/GLTFLoader.js"),
-  ]);
+  const [THREE, { GLTFLoader }] = await Promise.all([import("three"), import("three/addons/loaders/GLTFLoader.js")]);
   const gltf = await new GLTFLoader().parseAsync(buffer.slice(0), "");
   const root = gltf.scene ?? gltf.scenes[0];
   if (!root) throw new Error("This GLB has no scene to inspect.");
@@ -179,9 +136,7 @@ export async function inspectWorldGlbBuffer(
   try {
     root.updateMatrixWorld(true);
     const bbox = new THREE.Box3().setFromObject(root);
-    const size = bbox.isEmpty()
-      ? new THREE.Vector3()
-      : bbox.getSize(new THREE.Vector3());
+    const size = bbox.isEmpty() ? new THREE.Vector3() : bbox.getSize(new THREE.Vector3());
     let triangles = 0,
       vertices = 0,
       meshCount = 0,
@@ -205,36 +160,25 @@ export async function inspectWorldGlbBuffer(
       vertices += vertexCount;
       triangles += triangleCount;
       if (/collision/i.test(mesh.name)) collisionTriangles += triangleCount;
-      for (const material of Array.isArray(mesh.material)
-        ? mesh.material
-        : [mesh.material]) {
+      for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
         materials.add(material);
         for (const value of Object.values(material)) {
           const texture = value as import("three").Texture;
           if (!texture?.isTexture) continue;
           textureSet.add(texture);
-          const image = texture.image as
-            { width?: number; height?: number } | undefined;
+          const image = texture.image as { width?: number; height?: number } | undefined;
           maxTextureWidth = Math.max(maxTextureWidth, image?.width ?? 0);
           maxTextureHeight = Math.max(maxTextureHeight, image?.height ?? 0);
         }
       }
     });
     const pixels = [...textureSet].reduce((sum, texture) => {
-      const image = texture.image as
-        { width?: number; height?: number } | undefined;
+      const image = texture.image as { width?: number; height?: number } | undefined;
       return sum + (image?.width ?? 0) * (image?.height ?? 0) * 4;
     }, 0);
-    const extensionNames = [
-      ...(json.extensionsUsed ?? []),
-      ...(json.extensionsRequired ?? []),
-    ];
+    const extensionNames = [...(json.extensionsUsed ?? []), ...(json.extensionsRequired ?? [])];
     const decoderExtensions = [
-      ...new Set(
-        extensionNames.filter((name) =>
-          /draco|meshopt|basisu|ktx2/i.test(name),
-        ),
-      ),
+      ...new Set(extensionNames.filter((name) => /draco|meshopt|basisu|ktx2/i.test(name))),
     ].sort();
     const metrics: WorldGlbMetrics = {
       fileSizeBytes,
@@ -256,12 +200,8 @@ export async function inspectWorldGlbBuffer(
       lightCount: (() => {
         const extensions = json.extensions;
         const punctual =
-          extensions && typeof extensions === "object"
-            ? (extensions as JsonRecord).KHR_lights_punctual
-            : undefined;
-        return punctual &&
-          typeof punctual === "object" &&
-          Array.isArray((punctual as JsonRecord).lights)
+          extensions && typeof extensions === "object" ? (extensions as JsonRecord).KHR_lights_punctual : undefined;
+        return punctual && typeof punctual === "object" && Array.isArray((punctual as JsonRecord).lights)
           ? ((punctual as JsonRecord).lights as unknown[]).length
           : 0;
       })(),

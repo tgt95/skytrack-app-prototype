@@ -1,10 +1,7 @@
 import { useEffect } from "react";
 import type { Viewer } from "cesium";
 import { BASEMAPS, type MissionBasemapStyle } from "./basemaps";
-import {
-  OPENSTREETMAP_TILE_ATTRIBUTION,
-  OPENSTREETMAP_TILE_TEMPLATE,
-} from "@/shared/map-tiles";
+import { OPENSTREETMAP_TILE_ATTRIBUTION, OPENSTREETMAP_TILE_TEMPLATE } from "@/shared/map-tiles";
 
 const OSM_GLOBE_FALLBACK = "#f2efe9";
 
@@ -33,13 +30,9 @@ export function useSceneBasemap({
       onLoadingChange?.(false);
       return;
     }
-    const worldModelReplacesGlobe =
-      worldType === "3D" && world !== "Blank space" && worldModelActive;
+    const worldModelReplacesGlobe = worldType === "3D" && world !== "Blank space" && worldModelActive;
     viewer.scene.globe.show = !worldModelReplacesGlobe;
-    if (
-      worldModelReplacesGlobe ||
-      (worldType !== "2D" && world === "Blank space")
-    ) {
+    if (worldModelReplacesGlobe || (worldType !== "2D" && world === "Blank space")) {
       viewer.imageryLayers.removeAll();
       onLoadingChange?.(false);
       viewer.scene.requestRender();
@@ -50,21 +43,16 @@ export function useSceneBasemap({
     let removeTileListener: (() => void) | undefined;
     let settleTimer: number | undefined;
     let cachedTilesTimer: number | undefined;
-    const safetyTimer = window.setTimeout(
-      () => onLoadingChange?.(false),
-      12000,
-    );
+    const safetyTimer = window.setTimeout(() => onLoadingChange?.(false), 12000);
     onLoadingChange?.(true);
     /* Blank space stays imagery-free; other Worlds use one imagery layer over local terrain. */
-    const useOsmTiles =
-      worldType === "2D" &&
-      (basemap === "openstreetmap" || basemap === "basic");
+    const useOsmTiles = worldType === "2D" && (basemap === "openstreetmap" || basemap === "basic");
     const globe = viewer.scene.globe;
     const originalGlobeBaseColor = globe.baseColor.clone();
     const originalSceneBackgroundColor = viewer.scene.backgroundColor.clone();
-    const imageryUrl = (worldType !== "2D" && basemap === "openstreetmap"
-      ? BASEMAPS.basic.url
-      : BASEMAPS[basemap].url).replace(/\/tile\/\{z\}\/\{y\}\/\{x\}$/, "");
+    const imageryUrl = (
+      worldType !== "2D" && basemap === "openstreetmap" ? BASEMAPS.basic.url : BASEMAPS[basemap].url
+    ).replace(/\/tile\/\{z\}\/\{y\}\/\{x\}$/, "");
     void import("cesium")
       .then(async (Cesium) => {
         const provider = useOsmTiles
@@ -86,20 +74,15 @@ export function useSceneBasemap({
           viewer.scene.backgroundColor = fallbackColor;
         }
         viewer.imageryLayers.removeAll();
-        removeTileListener = globe.tileLoadProgressEvent.addEventListener(
-          (pendingTiles: number) => {
-            if (pendingTiles > 0) {
-              onLoadingChange?.(true);
-              if (settleTimer !== undefined) window.clearTimeout(settleTimer);
-              return;
-            }
+        removeTileListener = globe.tileLoadProgressEvent.addEventListener((pendingTiles: number) => {
+          if (pendingTiles > 0) {
+            onLoadingChange?.(true);
             if (settleTimer !== undefined) window.clearTimeout(settleTimer);
-            settleTimer = window.setTimeout(
-              () => onLoadingChange?.(false),
-              250,
-            );
-          },
-        );
+            return;
+          }
+          if (settleTimer !== undefined) window.clearTimeout(settleTimer);
+          settleTimer = window.setTimeout(() => onLoadingChange?.(false), 250);
+        });
         viewer.imageryLayers.addImageryProvider(provider);
         cachedTilesTimer = window.setTimeout(() => {
           if (globe.tilesLoaded) onLoadingChange?.(false);

@@ -22,10 +22,7 @@ export {
   MISSION_CUBE_TOP_PITCH,
   resolveMissionSnap,
 } from "./mission-compass-model";
-export type {
-  MissionCubeSnap,
-  MissionCubeSnapDef,
-} from "./mission-compass-model";
+export type { MissionCubeSnap, MissionCubeSnapDef } from "./mission-compass-model";
 
 interface MissionCompassCubeProps {
   heading: number;
@@ -87,8 +84,7 @@ export function MissionCompassCube({
     const onBlur = () => endDrag(false);
     const onKey = (e: KeyboardEvent) => {
       // Cancel only an active cube drag; never steal keys from waypoint editing.
-      if (e.key === "Escape" && activePointerIdRef.current !== null)
-        endDrag(false);
+      if (e.key === "Escape" && activePointerIdRef.current !== null) endDrag(false);
     };
     window.addEventListener("blur", onBlur);
     window.addEventListener("keydown", onKey);
@@ -108,10 +104,7 @@ export function MissionCompassCube({
     if (snap) snapRef.current(snap);
   }, []);
 
-  const handleFaceClick = useCallback(
-    (face: CubeFace) => () => fireSnap(face),
-    [fireSnap],
-  );
+  const handleFaceClick = useCallback((face: CubeFace) => () => fireSnap(face), [fireSnap]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!interactiveRef.current || e.button !== 0 || !e.isPrimary) return;
@@ -127,12 +120,7 @@ export function MissionCompassCube({
       if (activePointerIdRef.current !== null) endDrag(false);
       return;
     }
-    if (
-      activePointerIdRef.current !== e.pointerId ||
-      !lastPointerRef.current ||
-      !pointerDownRef.current
-    )
-      return;
+    if (activePointerIdRef.current !== e.pointerId || !lastPointerRef.current || !pointerDownRef.current) return;
     const totalDx = e.clientX - pointerDownRef.current.x;
     const totalDy = e.clientY - pointerDownRef.current.y;
     if (!dragThresholdPassedRef.current) {
@@ -186,9 +174,7 @@ export function MissionCompassCube({
   const eastVisible = Math.sin(rxRad) * Math.sin(rzRad) > 0.05;
   const westVisible = -Math.sin(rxRad) * Math.sin(rzRad) > 0.05;
 
-  const faceState = (
-    face: CubeFace,
-  ): { visible: boolean; transform: string; testid: string; aria: string } => {
+  const faceState = (face: CubeFace): { visible: boolean; transform: string; testid: string; aria: string } => {
     switch (face) {
       case "TOP":
         return {
@@ -250,9 +236,7 @@ export function MissionCompassCube({
       <div
         ref={viewportRef}
         className=" flex items-center justify-center w-(--ms-cube-viewport-size) h-(--ms-cube-viewport-size) perspective-[400px] cursor-grab active:cursor-grabbing"
-        style={
-          { "--ms-cube-viewport-size": `${CUBE_SIZE + 24}px` } as CSSProperties
-        }
+        style={{ "--ms-cube-viewport-size": `${CUBE_SIZE + 24}px` } as CSSProperties}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -281,9 +265,7 @@ export function MissionCompassCube({
                   {
                     "--ms-cube-face-transform": st.transform,
                     "--ms-cube-face-pointer-events": shown ? "auto" : "none",
-                    "--ms-cube-face-visibility": st.visible
-                      ? "visible"
-                      : "hidden",
+                    "--ms-cube-face-visibility": st.visible ? "visible" : "hidden",
                   } as CSSProperties
                 }
                 onClick={handleFaceClick(face)}
@@ -291,10 +273,7 @@ export function MissionCompassCube({
                 data-testid={st.testid}
                 tabIndex={shown ? 0 : -1}
               >
-                <span
-                  className="inline-block"
-                  style={{ transform: `rotate(${faceLabelRotation(face)}deg)` }}
-                >
+                <span className="inline-block" style={{ transform: `rotate(${faceLabelRotation(face)}deg)` }}>
                   {label}
                 </span>
               </button>
@@ -328,8 +307,7 @@ export function MissionCompassCube({
             tabIndex={interactive ? 0 : -1}
             className=" text-[0.6875rem] text-left whitespace-nowrap text-foreground bg-transparent [border:0] rounded-(--radius) py-0.5 px-1.5 cursor-pointer [&:hover]:bg-(--accent) focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-1 disabled:opacity-[0.4] disabled:cursor-not-allowed"
             onClick={() => {
-              if (interactive)
-                snapRef.current({ heading: snap.heading, pitch: snap.pitch });
+              if (interactive) snapRef.current({ heading: snap.heading, pitch: snap.pitch });
             }}
           >
             {snap.label}

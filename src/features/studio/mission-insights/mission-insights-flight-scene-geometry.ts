@@ -8,15 +8,11 @@ function tokenColor(tokenName: string, fallback: string) {
   const context = canvas.getContext("2d");
   if (!context) return fallback;
   context.fillStyle = fallback;
-  const value = getComputedStyle(document.documentElement)
-    .getPropertyValue(tokenName)
-    .trim();
+  const value = getComputedStyle(document.documentElement).getPropertyValue(tokenName).trim();
   if (value) context.fillStyle = value;
   context.fillRect(0, 0, 1, 1);
   const [red = 0, green = 0, blue = 0] = context.getImageData(0, 0, 1, 1).data;
-  return `#${[red, green, blue]
-    .map((channel) => channel.toString(16).padStart(2, "0"))
-    .join("")}`;
+  return `#${[red, green, blue].map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
 }
 
 export function colorFromToken(tokenName: string, fallback: string) {
@@ -28,8 +24,7 @@ export function interpolatePosition(time: number) {
   const rightIndex = samples.findIndex((sample) => sample.t >= time);
   if (rightIndex < 0) {
     const sample = samples[samples.length - 1];
-    const attitude =
-      replayTimeline.attitude[replayTimeline.attitude.length - 1];
+    const attitude = replayTimeline.attitude[replayTimeline.attitude.length - 1];
     return {
       n: sample.n,
       e: sample.e,
@@ -43,15 +38,10 @@ export function interpolatePosition(time: number) {
   }
   const left = samples[rightIndex - 1];
   const right = samples[rightIndex];
-  const fraction = THREE.MathUtils.clamp(
-    (time - left.t) / Math.max(0.001, right.t - left.t),
-    0,
-    1,
-  );
+  const fraction = THREE.MathUtils.clamp((time - left.t) / Math.max(0.001, right.t - left.t), 0, 1);
   const lerp = (a: number, b: number) => THREE.MathUtils.lerp(a, b, fraction);
   const attitude = replayTimeline.attitude.reduce(
-    (closest, item) =>
-      Math.abs(item.t - time) < Math.abs(closest.t - time) ? item : closest,
+    (closest, item) => (Math.abs(item.t - time) < Math.abs(closest.t - time) ? item : closest),
     replayTimeline.attitude[0],
   );
   return {
@@ -74,19 +64,11 @@ export type DepthVisual = {
   edge: THREE.Line<THREE.BufferGeometry, THREE.LineBasicMaterial>;
   median: THREE.Line<THREE.BufferGeometry, THREE.LineBasicMaterial>;
   dot: THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial>;
-  ray: THREE.Line<
-    THREE.BufferGeometry,
-    THREE.LineBasicMaterial | THREE.LineDashedMaterial
-  >;
+  ray: THREE.Line<THREE.BufferGeometry, THREE.LineBasicMaterial | THREE.LineDashedMaterial>;
   clearPoints: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial>;
 };
 
-export function makeLine(
-  points: THREE.Vector3[],
-  color: THREE.Color,
-  opacity = 1,
-  dashed = false,
-) {
+export function makeLine(points: THREE.Vector3[], color: THREE.Color, opacity = 1, dashed = false) {
   const geometry = new THREE.BufferGeometry().setFromPoints(points);
   const material = dashed
     ? new THREE.LineDashedMaterial({
@@ -112,10 +94,7 @@ export function buildDepthVisuals(
 
     const range = Math.hypot(frame.cx, frame.cy);
     const medianAzimuth = (Math.atan2(frame.cy, frame.cx) * 180) / Math.PI;
-    const azimuths = Array.from(
-      { length: 17 },
-      (_, index) => frame.az05 + ((frame.az95 - frame.az05) * index) / 16,
-    );
+    const azimuths = Array.from({ length: 17 }, (_, index) => frame.az05 + ((frame.az95 - frame.az05) * index) / 16);
     const arc = azimuths.map((azimuth) => {
       const angle = ((frame.yaw - azimuth) * Math.PI) / 180;
       return {
@@ -131,10 +110,7 @@ export function buildDepthVisuals(
     const top = -frame.zlo;
     const bottom = Math.max(0, -frame.zhi);
     const height = Math.max(0.15, top - bottom);
-    const width = Math.max(
-      0.25,
-      2 * range * Math.tan(((frame.az95 - frame.az05) * Math.PI) / 360),
-    );
+    const width = Math.max(0.25, 2 * range * Math.tan(((frame.az95 - frame.az05) * Math.PI) / 360));
     const total = frame.hist.reduce((sum, value) => sum + value, 0);
     const largestBin = Math.max(0, ...frame.hist);
     const mixed = total === 0 || largestBin / total < 0.7;
@@ -147,13 +123,8 @@ export function buildDepthVisuals(
       side: THREE.DoubleSide,
       depthWrite: false,
     });
-    const panel = new THREE.Mesh(
-      new THREE.PlaneGeometry(width, height),
-      panelMaterial,
-    );
-    panel.position.copy(
-      vectorFor(medianPosition.n, medianPosition.e, (top + bottom) / 2),
-    );
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(width, height), panelMaterial);
+    panel.position.copy(vectorFor(medianPosition.n, medianPosition.e, (top + bottom) / 2));
     panel.rotation.y = (frame.yaw * Math.PI) / 180;
     scene.add(panel);
 
@@ -180,16 +151,11 @@ export function buildDepthVisuals(
       new THREE.SphereGeometry(0.07, 8, 6),
       new THREE.MeshBasicMaterial({ color: colors.warning }),
     );
-    dot.position.copy(
-      vectorFor(medianPosition.n, medianPosition.e, middleHeight),
-    );
+    dot.position.copy(vectorFor(medianPosition.n, medianPosition.e, middleHeight));
     scene.add(dot);
 
     const ray = makeLine(
-      [
-        vectorFor(position.n, position.e, position.alt),
-        vectorFor(medianPosition.n, medianPosition.e, middleHeight),
-      ],
+      [vectorFor(position.n, position.e, position.alt), vectorFor(medianPosition.n, medianPosition.e, middleHeight)],
       colors.border,
       0.7,
       true,
@@ -205,21 +171,14 @@ export function buildDepthVisuals(
       const relativeYaw = laterFrame.yaw;
       for (const point of arc) {
         const distance = Math.hypot(point.n - later.n, point.e - later.e);
-        const bearing =
-          (Math.atan2(point.e - later.e, point.n - later.n) * 180) / Math.PI;
+        const bearing = (Math.atan2(point.e - later.e, point.n - later.n) * 180) / Math.PI;
         const relative = ((bearing - relativeYaw + 540) % 360) - 180;
-        if (
-          Math.abs(relative) <= 22 &&
-          distance > 0.3 &&
-          distance < reach - 0.3
-        ) {
+        if (Math.abs(relative) <= 22 && distance > 0.3 && distance < reach - 0.3) {
           clearVertices.push(vectorFor(point.n, point.e, later.alt));
         }
       }
     }
-    const clearGeometry = new THREE.BufferGeometry().setFromPoints(
-      clearVertices,
-    );
+    const clearGeometry = new THREE.BufferGeometry().setFromPoints(clearVertices);
     const clearPoints = new THREE.Points(
       clearGeometry,
       new THREE.PointsMaterial({
@@ -230,8 +189,6 @@ export function buildDepthVisuals(
     );
     scene.add(clearPoints);
 
-    return [
-      { time: frame.t, top, mixed, panel, edge, median, dot, ray, clearPoints },
-    ];
+    return [{ time: frame.t, top, mixed, panel, edge, median, dot, ray, clearPoints }];
   });
 }

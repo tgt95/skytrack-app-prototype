@@ -15,20 +15,7 @@ interface RawFrontmatter {
   summary?: string;
 }
 
-const MONTH_NAMES = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-] as const;
+const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
 function formatDisplayDate(isoDate: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
@@ -49,11 +36,7 @@ function isValidIsoDate(str: string): boolean {
   const day = parseInt(match[3], 10);
   if (month < 1 || month > 12 || day < 1 || day > 31) return false;
   const dateObj = new Date(Date.UTC(year, month - 1, day));
-  return (
-    dateObj.getUTCFullYear() === year &&
-    dateObj.getUTCMonth() === month - 1 &&
-    dateObj.getUTCDate() === day
-  );
+  return dateObj.getUTCFullYear() === year && dateObj.getUTCMonth() === month - 1 && dateObj.getUTCDate() === day;
 }
 
 function parseFrontmatterAndContent(raw: string): {
@@ -101,14 +84,11 @@ function parseFrontmatterAndContent(raw: string): {
 }
 
 function loadReleaseNotes(): ReleaseNote[] {
-  const markdownFiles = import.meta.glob<string>(
-    "@content/changelogs/*.md",
-    {
-      query: "?raw",
-      import: "default",
-      eager: true,
-    },
-  );
+  const markdownFiles = import.meta.glob<string>("@content/changelogs/*.md", {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  });
 
   const notes: ReleaseNote[] = [];
 
@@ -129,14 +109,10 @@ function loadReleaseNotes(): ReleaseNote[] {
       throw new Error(`Missing required date in release note: ${fileName}`);
     }
     if (!isValidIsoDate(dateVal)) {
-      throw new Error(
-        `Invalid ISO date in release note: ${fileName} (${dateVal})`,
-      );
+      throw new Error(`Invalid ISO date in release note: ${fileName} (${dateVal})`);
     }
     if (dateVal !== fileDate) {
-      throw new Error(
-        `Frontmatter date must match filename date in release note: ${fileName} (${dateVal})`,
-      );
+      throw new Error(`Frontmatter date must match filename date in release note: ${fileName} (${dateVal})`);
     }
 
     const title = frontmatter.title?.trim();

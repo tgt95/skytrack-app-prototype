@@ -1,28 +1,16 @@
 import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyMedia,
-  EmptyTitle,
-} from "skytrack-ui/empty";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
 import { Input } from "skytrack-ui/input";
 import { PageHeader } from "skytrack-ui/page-header";
 import { LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
-import {
-  LibraryCardThumbnail,
-  LibraryCardThumbnailArtwork,
-} from "@/ui/components/library-card-thumbnail";
+import { LibraryCardThumbnail, LibraryCardThumbnailArtwork } from "@/ui/components/library-card-thumbnail";
 import { getTemplateThumbnail } from "@/features/library/cards/template-thumbnails.ts";
 import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
 import { TemplateAttribution } from "@/features/library/cards/template-attribution";
 import type { LibTemplate } from "@/features/library/database/store";
-import {
-  DEV_SCENARIO_IDS,
-  useDevRouteScenarioEnabled,
-  useDevScenarioEnabled,
-} from "@/shared/dev-scenario-state";
+import { DEV_SCENARIO_IDS, useDevRouteScenarioEnabled, useDevScenarioEnabled } from "@/shared/dev-scenario-state";
 
 export default function TemplatesPage({
   activeTemplate,
@@ -41,20 +29,11 @@ export default function TemplatesPage({
   onUseTemplate: (template: LibTemplate) => void;
   onOpenTemplate: (id: string) => void;
 }) {
-  const libraryEmptyStateEnabled = useDevScenarioEnabled(
-    DEV_SCENARIO_IDS.libraryEmptyState,
-  );
-  const routeNoSearchResultsScenario = useDevRouteScenarioEnabled(
-    DEV_SCENARIO_IDS.templatesNoSearchResults,
-  );
-  const noSearchResultsScenario =
-    libraryEmptyStateEnabled && routeNoSearchResultsScenario;
-  const effectiveQuery = noSearchResultsScenario
-    ? "No matching templates"
-    : query;
-  const effectiveDebouncedQuery = noSearchResultsScenario
-    ? effectiveQuery
-    : debouncedQuery;
+  const libraryEmptyStateEnabled = useDevScenarioEnabled(DEV_SCENARIO_IDS.libraryEmptyState);
+  const routeNoSearchResultsScenario = useDevRouteScenarioEnabled(DEV_SCENARIO_IDS.templatesNoSearchResults);
+  const noSearchResultsScenario = libraryEmptyStateEnabled && routeNoSearchResultsScenario;
+  const effectiveQuery = noSearchResultsScenario ? "No matching templates" : query;
+  const effectiveDebouncedQuery = noSearchResultsScenario ? effectiveQuery : debouncedQuery;
   const visibleTemplates = noSearchResultsScenario ? [] : templates;
 
   if (activeTemplate)
@@ -62,17 +41,11 @@ export default function TemplatesPage({
       <LibraryPageLayout
         titleId="ms-lib-template-title"
         header={
-          <div
-            className="sticky top-0 z-20 border-b border-border bg-card"
-            data-testid="ms-lib-page-header-row"
-          >
+          <div className="sticky top-0 z-20 border-b border-border bg-card" data-testid="ms-lib-page-header-row">
             <PageHeader
               className="ms-lib-page-header flex flex-col gap-2 px-6 pb-0 pt-5 border-b-0"
               title={
-                <span
-                  id="ms-lib-template-title"
-                  data-testid="ms-lib-page-header-copy"
-                >
+                <span id="ms-lib-template-title" data-testid="ms-lib-page-header-copy">
                   {activeTemplate.title}
                 </span>
               }
@@ -81,23 +54,15 @@ export default function TemplatesPage({
                   className="inline-flex items-center justify-end gap-2 shrink-0"
                   data-testid="ms-lib-page-header-actions"
                 >
-                  <Button
-                    size="default"
-                    variant="default"
-                    onClick={() => onUseTemplate(activeTemplate)}
-                  >
+                  <Button size="default" variant="default" onClick={() => onUseTemplate(activeTemplate)}>
                     Use template
                   </Button>
                 </div>
               }
             />
-            <div
-              className="px-6 pb-4"
-              data-testid="ms-lib-page-header-description"
-            >
+            <div className="px-6 pb-4" data-testid="ms-lib-page-header-description">
               <p className="ms-lib-sub mt-1 mx-0 mb-0 text-sm text-muted-foreground">
-                {activeTemplate.byline} · full template content arrives with
-                backend templates
+                {activeTemplate.byline} · full template content arrives with backend templates
               </p>
             </div>
           </div>
@@ -118,14 +83,8 @@ export default function TemplatesPage({
               className="absolute inset-0 block size-full object-cover rounded-(--radius)"
             />
           </LibraryCardThumbnail>
-          <div
-            className=" flex flex-col gap-2 min-w-0"
-            data-testid="ms-lib-detail-body"
-          >
-            <p
-              className=" m-0 text-[0.8125rem] leading-[1.6]"
-              data-testid="ms-lib-desc"
-            >
+          <div className=" flex flex-col gap-2 min-w-0" data-testid="ms-lib-detail-body">
+            <p className=" m-0 text-[0.8125rem] leading-[1.6]" data-testid="ms-lib-desc">
               {activeTemplate.desc}
             </p>
           </div>
@@ -137,17 +96,11 @@ export default function TemplatesPage({
     <LibraryPageLayout
       titleId="ms-lib-templates-page-title"
       header={
-        <div
-          className="sticky top-0 z-20 border-b border-border bg-card"
-          data-testid="ms-lib-page-header-row"
-        >
+        <div className="sticky top-0 z-20 border-b border-border bg-card" data-testid="ms-lib-page-header-row">
           <PageHeader
             className="ms-lib-page-header flex flex-col gap-2 px-6 pb-0 pt-5 border-b-0"
             title={
-              <span
-                id="ms-lib-templates-page-title"
-                data-testid="ms-lib-page-header-copy"
-              >
+              <span id="ms-lib-templates-page-title" data-testid="ms-lib-page-header-copy">
                 Mission templates
               </span>
             }
@@ -184,13 +137,8 @@ export default function TemplatesPage({
               </div>
             }
           />
-          <div
-            className="px-6 pb-4"
-            data-testid="ms-lib-page-header-description"
-          >
-            <p className="mt-1 mx-0 text-sm text-muted-foreground">
-              Learn SkyTrack with Mission templates
-            </p>
+          <div className="px-6 pb-4" data-testid="ms-lib-page-header-description">
+            <p className="mt-1 mx-0 text-sm text-muted-foreground">Learn SkyTrack with Mission templates</p>
           </div>
         </div>
       }
@@ -207,16 +155,10 @@ export default function TemplatesPage({
           <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
             <LibraryEmptyStateThumbnail kind="folder" />
           </EmptyMedia>
-          <EmptyTitle
-            data-testid="ms-lib-empty-title"
-            role="heading"
-            aria-level={2}
-          >
+          <EmptyTitle data-testid="ms-lib-empty-title" role="heading" aria-level={2}>
             No templates found
           </EmptyTitle>
-          <EmptyDescription>
-            No templates match "{effectiveDebouncedQuery.trim()}".
-          </EmptyDescription>
+          <EmptyDescription>No templates match "{effectiveDebouncedQuery.trim()}".</EmptyDescription>
         </Empty>
       ) : (
         <div
@@ -258,10 +200,7 @@ export default function TemplatesPage({
                         className="absolute inset-0 block size-full object-cover rounded-(--radius)"
                       />
                     ) : (
-                      <LibraryCardThumbnailArtwork
-                        kind="mission"
-                        className="h-full aspect-auto"
-                      />
+                      <LibraryCardThumbnailArtwork kind="mission" className="h-full aspect-auto" />
                     )}
                   </LibraryCardThumbnail>
                 }

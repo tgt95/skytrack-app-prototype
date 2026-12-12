@@ -45,8 +45,7 @@ export function MissionDialog({
   onSubmit: (title: string) => void;
 }) {
   const [title, setTitle] = useState("");
-  const canSubmit =
-    dlg !== null && title.trim() !== "" && title !== dlg.initialName;
+  const canSubmit = dlg !== null && title.trim() !== "" && title !== dlg.initialName;
   const doSubmit = () => {
     if (dlg && canSubmit) onSubmit(title.trim());
   };
@@ -137,23 +136,17 @@ export function ProjectDialog({
   onClose,
   onSubmit,
 }: {
-  dlg:
-    | { mode: "create" }
-    | { mode: "rename"; projectId: string; initialName: string }
-    | null;
+  dlg: { mode: "create" } | { mode: "rename"; projectId: string; initialName: string } | null;
   focusReturnRef: RefObject<HTMLElement | null>;
   onClose: () => void;
   onSubmit: (title: string) => void;
 }) {
   const [title, setTitle] = useState("");
-  const key = dlg
-    ? `${dlg.mode}-${dlg.mode === "rename" ? dlg.initialName : "new"}`
-    : "closed";
+  const key = dlg ? `${dlg.mode}-${dlg.mode === "rename" ? dlg.initialName : "new"}` : "closed";
   useEffect(() => {
     setTitle(dlg && dlg.mode === "rename" ? dlg.initialName : "");
   }, [key, dlg]);
-  const unchanged =
-    dlg !== null && dlg.mode === "rename" && title === dlg.initialName;
+  const unchanged = dlg !== null && dlg.mode === "rename" && title === dlg.initialName;
   const canSubmit = title.trim() !== "" && !unchanged;
   const doSubmit = () => {
     if (canSubmit) onSubmit(title.trim());
@@ -167,18 +160,11 @@ export function ProjectDialog({
     >
       <DialogPortal>
         <DialogBackdrop />
-        <DialogPopup
-          aria-label={dlg?.mode === "rename" ? "Update project" : "New project"}
-          finalFocus={focusReturnRef}
-        >
+        <DialogPopup aria-label={dlg?.mode === "rename" ? "Update project" : "New project"} finalFocus={focusReturnRef}>
           <DialogHeader>
-            <DialogTitle className="heading">
-              {dlg?.mode === "rename" ? "Update Project" : "New Project"}
-            </DialogTitle>
+            <DialogTitle className="heading">{dlg?.mode === "rename" ? "Update Project" : "New Project"}</DialogTitle>
             <DialogDescription>
-              {dlg?.mode === "rename"
-                ? ""
-                : "Create project to manage your missions"}
+              {dlg?.mode === "rename" ? "" : "Create project to manage your missions"}
             </DialogDescription>
           </DialogHeader>
           <div className="ms-lib-form flex flex-col gap-3 py-1 px-0" key={key}>
@@ -234,14 +220,9 @@ export function CloneProjectPicker({
     <div className="ms-lib-form flex flex-col gap-3 py-1 px-0">
       <FieldRoot name="clone-project">
         <FieldLabel id="ms-lib-clone-project-label">Project</FieldLabel>
-        <Select
-          value={pid}
-          onValueChange={(v) => setPid(typeof v === "string" ? v : String(v))}
-        >
+        <Select value={pid} onValueChange={(v) => setPid(typeof v === "string" ? v : String(v))}>
           <SelectTrigger aria-labelledby="ms-lib-clone-project-label">
-            <SelectValue placeholder="Select a project">
-              {projects.find((p) => p.id === pid)?.name ?? ""}
-            </SelectValue>
+            <SelectValue placeholder="Select a project">{projects.find((p) => p.id === pid)?.name ?? ""}</SelectValue>
             <SelectIcon />
           </SelectTrigger>
           <SelectPortal>
@@ -261,12 +242,7 @@ export function CloneProjectPicker({
         </Select>
       </FieldRoot>
       <div className="ms-btnrow flex justify-end flex-row gap-1.5">
-        <Button
-          size="sm"
-          variant="default"
-          disabled={pid === ""}
-          onClick={() => onPick(pid)}
-        >
+        <Button size="sm" variant="default" disabled={pid === ""} onClick={() => onPick(pid)}>
           <CopyIcon aria-hidden="true" /> Clone here
         </Button>
         <Button size="sm" variant="outline" onClick={onNewProject}>

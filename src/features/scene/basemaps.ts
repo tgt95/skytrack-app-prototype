@@ -28,10 +28,8 @@ export const BASEMAPS: Record<
     url: SATELLITE_TILE_TEMPLATE,
     attribution: SATELLITE_TILE_ATTRIBUTION,
     creditLabel: "Tiles © Esri and its contributors",
-    creditHref:
-      "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
-    thumbnailUrl:
-      "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/4/6/3",
+    creditHref: "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+    thumbnailUrl: "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/4/6/3",
   },
   openstreetmap: {
     label: "OpenStreetMap",
@@ -47,11 +45,9 @@ export const BASEMAPS: Record<
   basic: {
     label: "Basic",
     url: "https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-    attribution:
-      "Tiles © Esri, DeLorme, HERE, USGS, Intermap, and contributors",
+    attribution: "Tiles © Esri, DeLorme, HERE, USGS, Intermap, and contributors",
     creditLabel: "Tiles © Esri, DeLorme, HERE, USGS, Intermap, and contributors",
-    creditHref:
-      "https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer",
+    creditHref: "https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer",
     osmCreditLabel: "© OpenStreetMap contributors",
     osmCreditHref: "https://www.openstreetmap.org/copyright",
     thumbnailUrl: "https://tile.openstreetmap.org/14/13044/7696.png",
@@ -61,8 +57,7 @@ export const BASEMAPS: Record<
     url: "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
     attribution: "Tiles © Esri, HERE, Garmin, © OpenStreetMap contributors",
     creditLabel: "Tiles © Esri, HERE, Garmin, © OpenStreetMap contributors",
-    creditHref:
-      "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer",
+    creditHref: "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer",
     osmCreditLabel: "© OpenStreetMap contributors",
     osmCreditHref: "https://www.openstreetmap.org/copyright",
     maxNativeZoom: 16,
@@ -74,8 +69,7 @@ export const BASEMAPS: Record<
     url: "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
     attribution: "Tiles © Esri, HERE, Garmin, © OpenStreetMap contributors",
     creditLabel: "Tiles © Esri, HERE, Garmin, © OpenStreetMap contributors",
-    creditHref:
-      "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer",
+    creditHref: "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer",
     osmCreditLabel: "© OpenStreetMap contributors",
     osmCreditHref: "https://www.openstreetmap.org/copyright",
     maxNativeZoom: 16,
@@ -87,24 +81,20 @@ export const BASEMAPS: Record<
     url: "https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
     attribution: "Tiles © Esri, HERE, Garmin, Intermap, USGS, and contributors",
     creditLabel: "Tiles © Esri, HERE, Garmin, Intermap, USGS, and contributors",
-    creditHref:
-      "https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer",
+    creditHref: "https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer",
     osmCreditLabel: "© OpenStreetMap contributors",
     osmCreditHref: "https://www.openstreetmap.org/copyright",
-    thumbnailUrl:
-      "https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/4/6/3",
+    thumbnailUrl: "https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/4/6/3",
   },
   overcast: {
     label: "Overcast",
     url: "https://services.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}",
     attribution: "Tiles © Esri, USGS, NOAA",
     creditLabel: "Tiles © Esri, USGS, NOAA",
-    creditHref:
-      "https://services.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer",
+    creditHref: "https://services.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer",
     osmCreditLabel: "© OpenStreetMap contributors",
     osmCreditHref: "https://www.openstreetmap.org/copyright",
     maxNativeZoom: 13,
-    thumbnailUrl:
-      "https://services.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/4/6/3",
+    thumbnailUrl: "https://services.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/4/6/3",
   },
 };

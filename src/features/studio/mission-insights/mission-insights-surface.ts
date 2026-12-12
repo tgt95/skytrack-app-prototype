@@ -14,19 +14,14 @@ export const missionReportSurfaceByRoute: Record<string, RouteSurfaceConfig> = {
   "mission-insights": {
     default: "background",
     tabs: {
-      "overview": "canvas",
+      overview: "canvas",
       "flight-path": "canvas",
       "ai-models": "canvas",
     },
   },
 };
 
-export function getMissionReportSurface(
-  route: string,
-  tab?: MissionInsightsReportTab,
-): MissionReportSurface {
+export function getMissionReportSurface(route: string, tab?: MissionInsightsReportTab): MissionReportSurface {
   const routeConfig = missionReportSurfaceByRoute[route];
-  return (
-    (tab && routeConfig?.tabs?.[tab]) ?? routeConfig?.default ?? "background"
-  );
+  return (tab && routeConfig?.tabs?.[tab]) ?? routeConfig?.default ?? "background";
 }

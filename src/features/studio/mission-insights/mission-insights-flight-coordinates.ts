@@ -1,10 +1,5 @@
 import type { MissionInsightSample } from "./mission-insights-data";
-import {
-  asRecord,
-  numberValue,
-  reportArtifacts,
-  type JsonRecord,
-} from "./mission-insights-report-data";
+import { asRecord, numberValue, reportArtifacts, type JsonRecord } from "./mission-insights-report-data";
 
 export type FlightCoordinateOrigin = {
   latitudeDeg: number;
@@ -37,13 +32,10 @@ export function flightCoordinateOrigin(
     const captureLongitude = numberValue(file.longitude_deg)!;
     const eastOffset = numberValue(pose.x_m)!;
     const northOffset = numberValue(pose.y_m)!;
-    const latitudeDeg =
-      captureLatitude - (northOffset / EARTH_RADIUS_METERS) * (180 / Math.PI);
+    const latitudeDeg = captureLatitude - (northOffset / EARTH_RADIUS_METERS) * (180 / Math.PI);
     const longitudeDeg =
       captureLongitude -
-      (eastOffset /
-        (EARTH_RADIUS_METERS * Math.cos((latitudeDeg * Math.PI) / 180))) *
-        (180 / Math.PI);
+      (eastOffset / (EARTH_RADIUS_METERS * Math.cos((latitudeDeg * Math.PI) / 180))) * (180 / Math.PI);
 
     return { latitudeDeg, longitudeDeg };
   }
@@ -51,18 +43,11 @@ export function flightCoordinateOrigin(
   return sample.coordinateOrigin ?? null;
 }
 
-export function localMetersToLatLon(
-  eastMeters: number,
-  northMeters: number,
-  origin: FlightCoordinateOrigin,
-) {
-  const latitudeDeg =
-    origin.latitudeDeg + (northMeters / EARTH_RADIUS_METERS) * (180 / Math.PI);
+export function localMetersToLatLon(eastMeters: number, northMeters: number, origin: FlightCoordinateOrigin) {
+  const latitudeDeg = origin.latitudeDeg + (northMeters / EARTH_RADIUS_METERS) * (180 / Math.PI);
   const longitudeDeg =
     origin.longitudeDeg +
-    (eastMeters /
-      (EARTH_RADIUS_METERS * Math.cos((origin.latitudeDeg * Math.PI) / 180))) *
-      (180 / Math.PI);
+    (eastMeters / (EARTH_RADIUS_METERS * Math.cos((origin.latitudeDeg * Math.PI) / 180))) * (180 / Math.PI);
 
   return { latitudeDeg, longitudeDeg };
 }

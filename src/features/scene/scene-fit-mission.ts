@@ -6,11 +6,7 @@ import { missionRenderedHeight } from "./mission-ground-elevation";
 type CesiumNS = typeof import("cesium");
 
 /** Frames all authored mission geometry in the current scene viewport. */
-export function fitMission(
-  viewer: Viewer,
-  Cesium: CesiumNS,
-  missionSnap: StudioMission,
-) {
+export function fitMission(viewer: Viewer, Cesium: CesiumNS, missionSnap: StudioMission) {
   const snapOrigin = missionOrigin(missionSnap);
   const missionPoints = [
     ...missionSnap.waypoints,
@@ -39,10 +35,7 @@ export function fitMission(
     const pitch = (-55 * Math.PI) / 180;
     const cameraHeight = range;
     const groundOffset = cameraHeight / Math.tan(Math.abs(pitch));
-    const centerX =
-      (layer.center.lon - snapOrigin.lng) *
-      111_320 *
-      Math.cos((snapOrigin.lat * Math.PI) / 180);
+    const centerX = (layer.center.lon - snapOrigin.lng) * 111_320 * Math.cos((snapOrigin.lat * Math.PI) / 180);
     const centerY = (layer.center.lat - snapOrigin.lat) * 111_320;
     const cameraGeo = enuToLngLat(
       centerX - Math.sin(heading) * groundOffset,
@@ -50,11 +43,7 @@ export function fitMission(
       snapOrigin,
     );
     viewer.camera.setView({
-      destination: Cesium.Cartesian3.fromDegrees(
-        cameraGeo.lng,
-        cameraGeo.lat,
-        cameraHeight,
-      ),
+      destination: Cesium.Cartesian3.fromDegrees(cameraGeo.lng, cameraGeo.lat, cameraHeight),
       orientation: { heading, pitch, roll: 0 },
     });
     viewer.scene.requestRender();
@@ -63,25 +52,16 @@ export function fitMission(
 
   if (pts.length === 0) {
     const importedTerrain = missionSnap.terrainLayer;
-    const isNamedLegacyWorld =
-      missionSnap.worldType !== "2D" && missionSnap.world !== "Blank space";
+    const isNamedLegacyWorld = missionSnap.worldType !== "2D" && missionSnap.world !== "Blank space";
     const cameraOffset = isNamedLegacyWorld ? 195 : 0;
     const geo = importedTerrain
       ? { lat: importedTerrain.center.lat, lng: importedTerrain.center.lon }
-      : enuToLngLat(
-          missionSnap.spawn.x,
-          missionSnap.spawn.y - cameraOffset,
-          snapOrigin,
-        );
+      : enuToLngLat(missionSnap.spawn.x, missionSnap.spawn.y - cameraOffset, snapOrigin);
     viewer.camera.setView({
       destination: Cesium.Cartesian3.fromDegrees(
         geo.lng,
         geo.lat,
-        isNamedLegacyWorld
-          ? 280
-          : importedTerrain
-            ? Math.max(importedTerrain.widthM * 1.2, 120)
-            : 120,
+        isNamedLegacyWorld ? 280 : importedTerrain ? Math.max(importedTerrain.widthM * 1.2, 120) : 120,
       ),
       orientation: {
         heading: 0,
@@ -99,10 +79,7 @@ export function fitMission(
   }
 
   const sphere = Cesium.BoundingSphere.fromPoints(pts);
-  const aspectRatio = Math.max(
-    0.35,
-    viewer.canvas.clientWidth / Math.max(viewer.canvas.clientHeight, 1),
-  );
+  const aspectRatio = Math.max(0.35, viewer.canvas.clientWidth / Math.max(viewer.canvas.clientHeight, 1));
   const range = Math.max(70, (sphere.radius * 3.2) / Math.min(1, aspectRatio));
   viewer.camera.setView({
     destination: sphere.center,

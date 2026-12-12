@@ -40,17 +40,11 @@ test("world checklist reports upload blockers and pass count", () => {
   const result = world.evaluateWorldChecklist(metrics);
   assert.deepEqual(result.blockers, ["animations"]);
   assert.equal(result.totalCount, result.groups.length);
-  assert.equal(
-    result.passCount,
-    result.groups.filter((group) => group.status === "pass").length,
-  );
+  assert.equal(result.passCount, result.groups.filter((group) => group.status === "pass").length);
 });
 
 test("world revision defaults normalize invalid values and retain finite geometry", () => {
-  const revision = world.createDefaultWorldRevision(
-    { x: 4, y: 5, z: 6 },
-    "Tuan",
-  );
+  const revision = world.createDefaultWorldRevision({ x: 4, y: 5, z: 6 }, "Tuan");
   assert.equal(revision.revision, 1);
   assert.equal(revision.savedBy, "Tuan");
   assert.equal(revision.params.flatGroundCollisionOnly, false);
@@ -62,42 +56,25 @@ test("world revision defaults normalize invalid values and retain finite geometr
     }).spawnM,
     { x: 1, y: 0, z: 3 },
   );
-  assert.equal(
-    world.normalizeWorldRevisionParams({ scale: -4 }).scale,
-    0.000001,
-  );
+  assert.equal(world.normalizeWorldRevisionParams({ scale: -4 }).scale, 0.000001);
 });
 
 test("scale measurement and bounding-box scaling are deterministic", () => {
-  assert.deepEqual(
-    world.computeScaleFromTwoPoints(
-      { x: 0, y: 0, z: 0 },
-      { x: 3, y: 4, z: 0 },
-      10,
-    ),
-    { measuredM: 5, factor: 2 },
-  );
+  assert.deepEqual(world.computeScaleFromTwoPoints({ x: 0, y: 0, z: 0 }, { x: 3, y: 4, z: 0 }, 10), {
+    measuredM: 5,
+    factor: 2,
+  });
   assert.deepEqual(world.applyUniformScaleToBbox({ x: 2, y: 3, z: 4 }, 2), {
     x: 4,
     y: 6,
     z: 8,
   });
-  assert.equal(
-    world.computeScaleFromTwoPoints(
-      { x: 0, y: 0, z: 0 },
-      { x: 0, y: 0, z: 0 },
-      5,
-    ).factor,
-    1,
-  );
+  assert.equal(world.computeScaleFromTwoPoints({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 0 }, 5).factor, 1);
 });
 
 test("world editor history supports no-op, undo, redo, and branch edits", () => {
   const initial = { offset: 0 };
-  const noOp = world.applyWorldEditorEdit(
-    world.createWorldEditorHistory(initial),
-    { offset: 0 },
-  );
+  const noOp = world.applyWorldEditorEdit(world.createWorldEditorHistory(initial), { offset: 0 });
   assert.equal(noOp.past.length, 0);
   const edited = world.applyWorldEditorEdit(noOp, { offset: 4 });
   assert.equal(world.canUndoWorldEditor(edited), true);
@@ -106,17 +83,11 @@ test("world editor history supports no-op, undo, redo, and branch edits", () => 
   assert.equal(world.canRedoWorldEditor(undone), true);
   const redone = world.redoWorldEditorEdit(undone);
   assert.deepEqual(redone.present, { offset: 4 });
-  assert.equal(
-    world.applyWorldEditorEdit(undone, { offset: 2 }).future.length,
-    0,
-  );
+  assert.equal(world.applyWorldEditorEdit(undone, { offset: 2 }).future.length, 0);
 });
 
 test("Gazebo package XML escapes names and includes revision geometry", () => {
-  const revision = world.createDefaultWorldRevision(
-    { x: 2, y: 3, z: 4 },
-    "Tuan & Co",
-  );
+  const revision = world.createDefaultWorldRevision({ x: 2, y: 3, z: 4 }, "Tuan & Co");
   revision.params.scale = 2;
   const files = world.generateGazeboSdfPackageFiles({
     worldCode: "wld_test",
@@ -232,33 +203,19 @@ test("world library helpers normalize records without mutating storage inputs", 
     sharedTab.some((item) => item.id === ownerPrivate.id),
     false,
   );
+  assert.equal(worldsForLibraryTab([ownerShared, ownerPrivate], "mine").length, 2);
   assert.equal(
-    worldsForLibraryTab([ownerShared, ownerPrivate], "mine").length,
-    2,
-  );
-  assert.equal(
-    worldsForLibraryTab(
-      [SHARED_WORKSPACE_WORLDS[0], ownerShared],
-      "shared",
-    ).filter((item) => item.id === ownerShared.id).length,
+    worldsForLibraryTab([SHARED_WORKSPACE_WORLDS[0], ownerShared], "shared").filter(
+      (item) => item.id === ownerShared.id,
+    ).length,
     1,
   );
-  const copy = duplicateSharedWorldRecord(
-    SHARED_WORKSPACE_WORLDS[0],
-    "workspace-a",
-    "Tuan",
-    "copy-1",
-  );
+  const copy = duplicateSharedWorldRecord(SHARED_WORKSPACE_WORLDS[0], "workspace-a", "Tuan", "copy-1");
   assert.equal(copy.workspaceId, "workspace-a");
   assert.equal(copy.sharedToWorkspace, false);
   assert.equal(copy.syncStatus, "local");
   const revisionParams = { ...resolved.revisions[0].params, groundOffsetZ: 3 };
-  const revised = appendWorldRevision(
-    resolved,
-    revisionParams,
-    "Ground aligned",
-    "Tuan",
-  );
+  const revised = appendWorldRevision(resolved, revisionParams, "Ground aligned", "Tuan");
   assert.equal(revised.worldCode, resolved.worldCode);
   assert.equal(revised.activeRevision, 2);
   assert.equal(worldRevisionFor(revised, 2).params.groundOffsetZ, 3);
@@ -292,10 +249,7 @@ test("active revision resolves the Cesium scene transform parameters", () => {
 });
 
 test("Library route adapter forwards World sub-route navigation", () => {
-  const {
-    createLibraryNavigate,
-    libraryRouteState,
-  } = require("../src/features/studio/library-route-navigation.ts");
+  const { createLibraryNavigate, libraryRouteState } = require("../src/features/studio/library-route-navigation.ts");
   const current = {
     kind: "library",
     section: "worlds",
@@ -318,9 +272,7 @@ test("Library route adapter forwards World sub-route navigation", () => {
 });
 
 test("local GLB inspection reads binary JSON and handles empty-geometry fallback", async () => {
-  const {
-    inspectWorldGlbBuffer,
-  } = require("../src/features/library/database/world-glb-inspector.ts");
+  const { inspectWorldGlbBuffer } = require("../src/features/library/database/world-glb-inspector.ts");
   const json = Buffer.from(
     JSON.stringify({
       asset: {
@@ -342,10 +294,7 @@ test("local GLB inspection reads binary JSON and handles empty-geometry fallback
   json.copy(buffer, 20);
   buffer.fill(0x20, 20 + json.length);
   const result = await inspectWorldGlbBuffer(
-    buffer.buffer.slice(
-      buffer.byteOffset,
-      buffer.byteOffset + buffer.byteLength,
-    ),
+    buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength),
     buffer.length,
   );
   assert.equal(result.metrics.generator, "world-test");
@@ -355,9 +304,7 @@ test("local GLB inspection reads binary JSON and handles empty-geometry fallback
 });
 
 test("local GLB inspection reports tilted ground candidate normals", async () => {
-  const {
-    inspectWorldGlbBuffer,
-  } = require("../src/features/library/database/world-glb-inspector.ts");
+  const { inspectWorldGlbBuffer } = require("../src/features/library/database/world-glb-inspector.ts");
   const vertices = Buffer.alloc(60);
   [
     [0, 0, 0],
@@ -367,9 +314,7 @@ test("local GLB inspection reports tilted ground candidate normals", async () =>
   ]
     .flat()
     .forEach((value, index) => vertices.writeFloatLE(value, index * 4));
-  [0, 2, 1, 1, 2, 3].forEach((value, index) =>
-    vertices.writeUInt16LE(value, 48 + index * 2),
-  );
+  [0, 2, 1, 1, 2, 3].forEach((value, index) => vertices.writeUInt16LE(value, 48 + index * 2));
   const document = {
     asset: { version: "2.0" },
     scene: 0,

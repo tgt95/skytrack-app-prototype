@@ -1,15 +1,6 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  type Dispatch,
-  type SetStateAction,
-} from "react";
+import { useCallback, useEffect, useRef, type Dispatch, type SetStateAction } from "react";
 import { missionOrigin, type StudioMission } from "@/domain/mission-model";
-import type {
-  MissionSceneHandle,
-  SceneReadiness,
-} from "@/features/scene/mission-scene";
+import type { MissionSceneHandle, SceneReadiness } from "@/features/scene/mission-scene";
 import type { SimApi } from "@/features/simulation/simulation";
 import type { Stage } from "./studio-map-overlays";
 
@@ -38,9 +29,7 @@ export function useStudioSceneSession({
   const synchronizedOriginRef = useRef(missionOrigin(mission));
   const fittedMissionIdRef = useRef(mission.id);
   const fittedTerrainSourceRef = useRef<string | null>(null);
-  const previewPositionRef = useRef<{ x: number; y: number; z: number } | null>(
-    null,
-  );
+  const previewPositionRef = useRef<{ x: number; y: number; z: number } | null>(null);
   const previewCaptureRef = useRef<string | null>(null);
   const sceneReadinessRef = useRef<SceneReadiness>("loading");
   const onSceneReadinessChange = useCallback(
@@ -73,11 +62,7 @@ export function useStudioSceneSession({
     }
     if (mission.worldType !== "2D") return;
     const previousOrigin = synchronizedOriginRef.current;
-    if (
-      nextOrigin.lat === previousOrigin.lat &&
-      nextOrigin.lng === previousOrigin.lng
-    )
-      return;
+    if (nextOrigin.lat === previousOrigin.lat && nextOrigin.lng === previousOrigin.lng) return;
     synchronizedOriginRef.current = nextOrigin;
     sceneRef.current?.flyToLocation({
       latitude: nextOrigin.lat,
@@ -86,8 +71,7 @@ export function useStudioSceneSession({
   }, [mission, sceneReadiness]);
 
   useEffect(() => {
-    if (stage !== "simulation" || sceneReadiness === "loading" || gate.ok)
-      return;
+    if (stage !== "simulation" || sceneReadiness === "loading" || gate.ok) return;
     if (sim.status === "running" || sim.status === "paused") sim.abort();
     setStage("design");
     say(

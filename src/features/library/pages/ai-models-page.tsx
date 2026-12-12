@@ -1,12 +1,7 @@
 import { useState } from "react";
 import { UploadSimpleIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyMedia,
-  EmptyTitle,
-} from "skytrack-ui/empty";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
 import { PageHeader } from "skytrack-ui/page-header";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "skytrack-ui/tabs";
 import {
@@ -23,17 +18,10 @@ import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
 import type { WorkspaceAIModelRecord } from "@/features/library/database/workspace-resources-store";
 import { getAIModelLibraryCardContent } from "@/ui/components/ai-model-card";
 import { canManageAIModel } from "../workspace/use-ai-model-access";
-import {
-  LibraryCardFrame,
-  LibraryPageLayout,
-} from "@/features/library/cards/library-presentation.tsx";
+import { LibraryCardFrame, LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 import type { AIModelCategory } from "@/features/library/library-types";
-import {
-  DEV_SCENARIO_IDS,
-  useDevRouteScenarioEnabled,
-  useDevScenarioEnabled,
-} from "@/shared/dev-scenario-state";
+import { DEV_SCENARIO_IDS, useDevRouteScenarioEnabled, useDevScenarioEnabled } from "@/shared/dev-scenario-state";
 
 export function AIModelsPage({
   workspaceName,
@@ -56,28 +44,16 @@ export function AIModelsPage({
   onCategoryChange: (category: AIModelCategory) => void;
   onImport: () => void;
   onDelete: (modelId: string) => void;
-  onSave: (
-    modelId: string,
-    details: { name: string; description: string },
-  ) => boolean;
+  onSave: (modelId: string, details: { name: string; description: string }) => boolean;
   canEditSharedModels: boolean;
   currentUserName: string;
 }) {
-  const libraryEmptyStateEnabled = useDevScenarioEnabled(
-    DEV_SCENARIO_IDS.libraryEmptyState,
-  );
-  const routeNoCategoryResultsScenario = useDevRouteScenarioEnabled(
-    DEV_SCENARIO_IDS.aiModelsNoCategoryResults,
-  );
-  const noCategoryResultsScenario =
-    libraryEmptyStateEnabled && routeNoCategoryResultsScenario;
+  const libraryEmptyStateEnabled = useDevScenarioEnabled(DEV_SCENARIO_IDS.libraryEmptyState);
+  const routeNoCategoryResultsScenario = useDevRouteScenarioEnabled(DEV_SCENARIO_IDS.aiModelsNoCategoryResults);
+  const noCategoryResultsScenario = libraryEmptyStateEnabled && routeNoCategoryResultsScenario;
   const effectiveCategory = noCategoryResultsScenario ? "members" : category;
-  const effectiveWorkspaceModels = noCategoryResultsScenario
-    ? []
-    : workspaceModels;
-  const [activeModel, setActiveModel] = useState<WorkspaceAIModelRecord | null>(
-    null,
-  );
+  const effectiveWorkspaceModels = noCategoryResultsScenario ? [] : workspaceModels;
+  const [activeModel, setActiveModel] = useState<WorkspaceAIModelRecord | null>(null);
   const [modelName, setModelName] = useState("");
   const [modelDescription, setModelDescription] = useState("");
   const [saveError, setSaveError] = useState("");
@@ -96,19 +72,11 @@ export function AIModelsPage({
   const saveModel = () => {
     if (!activeModel) return;
     const normalizedName = modelName.trim().toLowerCase();
-    const duplicate = [
-      ...skytrackModels,
-      ...workspaceModels,
-      ...uploadedModels,
-    ].some(
-      (model) =>
-        model.id !== activeModel.id &&
-        model.name.trim().toLowerCase() === normalizedName,
+    const duplicate = [...skytrackModels, ...workspaceModels, ...uploadedModels].some(
+      (model) => model.id !== activeModel.id && model.name.trim().toLowerCase() === normalizedName,
     );
     if (duplicate) {
-      setSaveError(
-        "An AI model with this name already exists in the Workspace.",
-      );
+      setSaveError("An AI model with this name already exists in the Workspace.");
       return;
     }
     const saved = onSave(activeModel.id, {
@@ -116,16 +84,9 @@ export function AIModelsPage({
       description: modelDescription,
     });
     if (saved) closeModel();
-    else
-      setSaveError(
-        "The model could not be saved. Check the name and try again.",
-      );
+    else setSaveError("The model could not be saved. Check the name and try again.");
   };
-  const allModels = [
-    ...skytrackModels,
-    ...effectiveWorkspaceModels,
-    ...uploadedModels,
-  ];
+  const allModels = [...skytrackModels, ...effectiveWorkspaceModels, ...uploadedModels];
   const visibleModels =
     effectiveCategory === "members"
       ? effectiveWorkspaceModels
@@ -136,19 +97,16 @@ export function AIModelsPage({
     category === "members" || noCategoryResultsScenario
       ? {
           title: "No shared models available",
-          description:
-            "Models uploaded by other Workspace members will appear here.",
+          description: "Models uploaded by other Workspace members will appear here.",
         }
       : category === "me"
         ? {
             title: "No uploaded models yet",
-            description:
-              "Import a model package to add it to your personal list.",
+            description: "Import a model package to add it to your personal list.",
           }
         : {
             title: "No AI models available",
-            description:
-              "AI models available to this Workspace will appear here.",
+            description: "AI models available to this Workspace will appear here.",
           };
 
   return (
@@ -169,10 +127,7 @@ export function AIModelsPage({
             className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 px-6 pb-0 pt-5 has-tabs border-b"
             data-testid="ms-lib-page-header-row"
             title={
-              <span
-                id="ms-lib-aimodels-title"
-                data-testid="ms-lib-page-header-copy"
-              >
+              <span id="ms-lib-aimodels-title" data-testid="ms-lib-page-header-copy">
                 AI models
               </span>
             }
@@ -181,10 +136,7 @@ export function AIModelsPage({
                 className="inline-flex items-center justify-end gap-2 shrink-0"
                 data-testid="ms-lib-page-header-actions"
               >
-                <div
-                  className="inline-flex items-center gap-2"
-                  data-testid="ms-ai-model-header-actions"
-                >
+                <div className="inline-flex items-center gap-2" data-testid="ms-ai-model-header-actions">
                   <Button size="default" variant="default" onClick={onImport}>
                     <UploadSimpleIcon aria-hidden="true" /> Import model
                   </Button>
@@ -194,9 +146,7 @@ export function AIModelsPage({
           >
             <TabsList aria-label="AI model categories" className="border-b-0">
               <TabsTab value="all">All ({allModels.length})</TabsTab>
-              <TabsTab value="members">
-                Shared ({effectiveWorkspaceModels.length})
-              </TabsTab>
+              <TabsTab value="members">Shared ({effectiveWorkspaceModels.length})</TabsTab>
               <TabsTab value="me">My models ({uploadedModels.length})</TabsTab>
             </TabsList>
           </PageHeader>
@@ -211,11 +161,7 @@ export function AIModelsPage({
               <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
                 <LibraryEmptyStateThumbnail kind="ai-model-empty-state" />
               </EmptyMedia>
-              <EmptyTitle
-                data-testid="ms-lib-empty-title"
-                role="heading"
-                aria-level={2}
-              >
+              <EmptyTitle data-testid="ms-lib-empty-title" role="heading" aria-level={2}>
                 {emptyState.title}
               </EmptyTitle>
               <EmptyDescription>{emptyState.description}</EmptyDescription>
@@ -226,11 +172,7 @@ export function AIModelsPage({
               aria-label={`${workspaceName} AI models ${effectiveCategory}`}
             >
               {visibleModels.map((model) => {
-                const canEdit = canManageAIModel(
-                  model,
-                  canEditSharedModels,
-                  currentUserName,
-                );
+                const canEdit = canManageAIModel(model, canEditSharedModels, currentUserName);
                 const modelContent = getAIModelLibraryCardContent(model);
 
                 return (
@@ -276,13 +218,9 @@ export function AIModelsPage({
       >
         <DialogPortal>
           <DialogBackdrop />
-          <DialogPopup
-            aria-label={editing ? "Edit AI model" : "AI model details"}
-          >
+          <DialogPopup aria-label={editing ? "Edit AI model" : "AI model details"}>
             <DialogHeader>
-              <DialogTitle className="heading">
-                {editing ? "Edit AI model" : "AI model details"}
-              </DialogTitle>
+              <DialogTitle className="heading">{editing ? "Edit AI model" : "AI model details"}</DialogTitle>
               {/* <DialogDescription>
                 {activeModel?.origin === "skytrack"
                   ? "SkyTrack models are managed by SkyTrack."
@@ -302,15 +240,11 @@ export function AIModelsPage({
                 />
               </FieldRoot>
               <FieldRoot>
-                <FieldLabel htmlFor="ai-model-description">
-                  Description
-                </FieldLabel>
+                <FieldLabel htmlFor="ai-model-description">Description</FieldLabel>
                 <textarea
                   id="ai-model-description"
                   value={modelDescription}
-                  onChange={(event) =>
-                    setModelDescription(event.currentTarget.value)
-                  }
+                  onChange={(event) => setModelDescription(event.currentTarget.value)}
                   disabled={!editing}
                   rows={4}
                   className="flex w-full min-w-0 rounded-(--radius) border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-(--ring) disabled:cursor-not-allowed disabled:opacity-50"

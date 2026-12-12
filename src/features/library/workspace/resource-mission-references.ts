@@ -32,12 +32,12 @@ export function findDroneMissionReferences(
   if (!drone) return [];
   return missionsInWorkspace(projects, drone.workspaceId).flatMap(({ project, mission }) => {
     const snapshot = missionSnapshot(mission.missionData);
-    const referencedId = mission.droneId ??
-      (typeof snapshot?.droneId === "string" ? snapshot.droneId : undefined);
-    const referencedName = mission.vehicle ??
-      (typeof snapshot?.vehicle === "string" ? snapshot.vehicle : undefined);
-    const matches = referencedId === drone.id ||
-      (!referencedId && Boolean(referencedName) &&
+    const referencedId = mission.droneId ?? (typeof snapshot?.droneId === "string" ? snapshot.droneId : undefined);
+    const referencedName = mission.vehicle ?? (typeof snapshot?.vehicle === "string" ? snapshot.vehicle : undefined);
+    const matches =
+      referencedId === drone.id ||
+      (!referencedId &&
+        Boolean(referencedName) &&
         [drone.name, ...drone.legacyLabels].includes(referencedName as string));
     return matches ? [{ project: project.name, mission: mission.name }] : [];
   });
@@ -50,8 +50,7 @@ export function findWorldMissionReferences(
   if (!world) return [];
   return missionsInWorkspace(projects, world.workspaceId).flatMap(({ project, mission }) => {
     const snapshot = missionSnapshot(mission.missionData);
-    const referencedId = mission.worldId ??
-      (typeof snapshot?.worldId === "string" ? snapshot.worldId : undefined);
+    const referencedId = mission.worldId ?? (typeof snapshot?.worldId === "string" ? snapshot.worldId : undefined);
     const matches = referencedId ? referencedId === world.id : mission.world === world.name;
     return matches ? [{ project: project.name, mission: mission.name }] : [];
   });
@@ -66,9 +65,9 @@ export function findAIModelMissionReferences(
   return missionsInWorkspace(projects, workspaceId).flatMap(({ project, mission }) => {
     const snapshot = missionSnapshot(mission.missionData);
     const workflows = Array.isArray(snapshot?.aiWorkflows) ? snapshot.aiWorkflows : [];
-    const matches = workflows.some((workflow) =>
-      Boolean(workflow) && typeof workflow === "object" &&
-      (workflow as Record<string, unknown>).modelId === model.id,
+    const matches = workflows.some(
+      (workflow) =>
+        Boolean(workflow) && typeof workflow === "object" && (workflow as Record<string, unknown>).modelId === model.id,
     );
     return matches ? [{ project: project.name, mission: mission.name }] : [];
   });

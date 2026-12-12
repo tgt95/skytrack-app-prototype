@@ -21,15 +21,8 @@ import {
 } from "skytrack-ui/menu";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import { ACTION_OPTIONS } from "./sequence-action-controls";
-import type {
-  CameraActionKind,
-  MissionRouteMeta,
-  StudioMission,
-} from "@/domain/mission-model";
-import {
-  formatDistance,
-  useMeasurementSystem,
-} from "@/shared/measurement-units";
+import type { CameraActionKind, MissionRouteMeta, StudioMission } from "@/domain/mission-model";
+import { formatDistance, useMeasurementSystem } from "@/shared/measurement-units";
 
 type Waypoint = StudioMission["waypoints"][number];
 
@@ -45,11 +38,7 @@ export interface RouteSequenceCardHeaderProps {
   collapsed: boolean;
   onToggleCollapsed: () => void;
   onDeleteRoute: (routeId: string) => void;
-  onInsertActionAt: (
-    wpId: string,
-    actionIndex: number,
-    kind: CameraActionKind,
-  ) => void;
+  onInsertActionAt: (wpId: string, actionIndex: number, kind: CameraActionKind) => void;
 }
 
 export function RouteSequenceCardHeader({
@@ -74,13 +63,8 @@ export function RouteSequenceCardHeader({
   return (
     <div className="flex flex-row items-center gap-2 min-w-0 p-3 max-sm:flex-wrap">
       <div className="flex items-center gap-1.5 flex-[0_0_auto] min-w-0 whitespace-nowrap">
-        <PathIcon
-          aria-hidden="true"
-          className="w-4 h-4 text-foreground shrink-0"
-        />
-        <span className="text-sm font-semibold flex-[0_0_auto] min-w-0 whitespace-nowrap">
-          {route.label}
-        </span>
+        <PathIcon aria-hidden="true" className="w-4 h-4 text-foreground shrink-0" />
+        <span className="text-sm font-semibold flex-[0_0_auto] min-w-0 whitespace-nowrap">{route.label}</span>
       </div>
       <span className="block flex-[1_1_0] ml-auto min-w-0 overflow-hidden text-right text-ellipsis whitespace-nowrap text-xs text-muted-foreground max-sm:ml-0 max-sm:text-left">
         <SkyTooltip>
@@ -130,9 +114,7 @@ export function RouteSequenceCardHeader({
               <MenuPopup>
                 {targetWaypoint ? (
                   <MenuSubmenuRoot>
-                    <MenuSubmenuTrigger
-                      aria-label={`Add action to latest waypoint in ${route.label}`}
-                    >
+                    <MenuSubmenuTrigger aria-label={`Add action to latest waypoint in ${route.label}`}>
                       Add action
                     </MenuSubmenuTrigger>
                     <MenuPortal>
@@ -142,11 +124,7 @@ export function RouteSequenceCardHeader({
                             <MenuItem
                               key={option.value}
                               onClick={() =>
-                                onInsertActionAt(
-                                  targetWaypoint.id,
-                                  targetWaypoint.actions.length,
-                                  option.value,
-                                )
+                                onInsertActionAt(targetWaypoint.id, targetWaypoint.actions.length, option.value)
                               }
                             >
                               {option.label}
@@ -160,9 +138,7 @@ export function RouteSequenceCardHeader({
                   <MenuItem disabled>Add action</MenuItem>
                 )}
                 <MenuSeparator />
-                <MenuItem onClick={() => onDeleteRoute(route.id)}>
-                  Delete route
-                </MenuItem>
+                <MenuItem onClick={() => onDeleteRoute(route.id)}>Delete route</MenuItem>
               </MenuPopup>
             </MenuPositioner>
           </MenuPortal>
@@ -172,17 +148,11 @@ export function RouteSequenceCardHeader({
             variant="ghost"
             size="icon-sm"
             aria-expanded={!collapsed}
-            aria-label={
-              collapsed ? `Expand ${route.label}` : `Collapse ${route.label}`
-            }
+            aria-label={collapsed ? `Expand ${route.label}` : `Collapse ${route.label}`}
             data-testid={`ms-collapse-route-${routeIndex}`}
             onClick={onToggleCollapsed}
           >
-            {collapsed ? (
-              <CaretDownIcon aria-hidden="true" />
-            ) : (
-              <CaretUpIcon aria-hidden="true" />
-            )}
+            {collapsed ? <CaretDownIcon aria-hidden="true" /> : <CaretUpIcon aria-hidden="true" />}
           </Button>
         </SkyTooltip>
       </div>

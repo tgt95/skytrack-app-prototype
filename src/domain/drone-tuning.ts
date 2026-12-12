@@ -167,19 +167,11 @@ export const DEFAULT_DRONE_PID_GAINS_RESET: DronePidGains = {
 };
 
 export function normalizeDronePidGains(value: unknown): DronePidGains {
-  const candidate =
-    typeof value === "object" && value !== null
-      ? (value as Partial<DronePidGains>)
-      : {};
+  const candidate = typeof value === "object" && value !== null ? (value as Partial<DronePidGains>) : {};
   return Object.fromEntries(
     Object.entries(DEFAULT_DRONE_PID_GAINS).map(([key, fallback]) => {
       const current = candidate[key as keyof DronePidGains];
-      return [
-        key,
-        typeof current === "number" && Number.isFinite(current)
-          ? current
-          : fallback,
-      ];
+      return [key, typeof current === "number" && Number.isFinite(current) ? current : fallback];
     }),
   ) as DronePidGains;
 }

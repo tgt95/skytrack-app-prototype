@@ -15,14 +15,7 @@ import {
 import { useState, type DragEvent } from "react";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
-import {
-  Menu,
-  MenuItem,
-  MenuPopup,
-  MenuPortal,
-  MenuPositioner,
-  MenuTrigger,
-} from "skytrack-ui/menu";
+import { Menu, MenuItem, MenuPopup, MenuPortal, MenuPositioner, MenuTrigger } from "skytrack-ui/menu";
 import type { GimbalAngles } from "@/domain/mission-model";
 import { GimbalAngleCard } from "../components/gimbal/gimbal-angle-card";
 import {
@@ -58,15 +51,10 @@ export function ActionInsertAffordance(props: {
   wpId: string;
   actionIndex: number;
   wpSeq: number;
-  onInsertAction: (
-    wpId: string,
-    actionIndex: number,
-    kind: CameraActionKind,
-  ) => void;
+  onInsertAction: (wpId: string, actionIndex: number, kind: CameraActionKind) => void;
   onInsertAIWorkflow?: (wpId: string, actionIndex: number) => void;
 }) {
-  const { wpId, actionIndex, wpSeq, onInsertAction, onInsertAIWorkflow } =
-    props;
+  const { wpId, actionIndex, wpSeq, onInsertAction, onInsertAIWorkflow } = props;
   return (
     <li
       className={`group/insert-action-zone ${SEQUENCE_LIST_ITEM_BASE_CLASS} relative h-0 py-1.75 px-0 -my-1.75 mx-0 flex items-center justify-start z-2 [list-style:none] overflow-visible`}
@@ -81,9 +69,7 @@ export function ActionInsertAffordance(props: {
         <SkyTooltip>
           <MenuTrigger
             className="absolute top-0 left-3 z-3 w-4 h-4 p-0 transform-[translate(0,-25%)] rounded-(--radius) bg-card text-(--primary) border-[1.5px] border-(--primary) inline-flex items-center justify-center opacity-[0] cursor-pointer [transition:opacity_120ms_ease,transform_120ms_ease] group-hover/insert-action-zone:opacity-[1] group-hover/insert-action-zone:transform-[scale(1.08)] group-focus-within/insert-action-zone:opacity-[1] group-focus-within/insert-action-zone:transform-[scale(1.08)]"
-            aria-label={`Insert drone action at waypoint ${wpSeq} position ${
-              actionIndex + 1
-            }`}
+            aria-label={`Insert drone action at waypoint ${wpSeq} position ${actionIndex + 1}`}
           >
             <PlusIcon aria-hidden="true" className="w-3 h-3" />
           </MenuTrigger>
@@ -92,31 +78,14 @@ export function ActionInsertAffordance(props: {
           <MenuPositioner side="bottom" align="center" sideOffset={4}>
             <MenuPopup className="min-w-52.5">
               {ACTION_OPTIONS.map((option) => (
-                <MenuItem
-                  key={option.value}
-                  onClick={() =>
-                    onInsertAction(wpId, actionIndex, option.value)
-                  }
-                >
-                  <span
-                    className=" mr-1.5 text-[0.8125rem]"
-                    data-testid="ms-action-tag-mini"
-                  >
+                <MenuItem key={option.value} onClick={() => onInsertAction(wpId, actionIndex, option.value)}>
+                  <span className=" mr-1.5 text-[0.8125rem]" data-testid="ms-action-tag-mini">
                     {option.value === "lidar-scan" ? (
-                      <ScanIcon
-                        aria-hidden="true"
-                        className="w-3.5 h-3.5 [vertical-align:-2px]"
-                      />
+                      <ScanIcon aria-hidden="true" className="w-3.5 h-3.5 [vertical-align:-2px]" />
                     ) : option.value === "gimbal-angle" ? (
-                      <CameraRotateIcon
-                        aria-hidden="true"
-                        className="w-3.5 h-3.5 [vertical-align:-2px]"
-                      />
+                      <CameraRotateIcon aria-hidden="true" className="w-3.5 h-3.5 [vertical-align:-2px]" />
                     ) : (
-                      <CameraIcon
-                        aria-hidden="true"
-                        className="w-3.5 h-3.5 [vertical-align:-2px]"
-                      />
+                      <CameraIcon aria-hidden="true" className="w-3.5 h-3.5 [vertical-align:-2px]" />
                     )}
                   </span>
                   <span>{option.label}</span>
@@ -202,16 +171,8 @@ export function SequenceActionRow(props: {
   onReorderWaypoint: (id: string, toIndex: number) => void;
   onDeleteAction: (wpId: string, actionId: string) => void;
   onFocusWaypoint?: (wpId: string, actionId: string) => void;
-  onPreviewGimbalAngles: (
-    wpId: string,
-    actionId: string,
-    angles: GimbalAngles,
-  ) => void;
-  onCommitGimbalAngles: (
-    wpId: string,
-    actionId: string,
-    angles: GimbalAngles,
-  ) => void;
+  onPreviewGimbalAngles: (wpId: string, actionId: string, angles: GimbalAngles) => void;
+  onCommitGimbalAngles: (wpId: string, actionId: string, angles: GimbalAngles) => void;
 }) {
   const {
     action,
@@ -227,9 +188,7 @@ export function SequenceActionRow(props: {
     onPreviewGimbalAngles,
     onCommitGimbalAngles,
   } = props;
-  const [dropPosition, setDropPosition] = useState<SequenceDropPosition | null>(
-    null,
-  );
+  const [dropPosition, setDropPosition] = useState<SequenceDropPosition | null>(null);
   const [dragging, setDragging] = useState(false);
   const [gimbalCollapsed, setGimbalCollapsed] = useState(true);
 
@@ -251,12 +210,8 @@ export function SequenceActionRow(props: {
       className={[
         `${SEQUENCE_LIST_ITEM_CLASS} flex flex-wrap items-center gap-2 bg-card text-xs [list-style:none] border-b border-border`,
         dragging ? "border-(--primary) border-dashed" : "",
-        dropPosition === "before"
-          ? "[box-shadow:inset_0_0.125rem_0_var(--primary)]"
-          : "",
-        dropPosition === "after"
-          ? "[box-shadow:inset_0_-0.125rem_0_var(--primary)]"
-          : "",
+        dropPosition === "before" ? "[box-shadow:inset_0_0.125rem_0_var(--primary)]" : "",
+        dropPosition === "after" ? "[box-shadow:inset_0_-0.125rem_0_var(--primary)]" : "",
         isLastSequenceRow ? "border-b-0" : "",
       ]
         .filter(Boolean)
@@ -269,8 +224,7 @@ export function SequenceActionRow(props: {
         setDropPosition(sequenceDropPosition(event));
       }}
       onDragLeave={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null))
-          setDropPosition(null);
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropPosition(null);
       }}
       onDrop={handleDrop}
     >
@@ -304,9 +258,7 @@ export function SequenceActionRow(props: {
         </Button>
       </SkyTooltip>
       <SequenceActionBadge kind={action.kind} />
-      <span className="flex-[1_1_auto] text-foreground font-medium">
-        {action.label}
-      </span>
+      <span className="flex-[1_1_auto] text-foreground font-medium">{action.label}</span>
       {action.kind === "gimbal-angle" ? (
         <>
           <div className="ml-auto flex items-center gap-1">
@@ -321,11 +273,7 @@ export function SequenceActionRow(props: {
                   setGimbalCollapsed((collapsed) => !collapsed);
                 }}
               >
-                {gimbalCollapsed ? (
-                  <CaretDownIcon aria-hidden="true" />
-                ) : (
-                  <CaretUpIcon aria-hidden="true" />
-                )}
+                {gimbalCollapsed ? <CaretDownIcon aria-hidden="true" /> : <CaretUpIcon aria-hidden="true" />}
               </Button>
             </SkyTooltip>
             <SkyTooltip>
@@ -339,9 +287,7 @@ export function SequenceActionRow(props: {
               </Button>
             </SkyTooltip>
           </div>
-          <div
-            className={`basis-full min-w-0 ${gimbalCollapsed ? "hidden" : ""}`}
-          >
+          <div className={`basis-full min-w-0 ${gimbalCollapsed ? "hidden" : ""}`}>
             <GimbalAngleCard
               angles={{
                 roll: action.gimbalRollDeg ?? 0,
@@ -349,12 +295,8 @@ export function SequenceActionRow(props: {
                 yaw: action.gimbalYawDeg ?? 0,
               }}
               onFocus={() => onFocusWaypoint?.(wpId, action.id)}
-              onPreview={(angles) =>
-                onPreviewGimbalAngles(wpId, action.id, angles)
-              }
-              onCommit={(angles) =>
-                onCommitGimbalAngles(wpId, action.id, angles)
-              }
+              onPreview={(angles) => onPreviewGimbalAngles(wpId, action.id, angles)}
+              onCommit={(angles) => onCommitGimbalAngles(wpId, action.id, angles)}
             />
           </div>
         </>

@@ -25,14 +25,7 @@ export function DronesRoutePage({
   onSave: (profile: WorkspaceDroneProfile) => void;
 }) {
   if (editor) {
-    return (
-      <DroneProfileEditorPage
-        mode={editor.mode}
-        profile={editor.profile}
-        onCancel={onCancel}
-        onSave={onSave}
-      />
-    );
+    return <DroneProfileEditorPage mode={editor.mode} profile={editor.profile} onCancel={onCancel} onSave={onSave} />;
   }
 
   return (

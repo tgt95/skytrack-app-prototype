@@ -24,23 +24,17 @@ Module._load = function (request, ...args) {
   }
   if (request === "@phosphor-icons/react") {
     const Icon = (props) => React.createElement("svg", props);
-    return new Proxy(
-      { __esModule: true },
-      { get: (target, key) => (key === "__esModule" ? true : Icon) },
-    );
+    return new Proxy({ __esModule: true }, { get: (target, key) => (key === "__esModule" ? true : Icon) });
   }
   if (request.startsWith("skytrack-ui/")) {
-    const Primitive = ({ children }) =>
-      React.createElement(React.Fragment, null, children);
+    const Primitive = ({ children }) => React.createElement(React.Fragment, null, children);
     if (request === "skytrack-ui/button") {
       return {
         Button: ({ children, ...props }) =>
           React.createElement(
             "button",
             Object.fromEntries(
-              Object.entries(props).filter(([key]) =>
-                ["type", "aria-label", "data-testid"].includes(key),
-              ),
+              Object.entries(props).filter(([key]) => ["type", "aria-label", "data-testid"].includes(key)),
             ),
             children,
           ),
@@ -49,14 +43,10 @@ Module._load = function (request, ...args) {
     if (request === "skytrack-ui/badge") return { Badge: Primitive };
     if (request === "skytrack-ui/page-header") {
       return {
-        PageHeader: ({ title, toolbar, children }) =>
-          React.createElement("header", null, title, toolbar, children),
+        PageHeader: ({ title, toolbar, children }) => React.createElement("header", null, title, toolbar, children),
       };
     }
-    return new Proxy(
-      { __esModule: true },
-      { get: (target, key) => (key === "__esModule" ? true : Primitive) },
-    );
+    return new Proxy({ __esModule: true }, { get: (target, key) => (key === "__esModule" ? true : Primitive) });
   }
   return originalLoad.call(this, request, ...args);
 };

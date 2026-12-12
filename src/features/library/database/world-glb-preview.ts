@@ -35,17 +35,9 @@ function checkWebGLAvailability(): void {
   gl.getExtension("WEBGL_lose_context")?.loseContext();
 }
 
-function disposeMaterial(
-  material: THREE.Material,
-  disposedTextures: Set<THREE.Texture>,
-): void {
+function disposeMaterial(material: THREE.Material, disposedTextures: Set<THREE.Texture>): void {
   for (const value of Object.values(material)) {
-    if (
-      !value ||
-      typeof value !== "object" ||
-      !(value as THREE.Texture).isTexture
-    )
-      continue;
+    if (!value || typeof value !== "object" || !(value as THREE.Texture).isTexture) continue;
     const texture = value as THREE.Texture;
     if (disposedTextures.has(texture)) continue;
     disposedTextures.add(texture);
@@ -54,20 +46,13 @@ function disposeMaterial(
   material.dispose();
 }
 
-function disposeMeshResources(
-  root: THREE.Object3D,
-  disposedTextures: Set<THREE.Texture>,
-): void {
+function disposeMeshResources(root: THREE.Object3D, disposedTextures: Set<THREE.Texture>): void {
   root.traverse((object) => {
     if (!(object as THREE.Mesh).isMesh) return;
     const mesh = object as THREE.Mesh;
     mesh.geometry?.dispose();
-    const materials = Array.isArray(mesh.material)
-      ? mesh.material
-      : [mesh.material];
-    materials.forEach((material) =>
-      disposeMaterial(material, disposedTextures),
-    );
+    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    materials.forEach((material) => disposeMaterial(material, disposedTextures));
   });
 }
 
@@ -103,11 +88,7 @@ function fitCameraDistance(
     ...corners.map(
       (corner) =>
         corner.dot(direction) +
-        padding *
-          Math.max(
-            Math.abs(corner.dot(right)) / tanHalfFovX,
-            Math.abs(corner.dot(cameraUp)) / tanHalfFovY,
-          ),
+        padding * Math.max(Math.abs(corner.dot(right)) / tanHalfFovX, Math.abs(corner.dot(cameraUp)) / tanHalfFovY),
     ),
   );
 }
@@ -170,8 +151,7 @@ export async function renderGlbThumbnail(
     const fov = 32;
     const halfFovY = THREE.MathUtils.degToRad(fov) / 2;
     const halfFovX = Math.atan(Math.tan(halfFovY) * aspect);
-    const hasCustomCamera =
-      options?.cameraTheta !== undefined && options.cameraPhi !== undefined;
+    const hasCustomCamera = options?.cameraTheta !== undefined && options.cameraPhi !== undefined;
     const direction = hasCustomCamera
       ? new THREE.Vector3(
           Math.sin(options.cameraPhi!) * Math.cos(options.cameraTheta!),
@@ -208,11 +188,7 @@ export async function renderGlbThumbnail(
     );
     scene.add(keyLight);
     const fillLight = new THREE.DirectionalLight(0x94a3b8, 0.8);
-    fillLight.position.set(
-      -camera.position.x,
-      camera.position.y * 0.5,
-      -camera.position.z,
-    );
+    fillLight.position.set(-camera.position.x, camera.position.y * 0.5, -camera.position.z);
     scene.add(fillLight);
     scene.add(new THREE.AmbientLight(0xffffff, 0.5));
 

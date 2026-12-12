@@ -1,23 +1,12 @@
 import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { Badge } from "skytrack-ui/badge";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyMedia,
-  EmptyTitle,
-} from "skytrack-ui/empty";
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
 import { PageHeader } from "skytrack-ui/page-header";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 import { LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
 import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
-import {
-  LibraryCardThumbnail,
-  LibraryCardThumbnailArtwork,
-} from "@/ui/components/library-card-thumbnail";
-import {
-  missionFooter,
-  missionThumbnail,
-} from "@/features/library/cards/mission-card-content";
+import { LibraryCardThumbnail, LibraryCardThumbnailArtwork } from "@/ui/components/library-card-thumbnail";
+import { missionFooter, missionThumbnail } from "@/features/library/cards/mission-card-content";
 import { CompactTimestamp } from "@/features/library/cards/compact-timestamp.tsx";
 import { AvatarLabel } from "@/ui/components/avatar-label";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
@@ -38,14 +27,8 @@ export function SharedAccountsPage({
     <LibraryPageLayout
       titleId="ms-lib-shared-title"
       header={
-        <div
-          className="sticky top-0 z-20 border-b border-border bg-card"
-          data-testid="ms-lib-page-header-row"
-        >
-          <div
-            className="min-w-0 bg-card px-6 pt-5"
-            data-testid="ms-lib-page-header-context"
-          >
+        <div className="sticky top-0 z-20 border-b border-border bg-card" data-testid="ms-lib-page-header-row">
+          <div className="min-w-0 bg-card px-6 pt-5" data-testid="ms-lib-page-header-context">
             <button
               type="button"
               className="ms-lib-back inline-flex items-center gap-1.5 mb-0 py-1 px-0 [border:0] bg-transparent text-muted-foreground text-[0.8125rem] cursor-pointer hover:text-(--primary) focus-visible:outline-2 focus-visible:outline-(--sidebar-ring) focus-visible:outline-offset-1"
@@ -57,18 +40,12 @@ export function SharedAccountsPage({
           <PageHeader
             className="ms-lib-page-header flex flex-col gap-2 px-6 pb-0 pt-0 border-b-0"
             title={
-              <span
-                id="ms-lib-shared-title"
-                data-testid="ms-lib-page-header-copy"
-              >
+              <span id="ms-lib-shared-title" data-testid="ms-lib-page-header-copy">
                 Shared accounts
               </span>
             }
           />
-          <div
-            className="px-6 pb-4"
-            data-testid="ms-lib-page-header-description"
-          >
+          <div className="px-6 pb-4" data-testid="ms-lib-page-header-description">
             <p className="ms-lib-sub mt-1 mx-0 mb-0 text-sm text-muted-foreground">
               {missionName} · {projectName}
             </p>
@@ -76,10 +53,7 @@ export function SharedAccountsPage({
         </div>
       }
     >
-      <ul
-        className=" [list-style:none] m-0 p-0 flex flex-col gap-2 max-w-130"
-        data-testid="ms-lib-sharelist"
-      >
+      <ul className=" [list-style:none] m-0 p-0 flex flex-col gap-2 max-w-130" data-testid="ms-lib-sharelist">
         <li
           className=" flex items-center gap-2.5 border border-border rounded-(--radius) bg-card py-2.5 px-3"
           data-testid="ms-lib-share-row"
@@ -91,12 +65,8 @@ export function SharedAccountsPage({
             GT
           </span>
           <span className="flex flex-col gap-0.5">
-            <span className="text-sm font-medium leading-[1.4]">
-              Gia Tuấn Trinh&apos;s … (you)
-            </span>
-            <span className="text-sm text-muted-foreground">
-              Workspace owner
-            </span>
+            <span className="text-sm font-medium leading-[1.4]">Gia Tuấn Trinh&apos;s … (you)</span>
+            <span className="text-sm text-muted-foreground">Workspace owner</span>
           </span>
         </li>
       </ul>
@@ -104,26 +74,16 @@ export function SharedAccountsPage({
   );
 }
 
-export function SharedProjectPage({
-  project,
-}: {
-  project: SharedProjectFixture;
-}) {
+export function SharedProjectPage({ project }: { project: SharedProjectFixture }) {
   return (
     <LibraryPageLayout
       titleId="ms-lib-shared-project-title"
       header={
-        <div
-          className="sticky top-0 z-20 border-b border-border bg-card"
-          data-testid="ms-lib-page-header-row"
-        >
+        <div className="sticky top-0 z-20 border-b border-border bg-card" data-testid="ms-lib-page-header-row">
           <PageHeader
             className="ms-lib-page-header flex flex-col gap-2 px-6 pb-0 pt-5 border-b-0"
             title={
-              <span
-                id="ms-lib-shared-project-title"
-                data-testid="ms-lib-page-header-copy"
-              >
+              <span id="ms-lib-shared-project-title" data-testid="ms-lib-page-header-copy">
                 {project.name}
               </span>
             }
@@ -136,13 +96,9 @@ export function SharedProjectPage({
               </div>
             }
           />
-          <div
-            className="px-6 pb-4"
-            data-testid="ms-lib-page-header-description"
-          >
+          <div className="px-6 pb-4" data-testid="ms-lib-page-header-description">
             <p className="ms-lib-sub mt-1 mx-0 mb-0 text-sm text-muted-foreground">
-              Owned by {project.owner} · {project.workspace} ·{" "}
-              {project.sharedAgo}
+              Owned by {project.owner} · {project.workspace} · {project.sharedAgo}
             </p>
           </div>
         </div>
@@ -159,10 +115,7 @@ export function SharedProjectPage({
             className="cursor-pointer hover:border-primary focus-visible:outline-2 focus-visible:outline-sidebar-ring focus-visible:outline-offset-1 [&.is-readonly]:cursor-default is-readonly"
             actions={[]}
             thumbnail={
-              <LibraryCardThumbnail
-                fallbackArtworkKind="mission"
-                aria-hidden="true"
-              >
+              <LibraryCardThumbnail fallbackArtworkKind="mission" aria-hidden="true">
                 {missionThumbnail(mission)}
                 {mission.worldType === "2D" ? (
                   <Badge
@@ -175,9 +128,7 @@ export function SharedProjectPage({
               </LibraryCardThumbnail>
             }
             title={mission.name}
-            titleAside={
-              <Badge className="rounded-(--radius)" count="View only" />
-            }
+            titleAside={<Badge className="rounded-(--radius)" count="View only" />}
             footerClassName="ms-lib-card-footer mt-auto flex items-center justify-between gap-2 pt-1"
             footer={missionFooter(project.owner, mission.updatedAt)}
           />
@@ -202,10 +153,7 @@ export function SharedWithMePage({
           className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 p-6"
           data-testid="ms-lib-page-header-row"
           title={
-            <span
-              id="ms-lib-sharedme-title"
-              data-testid="ms-lib-page-header-copy"
-            >
+            <span id="ms-lib-sharedme-title" data-testid="ms-lib-page-header-copy">
               Shared with me
             </span>
           }
@@ -217,16 +165,10 @@ export function SharedWithMePage({
           <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
             <LibraryEmptyStateThumbnail kind="folder" />
           </EmptyMedia>
-          <EmptyTitle
-            data-testid="ms-lib-empty-title"
-            role="heading"
-            aria-level={2}
-          >
+          <EmptyTitle data-testid="ms-lib-empty-title" role="heading" aria-level={2}>
             No projects shared with you yet
           </EmptyTitle>
-          <EmptyDescription>
-            Projects shared with you will appear here.
-          </EmptyDescription>
+          <EmptyDescription>Projects shared with you will appear here.</EmptyDescription>
         </Empty>
       ) : (
         <div
@@ -258,26 +200,18 @@ export function SharedWithMePage({
                     aria-label={`Open shared project ${project.name}`}
                     onClick={onOpen}
                   >
-                    <LibraryCardThumbnailArtwork
-                      kind="folder"
-                      className="h-full aspect-auto"
-                    />
+                    <LibraryCardThumbnailArtwork kind="folder" className="h-full aspect-auto" />
                   </LibraryCardThumbnail>
                 }
                 title={project.name}
-                titleAside={
-                  <Badge className="rounded-(--radius)" count="View only" />
-                }
+                titleAside={<Badge className="rounded-(--radius)" count="View only" />}
                 metadata={`${project.missions.length} mission${project.missions.length === 1 ? "" : "s"}`}
                 footerClassName="ms-lib-card-footer mt-auto flex items-center justify-between gap-2 pt-1"
                 footer={
                   <>
                     <AvatarLabel
                       label={project.owner}
-                      initials={
-                        project.ownerInitials?.slice(0, 1) ||
-                        getNameInitials(project.owner, 1)
-                      }
+                      initials={project.ownerInitials?.slice(0, 1) || getNameInitials(project.owner, 1)}
                       testId="ms-lib-shared-owner"
                       avatarClassName="size-6 shrink-0"
                       avatarWrapper={(avatar) => (

@@ -44,29 +44,18 @@ export function MissionInsightsReportTabs({
   renderPageHeader: (tabNavigation: ReactNode) => ReactNode;
 }) {
   const [requestedMediaId, setRequestedMediaId] = useState<string | null>(null);
-  const [selectedIssueCode, setSelectedIssueCode] = useState<string | null>(
-    null,
-  );
+  const [selectedIssueCode, setSelectedIssueCode] = useState<string | null>(null);
   const [selectedIssueRequest, setSelectedIssueRequest] = useState(0);
-  const [selectedActionStatus, setSelectedActionStatus] = useState<
-    "Completed" | "Failed" | null
-  >(null);
+  const [selectedActionStatus, setSelectedActionStatus] = useState<"Completed" | "Failed" | null>(null);
 
   const filterActionsByStatus = (status: "Completed" | "Failed") => {
     setSelectedActionStatus((current) => (current === status ? null : status));
   };
 
   return (
-    <Tabs
-      value={activeTab}
-      onValueChange={(value) => onTabChange(value as MissionInsightsReportTab)}
-      className="gap-0"
-    >
+    <Tabs value={activeTab} onValueChange={(value) => onTabChange(value as MissionInsightsReportTab)} className="gap-0">
       {renderPageHeader(
-        <TabsList
-          variant="line"
-          className="w-full max-w-full overflow-x-auto border-0"
-        >
+        <TabsList variant="line" className="w-full max-w-full overflow-x-auto border-0">
           {tabItems.map((tab) => (
             <TabsTab key={tab.value} value={tab.value} className="flex-none">
               {tab.label}

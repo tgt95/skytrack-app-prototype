@@ -2,8 +2,7 @@ import { STORAGE_KEYS, STORAGE_VERSIONS } from "@/shared/storage-keys";
 import type { DroneGeometry } from "@/domain/drone-geometry";
 import type { DroneOnboardingData } from "@/domain/drone-onboarding";
 
-export type DroneFirmwareFamily =
-  "PX4" | "ArduPilot" | "DJI" | "Other" | "Unspecified";
+export type DroneFirmwareFamily = "PX4" | "ArduPilot" | "DJI" | "Other" | "Unspecified";
 
 export const DRONE_COMPONENT_GROUPS = [
   "Flight Control",
@@ -28,13 +27,8 @@ export const DRONE_COMPONENT_GROUPS = [
 
 export type DroneComponentGroup = (typeof DRONE_COMPONENT_GROUPS)[number];
 
-export const DRONE_COMPONENT_INSTALL_STATES = [
-  "Unspecified",
-  "Installed",
-  "Planned",
-] as const;
-export type DroneComponentInstallState =
-  (typeof DRONE_COMPONENT_INSTALL_STATES)[number];
+export const DRONE_COMPONENT_INSTALL_STATES = ["Unspecified", "Installed", "Planned"] as const;
+export type DroneComponentInstallState = (typeof DRONE_COMPONENT_INSTALL_STATES)[number];
 
 export const DRONE_DATA_SOURCE_TYPES = [
   "Unverified",

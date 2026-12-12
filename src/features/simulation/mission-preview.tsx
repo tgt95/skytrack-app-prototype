@@ -4,15 +4,8 @@ import MissionPreviewControls from "./mission-preview-controls";
 import MissionPreviewMap from "./mission-preview-map";
 import type { StudioMission } from "@/domain/mission-model";
 import { formatDurationClock } from "@/shared/date-time";
-import {
-  buildPreview,
-  previewPhotoCaptureAt,
-  previewPositionAt,
-} from "./mission-preview-model";
-export {
-  previewPhotoCaptureAt,
-  previewPositionAt,
-} from "./mission-preview-model";
+import { buildPreview, previewPhotoCaptureAt, previewPositionAt } from "./mission-preview-model";
+export { previewPhotoCaptureAt, previewPositionAt } from "./mission-preview-model";
 
 export interface MissionPreviewProps {
   mission: StudioMission;
@@ -28,10 +21,7 @@ export default function MissionPreview({
   previewCaptureRef,
 }: MissionPreviewProps) {
   const [showPhotoScanDemo, setShowPhotoScanDemo] = useState(true);
-  const preview = useMemo(
-    () => buildPreview(mission, showPhotoScanDemo),
-    [mission, showPhotoScanDemo],
-  );
+  const preview = useMemo(() => buildPreview(mission, showPhotoScanDemo), [mission, showPhotoScanDemo]);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [speed, setSpeed] = useState(1);
@@ -56,17 +46,11 @@ export default function MissionPreview({
   }, [playing, preview.duration, speed]);
 
   const dronePosition = useMemo(
-    () =>
-      preview.transferBlocked
-        ? null
-        : previewPositionAt(mission, time, showPhotoScanDemo),
+    () => (preview.transferBlocked ? null : previewPositionAt(mission, time, showPhotoScanDemo)),
     [mission, preview.transferBlocked, time, showPhotoScanDemo],
   );
   const activePhotoCaptureId = useMemo(
-    () =>
-      preview.transferBlocked
-        ? null
-        : previewPhotoCaptureAt(mission, time, showPhotoScanDemo),
+    () => (preview.transferBlocked ? null : previewPhotoCaptureAt(mission, time, showPhotoScanDemo)),
     [mission, preview.transferBlocked, time, showPhotoScanDemo],
   );
   useEffect(() => {
@@ -89,26 +73,13 @@ export default function MissionPreview({
   };
   const scrubToTime = (next: number | readonly number[]) => {
     const first = Array.isArray(next) ? next[0] : next;
-    if (
-      typeof first !== "number" ||
-      !Number.isFinite(first) ||
-      preview.duration <= 0
-    )
-      return;
+    if (typeof first !== "number" || !Number.isFinite(first) || preview.duration <= 0) return;
     setPlaying(false);
-    setTime(
-      Math.min(
-        Math.max((first / 1000) * preview.duration, 0),
-        preview.duration,
-      ),
-    );
+    setTime(Math.min(Math.max((first / 1000) * preview.duration, 0), preview.duration));
   };
 
-  const activeEvent = [...preview.events]
-    .reverse()
-    .find((event) => event.time <= time);
-  const scrub =
-    preview.duration > 0 ? Math.round((time / preview.duration) * 1000) : 0;
+  const activeEvent = [...preview.events].reverse().find((event) => event.time <= time);
+  const scrub = preview.duration > 0 ? Math.round((time / preview.duration) * 1000) : 0;
   const activeWaypointId = activeEvent?.waypoint.id ?? null;
 
   return (
@@ -127,11 +98,7 @@ export default function MissionPreview({
         </span>
       </header> */}
 
-      <MissionPreviewMap
-        mission={mission}
-        rows={preview.rows}
-        dronePosition={dronePosition}
-      />
+      <MissionPreviewMap mission={mission} rows={preview.rows} dronePosition={dronePosition} />
 
       <MissionPreviewControls
         showPhotoScanDemo={showPhotoScanDemo}
@@ -157,37 +124,22 @@ export default function MissionPreview({
         {preview.transferBlocked
           ? "Preview unavailable: an Avoid zone blocks a route transfer. Adjust the route or Avoid zone to preview flight timing."
           : (activeEvent?.label ??
-            (preview.rows.length
-              ? "Take-off at Home"
-              : "Add waypoints to preview this mission."))}
+            (preview.rows.length ? "Take-off at Home" : "Add waypoints to preview this mission."))}
       </p>
 
-      <p
-        className="mt-1 mx-0 mb-0 text-muted-foreground text-sm"
-        data-testid="ms-preview-estimate"
-      >
-        For runnable missions, estimate follows the flight path from Home,
-        including transfers, Area traversal and landing.{" "}
-        {showPhotoScanDemo ? "Photo adds 1.5 s" : "Photo dwell is skipped"};
-        LiDAR adds 2 s per action. Other actions add no dwell time.
+      <p className="mt-1 mx-0 mb-0 text-muted-foreground text-sm" data-testid="ms-preview-estimate">
+        For runnable missions, estimate follows the flight path from Home, including transfers, Area traversal and
+        landing. {showPhotoScanDemo ? "Photo adds 1.5 s" : "Photo dwell is skipped"}; LiDAR adds 2 s per action. Other
+        actions add no dwell time.
       </p>
 
       <div className="flex flex-col gap-2">
         <div className="flex justify-between gap-2">
           <div className="font-medium">Waypoints in flight order</div>
-          <Badge
-            count={`${preview.rows.length} waypoint${preview.rows.length === 1 ? "" : "s"}`}
-            variant="outline"
-          />
+          <Badge count={`${preview.rows.length} waypoint${preview.rows.length === 1 ? "" : "s"}`} variant="outline" />
         </div>
-        <div
-          className=" overflow-x-auto border border-border rounded-(--radius)"
-          data-testid="ms-preview-tablewrap"
-        >
-          <table
-            className="w-full border-collapse text-xs"
-            aria-label="Waypoints in flight order"
-          >
+        <div className=" overflow-x-auto border border-border rounded-(--radius)" data-testid="ms-preview-tablewrap">
+          <table className="w-full border-collapse text-xs" aria-label="Waypoints in flight order">
             <thead>
               <tr>
                 <th
@@ -251,9 +203,7 @@ export default function MissionPreview({
                     aria-selected={isActive}
                     className={[
                       "cursor-pointer hover:bg-(--accent) focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:-outline-offset-2",
-                      isActive
-                        ? "bg-[color-mix(in_srgb,var(--primary)_9%,var(--card))]"
-                        : "",
+                      isActive ? "bg-[color-mix(in_srgb,var(--primary)_9%,var(--card))]" : "",
                     ]
                       .filter(Boolean)
                       .join(" ")}
@@ -267,25 +217,15 @@ export default function MissionPreview({
                     }}
                   >
                     <td className={cellClassName}>{waypoint.seq}</td>
-                    <td className={cellClassName}>
-                      {Math.round(waypoint.x * 10) / 10}
-                    </td>
-                    <td className={cellClassName}>
-                      {Math.round(waypoint.y * 10) / 10}
-                    </td>
-                    <td className={cellClassName}>
-                      {Math.round(waypoint.z * 10) / 10}
-                    </td>
+                    <td className={cellClassName}>{Math.round(waypoint.x * 10) / 10}</td>
+                    <td className={cellClassName}>{Math.round(waypoint.y * 10) / 10}</td>
+                    <td className={cellClassName}>{Math.round(waypoint.z * 10) / 10}</td>
                     <td className={cellClassName}>
                       {waypoint.actions.length
-                        ? waypoint.actions
-                            .map((action) => action.label)
-                            .join(" · ")
+                        ? waypoint.actions.map((action) => action.label).join(" · ")
                         : "Fly to point"}
                     </td>
-                    <td className={cellClassName}>
-                      {formatDurationClock(arrivalTime, { padMinutes: true })}
-                    </td>
+                    <td className={cellClassName}>{formatDurationClock(arrivalTime, { padMinutes: true })}</td>
                   </tr>
                 );
               })}

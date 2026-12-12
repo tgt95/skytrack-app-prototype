@@ -89,16 +89,14 @@ function halton(index: number, base: number): number {
 function wrapCentered(value: number, halfExtent: number): number {
   const span = halfExtent * 2;
   if (span <= 0) return 0;
-  return ((value + halfExtent) % span + span) % span - halfExtent;
+  return ((((value + halfExtent) % span) + span) % span) - halfExtent;
 }
 
 function windBoundsOf(mission: StudioMission): WindBounds {
   const points = mission.waypoints.length > 0 ? mission.waypoints : [mission.spawn];
   const eastings = points.map((point) => point.x);
   const northings = points.map((point) => point.y);
-  const altitudes = points.map((point) =>
-    "z" in point && typeof point.z === "number" ? point.z : 0,
-  );
+  const altitudes = points.map((point) => ("z" in point && typeof point.z === "number" ? point.z : 0));
   const minX = Math.min(...eastings);
   const maxX = Math.max(...eastings);
   const minY = Math.min(...northings);
@@ -138,9 +136,7 @@ export function WindParticleOverlay({
   const running = designMode || status === "running";
   const shown = designMode || status === "running" || status === "paused";
   const wind = windPreview ?? windEnvironmentOf(mission);
-  const speedMS = wind.controlBy === "force"
-    ? equivalentWindSpeedFromForce(wind.forceN)
-    : wind.speedMS;
+  const speedMS = wind.controlBy === "force" ? equivalentWindSpeedFromForce(wind.forceN) : wind.speedMS;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -172,31 +168,25 @@ export function WindParticleOverlay({
     const halfExtentX = (bounds.maxX - bounds.minX) / 2;
     const halfExtentY = (bounds.maxY - bounds.minY) / 2;
     const horizontalHalfExtent = Math.hypot(halfExtentX, halfExtentY);
-    const horizontalHalfFlowLength = horizontalMagnitude > 0.0001
-      ? (Math.abs(east) * halfExtentX + Math.abs(north) * halfExtentY) / horizontalMagnitude ** 2
-      : 0;
+    const horizontalHalfFlowLength =
+      horizontalMagnitude > 0.0001
+        ? (Math.abs(east) * halfExtentX + Math.abs(north) * halfExtentY) / horizontalMagnitude ** 2
+        : 0;
     const horizontalHalfCrosswindExtent =
       Math.abs(crosswindEast) * halfExtentX + Math.abs(crosswindNorth) * halfExtentY;
-    const verticalHalfFlowLength = Math.abs(up) > 0.0001
-      ? (up > 0 ? bounds.maxZ - center.z : center.z - bounds.minZ) / Math.abs(up)
-      : Number.POSITIVE_INFINITY;
-    const halfFlowLength = horizontalMagnitude < 0.15
-      ? Math.min(horizontalHalfFlowLength, verticalHalfFlowLength)
-      : horizontalHalfFlowLength;
+    const verticalHalfFlowLength =
+      Math.abs(up) > 0.0001
+        ? (up > 0 ? bounds.maxZ - center.z : center.z - bounds.minZ) / Math.abs(up)
+        : Number.POSITIVE_INFINITY;
+    const halfFlowLength =
+      horizontalMagnitude < 0.15
+        ? Math.min(horizontalHalfFlowLength, verticalHalfFlowLength)
+        : horizontalHalfFlowLength;
     const flowLengthM = Math.max(1, halfFlowLength * 2);
     const streamHalfWidthM = Math.max(1, horizontalHalfExtent * STREAM_WIDTH_RATIO);
-    const verticalHalfExtent = Math.min(
-      center.z - bounds.minZ,
-      bounds.maxZ - center.z,
-    );
-    const streamHalfHeightM = Math.max(
-      1,
-      Math.min(streamHalfWidthM, verticalHalfExtent),
-    );
-    const trailLengthM = Math.max(
-      TRAIL_MIN_LENGTH_M,
-      Math.min(TRAIL_MAX_LENGTH_M, flowLengthM * 0.04),
-    );
+    const verticalHalfExtent = Math.min(center.z - bounds.minZ, bounds.maxZ - center.z);
+    const streamHalfHeightM = Math.max(1, Math.min(streamHalfWidthM, verticalHalfExtent));
+    const trailLengthM = Math.max(TRAIL_MIN_LENGTH_M, Math.min(TRAIL_MAX_LENGTH_M, flowLengthM * 0.04));
     const streamlines: Streamline[] = Array.from({ length: STREAMLINE_COUNT }, (_, index) => ({
       crosswindM: (halton(index, 2) - 0.5) * horizontalHalfCrosswindExtent * 2,
       verticalM: (halton(index, 3) - 0.5) * Math.max(0, bounds.maxZ - bounds.minZ),
@@ -204,27 +194,28 @@ export function WindParticleOverlay({
       opacity: 0.28 + particleNoise(index, 10) * 0.26,
     }));
     // Flow-field puff layout covers full padded waypoint bounds; elevation only changes advection.
-    particlesRef.current = visualizationMode === "flow-field"
-      ? Array.from({ length: PARTICLE_COUNT }, (_, index) => {
-      const radiusM = Math.max(
-        1,
-        Math.min(streamHalfWidthM, streamHalfHeightM) *
-          (FLOW_FIELD_PUFF_RADIUS_BASE_RATIO + particleNoise(index, 7) * FLOW_FIELD_PUFF_RADIUS_VARIATION),
-      );
-      return {
-        distanceM: ((index + particleNoise(index, 1)) / PARTICLE_COUNT) * flowLengthM,
-        crosswindM: (particleNoise(index, 2) - 0.5) * Math.max(0, (streamHalfWidthM - radiusM) * 2),
-        verticalM: (particleNoise(index, 3) - 0.5) * Math.max(0, (streamHalfHeightM - radiusM) * 2),
-        fieldEastM: (halton(index, 2) - 0.5) * Math.max(0, bounds.maxX - bounds.minX - radiusM * 2),
-        fieldNorthM: (halton(index, 3) - 0.5) * Math.max(0, bounds.maxY - bounds.minY - radiusM * 2),
-        fieldVerticalM: (halton(index, 5) - 0.5) * Math.max(0, bounds.maxZ - bounds.minZ - radiusM * 2),
-        opacity: 0.72 + particleNoise(index, 4) * 0.23,
-        size: 2.8 + particleNoise(index, 5) * 1.2,
-        fieldOpacity: FLOW_FIELD_OPACITY_BASE + particleNoise(index, 6) * FLOW_FIELD_OPACITY_VARIATION,
-        radiusM,
-      };
-      })
-      : [];
+    particlesRef.current =
+      visualizationMode === "flow-field"
+        ? Array.from({ length: PARTICLE_COUNT }, (_, index) => {
+            const radiusM = Math.max(
+              1,
+              Math.min(streamHalfWidthM, streamHalfHeightM) *
+                (FLOW_FIELD_PUFF_RADIUS_BASE_RATIO + particleNoise(index, 7) * FLOW_FIELD_PUFF_RADIUS_VARIATION),
+            );
+            return {
+              distanceM: ((index + particleNoise(index, 1)) / PARTICLE_COUNT) * flowLengthM,
+              crosswindM: (particleNoise(index, 2) - 0.5) * Math.max(0, (streamHalfWidthM - radiusM) * 2),
+              verticalM: (particleNoise(index, 3) - 0.5) * Math.max(0, (streamHalfHeightM - radiusM) * 2),
+              fieldEastM: (halton(index, 2) - 0.5) * Math.max(0, bounds.maxX - bounds.minX - radiusM * 2),
+              fieldNorthM: (halton(index, 3) - 0.5) * Math.max(0, bounds.maxY - bounds.minY - radiusM * 2),
+              fieldVerticalM: (halton(index, 5) - 0.5) * Math.max(0, bounds.maxZ - bounds.minZ - radiusM * 2),
+              opacity: 0.72 + particleNoise(index, 4) * 0.23,
+              size: 2.8 + particleNoise(index, 5) * 1.2,
+              fieldOpacity: FLOW_FIELD_OPACITY_BASE + particleNoise(index, 6) * FLOW_FIELD_OPACITY_VARIATION,
+              radiusM,
+            };
+          })
+        : [];
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -278,12 +269,14 @@ export function WindParticleOverlay({
       const projectedParticles = scene.projectWindEnuPoints(
         particlesRef.current.flatMap((particle) => {
           const tailDistanceM = Math.max(0, particle.distanceM - trailLengthM);
-          const centerPoint = visualizationMode === "flow-field"
-            ? projectFieldPoint(particle)
-            : projectParticlePoint(particle, particle.distanceM);
-          const tailPoint = visualizationMode === "flow-field"
-            ? projectFieldPoint(particle, -trailLengthM)
-            : projectParticlePoint(particle, tailDistanceM);
+          const centerPoint =
+            visualizationMode === "flow-field"
+              ? projectFieldPoint(particle)
+              : projectParticlePoint(particle, particle.distanceM);
+          const tailPoint =
+            visualizationMode === "flow-field"
+              ? projectFieldPoint(particle, -trailLengthM)
+              : projectParticlePoint(particle, tailDistanceM);
           return [
             centerPoint,
             tailPoint,
@@ -305,22 +298,41 @@ export function WindParticleOverlay({
           ];
         }),
       );
-      const projectedStreamlines = visualizationMode === "particle-stream"
-        ? scene.projectWindEnuPoints(streamlines.flatMap((line) =>
-          Array.from({ length: STREAMLINE_SEGMENTS + 1 }, (_, segmentIndex) => {
-            const progress = segmentIndex / STREAMLINE_SEGMENTS;
-            const envelope = Math.sin(progress * Math.PI);
-            const alongFlow = (progress - 0.5) * flowLengthM;
-            const lateralBend = Math.sin(progress * Math.PI * 2 + line.phase) * horizontalHalfExtent * STREAMLINE_LATERAL_BEND_RATIO * envelope;
-            const verticalBend = Math.sin(progress * Math.PI * 2 + line.phase * 0.7) * (bounds.maxZ - bounds.minZ) * STREAMLINE_VERTICAL_BEND_RATIO * envelope;
-            return {
-              x: center.x + east * alongFlow + crosswindEast * (line.crosswindM + lateralBend) + verticalEast * line.verticalM,
-              y: center.y + north * alongFlow + crosswindNorth * (line.crosswindM + lateralBend) + verticalNorth * line.verticalM,
-              z: center.z + up * alongFlow + verticalUp * line.verticalM + verticalBend,
-            };
-          }),
-        ))
-        : [];
+      const projectedStreamlines =
+        visualizationMode === "particle-stream"
+          ? scene.projectWindEnuPoints(
+              streamlines.flatMap((line) =>
+                Array.from({ length: STREAMLINE_SEGMENTS + 1 }, (_, segmentIndex) => {
+                  const progress = segmentIndex / STREAMLINE_SEGMENTS;
+                  const envelope = Math.sin(progress * Math.PI);
+                  const alongFlow = (progress - 0.5) * flowLengthM;
+                  const lateralBend =
+                    Math.sin(progress * Math.PI * 2 + line.phase) *
+                    horizontalHalfExtent *
+                    STREAMLINE_LATERAL_BEND_RATIO *
+                    envelope;
+                  const verticalBend =
+                    Math.sin(progress * Math.PI * 2 + line.phase * 0.7) *
+                    (bounds.maxZ - bounds.minZ) *
+                    STREAMLINE_VERTICAL_BEND_RATIO *
+                    envelope;
+                  return {
+                    x:
+                      center.x +
+                      east * alongFlow +
+                      crosswindEast * (line.crosswindM + lateralBend) +
+                      verticalEast * line.verticalM,
+                    y:
+                      center.y +
+                      north * alongFlow +
+                      crosswindNorth * (line.crosswindM + lateralBend) +
+                      verticalNorth * line.verticalM,
+                    z: center.z + up * alongFlow + verticalUp * line.verticalM + verticalBend,
+                  };
+                }),
+              ),
+            )
+          : [];
 
       context.clearRect(0, 0, width, height);
       context.fillStyle = "#ffffff";
@@ -384,51 +396,53 @@ export function WindParticleOverlay({
         });
       }
 
-      if (visualizationMode === "flow-field") for (let index = 0; index < particlesRef.current.length; index += 1) {
-        const particle = particlesRef.current[index];
-        const position = projectedParticles[index * 5];
-        if (!position || position.x < -80 || position.x > width + 80 || position.y < -80 || position.y > height + 80) continue;
-        if (visualizationMode === "flow-field") {
-          const flowEdge = projectedParticles[index * 5 + 2];
-          const crosswindEdge = projectedParticles[index * 5 + 3];
-          const verticalEdge = projectedParticles[index * 5 + 4];
-          if (!flowEdge || !crosswindEdge || !verticalEdge) continue;
-          const flowX = flowEdge.x - position.x;
-          const flowY = flowEdge.y - position.y;
-          const crosswindX = crosswindEdge.x - position.x;
-          const crosswindY = crosswindEdge.y - position.y;
-          const verticalX = verticalEdge.x - position.x;
-          const verticalY = verticalEdge.y - position.y;
-          const covarianceX = flowX ** 2 + crosswindX ** 2 + verticalX ** 2;
-          const covarianceXY = flowX * flowY + crosswindX * crosswindY + verticalX * verticalY;
-          const covarianceY = flowY ** 2 + crosswindY ** 2 + verticalY ** 2;
-          const eigenSpread = Math.hypot(covarianceX - covarianceY, 2 * covarianceXY);
-          const radiusX = Math.max(
-            FLOW_FIELD_MIN_PUFF_RADIUS_PX,
-            Math.sqrt(Math.max(0, (covarianceX + covarianceY + eigenSpread) / 2)),
-          );
-          const radiusY = Math.max(
-            FLOW_FIELD_MIN_PUFF_RADIUS_PX * 0.72,
-            Math.sqrt(Math.max(0, (covarianceX + covarianceY - eigenSpread) / 2)),
-          );
-          const rotation = 0.5 * Math.atan2(2 * covarianceXY, covarianceX - covarianceY);
-          const tint = particleNoise(index, 8) > 0.5 ? "84, 177, 255" : "47, 132, 244";
-          context.save();
-          context.translate(position.x, position.y);
-          context.rotate(rotation);
-          context.scale(radiusX, radiusY);
-          const cloud = context.createRadialGradient(0, 0, 0, 0, 0, 1);
-          cloud.addColorStop(0, `rgba(${tint}, ${particle.fieldOpacity})`);
-          cloud.addColorStop(0.42, `rgba(37, 112, 228, ${particle.fieldOpacity * 0.9})`);
-          cloud.addColorStop(1, "rgba(25, 86, 190, 0)");
-          context.fillStyle = cloud;
-          context.beginPath();
-          context.arc(0, 0, 1, 0, Math.PI * 2);
-          context.fill();
-          context.restore();
-          continue;
+      if (visualizationMode === "flow-field")
+        for (let index = 0; index < particlesRef.current.length; index += 1) {
+          const particle = particlesRef.current[index];
+          const position = projectedParticles[index * 5];
+          if (!position || position.x < -80 || position.x > width + 80 || position.y < -80 || position.y > height + 80)
+            continue;
+          if (visualizationMode === "flow-field") {
+            const flowEdge = projectedParticles[index * 5 + 2];
+            const crosswindEdge = projectedParticles[index * 5 + 3];
+            const verticalEdge = projectedParticles[index * 5 + 4];
+            if (!flowEdge || !crosswindEdge || !verticalEdge) continue;
+            const flowX = flowEdge.x - position.x;
+            const flowY = flowEdge.y - position.y;
+            const crosswindX = crosswindEdge.x - position.x;
+            const crosswindY = crosswindEdge.y - position.y;
+            const verticalX = verticalEdge.x - position.x;
+            const verticalY = verticalEdge.y - position.y;
+            const covarianceX = flowX ** 2 + crosswindX ** 2 + verticalX ** 2;
+            const covarianceXY = flowX * flowY + crosswindX * crosswindY + verticalX * verticalY;
+            const covarianceY = flowY ** 2 + crosswindY ** 2 + verticalY ** 2;
+            const eigenSpread = Math.hypot(covarianceX - covarianceY, 2 * covarianceXY);
+            const radiusX = Math.max(
+              FLOW_FIELD_MIN_PUFF_RADIUS_PX,
+              Math.sqrt(Math.max(0, (covarianceX + covarianceY + eigenSpread) / 2)),
+            );
+            const radiusY = Math.max(
+              FLOW_FIELD_MIN_PUFF_RADIUS_PX * 0.72,
+              Math.sqrt(Math.max(0, (covarianceX + covarianceY - eigenSpread) / 2)),
+            );
+            const rotation = 0.5 * Math.atan2(2 * covarianceXY, covarianceX - covarianceY);
+            const tint = particleNoise(index, 8) > 0.5 ? "84, 177, 255" : "47, 132, 244";
+            context.save();
+            context.translate(position.x, position.y);
+            context.rotate(rotation);
+            context.scale(radiusX, radiusY);
+            const cloud = context.createRadialGradient(0, 0, 0, 0, 0, 1);
+            cloud.addColorStop(0, `rgba(${tint}, ${particle.fieldOpacity})`);
+            cloud.addColorStop(0.42, `rgba(37, 112, 228, ${particle.fieldOpacity * 0.9})`);
+            cloud.addColorStop(1, "rgba(25, 86, 190, 0)");
+            context.fillStyle = cloud;
+            context.beginPath();
+            context.arc(0, 0, 1, 0, Math.PI * 2);
+            context.fill();
+            context.restore();
+            continue;
+          }
         }
-      }
       context.globalAlpha = 1;
 
       if (animate && !reducedMotion) frame = requestAnimationFrame((t) => draw(t, true));
@@ -437,9 +451,8 @@ export function WindParticleOverlay({
     resize();
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(canvas);
-    const unsubscribeCamera = !running || reducedMotion
-      ? sceneRef.current?.subscribeCameraChanged(() => draw(0, false))
-      : undefined;
+    const unsubscribeCamera =
+      !running || reducedMotion ? sceneRef.current?.subscribeCameraChanged(() => draw(0, false)) : undefined;
     if (running && !reducedMotion) frame = requestAnimationFrame((t) => draw(t, true));
     return () => {
       cancelAnimationFrame(frame);

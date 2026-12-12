@@ -65,8 +65,7 @@ export function buildSimPlan(
       (w) =>
         !w.generatedByArea &&
         !w.generatedByAvoid &&
-        (w.routeId === route.id ||
-          (!w.routeId && route.id === routeMetas[0]?.id)),
+        (w.routeId === route.id || (!w.routeId && route.id === routeMetas[0]?.id)),
     ),
   );
   const transfers = computeDerivedTransfers(norm);
@@ -76,15 +75,11 @@ export function buildSimPlan(
     return null;
   }
 
-  const authored = norm.waypoints.filter(
-    (w) => !w.generatedByArea && !w.generatedByAvoid,
-  );
+  const authored = norm.waypoints.filter((w) => !w.generatedByArea && !w.generatedByAvoid);
   const cameraProfile = resolveDroneCameraProfile(norm.droneId, norm.vehicle);
   const areas = (norm.areas ?? [])
     .filter((a) => isValidRing(a.points))
-    .filter(
-      (area) => (area.scanLines ?? generateAreaScan(area, cameraProfile)).flat().length > 0,
-    );
+    .filter((area) => (area.scanLines ?? generateAreaScan(area, cameraProfile)).flat().length > 0);
   const routeById = new Map(routes.map((route) => [route.id, route]));
   const areaById = new Map(areas.map((area) => [area.id, area]));
   const activeSequence = getMissionSequence(norm).filter((item) =>
@@ -113,21 +108,14 @@ export function buildSimPlan(
 
   let prev: EnuVec = start;
 
-  for (
-    let blockIndex = 0;
-    blockIndex < activeSequence.length;
-    blockIndex += 1
-  ) {
+  for (let blockIndex = 0; blockIndex < activeSequence.length; blockIndex += 1) {
     const block = activeSequence[blockIndex];
     const route = block.type === "route" ? routeById.get(block.id) : undefined;
     const area = block.type === "area" ? areaById.get(block.id) : undefined;
     if (!route && !area) continue;
 
     const label = route?.label ?? area?.label ?? "mission block";
-    const speed =
-      route?.targetSpeedMS && route.targetSpeedMS > 0
-        ? route.targetSpeedMS
-        : defaultSpeed;
+    const speed = route?.targetSpeedMS && route.targetSpeedMS > 0 ? route.targetSpeedMS : defaultSpeed;
     if (blockIndex > 0) {
       const previous = activeSequence[blockIndex - 1];
       const transfer = transfers.find(
@@ -143,20 +131,8 @@ export function buildSimPlan(
           kind: "info",
           label: `Transfer to ${label}`,
         });
-        for (
-          let pointIndex = 1;
-          pointIndex < transfer.points.length;
-          pointIndex += 1
-        ) {
-          pushLeg(
-            legs,
-            clock,
-            transfer.points[pointIndex - 1],
-            transfer.points[pointIndex],
-            speed,
-            null,
-            0,
-          );
+        for (let pointIndex = 1; pointIndex < transfer.points.length; pointIndex += 1) {
+          pushLeg(legs, clock, transfer.points[pointIndex - 1], transfer.points[pointIndex], speed, null, 0);
         }
         prev = transfer.points[transfer.points.length - 1];
       }
@@ -168,10 +144,7 @@ export function buildSimPlan(
         const dwell = waypoint.actions.reduce(
           (n, action) =>
             n +
-            (action.kind === "photo" &&
-            options.includePhotoCaptureDwell === false
-              ? 0
-              : (DWELL_S[action.kind] ?? 0)),
+            (action.kind === "photo" && options.includePhotoCaptureDwell === false ? 0 : (DWELL_S[action.kind] ?? 0)),
           0,
         );
         pushLeg(legs, clock, prev, waypoint, speed, waypoint.seq, dwell);
@@ -199,19 +172,12 @@ export function buildSimPlan(
     }
 
     if (area) {
-      const scanPoints = generateAreaTraversal(
-        area,
-        area.scanLines ?? generateAreaScan(area, cameraProfile),
-      );
+      const scanPoints = generateAreaTraversal(area, area.scanLines ?? generateAreaScan(area, cameraProfile));
       if (scanPoints.length === 0) continue;
       const generatedWaypoints = norm.waypoints
         .filter((waypoint) => waypoint.generatedByArea === area.id)
         .sort((a, b) => a.seq - b.seq);
-      const areaAlt = getAreaFlightAltitudeM(
-        area,
-        norm.takeoffAltM,
-        norm.worldType ?? "3D",
-      );
+      const areaAlt = getAreaFlightAltitudeM(area, norm.takeoffAltM, norm.worldType ?? "3D");
       const areaTargets =
         generatedWaypoints.length > 0
           ? generatedWaypoints.map((waypoint) => ({
@@ -227,21 +193,10 @@ export function buildSimPlan(
         const dwell = actions.reduce(
           (n, action) =>
             n +
-            (action.kind === "photo" &&
-            options.includePhotoCaptureDwell === false
-              ? 0
-              : (DWELL_S[action.kind] ?? 0)),
+            (action.kind === "photo" && options.includePhotoCaptureDwell === false ? 0 : (DWELL_S[action.kind] ?? 0)),
           0,
         );
-        pushLeg(
-          legs,
-          clock,
-          prev,
-          target,
-          defaultSpeed,
-          waypoint?.seq ?? null,
-          dwell,
-        );
+        pushLeg(legs, clock, prev, target, defaultSpeed, waypoint?.seq ?? null, dwell);
         if (waypoint) {
           const arriveT = clock.t - dwell;
           events.push({
@@ -284,7 +239,12 @@ export function buildSimPlan(
   events.push({
     t: clock.t,
     kind: "land",
-    label: norm.returnHomeOnEnd && (landingPoint.x !== norm.spawn.x || landingPoint.y !== norm.spawn.y) ? "Landed at safe landing point" : norm.returnHomeOnEnd ? "Landed at Home" : "Landed at final position",
+    label:
+      norm.returnHomeOnEnd && (landingPoint.x !== norm.spawn.x || landingPoint.y !== norm.spawn.y)
+        ? "Landed at safe landing point"
+        : norm.returnHomeOnEnd
+          ? "Landed at Home"
+          : "Landed at final position",
   });
   events.push({ t: clock.t, kind: "complete", label: "Mission run completed" });
 
@@ -297,14 +257,10 @@ export function buildSimPlan(
 /** Apply the injected mock failure to a base plan (pure; keeps design intact). */
 export function applyMockFailure(plan: SimPlan, seq: number): SimPlan {
   if (!(seq >= 1)) return plan;
-  const arrival = plan.events.find(
-    (e) => e.kind === "waypoint" && e.seq === seq,
-  );
+  const arrival = plan.events.find((e) => e.kind === "waypoint" && e.seq === seq);
   if (!arrival) return plan;
   const failT = arrival.t + 0.5;
-  const events = plan.events.filter(
-    (e) => e.t <= failT && e.kind !== "complete",
-  );
+  const events = plan.events.filter((e) => e.t <= failT && e.kind !== "complete");
   events.push({
     t: failT,
     kind: "failure",

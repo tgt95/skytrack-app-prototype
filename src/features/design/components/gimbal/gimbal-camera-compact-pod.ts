@@ -1,20 +1,13 @@
 import * as THREE from "three";
 import { createRoundedExtrudeBox } from "../../../../../vendor/3d-model-studio/src/core/geometry";
-import type {
-  PartSpec,
-  ResourceTracker,
-} from "../../../../../vendor/3d-model-studio/src/core/types";
+import type { PartSpec, ResourceTracker } from "../../../../../vendor/3d-model-studio/src/core/types";
 
 export const POD_W = 0.104;
 export const POD_H = 0.09;
 export const POD_REAR_Z = -0.042;
 export const POD_FRONT_Z = 0.056;
 
-export function createChamferRectShape(
-  width: number,
-  height: number,
-  chamfer: number,
-): THREE.Shape {
+export function createChamferRectShape(width: number, height: number, chamfer: number): THREE.Shape {
   const hw = width * 0.5;
   const hh = height * 0.5;
   const c = Math.min(chamfer, hw * 0.46, hh * 0.46);
@@ -31,12 +24,7 @@ export function createChamferRectShape(
   return s;
 }
 
-function createCirclePath(
-  cx: number,
-  cy: number,
-  radius: number,
-  segs = 32,
-): THREE.Path {
+function createCirclePath(cx: number, cy: number, radius: number, segs = 32): THREE.Path {
   const p = new THREE.Path();
   for (let i = 0; i <= segs; i += 1) {
     const a = -(i / segs) * Math.PI * 2;
@@ -64,25 +52,17 @@ export function buildCompactGimbalPodParts(
   const podGroup = new THREE.Group();
   podGroup.name = "pod-chassis";
   const podLen = POD_FRONT_Z - POD_REAR_Z;
-  const podBody = new THREE.Mesh(
-    createRoundedExtrudeBox(tracker, POD_W, POD_H, podLen, 0.0055, 1, 10),
-    mats.chassis,
-  );
+  const podBody = new THREE.Mesh(createRoundedExtrudeBox(tracker, POD_W, POD_H, podLen, 0.0055, 1, 10), mats.chassis);
   podBody.position.set(0, 0, (POD_FRONT_Z + POD_REAR_Z) * 0.5);
   podGroup.add(podBody);
 
   for (const s of [-1, 1] as const) {
-    const sideBoss = new THREE.Mesh(
-      createRoundedExtrudeBox(tracker, 0.006, 0.044, 0.044, 0.002, 1, 8),
-      mats.bezel,
-    );
+    const sideBoss = new THREE.Mesh(createRoundedExtrudeBox(tracker, 0.006, 0.044, 0.044, 0.002, 1, 8), mats.bezel);
     sideBoss.position.set(s * (POD_W * 0.5 + 0.0015), 0, 0);
     podGroup.add(sideBoss);
 
     const pitchHub = new THREE.Mesh(
-      tracker
-        .g(new THREE.CylinderGeometry(0.017, 0.017, 0.012, 32))
-        .rotateZ(Math.PI / 2),
+      tracker.g(new THREE.CylinderGeometry(0.017, 0.017, 0.012, 32)).rotateZ(Math.PI / 2),
       mats.chassis,
     );
     pitchHub.position.set(s * 0.056, 0, 0);
@@ -107,26 +87,20 @@ export function buildCompactGimbalPodParts(
   const LENS_R_INNER = 0.0205;
 
   const lensBarrel = new THREE.Mesh(
-    tracker
-      .g(new THREE.CylinderGeometry(LENS_R_OUTER, LENS_R_OUTER, 0.0045, 40))
-      .rotateX(Math.PI / 2),
+    tracker.g(new THREE.CylinderGeometry(LENS_R_OUTER, LENS_R_OUTER, 0.0045, 40)).rotateX(Math.PI / 2),
     mats.baffle,
   );
   lensBarrel.position.set(0, 0, POD_FRONT_Z + 0.0015);
   opticsGroup.add(lensBarrel);
 
   const innerApertureRing = new THREE.Mesh(
-    tracker
-      .g(new THREE.CylinderGeometry(LENS_R_INNER, LENS_R_INNER, 0.0055, 36))
-      .rotateX(Math.PI / 2),
+    tracker.g(new THREE.CylinderGeometry(LENS_R_INNER, LENS_R_INNER, 0.0055, 36)).rotateX(Math.PI / 2),
     mats.bezel,
   );
   innerApertureRing.position.set(0, 0, POD_FRONT_Z + 0.003);
   opticsGroup.add(innerApertureRing);
 
-  const eoLensShape = tracker.g(
-    new THREE.SphereGeometry(0.0185, 32, 18, 0, Math.PI * 2, 0, 0.65),
-  );
+  const eoLensShape = tracker.g(new THREE.SphereGeometry(0.0185, 32, 18, 0, Math.PI * 2, 0, 0.65));
   eoLensShape.rotateX(Math.PI / 2);
   eoLensShape.scale(1, 1, 0.34);
   eoLensShape.computeVertexNormals();
@@ -149,11 +123,7 @@ export function buildCompactGimbalPodParts(
   const bezelGroup = new THREE.Group();
   bezelGroup.name = "front-bezel";
 
-  const faceOuter = createChamferRectShape(
-    POD_W - 0.002,
-    POD_H - 0.002,
-    0.006,
-  );
+  const faceOuter = createChamferRectShape(POD_W - 0.002, POD_H - 0.002, 0.006);
   faceOuter.holes.push(createCirclePath(0, 0, LENS_R_OUTER, 40));
 
   const facePlateGeom = tracker.g(
@@ -206,15 +176,7 @@ export function buildCompactGimbalPodParts(
   const rearGroup = new THREE.Group();
   rearGroup.name = "rear-heatsink-cap";
   const rearCap = new THREE.Mesh(
-    createRoundedExtrudeBox(
-      tracker,
-      POD_W - 0.008,
-      POD_H - 0.008,
-      0.006,
-      0.003,
-      1,
-      10,
-    ),
+    createRoundedExtrudeBox(tracker, POD_W - 0.008, POD_H - 0.008, 0.006, 0.003, 1, 10),
     mats.bezel,
   );
   rearCap.position.set(0, 0, POD_REAR_Z + 0.001);

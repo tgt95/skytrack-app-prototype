@@ -7,10 +7,7 @@ import visdroneObjectsImage from "@/assets/ai-models/visdrone-objects.jpg";
 import { getNameInitials } from "@/shared/name-initials";
 import { formatMegabytes } from "@/shared/file-size";
 import { AvatarLabel } from "@/ui/components/avatar-label";
-import {
-  LibraryCardThumbnail,
-  LibraryCardThumbnailArtwork,
-} from "@/ui/components/library-card-thumbnail";
+import { LibraryCardThumbnail, LibraryCardThumbnailArtwork } from "@/ui/components/library-card-thumbnail";
 
 const sampleModelImages: Record<string, string> = {
   "Common Objects Detection": cocoCommonObjectsImage,
@@ -55,25 +52,15 @@ function getAIModelCardParts(model: AIModelCardModel) {
   const thumbnailContent = thumbnail ? (
     <img src={thumbnail} alt="" className="size-full object-cover" />
   ) : (
-    <LibraryCardThumbnailArtwork
-      kind="ai-model-card"
-      className="h-full aspect-auto"
-    />
+    <LibraryCardThumbnailArtwork kind="ai-model-card" className="h-full aspect-auto" />
   );
   const attributionContent = (
-    <AvatarLabel
-      label={attribution}
-      initials={initials}
-      imageSrc={isSkyTrack ? skytrackLogo : undefined}
-    />
+    <AvatarLabel label={attribution} initials={initials} imageSrc={isSkyTrack ? skytrackLogo : undefined} />
   );
-  const hasMetadata =
-    Boolean(description) || (isUploadedByMe && model.status !== "Sample");
+  const hasMetadata = Boolean(description) || (isUploadedByMe && model.status !== "Sample");
   const metadata = hasMetadata ? (
     <>
-      {description ? (
-        <span className="text-sm text-muted-foreground">{description}</span>
-      ) : null}
+      {description ? <span className="text-sm text-muted-foreground">{description}</span> : null}
       {isUploadedByMe && model.status !== "Sample" ? (
         <span className="text-sm text-muted-foreground">
           {model.packageFileSize === undefined
@@ -93,15 +80,11 @@ function getAIModelCardParts(model: AIModelCardModel) {
 }
 
 export function getAIModelLibraryCardContent(model: AIModelCardModel) {
-  const { attributionContent, metadata, thumbnailContent } =
-    getAIModelCardParts(model);
+  const { attributionContent, metadata, thumbnailContent } = getAIModelCardParts(model);
 
   return {
     thumbnail: (
-      <LibraryCardThumbnail
-        className="ms-lib-resource-icon aspect-video w-full"
-        fallbackArtworkKind="ai-model-card"
-      >
+      <LibraryCardThumbnail className="ms-lib-resource-icon aspect-video w-full" fallbackArtworkKind="ai-model-card">
         {thumbnailContent}
       </LibraryCardThumbnail>
     ),
@@ -122,8 +105,7 @@ export function AIModelCardContent({
   titleTrailing?: ReactNode;
   layout?: "stacked" | "picker";
 }) {
-  const { attributionContent, description, metadata, thumbnailContent } =
-    getAIModelCardParts(model);
+  const { attributionContent, description, metadata, thumbnailContent } = getAIModelCardParts(model);
 
   if (layout === "picker") {
     return (
@@ -146,18 +128,12 @@ export function AIModelCardContent({
               </span>
               {titleTrailing}
             </span>
-            {description ? (
-              <span className="truncate text-sm text-muted-foreground">
-                {description}
-              </span>
-            ) : null}
+            {description ? <span className="truncate text-sm text-muted-foreground">{description}</span> : null}
           </span>
         </div>
         <div className="flex min-w-0 items-center justify-between gap-3 border-t border-border px-3 py-2">
           {attributionContent}
-          {model.isReadOnly ? (
-            <Badge size="sm" count="View only" variant="outline" />
-          ) : null}
+          {model.isReadOnly ? <Badge size="sm" count="View only" variant="outline" /> : null}
         </div>
       </div>
     );
@@ -166,18 +142,13 @@ export function AIModelCardContent({
   return (
     <>
       {showThumbnail ? (
-        <LibraryCardThumbnail
-          className="ms-lib-resource-icon aspect-video w-full"
-          fallbackArtworkKind="ai-model-card"
-        >
+        <LibraryCardThumbnail className="ms-lib-resource-icon aspect-video w-full" fallbackArtworkKind="ai-model-card">
           {thumbnailContent}
         </LibraryCardThumbnail>
       ) : null}
       <span className="ms-lib-card-body flex flex-col gap-1 p-3 min-w-0 flex-1">
         <span className="flex min-w-0 items-center gap-2">
-          <span className="min-w-0 flex-1 truncate text-sm font-medium">
-            {model.name}
-          </span>
+          <span className="min-w-0 flex-1 truncate text-sm font-medium">{model.name}</span>
           {titleTrailing}
         </span>
         {metadata}

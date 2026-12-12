@@ -13,13 +13,7 @@ import {
   DialogPortal,
   DialogTitle,
 } from "skytrack-ui/dialog";
-import {
-  FieldControl,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-  FieldRoot,
-} from "skytrack-ui/field";
+import { FieldControl, FieldDescription, FieldError, FieldLabel, FieldRoot } from "skytrack-ui/field";
 import {
   Select,
   SelectIcon,
@@ -39,17 +33,9 @@ import type {
   WorldSourceType,
 } from "@/features/library/database/workspace-resources-store";
 import { RequiredMarker } from "@/ui/components/required-marker";
-import {
-  SourceMissionField,
-  type SourceMissionOption,
-} from "./source-mission-field";
+import { SourceMissionField, type SourceMissionOption } from "./source-mission-field";
 
-const RESOURCE_STATUSES: ResourceStatus[] = [
-  "Sample",
-  "Draft",
-  "Registered",
-  "Archived",
-];
+const RESOURCE_STATUSES: ResourceStatus[] = ["Sample", "Draft", "Registered", "Archived"];
 const WORLD_SOURCE_TYPES: { value: WorldSourceType; label: string }[] = [
   { value: "none", label: "No source yet" },
   { value: "mission", label: "Saved 2D mission" },
@@ -72,10 +58,7 @@ function TextField({
   error?: string;
 }) {
   return (
-    <FieldRoot
-      className="ms-field flex flex-col gap-1"
-      invalid={Boolean(error)}
-    >
+    <FieldRoot className="ms-field flex flex-col gap-1" invalid={Boolean(error)}>
       <FieldLabel>
         {label}
         {required ? (
@@ -96,13 +79,7 @@ function TextField({
   );
 }
 
-function StatusField({
-  value,
-  onChange,
-}: {
-  value: ResourceStatus;
-  onChange: (value: ResourceStatus) => void;
-}) {
+function StatusField({ value, onChange }: { value: ResourceStatus; onChange: (value: ResourceStatus) => void }) {
   return (
     <FieldRoot className="ms-field flex flex-col gap-1">
       <FieldLabel>Status</FieldLabel>
@@ -112,9 +89,7 @@ function StatusField({
           label: status,
         }))}
         value={value}
-        onValueChange={(next: unknown) =>
-          onChange(String(next) as ResourceStatus)
-        }
+        onValueChange={(next: unknown) => onChange(String(next) as ResourceStatus)}
       >
         <SelectTrigger>
           <SelectValue />
@@ -154,11 +129,7 @@ export function WorldProfileDialog({
   sourceMissions: SourceMissionOption[];
   onClose: () => void;
   onSave: (profile: WorkspaceWorldRecord) => void;
-  onImportWorld: (
-    profile: WorkspaceWorldRecord,
-    file: File,
-    mode: "create" | "edit",
-  ) => Promise<void>;
+  onImportWorld: (profile: WorkspaceWorldRecord, file: File, mode: "create" | "edit") => Promise<void>;
 }) {
   const [draft, setDraft] = useState<WorkspaceWorldRecord | null>(profile);
   const [error, setError] = useState("");
@@ -190,12 +161,9 @@ export function WorldProfileDialog({
       const hasSource =
         draft.sourceType === "mission"
           ? Boolean(draft.sourceMissionId)
-          : draft.sourceType === "flight-reference" &&
-            Boolean(draft.sourceFlightReference.trim());
+          : draft.sourceType === "flight-reference" && Boolean(draft.sourceFlightReference.trim());
       if (!hasSource || !draft.reconstructionReference.trim()) {
-        setError(
-          "A registered World needs a source 2D mission or flight reference and a reconstruction reference.",
-        );
+        setError("A registered World needs a source 2D mission or flight reference and a reconstruction reference.");
         return;
       }
     }
@@ -230,32 +198,22 @@ export function WorldProfileDialog({
         <DialogBackdrop />
         <DialogPopup
           className=" sm:max-w-[760px] max-h-[min(90dvh,100%)] flex flex-col overflow-hidden"
-          aria-label={
-            mode === "create"
-              ? "Add World"
-              : `Edit ${profile?.name ?? draft.name}`
-          }
+          aria-label={mode === "create" ? "Add World" : `Edit ${profile?.name ?? draft.name}`}
         >
           <DialogHeader>
             <DialogTitle className="heading">
-              {mode === "create"
-                ? "Add World"
-                : `Edit ${profile?.name ?? draft.name}`}
+              {mode === "create" ? "Add World" : `Edit ${profile?.name ?? draft.name}`}
             </DialogTitle>
             <DialogDescription>
-              Manage the source mission, location, and 3D reconstruction for
-              this World.
+              Manage the source mission, location, and 3D reconstruction for this World.
             </DialogDescription>
           </DialogHeader>
           <div className="ms-drone-dialog-body flex flex-col gap-6 min-h-0 overflow-auto [@media_(max-width:_45rem)]:pt-1 [@media_(max-width:_45rem)]:px-3.5 [@media_(max-width:_45rem)]:pb-2 flex-1">
             <section className="ms-drone-form-section flex flex-col gap-3">
               <div className="ms-drone-section-heading flex flex-col gap-0.75">
-                <h2 className="heading m-0 text-sm font-semibold">
-                  World details
-                </h2>
+                <h2 className="heading m-0 text-sm font-semibold">World details</h2>
                 <p className="m-0 text-muted-foreground text-xs leading-[1.5]">
-                  Add the source mission and reconstruction reference for this
-                  World.
+                  Add the source mission and reconstruction reference for this World.
                 </p>
               </div>
               <div className="ms-drone-form-grid grid grid-cols-2 gap-3 [@media_(max-width:_45rem)]:grid-cols-[minmax(0,1fr)]">
@@ -276,10 +234,7 @@ export function WorldProfileDialog({
                   onChange={(location) => patch({ location })}
                   placeholder="Optional location"
                 />
-                <StatusField
-                  value={draft.status}
-                  onChange={(status) => patch({ status })}
-                />
+                <StatusField value={draft.status} onChange={(status) => patch({ status })} />
                 <FieldRoot className="ms-field flex flex-col gap-1">
                   <FieldLabel>Source</FieldLabel>
                   <Select<WorldSourceType>
@@ -299,18 +254,11 @@ export function WorldProfileDialog({
                       <SelectIcon />
                     </SelectTrigger>
                     <SelectPortal>
-                      <SelectPositioner
-                        side="bottom"
-                        align="start"
-                        sideOffset={4}
-                      >
+                      <SelectPositioner side="bottom" align="start" sideOffset={4}>
                         <SelectPopup>
                           <SelectList>
                             {WORLD_SOURCE_TYPES.map((source) => (
-                              <SelectItem
-                                key={source.value}
-                                value={source.value}
-                              >
+                              <SelectItem key={source.value} value={source.value}>
                                 <SelectItemIndicator />
                                 <SelectItemText>{source.label}</SelectItemText>
                               </SelectItem>
@@ -325,27 +273,21 @@ export function WorldProfileDialog({
                   <SourceMissionField
                     missions={sourceMissions}
                     value={draft.sourceMissionId}
-                    onChange={(sourceMissionId, sourceMissionLabel) =>
-                      patch({ sourceMissionId, sourceMissionLabel })
-                    }
+                    onChange={(sourceMissionId, sourceMissionLabel) => patch({ sourceMissionId, sourceMissionLabel })}
                   />
                 ) : null}
                 {draft.sourceType === "flight-reference" ? (
                   <TextField
                     label="Flight reference"
                     value={draft.sourceFlightReference}
-                    onChange={(sourceFlightReference) =>
-                      patch({ sourceFlightReference })
-                    }
+                    onChange={(sourceFlightReference) => patch({ sourceFlightReference })}
                     placeholder="User-entered flight or mission reference"
                   />
                 ) : null}
                 <TextField
                   label="3D reconstruction reference"
                   value={draft.reconstructionReference}
-                  onChange={(reconstructionReference) =>
-                    patch({ reconstructionReference })
-                  }
+                  onChange={(reconstructionReference) => patch({ reconstructionReference })}
                   placeholder="URL or storage path; reference only"
                 />
                 <FieldRoot
@@ -364,9 +306,7 @@ export function WorldProfileDialog({
                   {mode === "edit" && draft.glbFileName ? (
                     <FieldDescription>
                       Current file: {draft.glbFileName}
-                      {draft.glbFileSize
-                        ? ` · ${formatMegabytes(draft.glbFileSize, 1000)}`
-                        : ""}
+                      {draft.glbFileSize ? ` · ${formatMegabytes(draft.glbFileSize, 1000)}` : ""}
                     </FieldDescription>
                   ) : null}
                   <Dropzone
@@ -430,9 +370,7 @@ export function WorldProfileDialog({
                         : `Saving will add ${worldFile.name} to this World.`}
                     </FieldDescription>
                   ) : null}
-                  {fileError ? (
-                    <FieldError match={true}>{fileError}</FieldError>
-                  ) : null}
+                  {fileError ? <FieldError match={true}>{fileError}</FieldError> : null}
                 </FieldRoot>
                 <div className="ms-resource-note m-0 text-muted-foreground text-xs leading-[1.5] col-span-full py-2.5 px-3 border border-border rounded-(--radius) bg-(--muted) ms-drone-form-wide col-span-full [@media_(max-width:_45rem)]:col-auto">
                   {mode === "create"
@@ -458,11 +396,7 @@ export function WorldProfileDialog({
             ) : null}
           </div>
           <DialogFooter className="flex-row flex-wrap items-center justify-end">
-            <DialogClose
-              disabled={submitting}
-              className="w-auto flex-[0_0_auto]"
-              size="default"
-            >
+            <DialogClose disabled={submitting} className="w-auto flex-[0_0_auto]" size="default">
               Cancel
             </DialogClose>
             <Button

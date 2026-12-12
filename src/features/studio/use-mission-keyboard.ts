@@ -1,10 +1,4 @@
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  type Dispatch,
-  type SetStateAction,
-} from "react";
+import { useEffect, useLayoutEffect, useRef, type Dispatch, type SetStateAction } from "react";
 import {
   isValidRing,
   type EnuPoint,
@@ -17,9 +11,7 @@ import type { MissionSceneHandle } from "@/features/scene/mission-scene";
 type Stage = "design" | "simulation";
 type AppTab = "plan" | "fly" | "report";
 type PendingPoint = EnuPoint & { z?: number };
-type SimulationController = ReturnType<
-  typeof import("@/features/simulation/simulation").useSimulation
->;
+type SimulationController = ReturnType<typeof import("@/features/simulation/simulation").useSimulation>;
 
 export type EscapeCaptureAction = "continue" | "cancel-drawing" | "cancel-edit";
 
@@ -75,10 +67,7 @@ interface KeyboardActions {
   undo: () => void;
 }
 
-export function useMissionKeyboard(
-  state: KeyboardState,
-  actions: KeyboardActions,
-) {
+export function useMissionKeyboard(state: KeyboardState, actions: KeyboardActions) {
   const latest = useRef({ state, actions });
   useLayoutEffect(() => {
     latest.current = { state, actions };
@@ -98,10 +87,7 @@ export function useMissionKeyboard(
       const overlayOpen =
         !!target?.closest(
           '[role="dialog"], [role="menu"], [role="listbox"], [role="option"], [role="combobox"], [data-slot="dialog-popup"], [data-slot="popover-popup"]',
-        ) ||
-        !!document.querySelector(
-          '[role="dialog"], [role="menu"], [role="listbox"]',
-        );
+        ) || !!document.querySelector('[role="dialog"], [role="menu"], [role="listbox"]');
       const action = resolveEscapeCaptureAction({
         typing,
         overlayOpen,
@@ -135,11 +121,13 @@ export function useMissionKeyboard(
       const canCommitDraft =
         current.tool === "route"
           ? current.pending.length >= 2
-          : (current.tool === "area" || current.tool === "avoid" || current.tool === "inclusion" || current.tool === "noLanding") &&
+          : (current.tool === "area" ||
+                current.tool === "avoid" ||
+                current.tool === "inclusion" ||
+                current.tool === "noLanding") &&
               current.pendingShape === "polygon"
             ? current.pending.length >= 3 && isValidRing(current.pending)
-            : (current.tool === "area" || current.tool === "avoid") &&
-                current.pendingShape === "cylinder"
+            : (current.tool === "area" || current.tool === "avoid") && current.pendingShape === "cylinder"
               ? current.pending.length === 1 &&
                 !!current.draftCursor &&
                 Math.hypot(
@@ -169,10 +157,7 @@ export function useMissionKeyboard(
         canCommitDraft
       ) {
         event.preventDefault();
-        if (
-          (current.tool === "area" || current.tool === "avoid") &&
-          current.pendingShape === "cylinder"
-        )
+        if ((current.tool === "area" || current.tool === "avoid") && current.pendingShape === "cylinder")
           commands.closePendingShape();
         else commands.finishPending();
         return;
@@ -231,9 +216,7 @@ export function useMissionKeyboard(
             commands.setPendingShape("polygon");
             commands.setDraftCursor(null);
             commands.setCloseDraftAtStart(false);
-            commands.say(
-              "Area tool — click the scene to add polygon vertices, or choose Cylinder.",
-            );
+            commands.say("Area tool — click the scene to add polygon vertices, or choose Cylinder.");
           }
           break;
         case "h":
@@ -243,9 +226,7 @@ export function useMissionKeyboard(
             commands.setPending([]);
             commands.setDraftCursor(null);
             commands.setCloseDraftAtStart(false);
-            commands.say(
-              "Home tool — click the scene to place the drone Home point.",
-            );
+            commands.say("Home tool — click the scene to place the drone Home point.");
           }
           break;
         case "r":
@@ -266,23 +247,17 @@ export function useMissionKeyboard(
             commands.setPendingShape("polygon");
             commands.setDraftCursor(null);
             commands.setCloseDraftAtStart(false);
-            commands.say(
-              "Avoid-zone tool — click the scene to add polygon vertices, or choose Cylinder.",
-            );
+            commands.say("Avoid-zone tool — click the scene to add polygon vertices, or choose Cylinder.");
           }
           break;
         case "c":
         case "C":
-          if (current.stage === "design")
-            commands.openCodeView(!current.codeView);
+          if (current.stage === "design") commands.openCodeView(!current.codeView);
           break;
         case " ":
           if (current.stage === "simulation" && current.hasPlan) {
             event.preventDefault();
-            if (
-              current.sim.status === "running" ||
-              current.sim.status === "paused"
-            ) {
+            if (current.sim.status === "running" || current.sim.status === "paused") {
               current.sim.abort();
               commands.say("Simulation aborted — design preserved.");
             } else if (current.sim.status === "idle") {
@@ -321,9 +296,7 @@ export function useMissionKeyboard(
               commands.setSimTab("console");
               commands.say("Console tab.");
             } else {
-              commands.say(
-                "Console needs Code mode — enable Code view in Design first.",
-              );
+              commands.say("Console needs Code mode — enable Code view in Design first.");
             }
           }
           break;
@@ -331,11 +304,7 @@ export function useMissionKeyboard(
         case "V":
           if (current.stage === "simulation") {
             commands.setLidarOn((value) => !value);
-            commands.say(
-              current.lidarOn
-                ? "LiDAR preview hidden."
-                : "LiDAR preview shown.",
-            );
+            commands.say(current.lidarOn ? "LiDAR preview hidden." : "LiDAR preview shown.");
           }
           break;
         case "+":
@@ -352,12 +321,9 @@ export function useMissionKeyboard(
           break;
         case "f":
         case "F":
-          if (current.stage === "simulation")
-            current.sceneRef.current?.focusVehicle();
+          if (current.stage === "simulation") current.sceneRef.current?.focusVehicle();
           else if (current.selection?.kind === "waypoint") {
-            const waypoint = current.mission.waypoints.find(
-              (item) => item.id === current.selection?.id,
-            );
+            const waypoint = current.mission.waypoints.find((item) => item.id === current.selection?.id);
             if (waypoint) current.sceneRef.current?.focusPoint(waypoint);
             else current.sceneRef.current?.focusVehicle();
           } else {

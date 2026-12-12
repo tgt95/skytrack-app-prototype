@@ -19,15 +19,9 @@ import {
 import { Tabs, TabsList, TabsTab } from "skytrack-ui/tabs";
 import { WORLDS } from "@/domain/mission-model";
 import type { MissionMapSceneLayer } from "@/domain/mission-model";
-import type {
-  MapDataFileRecord,
-  MapTerrainLayer,
-} from "@/features/map-data/map-data";
+import type { MapDataFileRecord, MapTerrainLayer } from "@/features/map-data/map-data";
 import type { WorkspaceDroneProfile } from "./database/drone-store";
-import type {
-  WorkspaceMapDatasetRecord,
-  WorkspaceWorldRecord,
-} from "./database/workspace-resources-store";
+import type { WorkspaceMapDatasetRecord, WorkspaceWorldRecord } from "./database/workspace-resources-store";
 import { DroneStep } from "./create-wizard/drone-step";
 import { GeneralStep } from "./create-wizard/general-step";
 import { WorldStep } from "./create-wizard/world-step";
@@ -56,16 +50,8 @@ function Stepper({ step }: { step: 1 | 2 | 3 }) {
       {STEPS.map((label, i) => {
         const n = (i + 1) as 1 | 2 | 3;
         return (
-          <span
-            key={label}
-            className=" flex items-center flex-[0_0_auto]"
-            data-testid="ms-wizard-step-slot"
-          >
-            <TabsTab
-              value={String(n)}
-              disabled={n > step}
-              aria-label={`Step ${n}: ${label}`}
-            >
+          <span key={label} className=" flex items-center flex-[0_0_auto]" data-testid="ms-wizard-step-slot">
+            <TabsTab value={String(n)} disabled={n > step} aria-label={`Step ${n}: ${label}`}>
               <span
                 className="inline-flex size-4.5 items-center justify-center rounded-full bg-muted text-[0.6875rem] font-bold text-muted-foreground data-[active]:bg-primary data-[active]:text-primary-foreground"
                 data-active={n === step ? "" : undefined}
@@ -108,16 +94,10 @@ export default function CreateMissionWizard({
   drones: WorkspaceDroneProfile[];
   worlds: WorkspaceWorldRecord[];
   mapDatasets: WorkspaceMapDatasetRecord[];
-  onImportMapData: (
-    name: string,
-    files: MapDataFileRecord[],
-  ) => Promise<WorkspaceMapDatasetRecord>;
+  onImportMapData: (name: string, files: MapDataFileRecord[]) => Promise<WorkspaceMapDatasetRecord>;
   initialProjectId: string;
   initialTitle: string;
-  onImportWorld: (
-    file: File,
-    worldName?: string,
-  ) => Promise<WorkspaceWorldRecord>;
+  onImportWorld: (file: File, worldName?: string) => Promise<WorkspaceWorldRecord>;
   onClose: () => void;
   onSubmit: (result: WizardResult) => void;
 }) {
@@ -125,15 +105,10 @@ export default function CreateMissionWizard({
   const [title, setTitle] = useState(initialTitle);
   const [projectId, setProjectId] = useState(initialProjectId);
   const [worldType, setWorldType] = useState<"2D" | "3D">("2D");
-  const [terrainLayer, setTerrainLayer] = useState<MapTerrainLayer | null>(
-    null,
-  );
-  const [mapSceneLayer, setMapSceneLayer] =
-    useState<MissionMapSceneLayer | null>(null);
+  const [terrainLayer, setTerrainLayer] = useState<MapTerrainLayer | null>(null);
+  const [mapSceneLayer, setMapSceneLayer] = useState<MissionMapSceneLayer | null>(null);
   const [importingWorld, setImportingWorld] = useState(false);
-  const [worldImportMessage, setWorldImportMessage] = useState<string | null>(
-    null,
-  );
+  const [worldImportMessage, setWorldImportMessage] = useState<string | null>(null);
   const [world, setWorld] = useState<string>(WORLDS[0]);
   const [worldId, setWorldId] = useState("");
   const [droneId, setDroneId] = useState<string>(drones[0]?.id ?? "");
@@ -147,8 +122,7 @@ export default function CreateMissionWizard({
       (worldProfile.status === "Draft" && Boolean(worldProfile.glbAssetId)),
   );
   const canNext = title.trim() !== "" && projectId !== "";
-  const canLeaveWorld =
-    !importingWorld && (worldType === "2D" || worldId !== "");
+  const canLeaveWorld = !importingWorld && (worldType === "2D" || worldId !== "");
   const goNext = () => {
     if (step === 1 && canNext) setStep(2);
     else if (step === 2 && canLeaveWorld) setStep(3);
@@ -164,8 +138,7 @@ export default function CreateMissionWizard({
       setWorldId("");
       return;
     }
-    const selected =
-      worldsForType.find((item) => item.id === worldId) ?? worldsForType[0];
+    const selected = worldsForType.find((item) => item.id === worldId) ?? worldsForType[0];
     setWorld(selected?.name ?? "");
     setWorldId(selected?.id ?? "");
   };
@@ -211,10 +184,7 @@ export default function CreateMissionWizard({
     >
       <DialogPortal>
         <DialogBackdrop />
-        <DialogPopup
-          aria-label="Create mission"
-          className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden"
-        >
+        <DialogPopup aria-label="Create mission" className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden">
           <DialogHeader className="shrink-0">
             <DialogTitle>Create mission</DialogTitle>
           </DialogHeader>
@@ -222,11 +192,7 @@ export default function CreateMissionWizard({
             value={String(step)}
             onValueChange={(value) => {
               const nextStep = Number(value);
-              if (
-                Number.isInteger(nextStep) &&
-                nextStep >= 1 &&
-                nextStep < step
-              ) {
+              if (Number.isInteger(nextStep) && nextStep >= 1 && nextStep < step) {
                 setStep(nextStep as 1 | 2 | 3);
               }
             }}
@@ -262,35 +228,17 @@ export default function CreateMissionWizard({
               mapDatasets={mapDatasets}
               onImportMapData={onImportMapData}
             />
-            <DroneStep
-              drones={drones}
-              droneId={droneId}
-              onDroneSelect={setDroneId}
-            />
+            <DroneStep drones={drones} droneId={droneId} onDroneSelect={setDroneId} />
           </Tabs>
-          <DialogFooter
-            className="flex-row flex-wrap items-center justify-end shrink-0"
-            data-testid="ms-wizard-footer"
-          >
-            <span
-              className="mr-auto flex items-center gap-2"
-              data-testid="ms-wizard-footer-start"
-            >
+          <DialogFooter className="flex-row flex-wrap items-center justify-end shrink-0" data-testid="ms-wizard-footer">
+            <span className="mr-auto flex items-center gap-2" data-testid="ms-wizard-footer-start">
               {step > 1 ? (
-                <Button
-                  variant="secondary"
-                  onClick={goBack}
-                  aria-label={`Back to step ${step - 1}`}
-                  size="default"
-                >
+                <Button variant="secondary" onClick={goBack} aria-label={`Back to step ${step - 1}`} size="default">
                   <ArrowLeftIcon aria-hidden="true" /> Back
                 </Button>
               ) : null}
             </span>
-            <span
-              className="flex items-center gap-2"
-              data-testid="ms-wizard-footer-end"
-            >
+            <span className="flex items-center gap-2" data-testid="ms-wizard-footer-end">
               <DialogClose variant="secondary" size="default">
                 Cancel
               </DialogClose>
@@ -304,12 +252,7 @@ export default function CreateMissionWizard({
                   Next
                 </Button>
               ) : (
-                <Button
-                  variant="default"
-                  disabled={!canNext || !selectedDrone}
-                  onClick={doCreate}
-                  size="default"
-                >
+                <Button variant="default" disabled={!canNext || !selectedDrone} onClick={doCreate} size="default">
                   Create mission
                 </Button>
               )}

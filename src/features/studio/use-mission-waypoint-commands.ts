@@ -39,8 +39,7 @@ export function useMissionWaypointCommands({
       const routes = getMissionRoutes(mission);
       const routeId = requestedRouteId ?? routes[0]?.id ?? "route-1";
       const route = routes.find((item) => item.id === routeId);
-      const isFirstRouteWaypoint =
-        getMissionRouteWaypoints(mission, routeId).length === 0;
+      const isFirstRouteWaypoint = getMissionRouteWaypoints(mission, routeId).length === 0;
       const nextRoutes = route
         ? mission.routes?.length
           ? mission.routes
@@ -60,11 +59,7 @@ export function useMissionWaypointCommands({
         y: Math.round(p.y * 10) / 10,
         z: mission.takeoffAltM,
         actions: route?.reconnaissance?.enabled
-          ? createReconCaptureActions(
-              uid,
-              route.reconnaissance.gimbalPitchDeg,
-              isFirstRouteWaypoint,
-            )
+          ? createReconCaptureActions(uid, route.reconnaissance.gimbalPitchDeg, isFirstRouteWaypoint)
           : [],
         routeId,
       };
@@ -95,18 +90,11 @@ export function useMissionWaypointCommands({
         mission.waypoints[beforeIndex]?.routeId ??
         mission.waypoints[beforeIndex - 1]?.routeId ??
         getMissionRoutes(mission)[0]?.id;
-      const routeSettings = getMissionRoutes(mission).find(
-        (route) => route.id === routeId,
-      )?.reconnaissance;
-      const isFirstRouteWaypoint =
-        getMissionRouteWaypoints(mission, routeId ?? "").length === 0;
+      const routeSettings = getMissionRoutes(mission).find((route) => route.id === routeId)?.reconnaissance;
+      const isFirstRouteWaypoint = getMissionRouteWaypoints(mission, routeId ?? "").length === 0;
       const routeReconEnabled = routeSettings?.enabled;
       const actions = routeReconEnabled
-        ? createReconCaptureActions(
-            uid,
-            routeSettings?.gimbalPitchDeg ?? -90,
-            isFirstRouteWaypoint,
-          )
+        ? createReconCaptureActions(uid, routeSettings?.gimbalPitchDeg ?? -90, isFirstRouteWaypoint)
         : [];
       const wp = {
         id: uid("wp"),
@@ -118,15 +106,8 @@ export function useMissionWaypointCommands({
         ...(routeId ? { routeId } : {}),
       };
       const waypoints = [...mission.waypoints];
-      waypoints.splice(
-        Math.max(0, Math.min(beforeIndex, waypoints.length)),
-        0,
-        wp,
-      );
-      const out = refreshAvoidDetours(
-        { ...mission, waypoints: renumber(waypoints) },
-        mission,
-      );
+      waypoints.splice(Math.max(0, Math.min(beforeIndex, waypoints.length)), 0, wp);
+      const out = refreshAvoidDetours({ ...mission, waypoints: renumber(waypoints) }, mission);
       commit(out, `Waypoint inserted into route.${detourNote(out)}`);
       setSelection({ kind: "waypoint", id: wp.id });
     },
@@ -149,13 +130,10 @@ export function useMissionWaypointCommands({
           (waypoint) =>
             !waypoint.generatedByArea &&
             !waypoint.generatedByAvoid &&
-            (waypoint.routeId === routeId ||
-              (!waypoint.routeId && routes[0]?.id === routeId)),
+            (waypoint.routeId === routeId || (!waypoint.routeId && routes[0]?.id === routeId)),
         );
       const removeEmptyRoute = routeId !== undefined && !routeStillHasWaypoints;
-      const nextRoutes = removeEmptyRoute
-        ? routes.filter((route) => route.id !== routeId)
-        : routes;
+      const nextRoutes = removeEmptyRoute ? routes.filter((route) => route.id !== routeId) : routes;
       const out = refreshAvoidDetours(
         {
           ...mission,
@@ -186,9 +164,7 @@ export function useMissionWaypointCommands({
           ? {
               ...w,
               z: roundedValue,
-              ...(w.generatedByArea || w.generatedByAvoid
-                ? { altitudeOverrideM: roundedValue }
-                : {}),
+              ...(w.generatedByArea || w.generatedByAvoid ? { altitudeOverrideM: roundedValue } : {}),
             }
           : w,
       );
@@ -207,14 +183,8 @@ export function useMissionWaypointCommands({
     (id: string, x: number, y: number) => {
       const wp = mission.waypoints.find((w) => w.id === id);
       if (!wp || wp.generatedByArea || wp.generatedByAvoid) return;
-      const nx =
-        Math.round(
-          Math.max(-2000, Math.min(2000, Number.isFinite(x) ? x : wp.x)) * 10,
-        ) / 10;
-      const ny =
-        Math.round(
-          Math.max(-2000, Math.min(2000, Number.isFinite(y) ? y : wp.y)) * 10,
-        ) / 10;
+      const nx = Math.round(Math.max(-2000, Math.min(2000, Number.isFinite(x) ? x : wp.x)) * 10) / 10;
+      const ny = Math.round(Math.max(-2000, Math.min(2000, Number.isFinite(y) ? y : wp.y)) * 10) / 10;
       // No-op drag (released where it started): keep selection, no history.
       if (nx === wp.x && ny === wp.y) {
         setSelection({ kind: "waypoint", id });
@@ -223,9 +193,7 @@ export function useMissionWaypointCommands({
       const out = refreshAvoidDetours(
         {
           ...mission,
-          waypoints: mission.waypoints.map((w) =>
-            w.id === id ? { ...w, x: nx, y: ny } : w,
-          ),
+          waypoints: mission.waypoints.map((w) => (w.id === id ? { ...w, x: nx, y: ny } : w)),
         },
         mission,
       );
@@ -246,10 +214,7 @@ export function useMissionWaypointCommands({
       const list = [...mission.waypoints];
       const [moved] = list.splice(idx, 1);
       list.splice(j, 0, moved);
-      const out = refreshAvoidDetours(
-        { ...mission, waypoints: renumber(list) },
-        mission,
-      );
+      const out = refreshAvoidDetours({ ...mission, waypoints: renumber(list) }, mission);
       commit(out, `Waypoint moved to position ${j + 1}.${detourNote(out)}`);
       setSelection({ kind: "waypoint", id });
     },
@@ -262,10 +227,7 @@ export function useMissionWaypointCommands({
       if (list === mission.waypoints) return;
       const out = refreshAvoidDetours({ ...mission, waypoints: list }, mission);
       const position = list.findIndex((w) => w.id === id) + 1;
-      commit(
-        out,
-        `Waypoint reordered to position ${position} of ${list.length}.${detourNote(out)}`,
-      );
+      commit(out, `Waypoint reordered to position ${position} of ${list.length}.${detourNote(out)}`);
       setSelection({ kind: "waypoint", id });
     },
     [commit, detourNote, mission],
@@ -279,12 +241,8 @@ export function useMissionWaypointCommands({
       toActionId?: string,
       position: "before" | "after" = "after",
     ) => {
-      const sourceWaypoint = mission.waypoints.find(
-        (waypoint) => waypoint.id === fromWpId,
-      );
-      const targetWaypoint = mission.waypoints.find(
-        (waypoint) => waypoint.id === toWpId,
-      );
+      const sourceWaypoint = mission.waypoints.find((waypoint) => waypoint.id === fromWpId);
+      const targetWaypoint = mission.waypoints.find((waypoint) => waypoint.id === toWpId);
       if (!sourceWaypoint || !targetWaypoint) return;
       const routes = getMissionRoutes(mission);
       const sourceRouteId = sourceWaypoint.routeId ?? routes[0]?.id;
@@ -292,20 +250,15 @@ export function useMissionWaypointCommands({
       if (sourceRouteId !== targetRouteId) return;
 
       const sourceActions = [...sourceWaypoint.actions];
-      const sourceIndex = sourceActions.findIndex(
-        (action) => action.id === actionId,
-      );
+      const sourceIndex = sourceActions.findIndex((action) => action.id === actionId);
       if (sourceIndex < 0) return;
       const [movingAction] = sourceActions.splice(sourceIndex, 1);
-      const targetActions =
-        fromWpId === toWpId ? sourceActions : [...targetWaypoint.actions];
+      const targetActions = fromWpId === toWpId ? sourceActions : [...targetWaypoint.actions];
       let insertionIndex = targetActions.length;
 
       if (toActionId) {
         if (toActionId === actionId) return;
-        insertionIndex = targetActions.findIndex(
-          (action) => action.id === toActionId,
-        );
+        insertionIndex = targetActions.findIndex((action) => action.id === toActionId);
         if (insertionIndex < 0) return;
         if (position === "after") insertionIndex += 1;
       }
@@ -313,25 +266,17 @@ export function useMissionWaypointCommands({
 
       if (
         fromWpId === toWpId &&
-        sourceWaypoint.actions.every(
-          (action, index) => action.id === targetActions[index]?.id,
-        )
+        sourceWaypoint.actions.every((action, index) => action.id === targetActions[index]?.id)
       )
         return;
 
       const waypoints = mission.waypoints.map((waypoint) => {
-        if (fromWpId === toWpId && waypoint.id === fromWpId)
-          return { ...waypoint, actions: targetActions };
-        if (waypoint.id === fromWpId)
-          return { ...waypoint, actions: sourceActions };
-        if (waypoint.id === toWpId)
-          return { ...waypoint, actions: targetActions };
+        if (fromWpId === toWpId && waypoint.id === fromWpId) return { ...waypoint, actions: targetActions };
+        if (waypoint.id === fromWpId) return { ...waypoint, actions: sourceActions };
+        if (waypoint.id === toWpId) return { ...waypoint, actions: targetActions };
         return waypoint;
       });
-      commit(
-        { ...mission, waypoints },
-        `${movingAction.label} moved to waypoint ${targetWaypoint.seq}.`,
-      );
+      commit({ ...mission, waypoints }, `${movingAction.label} moved to waypoint ${targetWaypoint.seq}.`);
     },
     [commit, mission],
   );
@@ -342,9 +287,7 @@ export function useMissionWaypointCommands({
         {
           ...mission,
           waypoints: mission.waypoints.map((w) =>
-            w.id === wpId
-              ? { ...w, actions: w.actions.filter((a) => a.id !== actionId) }
-              : w,
+            w.id === wpId ? { ...w, actions: w.actions.filter((a) => a.id !== actionId) } : w,
           ),
         },
         "Action removed.",
@@ -361,14 +304,11 @@ export function useMissionWaypointCommands({
         (w) =>
           !w.generatedByArea &&
           !w.generatedByAvoid &&
-          (w.routeId === targetRouteId ||
-            (!w.routeId && targetRouteId === routes[0]?.id)),
+          (w.routeId === targetRouteId || (!w.routeId && targetRouteId === routes[0]?.id)),
       );
       const lastWp = routeWps[routeWps.length - 1];
       const anchor = getMissionStart(mission);
-      const basePos = lastWp
-        ? { x: lastWp.x + 5, y: lastWp.y + 5 }
-        : { x: anchor.x + 5, y: anchor.y + 5 };
+      const basePos = lastWp ? { x: lastWp.x + 5, y: lastWp.y + 5 } : { x: anchor.x + 5, y: anchor.y + 5 };
       addWaypointAt(basePos, targetRouteId);
     },
     [addWaypointAt, mission],
@@ -413,9 +353,7 @@ export function useMissionWaypointCommands({
               id: uid("act"),
               kind,
               label: actionLabel(kind),
-              ...(kind === "gimbal-angle"
-                ? { gimbalRollDeg: 0, gimbalPitchDeg: 0, gimbalYawDeg: 0 }
-                : {}),
+              ...(kind === "gimbal-angle" ? { gimbalRollDeg: 0, gimbalPitchDeg: 0, gimbalYawDeg: 0 } : {}),
             });
             return { ...w, actions };
           }),

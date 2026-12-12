@@ -3,14 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAddressSearch } from "@/features/search/use-address-search";
 import { PYTHON_SAMPLE } from "@/features/design/panels/python-editor";
-import {
-  DEFAULT_RECON_FLIGHT_SETTINGS,
-  type StudioMission,
-} from "@/domain/mission-model";
-import {
-  useMissionHistoryActions,
-  useStudioDocumentState,
-} from "@/features/studio/use-studio-document";
+import { DEFAULT_RECON_FLIGHT_SETTINGS, type StudioMission } from "@/domain/mission-model";
+import { useMissionHistoryActions, useStudioDocumentState } from "@/features/studio/use-studio-document";
 import { useMissionKeyboard } from "@/features/studio/use-mission-keyboard";
 import { useDrawingSession } from "@/features/studio/use-drawing-session";
 import { useMissionCommands } from "@/features/studio/use-mission-commands";
@@ -33,21 +27,14 @@ import { AccountMenuDialogs } from "@/features/library/dialogs/account-menu-dial
 import { useLibraryAccountSettings } from "@/features/library/account/use-library-account-settings.ts";
 import { useWorkspaceResources } from "@/features/library/workspace/use-workspace-resources.ts";
 import { useAIModelAccess } from "@/features/library/workspace/use-ai-model-access";
-import {
-  getWorkspace,
-  readActiveWorkspaceId,
-} from "@/features/library/workspace/workspace-data.ts";
+import { getWorkspace, readActiveWorkspaceId } from "@/features/library/workspace/workspace-data.ts";
 import { useMissionViewUrlSync } from "@/features/studio/use-mission-view-url-sync";
 import { useStudioSimulationEventFocus } from "@/features/studio/use-studio-simulation-event-focus";
 
 export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
   const [importAIModelOpen, setImportAIModelOpen] = useState(false);
-  const createAIModelId = useCallback(
-    (prefix: string) => `${prefix}-${crypto.randomUUID()}`,
-    [],
-  );
-  const { mission, past, future, missionRef, dispatchDocument, dirty } =
-    useStudioDocumentState();
+  const createAIModelId = useCallback((prefix: string) => `${prefix}-${crypto.randomUUID()}`, []);
+  const { mission, past, future, missionRef, dispatchDocument, dirty } = useStudioDocumentState();
   const uiState = useStudioUiState();
   const accountSettings = useLibraryAccountSettings(uiState.say);
   const activeWorkspace = getWorkspace(readActiveWorkspaceId());
@@ -61,8 +48,7 @@ export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
     createId: createAIModelId,
     onAnnounce: uiState.say,
   });
-  const { skytrackAIModels, workspaceAIModels, uploadedAIModels } =
-    modelResources;
+  const { skytrackAIModels, workspaceAIModels, uploadedAIModels } = modelResources;
   const aiModels = useAIModelAccess(
     [...skytrackAIModels, ...workspaceAIModels, ...uploadedAIModels],
     activeWorkspace.role === "Admin",
@@ -124,13 +110,9 @@ export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
      2.0. Draft-only state — moving it never mutates the saved mission; only
      finishPending reads it for newly drawn geometry. */
   const photogrammetryAreaAltitudeM =
-    mission.worldType === "2D"
-      ? DEFAULT_RECON_FLIGHT_SETTINGS.altitudeM
-      : drawingAltM;
+    mission.worldType === "2D" ? DEFAULT_RECON_FLIGHT_SETTINGS.altitudeM : drawingAltM;
   const sceneDrawingAltitudeM =
-    tool === "area" && mission.worldType === "2D"
-      ? photogrammetryAreaAltitudeM
-      : drawingAltM;
+    tool === "area" && mission.worldType === "2D" ? photogrammetryAreaAltitudeM : drawingAltM;
   const panelPreviewBaseRef = useRef<StudioMission | null>(null);
   const simResetRef = useRef<{ reset: () => void } | null>(null);
   const routing = useStudioRouting({
@@ -184,11 +166,7 @@ export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
     route,
   });
 
-  const simulation = useStudioSimulationModel(
-    mission,
-    sceneReadiness,
-    settings,
-  );
+  const simulation = useStudioSimulationModel(mission, sceneReadiness, settings);
   const { issues, gate, plan, sim } = simulation;
   const { commit, undo, redo } = useMissionHistoryActions({
     mission,
@@ -235,14 +213,10 @@ export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
     navigateRoute({
       kind: "library",
       section: "projects",
-      ...(libraryEntry
-        ? { workspaceSlug: getWorkspace(libraryEntry.workspaceId).slug }
-        : {}),
+      ...(libraryEntry ? { workspaceSlug: getWorkspace(libraryEntry.workspaceId).slug } : {}),
       ...(libraryEntry?.projectId ? { projectId: libraryEntry.projectId } : {}),
     });
-    setAnnounce(
-      `Project ${libraryEntry?.project ?? ""} opened with its missions.`,
-    );
+    setAnnounce(`Project ${libraryEntry?.project ?? ""} opened with its missions.`);
   }, [closeAddressSearch, libraryEntry, navigateRoute]);
   const { gotoAppTab, gotoStage } = useStudioStageActions({
     gate,
@@ -281,12 +255,7 @@ export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
     selectableMissionWorlds,
     setWorldPickerOpen,
   });
-  const {
-    finishPending,
-    closePendingShape,
-    deleteSelection,
-    cancelPanelPreview,
-  } = missionCommands;
+  const { finishPending, closePendingShape, deleteSelection, cancelPanelPreview } = missionCommands;
 
   useEffect(() => {
     if (tool === "area")
@@ -295,21 +264,12 @@ export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
         orientationDeg: 0,
         paddingM: 0,
       });
-    if (tool === "avoid")
-      setDraftAvoidSettings({ type: "obstacle", heightM: 15, clearanceM: 2 });
-    if (
-      (tool !== "select" || stage !== "design") &&
-      panelPreviewBaseRef.current
-    ) {
+    if (tool === "avoid") setDraftAvoidSettings({ type: "obstacle", heightM: 15, clearanceM: 2 });
+    if ((tool !== "select" || stage !== "design") && panelPreviewBaseRef.current) {
       cancelPanelPreview();
       setDetailEditActive(false);
     }
-  }, [
-    accountSettings.missionDesignPreferences.areaLineSpacingM,
-    cancelPanelPreview,
-    stage,
-    tool,
-  ]);
+  }, [accountSettings.missionDesignPreferences.areaLineSpacingM, cancelPanelPreview, stage, tool]);
 
   const studioActions = useStudioActions({
     mission,
@@ -409,10 +369,7 @@ export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
 
   if (route.kind === "not-found") {
     return (
-      <NotFoundPage
-        pathname={route.pathname}
-        onGoHome={() => navigateRoute({ kind: "library", section: "home" })}
-      />
+      <NotFoundPage pathname={route.pathname} onGoHome={() => navigateRoute({ kind: "library", section: "home" })} />
     );
   }
 
@@ -422,15 +379,9 @@ export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
         <StudioLibraryRoute
           announce={announce}
           {...libNav}
-          templateId={
-            route.kind === "library" ? (route.templateId ?? null) : null
-          }
-          sharedMissionId={
-            route.kind === "library" ? (route.sharedMissionId ?? null) : null
-          }
-          sharedProjectId={
-            route.kind === "library" ? (route.sharedProjectId ?? null) : null
-          }
+          templateId={route.kind === "library" ? (route.templateId ?? null) : null}
+          sharedMissionId={route.kind === "library" ? (route.sharedMissionId ?? null) : null}
+          sharedProjectId={route.kind === "library" ? (route.sharedProjectId ?? null) : null}
           onNavigate={routing.onLibraryNavigate}
           onOpenTemplate={routing.onOpenTemplate}
           onOpenSharedAccounts={routing.onOpenSharedAccounts}
@@ -484,9 +435,7 @@ export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
         onClose={() => accountSettings.setAccountPanel(null)}
         onSaveProfile={accountSettings.updateAccountProfile}
         onChangeNotifications={accountSettings.updateNotificationPreferences}
-        onChangeMissionDesignPreferences={
-          accountSettings.updateMissionDesignPreferences
-        }
+        onChangeMissionDesignPreferences={accountSettings.updateMissionDesignPreferences}
         onLogout={onLogout}
       />
       <ImportAIModelDialog

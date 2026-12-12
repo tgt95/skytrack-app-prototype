@@ -32,10 +32,7 @@ export default function RouteDraftPanel({
         data-testid="ms-route-draft-head"
       >
         <h2 className="m-0 flex items-center gap-2 text-lg font-semibold">
-          <PathIcon
-            aria-hidden="true"
-            className="w-4 h-4 text-foreground shrink-0"
-          />
+          <PathIcon aria-hidden="true" className="w-4 h-4 text-foreground shrink-0" />
           New route
         </h2>
       </header>
@@ -54,18 +51,13 @@ export default function RouteDraftPanel({
             : `${pending.length} waypoints ready to commit.`}
         </p>
         {pending.length > 0 ? (
-          <ol
-            className="flex flex-col gap-1.5 m-0 p-0 [list-style:none]"
-            aria-label="Pending route waypoints"
-          >
+          <ol className="flex flex-col gap-1.5 m-0 p-0 [list-style:none]" aria-label="Pending route waypoints">
             {pending.map((point, index) => {
               const pointZ = point.z ?? routeDraftZ;
               const sequence = mission.waypoints.length + index + 1;
               const updatePoint = (change: Partial<PendingMissionPoint>) => {
                 setPending((previous) =>
-                  previous.map((item, itemIndex) =>
-                    itemIndex === index ? { ...item, ...change } : item,
-                  ),
+                  previous.map((item, itemIndex) => (itemIndex === index ? { ...item, ...change } : item)),
                 );
               };
               return (
@@ -126,12 +118,7 @@ export default function RouteDraftPanel({
         <Button size="sm" variant="outline" onClick={onCancel}>
           Cancel
         </Button>
-        <Button
-          size="sm"
-          variant="default"
-          onClick={onCommit}
-          disabled={pending.length < 2}
-        >
+        <Button size="sm" variant="default" onClick={onCommit} disabled={pending.length < 2}>
           Commit route
         </Button>
       </footer>

@@ -1,17 +1,10 @@
 import { DownloadSimpleIcon, LinkSimpleIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import { Toolbar, ToolbarGroup } from "skytrack-ui/toolbar";
-import {
-  type MissionReportRun,
-  type MissionInsightSample,
-} from "./mission-insights-data";
+import { type MissionReportRun, type MissionInsightSample } from "./mission-insights-data";
 import { replayTimeline } from "./replay-sample";
 
-function downloadReport(
-  run: MissionReportRun | null,
-  sampleKey: string,
-  payload: unknown,
-) {
+function downloadReport(run: MissionReportRun | null, sampleKey: string, payload: unknown) {
   const blob = new Blob([JSON.stringify(payload, null, 2)], {
     type: "application/json",
   });
@@ -35,10 +28,7 @@ export function MissionInsightsPageToolbar({
   if (!sample) return null;
 
   return (
-    <Toolbar
-      aria-label="Mission Insights actions"
-      className="max-w-full border-0 bg-transparent p-0"
-    >
+    <Toolbar aria-label="Mission Insights actions" className="max-w-full border-0 bg-transparent p-0">
       <ToolbarGroup className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={onCopyUrl}>
           <LinkSimpleIcon aria-hidden="true" />

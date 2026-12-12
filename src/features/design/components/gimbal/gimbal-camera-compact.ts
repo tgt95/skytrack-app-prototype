@@ -1,13 +1,7 @@
 import * as THREE from "three";
 import { createRoundedExtrudeBox } from "../../../../../vendor/3d-model-studio/src/core/geometry";
-import type {
-  ObjectDefinition,
-  PartSpec,
-} from "../../../../../vendor/3d-model-studio/src/core/types";
-import {
-  buildCompactGimbalPodParts,
-  createChamferRectShape,
-} from "./gimbal-camera-compact-pod";
+import type { ObjectDefinition, PartSpec } from "../../../../../vendor/3d-model-studio/src/core/types";
+import { buildCompactGimbalPodParts, createChamferRectShape } from "./gimbal-camera-compact-pod";
 
 // Compact Small-Viewport LOD of ALLXF Z-9A (143 x 203 x 172 mm, meters: 1.0 = 1m)
 // Designed for crisp Blueprint / Outline readability at ~130-180 px card sizes without sub-pixel aliasing.
@@ -141,10 +135,7 @@ export const gimbalCameraCompactDefinition: ObjectDefinition = {
     mountPlate.position.set(0, TOP_MOUNT_TOP_Y - 0.001, 0);
     topMountGroup.add(mountPlate);
 
-    const yawStatorFlange = new THREE.Mesh(
-      tracker.g(new THREE.CylinderGeometry(0.024, 0.024, 0.007, 36)),
-      chassisMat,
-    );
+    const yawStatorFlange = new THREE.Mesh(tracker.g(new THREE.CylinderGeometry(0.024, 0.024, 0.007, 36)), chassisMat);
     yawStatorFlange.position.set(0, TOP_MOUNT_BASE_Y + 0.0005, 0);
     topMountGroup.add(yawStatorFlange);
 
@@ -171,14 +162,7 @@ export const gimbalCameraCompactDefinition: ObjectDefinition = {
     yawArmGroup.name = "yaw-motor-arm";
 
     const yawDrum = new THREE.Mesh(
-      tracker.g(
-        new THREE.CylinderGeometry(
-          0.0238,
-          0.0238,
-          YAW_DRUM_TOP_Y - YAW_DRUM_BOTTOM_Y,
-          36,
-        ),
-      ),
+      tracker.g(new THREE.CylinderGeometry(0.0238, 0.0238, YAW_DRUM_TOP_Y - YAW_DRUM_BOTTOM_Y, 36)),
       chassisMat,
     );
     yawDrum.position.set(0, (YAW_DRUM_TOP_Y - YAW_DRUM_BOTTOM_Y) * 0.5, 0);
@@ -207,16 +191,10 @@ export const gimbalCameraCompactDefinition: ObjectDefinition = {
 
     const rollDrumLen = ROLL_DRUM_FRONT_Z - ROLL_DRUM_REAR_Z;
     const rollStator = new THREE.Mesh(
-      tracker
-        .g(new THREE.CylinderGeometry(0.023, 0.023, rollDrumLen, 36))
-        .rotateX(Math.PI / 2),
+      tracker.g(new THREE.CylinderGeometry(0.023, 0.023, rollDrumLen, 36)).rotateX(Math.PI / 2),
       chassisMat,
     );
-    rollStator.position.set(
-      0,
-      rollRelY,
-      (ROLL_DRUM_FRONT_Z + ROLL_DRUM_REAR_Z) * 0.5,
-    );
+    rollStator.position.set(0, rollRelY, (ROLL_DRUM_FRONT_Z + ROLL_DRUM_REAR_Z) * 0.5);
     yawArmGroup.add(rollStator);
 
     yawPivot.add(yawArmGroup);
@@ -242,9 +220,7 @@ export const gimbalCameraCompactDefinition: ObjectDefinition = {
     yokeGroup.name = "roll-motor-yoke";
 
     const rollRotorShaft = new THREE.Mesh(
-      tracker
-        .g(new THREE.CylinderGeometry(0.016, 0.016, 0.01, 32))
-        .rotateX(Math.PI / 2),
+      tracker.g(new THREE.CylinderGeometry(0.016, 0.016, 0.01, 32)).rotateX(Math.PI / 2),
       bezelMat,
     );
     rollRotorShaft.position.set(0, 0, ROLL_DRUM_FRONT_Z + 0.002);
@@ -275,15 +251,8 @@ export const gimbalCameraCompactDefinition: ObjectDefinition = {
     yokeGeom.translate(0, 0.0085, 0);
     yokeGroup.add(new THREE.Mesh(yokeGeom, chassisMat));
 
-    const yokeHubBlock = new THREE.Mesh(
-      createRoundedExtrudeBox(tracker, 0.036, 0.022, 0.012, 0.0015, 1, 8),
-      bezelMat,
-    );
-    yokeHubBlock.position.set(
-      0,
-      0,
-      (YOKE_CROSS_REAR_Z + ROLL_DRUM_FRONT_Z) * 0.5,
-    );
+    const yokeHubBlock = new THREE.Mesh(createRoundedExtrudeBox(tracker, 0.036, 0.022, 0.012, 0.0015, 1, 8), bezelMat);
+    yokeHubBlock.position.set(0, 0, (YOKE_CROSS_REAR_Z + ROLL_DRUM_FRONT_Z) * 0.5);
     yokeGroup.add(yokeHubBlock);
 
     rollPivot.add(yokeGroup);
@@ -303,18 +272,14 @@ export const gimbalCameraCompactDefinition: ObjectDefinition = {
       capGroup.name = side === 1 ? "pitch-cap-left" : "pitch-cap-right";
 
       const capOuter = new THREE.Mesh(
-        tracker
-          .g(new THREE.CylinderGeometry(0.0205, 0.0205, 0.008, 36))
-          .rotateZ(Math.PI / 2),
+        tracker.g(new THREE.CylinderGeometry(0.0205, 0.0205, 0.008, 36)).rotateZ(Math.PI / 2),
         bezelMat,
       );
       capOuter.position.set(side * 0.0675, 0, 0);
       capGroup.add(capOuter);
 
       const capCenter = new THREE.Mesh(
-        tracker
-          .g(new THREE.CylinderGeometry(0.004, 0.004, 0.002, 20))
-          .rotateZ(Math.PI / 2),
+        tracker.g(new THREE.CylinderGeometry(0.004, 0.004, 0.002, 20)).rotateZ(Math.PI / 2),
         baffleMat,
       );
       capCenter.position.set(side * 0.0715, 0, 0);

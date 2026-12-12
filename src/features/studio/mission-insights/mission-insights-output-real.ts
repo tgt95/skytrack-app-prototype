@@ -17,10 +17,7 @@ export const rescueLocationsReal: InsightOutput = {
       title: "Summary",
       rows: [
         ["Integrity", "48 B · Local · Declared (not checked)"],
-        [
-          "Detection result",
-          "2 person detections saved at 4.5, -0.9 m and 9.6, 0.1 m",
-        ],
+        ["Detection result", "2 person detections saved at 4.5, -0.9 m and 9.6, 0.1 m"],
         ["File rows", "2 of 3 rows saved"],
       ],
     },
@@ -57,19 +54,13 @@ export const rescueLocationsReal: InsightOutput = {
     {
       title: "Issues",
       rows: [
-        [
-          "Warning",
-          "MEDIA_REMOTE_ONLY · 3 files remain on the Mission Computer (2 images, 1 video) · time unknown",
-        ],
+        ["Warning", "MEDIA_REMOTE_ONLY · 3 files remain on the Mission Computer (2 images, 1 video) · time unknown"],
       ],
     },
     {
       title: "Image information",
       rows: [
-        [
-          "Selected image",
-          "cap_1791339405000.png · PNG · 57 KB · on Mission Computer",
-        ],
+        ["Selected image", "cap_1791339405000.png · PNG · 57 KB · on Mission Computer"],
         ["Created / modified", "Oct 07, 2026 - 09:16:45"],
         ["Dimensions", "640 × 480 · RGB · sRGB IEC61966-2.1"],
         ["Device", "SIYI · A8"],
@@ -89,18 +80,9 @@ export const rescueLocationsReal: InsightOutput = {
           "Action / model IDs",
           "action_report_person_01 (mission.report_location) · model_person SHA-256 8d10aa3f…e2c7 · inv_0001 … inv_0004",
         ],
-        [
-          "Remote files",
-          "Additional remote image and video remain on the Mission Computer; host details omitted",
-        ],
-        [
-          "Frame and poses",
-          "world_ned · capture poses x 7.11 m, y -0.39 m, z 3.05 m and x 6.4 m, y 2.62 m, z 2.61 m",
-        ],
-        [
-          "Flight",
-          "29.4 m path · 3.1 m maximum altitude · touchdown 0.04 m from pad",
-        ],
+        ["Remote files", "Additional remote image and video remain on the Mission Computer; host details omitted"],
+        ["Frame and poses", "world_ned · capture poses x 7.11 m, y -0.39 m, z 3.05 m and x 6.4 m, y 2.62 m, z 2.61 m"],
+        ["Flight", "29.4 m path · 3.1 m maximum altitude · touchdown 0.04 m from pad"],
       ],
     },
   ],

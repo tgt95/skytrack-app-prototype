@@ -24,11 +24,7 @@ import {
 import type { SimApi } from "@/features/simulation/simulation";
 
 export function useStudioDocumentState() {
-  const [doc, dispatchDocument] = useReducer(
-    studioMissionReducer,
-    undefined,
-    emptyStudioMissionDocument,
-  );
+  const [doc, dispatchDocument] = useReducer(studioMissionReducer, undefined, emptyStudioMissionDocument);
   const { mission, past, future } = doc;
   const missionRef = useRef(mission);
   missionRef.current = mission;
@@ -72,9 +68,7 @@ export function useMissionHistoryActions({
       setSelection(null);
       if (sim.status === "running" || sim.status === "paused") {
         sim.abort();
-        say(
-          `${label ?? "Design updated."} Simulation aborted — design changed.`,
-        );
+        say(`${label ?? "Design updated."} Simulation aborted — design changed.`);
       } else if (label) {
         say(label);
       }
@@ -99,8 +93,7 @@ export function useMissionHistoryActions({
             !mission.waypoints.some((current) => current.id === waypoint.id),
         )
       : [];
-    if (resurrected.length === 1)
-      setSelection({ kind: "waypoint", id: resurrected[0].id });
+    if (resurrected.length === 1) setSelection({ kind: "waypoint", id: resurrected[0].id });
     else setSelection(null);
     say("Undone.");
   }, [dispatchDocument, mission, past, say, setSelection]);

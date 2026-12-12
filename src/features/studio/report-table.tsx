@@ -3,29 +3,15 @@ import { ChartScatterIcon, AirplaneLandingIcon } from "@phosphor-icons/react";
 import { Badge } from "skytrack-ui/badge";
 import { DataTable, type DataTableColumnDef } from "skytrack-ui/data-table";
 import { PageHeader } from "skytrack-ui/page-header";
-import {
-  SplitButton,
-  SplitButtonAction,
-  SplitButtonTrigger,
-} from "skytrack-ui/split-button";
-import {
-  Menu,
-  MenuItem,
-  MenuPopup,
-  MenuPortal,
-  MenuPositioner,
-  MenuTrigger,
-} from "skytrack-ui/menu";
+import { SplitButton, SplitButtonAction, SplitButtonTrigger } from "skytrack-ui/split-button";
+import { Menu, MenuItem, MenuPopup, MenuPortal, MenuPositioner, MenuTrigger } from "skytrack-ui/menu";
 import {
   missionInsightsSearch,
   missionReportHref,
   missionReportsSearch,
   parseMissionInsightsRoute,
 } from "./mission-report-url";
-import {
-  formatMissionRunLabel,
-  type MissionReportRun,
-} from "./mission-insights/mission-insights-data";
+import { formatMissionRunLabel, type MissionReportRun } from "./mission-insights/mission-insights-data";
 import { MissionInsightsPage } from "./mission-insights/mission-insights-page";
 
 type SimulationReport = MissionReportRun;
@@ -248,9 +234,7 @@ const simulationReports: SimulationReport[] = [
   },
 ];
 
-const missionReportsWithKnownStatus = simulationReports.filter(
-  (report) => report.status !== "Unknown",
-);
+const missionReportsWithKnownStatus = simulationReports.filter((report) => report.status !== "Unknown");
 
 function buildColumns(
   onOpenMissionInsights: (report: SimulationReport) => void,
@@ -273,8 +257,7 @@ function buildColumns(
       id: "Type",
       accessorKey: "type",
       header: "Type",
-      cell: ({ row }) =>
-        row.original.type === "Real" ? "Real flight" : row.original.type,
+      cell: ({ row }) => (row.original.type === "Real" ? "Real flight" : row.original.type),
     },
     {
       id: "Status",
@@ -285,11 +268,7 @@ function buildColumns(
           className="rounded-(--radius)"
           count={row.original.status}
           status={
-            row.original.status === "Succeeded"
-              ? "success"
-              : row.original.status === "Failed"
-                ? "error"
-                : "default"
+            row.original.status === "Succeeded" ? "success" : row.original.status === "Failed" ? "error" : "default"
           }
           variant="subtle"
         />
@@ -306,10 +285,7 @@ function buildColumns(
       accessorKey: "durationSeconds",
       header: "Duration",
       meta: { align: "right" },
-      cell: ({ row }) =>
-        row.original.durationSeconds === 0
-          ? "0 s"
-          : `${row.original.durationSeconds.toFixed(1)} s`,
+      cell: ({ row }) => (row.original.durationSeconds === 0 ? "0 s" : `${row.original.durationSeconds.toFixed(1)} s`),
     },
     {
       id: "Action",
@@ -329,20 +305,12 @@ function buildColumns(
             variant="outline"
             size="sm"
             disabled={reportUnavailable}
-            title={
-              reportUnavailable
-                ? "Report not generated: the run ended before reporting started"
-                : undefined
-            }
+            title={reportUnavailable ? "Report not generated: the run ended before reporting started" : undefined}
             aria-label={`Actions for ${row.original.runName}`}
           >
-            <SplitButtonAction onClick={openMissionInsights}>
-              View report
-            </SplitButtonAction>
+            <SplitButtonAction onClick={openMissionInsights}>View report</SplitButtonAction>
             <Menu>
-              <MenuTrigger
-                render={<SplitButtonTrigger aria-label="More report actions" />}
-              />
+              <MenuTrigger render={<SplitButtonTrigger aria-label="More report actions" />} />
               <MenuPortal>
                 <MenuPositioner side="bottom" align="end" sideOffset={4}>
                   <MenuPopup>
@@ -369,22 +337,13 @@ function reportSampleFor(run: SimulationReport): SimulationReport | null {
   if (run.missionId) return run;
   if (run.demoCase) return run;
   if (run.type === "Simulation" && run.status === "Succeeded") {
-    return (
-      simulationReports.find((item) => item.id === "run_09292026_144239") ??
-      null
-    );
+    return simulationReports.find((item) => item.id === "run_09292026_144239") ?? null;
   }
   if (run.type === "Simulation" && run.status === "Failed") {
-    return (
-      simulationReports.find((item) => item.id === "run_10062026_152739") ??
-      null
-    );
+    return simulationReports.find((item) => item.id === "run_10062026_152739") ?? null;
   }
   if (run.type === "Real" && run.status === "Succeeded") {
-    return (
-      simulationReports.find((item) => item.id === "run_10072026_091502") ??
-      null
-    );
+    return simulationReports.find((item) => item.id === "run_10072026_091502") ?? null;
   }
   return null;
 }
@@ -403,16 +362,11 @@ export default function SimulationReportTable({
 
   const openMissionInsights = useCallback(
     (report: SimulationReport) => {
-      const nextSearch = missionInsightsSearch(
-        window.location.search,
-        report.id,
-      );
+      const nextSearch = missionInsightsSearch(window.location.search, report.id);
       const nextUrl = missionReportHref(window.location, nextSearch);
       const currentState = window.history.state;
       const historyState: Record<string, unknown> =
-        typeof currentState === "object" && currentState !== null
-          ? { ...currentState }
-          : {};
+        typeof currentState === "object" && currentState !== null ? { ...currentState } : {};
 
       historyState.__skytrackMissionInsightsOpenedFromList = true;
       historyState.__skytrackMissionInsightsHistoryDepth = 0;
@@ -426,33 +380,24 @@ export default function SimulationReportTable({
   const returnToMissionReports = useCallback(() => {
     const currentState = window.history.state;
     const historyState: Record<string, unknown> =
-      typeof currentState === "object" && currentState !== null
-        ? { ...currentState }
-        : {};
+      typeof currentState === "object" && currentState !== null ? { ...currentState } : {};
 
     if (historyState.__skytrackMissionInsightsOpenedFromList === true) {
-      const nestedDepth = Number(
-        historyState.__skytrackMissionInsightsHistoryDepth ?? 0,
-      );
+      const nestedDepth = Number(historyState.__skytrackMissionInsightsHistoryDepth ?? 0);
       window.history.go(-(Math.max(0, nestedDepth) + 1));
       return;
     }
 
     delete historyState.__skytrackMissionInsightsOpenedFromList;
     const nextSearch = missionReportsSearch(window.location.search);
-    window.history.replaceState(
-      historyState,
-      "",
-      missionReportHref(window.location, nextSearch),
-    );
+    window.history.replaceState(historyState, "", missionReportHref(window.location, nextSearch));
     setInsightsRunId(null);
     onSubpageChange(false);
   }, [onSubpageChange]);
 
   useEffect(() => {
     const restoreSubpageFromUrl = () => {
-      const nextRunId =
-        parseMissionInsightsRoute(window.location.search)?.runId ?? null;
+      const nextRunId = parseMissionInsightsRoute(window.location.search)?.runId ?? null;
       setInsightsRunId(nextRunId);
       onSubpageChange(nextRunId !== null);
     };
@@ -464,23 +409,14 @@ export default function SimulationReportTable({
   useEffect(() => {
     const handleTopbarBack = () => returnToMissionReports();
     window.addEventListener("ms:back-to-mission-reports", handleTopbarBack);
-    return () =>
-      window.removeEventListener(
-        "ms:back-to-mission-reports",
-        handleTopbarBack,
-      );
+    return () => window.removeEventListener("ms:back-to-mission-reports", handleTopbarBack);
   }, [returnToMissionReports]);
 
-  const columns = useMemo(
-    () => buildColumns(openMissionInsights),
-    [openMissionInsights],
-  );
+  const columns = useMemo(() => buildColumns(openMissionInsights), [openMissionInsights]);
   const selectedRun =
     insightsRunId === null
       ? null
-      : (missionReportsWithKnownStatus.find(
-          (report) => report.id === insightsRunId,
-        ) ?? null);
+      : (missionReportsWithKnownStatus.find((report) => report.id === insightsRunId) ?? null);
   return (
     <>
       <section
@@ -489,10 +425,7 @@ export default function SimulationReportTable({
         aria-label="Mission Reports"
         hidden={showInsights}
       >
-        <PageHeader
-          className="sm:[&_[data-slot=page-header-main]]:!flex-row"
-          title="Mission Reports"
-        />
+        <PageHeader className="sm:[&_[data-slot=page-header-main]]:!flex-row" title="Mission Reports" />
         <div className="p-6">
           <DataTable
             columns={columns}

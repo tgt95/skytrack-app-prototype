@@ -10,39 +10,26 @@ import type { Stage } from "./studio-map-overlays";
 import { parseMissionViewSearch } from "./mission-view-url";
 
 export function useStudioUiState() {
-  const [initialViewState] = useState(() =>
-    parseMissionViewSearch(window.location.search),
-  );
+  const [initialViewState] = useState(() => parseMissionViewSearch(window.location.search));
   const [stage, setStage] = useState<Stage>(initialViewState.stage);
   const [appTab, setAppTab] = useState<AppTab>(initialViewState.appTab);
-  const [appTabsOrientation, setAppTabsOrientation] = useState<
-    "horizontal" | "vertical"
-  >(() =>
+  const [appTabsOrientation, setAppTabsOrientation] = useState<"horizontal" | "vertical">(() =>
     window.matchMedia("(max-width: 980px)").matches ? "horizontal" : "vertical",
   );
   useEffect(() => {
     const compactViewport = window.matchMedia("(max-width: 980px)");
-    const syncOrientation = () =>
-      setAppTabsOrientation(
-        compactViewport.matches ? "horizontal" : "vertical",
-      );
+    const syncOrientation = () => setAppTabsOrientation(compactViewport.matches ? "horizontal" : "vertical");
     syncOrientation();
     compactViewport.addEventListener("change", syncOrientation);
     return () => compactViewport.removeEventListener("change", syncOrientation);
   }, []);
 
   const [selection, setSelection] = useState<SceneSelection | null>(null);
-  const [announce, setAnnounce] = useState(
-    "Mission Studio ready. New empty mission.",
-  );
+  const [announce, setAnnounce] = useState("Mission Studio ready. New empty mission.");
   const say = useCallback((text: string) => setAnnounce(text), []);
   const [detailEditActive, setDetailEditActive] = useState(false);
-  const [codeView, setCodeView] = useState(
-    initialViewState.panelView === "code",
-  );
-  const [previewView, setPreviewView] = useState(
-    initialViewState.panelView === "preview",
-  );
+  const [codeView, setCodeView] = useState(initialViewState.panelView === "code");
+  const [previewView, setPreviewView] = useState(initialViewState.panelView === "preview");
   useEffect(() => {
     const restoreMissionView = () => {
       const viewState = parseMissionViewSearch(window.location.search);
@@ -74,13 +61,9 @@ export function useStudioUiState() {
   const [editOpen, setEditOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [simSettingsOpen, setSimSettingsOpen] = useState(true);
-  const [sceneReadiness, setSceneReadiness] =
-    useState<SceneReadiness>("loading");
+  const [sceneReadiness, setSceneReadiness] = useState<SceneReadiness>("loading");
   const [basemapStyle, setBasemapStyle] = useState<MissionBasemapStyle>(() =>
-    typeof document !== "undefined" &&
-    document.documentElement.classList.contains("dark")
-      ? "dark"
-      : "light",
+    typeof document !== "undefined" && document.documentElement.classList.contains("dark") ? "dark" : "light",
   );
   const [showPhotoMarkers, setShowPhotoMarkers] = useState(true);
   const [showCameraFootprint, setShowCameraFootprint] = useState(false);

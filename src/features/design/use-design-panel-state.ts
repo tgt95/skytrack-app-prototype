@@ -46,10 +46,7 @@ export default function useDesignPanelState({
     return last?.type === type && last.id === id;
   };
   const transferFrom = (fromType: "route" | "area", fromId: string) =>
-    transfers.find(
-      (transfer) =>
-        transfer.fromType === fromType && transfer.fromId === fromId,
-    );
+    transfers.find((transfer) => transfer.fromType === fromType && transfer.fromId === fromId);
 
   const [grab, setGrab] = useState<GrabPreview | null>(null);
   const [collapsed, setCollapsed] = useState<string[]>([]);
@@ -58,28 +55,18 @@ export default function useDesignPanelState({
   const [areaDraft, setAreaDraft] = useState<MissionArea | null>(null);
   const [avoidDraft, setAvoidDraft] = useState<AvoidZone | null>(null);
   const [reconTarget, setReconTarget] = useState<ReconTarget | null>(null);
-  const [reconDraft, setReconDraft] = useState<ReconFlightSettings>(
-    DEFAULT_RECON_FLIGHT_SETTINGS,
-  );
+  const [reconDraft, setReconDraft] = useState<ReconFlightSettings>(DEFAULT_RECON_FLIGHT_SETTINGS);
 
   const isCollapsed = (key: string) => collapsed.includes(key);
   const toggleCollapsed = (key: string) =>
-    setCollapsed((previous) =>
-      previous.includes(key)
-        ? previous.filter((item) => item !== key)
-        : [...previous, key],
-    );
+    setCollapsed((previous) => (previous.includes(key) ? previous.filter((item) => item !== key) : [...previous, key]));
   const missionIds = mission.waypoints.map((waypoint) => waypoint.id);
   const grabValid =
-    grab !== null &&
-    grab.order.length === missionIds.length &&
-    grab.order.every((id) => missionIds.includes(id))
+    grab !== null && grab.order.length === missionIds.length && grab.order.every((id) => missionIds.includes(id))
       ? grab
       : null;
   const orderedWaypoints = grabValid
-    ? grabValid.order.flatMap(
-        (id) => mission.waypoints.find((waypoint) => waypoint.id === id) ?? [],
-      )
+    ? grabValid.order.flatMap((id) => mission.waypoints.find((waypoint) => waypoint.id === id) ?? [])
     : mission.waypoints;
 
   const defaultRecon = (enabled = false): ReconFlightSettings => ({
@@ -87,16 +74,10 @@ export default function useDesignPanelState({
     enabled,
   });
   const routeRecon = (routeId: string) =>
-    routes.find((route) => route.id === routeId)?.reconnaissance ??
-    defaultRecon(false);
+    routes.find((route) => route.id === routeId)?.reconnaissance ?? defaultRecon(false);
   const areaRecon = (areaId: string) =>
-    mission.areas.find((area) => area.id === areaId)?.reconnaissance ??
-    defaultRecon(true);
-  const openReconSettings = (
-    kind: ReconTarget["kind"],
-    id: string,
-    value: ReconFlightSettings,
-  ) => {
+    mission.areas.find((area) => area.id === areaId)?.reconnaissance ?? defaultRecon(true);
+  const openReconSettings = (kind: ReconTarget["kind"], id: string, value: ReconFlightSettings) => {
     setReconDraft({ ...value });
     setReconTarget({ kind, id });
   };
@@ -107,19 +88,13 @@ export default function useDesignPanelState({
       onPreviewMission({
         ...mission,
         routes: (mission.routes ?? []).map((route) =>
-          route.id === reconTarget.id
-            ? { ...route, reconnaissance: settings }
-            : route,
+          route.id === reconTarget.id ? { ...route, reconnaissance: settings } : route,
         ),
       });
     } else {
       onPreviewMission({
         ...mission,
-        areas: mission.areas.map((area) =>
-          area.id === reconTarget.id
-            ? { ...area, reconnaissance: settings }
-            : area,
-        ),
+        areas: mission.areas.map((area) => (area.id === reconTarget.id ? { ...area, reconnaissance: settings } : area)),
       });
     }
   };
@@ -134,9 +109,7 @@ export default function useDesignPanelState({
         {
           ...mission,
           routes: (mission.routes ?? []).map((route) =>
-            route.id === reconTarget.id
-              ? { ...route, reconnaissance: reconDraft }
-              : route,
+            route.id === reconTarget.id ? { ...route, reconnaissance: reconDraft } : route,
           ),
         },
         "Reconnaissance settings updated.",
@@ -146,9 +119,7 @@ export default function useDesignPanelState({
         {
           ...mission,
           areas: mission.areas.map((area) =>
-            area.id === reconTarget.id
-              ? { ...area, reconnaissance: reconDraft }
-              : area,
+            area.id === reconTarget.id ? { ...area, reconnaissance: reconDraft } : area,
           ),
         },
         "Reconnaissance settings updated.",
@@ -165,8 +136,7 @@ export default function useDesignPanelState({
     const firstRouteId = routes[0]?.id;
     const routeWaypoints = mission.waypoints
       .filter((waypoint) => {
-        const belongsToRoute =
-          !waypoint.generatedByArea && !waypoint.generatedByAvoid;
+        const belongsToRoute = !waypoint.generatedByArea && !waypoint.generatedByAvoid;
         return belongsToRoute && (waypoint.routeId ?? firstRouteId) === routeId;
       })
       .sort((left, right) => left.seq - right.seq);
@@ -174,24 +144,14 @@ export default function useDesignPanelState({
     const waypoints = enabled
       ? mission.waypoints.map((waypoint) => {
           const belongsToRoute =
-            !waypoint.generatedByArea &&
-            !waypoint.generatedByAvoid &&
-            (waypoint.routeId ?? firstRouteId) === routeId;
+            !waypoint.generatedByArea && !waypoint.generatedByAvoid && (waypoint.routeId ?? firstRouteId) === routeId;
           if (!belongsToRoute) return waypoint;
           let actions = waypoint.actions;
-          if (
-            waypoint.id === firstWaypointId &&
-            !actions.some((action) => action.kind === "gimbal-angle")
-          ) {
-            actions = [
-              createGimbalAngleAction(uid("act"), recon.gimbalPitchDeg),
-              ...actions,
-            ];
+          if (waypoint.id === firstWaypointId && !actions.some((action) => action.kind === "gimbal-angle")) {
+            actions = [createGimbalAngleAction(uid("act"), recon.gimbalPitchDeg), ...actions];
           }
           if (actions.some((action) => action.kind === "photo"))
-            return actions === waypoint.actions
-              ? waypoint
-              : { ...waypoint, actions };
+            return actions === waypoint.actions ? waypoint : { ...waypoint, actions };
           return {
             ...waypoint,
             actions: [
@@ -209,9 +169,7 @@ export default function useDesignPanelState({
       {
         ...mission,
         routes: (mission.routes ?? routes).map((route) =>
-          route.id === routeId
-            ? { ...route, reconnaissance: { ...recon, enabled } }
-            : route,
+          route.id === routeId ? { ...route, reconnaissance: { ...recon, enabled } } : route,
         ),
         waypoints,
       },
@@ -232,8 +190,7 @@ export default function useDesignPanelState({
     if (!preview || preview.id !== id) return;
     const currentIndex = preview.order.indexOf(id);
     const nextIndex = currentIndex + direction;
-    if (currentIndex < 0 || nextIndex < 0 || nextIndex >= preview.order.length)
-      return;
+    if (currentIndex < 0 || nextIndex < 0 || nextIndex >= preview.order.length) return;
     const order = [...preview.order];
     const [moved] = order.splice(currentIndex, 1);
     order.splice(nextIndex, 0, moved);
@@ -250,9 +207,7 @@ export default function useDesignPanelState({
     if (!preview || preview.id !== id) return;
     const toIndex = preview.order.indexOf(id);
     onReorderWaypoint(id, toIndex);
-    onAnnounce(
-      `Waypoint ${waypoint?.seq ?? ""} dropped at position ${toIndex + 1} of ${preview.order.length}.`,
-    );
+    onAnnounce(`Waypoint ${waypoint?.seq ?? ""} dropped at position ${toIndex + 1} of ${preview.order.length}.`);
   };
   const cancelPreviewWaypoint = (id: string) => {
     const preview = grabValid;
@@ -263,8 +218,7 @@ export default function useDesignPanelState({
       return;
     }
     const originalIndex = mission.waypoints.findIndex((item) => item.id === id);
-    const shownIndex =
-      preview?.id === id ? preview.order.indexOf(id) : originalIndex;
+    const shownIndex = preview?.id === id ? preview.order.indexOf(id) : originalIndex;
     onAnnounce(
       shownIndex !== originalIndex
         ? `Reorder cancelled. Waypoint ${waypoint.seq} restored to position ${originalIndex + 1} of ${mission.waypoints.length}.`

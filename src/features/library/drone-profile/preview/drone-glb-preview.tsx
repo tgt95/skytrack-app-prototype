@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsType } from "three/addons/controls/OrbitControls.js";
-import {
-  THUMBNAIL_ISOMETRIC_PHI,
-  THUMBNAIL_ISOMETRIC_THETA,
-} from "./drone-preview";
+import { THUMBNAIL_ISOMETRIC_PHI, THUMBNAIL_ISOMETRIC_THETA } from "./drone-preview";
 
 type ViewMode = "isometric" | "top" | "front";
 type OrbitControlsInstance = OrbitControlsType;
@@ -15,16 +12,10 @@ function disposeModel(root: THREE.Object3D): void {
     if (!(object as THREE.Mesh).isMesh) return;
     const mesh = object as THREE.Mesh;
     mesh.geometry?.dispose();
-    const materials = Array.isArray(mesh.material)
-      ? mesh.material
-      : [mesh.material];
+    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     for (const material of materials) {
       for (const value of Object.values(material)) {
-        if (
-          !value ||
-          typeof value !== "object" ||
-          !(value as THREE.Texture).isTexture
-        ) {
+        if (!value || typeof value !== "object" || !(value as THREE.Texture).isTexture) {
           continue;
         }
         const texture = value as THREE.Texture;
@@ -61,9 +52,7 @@ export function DroneGlbPreview({
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControlsInstance | null>(null);
   const radiusRef = useRef(0.1);
-  const [status, setStatus] = useState<"loading" | "ready" | "error">(
-    "loading",
-  );
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
@@ -85,8 +74,7 @@ export function DroneGlbPreview({
     setErrorMessage("");
 
     const requestRender = () => {
-      if (cancelled || renderFrame || !renderer || !scene || !cameraRef.current)
-        return;
+      if (cancelled || renderFrame || !renderer || !scene || !cameraRef.current) return;
       renderFrame = requestAnimationFrame(() => {
         renderFrame = 0;
         if (!cancelled && renderer && scene && cameraRef.current) {
@@ -143,10 +131,7 @@ export function DroneGlbPreview({
         }
 
         const center = bounds.getCenter(new THREE.Vector3());
-        const radius = Math.max(
-          bounds.getBoundingSphere(new THREE.Sphere()).radius,
-          0.1,
-        );
+        const radius = Math.max(bounds.getBoundingSphere(new THREE.Sphere()).radius, 0.1);
         radiusRef.current = radius;
         const modelGroup = new THREE.Group();
         modelGroup.add(root);
@@ -156,9 +141,7 @@ export function DroneGlbPreview({
         const nextScene = new THREE.Scene();
         const applyTheme = () => {
           nextScene.background = new THREE.Color(
-            document.documentElement.classList.contains("dark")
-              ? "#33373a"
-              : "#ffffff",
+            document.documentElement.classList.contains("dark") ? "#33373a" : "#ffffff",
           );
           if (renderer) requestRender();
         };
@@ -175,16 +158,10 @@ export function DroneGlbPreview({
 
         const width = Math.max(host.clientWidth, 1);
         const height = Math.max(host.clientHeight, 1);
-        const camera = new THREE.PerspectiveCamera(
-          32,
-          width / height,
-          0.01,
-          100000,
-        );
+        const camera = new THREE.PerspectiveCamera(32, width / height, 0.01, 100000);
         const halfFovY = THREE.MathUtils.degToRad(camera.fov) / 2;
         const halfFovX = Math.atan(Math.tan(halfFovY) * camera.aspect);
-        const distance =
-          (radius / Math.sin(Math.min(halfFovY, halfFovX))) * 1.15;
+        const distance = (radius / Math.sin(Math.min(halfFovY, halfFovX))) * 1.15;
         const nextCamera = camera;
         const nextControls = new OrbitControls(nextCamera, host);
         nextControls.target.set(0, 0, 0);
@@ -254,11 +231,7 @@ export function DroneGlbPreview({
       } catch (cause) {
         releaseResources();
         if (cancelled) return;
-        setErrorMessage(
-          cause instanceof Error
-            ? cause.message
-            : "Could not load the GLB model preview.",
-        );
+        setErrorMessage(cause instanceof Error ? cause.message : "Could not load the GLB model preview.");
         setStatus("error");
       }
     };
@@ -284,8 +257,7 @@ export function DroneGlbPreview({
     ).normalize();
     const halfFovY = (camera.fov * Math.PI) / 360;
     const halfFovX = Math.atan(Math.tan(halfFovY) * camera.aspect);
-    const distance =
-      (radiusRef.current / Math.sin(Math.min(halfFovY, halfFovX))) * 1.15;
+    const distance = (radiusRef.current / Math.sin(Math.min(halfFovY, halfFovX))) * 1.15;
     controls.target.set(0, 0, 0);
     camera.position.copy(direction.multiplyScalar(distance));
     camera.up.set(0, 1, 0);

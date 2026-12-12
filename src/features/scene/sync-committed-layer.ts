@@ -1,27 +1,13 @@
 import type { Viewer } from "cesium";
-import {
-  missionOrigin,
-  type SceneSelection,
-  type StudioMission,
-} from "@/domain/mission-model";
-import {
-  safeColor,
-  themeColor,
-  type SceneToken,
-} from "./mission-scene-helpers";
+import { missionOrigin, type SceneSelection, type StudioMission } from "@/domain/mission-model";
+import { safeColor, themeColor, type SceneToken } from "./mission-scene-helpers";
 import { removeSceneEntitiesInLayer } from "./scene-entity-ownership";
 import { addAreaAndAvoidEntities } from "./sync-area-entities";
 import { addHomeConnectorEntities } from "./sync-home-entities";
 import { addRouteEntities } from "./sync-route-entities";
 import { syncMapSceneLayer } from "./sync-map-scene-layer";
-import {
-  syncWorldTerrain,
-  type WorldTerrainTriangle,
-} from "./sync-world-terrain";
-import type {
-  CesiumNamespace,
-  CommittedEntityContext,
-} from "./committed-entity-context";
+import { syncWorldTerrain, type WorldTerrainTriangle } from "./sync-world-terrain";
+import type { CesiumNamespace, CommittedEntityContext } from "./committed-entity-context";
 
 interface SyncCommittedMissionEntitiesParams {
   viewer: Viewer;
@@ -47,10 +33,7 @@ export function syncCommittedMissionEntities({
 }: SyncCommittedMissionEntitiesParams): WorldTerrainTriangle[] {
   removeSceneEntitiesInLayer(viewer.entities, "committed");
   const origin = missionOrigin(mission);
-  const cssColor = (
-    varName: SceneToken,
-    alpha: number,
-  ): import("cesium").Color =>
+  const cssColor = (varName: SceneToken, alpha: number): import("cesium").Color =>
     safeColor(Cesium, themeColor(varName), varName, alpha);
   const context: CommittedEntityContext = {
     viewer,
@@ -61,12 +44,7 @@ export function syncCommittedMissionEntities({
   };
 
   addHomeConnectorEntities(context);
-  const worldTerrainTriangles = syncWorldTerrain(
-    viewer,
-    Cesium,
-    mission,
-    worldModelActive,
-  );
+  const worldTerrainTriangles = syncWorldTerrain(viewer, Cesium, mission, worldModelActive);
   syncMapSceneLayer(viewer, Cesium, mission);
   // Sample Facade context block removed (F007): grid, route, Areas,
   // Avoid zones and markers below are the only scene objects.

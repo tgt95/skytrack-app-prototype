@@ -24,16 +24,8 @@ import {
   MenuTrigger,
 } from "skytrack-ui/menu";
 import { AreaIcon } from "@/ui/components/icons";
-import {
-  AirplaneLandingSplashIcon,
-  ExclusionIcon,
-  InclusionIcon,
-} from "@/ui/components/custom-icons";
-import {
-  AccountMenu,
-  type AccountMenuPanel,
-  type AccountMenuProfile,
-} from "@/ui/components/account-menu";
+import { AirplaneLandingSplashIcon, ExclusionIcon, InclusionIcon } from "@/ui/components/custom-icons";
+import { AccountMenu, type AccountMenuPanel, type AccountMenuProfile } from "@/ui/components/account-menu";
 import type { ThemePreference } from "@/shared/theme-preference";
 import { ToolButton } from "@/features/design/controls/design-controls";
 import type { SceneTool, ZoneTool } from "@/domain/mission-model";
@@ -127,11 +119,7 @@ function StudioLeftRail({
                 data-testid={`ms-apptab-${tab.id}`}
                 className="in-[.ms-apptabs]:self-stretch in-[.ms-apptabs]:w-auto data-[orientation=vertical]:h-auto data-[orientation=vertical]:flex-none flex flex-col items-center gap-0.5 bg-transparent text-xs font-medium px-0.5 py-1.5 cursor-pointer [@media_(max-width:_61.25rem)]:flex-[0_0_auto] [@media_(max-width:_61.25rem)]:min-w-19"
               >
-                <TabIcon
-                  weight={selected ? "fill" : "regular"}
-                  aria-hidden="true"
-                  className="shrink-0 size-5"
-                />
+                <TabIcon weight={selected ? "fill" : "regular"} aria-hidden="true" className="shrink-0 size-5" />
                 <span className="text-xs">{tab.label}</span>
               </TabsTab>
             );
@@ -149,81 +137,63 @@ function StudioLeftRail({
               aria-label="Draw tools"
               className=" [@media_(max-width:_61.25rem)]:flex-row [@media_(max-width:_61.25rem)]:items-center [@media_(max-width:_61.25rem)]:flex-[0_0_auto] flex flex-col items-center gap-1"
             >
-          <ToolButton
-            label="Cursor"
-            hint="Select · Esc"
-            active={tool === "select"}
-            testid="ms-tool-select"
-            onClick={() => {
-              resetDraft();
-              onToolChange("select");
-            }}
-            disabled={!stageIsDesign}
-          >
-            <HandIcon
-              weight={tool === "select" ? "fill" : "regular"}
-              aria-hidden="true"
-            />
-          </ToolButton>
-          <ToolButton
-            label="Home point"
-            hint="H · Click map to place drone Home"
-            active={tool === "home"}
-            testid="ms-tool-home"
-            onClick={() => {
-              resetDraft();
-              onToolChange("home");
-              onAnnounce("Click the map to place the drone Home point.");
-            }}
-            disabled={!stageIsDesign}
-          >
-            <AirplaneTakeoffIcon
-              weight={tool === "home" ? "fill" : "regular"}
-              aria-hidden="true"
-            />
-          </ToolButton>
-          <ToolButton
-            label="Route"
-            hint="R"
-            active={tool === "route"}
-            testid="ms-tool-route"
-            onClick={() => {
-              resetDraft();
-              onToolChange("route");
-            }}
-            disabled={!stageIsDesign}
-          >
-            <PathIcon
-              weight={tool === "route" ? "fill" : "regular"}
-              aria-hidden="true"
-            />
-          </ToolButton>
-          <ToolButton
-            label="Area"
-            hint="A"
-            active={tool === "area"}
-            testid="ms-tool-area"
-            onClick={() => {
-              resetDraft();
-              onSetPolygon();
-              onToolChange("area");
-            }}
-            disabled={!stageIsDesign}
-          >
-            <AreaIcon aria-hidden="true" />
-          </ToolButton>
-          <ZoneModeMenu
-            tool={tool}
-            zoneMode={zoneMode}
-            disabled={!stageIsDesign}
-            onSelect={onZoneModeChange}
-          />
+              <ToolButton
+                label="Cursor"
+                hint="Select · Esc"
+                active={tool === "select"}
+                testid="ms-tool-select"
+                onClick={() => {
+                  resetDraft();
+                  onToolChange("select");
+                }}
+                disabled={!stageIsDesign}
+              >
+                <HandIcon weight={tool === "select" ? "fill" : "regular"} aria-hidden="true" />
+              </ToolButton>
+              <ToolButton
+                label="Home point"
+                hint="H · Click map to place drone Home"
+                active={tool === "home"}
+                testid="ms-tool-home"
+                onClick={() => {
+                  resetDraft();
+                  onToolChange("home");
+                  onAnnounce("Click the map to place the drone Home point.");
+                }}
+                disabled={!stageIsDesign}
+              >
+                <AirplaneTakeoffIcon weight={tool === "home" ? "fill" : "regular"} aria-hidden="true" />
+              </ToolButton>
+              <ToolButton
+                label="Route"
+                hint="R"
+                active={tool === "route"}
+                testid="ms-tool-route"
+                onClick={() => {
+                  resetDraft();
+                  onToolChange("route");
+                }}
+                disabled={!stageIsDesign}
+              >
+                <PathIcon weight={tool === "route" ? "fill" : "regular"} aria-hidden="true" />
+              </ToolButton>
+              <ToolButton
+                label="Area"
+                hint="A"
+                active={tool === "area"}
+                testid="ms-tool-area"
+                onClick={() => {
+                  resetDraft();
+                  onSetPolygon();
+                  onToolChange("area");
+                }}
+                disabled={!stageIsDesign}
+              >
+                <AreaIcon aria-hidden="true" />
+              </ToolButton>
+              <ZoneModeMenu tool={tool} zoneMode={zoneMode} disabled={!stageIsDesign} onSelect={onZoneModeChange} />
             </ToolbarGroup>
-            <Separator
-              orientation="horizontal"
-              aria-hidden="true"
-              className="w-8"
-            />
+            <Separator orientation="horizontal" aria-hidden="true" className="w-8" />
           </>
         ) : null}
         <AccountMenu
@@ -251,16 +221,10 @@ function ZoneModeMenu({
 }) {
   const [open, setOpen] = useState(false);
   const active = tool === "avoid" || tool === "inclusion" || tool === "noLanding";
-  const label = zoneMode === "avoid"
-    ? "Exclusion zone"
-    : zoneMode === "inclusion"
-      ? "Inclusion zone"
-      : "No landing zone";
-  const ActiveIcon = zoneMode === "avoid"
-    ? ExclusionIcon
-    : zoneMode === "inclusion"
-      ? InclusionIcon
-      : AirplaneLandingSplashIcon;
+  const label =
+    zoneMode === "avoid" ? "Exclusion zone" : zoneMode === "inclusion" ? "Inclusion zone" : "No landing zone";
+  const ActiveIcon =
+    zoneMode === "avoid" ? ExclusionIcon : zoneMode === "inclusion" ? InclusionIcon : AirplaneLandingSplashIcon;
 
   const chooseMode = (value: string | null) => {
     if (value !== "avoid" && value !== "inclusion" && value !== "noLanding") return;
@@ -293,10 +257,7 @@ function ZoneModeMenu({
       </MenuTrigger>
       <MenuPortal>
         <MenuPositioner side="right" align="start" sideOffset={4}>
-          <MenuPopup
-            className="w-52 p-1"
-            aria-label="Zone type"
-          >
+          <MenuPopup className="w-52 p-1" aria-label="Zone type">
             <MenuRadioGroup value={zoneMode} onValueChange={chooseMode}>
               <MenuRadioItem value="avoid" inset closeOnClick={false} data-testid="ms-zone-option-exclusion">
                 <MenuRadioItemIndicator>

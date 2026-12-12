@@ -7,41 +7,24 @@ import {
   projectMockReconFootprintToGround,
 } from "@/domain/mission-model";
 import { samplePlan, type SimPlan } from "@/features/simulation/simulation";
-import {
-  resolveMissionSnap,
-  type MissionCubeSnap,
-} from "./mission-compass-model";
+import { resolveMissionSnap, type MissionCubeSnap } from "./mission-compass-model";
 import { readMissionDesignPreferences } from "@/shared/mission-design-preferences";
 import { mapRenderResolutionScale } from "./map-render-quality";
-import {
-  MOCK_FOOTPRINT_RENDER_LIFT_M,
-  enuToLngLat,
-  safeColor,
-  themeColor,
-} from "./mission-scene-helpers";
+import { MOCK_FOOTPRINT_RENDER_LIFT_M, enuToLngLat, safeColor, themeColor } from "./mission-scene-helpers";
 import { missionRenderedHeight } from "./mission-ground-elevation";
 import { removeSceneEntitiesInLayer } from "./scene-entity-ownership";
 import { resolveFirstCaptureGimbalAngles } from "./resolve-capture-gimbal-angles";
 import { resolveDroneCameraProfile } from "@/features/library/database/drone-camera-catalog";
-import {
-  createEditGestures,
-  type EditGestureHooks,
-} from "./scene-edit-gestures";
+import { createEditGestures, type EditGestureHooks } from "./scene-edit-gestures";
 import { installCameraGestures } from "./scene-camera-gestures";
 import { fitMission } from "./scene-fit-mission";
 import type { SceneReadiness } from "./mission-scene-types";
-import {
-  loadMissionDroneModel,
-  type MissionDroneModelState,
-} from "./mission-drone-model";
+import { loadMissionDroneModel, type MissionDroneModelState } from "./mission-drone-model";
 
 type CesiumNS = typeof import("cesium");
 type MutableRef<T> = { current: T };
 type SceneEditState = Parameters<typeof createEditGestures>[0]["state"];
-type SceneEditControls = Pick<
-  EditGestureHooks,
-  "hasActiveEditDrag" | "escAbortEdits"
->;
+type SceneEditControls = Pick<EditGestureHooks, "hasActiveEditDrag" | "escAbortEdits">;
 
 interface SceneRuntimeArgs {
   hostRef: MutableRef<HTMLDivElement | null>;
@@ -69,17 +52,13 @@ interface SceneRuntimeArgs {
   setErrorMessage: (message: string | null) => void;
   setOrientation: (orientation: { heading: number; pitch: number }) => void;
   fitRef: MutableRef<typeof fitMission>;
-  revalidateWaypointGroundGuideRef: MutableRef<
-    (mission: StudioMission) => void
-  >;
+  revalidateWaypointGroundGuideRef: MutableRef<(mission: StudioMission) => void>;
   createViewer: (Cesium: CesiumNS, host: HTMLDivElement) => Viewer;
   destroyViewer: (viewer: Viewer) => void;
 }
 
 /** Starts listeners, camera/edit installers, and the render loop for MissionScene's Viewer. */
-export function startMissionSceneRuntime(
-  args: SceneRuntimeArgs,
-): (() => void) | undefined {
+export function startMissionSceneRuntime(args: SceneRuntimeArgs): (() => void) | undefined {
   const {
     hostRef,
     viewerRef,
@@ -153,8 +132,7 @@ export function startMissionSceneRuntime(
     readinessRef.current("loading");
     setErrorMessage(null);
     if (hostRef.current) {
-      while (hostRef.current.firstChild)
-        hostRef.current.removeChild(hostRef.current.firstChild);
+      while (hostRef.current.firstChild) hostRef.current.removeChild(hostRef.current.firstChild);
     }
     try {
       const Cesium = await import("cesium");
@@ -169,17 +147,13 @@ export function startMissionSceneRuntime(
            because Cesium scene coordinates use CSS pixels. */
       const canvasPosition = (position: import("cesium").Cartesian2) => {
         const rect = viewer.canvas.getBoundingClientRect();
-        const scaleX =
-          rect.width > 0 ? viewer.canvas.clientWidth / rect.width : 1;
-        const scaleY =
-          rect.height > 0 ? viewer.canvas.clientHeight / rect.height : 1;
+        const scaleX = rect.width > 0 ? viewer.canvas.clientWidth / rect.width : 1;
+        const scaleY = rect.height > 0 ? viewer.canvas.clientHeight / rect.height : 1;
         return new Cesium.Cartesian2(position.x * scaleX, position.y * scaleY);
       };
       const canvasPositionFromClient = (clientX: number, clientY: number) => {
         const rect = viewer.canvas.getBoundingClientRect();
-        return canvasPosition(
-          new Cesium.Cartesian2(clientX - rect.left, clientY - rect.top),
-        );
+        return canvasPosition(new Cesium.Cartesian2(clientX - rect.left, clientY - rect.top));
       };
       if (!mounted) {
         destroyViewer(viewer);
@@ -201,9 +175,7 @@ export function startMissionSceneRuntime(
       renderedPreviewCaptureRef.current = null;
       renderedPreviewMissionRef.current = null;
       viewer.scene.postProcessStages.fxaa.enabled = !viewer.scene.msaaSupported;
-      viewer.resolutionScale = mapRenderResolutionScale(
-        readMissionDesignPreferences().mapRenderQuality,
-      );
+      viewer.resolutionScale = mapRenderResolutionScale(readMissionDesignPreferences().mapRenderQuality);
       const sceneBaseColor =
         missionRef.current.worldType === "2D"
           ? safeColor(Cesium, themeColor("--muted"), "--muted", 1)
@@ -273,15 +245,10 @@ export function startMissionSceneRuntime(
       /* Registered so the committed synchroniser can re-validate the guide
            after it rebuilt the committed geometry. The guide is not rebuilt
            here: it belongs to the pointer handler (scene-edit-gestures). */
-      revalidateWaypointGroundGuideRef.current = (
-        currentMission: StudioMission,
-      ) => {
+      revalidateWaypointGroundGuideRef.current = (currentMission: StudioMission) => {
         if (viewer.isDestroyed()) return;
         const hovered = hoveredWaypointRef.current;
-        if (
-          !hovered ||
-          !currentMission.waypoints.some((waypoint) => waypoint.id === hovered)
-        ) {
+        if (!hovered || !currentMission.waypoints.some((waypoint) => waypoint.id === hovered)) {
           editCtl.hideWaypointGroundGuide();
           return;
         }
@@ -295,13 +262,10 @@ export function startMissionSceneRuntime(
         failed = true;
         setStatus("error");
         readinessRef.current("error");
-        setErrorMessage(
-          "WebGL context lost. Retry, or continue editing from the waypoint list.",
-        );
+        setErrorMessage("WebGL context lost. Retry, or continue editing from the waypoint list.");
       };
       viewer.canvas.addEventListener("webglcontextlost", onContextLost);
-      removeContextLost = () =>
-        viewer.canvas.removeEventListener("webglcontextlost", onContextLost);
+      removeContextLost = () => viewer.canvas.removeEventListener("webglcontextlost", onContextLost);
       const onRenderError = (_scene: unknown, err: unknown) => {
         console.error("Mission Studio renderError:", err);
         cameraCtl.abortGestures();
@@ -309,9 +273,7 @@ export function startMissionSceneRuntime(
         failed = true;
         setStatus("error");
         readinessRef.current("error");
-        setErrorMessage(
-          "3D renderer error. Retry, or continue editing from the waypoint list.",
-        );
+        setErrorMessage("3D renderer error. Retry, or continue editing from the waypoint list.");
       };
       viewer.scene.renderError.addEventListener(onRenderError);
       camCleanup = () => {
@@ -329,8 +291,7 @@ export function startMissionSceneRuntime(
       });
       if (hostRef.current) ro.observe(hostRef.current);
 
-      let lastVehiclePosition: { x: number; y: number; z: number } | null =
-        null;
+      let lastVehiclePosition: { x: number; y: number; z: number } | null = null;
       let lastVehicleCartesian: import("cesium").Cartesian3 | null = null;
       let lastVehicleHeading: number | null = null;
       let lastVehicleVisible = false;
@@ -364,80 +325,51 @@ export function startMissionSceneRuntime(
           if (activeCaptureId) {
             const currentMission = activeMission;
             const waypoint = currentMission.waypoints.find(
-              (item) =>
-                item.id === activeCaptureId &&
-                item.actions.some((action) => action.kind === "photo"),
+              (item) => item.id === activeCaptureId && item.actions.some((action) => action.kind === "photo"),
             );
             if (waypoint) {
               const routes = getMissionRoutes(currentMission);
               const routeId = waypoint.routeId ?? routes[0]?.id;
               const photoWaypoints = waypoint.generatedByArea
                 ? currentMission.waypoints
-                    .filter(
-                      (item) =>
-                        item.generatedByArea === waypoint.generatedByArea,
-                    )
+                    .filter((item) => item.generatedByArea === waypoint.generatedByArea)
                     .sort((a, b) => a.seq - b.seq)
                 : getMissionRouteWaypoints(currentMission, routeId ?? "");
-              const index = photoWaypoints.findIndex(
-                (item) => item.id === waypoint.id,
-              );
+              const index = photoWaypoints.findIndex((item) => item.id === waypoint.id);
               const next = index >= 0 ? photoWaypoints[index + 1] : undefined;
               const prior = index > 0 ? photoWaypoints[index - 1] : undefined;
-              const dx = next
-                ? next.x - waypoint.x
-                : prior
-                  ? waypoint.x - prior.x
-                  : 0;
-              const dy = next
-                ? next.y - waypoint.y
-                : prior
-                  ? waypoint.y - prior.y
-                  : 1;
+              const dx = next ? next.x - waypoint.x : prior ? waypoint.x - prior.x : 0;
+              const dy = next ? next.y - waypoint.y : prior ? waypoint.y - prior.y : 1;
               const length = Math.max(0.001, Math.hypot(dx, dy));
-              const gimbalAngles = resolveFirstCaptureGimbalAngles(
-                currentMission,
-                waypoint,
-              )!;
+              const gimbalAngles = resolveFirstCaptureGimbalAngles(currentMission, waypoint)!;
               const groundEnu = projectMockReconFootprintToGround(
-                waypoint, { x: dx / length, y: dy / length }, gimbalAngles.pitch, 0,
+                waypoint,
+                { x: dx / length, y: dy / length },
+                gimbalAngles.pitch,
+                0,
                 { rollDeg: gimbalAngles.roll, yawDeg: gimbalAngles.yaw },
                 resolveDroneCameraProfile(currentMission.droneId, currentMission.vehicle),
               );
               if (groundEnu) {
                 const ground = groundEnu.map((point) => {
-                  const geo = enuToLngLat(
-                    point.x,
-                    point.y,
-                    missionOrigin(missionRef.current),
-                  );
+                  const geo = enuToLngLat(point.x, point.y, missionOrigin(missionRef.current));
                   return Cesium.Cartesian3.fromDegrees(
                     geo.lng,
                     geo.lat,
-                    missionRenderedHeight(
-                      viewer,
-                      Cesium,
-                      missionRef.current,
-                      missionOrigin(missionRef.current),
-                      { ...point, z: MOCK_FOOTPRINT_RENDER_LIFT_M },
-                    ),
+                    missionRenderedHeight(viewer, Cesium, missionRef.current, missionOrigin(missionRef.current), {
+                      ...point,
+                      z: MOCK_FOOTPRINT_RENDER_LIFT_M,
+                    }),
                   );
                 });
-                const originGeo = enuToLngLat(
-                  waypoint.x,
-                  waypoint.y,
-                  missionOrigin(missionRef.current),
-                );
+                const originGeo = enuToLngLat(waypoint.x, waypoint.y, missionOrigin(missionRef.current));
                 const origin = Cesium.Cartesian3.fromDegrees(
                   originGeo.lng,
                   originGeo.lat,
-                  missionRenderedHeight(
-                    viewer,
-                    Cesium,
-                    missionRef.current,
-                    missionOrigin(missionRef.current),
-                    { ...waypoint, z: Math.max(0.5, waypoint.z) },
-                  ),
+                  missionRenderedHeight(viewer, Cesium, missionRef.current, missionOrigin(missionRef.current), {
+                    ...waypoint,
+                    z: Math.max(0.5, waypoint.z),
+                  }),
                 );
                 const scanColor = Cesium.Color.fromCssColorString("#ea4335");
                 ground.forEach((corner, cornerIndex) => {
@@ -492,11 +424,7 @@ export function startMissionSceneRuntime(
         if (!entity) {
           setHomePointVisible(true);
           if (droneModel && lastVehicleVisible) {
-            droneModel.setPose(
-              Cesium.Cartesian3.ZERO,
-              lastVehicleHeading ?? 0,
-              false,
-            );
+            droneModel.setPose(Cesium.Cartesian3.ZERO, lastVehicleHeading ?? 0, false);
           }
           lastVehicleVisible = false;
           lastDroneModelState = droneModelState;
@@ -512,22 +440,15 @@ export function startMissionSceneRuntime(
         }
         if (entity.billboard) {
           const fallbackVisible = droneModelState !== "ready";
-          const currentFallbackVisible =
-            entity.billboard.show?.getValue(viewer.clock.currentTime) ?? true;
+          const currentFallbackVisible = entity.billboard.show?.getValue(viewer.clock.currentTime) ?? true;
           if (currentFallbackVisible !== fallbackVisible) {
-            entity.billboard.show = new Cesium.ConstantProperty(
-              fallbackVisible,
-            );
+            entity.billboard.show = new Cesium.ConstantProperty(fallbackVisible);
           }
         }
         if (!vehicleVisible) {
           setHomePointVisible(true);
           if (droneModel && (visibilityChanged || modelStateChanged)) {
-            droneModel.setPose(
-              Cesium.Cartesian3.ZERO,
-              lastVehicleHeading ?? 0,
-              false,
-            );
+            droneModel.setPose(Cesium.Cartesian3.ZERO, lastVehicleHeading ?? 0, false);
           }
           lastVehicleVisible = false;
           lastDroneModelState = droneModelState;
@@ -536,57 +457,34 @@ export function startMissionSceneRuntime(
         let position = previewPosition;
         let heading = lastVehicleHeading ?? 0;
         if (simActiveRef.current && p) {
-          const t = reducedRef.current
-            ? Math.floor(clockRef.current)
-            : clockRef.current;
+          const t = reducedRef.current ? Math.floor(clockRef.current) : clockRef.current;
           const sample = samplePlan(p, t);
           position = sample.pos;
-          if (sample.targetSeq !== null)
-            heading = (sample.yawDeg * Math.PI) / 180;
+          if (sample.targetSeq !== null) heading = (sample.yawDeg * Math.PI) / 180;
         } else if (previewPosition) {
           const route = getMissionRoutes(missionRef.current)[0];
-          const waypoints = route
-            ? getMissionRouteWaypoints(missionRef.current, route.id)
-            : [];
+          const waypoints = route ? getMissionRouteWaypoints(missionRef.current, route.id) : [];
           if (waypoints.length > 1) {
-            heading = Math.atan2(
-              waypoints[1].x - waypoints[0].x,
-              waypoints[1].y - waypoints[0].y,
-            );
+            heading = Math.atan2(waypoints[1].x - waypoints[0].x, waypoints[1].y - waypoints[0].y);
           }
         }
         if (!position) return;
-        const g = enuToLngLat(
-          position.x,
-          position.y,
-          missionOrigin(missionRef.current),
-        );
+        const g = enuToLngLat(position.x, position.y, missionOrigin(missionRef.current));
         const cartesian = Cesium.Cartesian3.fromDegrees(
           g.lng,
           g.lat,
-          missionRenderedHeight(
-            viewer,
-            Cesium,
-            missionRef.current,
-            missionOrigin(missionRef.current),
-            { ...position, z: Math.max(position.z, 0.3) },
-          ),
+          missionRenderedHeight(viewer, Cesium, missionRef.current, missionOrigin(missionRef.current), {
+            ...position,
+            z: Math.max(position.z, 0.3),
+          }),
         );
-        const homeCartesian = homePoint?.position?.getValue(
-          viewer.clock.currentTime,
-        );
-        const vehicleCanvas =
-          viewer.scene.cartesianToCanvasCoordinates(cartesian);
-        const homeCanvas = homeCartesian
-          ? viewer.scene.cartesianToCanvasCoordinates(homeCartesian)
-          : undefined;
+        const homeCartesian = homePoint?.position?.getValue(viewer.clock.currentTime);
+        const vehicleCanvas = viewer.scene.cartesianToCanvasCoordinates(cartesian);
+        const homeCanvas = homeCartesian ? viewer.scene.cartesianToCanvasCoordinates(homeCartesian) : undefined;
         const markersOverlap =
           vehicleCanvas &&
           homeCanvas &&
-          Math.hypot(
-            vehicleCanvas.x - homeCanvas.x,
-            vehicleCanvas.y - homeCanvas.y,
-          ) < 44;
+          Math.hypot(vehicleCanvas.x - homeCanvas.x, vehicleCanvas.y - homeCanvas.y) < 44;
         setHomePointVisible(!markersOverlap || droneModelState !== "ready");
         const moved =
           !lastVehiclePosition ||
@@ -599,30 +497,15 @@ export function startMissionSceneRuntime(
         // Compare the final ECEF pose too, so a terrain-height change refreshes
         // the entity and model even when the authored ENU pose is stationary.
         const renderedPositionChanged =
-          !lastVehicleCartesian ||
-          Cesium.Cartesian3.distance(cartesian, lastVehicleCartesian) > 0.01;
-        const turned =
-          lastVehicleHeading === null ||
-          Math.abs(heading - lastVehicleHeading) > 0.001;
-        if (
-          !moved &&
-          !renderedPositionChanged &&
-          !turned &&
-          !visibilityChanged &&
-          !modelStateChanged
-        )
-          return;
+          !lastVehicleCartesian || Cesium.Cartesian3.distance(cartesian, lastVehicleCartesian) > 0.01;
+        const turned = lastVehicleHeading === null || Math.abs(heading - lastVehicleHeading) > 0.001;
+        if (!moved && !renderedPositionChanged && !turned && !visibilityChanged && !modelStateChanged) return;
         const prop = entity.position as unknown as {
           setValue?: (v: import("cesium").Cartesian3) => void;
         };
-        if (prop && typeof prop.setValue === "function")
-          prop.setValue(cartesian);
+        if (prop && typeof prop.setValue === "function") prop.setValue(cartesian);
         else entity.position = new Cesium.ConstantPositionProperty(cartesian);
-        droneModel?.setPose(
-          cartesian,
-          heading,
-          vehicleVisible && droneModelState === "ready",
-        );
+        droneModel?.setPose(cartesian, heading, vehicleVisible && droneModelState === "ready");
         lastVehiclePosition = position;
         lastVehicleCartesian = Cesium.Cartesian3.clone(cartesian);
         lastVehicleHeading = heading;
@@ -634,12 +517,8 @@ export function startMissionSceneRuntime(
 
       window.__missionStudio = {
         ...window.__missionStudio,
-        status: () =>
-          viewerRef.current && !viewerRef.current.isDestroyed()
-            ? "ready"
-            : "none",
-        hasViewer: () =>
-          !!(viewerRef.current && !viewerRef.current.isDestroyed()),
+        status: () => (viewerRef.current && !viewerRef.current.isDestroyed() ? "ready" : "none"),
+        hasViewer: () => !!(viewerRef.current && !viewerRef.current.isDestroyed()),
         hasSceneEntity: (id: string) => {
           const v = viewerRef.current;
           if (!v || v.isDestroyed() || typeof id !== "string") return false;
@@ -647,52 +526,33 @@ export function startMissionSceneRuntime(
         },
         raiseRenderError: () => {
           if (!viewer.isDestroyed()) {
-            viewer.scene.renderError.raiseEvent(
-              viewer.scene,
-              new Error("Simulated renderError"),
-            );
+            viewer.scene.renderError.raiseEvent(viewer.scene, new Error("Simulated renderError"));
             return true;
           }
           return false;
         },
         simulateContextLoss: () => {
-          viewer.canvas.dispatchEvent(
-            new Event("webglcontextlost", { cancelable: true }),
-          );
+          viewer.canvas.dispatchEvent(new Event("webglcontextlost", { cancelable: true }));
           return true;
         },
         cameraOrientation: () => {
           const v = viewerRef.current;
           if (!v || v.isDestroyed()) return null;
           const rect = v.canvas.getBoundingClientRect();
-          const center = new Cesium.Cartesian2(
-            Math.max(rect.width / 2, 1),
-            Math.max(rect.height / 2, 1),
-          );
+          const center = new Cesium.Cartesian2(Math.max(rect.width / 2, 1), Math.max(rect.height / 2, 1));
           const ray = v.camera.getPickRay(center);
           const centerHit = ray ? v.scene.globe.pick(ray, v.scene) : undefined;
           const centerGeo = centerHit
-            ? Cesium.Cartographic.fromCartesian(
-                centerHit,
-                Cesium.Ellipsoid.WGS84,
-              )
+            ? Cesium.Cartographic.fromCartesian(centerHit, Cesium.Ellipsoid.WGS84)
             : undefined;
           return {
             headingDeg: (v.camera.heading * 180) / Math.PI,
             pitchDeg: (v.camera.pitch * 180) / Math.PI,
             heightM: v.camera.positionCartographic?.height ?? null,
-            posM: [
-              v.camera.positionWC.x,
-              v.camera.positionWC.y,
-              v.camera.positionWC.z,
-            ],
+            posM: [v.camera.positionWC.x, v.camera.positionWC.y, v.camera.positionWC.z],
             centerM: centerHit ? [centerHit.x, centerHit.y, centerHit.z] : null,
-            centerGeo: centerGeo
-              ? [centerGeo.longitude, centerGeo.latitude, centerGeo.height]
-              : null,
-            centerRangeM: centerHit
-              ? Cesium.Cartesian3.distance(v.camera.positionWC, centerHit)
-              : null,
+            centerGeo: centerGeo ? [centerGeo.longitude, centerGeo.latitude, centerGeo.height] : null,
+            centerRangeM: centerHit ? Cesium.Cartesian3.distance(v.camera.positionWC, centerHit) : null,
             canvasPx: [rect.width, rect.height],
           };
         },
@@ -773,10 +633,7 @@ export function startMissionSceneRuntime(
       }
       setStatus("error");
       readinessRef.current("error");
-      const detail =
-        err instanceof Error && err.message
-          ? err.message
-          : "WebGL unavailable or 3D assets blocked";
+      const detail = err instanceof Error && err.message ? err.message : "WebGL unavailable or 3D assets blocked";
       setErrorMessage(`Could not start the 3D scene (${detail}).`);
     }
   }

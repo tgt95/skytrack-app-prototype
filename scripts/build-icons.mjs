@@ -24,9 +24,8 @@ function componentNameFor(iconName) {
 function decodeEntities(value) {
   return value.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (match, entity) => {
     if (entity[0] === "#") {
-      const codePoint = entity[1].toLowerCase() === "x"
-        ? Number.parseInt(entity.slice(2), 16)
-        : Number.parseInt(entity.slice(1), 10);
+      const codePoint =
+        entity[1].toLowerCase() === "x" ? Number.parseInt(entity.slice(2), 16) : Number.parseInt(entity.slice(1), 10);
       return String.fromCodePoint(codePoint);
     }
     return { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" }[entity.toLowerCase()] ?? match;
@@ -47,7 +46,8 @@ function attributeName(name) {
   if (name === "for") return "htmlFor";
   if (name === "xlink:href") return "xlinkHref";
   if (name === "xml:space") return "xmlSpace";
-  return name.replace(/:([a-z])/g, (_, letter) => letter.toUpperCase())
+  return name
+    .replace(/:([a-z])/g, (_, letter) => letter.toUpperCase())
     .replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
 }
 
@@ -110,13 +110,17 @@ function renderSvg(svg, filePath) {
 }
 
 function styleObject(value) {
-  const entries = value.split(";").map((item) => item.trim()).filter(Boolean).map((declaration) => {
-    const separator = declaration.indexOf(":");
-    if (separator < 0) throw new Error(`invalid SVG style declaration: ${declaration}`);
-    const key = attributeName(declaration.slice(0, separator).trim());
-    const content = declaration.slice(separator + 1).trim();
-    return `${JSON.stringify(key)}: ${JSON.stringify(content)}`;
-  });
+  const entries = value
+    .split(";")
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .map((declaration) => {
+      const separator = declaration.indexOf(":");
+      if (separator < 0) throw new Error(`invalid SVG style declaration: ${declaration}`);
+      const key = attributeName(declaration.slice(0, separator).trim());
+      const content = declaration.slice(separator + 1).trim();
+      return `${JSON.stringify(key)}: ${JSON.stringify(content)}`;
+    });
   return `{ ${entries.join(", ")} }`;
 }
 
@@ -186,11 +190,13 @@ for (const [iconName, files] of [...sourceIcons].sort(([a], [b]) => a.localeComp
   const viewBoxes = new Set([...available.values()].map((variant) => variant.viewBox));
   if (viewBoxes.size > 1) throw new Error(`${iconName}: all weights must use the same viewBox`);
   const defaultVariant = available.get(fallbackWeight);
-  const variants = weights.filter((weight) => available.has(weight)).map((weight) => {
-    return `  ${weight}: <>
+  const variants = weights
+    .filter((weight) => available.has(weight))
+    .map((weight) => {
+      return `  ${weight}: <>
     ${available.get(weight).children.map(renderNode).join("\n    ")}
   </>,`;
-  });
+    });
   icons.push({
     componentName,
     viewBox: defaultVariant.viewBox,
@@ -220,4 +226,6 @@ const output = [
 
 await mkdir(dirname(outputFile), { recursive: true });
 await writeFile(outputFile, output.endsWith("\n") ? output : `${output}\n`);
-console.log(`Generated ${icons.length} custom icon${icons.length === 1 ? "" : "s"} at src/ui/components/custom-icons.tsx`);
+console.log(
+  `Generated ${icons.length} custom icon${icons.length === 1 ? "" : "s"} at src/ui/components/custom-icons.tsx`,
+);

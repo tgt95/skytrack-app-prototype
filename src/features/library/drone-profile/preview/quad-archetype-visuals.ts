@@ -65,16 +65,11 @@ export const DEFAULT_ARCHETYPE_VISUALS: QuadArchetypeVisuals = {
   jetsonHeatsink: false,
 };
 
-export const QUAD_ARCHETYPE_VISUALS: Record<
-  QuadArchetypeShape,
-  Partial<QuadArchetypeVisuals>
-> = {
+export const QUAD_ARCHETYPE_VISUALS: Record<QuadArchetypeShape, Partial<QuadArchetypeVisuals>> = {
   "blank-legacy": {},
 };
 
-export function resolveArchetypeVisuals(
-  archetype: QuadArchetypeShape | null,
-): QuadArchetypeVisuals {
+export function resolveArchetypeVisuals(archetype: QuadArchetypeShape | null): QuadArchetypeVisuals {
   if (!archetype) return DEFAULT_ARCHETYPE_VISUALS;
   return { ...DEFAULT_ARCHETYPE_VISUALS, ...QUAD_ARCHETYPE_VISUALS[archetype] };
 }

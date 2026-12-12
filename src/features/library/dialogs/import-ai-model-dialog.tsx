@@ -11,13 +11,7 @@ import {
   DialogPortal,
   DialogTitle,
 } from "skytrack-ui/dialog";
-import {
-  FieldControl,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-  FieldRoot,
-} from "skytrack-ui/field";
+import { FieldControl, FieldDescription, FieldError, FieldLabel, FieldRoot } from "skytrack-ui/field";
 import { Dropzone } from "skytrack-ui/dropzone";
 import { RequiredMarker } from "@/ui/components/required-marker";
 import { formatKilobytesOrMegabytes } from "@/shared/file-size";
@@ -39,11 +33,7 @@ async function createThumbnailDataUrl(file: File): Promise<string> {
 
     const maxWidth = 480;
     const maxHeight = 270;
-    const scale = Math.min(
-      1,
-      maxWidth / image.naturalWidth,
-      maxHeight / image.naturalHeight,
-    );
+    const scale = Math.min(1, maxWidth / image.naturalWidth, maxHeight / image.naturalHeight);
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
     canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
@@ -131,25 +121,14 @@ export function ImportAIModelDialog({
 
   const hasDuplicate = Boolean(
     modelName.trim() &&
-    existingNames.some(
-      (name) =>
-        name.trim().toLocaleLowerCase() ===
-        modelName.trim().toLocaleLowerCase(),
-    ),
+    existingNames.some((name) => name.trim().toLocaleLowerCase() === modelName.trim().toLocaleLowerCase()),
   );
 
   const submit = async () => {
     const cleanName = modelName.trim();
-    const duplicate = existingNames.some(
-      (name) =>
-        name.trim().toLocaleLowerCase() === cleanName.toLocaleLowerCase(),
-    );
+    const duplicate = existingNames.some((name) => name.trim().toLocaleLowerCase() === cleanName.toLocaleLowerCase());
     setNameError(
-      !cleanName
-        ? "Enter a model name."
-        : duplicate
-          ? "A model with this name already exists in this Workspace."
-          : "",
+      !cleanName ? "Enter a model name." : duplicate ? "A model with this name already exists in this Workspace." : "",
     );
     if (!cleanName || duplicate || !file) {
       if (!file) setFileError("Choose a ZIP file.");
@@ -157,9 +136,7 @@ export function ImportAIModelDialog({
     }
     setIsSubmitting(true);
     try {
-      const thumbnailDataUrl = thumbnailFile
-        ? await createThumbnailDataUrl(thumbnailFile)
-        : undefined;
+      const thumbnailDataUrl = thumbnailFile ? await createThumbnailDataUrl(thumbnailFile) : undefined;
       if (
         onImport({
           name: cleanName,
@@ -172,9 +149,7 @@ export function ImportAIModelDialog({
         onClose();
       }
     } catch {
-      setThumbnailError(
-        "Thumbnail could not be processed. Choose another image.",
-      );
+      setThumbnailError("Thumbnail could not be processed. Choose another image.");
     } finally {
       setIsSubmitting(false);
     }
@@ -192,10 +167,7 @@ export function ImportAIModelDialog({
         <DialogPopup aria-label="Import AI models">
           <DialogHeader>
             <DialogTitle className="heading">Import AI models</DialogTitle>
-            <DialogDescription>
-              Add an ONNX model package and JSON class map to your uploaded
-              models.
-            </DialogDescription>
+            <DialogDescription>Add an ONNX model package and JSON class map to your uploaded models.</DialogDescription>
           </DialogHeader>
           <FieldRoot invalid={Boolean(nameError) || hasDuplicate}>
             <FieldLabel>
@@ -214,8 +186,7 @@ export function ImportAIModelDialog({
             />
             {nameError || hasDuplicate ? (
               <FieldError match={true}>
-                {nameError ||
-                  "A model with this name already exists in this Workspace."}
+                {nameError || "A model with this name already exists in this Workspace."}
               </FieldError>
             ) : null}
           </FieldRoot>
@@ -258,33 +229,24 @@ export function ImportAIModelDialog({
                 </Button>
               </FieldDescription>
             ) : null}
-            {fileError ? (
-              <FieldError match={true}>{fileError}</FieldError>
-            ) : null}
-            <FieldDescription>
-              The class order in the ONNX model and JSON file must match.
-            </FieldDescription>
+            {fileError ? <FieldError match={true}>{fileError}</FieldError> : null}
+            <FieldDescription>The class order in the ONNX model and JSON file must match.</FieldDescription>
           </FieldRoot>
           <FieldRoot invalid={Boolean(thumbnailError)}>
-            <FieldLabel id="ms-ai-model-thumbnail-label">
-              Thumbnail (optional)
-            </FieldLabel>
+            <FieldLabel id="ms-ai-model-thumbnail-label">Thumbnail (optional)</FieldLabel>
             <Dropzone
               className="w-full"
               accept="image/*"
               multiple={false}
               aria-labelledby="ms-ai-model-thumbnail-label"
               data-testid="ms-ai-model-thumbnail-dropzone"
-              buttonLabel={
-                thumbnailFile ? "Choose another image" : "Choose image"
-              }
+              buttonLabel={thumbnailFile ? "Choose another image" : "Choose image"}
               hint="Choose an image thumbnail for this AI model."
               onFilesSelected={(files) => pickThumbnail(files[0])}
             />
             {thumbnailFile ? (
               <FieldDescription>
-                Selected: {thumbnailFile.name} (
-                {formatKilobytesOrMegabytes(thumbnailFile.size)}){" "}
+                Selected: {thumbnailFile.name} ({formatKilobytesOrMegabytes(thumbnailFile.size)}){" "}
                 <Button
                   type="button"
                   size="sm"
@@ -298,9 +260,7 @@ export function ImportAIModelDialog({
                 </Button>
               </FieldDescription>
             ) : null}
-            {thumbnailError ? (
-              <FieldError match={true}>{thumbnailError}</FieldError>
-            ) : null}
+            {thumbnailError ? <FieldError match={true}>{thumbnailError}</FieldError> : null}
           </FieldRoot>
           <DialogFooter className="flex-row flex-wrap items-center justify-end">
             <DialogClose className="w-auto flex-[0_0_auto]" size="default">

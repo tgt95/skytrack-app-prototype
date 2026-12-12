@@ -1,10 +1,5 @@
 import { useMemo, useState, type CSSProperties } from "react";
-import {
-  ArrowSquareOutIcon,
-  CaretRightIcon,
-  FunnelSimpleIcon,
-  XIcon,
-} from "@phosphor-icons/react";
+import { ArrowSquareOutIcon, CaretRightIcon, FunnelSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
 import { DataTable, type DataTableColumnDef } from "skytrack-ui/data-table";
@@ -19,21 +14,9 @@ import {
   DrawerViewport,
 } from "skytrack-ui/drawer";
 import { Search } from "skytrack-ui/search";
-import {
-  Popover,
-  PopoverPortal,
-  PopoverPositioner,
-  PopoverPopup,
-  PopoverTrigger,
-} from "skytrack-ui/popover";
+import { Popover, PopoverPortal, PopoverPositioner, PopoverPopup, PopoverTrigger } from "skytrack-ui/popover";
 import { CheckboxRoot } from "skytrack-ui/checkbox";
-import {
-  asRecord,
-  numberValue,
-  reportForSample,
-  textValue,
-  type JsonRecord,
-} from "./mission-insights-report-data";
+import { asRecord, numberValue, reportForSample, textValue, type JsonRecord } from "./mission-insights-report-data";
 import { actionRows } from "./mission-insights-report-timeline-data";
 import { displayLocalPath } from "./mission-insights-report-media-path";
 import type { ReplayEvent } from "./replay-sample";
@@ -57,10 +40,7 @@ function eventStatus(level: string) {
 
 function fileName(artifact: JsonRecord) {
   const metadataFile = asRecord(asRecord(artifact.metadata).file);
-  return textValue(
-    metadataFile.name,
-    textValue(artifact.uri, "Artifact").split("/").at(-1),
-  );
+  return textValue(metadataFile.name, textValue(artifact.uri, "Artifact").split("/").at(-1));
 }
 
 function formatSize(value: unknown) {
@@ -103,9 +83,7 @@ function EventArtifactsDrawer({
           <code className="truncate font-medium" title={row.original.file}>
             {row.original.file}
           </code>
-          <span className="text-xs text-muted-foreground">
-            {row.original.kind}
-          </span>
+          <span className="text-xs text-muted-foreground">{row.original.kind}</span>
         </div>
       ),
     },
@@ -135,10 +113,7 @@ function EventArtifactsDrawer({
       accessorKey: "localPath",
       header: "Local path",
       cell: ({ row }) => (
-        <code
-          className="block min-w-0 truncate text-xs text-muted-foreground"
-          title={row.original.localPath}
-        >
+        <code className="block min-w-0 truncate text-xs text-muted-foreground" title={row.original.localPath}>
           {row.original.localPath}
         </code>
       ),
@@ -146,11 +121,7 @@ function EventArtifactsDrawer({
   ];
 
   return (
-    <Drawer
-      open={artifacts !== null}
-      onOpenChange={onOpenChange}
-      swipeDirection="right"
-    >
+    <Drawer open={artifacts !== null} onOpenChange={onOpenChange} swipeDirection="right">
       <DrawerPortal>
         <DrawerBackdrop />
         <DrawerViewport side="right">
@@ -163,12 +134,8 @@ function EventArtifactsDrawer({
               <DrawerContent className="flex h-full min-h-0 flex-col gap-4">
                 <header className="flex items-start justify-between gap-4">
                   <div>
-                    <DrawerTitle className="h4 m-0">
-                      Produced files ({rows.length})
-                    </DrawerTitle>
-                    <DrawerDescription className="sr-only">
-                      Files produced by this replay event.
-                    </DrawerDescription>
+                    <DrawerTitle className="h4 m-0">Produced files ({rows.length})</DrawerTitle>
+                    <DrawerDescription className="sr-only">Files produced by this replay event.</DrawerDescription>
                   </div>
                   <Button
                     variant="outline"
@@ -180,10 +147,7 @@ function EventArtifactsDrawer({
                   </Button>
                 </header>
                 <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-                  <Badge
-                    count={`Local · ${localCount} of ${rows.length} files`}
-                    status="success"
-                  />
+                  <Badge count={`Local · ${localCount} of ${rows.length} files`} status="success" />
                   <Button
                     type="button"
                     variant="outline"
@@ -249,12 +213,7 @@ export function MissionInsightsPlannerEvents({
   const [openArtifacts, setOpenArtifacts] = useState<JsonRecord[] | null>(null);
   const events = replayTimeline.events as ReplayEvent[];
   const availableArtifactIds = useMemo(
-    () =>
-      new Set(
-        (availableArtifacts ?? []).map((artifact) =>
-          textValue(artifact.artifact_id, ""),
-        ),
-      ),
+    () => new Set((availableArtifacts ?? []).map((artifact) => textValue(artifact.artifact_id, ""))),
     [availableArtifacts],
   );
   const actionStatusRanges = useMemo(
@@ -262,9 +221,7 @@ export function MissionInsightsPlannerEvents({
       actionRows(reportForSample(sample)).flatMap((action) => {
         const start = numberValue(action.action.t0_s);
         const end = numberValue(action.action.t1_s);
-        return start === null || end === null
-          ? []
-          : [{ start, end, status: action.status }];
+        return start === null || end === null ? [] : [{ start, end, status: action.status }];
       }),
     [sample],
   );
@@ -292,46 +249,28 @@ export function MissionInsightsPlannerEvents({
       label: <Badge count={option.label} />,
     }));
   }, [events]);
-  const activeFilterCount =
-    selectedTags.length +
-    Number(!!selectedStatusFilter) +
-    Number(selectedArtifactFilter);
+  const activeFilterCount = selectedTags.length + Number(!!selectedStatusFilter) + Number(selectedArtifactFilter);
   const filteredEvents = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
     return events
       .map((event, index) => ({ event, index }))
       .filter(({ event }) => {
-        const matchesTag =
-          selectedTags.length === 0 || selectedTags.includes(event.tag);
+        const matchesTag = selectedTags.length === 0 || selectedTags.includes(event.tag);
         const matchesStatus =
           !selectedStatusFilter ||
           actionStatusRanges.some(
             (range) =>
-              range.status.toLocaleLowerCase() ===
-                selectedStatusFilter.toLocaleLowerCase() &&
+              range.status.toLocaleLowerCase() === selectedStatusFilter.toLocaleLowerCase() &&
               event.t >= range.start &&
               event.t <= range.end,
           );
         const matchesArtifact =
           !selectedArtifactFilter ||
-          (event.artifactIds ?? []).some((artifactId) =>
-            availableArtifactIds.has(artifactId),
-          );
-        const haystack = [
-          formatDecimalSeconds(event.t),
-          event.lvl,
-          event.seg,
-          event.tag,
-          event.msg,
-        ]
+          (event.artifactIds ?? []).some((artifactId) => availableArtifactIds.has(artifactId));
+        const haystack = [formatDecimalSeconds(event.t), event.lvl, event.seg, event.tag, event.msg]
           .join(" ")
           .toLocaleLowerCase();
-        return (
-          matchesTag &&
-          matchesStatus &&
-          matchesArtifact &&
-          (!query || haystack.includes(query))
-        );
+        return matchesTag && matchesStatus && matchesArtifact && (!query || haystack.includes(query));
       });
   }, [
     actionStatusRanges,
@@ -342,9 +281,7 @@ export function MissionInsightsPlannerEvents({
     selectedStatusFilter,
     selectedTags,
   ]);
-  const style = height
-    ? ({ "--planner-events-height": `${height}px` } as CSSProperties)
-    : undefined;
+  const style = height ? ({ "--planner-events-height": `${height}px` } as CSSProperties) : undefined;
 
   return (
     <section
@@ -356,9 +293,7 @@ export function MissionInsightsPlannerEvents({
     >
       <header className="flex flex-wrap items-baseline justify-between gap-3">
         <span id="ms-planner-events-title" className="text-xs sub-heading">
-          {filteredEvents.length === events.length &&
-          activeFilterCount === 0 &&
-          !search.trim()
+          {filteredEvents.length === events.length && activeFilterCount === 0 && !search.trim()
             ? `${events.length} events`
             : `${filteredEvents.length} of ${events.length} events`}
         </span>
@@ -397,10 +332,7 @@ export function MissionInsightsPlannerEvents({
           </PopoverTrigger>
           <PopoverPortal>
             <PopoverPositioner side="bottom" align="end" sideOffset={4}>
-              <PopoverPopup
-                aria-label="Filter events"
-                className="w-72 max-w-[calc(100vw-2rem)] gap-2 p-3"
-              >
+              <PopoverPopup aria-label="Filter events" className="w-72 max-w-[calc(100vw-2rem)] gap-2 p-3">
                 <div className="px-1 text-xs sub-heading">Filter events</div>
                 <Search
                   value={tagSearch}
@@ -432,9 +364,7 @@ export function MissionInsightsPlannerEvents({
                             checked={checked}
                             onCheckedChange={(nextChecked) => {
                               if (option.status) {
-                                onStatusFilterChange(
-                                  nextChecked === true ? option.status : null,
-                                );
+                                onStatusFilterChange(nextChecked === true ? option.status : null);
                                 return;
                               }
                               if (option.artifacts) {
@@ -444,15 +374,11 @@ export function MissionInsightsPlannerEvents({
                               setSelectedTags((current) =>
                                 nextChecked === true
                                   ? [...current, option.value]
-                                  : current.filter(
-                                      (tag) => tag !== option.value,
-                                    ),
+                                  : current.filter((tag) => tag !== option.value),
                               );
                             }}
                           />
-                          <span className="min-w-0 text-sm">
-                            {option.label}
-                          </span>
+                          <span className="min-w-0 text-sm">{option.label}</span>
                         </label>
                       );
                     })}
@@ -462,9 +388,7 @@ export function MissionInsightsPlannerEvents({
                       .toLocaleLowerCase()
                       .includes(tagSearch.trim().toLocaleLowerCase()),
                   ).length === 0 ? (
-                    <p className="m-0 px-2 py-3 text-sm text-muted-foreground">
-                      No tags match this search.
-                    </p>
+                    <p className="m-0 px-2 py-3 text-sm text-muted-foreground">No tags match this search.</p>
                   ) : null}
                 </div>
               </PopoverPopup>
@@ -496,9 +420,7 @@ export function MissionInsightsPlannerEvents({
                       onSeek(event.t, `${event.tag} event`);
                     }}
                   >
-                    <span className="w-12 shrink-0">
-                      {formatDecimalSeconds(event.t)}
-                    </span>
+                    <span className="w-12 shrink-0">{formatDecimalSeconds(event.t)}</span>
                     <div className="w-full flex flex-col gap-1">
                       <Badge
                         className="shrink-0 flex-none self-start w-fit"
@@ -506,9 +428,7 @@ export function MissionInsightsPlannerEvents({
                         status={eventStatus(event.lvl)}
                         variant="subtle"
                       />
-                      <span className="min-w-0 text-sm font-normal break-words">
-                        {event.msg}
-                      </span>
+                      <span className="min-w-0 text-sm font-normal break-words">{event.msg}</span>
                     </div>
                   </Button>
                   {artifacts.length ? (
@@ -520,8 +440,7 @@ export function MissionInsightsPlannerEvents({
                       onClick={() => setOpenArtifacts(artifacts)}
                       aria-label={`${artifacts.length} ${artifacts.length === 1 ? "artifact" : "artifacts"} for ${event.tag} at ${formatDecimalSeconds(event.t)}`}
                     >
-                      {artifacts.length}{" "}
-                      {artifacts.length === 1 ? "artifact" : "artifacts"}
+                      {artifacts.length} {artifacts.length === 1 ? "artifact" : "artifacts"}
                       <CaretRightIcon aria-hidden="true" />
                     </Button>
                   ) : null}

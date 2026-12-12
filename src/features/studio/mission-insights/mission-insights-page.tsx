@@ -67,8 +67,7 @@ function MissionInsightsToastList() {
 }
 
 function noSampleMessage(run: MissionReportRun | null) {
-  if (!run)
-    return "No Mission Reports row matches this run ID. Return to the report list and select a run.";
+  if (!run) return "No Mission Reports row matches this run ID. Return to the report list and select a run.";
   if (run.type === "Real" && run.status === "Failed") {
     return "No report data is available for failed real flights.";
   }
@@ -91,20 +90,13 @@ export function MissionInsightsPage({
   const [applyOpen, setApplyOpen] = useState(false);
   const [replayTime, setReplayTime] = useState(0);
   const [seekNotice, setSeekNotice] = useState("");
-  const [activeTab, setActiveTab] = useState(() =>
-    parseMissionInsightsReportTab(window.location.search),
-  );
+  const [activeTab, setActiveTab] = useState(() => parseMissionInsightsReportTab(window.location.search));
   const reportSurface = getMissionReportSurface("mission-insights", activeTab);
 
   useLayoutEffect(() => {
     const rootStyle = document.documentElement.style;
-    const previousSurface = rootStyle.getPropertyValue(
-      "--mission-report-surface",
-    );
-    rootStyle.setProperty(
-      "--mission-report-surface",
-      `var(--${reportSurface})`,
-    );
+    const previousSurface = rootStyle.getPropertyValue("--mission-report-surface");
+    rootStyle.setProperty("--mission-report-surface", `var(--${reportSurface})`);
     return () => {
       if (previousSurface) {
         rootStyle.setProperty("--mission-report-surface", previousSurface);
@@ -114,10 +106,7 @@ export function MissionInsightsPage({
     };
   }, [reportSurface]);
 
-  useMissionCapturePreviews(
-    sample,
-    activeTab === "flight-path" || activeTab === "media-files",
-  );
+  useMissionCapturePreviews(sample, activeTab === "flight-path" || activeTab === "media-files");
 
   useEffect(() => {
     const restoreReportTab = () => {
@@ -132,22 +121,13 @@ export function MissionInsightsPage({
       if (nextTab === activeTab) return;
       const currentState = window.history.state;
       const historyState: Record<string, unknown> =
-        typeof currentState === "object" && currentState !== null
-          ? { ...currentState }
-          : {};
+        typeof currentState === "object" && currentState !== null ? { ...currentState } : {};
       if (historyState.__skytrackMissionInsightsOpenedFromList === true) {
         historyState.__skytrackMissionInsightsHistoryDepth =
           Number(historyState.__skytrackMissionInsightsHistoryDepth ?? 0) + 1;
       }
-      const nextSearch = missionInsightsTabSearch(
-        window.location.search,
-        nextTab,
-      );
-      window.history.pushState(
-        historyState,
-        "",
-        missionReportHref(window.location, nextSearch),
-      );
+      const nextSearch = missionInsightsTabSearch(window.location.search, nextTab);
+      window.history.pushState(historyState, "", missionReportHref(window.location, nextSearch));
       setActiveTab(nextTab);
     },
     [activeTab],
@@ -174,9 +154,7 @@ export function MissionInsightsPage({
     setReplayTime(nextTime);
     setSeekNotice(
       requestedTime > end
-        ? `${label ?? "Selected time"} is ${requestedTime.toFixed(
-            1,
-          )} s, beyond this ${end.toFixed(
+        ? `${label ?? "Selected time"} is ${requestedTime.toFixed(1)} s, beyond this ${end.toFixed(
             1,
           )} s replay; the marker is shown at the final replay time.`
         : label
@@ -185,13 +163,7 @@ export function MissionInsightsPage({
     );
   }, []);
 
-  const pageToolbar = (
-    <MissionInsightsPageToolbar
-      sample={sample}
-      run={run}
-      onCopyUrl={copyReportUrl}
-    />
-  );
+  const pageToolbar = <MissionInsightsPageToolbar sample={sample} run={run} onCopyUrl={copyReportUrl} />;
 
   return (
     <section
@@ -206,27 +178,14 @@ export function MissionInsightsPage({
           </ToastViewport>
         </ToastPortal>
       </ToastProvider>
-      {!sample ? (
-        <PageHeader
-          title="Mission Insights"
-          toolbar={pageToolbar}
-          className="sticky top-0 z-20"
-        />
-      ) : null}
+      {!sample ? <PageHeader title="Mission Insights" toolbar={pageToolbar} className="sticky top-0 z-20" /> : null}
 
       {sample ? (
         <div className="flex w-full min-w-0 flex-col gap-6">
           <MissionInsightsReportTabs
             renderPageHeader={(tabNavigation) => (
-              <PageHeader
-                title="Mission Insights"
-                toolbar={pageToolbar}
-                className="sticky top-0 z-20"
-              >
-                <section
-                  aria-labelledby="mission-general-info-title"
-                  className="mb-3 flex min-w-0 flex-col gap-3"
-                >
+              <PageHeader title="Mission Insights" toolbar={pageToolbar} className="sticky top-0 z-20">
+                <section aria-labelledby="mission-general-info-title" className="mb-3 flex min-w-0 flex-col gap-3">
                   {run && sample ? (
                     <>
                       <section
@@ -248,17 +207,13 @@ export function MissionInsightsPage({
                             },
                             {
                               label: "Type",
-                              value:
-                                run.type === "Real" ? "Real flight" : run.type,
+                              value: run.type === "Real" ? "Real flight" : run.type,
                               Icon: AirplaneTiltIcon,
                             },
                             {
                               label: "Status",
                               value: run.status,
-                              Icon:
-                                run.status === "Succeeded"
-                                  ? CheckCircleIcon
-                                  : WarningIcon,
+                              Icon: run.status === "Succeeded" ? CheckCircleIcon : WarningIcon,
                             },
                             {
                               label: "Started",
@@ -271,14 +226,7 @@ export function MissionInsightsPage({
                               Icon: TimerIcon,
                             },
                           ].map(({ label, value, Icon }) => (
-                            <div
-                              key={label}
-                              className={
-                                label === "World"
-                                  ? "min-w-0 xl:col-span-1"
-                                  : "min-w-0"
-                              }
-                            >
+                            <div key={label} className={label === "World" ? "min-w-0 xl:col-span-1" : "min-w-0"}>
                               <dt className="sr-only">{label}</dt>
                               <dd className="m-0 inline-flex min-w-0 items-center gap-2 wrap-break-word">
                                 <SkyTooltip>
@@ -292,12 +240,7 @@ export function MissionInsightsPage({
                                     <Icon
                                       aria-hidden="true"
                                       className={`${value === "Succeeded" ? "text-success" : value === "Failed" ? "text-destructive" : ""} size-4`}
-                                      weight={
-                                        value === "Succeeded" ||
-                                        value === "Failed"
-                                          ? "regular"
-                                          : "regular"
-                                      }
+                                      weight={value === "Succeeded" || value === "Failed" ? "regular" : "regular"}
                                     />
                                   </span>
                                 </SkyTooltip>
@@ -313,11 +256,7 @@ export function MissionInsightsPage({
                       </section>
                     </>
                   ) : (
-                    <Badge
-                      className="rounded-(--radius)"
-                      count="Unknown run"
-                      status="warning"
-                    />
+                    <Badge className="rounded-(--radius)" count="Unknown run" status="warning" />
                   )}
                 </section>
                 {tabNavigation}
@@ -349,29 +288,21 @@ export function MissionInsightsPage({
           <AlertDialogBackdrop />
           <AlertDialogPopup className="sm:max-w-lg">
             <AlertDialogHeader>
-              <AlertDialogTitle>
-                Apply mission logic to Mission Design?
-              </AlertDialogTitle>
+              <AlertDialogTitle>Apply mission logic to Mission Design?</AlertDialogTitle>
               <AlertDialogDescription>
-                {sample?.missionLogicFile} ({sample?.missionLogicDescription})
-                as the mission logic for this run.
+                {sample?.missionLogicFile} ({sample?.missionLogicDescription}) as the mission logic for this run.
               </AlertDialogDescription>
-              {sample ? (
-                <p className="m-0 text-muted-foreground">
-                  Source file: {sample.missionLogicFile}
-                </p>
-              ) : null}
+              {sample ? <p className="m-0 text-muted-foreground">Source file: {sample.missionLogicFile}</p> : null}
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogClose render={<Button variant="outline"  size="default"/>}>
-                Cancel
-              </AlertDialogClose>
+              <AlertDialogClose render={<Button variant="outline" size="default" />}>Cancel</AlertDialogClose>
               <Button
                 onClick={() => {
                   setApplyOpen(false);
                   onOpenMissionDesign();
                 }}
-                size="default">
+                size="default"
+              >
                 Open Mission Design
               </Button>
             </AlertDialogFooter>

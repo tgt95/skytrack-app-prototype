@@ -2,21 +2,10 @@ import { useId } from "react";
 import { Button } from "skytrack-ui/button";
 import { FieldLabel, FieldRoot } from "skytrack-ui/field";
 import { NumberField, NumberFieldInput } from "skytrack-ui/number-field";
-import {
-  Slider,
-  SliderControl,
-  SliderIndicator,
-  SliderThumb,
-  SliderTrack,
-} from "skytrack-ui/slider";
+import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "skytrack-ui/slider";
 import { AreaIcon } from "@/ui/components/icons";
 import { getAreaScanSpacingM, type MissionArea, type ReconCameraProfile } from "@/domain/mission-model";
-import {
-  distanceFromDisplay,
-  distanceToDisplay,
-  distanceUnit,
-  useMeasurementSystem,
-} from "@/shared/measurement-units";
+import { distanceFromDisplay, distanceToDisplay, distanceUnit, useMeasurementSystem } from "@/shared/measurement-units";
 
 interface AreaEditPanelProps {
   draft: MissionArea;
@@ -26,31 +15,17 @@ interface AreaEditPanelProps {
   onCommit: () => void;
 }
 
-export function AreaEditPanel({
-  draft,
-  cameraProfile,
-  onDraftChange,
-  onCancel,
-  onCommit,
-}: AreaEditPanelProps) {
+export function AreaEditPanel({ draft, cameraProfile, onDraftChange, onCancel, onCommit }: AreaEditPanelProps) {
   const unitSystem = useMeasurementSystem();
   const fieldId = useId();
   const lineSpacingLabelId = `${fieldId}-line-spacing`;
   const orientationLabelId = `${fieldId}-orientation`;
   const scanPaddingLabelId = `${fieldId}-scan-padding`;
-  const updateDistance = (
-    key: "lineSpacingM" | "paddingM",
-    value: number,
-    min: number,
-    max: number,
-  ) => {
+  const updateDistance = (key: "lineSpacingM" | "paddingM", value: number, min: number, max: number) => {
     onDraftChange({
       ...draft,
       [key]: distanceFromDisplay(
-        Math.min(
-          distanceToDisplay(max, unitSystem),
-          Math.max(distanceToDisplay(min, unitSystem), value),
-        ),
+        Math.min(distanceToDisplay(max, unitSystem), Math.max(distanceToDisplay(min, unitSystem), value)),
         unitSystem,
       ),
     });
@@ -80,25 +55,17 @@ export function AreaEditPanel({
     >
       <header className="sticky top-0 z-2 w-full min-w-0 border-b border-border bg-card p-4">
         <h2 className="m-0 flex items-center gap-2 text-lg font-semibold">
-          <AreaIcon
-            aria-hidden="true"
-            className="ms-route-icon w-4 h-4 text-foreground shrink-0"
-          />
+          <AreaIcon aria-hidden="true" className="ms-route-icon w-4 h-4 text-foreground shrink-0" />
           Edit area
         </h2>
-        <p className="m-0 mt-1 text-sm text-muted-foreground">
-          {draft.label}
-        </p>
+        <p className="m-0 mt-1 text-sm text-muted-foreground">{draft.label}</p>
       </header>
       <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto p-4">
         {draft.reconnaissance?.enabled ? (
           <p className="m-0 text-sm text-muted-foreground leading-[1.5]">
             Lane spacing follows Side overlap (
-            {distanceToDisplay(getAreaScanSpacingM(draft, cameraProfile), unitSystem).toFixed(
-              1,
-            )}{" "}
-            {distanceUnit(unitSystem)}) while Recon is on. Turn Recon off to
-            edit manual line spacing.
+            {distanceToDisplay(getAreaScanSpacingM(draft, cameraProfile), unitSystem).toFixed(1)}{" "}
+            {distanceUnit(unitSystem)}) while Recon is on. Turn Recon off to edit manual line spacing.
           </p>
         ) : (
           <FieldRoot data-testid="ms-slider-field">
@@ -114,8 +81,7 @@ export function AreaEditPanel({
                   step={unitSystem === "imperial" ? 0.5 : 0.25}
                   onValueChange={(next) => {
                     const value = typeof next === "number" ? next : next[0];
-                    if (typeof value === "number")
-                      updateDistance("lineSpacingM", value, 0.25, 20);
+                    if (typeof value === "number") updateDistance("lineSpacingM", value, 0.25, 20);
                   }}
                 >
                   <SliderControl>
@@ -157,8 +123,7 @@ export function AreaEditPanel({
                 step={1}
                 onValueChange={(next) => {
                   const value = typeof next === "number" ? next : next[0];
-                  if (typeof value === "number")
-                    onDraftChange({ ...draft, orientationDeg: value });
+                  if (typeof value === "number") onDraftChange({ ...draft, orientationDeg: value });
                 }}
               >
                 <SliderControl>
@@ -202,8 +167,7 @@ export function AreaEditPanel({
                 step={unitSystem === "imperial" ? 1 : 0.5}
                 onValueChange={(next) => {
                   const value = typeof next === "number" ? next : next[0];
-                  if (typeof value === "number")
-                    updateDistance("paddingM", value, 0, 20);
+                  if (typeof value === "number") updateDistance("paddingM", value, 0, 20);
                 }}
               >
                 <SliderControl>
@@ -222,8 +186,7 @@ export function AreaEditPanel({
                 step={unitSystem === "imperial" ? 1 : 0.5}
                 className="w-full"
                 onValueChange={(value) => {
-                  if (typeof value === "number" && Number.isFinite(value))
-                    updateDistance("paddingM", value, 0, 20);
+                  if (typeof value === "number" && Number.isFinite(value)) updateDistance("paddingM", value, 0, 20);
                 }}
               >
                 <NumberFieldInput aria-labelledby={scanPaddingLabelId} />

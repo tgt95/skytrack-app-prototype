@@ -24,19 +24,12 @@ function PlatformDetails({
   onHostOsChange: (host: DesktopHost) => void;
   platformName: string;
 }) {
-  const [skyTrackOsTarget, setSkyTrackOsTarget] = useState<string>(
-    SKYTRACK_OS_TARGETS[0].id,
-  );
-  const selectedSkyTrackOsTarget = SKYTRACK_OS_TARGETS.find(
-    (target) => target.id === skyTrackOsTarget,
-  )!;
+  const [skyTrackOsTarget, setSkyTrackOsTarget] = useState<string>(SKYTRACK_OS_TARGETS[0].id);
+  const selectedSkyTrackOsTarget = SKYTRACK_OS_TARGETS.find((target) => target.id === skyTrackOsTarget)!;
   const compatibility =
     platformId === "desktop" || platformId === "field"
       ? null
-      : SKYTRACK_OS_COMPATIBILITY.replace(
-          "{target}",
-          selectedSkyTrackOsTarget.label,
-        );
+      : SKYTRACK_OS_COMPATIBILITY.replace("{target}", selectedSkyTrackOsTarget.label);
 
   return (
     <section
@@ -62,11 +55,7 @@ function PlatformDetails({
           selectedTargetId={skyTrackOsTarget}
           onSelectedTargetChange={setSkyTrackOsTarget}
         />
-        <DownloadSystemRequirements
-          platformId={platformId}
-          hostOs={hostOs}
-          compatibility={compatibility}
-        />
+        <DownloadSystemRequirements platformId={platformId} hostOs={hostOs} compatibility={compatibility} />
         <DownloadSetupGuideline platformId={platformId} hostOs={hostOs} />
       </Accordion>
     </section>
@@ -90,19 +79,12 @@ export default function DownloadPage() {
       />
 
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-10 p-6">
-        <section
-          aria-labelledby="download-platform-title"
-          className="flex flex-col gap-4"
-        >
+        <section aria-labelledby="download-platform-title" className="flex flex-col gap-4">
           {/* <div id='download-platform-title' className='h4 m-0'>
             Explore our applications
           </div> */}
           <div className="overflow-hidden border border-border bg-card">
-            <div
-              role="group"
-              aria-label="Select an application"
-              className="grid grid-cols-1 md:grid-cols-3"
-            >
+            <div role="group" aria-label="Select an application" className="grid grid-cols-1 md:grid-cols-3">
               {PLATFORMS.map((platform, index) => {
                 const selected = activePlatform === platform.id;
                 const titleId = `download-${platform.id}-title`;
@@ -124,14 +106,8 @@ export default function DownloadPage() {
                       aria-controls="download-application-details"
                       onClick={() => setActivePlatform(platform.id)}
                       className={`relative isolate flex h-full min-h-44 w-full min-w-0 items-center justify-start gap-0 p-6 text-left whitespace-normal rounded-none ${
-                        selected
-                          ? "bg-card dark:bg-card"
-                          : "bg-muted dark:bg-muted"
-                      } ${
-                        index < PLATFORMS.length - 1
-                          ? "md:border-r border-border"
-                          : ""
-                      } hover:bg-accent/50`}
+                        selected ? "bg-card dark:bg-card" : "bg-muted dark:bg-muted"
+                      } ${index < PLATFORMS.length - 1 ? "md:border-r border-border" : ""} hover:bg-accent/50`}
                     >
                       <div className="flex min-w-0 items-center gap-4">
                         <span
@@ -140,16 +116,10 @@ export default function DownloadPage() {
                           dangerouslySetInnerHTML={{ __html: illustration }}
                         />
                         <div className="flex min-w-0 flex-col gap-1">
-                          <h3
-                            id={titleId}
-                            className="h4 m-0 flex items-center gap-2 leading-7 lg:text-xl"
-                          >
+                          <h3 id={titleId} className="h4 m-0 flex items-center gap-2 leading-7 lg:text-xl">
                             {platform.cardTitle}
                           </h3>
-                          <p
-                            id={summaryId}
-                            className="text-sm text-muted-foreground font-normal"
-                          >
+                          <p id={summaryId} className="text-sm text-muted-foreground font-normal">
                             {platform.summary}
                           </p>
                         </div>

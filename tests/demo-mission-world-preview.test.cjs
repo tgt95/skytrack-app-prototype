@@ -5,23 +5,16 @@ const path = require("node:path");
 const projects = require("../src/features/library/database/seeds/projects.json");
 const leevilleMission = require("../src/features/library/database/seeds/missions/leeville-pike-flight.json");
 const { missionFromSnapshot } = require("../src/domain/mission-model.ts");
-const {
-  resolveMissionWorldAssetId,
-} = require("../src/features/library/cards/mission-world-asset.ts");
+const { resolveMissionWorldAssetId } = require("../src/features/library/cards/mission-world-asset.ts");
 
-const previewDir = path.join(
-  __dirname,
-  "../src/features/library/database/worlds/previews",
-);
+const previewDir = path.join(__dirname, "../src/features/library/database/worlds/previews");
 
 test("p1 seeds the restorable Leeville Pike mission", () => {
   const project = projects.find((item) => item.id === "p1");
   assert.ok(project, "the p1 project seed exists");
   assert.equal(project.name, "Tuan's project");
 
-  const missionRecord = project.missions.find(
-    (item) => item.id === "m-local-mwgqzezc-101",
-  );
+  const missionRecord = project.missions.find((item) => item.id === "m-local-mwgqzezc-101");
   assert.ok(missionRecord, "the Leeville Pike mission record exists");
   const mission = missionFromSnapshot(JSON.stringify(leevilleMission));
   assert.equal(mission.name, "Leeville Pike Flight");
@@ -52,39 +45,20 @@ test("3D mission thumbnails resolve workspace IDs and legacy GLB asset IDs", () 
   const worlds = [railroadWorld];
 
   assert.equal(
-    resolveMissionWorldAssetId(
-      { worldId: railroadWorld.id, world: railroadWorld.name },
-      worlds,
-    ),
+    resolveMissionWorldAssetId({ worldId: railroadWorld.id, world: railroadWorld.name }, worlds),
     railroadWorld.glbAssetId,
   );
   assert.equal(
-    resolveMissionWorldAssetId(
-      { worldId: railroadWorld.glbAssetId, world: railroadWorld.name },
-      worlds,
-    ),
+    resolveMissionWorldAssetId({ worldId: railroadWorld.glbAssetId, world: railroadWorld.name }, worlds),
     railroadWorld.glbAssetId,
   );
-  assert.equal(
-    resolveMissionWorldAssetId({ world: railroadWorld.name }, worlds),
-    railroadWorld.glbAssetId,
-  );
-  assert.equal(
-    resolveMissionWorldAssetId(
-      { worldId: "missing-world", world: railroadWorld.name },
-      worlds,
-    ),
-    undefined,
-  );
+  assert.equal(resolveMissionWorldAssetId({ world: railroadWorld.name }, worlds), railroadWorld.glbAssetId);
+  assert.equal(resolveMissionWorldAssetId({ worldId: "missing-world", world: railroadWorld.name }, worlds), undefined);
 });
 
 test("all bundled World preview assets are valid PNG files", () => {
   const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-  for (const fileName of [
-    "750-railroad-ave.png",
-    "leeville-pike.png",
-    "55-acres-uselton-rd.png",
-  ]) {
+  for (const fileName of ["750-railroad-ave.png", "leeville-pike.png", "55-acres-uselton-rd.png"]) {
     const file = fs.readFileSync(path.join(previewDir, fileName));
     assert.deepEqual(file.subarray(0, pngSignature.length), pngSignature);
     assert.ok(file.length > 10_000, `${fileName} contains a rendered preview`);

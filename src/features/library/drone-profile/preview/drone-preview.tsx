@@ -4,22 +4,13 @@ import type { DroneGeometry } from "@/domain/drone-geometry";
 import { getDronePayloads } from "@/domain/drone-geometry";
 import type { DroneSensorProfile } from "@/domain/drone-onboarding";
 import type { QuadArchetypeShape } from "../quad-drone-archetypes";
-import {
-  createDroneGeometry,
-  disposeGroup,
-  setDroneGeometryTheme,
-} from "./drone-geometry";
-import {
-  ductWallForDiameter,
-  resolveArchetypeVisuals,
-} from "./quad-archetype-visuals";
+import { createDroneGeometry, disposeGroup, setDroneGeometryTheme } from "./drone-geometry";
+import { ductWallForDiameter, resolveArchetypeVisuals } from "./quad-archetype-visuals";
 import { FPV_FIXED_GROUND_CLEARANCE_M } from "./fpvbuilder/build-blank-drone";
 import * as preview from "./fpvbuilder/preview-environment";
 
 /** Selected quad archetype shaping the 3D preview; null keeps the generic quad model. */
-export const DroneArchetypeContext = createContext<QuadArchetypeShape | null>(
-  null,
-);
+export const DroneArchetypeContext = createContext<QuadArchetypeShape | null>(null);
 
 type ViewMode = "isometric" | "top" | "front";
 
@@ -68,23 +59,17 @@ function fitCameraRadius(
   sensors: readonly DroneSensorProfile[],
 ): number {
   const isFpvModel = usesFpvBuilderModel(archetype);
-  const enabledSensors = isFpvModel
-    ? sensors.filter((sensor) => sensor.enabled)
-    : [];
+  const enabledSensors = isFpvModel ? sensors.filter((sensor) => sensor.enabled) : [];
   const payloads = getDronePayloads(profile);
   const visuals = resolveArchetypeVisuals(archetype);
-  const ductMargin = visuals.ducts
-    ? ductWallForDiameter(profile.propellerDiameter)
-    : 0;
+  const ductMargin = visuals.ducts ? ductWallForDiameter(profile.propellerDiameter) : 0;
   const skidLen = profile.gearX;
   const skidWidth = profile.skidSpacing;
   const mastHeight =
     visuals.gpsMast === "top-deck"
       ? profile.bodyZ * 0.5 + Math.max(0.04, profile.bodyZ * 1.3) + 0.015
       : visuals.gpsMast === "rear-leaning"
-        ? profile.bodyZ * 0.5 +
-          Math.max(0.022, profile.bodyX * 0.18) * 0.75 +
-          0.01
+        ? profile.bodyZ * 0.5 + Math.max(0.022, profile.bodyX * 0.18) * 0.75 + 0.01
         : 0;
   // FPVBuilder RTK mast, puck, and patch extend 89.2 mm above half body height.
   const blankGpsHeight = isFpvModel ? profile.bodyZ / 2 + 0.0892 : 0;
@@ -126,30 +111,13 @@ function fitCameraRadius(
   } else {
     lowerGearExtent = Math.abs(legacySkidGroundY(profile));
   }
-  return THREE.MathUtils.clamp(
-    Math.max(xExtent, yExtent, zExtent, lowerGearExtent) * 3.4,
-    0.12,
-    3.2,
-  );
+  return THREE.MathUtils.clamp(Math.max(xExtent, yExtent, zExtent, lowerGearExtent) * 3.4, 0.12, 3.2);
 }
 
-function setViewAngles(
-  controls: PointerState,
-  viewMode: ViewMode,
-  useFpvBuilderIsometric = false,
-  compact = false,
-) {
+function setViewAngles(controls: PointerState, viewMode: ViewMode, useFpvBuilderIsometric = false, compact = false) {
   if (viewMode === "isometric") {
-    controls.theta = compact
-      ? THUMBNAIL_ISOMETRIC_THETA
-      : useFpvBuilderIsometric
-        ? 0.9
-        : Math.PI * 0.23;
-    controls.phi = compact
-      ? THUMBNAIL_ISOMETRIC_PHI
-      : useFpvBuilderIsometric
-        ? 1.078
-        : 0.76;
+    controls.theta = compact ? THUMBNAIL_ISOMETRIC_THETA : useFpvBuilderIsometric ? 0.9 : Math.PI * 0.23;
+    controls.phi = compact ? THUMBNAIL_ISOMETRIC_PHI : useFpvBuilderIsometric ? 1.078 : 0.76;
   } else if (viewMode === "top") {
     controls.theta = 0;
     controls.phi = 0.12;
@@ -159,22 +127,13 @@ function setViewAngles(
   }
 }
 
-export function DronePreview({
-  profile,
-  sensors,
-  viewMode,
-  resetKey,
-  compact = false,
-  interactive = true,
-}: Props) {
+export function DronePreview({ profile, sensors, viewMode, resetKey, compact = false, interactive = true }: Props) {
   const archetype = useContext(DroneArchetypeContext);
   const fitRadiusRef = useRef(
-    fitCameraRadius(profile, archetype, sensors) *
-      (compact ? THUMBNAIL_FIT_PADDING : EDITOR_FIT_PADDING),
+    fitCameraRadius(profile, archetype, sensors) * (compact ? THUMBNAIL_FIT_PADDING : EDITOR_FIT_PADDING),
   );
   fitRadiusRef.current =
-    fitCameraRadius(profile, archetype, sensors) *
-    (compact ? THUMBNAIL_FIT_PADDING : EDITOR_FIT_PADDING);
+    fitCameraRadius(profile, archetype, sensors) * (compact ? THUMBNAIL_FIT_PADDING : EDITOR_FIT_PADDING);
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
   const modelRef = useRef<THREE.Group | null>(null);
@@ -198,11 +157,7 @@ export function DronePreview({
     if (!host) return;
     const handleWheel = (event: WheelEvent) => {
       event.preventDefault();
-      pointerRef.current.radius = THREE.MathUtils.clamp(
-        pointerRef.current.radius + event.deltaY * 0.001,
-        0.12,
-        3.2,
-      );
+      pointerRef.current.radius = THREE.MathUtils.clamp(pointerRef.current.radius + event.deltaY * 0.001, 0.12, 3.2);
     };
     if (interactive) {
       host.addEventListener("wheel", handleWheel, { passive: false });
@@ -219,9 +174,7 @@ export function DronePreview({
     renderer.toneMappingExposure = 0.96;
     renderer.domElement.setAttribute(
       "aria-label",
-      interactive
-        ? "Interactive three-dimensional drone preview"
-        : "Static three-dimensional drone thumbnail preview",
+      interactive ? "Interactive three-dimensional drone preview" : "Static three-dimensional drone thumbnail preview",
     );
     renderer.domElement.setAttribute("role", "img");
     host.appendChild(renderer.domElement);
@@ -247,8 +200,7 @@ export function DronePreview({
 
     const applyTheme = () => {
       const isDark = document.documentElement.classList.contains("dark");
-      if (scene.background instanceof THREE.Color)
-        scene.background.set(isDark ? "#33373a" : "#ffffff");
+      if (scene.background instanceof THREE.Color) scene.background.set(isDark ? "#33373a" : "#ffffff");
       hemisphere.color.set("#f7f7f7");
       hemisphere.groundColor.set(isDark ? "#3e4245" : "#969da1");
       hemisphere.intensity = isDark ? 1.8 : 1.65;
@@ -261,10 +213,7 @@ export function DronePreview({
       const minorLineColor = new THREE.Color(isDark ? "#494c50" : "#9e9e9e");
       const centerDivision = 11;
       for (let vertex = 0; vertex < gridColors.count; vertex += 1) {
-        const color =
-          Math.floor(vertex / 4) === centerDivision
-            ? centerLineColor
-            : minorLineColor;
+        const color = Math.floor(vertex / 4) === centerDivision ? centerLineColor : minorLineColor;
         gridColors.setXYZ(vertex, color.r, color.g, color.b);
       }
       gridColors.needsUpdate = true;
@@ -310,17 +259,9 @@ export function DronePreview({
           depthWrite: false,
         });
         axisHeadMaterials.push(arrowMaterial);
-        const arrowHead = new THREE.Mesh(
-          new THREE.ConeGeometry(0.008, arrowHeadLength, 12, 1),
-          arrowMaterial,
-        );
-        arrowHead.position
-          .copy(axis.direction)
-          .multiplyScalar(axisLength - arrowHeadLength / 2);
-        arrowHead.quaternion.setFromUnitVectors(
-          new THREE.Vector3(0, 1, 0),
-          axis.direction,
-        );
+        const arrowHead = new THREE.Mesh(new THREE.ConeGeometry(0.008, arrowHeadLength, 12, 1), arrowMaterial);
+        arrowHead.position.copy(axis.direction).multiplyScalar(axisLength - arrowHeadLength / 2);
+        arrowHead.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis.direction);
         arrowHead.renderOrder = 10;
         axes.add(line, arrowHead);
       }
@@ -381,8 +322,7 @@ export function DronePreview({
           object.geometry.dispose();
           if (object instanceof THREE.Line) {
             const material = object.material;
-            if (Array.isArray(material))
-              material.forEach((entry) => entry.dispose());
+            if (Array.isArray(material)) material.forEach((entry) => entry.dispose());
             else material.dispose();
           }
         }
@@ -404,30 +344,16 @@ export function DronePreview({
       parent.remove(previous);
       disposeGroup(previous as THREE.Group);
     }
-    parent.add(
-      createDroneGeometry(
-        profile,
-        archetype,
-        sensors,
-        sceneRef.current?.userData.fpvBuilderEnvironment,
-      ),
-    );
+    parent.add(createDroneGeometry(profile, archetype, sensors, sceneRef.current?.userData.fpvBuilderEnvironment));
     const groundGrid = sceneRef.current?.userData.previewGroundGrid;
     if (groundGrid instanceof THREE.GridHelper) {
       groundGrid.position.y =
-        archetype === "blank-legacy"
-          ? legacySkidGroundY(profile)
-          : preview.FPVBUILDER_PREVIEW_GROUND_Y;
+        archetype === "blank-legacy" ? legacySkidGroundY(profile) : preview.FPVBUILDER_PREVIEW_GROUND_Y;
     }
   }, [profile, archetype, sensors]);
 
   useEffect(() => {
-    setViewAngles(
-      pointerRef.current,
-      viewMode,
-      usesFpvBuilderModel(archetype),
-      compact,
-    );
+    setViewAngles(pointerRef.current, viewMode, usesFpvBuilderModel(archetype), compact);
   }, [archetype, compact, viewMode]);
 
   useEffect(() => {
@@ -461,27 +387,16 @@ export function DronePreview({
     if (!controls.down) return;
     const dx = event.clientX - controls.x;
     const dy = event.clientY - controls.y;
-    const sensitivity =
-      (2 * Math.PI) / Math.max(event.currentTarget.clientHeight, 1);
+    const sensitivity = (2 * Math.PI) / Math.max(event.currentTarget.clientHeight, 1);
     if (controls.dragMode === "orbit") {
       controls.theta += dx * sensitivity;
-      controls.phi = THREE.MathUtils.clamp(
-        controls.phi - dy * sensitivity,
-        0.12,
-        Math.PI - 0.12,
-      );
+      controls.phi = THREE.MathUtils.clamp(controls.phi - dy * sensitivity, 0.12, Math.PI - 0.12);
     } else if (controls.dragMode === "pitch") {
-      controls.phi = THREE.MathUtils.clamp(
-        controls.phi - dy * sensitivity,
-        0.12,
-        Math.PI - 0.12,
-      );
+      controls.phi = THREE.MathUtils.clamp(controls.phi - dy * sensitivity, 0.12, Math.PI - 0.12);
     } else {
       const host = event.currentTarget;
       const camera = cameraRef.current;
-      const metersPerPixel = camera
-        ? 2 / (camera.zoom * Math.max(host.clientHeight, 1))
-        : 0;
+      const metersPerPixel = camera ? 2 / (camera.zoom * Math.max(host.clientHeight, 1)) : 0;
       const rightX = Math.sin(controls.theta);
       const rightZ = -Math.cos(controls.theta);
       const forwardX = -Math.cos(controls.theta);
@@ -489,10 +404,8 @@ export function DronePreview({
       const sinPitch = Math.max(Math.abs(Math.cos(controls.phi)), 0.2);
       const panX = THREE.MathUtils.clamp(dx, -100, 100);
       const panY = THREE.MathUtils.clamp(dy, -100, 100);
-      controls.targetX +=
-        (-panX * rightX + (panY * forwardX) / sinPitch) * metersPerPixel;
-      controls.targetZ +=
-        (-panX * rightZ + (panY * forwardZ) / sinPitch) * metersPerPixel;
+      controls.targetX += (-panX * rightX + (panY * forwardX) / sinPitch) * metersPerPixel;
+      controls.targetZ += (-panX * rightZ + (panY * forwardZ) / sinPitch) * metersPerPixel;
     }
     controls.x = event.clientX;
     controls.y = event.clientY;

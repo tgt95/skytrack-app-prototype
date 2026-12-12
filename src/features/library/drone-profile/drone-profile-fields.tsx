@@ -16,9 +16,7 @@ import {
 export function optionalNumber(value: string): number | null {
   if (value.trim() === "") return null;
   const parsed = Number(value);
-  return Number.isFinite(parsed) && parsed >= 0
-    ? Number(parsed.toFixed(6))
-    : null;
+  return Number.isFinite(parsed) && parsed >= 0 ? Number(parsed.toFixed(6)) : null;
 }
 
 export function TextField({
@@ -54,8 +52,7 @@ export function SelectField<T extends string>({
   label,
   value,
   options,
-  formatOption = (option) =>
-    option === "Unspecified" ? "Not specified" : option,
+  formatOption = (option) => (option === "Unspecified" ? "Not specified" : option),
   onChange,
 }: {
   label: string;
@@ -117,9 +114,7 @@ export function NumberField({
         min={0}
         step="any"
         value={value === null ? "" : String(value)}
-        onValueChange={(next: unknown) =>
-          onChange(optionalNumber(String(next)))
-        }
+        onValueChange={(next: unknown) => onChange(optionalNumber(String(next)))}
         placeholder={`Not specified (${unit})`}
       />
     </FieldRoot>

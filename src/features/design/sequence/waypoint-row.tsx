@@ -6,19 +6,10 @@ import { DotsSixVerticalIcon, TrashIcon } from "@phosphor-icons/react";
 import { useState, type KeyboardEvent } from "react";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
-import type {
-  SceneSelection,
-  StudioMission,
-  Waypoint,
-} from "@/domain/mission-model";
+import type { SceneSelection, StudioMission, Waypoint } from "@/domain/mission-model";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import { CompactAxisField } from "@/features/design/controls/compact-axis-field";
-import {
-  distanceFromDisplay,
-  distanceToDisplay,
-  distanceUnit,
-  useMeasurementSystem,
-} from "@/shared/measurement-units";
+import { distanceFromDisplay, distanceToDisplay, distanceUnit, useMeasurementSystem } from "@/shared/measurement-units";
 import {
   hasSequenceDrag,
   readSequenceDragItem,
@@ -58,16 +49,8 @@ export function WaypointRow(props: {
     toActionId?: string,
     position?: SequenceDropPosition,
   ) => void;
-  onMoveWorkflowStop?: (
-    workflowId: string,
-    waypointId: string,
-    position: SequenceDropPosition,
-  ) => void;
-  onMoveWorkflowStart?: (
-    workflowId: string,
-    waypointId: string,
-    position: SequenceDropPosition,
-  ) => void;
+  onMoveWorkflowStop?: (workflowId: string, waypointId: string, position: SequenceDropPosition) => void;
+  onMoveWorkflowStart?: (workflowId: string, waypointId: string, position: SequenceDropPosition) => void;
   onDeleteWaypoint: (id: string) => void;
   onAnnounce: (text: string) => void;
 }) {
@@ -95,16 +78,12 @@ export function WaypointRow(props: {
     onMoveWorkflowStop,
     onDeleteWaypoint,
   } = props;
-  const [dropPosition, setDropPosition] = useState<SequenceDropPosition | null>(
-    null,
-  );
+  const [dropPosition, setDropPosition] = useState<SequenceDropPosition | null>(null);
 
   const patchWaypoint = (patch: { x?: number; y?: number; z?: number }) => {
     onUpdateMission({
       ...mission,
-      waypoints: mission.waypoints.map((w) =>
-        w.id === wp.id ? { ...w, ...patch } : w,
-      ),
+      waypoints: mission.waypoints.map((w) => (w.id === wp.id ? { ...w, ...patch } : w)),
     });
   };
 
@@ -145,12 +124,8 @@ export function WaypointRow(props: {
         `${SEQUENCE_LIST_ITEM_CLASS} flex flex-wrap items-center gap-2 bg-card min-w-0 border-b border-border`,
         selected ? "z-1 border-(--primary) bg-(--accent)" : "",
         grabbed ? "border-(--primary) border-dashed" : "",
-        dropPosition === "before"
-          ? "[box-shadow:inset_0_0.125rem_0_var(--primary)]"
-          : "",
-        dropPosition === "after"
-          ? "[box-shadow:inset_0_-0.125rem_0_var(--primary)]"
-          : "",
+        dropPosition === "before" ? "[box-shadow:inset_0_0.125rem_0_var(--primary)]" : "",
+        dropPosition === "after" ? "[box-shadow:inset_0_-0.125rem_0_var(--primary)]" : "",
         isLastSequenceRow ? "border-b-0" : "",
       ]
         .filter(Boolean)
@@ -165,8 +140,7 @@ export function WaypointRow(props: {
         setDropPosition(sequenceDropPosition(event));
       }}
       onDragLeave={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null))
-          setDropPosition(null);
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropPosition(null);
       }}
       onDrop={(event) => {
         event.preventDefault();
@@ -175,8 +149,7 @@ export function WaypointRow(props: {
         if (!item || item.routeId !== sequenceId) return;
         const position = sequenceDropPosition(event);
         if (item.kind === "waypoint") {
-          if (!generated)
-            onReorderWaypoint(item.id, index + (position === "after" ? 1 : 0));
+          if (!generated) onReorderWaypoint(item.id, index + (position === "after" ? 1 : 0));
         } else if (item.kind === "action") {
           onMoveAction(item.waypointId, item.id, wp.id);
         } else if (item.kind === "ai-workflow-start") {
@@ -222,9 +195,7 @@ export function WaypointRow(props: {
         className="flex-[0_0_auto] min-w-7.5 p-0 inline-flex items-center justify-center bg-transparent cursor-pointer focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-1"
         aria-pressed={selected}
         aria-label={`Select waypoint ${wp.seq}`}
-        onClick={() =>
-          onSelect(selected ? null : { kind: "waypoint", id: wp.id })
-        }
+        onClick={() => onSelect(selected ? null : { kind: "waypoint", id: wp.id })}
       >
         <Badge
           count={wp.seq}
@@ -233,10 +204,7 @@ export function WaypointRow(props: {
           // className="h-7 min-w-7.5 rounded-(--radius) px-1 text-xs font-semibold normal-case tracking-normal text-muted-foreground"
         />
       </button>
-      <div
-        className="flex-[1_1_0] flex flex-row gap-3 pl-1 min-w-0"
-        data-testid="ms-seq-fields"
-      >
+      <div className="flex-[1_1_0] flex flex-row gap-3 pl-1 min-w-0" data-testid="ms-seq-fields">
         <CompactAxisField
           label={`Waypoint ${wp.seq} X (${unit})`}
           short="X"
@@ -246,9 +214,7 @@ export function WaypointRow(props: {
           max={distanceToDisplay(500, unitSystem)}
           step={unitSystem === "imperial" ? 1 : 0.5}
           disabled={generated}
-          onChange={(v) =>
-            patchWaypoint({ x: distanceFromDisplay(v, unitSystem) })
-          }
+          onChange={(v) => patchWaypoint({ x: distanceFromDisplay(v, unitSystem) })}
         />
         <CompactAxisField
           label={`Waypoint ${wp.seq} Y (${unit})`}
@@ -259,9 +225,7 @@ export function WaypointRow(props: {
           max={distanceToDisplay(500, unitSystem)}
           step={unitSystem === "imperial" ? 1 : 0.5}
           disabled={generated}
-          onChange={(v) =>
-            patchWaypoint({ y: distanceFromDisplay(v, unitSystem) })
-          }
+          onChange={(v) => patchWaypoint({ y: distanceFromDisplay(v, unitSystem) })}
         />
         <CompactAxisField
           label={`Waypoint ${wp.seq} altitude (${unit})`}
@@ -271,24 +235,15 @@ export function WaypointRow(props: {
           min={distanceToDisplay(0, unitSystem)}
           max={distanceToDisplay(150, unitSystem)}
           step={unitSystem === "imperial" ? 1 : 0.5}
-          onChange={(v) =>
-            patchWaypoint({ z: distanceFromDisplay(v, unitSystem) })
-          }
+          onChange={(v) => patchWaypoint({ z: distanceFromDisplay(v, unitSystem) })}
         />
       </div>
-      <div
-        className="flex flex-row gap-1 flex-[0_0_auto] self-center ml-auto"
-        data-testid="ms-seq-actions"
-      >
+      <div className="flex flex-row gap-1 flex-[0_0_auto] self-center ml-auto" data-testid="ms-seq-actions">
         <SkyTooltip>
           <Button
             size="icon-sm"
             variant="ghost"
-            aria-label={
-              generated
-                ? `Generated waypoint ${wp.seq} cannot be deleted`
-                : `Delete waypoint ${wp.seq}`
-            }
+            aria-label={generated ? `Generated waypoint ${wp.seq} cannot be deleted` : `Delete waypoint ${wp.seq}`}
             data-testid={`ms-wp-delete-${wp.seq}`}
             disabled={generated}
             onClick={() => onDeleteWaypoint(wp.id)}

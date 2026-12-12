@@ -68,11 +68,7 @@ interface ShortcutsDialogProps {
   onShortcutsOpenChange: (open: boolean) => void;
 }
 
-export function ShortcutsDialog({
-  restoreDialogFocus,
-  shortcutsOpen,
-  onShortcutsOpenChange,
-}: ShortcutsDialogProps) {
+export function ShortcutsDialog({ restoreDialogFocus, shortcutsOpen, onShortcutsOpenChange }: ShortcutsDialogProps) {
   return (
     <Dialog open={shortcutsOpen} onOpenChange={onShortcutsOpenChange}>
       <DialogPortal>
@@ -85,10 +81,7 @@ export function ShortcutsDialog({
           <DialogHeader>
             <DialogTitle>Keyboard shortcuts</DialogTitle>
           </DialogHeader>
-          <div
-            className=" grid grid-cols-[minmax(0,1fr)] gap-5"
-            data-testid="ms-shortcut-groups"
-          >
+          <div className=" grid grid-cols-[minmax(0,1fr)] gap-5" data-testid="ms-shortcut-groups">
             {SHORTCUT_GROUPS.map((group) => (
               <section
                 key={group.title}
@@ -96,10 +89,7 @@ export function ShortcutsDialog({
                 aria-labelledby={`ms-shortcuts-${group.title.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")}`}
                 data-testid="ms-shortcut-group"
               >
-                <div
-                  id={`ms-shortcuts-${group.title.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")}`}
-                  className="h6"
-                >
+                <div id={`ms-shortcuts-${group.title.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")}`} className="h6">
                   {group.title}
                 </div>
                 <ul className="ms-shortcuts [list-style:none] m-0 p-0 flex flex-col gap-2.5">
@@ -120,7 +110,9 @@ export function ShortcutsDialog({
             ))}
           </div>
           <DialogFooter className="flex-row flex-wrap items-center justify-end">
-            <DialogClose className="w-auto flex-[0_0_auto]" size="default">Close</DialogClose>
+            <DialogClose className="w-auto flex-[0_0_auto]" size="default">
+              Close
+            </DialogClose>
           </DialogFooter>
         </DialogPopup>
       </DialogPortal>

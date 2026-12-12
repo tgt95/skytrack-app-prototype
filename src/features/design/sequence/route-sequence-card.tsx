@@ -20,12 +20,7 @@ import { EndMissionControl } from "./sequence-transfer";
 import { RouteWaypointList } from "./route-waypoint-list";
 import { InspectorField } from "@/features/design/controls/inspector-field";
 import { RouteSequenceCardHeader } from "./route-sequence-card-header";
-import {
-  speedFromDisplay,
-  speedToDisplay,
-  speedUnit,
-  useMeasurementSystem,
-} from "@/shared/measurement-units";
+import { speedFromDisplay, speedToDisplay, speedUnit, useMeasurementSystem } from "@/shared/measurement-units";
 
 type Waypoint = StudioMission["waypoints"][number];
 
@@ -48,11 +43,7 @@ export interface RouteSequenceCardProps {
   onPreviewMission: (next: StudioMission, options?: { skipRoutingRefresh?: boolean }) => void;
   onCommitPreview: (next: StudioMission, label?: string) => void;
   onDeleteRoute: (routeId: string) => void;
-  onInsertActionAt: (
-    wpId: string,
-    actionIndex: number,
-    kind: CameraActionKind,
-  ) => void;
+  onInsertActionAt: (wpId: string, actionIndex: number, kind: CameraActionKind) => void;
   aiModels: AIModelCardModel[];
   onManageAIModels: () => void;
   onDeleteAIModel: (modelId: string) => boolean;
@@ -113,19 +104,12 @@ export default function RouteSequenceCard({
     (waypoint) =>
       !waypoint.generatedByArea &&
       !waypoint.generatedByAvoid &&
-      (waypoint.routeId === route.id ||
-        (!waypoint.routeId && routeIndex === 0)),
+      (waypoint.routeId === route.id || (!waypoint.routeId && routeIndex === 0)),
   );
   const routeLength = routeWaypoints
     .slice(1)
-    .reduce(
-      (sum, waypoint, index) => sum + dist3(routeWaypoints[index], waypoint),
-      0,
-    );
-  const routeActions = routeWaypoints.reduce(
-    (sum, waypoint) => sum + waypoint.actions.length,
-    0,
-  );
+    .reduce((sum, waypoint, index) => sum + dist3(routeWaypoints[index], waypoint), 0);
+  const routeActions = routeWaypoints.reduce((sum, waypoint) => sum + waypoint.actions.length, 0);
   const latestWaypoint = routeWaypoints.at(-1);
   const speed = route.targetSpeedMS ?? mission.targetSpeedMS;
   const speedRow = (
@@ -157,21 +141,14 @@ export default function RouteSequenceCard({
                 item.id === route.id
                   ? {
                       ...item,
-                      targetSpeedMS: Math.min(
-                        15,
-                        Math.max(0.5, speedFromDisplay(value, unitSystem)),
-                      ),
+                      targetSpeedMS: Math.min(15, Math.max(0.5, speedFromDisplay(value, unitSystem))),
                     }
                   : item,
               ),
             })
           }
         />
-        <span
-          className=" text-xs text-muted-foreground"
-          aria-hidden="true"
-          data-testid="ms-unit"
-        >
+        <span className=" text-xs text-muted-foreground" aria-hidden="true" data-testid="ms-unit">
           {speedUnit(unitSystem)}
         </span>
         <SkyTooltip>
@@ -249,12 +226,7 @@ export default function RouteSequenceCard({
         </div>
       ) : null}
       {worldType === "2D" && recon.enabled ? (
-        <ReconCaptureSummary
-          mission={mission}
-          waypoints={routeWaypoints}
-          settings={recon}
-          pathLength={routeLength}
-        />
+        <ReconCaptureSummary mission={mission} waypoints={routeWaypoints} settings={recon} pathLength={routeLength} />
       ) : null}
       {!collapsed ? (
         <>
@@ -287,10 +259,7 @@ export default function RouteSequenceCard({
             onAnnounce={onAnnounce}
           />
           {isFinalSequenceItem && !transfer ? (
-            <EndMissionControl
-              mission={mission}
-              onUpdateMission={onUpdateMission}
-            />
+            <EndMissionControl mission={mission} onUpdateMission={onUpdateMission} />
           ) : null}
         </>
       ) : null}
