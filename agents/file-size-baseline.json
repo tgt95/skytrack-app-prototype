@@ -107,11 +107,6 @@
       "why": "Core mission, map-scene, and terrain data contracts remain grouped at the domain boundary; hold this exact ceiling until a focused type-module split preserves public exports."
     },
     {
-      "path": "src/features/library/create-wizard/world-step.tsx",
-      "maxLines": 787,
-      "why": "World step coordinates 2D map datasets, elevation, 3D world selection, and import feedback; hold this ceiling until a focused subview split preserves selected map/elevation associations."
-    },
-    {
       "path": "src/features/library/dialogs/map-data-import-drawer.tsx",
       "maxLines": 536,
       "why": "Map-data file selection, inspection, pairing, and import feedback form one user flow; retain the exact current ceiling until a focused step extraction preserves dataset association."

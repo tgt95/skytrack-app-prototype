@@ -126,18 +126,37 @@ test("Library source has one status region and keeps account flow feedback", () 
     ["library-announce-region.tsx", "pages/recent-page.tsx", "worlds/world-import-dialog.tsx"],
   );
 
-  const worldStepPath = path.join(libraryDirectory, "create-wizard/world-step.tsx");
-  const worldStepSource = fs.readFileSync(worldStepPath, "utf8");
-  assert.equal(jsxStatusElements(worldStepPath).length, 6);
-  assert.match(worldStepSource, /importingWorld \? \([\s\S]*?<FieldDescription role=["']status["']>/);
-  assert.match(worldStepSource, /worldImportMessage\s*\?\s*\(?[\s\S]*?<FieldDescription role=["']status["']>/);
-  assert.match(worldStepSource, /loadingMapDataset\s*\?\s*\(?[\s\S]*?<FieldDescription role=["']status["']>/);
-  assert.match(worldStepSource, /mapSceneLayer \? \([\s\S]*?<FieldDescription role=["']status["']>/);
-  assert.match(worldStepSource, /selectedDatasetTerrain \? \([\s\S]*?<FieldDescription role=["']status["']>/);
-  assert.match(
-    worldStepSource,
-    /terrainLayer \? \([\s\S]*?role=["']status["'][\s\S]*?aria-label="Elevation data preview"/,
-  );
+  const worldStepStatusContracts = [
+    {
+      sourcePath: path.join(libraryDirectory, "create-wizard/world-step-world-3d.tsx"),
+      count: 2,
+      patterns: [
+        /importingWorld \? \([\s\S]*?<FieldDescription role=["']status["']>/,
+        /worldImportMessage\s*\?\s*\(?[\s\S]*?<FieldDescription role=["']status["']>/,
+      ],
+    },
+    {
+      sourcePath: path.join(libraryDirectory, "create-wizard/world-step-map-dataset.tsx"),
+      count: 2,
+      patterns: [
+        /loadingMapDataset \? \(?[\s\S]*?<FieldDescription role=["']status["']>/,
+        /mapSceneLayer \? \([\s\S]*?<FieldDescription role=["']status["']>/,
+      ],
+    },
+    {
+      sourcePath: path.join(libraryDirectory, "create-wizard/world-step-elevation.tsx"),
+      count: 2,
+      patterns: [
+        /selectedDatasetTerrain \? \([\s\S]*?<FieldDescription role=["']status["']>/,
+        /terrainLayer \? \([\s\S]*?role=["']status["'][\s\S]*?aria-label="Elevation data preview"/,
+      ],
+    },
+  ];
+  for (const { sourcePath, count, patterns } of worldStepStatusContracts) {
+    const source = fs.readFileSync(sourcePath, "utf8");
+    assert.equal(jsxStatusElements(sourcePath).length, count, `${path.basename(sourcePath)} status count`);
+    for (const pattern of patterns) assert.match(source, pattern);
+  }
 
   const librarySource = fs.readFileSync(path.join(libraryDirectory, "library.tsx"), "utf8");
   const templatesSource = fs.readFileSync(path.join(libraryDirectory, "pages/templates-page.tsx"), "utf8");
