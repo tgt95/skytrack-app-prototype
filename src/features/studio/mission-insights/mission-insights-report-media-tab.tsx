@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { FileImageIcon, FileVideoIcon, FilesIcon, FunnelSimpleIcon } from "@phosphor-icons/react";
 import type { CSSProperties } from "react";
-import type { MissionInsightsReportTab } from "@/features/studio/mission-report-url";
+import type { MissionInsightsReportTab } from "@/shared/mission-report-url";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
 import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";

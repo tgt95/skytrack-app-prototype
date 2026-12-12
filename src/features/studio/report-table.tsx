@@ -10,7 +10,7 @@ import {
   missionReportHref,
   missionReportsSearch,
   parseMissionInsightsRoute,
-} from "./mission-report-url";
+} from "@/shared/mission-report-url";
 import { formatMissionRunLabel, type MissionReportRun } from "./mission-insights/mission-insights-data";
 import { MissionInsightsPage } from "./mission-insights/mission-insights-page";
 

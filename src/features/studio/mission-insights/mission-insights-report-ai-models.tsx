@@ -12,7 +12,7 @@ import {
   sampleMedia,
 } from "./mission-insights-report-data";
 import { type MissionInsightSample } from "./mission-insights-data";
-import { type MissionInsightsReportTab } from "@/features/studio/mission-report-url";
+import { type MissionInsightsReportTab } from "@/shared/mission-report-url";
 import { statusLabel, statusVariant, KeyValueList } from "./mission-insights-report-shared.tsx";
 import { type DataTableColumnDef, DataTable } from "skytrack-ui/data-table";
 import { DetailSection } from "./mission-insights-page-sections";

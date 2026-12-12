@@ -41,7 +41,7 @@ import {
   missionReportHref,
   parseMissionInsightsReportTab,
   type MissionInsightsReportTab,
-} from "@/features/studio/mission-report-url";
+} from "@/shared/mission-report-url";
 import { sampleForRun, type MissionReportRun } from "./mission-insights-data";
 import { replayTimeline } from "./replay-sample";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";

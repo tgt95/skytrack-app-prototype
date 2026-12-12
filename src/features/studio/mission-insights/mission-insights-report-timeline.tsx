@@ -43,7 +43,7 @@ import {
 } from "skytrack-ui/tooltip";
 import { CaretDownIcon, CaretUpIcon, CaretUpDownIcon, CheckIcon, XIcon } from "@phosphor-icons/react";
 import { TimelineActionDetail } from "./mission-insights-report-timeline-action-detail";
-import { type MissionInsightsReportTab } from "@/features/studio/mission-report-url";
+import { type MissionInsightsReportTab } from "@/shared/mission-report-url";
 
 export function EventFilter({
   label,

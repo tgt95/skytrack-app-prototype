@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
-import type { MissionInsightsReportTab } from "@/features/studio/mission-report-url";
+import type { MissionInsightsReportTab } from "@/shared/mission-report-url";
 import type { MissionInsightSample } from "./mission-insights-data";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "skytrack-ui/tabs";
 import { OverviewTab } from "./mission-insights-report-overview";

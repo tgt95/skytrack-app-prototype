@@ -1,4 +1,4 @@
-import type { MissionInsightsReportTab } from "@/features/studio/mission-report-url";
+import type { MissionInsightsReportTab } from "@/shared/mission-report-url";
 
 export type MissionReportSurface = "background" | "canvas";
 
