@@ -35,21 +35,21 @@ test("create wizard keeps orchestration in the parent and delegates its views", 
 test("wizard step views preserve the labels, empty states, and test hooks", () => {
   const general = read("create-wizard/general-step.tsx");
   const world = read("create-wizard/world-step.tsx");
+  const elevation = read("create-wizard/world-step-elevation.tsx");
+  const worldImport = read("create-wizard/world-step-world-import.tsx");
   const drone = read("create-wizard/drone-step.tsx");
 
   assert.match(general, /Mission name/);
   assert.match(general, /ms-wizard-project-label/);
   assert.match(general, /event\.key === "Enter"/);
 
-  for (const hook of [
-    "ms-wizard-mode-tabs",
-    "ms-wizard-toggle",
-    "ms-wizard-dropzone",
-    "ms-wizard-filebtn",
-    "Import world",
-  ]) {
+  for (const hook of ["ms-wizard-mode-tabs", "ms-wizard-toggle"]) {
     assert.ok(world.includes(hook), `World step should preserve ${hook}`);
   }
+  for (const hook of ["ms-wizard-dropzone", "ms-wizard-filebtn"]) {
+    assert.ok(elevation.includes(hook), `Elevation view should preserve ${hook}`);
+  }
+  assert.ok(worldImport.includes("Import world"), "World import view should preserve Import world");
 
   for (const hook of ["ms-wizard-drone-label", "Firmware not specified", "Add a Drone profile"]) {
     assert.ok(drone.includes(hook), `Drone step should preserve ${hook}`);
@@ -58,20 +58,22 @@ test("wizard step views preserve the labels, empty states, and test hooks", () =
 
 test("terrain Dropzone remains separate from the 3D World GLB picker", () => {
   const world = read("create-wizard/world-step.tsx");
+  const elevation = read("create-wizard/world-step-elevation.tsx");
+  const worldImport = read("create-wizard/world-step-world-import.tsx");
   const importDrawer = read("dialogs/map-data-import-drawer.tsx");
 
-  assert.match(world, /import\s*\{\s*Dropzone\s*\}\s*from\s*["']skytrack-ui\/dropzone["']/);
-  assert.match(world, /data-testid=["']ms-wizard-filebtn["']/);
-  assert.match(world, /"Choose elevation file"/);
-  assert.ok(world.includes("multiple={false}"));
+  assert.match(elevation, /import\s*\{\s*Dropzone\s*\}\s*from\s*["']skytrack-ui\/dropzone["']/);
+  assert.match(elevation, /data-testid=["']ms-wizard-filebtn["']/);
+  assert.ok(elevation.includes("Choose elevation file"));
+  assert.ok(elevation.includes("multiple={false}"));
   assert.match(
     world,
-    /onFilesSelected=\{async \(files\) => \{[\s\S]*?inspectMapDataFile\(file\)[\s\S]*?parsed\.sceneLayer \?\? mapSceneLayer/,
+    /const selectElevationFiles = async \(files: File\[\]\) => \{[\s\S]*?inspectMapDataFile\(file\)[\s\S]*?parsed\.sceneLayer \?\? mapSceneLayer/,
   );
   assert.ok(world.includes("resolveMapDataDatasetSelection"));
-  assert.doesNotMatch(world, /terrainInputRef/);
-  assert.match(world, /data-testid=["']ms-wizard-world-file-dropzone["']/);
-  assert.match(world, /accept=["']\.glb,model\/gltf-binary["']/);
+  assert.doesNotMatch(elevation, /terrainInputRef/);
+  assert.match(worldImport, /data-testid=["']ms-wizard-world-file-dropzone["']/);
+  assert.match(worldImport, /accept=["']\.glb,model\/gltf-binary["']/);
   assert.match(world, /await onImportWorld\(worldFile, cleanName\)/);
   assert.match(importDrawer, /accept=["'][^"']*\.geojson[^"']*\.gpkg[^"']*\.tif[^"']*\.tiff/);
   assert.match(importDrawer, /Include at least one map feature file/);
