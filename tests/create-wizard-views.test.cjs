@@ -36,6 +36,7 @@ test("wizard step views preserve the labels, empty states, and test hooks", () =
   const general = read("create-wizard/general-step.tsx");
   const world = read("create-wizard/world-step.tsx");
   const elevation = read("create-wizard/world-step-elevation.tsx");
+  const world3d = read("create-wizard/world-step-world-3d.tsx");
   const worldImport = read("create-wizard/world-step-world-import.tsx");
   const drone = read("create-wizard/drone-step.tsx");
 
@@ -49,7 +50,8 @@ test("wizard step views preserve the labels, empty states, and test hooks", () =
   for (const hook of ["ms-wizard-dropzone", "ms-wizard-filebtn"]) {
     assert.ok(elevation.includes(hook), `Elevation view should preserve ${hook}`);
   }
-  assert.ok(worldImport.includes("Import world"), "World import view should preserve Import world");
+  assert.ok(world3d.includes("Import world"), "3D World view should preserve Import world");
+  assert.ok(worldImport.includes("Import world"), "World import dialog should preserve Import world");
 
   for (const hook of ["ms-wizard-drone-label", "Firmware not specified", "Add a Drone profile"]) {
     assert.ok(drone.includes(hook), `Drone step should preserve ${hook}`);
