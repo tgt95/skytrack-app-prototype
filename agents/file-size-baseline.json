@@ -72,11 +72,6 @@
       "why": "Plotly setup, camera ownership, trace conversion, and disposal form one 3D flight-path lifecycle."
     },
     {
-      "path": "src/features/mission-insights/mission-insights-report-flight-path.tsx",
-      "maxLines": 1392,
-      "why": "The Flight Path report owns its summary, legend, map, coordinate projection, and detail view. These are clear future extraction seams; lock the exact current ceiling until a dedicated behavior-preserving refactor validates them."
-    },
-    {
       "path": "src/features/mission-insights/mission-insights-report-media-preview.tsx",
       "maxLines": 859,
       "why": "Preview playback, seek timeline, and event markers coordinate the same media clock and selected evidence. Hold the current ceiling pending a tested extraction that preserves seeking and cleanup."
