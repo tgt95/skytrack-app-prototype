@@ -70,7 +70,7 @@ export default function StudioInspector({
   } | null>(null);
   const compactViewport = window.matchMedia("(max-width: 61.25rem)").matches;
   const modelPickerVisible =
-    stageIsDesign && !design.previewView && !routeDraftActive && !zoneDraftActive && design.aiModelsOpen;
+    stageIsDesign && !design.code.previewView && !routeDraftActive && !zoneDraftActive && design.aiModels.aiModelsOpen;
   const extraPanelWidth = modelPickerVisible
     ? Math.min(AI_MODEL_PANEL_WIDTH, Math.max(0, availableInspectorWidth() - MIN_INSPECTOR_WIDTH))
     : 0;
@@ -143,12 +143,12 @@ export default function StudioInspector({
       {modelPickerVisible ? (
         <AIModelPickerPanel
           panelWidth={aiModelPanelWidth}
-          models={design.aiModels}
-          selectedModelIds={design.selectedAIModelIds}
-          onSelectedModelIdsChange={design.onSelectedAIModelIdsChange}
-          onImport={design.onImportAIModel}
-          onClose={() => design.onAIModelsOpenChange(false)}
-          onAnnounce={design.onAnnounce}
+          models={design.aiModels.aiModels}
+          selectedModelIds={design.aiModels.selectedAIModelIds}
+          onSelectedModelIdsChange={design.aiModels.onSelectedAIModelIdsChange}
+          onImport={design.aiModels.onImportAIModel}
+          onClose={() => design.aiModels.onAIModelsOpenChange(false)}
+          onAnnounce={design.handlers.onAnnounce}
         />
       ) : null}
       <aside
