@@ -1,6 +1,6 @@
 /* Route-local Cesium host; authored geometry uses the mission's local ENU anchor. */
 
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { AirplaneTakeoffIcon } from "@phosphor-icons/react";
 import type { MissionSceneHandle, MissionSceneProps } from "./mission-scene-types";
@@ -31,7 +31,7 @@ type CesiumNS = typeof import("cesium");
 
 import { enuToLngLat, getSelectedPhotoId, lngLatToEnu, syncSearchMarkerEntities } from "./mission-scene-helpers";
 
-const MissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(function MissionScene(
+const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(function MissionScene(
   {
     mission,
     tool,
@@ -783,5 +783,8 @@ const MissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(function 
     </div>
   );
 });
+
+const MissionScene = memo(ForwardedMissionScene);
+MissionScene.displayName = "MissionScene";
 
 export default MissionScene;

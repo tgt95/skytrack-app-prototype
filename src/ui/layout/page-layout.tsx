@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Tabs, TabsPanel } from "skytrack-ui/tabs";
 import type { StudioMission, WindEnvironmentSettings } from "@/domain/mission-model";
@@ -205,6 +205,29 @@ export default function StudioShell({
   const saveEditRef = useRef(saveEdit);
   saveEditRef.current = saveEdit;
   const stableSaveEdit = useCallback((draft: Parameters<typeof saveEdit>[0]) => saveEditRef.current(draft), []);
+  const onRailAppTabChange = useCallback((nextTab: typeof appTab) => gotoAppTab(nextTab), [gotoAppTab]);
+  const onRailToolChange = useCallback((nextTool: typeof tool) => drawing.setTool(nextTool), [drawing.setTool]);
+  const onRailZoneModeChange = useCallback(
+    (nextZoneMode: typeof drawing.zoneMode) => drawing.selectZoneMode(nextZoneMode),
+    [drawing.selectZoneMode],
+  );
+  const onRailClearPending = useCallback(() => draftActions.clearPending(), [draftActions.clearPending]);
+  const onRailClearDraftCursor = useCallback(() => draftActions.clearCursor(), [draftActions.clearCursor]);
+  const onRailClearDraftClosure = useCallback(() => draftActions.clearClosure(), [draftActions.clearClosure]);
+  const onRailSetPolygon = useCallback(() => draftActions.selectPolygon(), [draftActions.selectPolygon]);
+  const onRailAnnounce = useCallback((message: string) => say(message), [say]);
+  const railAccountProfile = useMemo(
+    () => ({ name: account.profile.name, email: account.profile.email }),
+    [account.profile.email, account.profile.name],
+  );
+  const onRailOpenAccountPanel = useCallback(
+    (panel: AccountMenuPanel) => account.onOpenPanel(panel),
+    [account.onOpenPanel],
+  );
+  const onRailUpdateThemePreference = useCallback(
+    (preference: ThemePreference) => account.onUpdateThemePreference(preference),
+    [account.onUpdateThemePreference],
+  );
   return (
     <div
       className={`ms-root flex flex-col h-[calc(100dvh-3.125rem)] min-h-140 ${reportSubpageOpen ? "bg-transparent" : "bg-(--background)"} text-foreground text-sm [@media_(max-width:_61.25rem)]:h-auto [@media_(max-width:_61.25rem)]:min-h-0 ms-route-content [view-transition-name:ms-route-content]${reportSubpageOpen ? " [@media_(min-width:_80rem)]:overflow-hidden" : ""}`}
@@ -244,18 +267,18 @@ export default function StudioShell({
               stageIsDesign={stage === "design"}
               tool={tool}
               zoneMode={drawing.zoneMode}
-              onAppTabChange={gotoAppTab}
-              onToolChange={drawing.setTool}
-              onZoneModeChange={drawing.selectZoneMode}
-              onClearPending={draftActions.clearPending}
-              onClearDraftCursor={draftActions.clearCursor}
-              onClearDraftClosure={draftActions.clearClosure}
-              onSetPolygon={draftActions.selectPolygon}
-              onAnnounce={say}
-              accountProfile={account.profile}
+              onAppTabChange={onRailAppTabChange}
+              onToolChange={onRailToolChange}
+              onZoneModeChange={onRailZoneModeChange}
+              onClearPending={onRailClearPending}
+              onClearDraftCursor={onRailClearDraftCursor}
+              onClearDraftClosure={onRailClearDraftClosure}
+              onSetPolygon={onRailSetPolygon}
+              onAnnounce={onRailAnnounce}
+              accountProfile={railAccountProfile}
               themePreference={account.themePreference}
-              onOpenAccountPanel={account.onOpenPanel}
-              onUpdateThemePreference={account.onUpdateThemePreference}
+              onOpenAccountPanel={onRailOpenAccountPanel}
+              onUpdateThemePreference={onRailUpdateThemePreference}
             />
           ) : null}
           <StudioMapOverlays

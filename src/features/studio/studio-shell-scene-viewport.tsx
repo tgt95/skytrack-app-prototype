@@ -1,3 +1,4 @@
+import { useCallback, useMemo } from "react";
 import type { useAddressSearch } from "@/features/search/use-address-search";
 import type { StudioMission } from "@/domain/mission-model";
 import type { WindEnvironmentSettings } from "@/domain/mission-model";
@@ -71,6 +72,45 @@ export function StudioShellSceneViewport({
     tool === "route" || tool === "area" || tool === "avoid" || tool === "inclusion" || tool === "noLanding";
   const editModeActive = stage === "design" && (drawingActive || ui.detailEditActive);
   const simActive = stage === "simulation";
+  const searchMarker = useMemo(() => addressSearch.visibleSearchMarker, [addressSearch.visibleSearchMarker]);
+  const onPickWaypoint = useCallback(
+    (id: string) => {
+      ui.setSelection({ kind: "waypoint", id });
+      const waypoint = mission.waypoints.find((item) => item.id === id);
+      if (waypoint) ui.say(`Waypoint ${waypoint.seq} selected.`);
+    },
+    [mission.waypoints, ui.say, ui.setSelection],
+  );
+  const onPickZone = useCallback(
+    (kind: "area" | "avoid", id: string) => {
+      ui.setSelection({ kind, id });
+      const zone = mission.avoids.find((item) => item.id === id);
+      const label =
+        kind === "area"
+          ? "Area"
+          : zone?.zoneKind === "inclusion"
+            ? "Inclusion zone"
+            : zone?.zoneKind === "noLanding"
+              ? "No landing zone"
+              : "Exclusion zone";
+      ui.say(`${label} selected.`);
+    },
+    [mission.avoids, ui.say, ui.setSelection],
+  );
+  const onClearSelection = useCallback(() => ui.setSelection(null), [ui.setSelection]);
+  const onScenePoint = useCallback(commands.onScenePoint, [commands.onScenePoint]);
+  const onDraftHover = useCallback(drawing.onDraftHover, [drawing.onDraftHover]);
+  const onClosePending = useCallback(commands.closePendingShape, [commands.closePendingShape]);
+  const onInsertWaypoint = useCallback(commands.insertWaypointAt, [commands.insertWaypointAt]);
+  const onRemoveWaypoint = useCallback(commands.removeWaypointById, [commands.removeWaypointById]);
+  const onWaypointAltitudeChange = useCallback(commands.onWaypointAltitudeChange, [commands.onWaypointAltitudeChange]);
+  const onWaypointPositionChange = useCallback(commands.onWaypointPositionChange, [commands.onWaypointPositionChange]);
+  const onAvoidHeightChange = useCallback(commands.onAvoidHeightChange, [commands.onAvoidHeightChange]);
+  const onPendingPositionChange = useCallback(drawing.onPendingPositionChange, [drawing.onPendingPositionChange]);
+  const onPendingAltitudeChange = useCallback(drawing.onPendingAltitudeChange, [drawing.onPendingAltitudeChange]);
+  const onInsertPendingPoint = useCallback(drawing.onInsertPendingPoint, [drawing.onInsertPendingPoint]);
+  const onRemovePendingPoint = useCallback(drawing.onRemovePendingPoint, [drawing.onRemovePendingPoint]);
+  const onReadinessChange = useCallback(onSceneReadinessChange, [onSceneReadinessChange]);
 
   return (
     <StudioSceneViewport
@@ -94,7 +134,7 @@ export function StudioShellSceneViewport({
         footprintOpacity,
         showAreaSurface: editModeActive,
         basemap: basemapStyle,
-        searchMarker: addressSearch.visibleSearchMarker,
+        searchMarker,
         worldModel,
         pendingPoints: pending,
         pendingShape,
@@ -104,38 +144,22 @@ export function StudioShellSceneViewport({
         draftAvoidSettings,
         drawingAltM: sceneDrawingAltitudeM,
         planeVisible: drawingActive && stage === "design",
-        onPickWaypoint: (id) => {
-          ui.setSelection({ kind: "waypoint", id });
-          const waypoint = mission.waypoints.find((item) => item.id === id);
-          if (waypoint) ui.say(`Waypoint ${waypoint.seq} selected.`);
-        },
-        onPickZone: (kind, id) => {
-          ui.setSelection({ kind, id });
-          const zone = mission.avoids.find((item) => item.id === id);
-          const label =
-            kind === "area"
-              ? "Area"
-              : zone?.zoneKind === "inclusion"
-                ? "Inclusion zone"
-                : zone?.zoneKind === "noLanding"
-                  ? "No landing zone"
-                  : "Exclusion zone";
-          ui.say(`${label} selected.`);
-        },
-        onClearSelection: () => ui.setSelection(null),
-        onScenePoint: commands.onScenePoint,
-        onDraftHover: drawing.onDraftHover,
-        onClosePending: commands.closePendingShape,
-        onInsertWaypoint: commands.insertWaypointAt,
-        onRemoveWaypoint: commands.removeWaypointById,
-        onWaypointAltitudeChange: commands.onWaypointAltitudeChange,
-        onWaypointPositionChange: commands.onWaypointPositionChange,
-        onAvoidHeightChange: commands.onAvoidHeightChange,
-        onPendingPositionChange: drawing.onPendingPositionChange,
-        onPendingAltitudeChange: drawing.onPendingAltitudeChange,
-        onInsertPendingPoint: drawing.onInsertPendingPoint,
-        onRemovePendingPoint: drawing.onRemovePendingPoint,
-        onReadinessChange: onSceneReadinessChange,
+        onPickWaypoint,
+        onPickZone,
+        onClearSelection,
+        onScenePoint,
+        onDraftHover,
+        onClosePending,
+        onInsertWaypoint,
+        onRemoveWaypoint,
+        onWaypointAltitudeChange,
+        onWaypointPositionChange,
+        onAvoidHeightChange,
+        onPendingPositionChange,
+        onPendingAltitudeChange,
+        onInsertPendingPoint,
+        onRemovePendingPoint,
+        onReadinessChange,
       }}
       editModeActive={editModeActive}
       drawing={drawingActive}
