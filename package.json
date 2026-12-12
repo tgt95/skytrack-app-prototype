@@ -23,8 +23,6 @@
     "cesium": "^1.119.0",
     "geotiff": "^3.0.5",
     "geotiff-geokeys-to-proj4": "^2026.11.15",
-    "leaflet": "^1.9.4",
-    "leaflet-draw": "^1.0.4",
     "proj4": "^2.23.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
@@ -34,7 +32,6 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
-    "@types/leaflet": "^1.9.22",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
