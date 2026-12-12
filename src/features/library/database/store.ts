@@ -9,18 +9,8 @@
    - Clear the `skytrack-library-db-v1` localStorage key (or wipe site data)
      to fall back to seeds. */
 
-import projectsSeed from "./seeds/projects.json";
-import leevilleMissionSeed from "./seeds/missions/leeville-pike-flight.json";
-import satoriniMissionSeed from "./seeds/missions/satorini-island-reconnaissance.json";
-import bitexcoMissionSeed from "./seeds/missions/bitexco-reconnaissance.json";
-import thanhAnMissionSeed from "./seeds/missions/thanh-an-dau-tieng.json";
-import santoriniMapSceneSeed from "./seeds/map-data/santorini-map-scene.json";
-import santoriniTerrainSeed from "./seeds/map-data/santorini-terrain.json";
-import bitexcoMapSceneSeed from "./seeds/map-data/bitexco-map-scene.json";
-import bitexcoTerrainSeed from "./seeds/map-data/bitexco-terrain.json";
-import thanhAnMapSceneSeed from "./seeds/map-data/thanh-an-dau-tieng-map-scene.json";
-import thanhAnTerrainSeed from "./seeds/map-data/thanh-an-dau-tieng-terrain.json";
 import { ensureSeededMission } from "./ensure-seeded-mission";
+import { alignSatoriniSeedMission, ensureLeevilleMission, seedProjects } from "./seeds/library-seeds";
 import templatesSeed from "./seeds/templates.json";
 import { getWorkspace } from "@/features/library/workspace/workspace-data.ts";
 import { STORAGE_KEYS, STORAGE_VERSIONS } from "@/shared/storage-keys";
@@ -193,177 +183,9 @@ function parseSnapshotMetadata(raw: string | undefined): Record<string, unknown>
   }
 }
 
-function seedProjects(): LibProject[] {
-  if (!Array.isArray(projectsSeed) || !projectsSeed.every(isProject)) return [];
-
-  return (projectsSeed as LibProject[]).map((project) => ({
-    ...project,
-    missions: project.missions.map((mission) =>
-      mission.id === "m-local-mww4lv4v-101"
-        ? {
-            ...mission,
-            missionData: JSON.stringify(thanhAnMissionSeed),
-            mapSceneLayer: thanhAnMapSceneSeed as unknown as MissionMapSceneLayer,
-            terrainLayer: thanhAnTerrainSeed as MissionTerrainLayer,
-          }
-        : mission.id === "m-local-mwgqzezc-101"
-          ? {
-              ...mission,
-              missionData: JSON.stringify(leevilleMissionSeed),
-            }
-          : mission.id === SATORINI_SAMPLE_MISSION_ID
-            ? {
-                ...mission,
-                missionData: JSON.stringify(satoriniMissionSeed),
-                mapSceneLayer: santoriniMapSceneSeed as unknown as MissionMapSceneLayer,
-                terrainLayer: santoriniTerrainSeed as MissionTerrainLayer,
-              }
-            : mission.id === BITEXCO_SAMPLE_MISSION_ID
-              ? {
-                  ...mission,
-                  missionData: JSON.stringify(bitexcoMissionSeed),
-                  mapSceneLayer: bitexcoMapSceneSeed as unknown as MissionMapSceneLayer,
-                  terrainLayer: bitexcoTerrainSeed as MissionTerrainLayer,
-                }
-              : mission,
-    ),
-  }));
-}
-
-function alignSatoriniSeedMission(projects: LibProject[]): LibProject[] {
-  const record = findMissionRecord(projects, SATORINI_SAMPLE_MISSION_ID);
-  if (!record?.mission.missionData || !record.mission.mapSceneLayer) return projects;
-
-  try {
-    const snapshot: unknown = JSON.parse(record.mission.missionData);
-    if (!isRecord(snapshot) || !isRecord(snapshot.origin)) return projects;
-    const origin = snapshot.origin;
-    const alreadyAtSample =
-      Math.abs(Number(origin.lat) - record.mission.mapSceneLayer.center.lat) < 0.000001 &&
-      Math.abs(Number(origin.lng) - record.mission.mapSceneLayer.center.lon) < 0.000001;
-    if (alreadyAtSample) return projects;
-    const hasLegacySeedOrigin =
-      Math.abs(Number(origin.lat) - 36.4071112) < 0.000001 && Math.abs(Number(origin.lng) - 25.4566637) < 0.000001;
-    if (!hasLegacySeedOrigin) return projects;
-
-    const center = Array.isArray(snapshot.areas) ? snapshot.areas.find(isRecord)?.center : null;
-    if (!isRecord(center) || typeof center.x !== "number" || typeof center.y !== "number") return projects;
-    const offsetX = center.x;
-    const offsetY = center.y;
-    const shiftCoordinates = (value: unknown): void => {
-      if (Array.isArray(value)) {
-        value.forEach(shiftCoordinates);
-        return;
-      }
-      if (!isRecord(value)) return;
-      if (typeof value.x === "number" && typeof value.y === "number") {
-        value.x = Math.round((value.x - offsetX) * 1000) / 1000;
-        value.y = Math.round((value.y - offsetY) * 1000) / 1000;
-      }
-      Object.values(value).forEach(shiftCoordinates);
-    };
-    shiftCoordinates(snapshot);
-    snapshot.origin = {
-      lat: record.mission.mapSceneLayer.center.lat,
-      lng: record.mission.mapSceneLayer.center.lon,
-      attribution: {
-        label: "© OpenStreetMap contributors",
-        href: "https://www.openstreetmap.org/copyright",
-      },
-    };
-    const missionData = JSON.stringify(snapshot);
-    return projects.map((project) => ({
-      ...project,
-      missions: project.missions.map((mission) =>
-        mission.id === SATORINI_SAMPLE_MISSION_ID ? { ...mission, missionData } : mission,
-      ),
-    }));
-  } catch {
-    return projects;
-  }
-}
-
-function ensureLeevilleMission(projects: LibProject[]): LibProject[] {
-  const seedProject = seedProjects().find((project) =>
-    project.missions.some((mission) => mission.id === "m-local-mwgqzezc-101"),
-  );
-  const seedMission = seedProject?.missions.find((mission) => mission.id === "m-local-mwgqzezc-101");
-  if (!seedProject || !seedMission) return projects;
-  const existing = projects.flatMap((project) => project.missions).find((mission) => mission.id === seedMission.id);
-  if (existing) {
-    return projects.map((project) => ({
-      ...project,
-      missions: project.missions.map((mission) => {
-        if (mission.id !== seedMission.id || !mission.missionData) return mission;
-        try {
-          const current = JSON.parse(mission.missionData) as {
-            areas?: Array<Record<string, unknown>>;
-            aiWorkflows?: Array<Record<string, unknown>>;
-            avoids?: Array<Record<string, unknown>>;
-          };
-          const seeded = JSON.parse(seedMission.missionData ?? "{}") as {
-            areas?: Array<Record<string, unknown>>;
-            aiWorkflows?: Array<Record<string, unknown>>;
-            avoids?: Array<Record<string, unknown>>;
-          };
-          if (
-            !Array.isArray(current.areas) ||
-            !Array.isArray(seeded.areas) ||
-            !Array.isArray(current.aiWorkflows) ||
-            !Array.isArray(seeded.aiWorkflows)
-          )
-            return mission;
-          const seededPitchByArea = new Map(
-            seeded.areas.flatMap((area) => {
-              const pitch = (area.reconnaissance as Record<string, unknown> | undefined)?.gimbalPitchDeg;
-              return typeof area.id === "string" && typeof pitch === "number" ? [[area.id, pitch] as const] : [];
-            }),
-          );
-          const areas = current.areas.map((area) => {
-            const pitch = typeof area.id === "string" ? seededPitchByArea.get(area.id) : undefined;
-            if (pitch === undefined) return area;
-            const reconnaissance = (area.reconnaissance as Record<string, unknown> | undefined) ?? {};
-            return {
-              ...area,
-              reconnaissance: { ...reconnaissance, gimbalPitchDeg: pitch },
-            };
-          });
-          const seededWorkflowsById = new Map(seeded.aiWorkflows.map((workflow) => [workflow.id, workflow]));
-          const aiWorkflows = current.aiWorkflows.map((workflow) => {
-            const seededWorkflow = seededWorkflowsById.get(workflow.id);
-            if (!seededWorkflow) return workflow;
-            return {
-              ...workflow,
-              modelId: seededWorkflow.modelId,
-              objectClass: seededWorkflow.objectClass,
-            };
-          });
-          const avoids = current.avoids && current.avoids.length > 0 ? current.avoids : (seeded.avoids ?? []);
-          return {
-            ...mission,
-            missionData: JSON.stringify({
-              ...current,
-              areas,
-              aiWorkflows,
-              avoids,
-            }),
-          };
-        } catch {
-          return mission;
-        }
-      }),
-    }));
-  }
-  const ownerProject = projects.find((project) => project.id === seedProject.id);
-  if (!ownerProject) return [...projects, seedProject];
-  return projects.map((project) =>
-    project.id === ownerProject.id ? { ...project, missions: [...project.missions, seedMission] } : project,
-  );
-}
-
 function normalizeProjects(projects: LibProject[]): LibProject[] {
   const seededMissionById = new Map(
-    seedProjects().flatMap((project) => project.missions.map((mission) => [mission.id, mission] as const)),
+    seedProjects(isProject).flatMap((project) => project.missions.map((mission) => [mission.id, mission] as const)),
   );
   return projects.map((project) => ({
     ...project,
@@ -428,14 +250,17 @@ export function loadProjects(): LibProject[] {
           ensureLeevilleMission(
             ensureSeededMission(
               ensureSeededMission(
-                ensureSeededMission(normalizeProjects(sourceProjects), seedProjects(), "m-local-mww4lv4v-101"),
-                seedProjects(),
+                ensureSeededMission(normalizeProjects(sourceProjects), seedProjects(isProject), "m-local-mww4lv4v-101"),
+                seedProjects(isProject),
                 SATORINI_SAMPLE_MISSION_ID,
               ),
-              seedProjects(),
+              seedProjects(isProject),
               BITEXCO_SAMPLE_MISSION_ID,
             ),
+            isProject,
           ),
+          findMissionRecord,
+          isRecord,
         );
         if (migrated) saveProjects(hydratedProjects);
         return hydratedProjects;
@@ -444,7 +269,7 @@ export function loadProjects(): LibProject[] {
   } catch {
     /* storage unavailable or corrupt: fall through to seeds */
   }
-  return normalizeProjects(seedProjects());
+  return normalizeProjects(seedProjects(isProject));
 }
 
 /** Find the owning project and mission for a stable Library mission ID. */

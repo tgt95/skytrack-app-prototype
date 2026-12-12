@@ -127,11 +127,6 @@
       "why": "World step coordinates 2D map datasets, elevation, 3D world selection, and import feedback; hold this ceiling until a focused subview split preserves selected map/elevation associations."
     },
     {
-      "path": "src/features/library/database/store.ts",
-      "maxLines": 711,
-      "why": "Library seed hydration, record validation, and migrations share the persisted data boundary; hold this ceiling until a focused migration/store split preserves legacy data behavior."
-    },
-    {
       "path": "src/features/library/dialogs/map-data-import-drawer.tsx",
       "maxLines": 536,
       "why": "Map-data file selection, inspection, pairing, and import feedback form one user flow; retain the exact current ceiling until a focused step extraction preserves dataset association."
