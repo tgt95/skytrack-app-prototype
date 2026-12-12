@@ -1,3 +1,4 @@
+// Dormant: no importer as of 2026-12-12; kept for prototype parity. Reconnect or remove in T-633 Phase 3.
 import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
 import type { DroneFirmwareFamily, WorkspaceDroneProfile } from "@/features/library/database/drone-store";
 import { NumberField, SelectField, TextField } from "./drone-profile-fields";

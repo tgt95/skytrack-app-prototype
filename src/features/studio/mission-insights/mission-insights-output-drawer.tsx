@@ -1,3 +1,4 @@
+// Dormant: no importer as of 2026-12-12; kept for prototype parity. Reconnect or remove in T-633 Phase 3.
 import { CheckIcon, ClipboardIcon, XIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { Button } from "skytrack-ui/button";

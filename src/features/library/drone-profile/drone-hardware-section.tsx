@@ -1,3 +1,4 @@
+// Dormant: no importer as of 2026-12-12; kept for prototype parity. Reconnect or remove in T-633 Phase 3.
 import { PlusIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import type { DroneHardwareComponent, DroneHardwareSpecification } from "@/features/library/database/drone-store";

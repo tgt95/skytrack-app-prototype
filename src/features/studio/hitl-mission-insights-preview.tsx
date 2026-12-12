@@ -1,3 +1,4 @@
+// Dormant: no importer as of 2026-12-12; kept for prototype parity. Reconnect or remove in T-633 Phase 3.
 import { useId, type ReactNode } from "react";
 import { Badge } from "skytrack-ui/badge";
 import { PageHeader } from "skytrack-ui/page-header";
