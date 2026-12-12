@@ -11,8 +11,8 @@ import {
   missionReportsSearch,
   parseMissionInsightsRoute,
 } from "@/shared/mission-report-url";
-import { formatMissionRunLabel, type MissionReportRun } from "./mission-insights/mission-insights-data";
-import { MissionInsightsPage } from "./mission-insights/mission-insights-page";
+import { formatMissionRunLabel, type MissionReportRun } from "@/features/mission-insights";
+import { MissionInsightsPage } from "@/features/mission-insights";
 
 type SimulationReport = MissionReportRun;
 
