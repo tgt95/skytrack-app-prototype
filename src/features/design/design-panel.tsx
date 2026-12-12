@@ -28,38 +28,20 @@ import { FlightZoneCard } from "./panels/flight-zone-card";
 import { resolveDroneCameraProfile } from "@/shared/drone-camera";
 export { ZoneDraftPanel } from "./drawing/zone-draft-panel";
 
-export interface DesignPanelProps {
+export interface DesignPanelMissionProps {
   mission: StudioMission;
   worldType: "2D" | "3D";
   transfers: DerivedTransfer[];
   issues: ValidationIssue[];
   selection: SceneSelection | null;
-  codeView: boolean;
-  previewView: boolean;
-  codeDraft: string;
-  codeLang: "python" | "json";
-  aiModels: AIModelCardModel[];
-  aiModelsOpen: boolean;
-  selectedAIModelIds: string[];
-  onAIModelsOpenChange: (open: boolean) => void;
-  onSelectedAIModelIdsChange: (modelIds: string[]) => void;
-  onImportAIModel: () => void;
-  onDeleteAIModel: (modelId: string) => boolean;
-  jsonDraft: string;
-  jsonError: string | null;
-  onCodeViewChange: (code: boolean) => void;
-  onPreviewViewChange: (preview: boolean) => void;
-  onCodeDraftChange: (text: string) => void;
-  onCodeLangChange: (lang: "python" | "json") => void;
-  onJsonDraftChange: (text: string) => void;
-  onApplyJson: () => void;
-  onExportJson: () => void;
+}
+
+export interface DesignPanelSequenceProps {
   onSelect: (sel: SceneSelection | null) => void;
   onUpdateMission: (next: StudioMission, label?: string) => void;
   onPreviewMission: (next: StudioMission, options?: { skipRoutingRefresh?: boolean }) => void;
   onCommitPreview: (next: StudioMission, label?: string) => void;
   onCancelPreview: () => void;
-  onDetailEditStateChange: (active: boolean) => void;
   onAddWaypoint: (routeId?: string) => void;
   onDeleteRoute: (routeId: string) => void;
   onDeleteWaypoint: (id: string) => void;
@@ -77,24 +59,57 @@ export interface DesignPanelProps {
   onAddZone: (kind: "area" | "avoid") => void;
   onDeleteZone: (kind: "area" | "avoid", id: string) => void;
   onRenameZone: (kind: "area" | "avoid", id: string, label: string) => void;
+}
+
+export interface DesignPanelCodeProps {
+  codeView: boolean;
+  previewView: boolean;
+  codeDraft: string;
+  codeLang: "python" | "json";
+  jsonDraft: string;
+  jsonError: string | null;
+  onCodeViewChange: (code: boolean) => void;
+  onPreviewViewChange: (preview: boolean) => void;
+  onCodeDraftChange: (text: string) => void;
+  onCodeLangChange: (lang: "python" | "json") => void;
+  onJsonDraftChange: (text: string) => void;
+  onApplyJson: () => void;
+  onExportJson: () => void;
+}
+
+export interface DesignPanelAIModelsProps {
+  aiModels: AIModelCardModel[];
+  aiModelsOpen: boolean;
+  selectedAIModelIds: string[];
+  onAIModelsOpenChange: (open: boolean) => void;
+  onSelectedAIModelIdsChange: (modelIds: string[]) => void;
+  onImportAIModel: () => void;
+  onDeleteAIModel: (modelId: string) => boolean;
+}
+
+export interface DesignPanelHandlersProps {
+  onDetailEditStateChange: (active: boolean) => void;
   onCollapsePane: () => void;
   onAnnounce: (text: string) => void;
   previewPositionRef: { current: { x: number; y: number; z: number } | null };
   previewCaptureRef: { current: string | null };
 }
 
-function DesignPanel(props: DesignPanelProps) {
+export interface DesignPanelProps {
+  mission: DesignPanelMissionProps;
+  sequence: DesignPanelSequenceProps;
+  code: DesignPanelCodeProps;
+  aiModels: DesignPanelAIModelsProps;
+  handlers: DesignPanelHandlersProps;
+}
+
+function DesignPanel({ mission: missionProps, sequence, code, aiModels, handlers }: DesignPanelProps) {
+  const { mission, worldType, issues, selection } = missionProps;
   const {
-    mission,
-    worldType,
-    issues,
-    selection,
     codeView,
     previewView,
     codeDraft,
     codeLang,
-    aiModelsOpen,
-    onAIModelsOpenChange,
     jsonDraft,
     jsonError,
     onCodeViewChange,
@@ -104,12 +119,14 @@ function DesignPanel(props: DesignPanelProps) {
     onJsonDraftChange,
     onApplyJson,
     onExportJson,
+  } = code;
+  const { aiModels: modelList, aiModelsOpen, selectedAIModelIds, onAIModelsOpenChange, onDeleteAIModel } = aiModels;
+  const {
     onSelect,
     onUpdateMission,
     onPreviewMission,
     onCommitPreview,
     onCancelPreview,
-    onDetailEditStateChange,
     onDeleteRoute,
     onDeleteWaypoint,
     onReorderWaypoint,
@@ -117,12 +134,10 @@ function DesignPanel(props: DesignPanelProps) {
     onInsertActionAt,
     onDeleteAction,
     onDeleteZone,
-    onAnnounce,
-    previewPositionRef,
-    previewCaptureRef,
-  } = props;
+  } = sequence;
+  const { onDetailEditStateChange, onAnnounce, previewPositionRef, previewCaptureRef } = handlers;
   const openAIModelManager = () => requestAIModelManager(aiModelsOpen, onAIModelsOpenChange);
-  const availableAIModels = getSelectedAIModels(props.aiModels, props.selectedAIModelIds);
+  const availableAIModels = getSelectedAIModels(modelList, selectedAIModelIds);
   const missionSettingsTooltip =
     "These settings are packaged into the mission file and sent to the drone. They govern how the drone executes the route autonomously in the field.";
 
@@ -156,7 +171,7 @@ function DesignPanel(props: DesignPanelProps) {
     previewMoveWaypoint,
     dropPreviewWaypoint,
     cancelPreviewWaypoint,
-  } = useDesignPanelState(props);
+  } = useDesignPanelState({ mission: missionProps, sequence, handlers });
   const [settingsOpen, setSettingsOpen] = useState(true);
   const { startAreaEdit, previewAreaDraft, cancelAreaEdit, commitAreaEdit } = useAreaEditActions({
     mission,
@@ -289,7 +304,7 @@ function DesignPanel(props: DesignPanelProps) {
                   onInsertActionAt={onInsertActionAt}
                   aiModels={availableAIModels}
                   onManageAIModels={openAIModelManager}
-                  onDeleteAIModel={props.onDeleteAIModel}
+                  onDeleteAIModel={onDeleteAIModel}
                   onDeleteAction={onDeleteAction}
                   onDeleteZone={onDeleteZone}
                   onAnnounce={onAnnounce}

@@ -15,30 +15,13 @@ import type { DesignPanelProps } from "./design-panel";
 type ReconTarget = { kind: "route" | "area"; id: string };
 type GrabPreview = { id: string; order: string[] };
 
-type Inputs = Pick<
-  DesignPanelProps,
-  | "mission"
-  | "worldType"
-  | "transfers"
-  | "onPreviewMission"
-  | "onCommitPreview"
-  | "onCancelPreview"
-  | "onUpdateMission"
-  | "onAnnounce"
-  | "onReorderWaypoint"
->;
+type Inputs = Pick<DesignPanelProps, "mission" | "sequence" | "handlers">;
 
-export default function useDesignPanelState({
-  mission,
-  worldType,
-  transfers,
-  onPreviewMission,
-  onCommitPreview,
-  onCancelPreview,
-  onUpdateMission,
-  onAnnounce,
-  onReorderWaypoint,
-}: Inputs) {
+export default function useDesignPanelState({ mission: missionProps, sequence, handlers }: Inputs) {
+  const { mission, transfers } = missionProps;
+  const { worldType } = missionProps;
+  const { onPreviewMission, onCommitPreview, onCancelPreview, onUpdateMission, onReorderWaypoint } = sequence;
+  const { onAnnounce } = handlers;
   const routes = getMissionRoutes(mission);
   const missionSequence = getMissionSequence(mission);
   const isFinalSequenceItem = (type: "route" | "area", id: string) => {
