@@ -10,7 +10,7 @@ import {
   type Waypoint,
   getMockReconGsdCmPerPx,
 } from "@/domain/mission-model";
-import { resolveDroneCameraProfile } from "@/features/library/database/drone-camera-catalog";
+import { resolveDroneCameraProfile } from "@/shared/drone-camera";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import {
   distanceToDisplay,

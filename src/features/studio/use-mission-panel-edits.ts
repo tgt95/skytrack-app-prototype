@@ -3,7 +3,7 @@ import type { SceneSelection, StudioMission } from "@/domain/mission-model";
 import { regenerateAreaWaypoints, refreshAvoidDetours } from "@/domain/mission-generation";
 import { snapshotOf } from "@/domain/mission-model";
 import type { StudioMissionDocumentAction } from "./mission-document";
-import { resolveDroneCameraProfile } from "@/features/library/database/drone-camera-catalog";
+import { resolveDroneCameraProfile } from "@/shared/drone-camera";
 
 interface UseMissionPanelEditsArgs {
   mission: StudioMission;

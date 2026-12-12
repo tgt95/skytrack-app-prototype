@@ -11,7 +11,7 @@ import {
   BreadcrumbSeparator,
 } from "skytrack-ui/breadcrumb";
 import { TabsList, TabsTab } from "skytrack-ui/tabs";
-import type { LibraryEntry } from "@/features/library/library";
+import type { LibraryEntry } from "@/features/library/library-types";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import skytrackLogo from "@/assets/skytrack-logo.svg";
 import partnershipSymbol from "@/assets/logoipsum-395-symbol.svg?raw";

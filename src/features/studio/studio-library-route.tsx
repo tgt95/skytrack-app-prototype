@@ -1,4 +1,5 @@
-import StudioLibrary, { type LibraryEntry, type LibrarySection } from "@/features/library/library";
+import StudioLibrary from "@/features/library/library";
+import type { LibraryEntry, LibrarySection } from "@/features/library/library-types";
 import type { WorldRouteView } from "@/features/library/router";
 
 export interface StudioLibraryRouteProps {

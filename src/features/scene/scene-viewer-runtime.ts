@@ -14,7 +14,7 @@ import { MOCK_FOOTPRINT_RENDER_LIFT_M, enuToLngLat, safeColor, themeColor } from
 import { missionRenderedHeight } from "./mission-ground-elevation";
 import { removeSceneEntitiesInLayer } from "./scene-entity-ownership";
 import { resolveFirstCaptureGimbalAngles } from "./resolve-capture-gimbal-angles";
-import { resolveDroneCameraProfile } from "@/features/library/database/drone-camera-catalog";
+import { resolveDroneCameraProfile } from "@/shared/drone-camera";
 import { createEditGestures, type EditGestureHooks } from "./scene-edit-gestures";
 import { installCameraGestures } from "./scene-camera-gestures";
 import { fitMission } from "./scene-fit-mission";

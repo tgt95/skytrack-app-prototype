@@ -41,7 +41,7 @@ import { RouteWaypointList } from "./route-waypoint-list";
 import { ACTION_OPTIONS } from "./sequence-action-controls";
 import { createAIWorkflowAt } from "./ai-workflow-utils";
 import type { AIModelCardModel } from "@/ui/components/ai-model-card";
-import { resolveDroneCameraProfile } from "@/features/library/database/drone-camera-catalog";
+import { resolveDroneCameraProfile } from "@/shared/drone-camera";
 import type { SequenceDropPosition } from "./sequence-drag";
 import {
   distanceFromDisplay,

@@ -4,7 +4,7 @@ import {
   MAX_AREA_DISTANCE_LABELS_PER_AREA,
   ROUTE_DISTANCE_LABEL_DETAIL_DISTANCE_M,
 } from "./mission-scene-helpers";
-import { resolveDroneCameraProfile } from "@/features/library/database/drone-camera-catalog";
+import { resolveDroneCameraProfile } from "@/shared/drone-camera";
 import type { AreaEntityContext } from "./committed-entity-context";
 import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-elevation";
 import { readMissionDesignPreferences } from "@/shared/mission-design-preferences";

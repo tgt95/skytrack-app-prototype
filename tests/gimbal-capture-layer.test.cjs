@@ -9,11 +9,8 @@ const {
   projectMockReconFootprintToGround,
 } = require("../src/domain/mission-model.ts");
 const { syncCaptureEntities } = require("../src/features/scene/sync-capture-layer.ts");
-const {
-  DEFAULT_BEAM_CAMERA_PROFILE,
-  computeCameraBeamTanHalfFov,
-  resolveDroneCameraProfile,
-} = require("../src/features/library/database/drone-camera-catalog.ts");
+const { DEFAULT_BEAM_CAMERA_PROFILE, computeCameraBeamTanHalfFov } = require("../src/domain/drone-camera.ts");
+const { resolveDroneCameraProfile } = require("../src/shared/drone-camera.ts");
 const { seedDroneCatalogProfiles } = require("../src/features/library/database/drone-catalog-seed.ts");
 
 function color(value, alpha = 1) {
