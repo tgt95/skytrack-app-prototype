@@ -67,11 +67,6 @@
       "why": "Model inventory and request results share model/request identity, selection, and related request table behavior."
     },
     {
-      "path": "src/features/mission-insights/mission-insights-report-data.ts",
-      "maxLines": 951,
-      "why": "This adapter maps bundled Mission Insights samples to report records, artifacts, and media while preserving evidence order and IDs."
-    },
-    {
       "path": "src/features/mission-insights/mission-insights-report-flight-path-3d.tsx",
       "maxLines": 528,
       "why": "Plotly setup, camera ownership, trace conversion, and disposal form one 3D flight-path lifecycle."
