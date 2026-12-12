@@ -13,7 +13,7 @@ import { seedMission } from "@/domain/mission-data";
 import { createBlankMissionWithDefaults } from "./mission-defaults";
 import { saveMissionSnapshot } from "@/features/library/database/store";
 import { resolveDroneCameraProfile } from "@/features/library/database/drone-camera-catalog";
-import type { LibraryEntry } from "@/features/library/library";
+import type { LibraryEntry } from "@/features/library/library-types";
 import type { MissionWorldOption } from "./studio-dialogs";
 import type { StudioMissionDocumentAction } from "./mission-document";
 import type { PendingMissionPoint } from "./use-drawing-session";

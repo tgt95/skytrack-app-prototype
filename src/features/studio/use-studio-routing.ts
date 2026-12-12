@@ -21,7 +21,7 @@ import type { StudioMissionDocumentAction } from "./mission-document";
 import type { Stage } from "./studio-map-overlays";
 import type { PendingMissionPoint } from "./use-drawing-session";
 import { useStudioWorldOptions } from "./use-studio-world-options";
-import type { LibraryEntry, LibrarySection } from "@/features/library/library";
+import type { LibraryEntry, LibrarySection } from "@/features/library/library-types";
 import { findMissionRecord, loadProjects, seedTemplates } from "@/features/library/database/store";
 import { loadDroneProfiles, type WorkspaceDroneProfile } from "@/features/library/database/drone-store";
 import { getSharedProject, getWorkspace } from "@/features/library/workspace/workspace-data.ts";
