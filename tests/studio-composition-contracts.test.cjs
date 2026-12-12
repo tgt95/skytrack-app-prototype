@@ -7,7 +7,7 @@ const source = (relativePath) => fs.readFileSync(path.join(__dirname, "..", rela
 
 test("Studio shell keeps scene composition and delegates inspector and footer boundaries", () => {
   const shell = source("src/ui/layout/page-layout.tsx");
-  const inspectorHost = source("src/ui/layout/studio-shell-inspector-host.tsx");
+  const inspectorHost = source("src/features/studio/studio-shell-inspector-host.tsx");
 
   assert.match(shell, /<StudioShellSceneViewport\s/);
   assert.match(shell, /<StudioShellInspectorHost\s/);

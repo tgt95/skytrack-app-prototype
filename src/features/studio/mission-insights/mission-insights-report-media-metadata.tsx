@@ -14,7 +14,7 @@ import { asRecord, asRecords, modelForId, numberValue, sampleActions, textValue 
 import { copyableArtifactPath, displayLocalPath } from "./mission-insights-report-media-path";
 import { MediaPathActions } from "./mission-insights-report-media-path-actions";
 import { capturePoseSummary } from "./mission-insights-report-flight-path";
-import type { MissionInsightsReportTab } from "@/features/studio/mission-report-url";
+import type { MissionInsightsReportTab } from "@/shared/mission-report-url";
 import { formatByteCount } from "@/shared/file-size";
 export type MetadataRow = readonly [label: string, value: ReactNode];
 

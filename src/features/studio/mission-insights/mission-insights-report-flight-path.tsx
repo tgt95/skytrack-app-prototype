@@ -20,7 +20,7 @@ import {
 import { type MissionInsightSample } from "./mission-insights-data";
 import { DetailSection } from "./mission-insights-page-sections";
 import { Badge } from "skytrack-ui/badge";
-import { type MissionInsightsReportTab } from "@/features/studio/mission-report-url";
+import { type MissionInsightsReportTab } from "@/shared/mission-report-url";
 import { Button } from "skytrack-ui/button";
 import {
   MissionInsightsFlightPathEmpty,

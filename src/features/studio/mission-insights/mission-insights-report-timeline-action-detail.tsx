@@ -17,7 +17,7 @@ import { type MissionInsightSample } from "./mission-insights-data";
 import { copyableArtifactPath, displayLocalPath } from "./mission-insights-report-media-path";
 import { MediaPathActions } from "./mission-insights-report-media-path-actions";
 import { KeyValueList, statusVariant } from "./mission-insights-report-shared.tsx";
-import { type MissionInsightsReportTab } from "@/features/studio/mission-report-url";
+import { type MissionInsightsReportTab } from "@/shared/mission-report-url";
 import { formatByteCount, formatCompactBytes } from "@/shared/file-size";
 
 function formatBytes(value: unknown): string {

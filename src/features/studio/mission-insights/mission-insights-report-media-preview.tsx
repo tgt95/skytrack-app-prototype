@@ -36,7 +36,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "skytrack-ui/tooltip";
-import type { MissionInsightsReportTab } from "@/features/studio/mission-report-url";
+import type { MissionInsightsReportTab } from "@/shared/mission-report-url";
 import { formatDurationClock } from "@/shared/date-time";
 import type { InsightMedia, JsonRecord } from "./mission-insights-report-data";
 import {
