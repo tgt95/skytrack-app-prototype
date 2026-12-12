@@ -97,11 +97,6 @@
       "why": "Action detail, artifact references, and evidence images share the same report action and file mapping. Hold the current ceiling pending a focused subview extraction with those mappings unchanged."
     },
     {
-      "path": "src/features/mission-insights/mission-insights-report-timeline.tsx",
-      "maxLines": 928,
-      "why": "Timeline filtering, sorting, event-stream grouping, and action tables share event identity and ordering rules. Hold the exact ceiling until table and event-stream views can be separated with those contracts preserved."
-    },
-    {
       "path": "src/features/studio/report-table.tsx",
       "maxLines": 516,
       "why": "The report list owns its fixture mapping, status rendering, and column composition. Hold the current ceiling until a focused data/presentation boundary is reviewed."
