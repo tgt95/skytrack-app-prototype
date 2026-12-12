@@ -17,16 +17,6 @@
       "why": "Library route composes project/resource surfaces, global and route-scoped empty-state scenarios, dialogs, and announcement state; keep this exact ceiling until a composition split preserves dialog focus and persistence callbacks."
     },
     {
-      "path": "src/features/library/library-topbar.tsx",
-      "maxLines": 422,
-      "why": "Library top bar coordinates workspace identity, breadcrumbs, search, and page actions; retain this exact ceiling until a focused header composition split preserves route context."
-    },
-    {
-      "path": "src/features/library/pages/drones-page.tsx",
-      "maxLines": 428,
-      "why": "Drone ownership/source filtering and the route-scoped no-results scenario share one controlled list state; the default-thumbnail scenario adds a small route preview branch, so retain this reviewed ceiling until a page extraction preserves those filter interactions."
-    },
-    {
       "path": "src/features/scene/mission-scene.tsx",
       "maxLines": 898,
       "why": "MissionScene owns Viewer creation, cleanup, scene interaction coordination, and terrain-aware placement for transient mission geometry; keep terrain sampling at this boundary until a lifecycle-safe extraction is reviewed."
@@ -45,11 +35,6 @@
       "path": "src/features/design/sequence/area-inspector-card.tsx",
       "maxLines": 496,
       "why": "Area inspection currently coordinates generated routes, capture settings, and geometry edits in one user flow. Keep the ceiling fixed pending a focused inspector extraction."
-    },
-    {
-      "path": "src/features/library/dialogs/account-menu-dialogs.tsx",
-      "maxLines": 476,
-      "why": "The account menu dialog family is grouped behind one owner and retains shared preferences and account dialog contracts. Keep the ceiling fixed pending a family split."
     },
     {
       "path": "src/features/library/dialogs/workspace-resource-dialogs.tsx",
@@ -102,16 +87,6 @@
       "why": "The Flight Path report owns its summary, legend, map, coordinate projection, and detail view. These are clear future extraction seams; lock the exact current ceiling until a dedicated behavior-preserving refactor validates them."
     },
     {
-      "path": "src/features/studio/mission-insights/mission-insights-report-media-files.tsx",
-      "maxLines": 447,
-      "why": "The report file tree and selected-file details share artifact and availability models. Hold the current ceiling pending a focused split with the node/selection contract preserved."
-    },
-    {
-      "path": "src/features/studio/mission-insights/mission-insights-report-media-metadata.tsx",
-      "maxLines": 488,
-      "why": "Metadata rows and media metadata panels share the same formatting and availability values. Hold the exact ceiling until a reusable presentation contract is established."
-    },
-    {
       "path": "src/features/studio/mission-insights/mission-insights-report-media-preview.tsx",
       "maxLines": 859,
       "why": "Preview playback, seek timeline, and event markers coordinate the same media clock and selected evidence. Hold the current ceiling pending a tested extraction that preserves seeking and cleanup."
@@ -142,19 +117,9 @@
       "why": "Mission Studio page composes route state, library scenario entry, and major feature panels; retain the current ceiling until a focused shell split preserves route and scene ownership."
     },
     {
-      "path": "src/features/studio/use-studio-routing.ts",
-      "maxLines": 469,
-      "why": "Studio route transitions and Library state handoff share URL parsing and navigation ownership; retain this exact ceiling until route and library navigation contracts can be separated safely."
-    },
-    {
       "path": "src/domain/mission-types.ts",
       "maxLines": 534,
       "why": "Core mission, map-scene, and terrain data contracts remain grouped at the domain boundary; hold this exact ceiling until a focused type-module split preserves public exports."
-    },
-    {
-      "path": "src/features/design/drawing/zone-draft-panel.tsx",
-      "maxLines": 505,
-      "why": "Zone draft controls share drawing geometry, sizing, and validation state; hold this exact ceiling until a focused view extraction preserves drawing behavior."
     },
     {
       "path": "src/features/library/create-wizard/world-step.tsx",
@@ -180,11 +145,6 @@
       "path": "src/features/scene/scene-viewer-runtime.ts",
       "maxLines": 801,
       "why": "Viewer runtime integrations share initialization, terrain-aware model and footprint placement, retry, and disposal order; retain the current ceiling until a tested module split preserves lifecycle guards."
-    },
-    {
-      "path": "src/features/scene/sync-capture-layer.ts",
-      "maxLines": 525,
-      "why": "Capture footprints and gimbal beams share camera projection, terrain clipping, and scene entity ownership; retain the current ceiling until a focused geometry extraction preserves these contracts."
     },
     {
       "path": "src/features/simulation/simulation-panel.tsx",
@@ -227,9 +187,24 @@
       "why": "Vendored FPVBuilder generator preserves cohesive hardware meshes, source materials, and procedural textures. Mission Studio keeps the source upper plate fixed, resizes only the lower plate from Body X/Y, and rotates joined freestyle arms rigidly from the plate perimeter; motor leads, ties, and clips share the same pivot transform. Existing joint/camera adapters remain together until a focused source adapter extraction."
     },
     {
-      "path": "src/features/studio/mission-insights/mission-insights-page-sections.tsx",
-      "maxLines": 403,
-      "why": "Overview sections share mission-level data and their report composition contract; retain current ceiling until a focused composition boundary is reviewed."
+      "path": "src/domain/area-scan.ts",
+      "maxLines": 462,
+      "why": "Area scan planning and its geometry helpers form one cohesive domain calculation boundary. Prettier printWidth 120 reflow at 2026-12-12; format-only, no logic change. Follow-up: split or reduce."
+    },
+    {
+      "path": "src/domain/mission-validation.ts",
+      "maxLines": 474,
+      "why": "Mission validation rules and their issue reporting form one cohesive domain boundary. Prettier printWidth 120 reflow at 2026-12-12; format-only, no logic change. Follow-up: split or reduce."
+    },
+    {
+      "path": "src/features/scene/scene-edit-gestures.ts",
+      "maxLines": 560,
+      "why": "Scene edit gesture arbitration and cancellation handling form one cohesive interaction lifecycle boundary. Prettier printWidth 120 reflow at 2026-12-12; format-only, no logic change. Follow-up: split or reduce."
+    },
+    {
+      "path": "src/ui/components/custom-icons.tsx",
+      "maxLines": 706,
+      "why": "The custom icon catalog groups reusable visual primitives behind one shared export boundary. Prettier printWidth 120 reflow at 2026-12-12; format-only, no logic change. Follow-up: split or reduce."
     },
     {
       "path": "src/features/studio/mission-insights/mission-insights-planner-events.tsx",
