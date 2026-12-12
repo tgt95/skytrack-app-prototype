@@ -1,3 +1,4 @@
+// Dormant: no importer as of 2026-12-12; kept for prototype parity. Reconnect or remove in T-633 Phase 3.
 import {
   DRONE_DATA_SOURCE_TYPES,
   type DroneDataSourceType,
