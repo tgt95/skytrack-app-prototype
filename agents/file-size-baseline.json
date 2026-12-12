@@ -152,11 +152,6 @@
       "why": "Parametric geometry fields now include payload and advanced motor controls in the cohesive drone editor; hold this reviewed ceiling pending a focused field-family extraction."
     },
     {
-      "path": "src/features/library/drone-profile/drone-profile-editor-page.tsx",
-      "maxLines": 751,
-      "why": "Drone profile editor coordinates source onboarding, profile lifecycle, geometry, payload, appearance, and save persistence; hold this reviewed ceiling pending a focused section extraction."
-    },
-    {
       "path": "src/features/library/drone-profile/preview/drone-geometry.ts",
       "maxLines": 2473,
       "why": "Procedural analytical quadcopter archetype generator coordinates analytical meshes, material bindings, accessories, and the Blank quadcopter preview dispatch for 9 archetypes. Keep the focused preview generation boundary cohesive."
