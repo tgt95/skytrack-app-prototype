@@ -16,7 +16,7 @@ import {
   type StudioMission,
 } from "@/domain/mission-model";
 import { computeDerivedTransfers } from "@/domain/transfer-planner";
-import { resolveDroneCameraProfile } from "@/features/library/database/drone-camera-catalog";
+import { resolveDroneCameraProfile } from "@/shared/drone-camera";
 import type { SimEventItem, SimLeg, SimPlan } from "./simulation-types";
 
 const DWELL_S: Record<string, number> = {

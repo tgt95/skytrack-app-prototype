@@ -31,7 +31,7 @@ import {
   type SceneToken,
 } from "./mission-scene-helpers";
 import { missionRenderedHeight } from "./mission-ground-elevation";
-import { resolveDroneCameraProfile } from "@/features/library/database/drone-camera-catalog";
+import { resolveDroneCameraProfile } from "@/shared/drone-camera";
 
 type CesiumNS = typeof import("cesium");
 

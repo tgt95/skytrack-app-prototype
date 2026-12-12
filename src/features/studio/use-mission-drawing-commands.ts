@@ -19,7 +19,7 @@ import { getMissionRoutes } from "@/domain/mission-model";
 import { readMissionDesignPreferences } from "@/shared/mission-design-preferences";
 import { distanceToDisplay, distanceUnit, formatDistance, formatMeasurementText } from "@/shared/measurement-units";
 import { recomputeGeneratedMission, refreshAvoidDetours } from "@/domain/mission-generation";
-import { resolveDroneCameraProfile } from "@/features/library/database/drone-camera-catalog";
+import { resolveDroneCameraProfile } from "@/shared/drone-camera";
 import type {
   DraftAreaSettings,
   DraftAvoidSettings,

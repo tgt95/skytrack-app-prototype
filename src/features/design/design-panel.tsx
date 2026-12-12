@@ -25,7 +25,7 @@ import useDesignPanelState from "./use-design-panel-state";
 import { AreaEditPanel } from "./panels/area-edit-panel";
 import { useAreaEditActions } from "./use-area-edit-actions";
 import { FlightZoneCard } from "./panels/flight-zone-card";
-import { resolveDroneCameraProfile } from "@/features/library/database/drone-camera-catalog";
+import { resolveDroneCameraProfile } from "@/shared/drone-camera";
 export { ZoneDraftPanel } from "./drawing/zone-draft-panel";
 
 export interface DesignPanelProps {

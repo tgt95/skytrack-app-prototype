@@ -1,7 +1,7 @@
 import { DEFAULT_DRONE_GEOMETRY, isDroneGeometry, validateDroneGeometry } from "@/domain/drone-geometry";
 import { normalizeDroneOnboardingData } from "@/domain/drone-onboarding";
 import { STORAGE_KEYS } from "@/shared/storage-keys";
-import { isDroneCameraProfile, normalizeCameraProfiles } from "./drone-camera-catalog";
+import { isDroneCameraProfile, normalizeCameraProfiles } from "@/domain/drone-camera";
 import {
   DRONE_COMPONENT_GROUPS,
   DRONE_COMPONENT_INSTALL_STATES,

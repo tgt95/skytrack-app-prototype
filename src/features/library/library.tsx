@@ -89,7 +89,6 @@ import { templateSearchAnnouncement, useTemplateSearch } from "./use-template-se
 import type { AIModelCategory, LibraryEntry, LibrarySection } from "./library-types";
 import type { DroneProfileEditorRoute, WorldRouteView } from "./router";
 
-
 /* Seeds live in `modules/library/database/*.json` (see `modules/library/database/store.ts`); the
    pixel-observed notes moved there with the data. */
 const TEMPLATES: LibTemplate[] = seedTemplates();

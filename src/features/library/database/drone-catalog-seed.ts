@@ -2,8 +2,8 @@ import { DEFAULT_DRONE_GEOMETRY, withDronePayloads } from "@/domain/drone-geomet
 import { DEFAULT_DRONE_ONBOARDING_DATA } from "@/domain/drone-onboarding";
 import { DEFAULT_WORKSPACE_ID } from "@/features/library/workspace/workspace-data";
 import matrice4eThumbnail from "@/assets/drones/dji-matrice-4e-seed.webp?inline";
-import catalog from "./seeds/drones.json";
-import { normalizeCameraProfiles } from "./drone-camera-catalog";
+import catalog from "@/shared/data/drones.json";
+import { normalizeCameraProfiles } from "@/domain/drone-camera";
 import type { DroneDataSourceType, WorkspaceDroneProfile } from "./drone-store-types";
 
 interface CatalogDrone {

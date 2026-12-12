@@ -11,11 +11,8 @@ import {
   type StudioMission,
   type Waypoint,
 } from "@/domain/mission-model";
-import {
-  computeCameraBeamTanHalfFov,
-  resolveDroneCameraProfile,
-} from "@/features/library/database/drone-camera-catalog";
-import type { DroneCameraProfile } from "@/features/library/database/drone-store-types";
+import { computeCameraBeamTanHalfFov, type DroneCameraProfile } from "@/domain/drone-camera";
+import { resolveDroneCameraProfile } from "@/shared/drone-camera";
 import { MOCK_FOOTPRINT_RENDER_LIFT_M, enuToLngLat } from "./mission-scene-helpers";
 import { missionRenderedHeight } from "./mission-ground-elevation";
 import { clipRayEndpoint, computeClippedSweepEnu, normalizeRay3D, type Enu3D } from "./beam-frustum-clipper";
