@@ -74,3 +74,5 @@ export function useStudioUiState() {
     setWorldPickerOpen: chromeState.setWorldPickerOpen,
   };
 }
+
+export type StudioUiState = ReturnType<typeof useStudioUiState>;

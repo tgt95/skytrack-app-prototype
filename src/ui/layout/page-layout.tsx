@@ -13,13 +13,13 @@ import { StudioShellSceneViewport } from "@/features/studio/studio-shell-scene-v
 import StudioStatusFooter from "./footer";
 import StudioTopbar from "./header";
 import { useDialogFocusReturn } from "@/features/studio/use-dialog-focus-return";
-import type { useStudioDocumentState } from "@/features/studio/use-studio-document";
-import type { useStudioUiState } from "@/features/studio/use-studio-ui-state";
+import type { StudioDocumentModel } from "@/features/studio/use-studio-document";
+import type { StudioUiState } from "@/features/studio/use-studio-ui-state";
 import type { useDrawingSession } from "@/features/studio/use-drawing-session";
 import type { useStudioRouting } from "@/features/studio/use-studio-routing";
 import type { useStudioSimulationModel } from "@/features/studio/use-studio-simulation-model";
 import type { useStudioSceneSession } from "@/features/studio/use-studio-scene-session";
-import type { useMissionCommands } from "@/features/studio/use-mission-commands";
+import type { StudioCommandsModel } from "@/features/studio/use-mission-commands";
 import { useStudioWorldGlb } from "@/features/studio/use-studio-world-glb";
 import type { useStudioActions } from "@/features/studio/use-studio-actions";
 import type { useStudioStageActions } from "@/features/studio/use-studio-stage-actions";
@@ -28,7 +28,7 @@ import type { AIModelCardModel } from "@/ui/components/ai-model-card";
 import type { AccountMenuPanel, AccountMenuProfile } from "@/ui/components/account-menu";
 import type { ThemePreference } from "@/shared/theme-preference";
 
-type DocumentState = Pick<ReturnType<typeof useStudioDocumentState>, "dirty" | "past" | "future">;
+type DocumentState = Pick<StudioDocumentModel, "dirty" | "past" | "future">;
 
 function ReportViewTabsShell({
   active,
@@ -66,13 +66,13 @@ export interface StudioShellProps {
   mission: StudioMission;
   sceneDrawingAltitudeM: number;
   document: DocumentState;
-  ui: ReturnType<typeof useStudioUiState>;
+  ui: StudioUiState;
   drawing: ReturnType<typeof useDrawingSession>;
   routing: ReturnType<typeof useStudioRouting>;
   simulation: ReturnType<typeof useStudioSimulationModel>;
   scene: ReturnType<typeof useStudioSceneSession>;
   addressSearch: ReturnType<typeof useAddressSearch>;
-  commands: ReturnType<typeof useMissionCommands>;
+  commands: StudioCommandsModel;
   actions: ReturnType<typeof useStudioActions>;
   handlers: ReturnType<typeof useStudioStageActions> & {
     backToLibrary: () => void;

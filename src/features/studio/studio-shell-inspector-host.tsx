@@ -1,10 +1,10 @@
 import StudioInspectorContainer from "@/features/studio/studio-inspector-container";
 import type { useStudioActions } from "@/features/studio/use-studio-actions";
 import type { useDrawingSession } from "@/features/studio/use-drawing-session";
-import type { useMissionCommands } from "@/features/studio/use-mission-commands";
+import type { StudioCommandsModel } from "@/features/studio/use-mission-commands";
 import type { useStudioSceneSession } from "@/features/studio/use-studio-scene-session";
 import type { useStudioSimulationModel } from "@/features/studio/use-studio-simulation-model";
-import type { useStudioUiState } from "@/features/studio/use-studio-ui-state";
+import type { StudioUiState } from "@/features/studio/use-studio-ui-state";
 import type { SimEventItem } from "@/features/simulation/simulation";
 import type { StudioMission, WindEnvironmentSettings } from "@/domain/mission-model";
 import type { WindVisualizationMode } from "@/features/simulation/wind-visualization";
@@ -33,11 +33,11 @@ export function StudioShellInspectorHost({
   aiModels: AIModelCardModel[];
   onImportAIModel: () => void;
   onDeleteAIModel: (modelId: string) => boolean;
-  ui: ReturnType<typeof useStudioUiState>;
+  ui: StudioUiState;
   drawing: ReturnType<typeof useDrawingSession>;
   simulation: ReturnType<typeof useStudioSimulationModel>;
   scene: ReturnType<typeof useStudioSceneSession>;
-  commands: ReturnType<typeof useMissionCommands>;
+  commands: StudioCommandsModel;
   actions: ReturnType<typeof useStudioActions>;
   onSelectEvent: (event: SimEventItem) => void;
 }) {

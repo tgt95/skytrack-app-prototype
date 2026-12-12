@@ -38,6 +38,8 @@ export function useStudioDocumentState() {
   return { doc, mission, past, future, missionRef, dispatchDocument, dirty };
 }
 
+export type StudioDocumentModel = ReturnType<typeof useStudioDocumentState>;
+
 interface UseMissionHistoryActionsArgs {
   mission: StudioMission;
   missionRef: MutableRefObject<StudioMission>;
