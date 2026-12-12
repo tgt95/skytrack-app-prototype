@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import type { StudioMission } from "@/domain/mission-model";
 import type { MissionWorldOption } from "./studio-dialogs";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
@@ -43,14 +43,19 @@ export function useStudioWorldGlb({
     [announce, importer.importWorld, onSelectImportedWorld],
   );
 
-  return {
-    onImportWorld,
-    sceneWorld: {
+  const sceneWorld = useMemo(
+    () => ({
       assetId: selectedAssetId,
       blob: worldAsset.asset?.model ?? null,
       error: worldAsset.error,
       loading: worldAsset.loading,
       worldTransform: selectedRevision ? worldTransformFromRevision(selectedRevision.params) : undefined,
-    },
+    }),
+    [selectedAssetId, worldAsset.asset?.model, worldAsset.error, worldAsset.loading, selectedRevision],
+  );
+
+  return {
+    onImportWorld,
+    sceneWorld,
   };
 }

@@ -12,6 +12,7 @@ import type { StudioUiState } from "./use-studio-ui-state";
 import type { useDrawingSession } from "./use-drawing-session";
 import { clampSnapRuler } from "@/features/design/drawing/drawing-altitude-utils";
 import { useDialogFocusReturn } from "./use-dialog-focus-return";
+import { useStableCallback } from "@/shared/use-stable-callback";
 import StudioSceneViewport from "./studio-scene-viewport";
 
 interface StudioShellSceneViewportProps {
@@ -98,14 +99,14 @@ export function StudioShellSceneViewport({
     [mission.avoids, ui.say, ui.setSelection],
   );
   const onClearSelection = useCallback(() => ui.setSelection(null), [ui.setSelection]);
-  const onScenePoint = useCallback(commands.onScenePoint, [commands.onScenePoint]);
+  const onScenePoint = useStableCallback(commands.onScenePoint);
   const onDraftHover = useCallback(drawing.onDraftHover, [drawing.onDraftHover]);
-  const onClosePending = useCallback(commands.closePendingShape, [commands.closePendingShape]);
-  const onInsertWaypoint = useCallback(commands.insertWaypointAt, [commands.insertWaypointAt]);
-  const onRemoveWaypoint = useCallback(commands.removeWaypointById, [commands.removeWaypointById]);
-  const onWaypointAltitudeChange = useCallback(commands.onWaypointAltitudeChange, [commands.onWaypointAltitudeChange]);
-  const onWaypointPositionChange = useCallback(commands.onWaypointPositionChange, [commands.onWaypointPositionChange]);
-  const onAvoidHeightChange = useCallback(commands.onAvoidHeightChange, [commands.onAvoidHeightChange]);
+  const onClosePending = useStableCallback(commands.closePendingShape);
+  const onInsertWaypoint = useStableCallback(commands.insertWaypointAt);
+  const onRemoveWaypoint = useStableCallback(commands.removeWaypointById);
+  const onWaypointAltitudeChange = useStableCallback(commands.onWaypointAltitudeChange);
+  const onWaypointPositionChange = useStableCallback(commands.onWaypointPositionChange);
+  const onAvoidHeightChange = useStableCallback(commands.onAvoidHeightChange);
   const onPendingPositionChange = useCallback(drawing.onPendingPositionChange, [drawing.onPendingPositionChange]);
   const onPendingAltitudeChange = useCallback(drawing.onPendingAltitudeChange, [drawing.onPendingAltitudeChange]);
   const onInsertPendingPoint = useCallback(drawing.onInsertPendingPoint, [drawing.onInsertPendingPoint]);
