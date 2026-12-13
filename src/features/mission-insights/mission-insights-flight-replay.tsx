@@ -60,17 +60,21 @@ function formatWallClock(seconds: number) {
 
 function positionAt(time: number) {
   const samples = replayTimeline.samples;
+  if (samples.length === 0) return null;
   const rightIndex = samples.findIndex((sample) => sample.t > time);
   if (rightIndex < 0) {
-    const last = samples[samples.length - 1];
+    const last = samples.at(-1);
+    if (!last) return null;
     return { ...last, altitude: -last.d };
   }
   if (rightIndex === 0) {
-    const first = samples[0];
+    const first = samples.at(0);
+    if (!first) return null;
     return { ...first, altitude: -first.d };
   }
   const left = samples[rightIndex - 1];
   const right = samples[rightIndex];
+  if (!left || !right) return null;
   const amount = Math.max(0, Math.min(1, (time - left.t) / Math.max(0.001, right.t - left.t)));
   const lerp = (a: number, b: number) => a + (b - a) * amount;
   const down = lerp(left.d, right.d);
@@ -91,10 +95,12 @@ function positionAt(time: number) {
 function attitudeAt(time: number) {
   const samples = replayTimeline.attitude;
   const rightIndex = samples.findIndex((sample) => sample.t > time);
-  if (rightIndex < 0) return samples[samples.length - 1];
-  if (rightIndex === 0) return samples[0];
+  if (samples.length === 0) return null;
+  if (rightIndex < 0) return samples.at(-1) ?? null;
+  if (rightIndex === 0) return samples.at(0) ?? null;
   const left = samples[rightIndex - 1];
   const right = samples[rightIndex];
+  if (!left || !right) return null;
   const amount = Math.max(0, Math.min(1, (time - left.t) / Math.max(0.001, right.t - left.t)));
   const yawDelta = ((right.yaw - left.yaw + 540) % 360) - 180;
   return {
@@ -114,7 +120,7 @@ const airborneDepthFrames = replayTimeline.depth.filter(
     frame.az95 !== null &&
     frame.zlo !== null &&
     frame.zhi !== null &&
-    positionAt(frame.t).altitude > 0.5,
+    (positionAt(frame.t)?.altitude ?? 0) > 0.5,
 );
 
 const depthObservations = airborneDepthFrames.map((frame) => {
@@ -170,45 +176,6 @@ export function MissionInsightsFlightReplay({
   const timeRef = useRef(time);
   timeRef.current = time;
   const playbackTimeRef = useRef(time);
-
-  const current = positionAt(time);
-  const attitude = attitudeAt(time);
-  const heading = ((attitude.yaw % 360) + 360) % 360;
-  const headingDirection = compassDirection(heading);
-  const nearestDepth = useMemo(() => replayTimeline.depth.filter((frame) => frame.t <= time).at(-1), [time]);
-  const currentObservation = depthObservations.filter(({ frame }) => frame.t <= time).at(-1);
-  const distanceToTarget = Math.hypot(current.tn - current.n, current.te - current.e, -current.td - current.altitude);
-  const stateRows: ReadonlyArray<readonly [string, string]> = [
-    ["Time", `${time.toFixed(2)} s`],
-    ["Clock", formatWallClock(time)],
-    ["Segment", current.seg],
-    ["PX4 mode", current.mode],
-    ["North", `${current.n.toFixed(2)} m`],
-    ["East", `${current.e.toFixed(2)} m`],
-    ["Altitude", `${current.altitude.toFixed(2)} m`],
-    ["Speed", `${current.spd.toFixed(2)} m/s`],
-    ["Heading", `${String(Math.round(heading)).padStart(3, "0")}° ${headingDirection}`],
-    ["Roll / pitch", `${attitude.roll.toFixed(1)}° / ${attitude.pitch.toFixed(1)}°`],
-    ["Target", `N${current.tn.toFixed(1)} E${current.te.toFixed(1)} · alt ${(-current.td).toFixed(1)} m`],
-    ["Dist to target", `${distanceToTarget.toFixed(2)} m`],
-    ["Nearest depth pt", nearestDepth && nearestDepth.near !== null ? `${nearestDepth.near.toFixed(2)} m` : "—"],
-    [
-      "Depth frame",
-      currentObservation
-        ? `${currentObservation.frame.n_pts} pts @ ${currentObservation.range.toFixed(1)} m${
-            currentObservation.mixed ? " (mixed)" : ""
-          }`
-        : "—",
-    ],
-    [
-      "Seen height",
-      currentObservation
-        ? `${currentObservation.bottom.toFixed(1)}–${currentObservation.top.toFixed(
-            1,
-          )} m, median ${currentObservation.medianAltitude.toFixed(1)} m`
-        : "—",
-    ],
-  ];
 
   useEffect(() => {
     if (replayFullscreen) return;
@@ -271,9 +238,59 @@ export function MissionInsightsFlightReplay({
     [onSeek],
   );
 
+  const current = positionAt(time);
+  const attitude = attitudeAt(time);
+  if (!current || !attitude) {
+    return (
+      <p className="m-0 rounded-(--radius) border border-border p-4 text-sm text-muted-foreground">
+        Replay data is unavailable.
+      </p>
+    );
+  }
+  const heading = ((attitude.yaw % 360) + 360) % 360;
+  const headingDirection = compassDirection(heading);
+  const nearestDepth = replayTimeline.depth.filter((frame) => frame.t <= time).at(-1);
+  const currentObservation = depthObservations.filter(({ frame }) => frame.t <= time).at(-1);
+  const distanceToTarget = Math.hypot(current.tn - current.n, current.te - current.e, -current.td - current.altitude);
+  const stateRows: ReadonlyArray<readonly [string, string]> = [
+    ["Time", `${time.toFixed(2)} s`],
+    ["Clock", formatWallClock(time)],
+    ["Segment", current.seg],
+    ["PX4 mode", current.mode],
+    ["North", `${current.n.toFixed(2)} m`],
+    ["East", `${current.e.toFixed(2)} m`],
+    ["Altitude", `${current.altitude.toFixed(2)} m`],
+    ["Speed", `${current.spd.toFixed(2)} m/s`],
+    ["Heading", `${String(Math.round(heading)).padStart(3, "0")}° ${headingDirection}`],
+    ["Roll / pitch", `${attitude.roll.toFixed(1)}° / ${attitude.pitch.toFixed(1)}°`],
+    ["Target", `N${current.tn.toFixed(1)} E${current.te.toFixed(1)} · alt ${(-current.td).toFixed(1)} m`],
+    ["Dist to target", `${distanceToTarget.toFixed(2)} m`],
+    ["Nearest depth pt", nearestDepth && nearestDepth.near !== null ? `${nearestDepth.near.toFixed(2)} m` : "—"],
+    [
+      "Depth frame",
+      currentObservation
+        ? `${currentObservation.frame.n_pts} pts @ ${currentObservation.range.toFixed(1)} m${
+            currentObservation.mixed ? " (mixed)" : ""
+          }`
+        : "—",
+    ],
+    [
+      "Seen height",
+      currentObservation
+        ? `${currentObservation.bottom.toFixed(1)}–${currentObservation.top.toFixed(
+            1,
+          )} m, median ${currentObservation.medianAltitude.toFixed(1)} m`
+        : "—",
+    ],
+  ];
+
   function handleKeyboard(event: KeyboardEvent<HTMLDivElement>) {
-    const target = event.target as HTMLElement;
-    if (target.closest('button, input, [role="slider"], [role="combobox"]')) return;
+    if (
+      event.target instanceof HTMLElement &&
+      event.target.closest('button, input, [role="slider"], [role="combobox"]')
+    ) {
+      return;
+    }
     if (event.key === " ") {
       event.preventDefault();
       setPlaying((value) => !value);

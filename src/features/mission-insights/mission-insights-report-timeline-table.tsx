@@ -56,7 +56,8 @@ export function ActionsTable({
           const tickSeconds = Array.from({ length: Math.floor(durationSeconds / tickStep) + 1 }, (_, index) =>
             Number((index * tickStep).toPrecision(6)),
           );
-          if (tickSeconds[tickSeconds.length - 1] < durationSeconds) {
+          const lastTick = tickSeconds.at(-1);
+          if (lastTick !== undefined && lastTick < durationSeconds) {
             tickSeconds.push(durationSeconds);
           }
           return tickSeconds.map((seconds) => ({

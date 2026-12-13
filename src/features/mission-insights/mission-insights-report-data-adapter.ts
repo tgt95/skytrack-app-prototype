@@ -62,6 +62,7 @@ export function reportForSample(sample: MissionInsightSample): JsonRecord {
   if (sample.demoCase) {
     const source = reports[sample.key];
     const identity = demoRunIdentity[sample.demoCase];
+    if (!identity) return source;
     return {
       ...source,
       report_id: `rpt_demo_${sample.demoCase}`,
@@ -174,7 +175,7 @@ export function sampleMedia(sample: MissionInsightSample): InsightMedia[] {
       const name = textValue(file.name, textValue(metadata.name));
       const folder = sampleFolder[sample.key];
       const numberedCapture = name.match(/^(\d{6})\.(?:jpe?g|png)$/i);
-      const normalizedCaptureName = numberedCapture ? `img_${numberedCapture[1].slice(-4)}.jpg` : name;
+      const normalizedCaptureName = numberedCapture?.[1] ? `img_${numberedCapture[1].slice(-4)}.jpg` : name;
       const assetName = artifact.type === "video" ? "video_0001_poster.jpg" : normalizedCaptureName;
       const previewPath = textValue(metadata.preview, "");
       const previewName = previewPath.split("/").at(-1) ?? "";

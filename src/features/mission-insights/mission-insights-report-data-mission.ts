@@ -165,7 +165,7 @@ export function missionReportForSample(sample: MissionInsightSample, source: Jso
           aiActions,
           aiInvocations,
         } = createMissionAiData(mission, waypoints, waypointTimes, areas);
-        const takeoffSeconds = waypointTimes.get(waypoints[0]?.waypoint_id) ?? 0;
+        const takeoffSeconds = waypointTimes.get(waypoints.at(0)?.waypoint_id ?? "") ?? 0;
         const lastWaypointSeconds = waypointTimes.get(waypoints.at(-1)?.waypoint_id ?? "") ?? 0;
         const takeoffAltitude = numberValue(mission.takeoffAltM) ?? 12;
         const videoArtifactId = "art_leeville_recording_001";

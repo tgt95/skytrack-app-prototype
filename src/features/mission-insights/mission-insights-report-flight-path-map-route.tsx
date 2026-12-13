@@ -22,13 +22,17 @@ export function FlightPathMapRoute({
     <>
       {layers.route && layers.altitude ? (
         altitudeSamples.slice(1).map((point, index) => {
-          const start = mapPoint(altitudeSamples[index].coordinates);
+          const previous = altitudeSamples[index];
+          if (!previous) return null;
+          const start = mapPoint(previous.coordinates);
           const end = mapPoint(point.coordinates);
           const ratio =
             maxPathAltitude > minPathAltitude
               ? (point.altitude - minPathAltitude) / (maxPathAltitude - minPathAltitude)
               : 0;
           const bucket = Math.min(altitudePalette.length - 1, Math.floor(ratio * altitudePalette.length));
+          const color = altitudePalette[bucket];
+          if (!color) return null;
           return (
             <line
               key={`map-path-${index}`}
@@ -36,7 +40,7 @@ export function FlightPathMapRoute({
               y1={start[1]}
               x2={end[0]}
               y2={end[1]}
-              stroke={altitudePalette[bucket]}
+              stroke={color}
               strokeWidth="1.2"
               vectorEffect="non-scaling-stroke"
             >

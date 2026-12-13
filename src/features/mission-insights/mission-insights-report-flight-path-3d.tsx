@@ -82,7 +82,7 @@ function resolveColor(tokenName: string, backdrop?: string) {
   }
   context.fillStyle = token || "#808080";
   context.fillRect(0, 0, 1, 1);
-  const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
+  const [r = 0, g = 0, b = 0] = context.getImageData(0, 0, 1, 1).data;
   return `#${[r, g, b].map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
 }
 
@@ -116,16 +116,32 @@ async function buildPlot(
         point: NonNullable<ReturnType<typeof recordPoint>>;
       } => item.point !== null,
     );
-  if (!samples.length) throw new Error("This report has no flight path samples to plot.");
+  if (samples.length === 0) throw new Error("This report has no flight path samples to plot.");
 
-  const speeds = samples.map(({ sample, point }, index) => {
-    if (index === 0) return 0;
-    const previous = samples[index - 1];
-    const t0 = numberValue(previous.sample.t_s);
-    const t1 = numberValue(sample.t_s);
-    if (t0 === null || t1 === null || t1 <= t0) return 0;
-    return Math.hypot(point.x - previous.point.x, point.y - previous.point.y, point.z - previous.point.z) / (t1 - t0);
-  });
+  const speeds: number[] = [];
+  let previousSample: (typeof samples)[number] | undefined;
+  for (const item of samples) {
+    if (!previousSample) {
+      speeds.push(0);
+      previousSample = item;
+      continue;
+    }
+    const t0 = numberValue(previousSample.sample.t_s);
+    const t1 = numberValue(item.sample.t_s);
+    if (t0 === null || t1 === null || t1 <= t0) {
+      speeds.push(0);
+    } else {
+      speeds.push(
+        Math.hypot(
+          item.point.x - previousSample.point.x,
+          item.point.y - previousSample.point.y,
+          item.point.z - previousSample.point.z,
+        ) /
+          (t1 - t0),
+      );
+    }
+    previousSample = item;
+  }
   const x = samples.map(({ point }) => point.longitude);
   const y = samples.map(({ point }) => point.latitude);
   const z = samples.map(({ point }) => point.z);
@@ -164,8 +180,9 @@ async function buildPlot(
     [0.75, warning],
     [1, danger],
   ];
-  const start = samples[0];
-  const end = samples[samples.length - 1];
+  const start = samples.at(0);
+  const end = samples.at(-1);
+  if (!start || !end) throw new Error("This report has no flight path samples to plot.");
   const sameStartEnd =
     Math.hypot(end.point.x - start.point.x, end.point.y - start.point.y, end.point.z - start.point.z) < 0.5;
   const traces: PlotTrace[] = [
