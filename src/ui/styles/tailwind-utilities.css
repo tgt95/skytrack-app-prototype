@@ -57,7 +57,7 @@
 
 @theme {
   --animate-ms-login-hover: ms-login-hover 4s ease-in-out infinite;
-  --animate-ms-route-fade-in: ms-route-fade-in 160ms ease-out both;
+  --animate-ms-route-fade-in: ms-route-fade-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-ms-route-fade-out: ms-route-fade-out 160ms ease-out both;
   --animate-ms-update-title-slide-left: ms-update-title-slide-left 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-ms-update-title-slide-left-loop: ms-update-title-slide-left-loop 3.2s cubic-bezier(0.22, 1, 0.36, 1)

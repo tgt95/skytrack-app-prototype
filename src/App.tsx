@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Button } from "skytrack-ui/button";
+import { InlineLoading } from "skytrack-ui/inline-loading";
 import logo from "./assets/skytrack-logo-full.svg?raw";
-import LoginDrone from "./features/auth/login-drone";
-import MissionStudio from "./pages/mission-studio-page";
-import { DevScenarioProvider, DEV_SCENARIO_TOOL_ENABLED } from "./shared/dev-scenario-state";
-import { STORAGE_KEYS } from "./shared/storage-keys";
+import LoginDrone from "@/features/auth/login-drone";
+import { DevScenarioProvider, DEV_SCENARIO_TOOL_ENABLED } from "@/shared/dev-scenario-state";
+import { STORAGE_KEYS } from "@/shared/storage-keys";
+
+const MissionStudio = lazy(() => import("@/pages/mission-studio-page"));
 
 export default function MissionStudioApp() {
   const [demoEntered, setDemoEntered] = useState(
@@ -47,11 +49,21 @@ export default function MissionStudioApp() {
     <main className="mission-studio-host [&_.sample-header]:hidden [&_.ms-root]:h-dvh!">
       {demoEntered ? (
         <DevScenarioProvider enabled={DEV_SCENARIO_TOOL_ENABLED}>
-          <MissionStudio onLogout={handleExitDemo} />
+          <Suspense
+            fallback={
+              <div className="grid min-h-dvh place-items-center bg-muted text-foreground">
+                <InlineLoading label="Loading Mission Studio…" />
+              </div>
+            }
+          >
+            <div className="min-h-dvh animate-ms-route-fade-in motion-reduce:animate-none">
+              <MissionStudio onLogout={handleExitDemo} />
+            </div>
+          </Suspense>
         </DevScenarioProvider>
       ) : (
         <section
-          className="grid min-h-dvh place-items-center p-6 bg-(--muted) text-foreground [@media_(max-width:_30rem)]:p-4"
+          className="grid min-h-dvh place-items-center p-6 bg-muted text-foreground [@media_(max-width:_30rem)]:p-4"
           aria-labelledby="ms-demo-title"
           data-testid="ms-public-demo-screen"
         >
