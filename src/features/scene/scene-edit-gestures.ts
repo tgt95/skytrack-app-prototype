@@ -283,12 +283,12 @@ export function createEditGestures(deps: {
 
   const groupFromEntity = (raw: string): MissionGroupRef | null => {
     const route = /^ms-route-(?!len-|insert-|transfer-)(.+)$/.exec(raw);
-    if (route) return { kind: "route", id: route[1] };
+    if (route?.[1]) return { kind: "route", id: route[1] };
     if (raw.startsWith("ms-area-len-")) return null;
     const area = /^ms-area-(?:outline-|scan-)?(.+)$/.exec(raw);
-    if (area && !["scan", "len"].includes(area[1])) return { kind: "area", id: area[1] };
+    if (area?.[1] && !["scan", "len"].includes(area[1])) return { kind: "area", id: area[1] };
     const avoid = /^ms-avoid-(?:top-outline-|outline-)?(.+)$/.exec(raw);
-    if (avoid && !avoid[1].startsWith("height-")) return { kind: "avoid", id: avoid[1] };
+    if (avoid?.[1] && !avoid[1].startsWith("height-")) return { kind: "avoid", id: avoid[1] };
     return null;
   };
 

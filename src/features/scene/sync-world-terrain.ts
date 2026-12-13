@@ -25,7 +25,7 @@ function drawImportedTerrain(Cesium: CesiumNS, mission: StudioMission): WorldTer
   const sampleSpacing = terrain.widthM / (size - 1);
   const vertices = indices.map((row) =>
     indices.map((column) => {
-      const elevation = terrain.elevationsM[row * size + column];
+      const elevation = terrain.elevationsM[row * size + column] ?? terrain.baseElevationM;
       const x = centerX - terrain.widthM / 2 + column * sampleSpacing;
       const y = centerY + terrain.widthM / 2 - row * sampleSpacing;
       const geo = enuToLngLat(x, y, origin);
@@ -39,13 +39,15 @@ function drawImportedTerrain(Cesium: CesiumNS, mission: StudioMission): WorldTer
   const triangles: WorldTerrainTriangle[] = [];
   for (let row = 0; row < indices.length - 1; row += 1) {
     for (let column = 0; column < indices.length - 1; column += 1) {
-      const corners = [
-        vertices[row + 1][column].point,
-        vertices[row + 1][column + 1].point,
-        vertices[row][column + 1].point,
-        vertices[row][column].point,
-      ];
-      triangles.push([corners[0], corners[1], corners[2]], [corners[0], corners[2], corners[3]]);
+      const lowerLeft = vertices[row + 1]?.[column];
+      const lowerRight = vertices[row + 1]?.[column + 1];
+      const upperRight = vertices[row]?.[column + 1];
+      const upperLeft = vertices[row]?.[column];
+      if (!lowerLeft || !lowerRight || !upperRight || !upperLeft) continue;
+      triangles.push(
+        [lowerLeft.point, lowerRight.point, upperRight.point],
+        [lowerLeft.point, upperRight.point, upperLeft.point],
+      );
     }
   }
   return triangles;
@@ -137,19 +139,32 @@ export function syncWorldTerrain(
       );
       for (let row = 0; row < rowCount - 1; row += 1) {
         for (let column = 0; column < columnCount - 1; column += 1) {
-          const corners = [
-            vertexPositions[row + 1][column],
-            vertexPositions[row + 1][column + 1],
-            vertexPositions[row][column + 1],
-            vertexPositions[row][column],
-          ];
-          worldTerrainTriangles.push([corners[0], corners[1], corners[2]], [corners[0], corners[2], corners[3]]);
-          const relativeHeights = [
-            rows[row + 1][column],
-            rows[row + 1][column + 1],
-            rows[row][column + 1],
-            rows[row][column],
-          ];
+          const lowerRow = vertexPositions[row + 1];
+          const upperRow = vertexPositions[row];
+          const lowerLeft = lowerRow?.[column];
+          const lowerRight = lowerRow?.[column + 1];
+          const upperRight = upperRow?.[column + 1];
+          const upperLeft = upperRow?.[column];
+          const lowerSamples = rows[row + 1];
+          const upperSamples = rows[row];
+          const sampleLowerLeft = lowerSamples?.[column];
+          const sampleLowerRight = lowerSamples?.[column + 1];
+          const sampleUpperRight = upperSamples?.[column + 1];
+          const sampleUpperLeft = upperSamples?.[column];
+          if (
+            !lowerLeft ||
+            !lowerRight ||
+            !upperRight ||
+            !upperLeft ||
+            sampleLowerLeft === undefined ||
+            sampleLowerRight === undefined ||
+            sampleUpperRight === undefined ||
+            sampleUpperLeft === undefined
+          )
+            continue;
+          const corners = [lowerLeft, lowerRight, upperRight, upperLeft];
+          worldTerrainTriangles.push([lowerLeft, lowerRight, upperRight], [lowerLeft, upperRight, upperLeft]);
+          const relativeHeights = [sampleLowerLeft, sampleLowerRight, sampleUpperRight, sampleUpperLeft];
           const cellMean = relativeHeights.reduce((sum, value) => sum + value, 0) / relativeHeights.length;
           const intensity = maxElevation > 0 ? cellMean / maxElevation : 0;
           const material = Cesium.Color.lerp(
@@ -193,7 +208,10 @@ export function syncWorldTerrain(
           id: `ms-world-terrain-column-${column}`,
           name: `${terrain.label} elevation contour`,
           polyline: {
-            positions: vertexPositions.map((row) => row[column]),
+            positions: vertexPositions.flatMap((row) => {
+              const point = row[column];
+              return point ? [point] : [];
+            }),
             width: 2,
             material: contourColor,
             arcType: Cesium.ArcType.NONE,

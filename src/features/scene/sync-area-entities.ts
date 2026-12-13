@@ -80,8 +80,10 @@ export function addAreaAndAvoidEntities({
       });
       if (close) {
         const first = ring[0];
-        const firstGeo = enuToLngLat(first.x, first.y, origin);
-        flat.push(firstGeo.lng, firstGeo.lat, groundElevation(first) + offset);
+        if (first) {
+          const firstGeo = enuToLngLat(first.x, first.y, origin);
+          flat.push(firstGeo.lng, firstGeo.lat, groundElevation(first) + offset);
+        }
       }
       return Cesium.Cartesian3.fromDegreesArrayHeights(flat);
     };
@@ -107,8 +109,10 @@ export function addAreaAndAvoidEntities({
         return [g.lng, g.lat, heightM];
       });
       const first = ring[0];
-      const firstGeo = enuToLngLat(first.x, first.y, origin);
-      flat.push(firstGeo.lng, firstGeo.lat, heightM);
+      if (first) {
+        const firstGeo = enuToLngLat(first.x, first.y, origin);
+        flat.push(firstGeo.lng, firstGeo.lat, heightM);
+      }
       return Cesium.Cartesian3.fromDegreesArrayHeights(flat);
     };
     const outlineColor = cssColor(colorToken, 1);
@@ -175,6 +179,7 @@ export function addAreaAndAvoidEntities({
       const flat: number[] = [];
       for (let pointIndex = 0; pointIndex < traversal.length; pointIndex += 1) {
         const p = traversal[pointIndex];
+        if (!p) continue;
         const g = enuToLngLat(p.x, p.y, origin);
         flat.push(
           g.lng,
@@ -210,6 +215,7 @@ export function addAreaAndAvoidEntities({
         }
         const a = traversal[i - 1];
         const b = traversal[i];
+        if (!a || !b) continue;
         const lengthM = Math.hypot(b.x - a.x, b.y - a.y);
         const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
         const g = enuToLngLat(mid.x, mid.y, origin);

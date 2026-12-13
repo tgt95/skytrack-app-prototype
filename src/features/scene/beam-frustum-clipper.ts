@@ -13,6 +13,7 @@ function clipPolygonByHalfSpace(polygon: Enu3D[], signedDistance: (point: Enu3D)
   for (let i = 0; i < polygon.length; i += 1) {
     const a = polygon[i];
     const b = polygon[(i + 1) % polygon.length];
+    if (!a || !b) continue;
     const da = signedDistance(a);
     const db = signedDistance(b);
     const inA = da >= -1e-6;
@@ -46,7 +47,7 @@ function clipPolygonByHalfSpace(polygon: Enu3D[], signedDistance: (point: Enu3D)
   if (deduped.length > 1) {
     const first = deduped[0];
     const last = deduped[deduped.length - 1];
-    if (Math.hypot(first.x - last.x, first.y - last.y, first.z - last.z) <= 1e-4) {
+    if (first && last && Math.hypot(first.x - last.x, first.y - last.y, first.z - last.z) <= 1e-4) {
       deduped.pop();
     }
   }
@@ -103,6 +104,9 @@ export function computeClippedSweepEnu(
   groundZ: number,
   maxForwardM: number,
 ) {
+  if (cornerRays.length !== 4) {
+    return { rayEnds: [], faces: [], groundFootprint: [], farCap: [] };
+  }
   const boresightRight = { x: boresightHoriz.y, y: -boresightHoriz.x };
   const reachM = Math.max(maxForwardM * 4, originEnu.z * 20, 2000);
   const farCornerPts = cornerRays.map((ray) => ({
@@ -114,8 +118,11 @@ export function computeClippedSweepEnu(
   const groundVertices: Enu3D[] = [];
   const capVertices: Enu3D[] = [];
 
-  for (let i = 0; i < 4; i += 1) {
-    const tri = [originEnu, farCornerPts[i], farCornerPts[(i + 1) % 4]];
+  for (let i = 0; i < farCornerPts.length; i += 1) {
+    const corner = farCornerPts[i];
+    const nextCorner = farCornerPts[(i + 1) % farCornerPts.length];
+    if (!corner || !nextCorner) continue;
+    const tri = [originEnu, corner, nextCorner];
     const aboveGround = clipPolygonByHalfSpace(tri, (pt) => pt.z - groundZ);
     const bounded = clipPolygonByHalfSpace(
       aboveGround,

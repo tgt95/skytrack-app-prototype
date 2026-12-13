@@ -136,7 +136,10 @@ function buildBeamGeometry(
       }));
       base = baseEnu.map((pt) => toCartesian(viewer, Cesium, mission, geoOrigin, pt));
       rayEnds = base;
-      faces = base.map((corner, face) => [origin, corner, base[(face + 1) % base.length]]);
+      faces = base.flatMap((corner, face) => {
+        const next = base[(face + 1) % base.length];
+        return next ? [[origin, corner, next]] : [];
+      });
       farCap = base;
     }
   }
@@ -227,9 +230,20 @@ export function syncCaptureEntities({
     const length = Math.max(0.001, Math.hypot(dx, dy));
     const forward = { x: dx / length, y: dy / length };
 
-    const gimbalAngles = isSelectedGimbal
-      ? (resolveWaypointPreviewGimbalAngles(mission, waypoint, gimbalAnglesByAction) ?? { roll: 0, pitch: 0, yaw: 0 })
-      : resolveCaptureGimbalAngles(mission, waypoint, photos[0].id, gimbalAnglesByAction);
+    const firstPhoto = photos[0];
+    if (!isSelectedGimbal && !firstPhoto) continue;
+    let gimbalAngles: GimbalAngles;
+    if (isSelectedGimbal) {
+      gimbalAngles = resolveWaypointPreviewGimbalAngles(mission, waypoint, gimbalAnglesByAction) ?? {
+        roll: 0,
+        pitch: 0,
+        yaw: 0,
+      };
+    } else if (firstPhoto) {
+      gimbalAngles = resolveCaptureGimbalAngles(mission, waypoint, firstPhoto.id, gimbalAnglesByAction);
+    } else {
+      continue;
+    }
     const selectedCapture = isSelectedGimbal || (showPhotoMarkers && focusedPhotoWaypointId === waypoint.id);
     const showThisPhotoMarker =
       photos.length > 0 && showPhotoMarkers && (focusedPhotoWaypointId === null || selectedCapture);
@@ -284,11 +298,12 @@ export function syncCaptureEntities({
             },
           });
         }
-        if (beam.farCap.length >= 3) {
+        const firstFarCap = beam.farCap[0];
+        if (beam.farCap.length >= 3 && firstFarCap) {
           viewer.entities.add({
             id: `ms-photo-focus-ground-${waypoint.id}`,
             polyline: {
-              positions: [...beam.farCap, beam.farCap[0]],
+              positions: [...beam.farCap, firstFarCap],
               width: 2.0,
               material: beamColor.withAlpha(0.92),
               arcType: Cesium.ArcType.NONE,
@@ -395,14 +410,16 @@ export function syncCaptureEntities({
           },
         });
       }
-      const compactLoop = compact.base.length >= 3 ? [...compact.base, compact.base[0]] : [];
+      const compactFirst = compact.base[0];
+      const compactLoop = compact.base.length >= 3 && compactFirst ? [...compact.base, compactFirst] : [];
       const expandedRing =
         expanded.farCap.length >= 3
           ? expanded.farCap
           : expanded.groundFootprint.length >= 3
             ? expanded.groundFootprint
             : expanded.rayEnds;
-      const expandedLoop = expandedRing.length >= 3 ? [...expandedRing, expandedRing[0]] : [];
+      const expandedFirst = expandedRing[0];
+      const expandedLoop = expandedRing.length >= 3 && expandedFirst ? [...expandedRing, expandedFirst] : [];
       frustumGeomMap.set(waypoint.id, {
         compactBase: compactLoop,
         expandedBase: expandedLoop,
@@ -415,7 +432,7 @@ export function syncCaptureEntities({
       viewer.entities.add({
         id: `ms-photo-base-${waypoint.id}`,
         polyline: {
-          positions: [...compact.base, compact.base[0]],
+          positions: compactFirst ? [...compact.base, compactFirst] : [],
           width: 1.8,
           material: frustumColor,
           arcType: Cesium.ArcType.NONE,
@@ -431,10 +448,12 @@ export function syncCaptureEntities({
         },
       });
       for (let face = 0; face < 4; face += 1) {
+        const points = compact.faces[face];
+        if (!points) continue;
         viewer.entities.add({
           id: `ms-photo-face-${waypoint.id}-${face}`,
           polygon: {
-            hierarchy: new Cesium.PolygonHierarchy(compact.faces[face]),
+            hierarchy: new Cesium.PolygonHierarchy(points),
             perPositionHeight: true,
             material: Cesium.Color.fromCssColorString("#68d7e2").withAlpha(0.16),
           },

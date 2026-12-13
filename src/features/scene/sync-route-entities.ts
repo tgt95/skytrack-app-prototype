@@ -88,6 +88,7 @@ export function addRouteEntities({
       const midIdx = Math.floor(transfer.points.length / 2);
       const midA = transfer.points[Math.max(0, midIdx - 1)];
       const midB = transfer.points[midIdx];
+      if (!midA || !midB) continue;
       const mid = {
         x: (midA.x + midB.x) / 2,
         y: (midA.y + midB.y) / 2,
@@ -188,6 +189,7 @@ export function addRouteEntities({
     for (let i = 1; i < routeForLabels.length; i += 1) {
       const a = routeForLabels[i - 1];
       const b = routeForLabels[i];
+      if (!a || !b) continue;
       const lengthM = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
       const mid = {
         x: (a.x + b.x) / 2,
@@ -214,6 +216,7 @@ export function addRouteEntities({
   for (let j = 1; j < mission.waypoints.length; j += 1) {
     const a = mission.waypoints[j - 1];
     const b = mission.waypoints[j];
+    if (!a || !b) continue;
     if (a.generatedByArea || a.generatedByAvoid || b.generatedByArea || b.generatedByAvoid) continue;
     if (a.routeId && b.routeId && a.routeId !== b.routeId) continue;
     const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 };
