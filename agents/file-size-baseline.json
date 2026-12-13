@@ -112,11 +112,6 @@
       "why": "Map and elevation parsing share coordinate transforms, validation, and scene-layer normalization; hold this ceiling until a focused parser split preserves GeoJSON/GeoPackage/GeoTIFF contracts."
     },
     {
-      "path": "src/features/scene/scene-viewer-runtime.ts",
-      "maxLines": 801,
-      "why": "Viewer runtime integrations share initialization, terrain-aware model and footprint placement, retry, and disposal order; retain the current ceiling until a tested module split preserves lifecycle guards."
-    },
-    {
       "path": "src/features/simulation/simulation-panel.tsx",
       "maxLines": 475,
       "why": "Simulation status, controls, detail tabs, and the wind environment settings subpage share one inspector lifecycle; retain the current ceiling until the subpage composition is extracted without changing panel state behavior."
