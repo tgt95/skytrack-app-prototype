@@ -38,7 +38,7 @@ export function useStudioSimulationModel(
     const errors = issues.filter((issue) => issue.level === "error");
     const missionGate = {
       ok: errors.length === 0,
-      reason: errors.length > 0 ? errors[0].message : null,
+      reason: errors.at(0)?.message ?? null,
     };
     return {
       ok: missionGate.ok && sceneReadiness === "ready",

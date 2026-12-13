@@ -118,6 +118,7 @@ export function useMissionKeyboard(state: KeyboardState, actions: KeyboardAction
       const nativeInteractive = !!target?.closest(
         'a[href], button, input, textarea, select, option, summary, [contenteditable=""], [contenteditable="true"], [role="button"], [role="tab"], [role="slider"], [role="link"], [role="textbox"], [role="combobox"], [role="checkbox"], [role="radio"], [role="switch"], [role="menuitem"], [role="spinbutton"], [role="listbox"], [role="option"]',
       );
+      const pendingCenter = current.pending[0];
       const canCommitDraft =
         current.tool === "route"
           ? current.pending.length >= 2
@@ -130,10 +131,8 @@ export function useMissionKeyboard(state: KeyboardState, actions: KeyboardAction
             : (current.tool === "area" || current.tool === "avoid") && current.pendingShape === "cylinder"
               ? current.pending.length === 1 &&
                 !!current.draftCursor &&
-                Math.hypot(
-                  current.draftCursor.x - current.pending[0].x,
-                  current.draftCursor.y - current.pending[0].y,
-                ) >= 0.5
+                !!pendingCenter &&
+                Math.hypot(current.draftCursor.x - pendingCenter.x, current.draftCursor.y - pendingCenter.y) >= 0.5
               : false;
 
       if (

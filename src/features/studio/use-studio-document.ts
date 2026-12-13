@@ -81,8 +81,9 @@ export function useMissionHistoryActions({
   const undo = useCallback(() => {
     if (past.length === 0) return;
     let restored: StudioMission | null = null;
+    const snapshot = past[past.length - 1];
     try {
-      restored = missionFromSnapshot(past[past.length - 1]);
+      if (snapshot !== undefined) restored = missionFromSnapshot(snapshot);
     } catch {
       /* keep current */
     }
@@ -95,7 +96,8 @@ export function useMissionHistoryActions({
             !mission.waypoints.some((current) => current.id === waypoint.id),
         )
       : [];
-    if (resurrected.length === 1) setSelection({ kind: "waypoint", id: resurrected[0].id });
+    const resurrectedWaypoint = resurrected[0];
+    if (resurrected.length === 1 && resurrectedWaypoint) setSelection({ kind: "waypoint", id: resurrectedWaypoint.id });
     else setSelection(null);
     say("Undone.");
   }, [dispatchDocument, mission, past, say, setSelection]);

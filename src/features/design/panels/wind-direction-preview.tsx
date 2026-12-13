@@ -193,24 +193,26 @@ export function WindDirectionPreview({ windFromDeg, elevationDeg, speedMS }: Win
             />
             {speedMS > 0 ? (
               <g clipPath="url(#ms-wind-sphere-clip)" aria-hidden="true">
-                {windArrows.map(({ index, point }) => (
-                  <g
-                    key={`wind-arrow-${index}`}
-                    opacity={0.82}
-                    transform={motionAllowed ? undefined : `translate(${point.x} ${point.y}) rotate(${point.angle})`}
-                  >
-                    <path d="M-3,-2.5 L3,0 L-3,2.5 Z" fill="var(--primary)" />
-                    {motionAllowed ? (
-                      <animateMotion
-                        path={windPath}
-                        rotate="auto"
-                        dur={`${durationSeconds}s`}
-                        begin={`${-(durationSeconds * index) / WIND_ARROW_COUNT}s`}
-                        repeatCount="indefinite"
-                      />
-                    ) : null}
-                  </g>
-                ))}
+                {windArrows.map(({ index, point }) =>
+                  point ? (
+                    <g
+                      key={`wind-arrow-${index}`}
+                      opacity={0.82}
+                      transform={motionAllowed ? undefined : `translate(${point.x} ${point.y}) rotate(${point.angle})`}
+                    >
+                      <path d="M-3,-2.5 L3,0 L-3,2.5 Z" fill="var(--primary)" />
+                      {motionAllowed ? (
+                        <animateMotion
+                          path={windPath}
+                          rotate="auto"
+                          dur={`${durationSeconds}s`}
+                          begin={`${-(durationSeconds * index) / WIND_ARROW_COUNT}s`}
+                          repeatCount="indefinite"
+                        />
+                      ) : null}
+                    </g>
+                  ) : null,
+                )}
               </g>
             ) : null}
             <circle

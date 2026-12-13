@@ -99,8 +99,9 @@ export function useSimulation(plan: SimPlan | null, settings: SimSettings): SimA
       }
       const runT = nextT - nextRun * runLen;
       const fresh: SimEventItem[] = [];
-      while (firedIdxRef.current < p.events.length && p.events[firedIdxRef.current].t <= runT) {
+      while (firedIdxRef.current < p.events.length) {
         const ev = p.events[firedIdxRef.current];
+        if (!ev || ev.t > runT) break;
         firedIdxRef.current += 1;
         fresh.push(ev);
         appendLog({ t: nextT, kind: ev.kind, text: ev.label });

@@ -252,11 +252,13 @@ function featureCollection(value: unknown): Record<string, unknown> | null {
 }
 
 function geometryBounds(value: unknown): [number, number, number, number] | null {
-  const bounds = [Infinity, Infinity, -Infinity, -Infinity];
+  const bounds: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity];
   const visit = (node: unknown) => {
     if (!Array.isArray(node)) return;
     if (finitePair(node)) {
-      const [lon, lat] = node;
+      const lon = node[0];
+      const lat = node[1];
+      if (lon === undefined || lat === undefined) return;
       if (Math.abs(lon) > 180 || Math.abs(lat) > 90) return;
       bounds[0] = Math.min(bounds[0], lon);
       bounds[1] = Math.min(bounds[1], lat);

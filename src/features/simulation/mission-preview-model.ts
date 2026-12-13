@@ -24,13 +24,13 @@ type PreviewRow = {
 
 export type PreviewBuild = { rows: PreviewRow[]; events: PreviewEvent[]; duration: number; transferBlocked: boolean };
 
+const PHOTO_DWELL_SECONDS = 1.5;
 const ACTION_DWELL_SECONDS: Record<string, number> = {
-  photo: 1.5,
+  photo: PHOTO_DWELL_SECONDS,
   "lidar-scan": 2,
   "video-start": 0,
   "video-stop": 0,
 };
-
 function waypointSpeed(mission: StudioMission, waypoint: Waypoint): number {
   const route = mission.routes?.find((item) => item.id === waypoint.routeId);
   const speed = route?.targetSpeedMS ?? mission.targetSpeedMS;
@@ -84,6 +84,7 @@ export function buildPreview(mission: StudioMission, showPhotoScanDemo: boolean)
   const rows: PreviewRow[] = [];
   const events: PreviewEvent[] = [];
   const first = waypoints[0];
+  if (!first) return { rows: [], events: [], duration: 0, transferBlocked: false };
   const speed = Math.max(1, mission.targetSpeedMS);
   const home = getMissionHome(mission);
   const landing = getMissionLandingPoint(mission) ?? mission.spawn;
@@ -96,6 +97,7 @@ export function buildPreview(mission: StudioMission, showPhotoScanDemo: boolean)
   waypoints.forEach((waypoint, index) => {
     if (index > 0) {
       const previous = waypoints[index - 1];
+      if (!previous) return;
       const distance = Math.hypot(waypoint.x - previous.x, waypoint.y - previous.y, waypoint.z - previous.z);
       time += distance / waypointSpeed(mission, waypoint);
     }
@@ -109,6 +111,7 @@ export function buildPreview(mission: StudioMission, showPhotoScanDemo: boolean)
   });
 
   const last = waypoints[waypoints.length - 1];
+  if (!last) return { rows: [], events: [], duration: 0, transferBlocked: false };
   if (mission.returnHomeOnEnd) {
     time += Math.hypot(last.x - landing.x, last.y - landing.y) / Math.max(1, mission.targetSpeedMS);
   }
@@ -129,6 +132,7 @@ export function previewPositionAt(
   if (waypoints.length === 0) return null;
 
   const first = waypoints[0];
+  if (!first) return null;
   const speed = Math.max(1, mission.targetSpeedMS);
   const home = getMissionHome(mission);
   const landing = getMissionLandingPoint(mission) ?? mission.spawn;
@@ -167,8 +171,10 @@ export function previewPositionAt(
 
   for (let index = 0; index < waypoints.length; index += 1) {
     const waypoint = waypoints[index];
+    if (!waypoint) continue;
     if (index > 0) {
       const previous = waypoints[index - 1];
+      if (!previous) continue;
       const travelDuration =
         Math.hypot(waypoint.x - previous.x, waypoint.y - previous.y, waypoint.z - previous.z) /
         waypointSpeed(mission, waypoint);
@@ -192,6 +198,7 @@ export function previewPositionAt(
 
   if (mission.returnHomeOnEnd) {
     const last = waypoints[waypoints.length - 1];
+    if (!last) return null;
     const returnDuration = Math.hypot(last.x - landing.x, last.y - landing.y) / Math.max(1, mission.targetSpeedMS);
     if (seconds < elapsed + returnDuration) {
       const progress = Math.max(0, (seconds - elapsed) / Math.max(returnDuration, 1e-9));
@@ -205,6 +212,7 @@ export function previewPositionAt(
   }
 
   const final = waypoints[waypoints.length - 1];
+  if (!final) return null;
   const destination = mission.returnHomeOnEnd ? { x: landing.x, y: landing.y, z: final.z } : final;
   const landingDuration = Math.max(0, destination.z) / Math.max(1, mission.targetSpeedMS);
   if (seconds < elapsed + landingDuration) {
@@ -224,7 +232,7 @@ export function previewPhotoCaptureAt(mission: StudioMission, seconds: number, e
         event.actionKind === "photo" &&
         event.waypointId &&
         seconds >= event.t &&
-        seconds < event.t + ACTION_DWELL_SECONDS.photo,
+        seconds < event.t + PHOTO_DWELL_SECONDS,
     );
     return activeCapture?.waypointId ?? null;
   }
@@ -232,6 +240,7 @@ export function previewPhotoCaptureAt(mission: StudioMission, seconds: number, e
   const waypoints = mission.waypoints;
   if (waypoints.length === 0) return null;
   const first = waypoints[0];
+  if (!first) return null;
   const home = getMissionHome(mission);
   const launch = { ...home, z: Math.max(0, mission.takeoffAltM) };
   const speed = Math.max(1, mission.targetSpeedMS);
@@ -241,8 +250,10 @@ export function previewPhotoCaptureAt(mission: StudioMission, seconds: number, e
   elapsed += Math.hypot(first.x - missionStart.x, first.y - missionStart.y, first.z - missionStart.z) / speed;
   for (let index = 0; index < waypoints.length; index += 1) {
     const waypoint = waypoints[index];
+    if (!waypoint) continue;
     if (index > 0) {
       const previous = waypoints[index - 1];
+      if (!previous) continue;
       elapsed +=
         Math.hypot(waypoint.x - previous.x, waypoint.y - previous.y, waypoint.z - previous.z) /
         waypointSpeed(mission, waypoint);

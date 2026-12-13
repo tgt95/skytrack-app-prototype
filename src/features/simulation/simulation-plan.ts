@@ -110,6 +110,7 @@ export function buildSimPlan(
 
   for (let blockIndex = 0; blockIndex < activeSequence.length; blockIndex += 1) {
     const block = activeSequence[blockIndex];
+    if (!block) continue;
     const route = block.type === "route" ? routeById.get(block.id) : undefined;
     const area = block.type === "area" ? areaById.get(block.id) : undefined;
     if (!route && !area) continue;
@@ -118,6 +119,7 @@ export function buildSimPlan(
     const speed = route?.targetSpeedMS && route.targetSpeedMS > 0 ? route.targetSpeedMS : defaultSpeed;
     if (blockIndex > 0) {
       const previous = activeSequence[blockIndex - 1];
+      if (!previous) continue;
       const transfer = transfers.find(
         (item) =>
           item.fromType === previous.type &&
@@ -131,10 +133,14 @@ export function buildSimPlan(
           kind: "info",
           label: `Transfer to ${label}`,
         });
-        for (let pointIndex = 1; pointIndex < transfer.points.length; pointIndex += 1) {
-          pushLeg(legs, clock, transfer.points[pointIndex - 1], transfer.points[pointIndex], speed, null, 0);
+        for (const [pointIndex, point] of transfer.points.entries()) {
+          if (pointIndex === 0) continue;
+          const previousPoint = transfer.points[pointIndex - 1];
+          if (!previousPoint) continue;
+          pushLeg(legs, clock, previousPoint, point, speed, null, 0);
         }
-        prev = transfer.points[transfer.points.length - 1];
+        const transferEnd = transfer.points[transfer.points.length - 1];
+        if (transferEnd) prev = transferEnd;
       }
     }
 

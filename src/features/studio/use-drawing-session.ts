@@ -65,6 +65,7 @@ export function useDrawingSession({ say }: UseDrawingSessionArgs) {
       if (index < 0 || index >= prev.length) return prev;
       const next = [...prev];
       const cur = next[index];
+      if (!cur) return prev;
       next[index] = {
         ...cur,
         x: Math.round(Math.max(-2000, Math.min(2000, x)) * 10) / 10,
@@ -79,6 +80,7 @@ export function useDrawingSession({ say }: UseDrawingSessionArgs) {
       if (index < 0 || index >= prev.length) return prev;
       const next = [...prev];
       const cur = next[index];
+      if (!cur) return prev;
       next[index] = { ...cur, z: Math.round(Math.max(0, z) * 100) / 100 };
       return next;
     });

@@ -46,8 +46,13 @@ export function GimbalBlueprintCanvas({ angles }: { angles: GimbalAngles }) {
     rig.root.traverse((node) => {
       if (!(node instanceof THREE.Mesh) || node instanceof LineSegments2) return;
       const edgeGeometry = new THREE.EdgesGeometry(node.geometry, 14);
+      const positions = edgeGeometry.attributes.position;
+      if (!positions) {
+        edgeGeometry.dispose();
+        return;
+      }
       const lineGeometry = new LineSegmentsGeometry();
-      lineGeometry.setPositions(Array.from(edgeGeometry.attributes.position.array as ArrayLike<number>));
+      lineGeometry.setPositions(Array.from(positions.array));
       const lineMaterial = new LineMaterial({
         color: ink,
         linewidth: 0.65,
@@ -192,7 +197,8 @@ export function GimbalBlueprintCanvas({ angles }: { angles: GimbalAngles }) {
     const refreshTheme = () => {
       ink = document.documentElement.classList.contains("dark") ? 0xf5f5f5 : 0x171717;
       lineMaterials.forEach((material) => material.color.setHex(ink));
-      contourMaterial.uniforms.uColor.value.setHex(ink);
+      const colorUniform = contourMaterial.uniforms.uColor;
+      if (colorUniform?.value instanceof THREE.Color) colorUniform.value.setHex(ink);
       drawRef.current();
     };
     const themeObserver = new MutationObserver(refreshTheme);
@@ -214,8 +220,10 @@ export function GimbalBlueprintCanvas({ angles }: { angles: GimbalAngles }) {
       const backingH = renderer.domElement.height;
       if (!backingW || !backingH) return;
 
-      contourMaterial.uniforms.uResolution.value.set(backingW, backingH);
-      contourMaterial.uniforms.uStepPx.value = 1.0;
+      const resolutionUniform = contourMaterial.uniforms.uResolution;
+      const stepUniform = contourMaterial.uniforms.uStepPx;
+      if (resolutionUniform?.value instanceof THREE.Vector2) resolutionUniform.value.set(backingW, backingH);
+      if (stepUniform) stepUniform.value = 1.0;
 
       const hiddenLines: THREE.Object3D[] = [];
       rig.root.traverse((node) => {

@@ -130,8 +130,9 @@ export default function AddressSearchControls({
                     );
                   } else if (event.key === "Enter") {
                     event.preventDefault();
-                    if (addressSuggestionsOpen && activeAddressSuggestionIndex >= 0)
-                      selectAddressSuggestion(addressSuggestions[activeAddressSuggestionIndex]);
+                    const suggestion = addressSuggestions[activeAddressSuggestionIndex];
+                    if (addressSuggestionsOpen && activeAddressSuggestionIndex >= 0 && suggestion)
+                      selectAddressSuggestion(suggestion);
                     else void searchAddress();
                   } else if (event.key === "Escape") {
                     event.preventDefault();

@@ -306,7 +306,9 @@ export async function suggestGeocoder(
   const results: GeocodeResult[] = [];
   for (const feature of raw.features ?? []) {
     const coordinates = feature.geometry?.coordinates;
-    const [lon, lat] = Array.isArray(coordinates) ? coordinates.map(Number) : [];
+    if (!Array.isArray(coordinates)) continue;
+    const lon = Number(coordinates[0]);
+    const lat = Number(coordinates[1]);
     const props = feature.properties ?? {};
     const displayName = [
       props.name,

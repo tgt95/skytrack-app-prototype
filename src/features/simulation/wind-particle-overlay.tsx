@@ -400,48 +400,45 @@ export function WindParticleOverlay({
         for (let index = 0; index < particlesRef.current.length; index += 1) {
           const particle = particlesRef.current[index];
           const position = projectedParticles[index * 5];
-          if (!position || position.x < -80 || position.x > width + 80 || position.y < -80 || position.y > height + 80)
-            continue;
-          if (visualizationMode === "flow-field") {
-            const flowEdge = projectedParticles[index * 5 + 2];
-            const crosswindEdge = projectedParticles[index * 5 + 3];
-            const verticalEdge = projectedParticles[index * 5 + 4];
-            if (!flowEdge || !crosswindEdge || !verticalEdge) continue;
-            const flowX = flowEdge.x - position.x;
-            const flowY = flowEdge.y - position.y;
-            const crosswindX = crosswindEdge.x - position.x;
-            const crosswindY = crosswindEdge.y - position.y;
-            const verticalX = verticalEdge.x - position.x;
-            const verticalY = verticalEdge.y - position.y;
-            const covarianceX = flowX ** 2 + crosswindX ** 2 + verticalX ** 2;
-            const covarianceXY = flowX * flowY + crosswindX * crosswindY + verticalX * verticalY;
-            const covarianceY = flowY ** 2 + crosswindY ** 2 + verticalY ** 2;
-            const eigenSpread = Math.hypot(covarianceX - covarianceY, 2 * covarianceXY);
-            const radiusX = Math.max(
-              FLOW_FIELD_MIN_PUFF_RADIUS_PX,
-              Math.sqrt(Math.max(0, (covarianceX + covarianceY + eigenSpread) / 2)),
-            );
-            const radiusY = Math.max(
-              FLOW_FIELD_MIN_PUFF_RADIUS_PX * 0.72,
-              Math.sqrt(Math.max(0, (covarianceX + covarianceY - eigenSpread) / 2)),
-            );
-            const rotation = 0.5 * Math.atan2(2 * covarianceXY, covarianceX - covarianceY);
-            const tint = particleNoise(index, 8) > 0.5 ? "84, 177, 255" : "47, 132, 244";
-            context.save();
-            context.translate(position.x, position.y);
-            context.rotate(rotation);
-            context.scale(radiusX, radiusY);
-            const cloud = context.createRadialGradient(0, 0, 0, 0, 0, 1);
-            cloud.addColorStop(0, `rgba(${tint}, ${particle.fieldOpacity})`);
-            cloud.addColorStop(0.42, `rgba(37, 112, 228, ${particle.fieldOpacity * 0.9})`);
-            cloud.addColorStop(1, "rgba(25, 86, 190, 0)");
-            context.fillStyle = cloud;
-            context.beginPath();
-            context.arc(0, 0, 1, 0, Math.PI * 2);
-            context.fill();
-            context.restore();
-            continue;
-          }
+          if (!particle || !position) continue;
+          if (position.x < -80 || position.x > width + 80 || position.y < -80 || position.y > height + 80) continue;
+          const flowEdge = projectedParticles[index * 5 + 2];
+          const crosswindEdge = projectedParticles[index * 5 + 3];
+          const verticalEdge = projectedParticles[index * 5 + 4];
+          if (!flowEdge || !crosswindEdge || !verticalEdge) continue;
+          const flowX = flowEdge.x - position.x;
+          const flowY = flowEdge.y - position.y;
+          const crosswindX = crosswindEdge.x - position.x;
+          const crosswindY = crosswindEdge.y - position.y;
+          const verticalX = verticalEdge.x - position.x;
+          const verticalY = verticalEdge.y - position.y;
+          const covarianceX = flowX ** 2 + crosswindX ** 2 + verticalX ** 2;
+          const covarianceXY = flowX * flowY + crosswindX * crosswindY + verticalX * verticalY;
+          const covarianceY = flowY ** 2 + crosswindY ** 2 + verticalY ** 2;
+          const eigenSpread = Math.hypot(covarianceX - covarianceY, 2 * covarianceXY);
+          const radiusX = Math.max(
+            FLOW_FIELD_MIN_PUFF_RADIUS_PX,
+            Math.sqrt(Math.max(0, (covarianceX + covarianceY + eigenSpread) / 2)),
+          );
+          const radiusY = Math.max(
+            FLOW_FIELD_MIN_PUFF_RADIUS_PX * 0.72,
+            Math.sqrt(Math.max(0, (covarianceX + covarianceY - eigenSpread) / 2)),
+          );
+          const rotation = 0.5 * Math.atan2(2 * covarianceXY, covarianceX - covarianceY);
+          const tint = particleNoise(index, 8) > 0.5 ? "84, 177, 255" : "47, 132, 244";
+          context.save();
+          context.translate(position.x, position.y);
+          context.rotate(rotation);
+          context.scale(radiusX, radiusY);
+          const cloud = context.createRadialGradient(0, 0, 0, 0, 0, 1);
+          cloud.addColorStop(0, `rgba(${tint}, ${particle.fieldOpacity})`);
+          cloud.addColorStop(0.42, `rgba(37, 112, 228, ${particle.fieldOpacity * 0.9})`);
+          cloud.addColorStop(1, "rgba(25, 86, 190, 0)");
+          context.fillStyle = cloud;
+          context.beginPath();
+          context.arc(0, 0, 1, 0, Math.PI * 2);
+          context.fill();
+          context.restore();
         }
       context.globalAlpha = 1;
 

@@ -87,7 +87,9 @@ export default function RestartToUpdateMajorAction({ onAnnounce }: DevScenarioAc
           return;
         }
 
-        setProgressValue(milestones[step]);
+        const milestone = milestones[step];
+        if (milestone === undefined) return;
+        setProgressValue(milestone);
         step += 1;
       }, 3000);
 

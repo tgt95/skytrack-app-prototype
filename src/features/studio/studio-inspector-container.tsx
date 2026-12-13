@@ -137,6 +137,7 @@ export default function StudioInspectorContainer({
       drawing.tool === "inclusion" ||
       drawing.tool === "noLanding");
   const routeDraftZ = Math.round(Math.max(drawing.drawingAltM, mission.takeoffAltM) * 10) / 10;
+  const pendingCenter = drawing.pending[0];
   const addWaypointToRoute = useCallback(
     (routeId?: string) => commands.onAddWaypointToRoute(routeId ?? ""),
     [commands.onAddWaypointToRoute],
@@ -174,8 +175,8 @@ export default function StudioInspectorContainer({
             ? drawing.pending.length >= 3 && isValidRing(drawing.pending)
             : drawing.pending.length === 1 &&
               !!drawing.draftCursor &&
-              Math.hypot(drawing.draftCursor.x - drawing.pending[0].x, drawing.draftCursor.y - drawing.pending[0].y) >=
-                0.5,
+              !!pendingCenter &&
+              Math.hypot(drawing.draftCursor.x - pendingCenter.x, drawing.draftCursor.y - pendingCenter.y) >= 0.5,
         area: drawing.draftAreaSettings,
         avoid: drawing.draftAvoidSettings,
         onAreaChange: drawing.setDraftAreaSettings,
