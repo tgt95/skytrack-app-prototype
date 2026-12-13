@@ -25,6 +25,12 @@ export type MissionReportRun = {
   demoCase?: DemoMissionCase;
 };
 
+function demoOutputs(caseName: keyof typeof demoMappedAreaOutputs, partial = false): InsightOutput[] {
+  const output = demoMappedAreaOutputs[caseName];
+  if (!output) return [];
+  return [partial ? { ...output, status: "Partial" } : output];
+}
+
 export type DemoMissionCase =
   "construction-progress" | "flood-impact" | "bridge-inspection" | "erosion-survey" | "interrupted-survey";
 
@@ -387,7 +393,7 @@ const demoMissionSamples: Record<DemoMissionCase, MissionInsightSample> = {
       integrityState: "not_provided",
       integrity: "File check data was not included",
     },
-    outputs: [demoMappedAreaOutputs["construction-progress"]],
+    outputs: demoOutputs("construction-progress"),
     replayStats: [
       ["Duration", "212.0 s"],
       ["Maximum altitude", "38.0 m"],
@@ -439,7 +445,7 @@ const demoMissionSamples: Record<DemoMissionCase, MissionInsightSample> = {
       integrityState: "not_provided",
       integrity: "File check data was not included",
     },
-    outputs: [{ ...demoMappedAreaOutputs["flood-impact"], status: "Partial" }],
+    outputs: demoOutputs("flood-impact", true),
     replayStats: [
       ["Duration", "186.0 s"],
       ["Maximum altitude", "46.0 m"],
@@ -497,7 +503,7 @@ const demoMissionSamples: Record<DemoMissionCase, MissionInsightSample> = {
       integrityState: "not_provided",
       integrity: "File check data was not included",
     },
-    outputs: [demoMappedAreaOutputs["bridge-inspection"]],
+    outputs: demoOutputs("bridge-inspection"),
     replayStats: [
       ["Duration", "248.0 s"],
       ["Maximum altitude", "31.0 m"],
@@ -548,7 +554,7 @@ const demoMissionSamples: Record<DemoMissionCase, MissionInsightSample> = {
       integrityState: "not_provided",
       integrity: "File check data was not included",
     },
-    outputs: [demoMappedAreaOutputs["erosion-survey"]],
+    outputs: demoOutputs("erosion-survey"),
     replayStats: [
       ["Duration", "174.0 s"],
       ["Maximum altitude", "35.0 m"],

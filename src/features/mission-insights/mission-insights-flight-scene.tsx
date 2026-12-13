@@ -27,7 +27,7 @@ type SceneRuntime = {
   controls: OrbitControls;
   renderer: THREE.WebGLRenderer;
   drone: THREE.Group;
-  trail: THREE.Line<THREE.BufferGeometry, THREE.LineBasicMaterial>;
+  trail: THREE.Line<THREE.BufferGeometry, THREE.LineBasicMaterial | THREE.LineDashedMaterial>;
   depthVisuals: DepthVisual[];
   resizeObserver: ResizeObserver;
   frameId: number;
@@ -55,6 +55,10 @@ export function MissionInsightsFlightScene({
   useEffect(() => {
     const mount = mountRef.current;
     if (!mount) return;
+    if (replayTimeline.samples.length === 0) {
+      setRenderError(true);
+      return;
+    }
     let runtime: SceneRuntime | null = null;
     let pendingRenderer: THREE.WebGLRenderer | null = null;
     try {
@@ -96,7 +100,7 @@ export function MissionInsightsFlightScene({
 
       const route = makeLine(positions, tokenColors.muted, 0.6, true);
       scene.add(route);
-      const trail = makeLine([positions[0]], tokenColors.primary) as SceneRuntime["trail"];
+      const trail = makeLine(positions.slice(0, 1), tokenColors.primary);
       scene.add(trail);
 
       const drone = new THREE.Group();
@@ -217,6 +221,7 @@ export function MissionInsightsFlightScene({
     const runtime = runtimeRef.current;
     if (!runtime) return;
     const position = interpolatePosition(time);
+    if (!position) return;
     runtime.drone.position.copy(vectorFor(position.n, position.e, position.alt));
     runtime.drone.rotation.y = (-position.yaw * Math.PI) / 180;
 
@@ -279,8 +284,9 @@ export function MissionInsightsFlightScene({
       <div ref={mountRef} className="h-full w-full" />
       {renderError ? (
         <p className="absolute inset-x-4 bottom-4 m-0 rounded-(--radius) border border-border bg-card p-3 text-muted-foreground">
-          The 3D scene could not start in this browser. Replay controls, values, charts, and planner events remain
-          available below.
+          {replayTimeline.samples.length === 0
+            ? "No flight path data is available."
+            : "The 3D scene could not start in this browser. Replay controls, values, charts, and planner events remain available below."}
         </p>
       ) : null}
       <span className="sr-only">

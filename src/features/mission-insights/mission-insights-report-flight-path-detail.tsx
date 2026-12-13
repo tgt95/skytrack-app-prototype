@@ -60,6 +60,7 @@ function flightPathMetrics(report: JsonRecord) {
   const samples = asRecords(flight.samples);
   const speeds = samples.slice(1).flatMap((point, index) => {
     const previous = samples[index];
+    if (!previous) return [];
     const t1 = numberValue(point.t_s);
     const t0 = numberValue(previous.t_s);
     const x1 = numberValue(point.x_m);

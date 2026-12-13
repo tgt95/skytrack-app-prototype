@@ -32,18 +32,20 @@ type TelemetryPoint = {
 type TimedValue = { time: number; value: TelemetryValue };
 
 function valueAt(points: TimedValue[], time: number): TelemetryValue {
+  if (points.length === 0) return null;
   const rightIndex = points.findIndex((point) => point.time >= time);
   if (rightIndex === -1) return points.at(-1)?.value ?? null;
   const right = points[rightIndex];
+  if (!right) return null;
   if (right.time === time || rightIndex === 0) return right.value;
   const left = points[rightIndex - 1];
+  if (!left) return null;
   if (left.value === null || right.value === null) return null;
   const progress = (time - left.time) / (right.time - left.time);
   return left.value + (right.value - left.value) * progress;
 }
 
-function normalize(value: TelemetryValue, min: number, max: number) {
-  if (value === null) return null;
+function normalize(value: number, min: number, max: number) {
   if (max <= min) return 0.5;
   return Math.min(1, Math.max(0, (value - min) / (max - min)));
 }
@@ -139,25 +141,25 @@ export function MissionInsightsTelemetryCharts({
     const depthValues = times.map((time) => valueAt(nearestDepth, time));
     const extent = (values: TelemetryValue[]) => {
       const valid = values.filter((value): value is number => value !== null);
-      return [Math.min(...valid), Math.max(...valid)] as const;
+      return valid.length ? { min: Math.min(...valid), max: Math.max(...valid) } : { min: 0, max: 0 };
     };
-    const [altitudeMin, altitudeMax] = extent(altitudeValues);
-    const [speedMin, speedMax] = extent(speedValues);
-    const [depthMin, depthMax] = extent(depthValues);
+    const { min: altitudeMin, max: altitudeMax } = extent(altitudeValues);
+    const { min: speedMin, max: speedMax } = extent(speedValues);
+    const { min: depthMin, max: depthMax } = extent(depthValues);
     return {
       data: times.map((time, index): TelemetryPoint => {
-        const altitudeValue = altitudeValues[index];
-        const speedValue = speedValues[index];
-        const depthValue = depthValues[index];
+        const altitudeValue = altitudeValues[index] ?? null;
+        const speedValue = speedValues[index] ?? null;
+        const depthValue = depthValues[index] ?? null;
         return {
           time,
           altitude: altitudeValue,
           altitudeLane:
-            altitudeValue === null ? null : 2.16 + normalize(altitudeValue, altitudeMin, altitudeMax)! * 0.68,
+            altitudeValue === null ? null : 2.16 + normalize(altitudeValue, altitudeMin, altitudeMax) * 0.68,
           speed: speedValue,
-          speedLane: speedValue === null ? null : 1.16 + normalize(speedValue, speedMin, speedMax)! * 0.68,
+          speedLane: speedValue === null ? null : 1.16 + normalize(speedValue, speedMin, speedMax) * 0.68,
           nearestDepth: depthValue,
-          nearestDepthLane: depthValue === null ? null : 0.16 + normalize(depthValue, depthMin, depthMax)! * 0.68,
+          nearestDepthLane: depthValue === null ? null : 0.16 + normalize(depthValue, depthMin, depthMax) * 0.68,
         };
       }),
       intervals: obstacleIntervals(),

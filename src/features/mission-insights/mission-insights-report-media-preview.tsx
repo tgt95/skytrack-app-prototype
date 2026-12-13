@@ -55,6 +55,7 @@ function VideoPreview({
     const timeline = timelineRef.current;
     if (!timeline) return;
     const observer = new ResizeObserver(([entry]) => {
+      if (!entry) return;
       setTimelineWidth(entry.contentRect.width);
     });
     observer.observe(timeline);
@@ -105,6 +106,7 @@ function VideoPreview({
     let frameIndex = loadedFrames.findIndex((frame) => frame.offset > time);
     if (frameIndex < 0) frameIndex = loadedFrames.length;
     const current = loadedFrames[Math.max(0, frameIndex - 1)];
+    if (!current) return;
     const next = loadedFrames[frameIndex];
     const interval = next ? Math.max(0.1, next.offset - current.offset) : 1;
     const fadeDuration = Math.min(1.2, Math.max(0.45, interval * 0.15));

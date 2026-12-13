@@ -112,7 +112,8 @@ export function FlightPathMap({
   const lastPositionPoint = localPoint(lastPosition);
   const worldImage = sampleWorldImage(sample);
   const first = pathPoints[0] ? mapPoint(pathPoints[0]) : null;
-  const last = pathPoints[pathPoints.length - 1] ? mapPoint(pathPoints[pathPoints.length - 1]) : null;
+  const lastPathPoint = pathPoints.at(-1);
+  const last = lastPathPoint ? mapPoint(lastPathPoint) : null;
 
   return (
     <DetailSection

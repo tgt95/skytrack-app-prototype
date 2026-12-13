@@ -21,10 +21,12 @@ export function colorFromToken(tokenName: string, fallback: string) {
 
 export function interpolatePosition(time: number) {
   const samples = replayTimeline.samples;
+  if (samples.length === 0) return null;
   const rightIndex = samples.findIndex((sample) => sample.t >= time);
   if (rightIndex < 0) {
-    const sample = samples[samples.length - 1];
-    const attitude = replayTimeline.attitude[replayTimeline.attitude.length - 1];
+    const sample = samples.at(-1);
+    if (!sample) return null;
+    const attitude = replayTimeline.attitude.at(-1);
     return {
       n: sample.n,
       e: sample.e,
@@ -33,16 +35,18 @@ export function interpolatePosition(time: number) {
     };
   }
   if (rightIndex === 0) {
-    const sample = samples[0];
+    const sample = samples.at(0);
+    if (!sample) return null;
     return { n: sample.n, e: sample.e, alt: -sample.d, yaw: 0 };
   }
   const left = samples[rightIndex - 1];
   const right = samples[rightIndex];
+  if (!left || !right) return null;
   const fraction = THREE.MathUtils.clamp((time - left.t) / Math.max(0.001, right.t - left.t), 0, 1);
   const lerp = (a: number, b: number) => THREE.MathUtils.lerp(a, b, fraction);
-  const attitude = replayTimeline.attitude.reduce(
-    (closest, item) => (Math.abs(item.t - time) < Math.abs(closest.t - time) ? item : closest),
-    replayTimeline.attitude[0],
+  const attitude = replayTimeline.attitude.reduce<(typeof replayTimeline.attitude)[number] | undefined>(
+    (closest, item) => (!closest || Math.abs(item.t - time) < Math.abs(closest.t - time) ? item : closest),
+    undefined,
   );
   return {
     n: lerp(left.n, right.n),
@@ -90,7 +94,7 @@ export function buildDepthVisuals(
 ) {
   return replayTimeline.depth.flatMap((frame) => {
     const position = interpolatePosition(frame.t);
-    if (frame.n_pts < 50 || position.alt <= 0.5) return [];
+    if (!position || frame.n_pts < 50 || position.alt <= 0.5) return [];
 
     const range = Math.hypot(frame.cx, frame.cy);
     const medianAzimuth = (Math.atan2(frame.cy, frame.cx) * 180) / Math.PI;
@@ -136,7 +140,8 @@ export function buildDepthVisuals(
           .reverse()
           .map((point) => vectorFor(point.n, point.e, bottom)),
       );
-    edgePoints.push(edgePoints[0].clone());
+    const firstEdgePoint = edgePoints.at(0);
+    if (firstEdgePoint) edgePoints.push(firstEdgePoint.clone());
     const edge = makeLine(edgePoints, colors.border, 0.55);
     scene.add(edge);
 
@@ -166,7 +171,7 @@ export function buildDepthVisuals(
     for (const laterFrame of replayTimeline.depth) {
       if (laterFrame.t <= frame.t || laterFrame.n_pts < 1) continue;
       const later = interpolatePosition(laterFrame.t);
-      if (later.alt <= 0.5 || later.alt < bottom || later.alt > top) continue;
+      if (!later || later.alt <= 0.5 || later.alt < bottom || later.alt > top) continue;
       const reach = laterFrame.near ?? 10;
       const relativeYaw = laterFrame.yaw;
       for (const point of arc) {

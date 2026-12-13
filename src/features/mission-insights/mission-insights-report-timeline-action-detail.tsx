@@ -45,9 +45,10 @@ function formatBytesWithExact(value: unknown): string {
 
 function compactArtifactIds(ids: string[]): string {
   if (!ids.length) return "—";
-  if (ids.length === 1) return ids[0];
-  const first = ids[0];
-  const last = ids.at(-1)!;
+  const first = ids.at(0);
+  const last = ids.at(-1);
+  if (!first || !last) return "—";
+  if (ids.length === 1) return first;
   const sharedPrefix = first.match(/^(.*?\D)\d+$/)?.[1];
   if (sharedPrefix && last.startsWith(sharedPrefix)) {
     return `${first}…${last.slice(sharedPrefix.length)}`;
@@ -403,12 +404,14 @@ export function TimelineActionDetail({
   const mapLineage = mapArtifact
     ? `${compactArtifactIds(sourceIds)} → ${compactArtifactIds(detectionFiles.map((artifact) => textValue(artifact.artifact_id)).filter(Boolean))} → ${textValue(mapArtifact.artifact_id)}`
     : "No detection lineage is recorded for this action.";
-  const folderPath = detectionFiles.length ? displayLocalPath(detectionFiles[0]).replace(/[^/]+$/, "") : "";
-  const copyFolderPath = detectionFiles.length
-    ? `${textValue(asRecord(detectionFiles[0].availability).location).replace(/[^/]+$/, "")}`
+  const firstDetectionFile = detectionFiles.at(0);
+  const folderPath = firstDetectionFile ? displayLocalPath(firstDetectionFile).replace(/[^/]+$/, "") : "";
+  const copyFolderPath = firstDetectionFile
+    ? `${textValue(asRecord(firstDetectionFile.availability).location).replace(/[^/]+$/, "")}`
     : "";
+  const firstInvocation = invocations.at(0);
   const invocationSummary = model
-    ? `${numberValue(asRecord(model.invocations).total) ?? invocations.length} invocations${invocations.length ? ` (${textValue(invocations[0].invocation_id)}–${textValue(invocations.at(-1)?.invocation_id)})` : ""} · ${numberValue(asRecord(model.invocations).with_results) ?? 0} with results · ${numberValue(asRecord(model.invocations).zero_results) ?? 0} zero · ${numberValue(asRecord(model.invocations).failed) ?? 0} failed · mean invocation duration ${numberValue(model.mean_duration_ms)?.toFixed(0) ?? "—"} ms · p95 invocation duration ${numberValue(model.p95_duration_ms)?.toFixed(0) ?? "—"} ms`
+    ? `${numberValue(asRecord(model.invocations).total) ?? invocations.length} invocations${firstInvocation ? ` (${textValue(firstInvocation.invocation_id)}–${textValue(invocations.at(-1)?.invocation_id)})` : ""} · ${numberValue(asRecord(model.invocations).with_results) ?? 0} with results · ${numberValue(asRecord(model.invocations).zero_results) ?? 0} zero · ${numberValue(asRecord(model.invocations).failed) ?? 0} failed · mean invocation duration ${numberValue(model.mean_duration_ms)?.toFixed(0) ?? "—"} ms · p95 invocation duration ${numberValue(model.p95_duration_ms)?.toFixed(0) ?? "—"} ms`
     : `${artifacts.length} files produced · ${invocations.length} model invocations`;
   const relatedDiagnosticContent = relatedDiagnostics.length ? (
     <div className="flex min-w-0 flex-col gap-2">
