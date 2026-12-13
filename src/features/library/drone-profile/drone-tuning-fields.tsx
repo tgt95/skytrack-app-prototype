@@ -20,7 +20,7 @@ function TuningCard({ title, children }: { title: string; children: React.ReactN
   return (
     <Card as="section">
       <CardHeader>
-        <CardTitle as="h2">{title}</CardTitle>
+        <CardTitle size="h2">{title}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">{children}</CardContent>
     </Card>

@@ -95,7 +95,7 @@ function GeometryCard({ title, children }: { title: string; children: React.Reac
   return (
     <Card as="section">
       <CardHeader>
-        <CardTitle as="h2">{title}</CardTitle>
+        <CardTitle size="h2">{title}</CardTitle>
       </CardHeader>
       <CardContent>{children}</CardContent>
     </Card>
