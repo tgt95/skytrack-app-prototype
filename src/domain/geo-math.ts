@@ -8,7 +8,7 @@ import {
 } from "./mission-types";
 import { getMissionLandingPoint } from "./mission-landing";
 import { getMissionRoutes, getMissionRouteWaypoints, getMissionSequence } from "./mission-sequence";
-import { generateAreaScan, generateAreaTraversal, isValidRing } from "./area-scan";
+import { generateAreaScan, generateAreaTraversal, isValidRing, ringEdges } from "./area-scan";
 
 /** True for a finite latitude/longitude pair usable as a mission origin. */
 export function isValidGeoOrigin(value: unknown): value is GeoOrigin {
@@ -72,9 +72,7 @@ export function lngLatToEnu(lng: number, lat: number, origin: GeoOrigin = missio
 export function polygonAreaM2(points: { x: number; y: number }[]): number {
   if (points.length < 3) return 0;
   let twiceArea = 0;
-  for (let index = 0; index < points.length; index += 1) {
-    const current = points[index];
-    const next = points[(index + 1) % points.length];
+  for (const { current, next } of ringEdges(points)) {
     twiceArea += current.x * next.y - next.x * current.y;
   }
   return Math.abs(twiceArea) / 2;
@@ -112,7 +110,9 @@ export function getMissionStart(mission: StudioMission): EnuVec {
     if (item.type === "route") {
       const routeIndex = routes.findIndex((route) => route.id === item.id);
       if (routeIndex < 0) continue;
-      const routeId = routes[routeIndex].id;
+      const route = routes[routeIndex];
+      if (!route) continue;
+      const routeId = route.id;
       const first = getMissionRouteWaypoints(mission, routeId)[0];
       if (first) return { x: first.x, y: first.y, z: first.z };
       continue;
@@ -142,10 +142,13 @@ export function getMissionEnd(mission: StudioMission): EnuVec | null {
 
   for (let index = sequence.length - 1; index >= 0; index -= 1) {
     const item = sequence[index];
+    if (!item) continue;
     if (item.type === "route") {
       const routeIndex = routes.findIndex((route) => route.id === item.id);
       if (routeIndex < 0) continue;
-      const routeId = routes[routeIndex].id;
+      const route = routes[routeIndex];
+      if (!route) continue;
+      const routeId = route.id;
       const routeWaypoints = getMissionRouteWaypoints(mission, routeId);
       const last = routeWaypoints[routeWaypoints.length - 1];
       if (last) return { x: last.x, y: last.y, z: last.z };
@@ -182,15 +185,23 @@ export function routeLengthM(mission: StudioMission): number {
   const pts: EnuVec[] = [...mission.waypoints];
   const home = getMissionHome(mission);
   const launch = { ...home, z: mission.takeoffAltM };
-  total += dist3(home, launch) + dist3(launch, pts[0]);
-  for (let i = 1; i < pts.length; i += 1) total += dist3(pts[i - 1], pts[i]);
+  const first = pts[0];
+  if (!first) return 0;
+  total += dist3(home, launch) + dist3(launch, first);
+  for (let i = 1; i < pts.length; i += 1) {
+    const previous = pts[i - 1];
+    const current = pts[i];
+    if (previous && current) total += dist3(previous, current);
+  }
   if (mission.returnHomeOnEnd && mission.waypoints.length > 0) {
     const last = mission.waypoints[mission.waypoints.length - 1];
+    if (!last) return total;
     const landing = getMissionLandingPoint(mission) ?? mission.spawn;
     const homeAtCruise = { x: landing.x, y: landing.y, z: last.z };
     total += dist3(last, homeAtCruise) + dist3(homeAtCruise, { x: landing.x, y: landing.y, z: 0 });
   } else {
     const last = mission.waypoints[mission.waypoints.length - 1];
+    if (!last) return total;
     total += Math.max(0, last.z);
   }
   return total;

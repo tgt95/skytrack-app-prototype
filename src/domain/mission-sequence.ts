@@ -25,6 +25,7 @@ export function reorderWaypoints(waypoints: Waypoint[], id: string, toIndex: num
   if (from === at) return waypoints;
   const list = [...waypoints];
   const [moved] = list.splice(from, 1);
+  if (moved === undefined) return waypoints;
   list.splice(at, 0, moved);
   return renumber(list);
 }

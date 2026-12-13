@@ -1,4 +1,5 @@
 import { DEFAULT_RECON_FLIGHT_SETTINGS, round2, type EnuPoint, type MissionArea, type Waypoint } from "./mission-types";
+import { connectorInsideRing } from "./area-connector";
 import {
   computeReconTanHalfFov,
   getMockReconGsdCmPerPx,
@@ -7,6 +8,33 @@ import {
 } from "./recon-camera";
 export { getMockReconGsdCmPerPx, getMockReconNadirFootprintM };
 export type { ReconCameraProfile };
+
+/** Iterate each adjacent pair in a closed ring, including last-to-first. */
+export function* ringEdges<T>(ring: readonly T[]): Generator<{ index: number; current: T; next: T }> {
+  for (let index = 0; index < ring.length; index += 1) {
+    const current = ring[index];
+    const next = ring[(index + 1) % ring.length];
+    if (current !== undefined && next !== undefined) yield { index, current, next };
+  }
+}
+
+/** Iterate non-overlapping pairs, leaving a final unpaired value unused. */
+export function* pairedEntries<T>(items: readonly T[]): Generator<[T, T]> {
+  for (let index = 0; index + 1 < items.length; index += 2) {
+    const current = items[index];
+    const next = items[index + 1];
+    if (current !== undefined && next !== undefined) yield [current, next];
+  }
+}
+
+/** Iterate pairs of consecutive entries without closing the sequence. */
+export function* adjacentPairs<T>(items: readonly T[]): Generator<[T, T]> {
+  for (let index = 0; index + 1 < items.length; index += 1) {
+    const current = items[index];
+    const next = items[index + 1];
+    if (current !== undefined && next !== undefined) yield [current, next];
+  }
+}
 
 /* Segment (a,b) intersects polygon ring (2D) — used for avoid-zone checks. */
 export function segIntersectsSeg(a: EnuPoint, b: EnuPoint, c: EnuPoint, d: EnuPoint): boolean {
@@ -21,9 +49,7 @@ export function segIntersectsSeg(a: EnuPoint, b: EnuPoint, c: EnuPoint, d: EnuPo
 
 export function pointInRing(p: EnuPoint, ring: EnuPoint[]): boolean {
   let inside = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i += 1) {
-    const a = ring[i];
-    const b = ring[j];
+  for (const { current: b, next: a } of ringEdges(ring)) {
     if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) {
       inside = !inside;
     }
@@ -36,13 +62,11 @@ export function isValidRing(ring: EnuPoint[]): boolean {
   const distinct = new Set(ring.map((p) => `${p.x.toFixed(5)},${p.y.toFixed(5)}`));
   if (distinct.size < 3) return false;
   let area2 = 0;
-  for (let i = 0; i < ring.length; i += 1) {
-    const a = ring[i];
-    const b = ring[(i + 1) % ring.length];
+  for (const { index: i, current: a, next: b } of ringEdges(ring)) {
     area2 += a.x * b.y - b.x * a.y;
-    for (let j = i + 1; j < ring.length; j += 1) {
-      if (j === i || j === i + 1 || (i === 0 && j === ring.length - 1)) continue;
-      if (segIntersectsSeg(a, b, ring[j], ring[(j + 1) % ring.length])) return false;
+    for (const { index: j, current: c, next: d } of ringEdges(ring)) {
+      if (j <= i + 1 || (i === 0 && j === ring.length - 1)) continue;
+      if (segIntersectsSeg(a, b, c, d)) return false;
     }
   }
   return Math.abs(area2) > 1e-4;
@@ -258,18 +282,16 @@ export function generateAreaScan(
       v += spacing, lane += 1
     ) {
       const crossings: number[] = [];
-      for (let i = 0; i < ring.length; i += 1) {
-        const a = ring[i];
-        const b = ring[(i + 1) % ring.length];
+      for (const { current: a, next: b } of ringEdges(ring)) {
         if ((a.v <= v && b.v > v) || (b.v <= v && a.v > v)) {
           crossings.push(a.u + ((v - a.v) * (b.u - a.u)) / (b.v - a.v));
         }
       }
       crossings.sort((a, b) => a - b);
       const spans: [number, number][] = [];
-      for (let i = 0; i + 1 < crossings.length; i += 2) {
-        const start = crossings[i] + padding;
-        const end = crossings[i + 1] - padding;
+      for (const [startCrossing, endCrossing] of pairedEntries(crossings)) {
+        const start = startCrossing + padding;
+        const end = endCrossing - padding;
         if (end - start >= 0.25) spans.push([start, end]);
       }
       if (reverse) spans.reverse();
@@ -298,8 +320,7 @@ function pointOnSegment(point: EnuPoint, a: EnuPoint, b: EnuPoint): boolean {
 
 export function pointOnOrInsideRing(point: EnuPoint, ring: EnuPoint[]): boolean {
   return (
-    pointInRing(point, ring) ||
-    ring.some((vertex, index) => pointOnSegment(point, vertex, ring[(index + 1) % ring.length]))
+    pointInRing(point, ring) || [...ringEdges(ring)].some(({ current, next }) => pointOnSegment(point, current, next))
   );
 }
 
@@ -312,9 +333,7 @@ export function segmentWithinRingUnion(a: EnuPoint, b: EnuPoint, rings: EnuPoint
   if (length2 < 1e-10) return true;
   const cuts = [0, 1];
   for (const ring of rings) {
-    for (let index = 0; index < ring.length; index += 1) {
-      const c = ring[index];
-      const d = ring[(index + 1) % ring.length];
+    for (const { current: c, next: d } of ringEdges(ring)) {
       const ex = d.x - c.x;
       const ey = d.y - c.y;
       const denom = dx * ey - dy * ex;
@@ -335,8 +354,10 @@ export function segmentWithinRingUnion(a: EnuPoint, b: EnuPoint, rings: EnuPoint
   }
   cuts.sort((left, right) => left - right);
   for (let index = 1; index < cuts.length; index += 1) {
-    if (cuts[index] - cuts[index - 1] < 1e-8) continue;
-    const t = (cuts[index] + cuts[index - 1]) / 2;
+    const previous = cuts[index - 1];
+    const current = cuts[index];
+    if (previous === undefined || current === undefined || current - previous < 1e-8) continue;
+    const t = (current + previous) / 2;
     const point = { x: a.x + dx * t, y: a.y + dy * t };
     if (!rings.some((ring) => pointOnOrInsideRing(point, ring))) return false;
   }
@@ -345,41 +366,6 @@ export function segmentWithinRingUnion(a: EnuPoint, b: EnuPoint, rings: EnuPoint
 
 function segmentInsideRing(a: EnuPoint, b: EnuPoint, ring: EnuPoint[]): boolean {
   return segmentWithinRingUnion(a, b, [ring]);
-}
-
-function connectorInsideRing(from: EnuPoint, to: EnuPoint, ring: EnuPoint[]): EnuPoint[] {
-  if (segmentInsideRing(from, to, ring)) return [from, to];
-  const nodes = [from, to, ...ring];
-  const distance = nodes.map(() => Number.POSITIVE_INFINITY);
-  const previous = nodes.map(() => -1);
-  const visited = nodes.map(() => false);
-  distance[0] = 0;
-  for (let step = 0; step < nodes.length; step += 1) {
-    let current = -1;
-    for (let index = 0; index < nodes.length; index += 1) {
-      if (!visited[index] && (current < 0 || distance[index] < distance[current])) current = index;
-    }
-    if (current < 0 || !Number.isFinite(distance[current])) break;
-    if (current === 1) break;
-    visited[current] = true;
-    for (let candidate = 0; candidate < nodes.length; candidate += 1) {
-      if (candidate === current || visited[candidate] || !segmentInsideRing(nodes[current], nodes[candidate], ring))
-        continue;
-      const nextDistance =
-        distance[current] + Math.hypot(nodes[candidate].x - nodes[current].x, nodes[candidate].y - nodes[current].y);
-      if (nextDistance < distance[candidate]) {
-        distance[candidate] = nextDistance;
-        previous[candidate] = current;
-      }
-    }
-  }
-  if (!Number.isFinite(distance[1])) return [from, to];
-  const route: EnuPoint[] = [];
-  for (let at = 1; at >= 0; at = previous[at]) {
-    route.push(nodes[at]);
-    if (at === 0) break;
-  }
-  return route.reverse();
 }
 
 /** Connect alternating scan spans into a continuous path without leaving the footprint. */
@@ -395,7 +381,10 @@ export function generateAreaTraversal(
       path.push(...line);
       continue;
     }
-    const connector = connectorInsideRing(path[path.length - 1], line[0], area.points);
+    const previous = path.at(-1);
+    const start = line[0];
+    if (!previous || !start) continue;
+    const connector = connectorInsideRing(previous, start, area.points, segmentInsideRing);
     path.push(...connector.slice(1), ...line.slice(1));
   }
   return path;
@@ -433,10 +422,11 @@ export function generateAreaCapturePath(
   for (const line of scanLines) {
     if (line.length < 2) continue;
     const start = line[0];
-    const end = line[line.length - 1];
+    const end = line.at(-1);
+    if (!start || !end) continue;
     const previous = path[path.length - 1];
     if (previous) {
-      const connector = connectorInsideRing(previous, start, area.points);
+      const connector = connectorInsideRing(previous, start, area.points, segmentInsideRing);
       connector.slice(1).forEach((point) => append(point, false));
     }
 
@@ -454,8 +444,11 @@ export function polylineIntersectsRing(line: EnuPoint[], ring: EnuPoint[]): bool
   if (ring.length < 3) return false;
   for (const p of line) if (pointInRing(p, ring)) return true;
   for (let i = 1; i < line.length; i += 1) {
-    for (let j = 0; j < ring.length; j += 1) {
-      if (segIntersectsSeg(line[i - 1], line[i], ring[j], ring[(j + 1) % ring.length])) return true;
+    const previous = line[i - 1];
+    const current = line[i];
+    if (!previous || !current) continue;
+    for (const { current: start, next: end } of ringEdges(ring)) {
+      if (segIntersectsSeg(previous, current, start, end)) return true;
     }
   }
   return false;

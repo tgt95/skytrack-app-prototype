@@ -125,7 +125,7 @@ export function evaluateWorldChecklist(metrics: WorldGlbMetrics): {
     },
     ...blockers.map((id) => ({
       id,
-      label: id === "embedded-scripts" ? "Embedded scripts" : id[0].toUpperCase() + id.slice(1),
+      label: id === "embedded-scripts" ? "Embedded scripts" : id.charAt(0).toUpperCase() + id.slice(1),
       status: "blocker" as const,
       detail:
         id === "embedded-scripts"
@@ -213,15 +213,17 @@ export function applyWorldEditorEdit<T>(state: WorldEditorHistoryState<T>, next:
 }
 export function undoWorldEditorEdit<T>(state: WorldEditorHistoryState<T>): WorldEditorHistoryState<T> {
   if (!state.past.length) return state;
+  const present = state.past.slice(-1).reduce((_, value) => value, state.present);
   return {
     past: state.past.slice(0, -1),
-    present: state.past[state.past.length - 1],
+    present,
     future: [state.present, ...state.future],
   };
 }
 export function redoWorldEditorEdit<T>(state: WorldEditorHistoryState<T>): WorldEditorHistoryState<T> {
   if (!state.future.length) return state;
-  return { past: [...state.past, state.present], present: state.future[0], future: state.future.slice(1) };
+  const present = state.future.slice(0, 1).reduce((_, value) => value, state.present);
+  return { past: [...state.past, state.present], present, future: state.future.slice(1) };
 }
 export function canUndoWorldEditor(state: WorldEditorHistoryState): boolean {
   return state.past.length > 0;

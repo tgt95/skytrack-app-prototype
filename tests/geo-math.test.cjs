@@ -7,6 +7,7 @@ const {
   missionOrigin,
   polygonAreaM2,
 } = require("../src/domain/mission-model.ts");
+const { generateAreaTraversal, isValidRing, pointInRing } = require("../src/domain/area-scan.ts");
 const {
   enuToLngLat: sceneEnuToLngLat,
   lngLatToEnu: sceneLngLatToEnu,
@@ -38,6 +39,12 @@ test("polygonAreaM2 keeps the shoelace contract", () => {
     ]),
     200,
   );
+});
+
+test("empty polygon geometry stays empty", () => {
+  assert.equal(pointInRing({ x: 0, y: 0 }, []), false);
+  assert.equal(isValidRing([]), false);
+  assert.deepEqual(generateAreaTraversal({ points: [], lineSpacingM: 1, orientationDeg: 0, paddingM: 0 }), []);
 });
 
 test("ENU/geographic conversion keeps origin defaults, shape, and round trips", () => {
