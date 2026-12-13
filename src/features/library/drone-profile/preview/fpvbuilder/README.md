@@ -1,5 +1,10 @@
 # FPVBuilder model source
 
+This folder contains vendored third-party FPVBuilder generator source. Do not edit the
+vendored source locally; make generator and style changes upstream, then regenerate this copy.
+The app adapter is `build-blank-drone.ts`. Its callers are
+`../drone-geometry.ts` and `../drone-preview.tsx`.
+
 The FPVBuilder generator and its component meshes, materials, procedural textures, and math
 helpers were copied from the workspace project
 `designs/prototypes/drone-3d-fpvbuilder` at revision
