@@ -146,6 +146,16 @@ they do not imply production readiness or full feature coverage.
   `src/shared/` from depending on feature modules. It also checks path-specific
   line targets and their reviewed ceilings. Keep fixtures for both accepted and
   rejected imports and size cases in `tests/architecture-guardrails.test.cjs`.
+- Pages compose feature surfaces; layout feature dependencies are limited to the
+  reviewed path/specifier contracts in the guardrail, and new reach-throughs fail.
+- Cross-feature edges are frozen by feature pair; review and document each new
+  edge before adding it to the allowlist.
+- Local runtime imports under `src/` must remain acyclic; type-only imports do
+  not form graph edges, and violations report their cycle path.
+- Mission Insights uses the existing 400-line `uiComponent` target and the same
+  reviewed exception and ceiling discipline.
+- Keep the retired `src/components/` tree absent and do not import from it; use
+  `src/ui/components/` for shared visual components.
 - Keep browser storage names in [`storage-keys.ts`](../src/shared/storage-keys.ts)
   and versioned payload numbers in the same registry. `tests/storage-contracts.test.cjs`
   pins those names and versions and exercises store save/load round trips. Any

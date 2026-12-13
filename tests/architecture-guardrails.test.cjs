@@ -2,8 +2,13 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
   checkRepository,
+  budgetCategory,
+  cycleViolations,
   dependencyViolations,
+  featureImportViolations,
   importPathViolations,
+  layerViolations,
+  legacyComponentsViolations,
   lineBudgetViolations,
 } = require("../scripts/architecture-guardrails.cjs");
 
@@ -103,4 +108,81 @@ test("file-size guard blocks new crossings and growth, and requires stale except
     /exceeds its reviewed ceiling 510/,
   );
   assert.match(lineBudgetViolations({ "src/features/scene/cohesive.ts": 500 }, config)[0], /stale size exception/);
+});
+
+test("layout layer accepts pages and pinned shell contracts, and rejects new feature reach-through", () => {
+  assert.deepEqual(layerViolations("src/pages/example.tsx", 'import { thing } from "@/features/studio/internal";'), []);
+  assert.deepEqual(
+    layerViolations(
+      "src/ui/layout/header.tsx",
+      'import type { LibraryEntry } from "@/features/library/library-types";',
+    ),
+    [],
+  );
+  assert.match(
+    layerViolations("src/ui/layout/new-shell.tsx", 'import { thing } from "@/features/library/database/store";')[0],
+    /layout import .* reaches feature internals/,
+  );
+});
+
+test("cross-feature guard accepts frozen edges and rejects a new feature edge", () => {
+  assert.deepEqual(
+    featureImportViolations(["src/features/studio/example.tsx"], {
+      "src/features/studio/example.tsx": 'import { Library } from "@/features/library/library";',
+    }),
+    [],
+  );
+  assert.match(
+    featureImportViolations(["src/features/search/example.ts"], {
+      "src/features/search/example.ts": 'export { store } from "@/features/library/database/store";',
+    })[0],
+    /unreviewed edge search -> library/,
+  );
+});
+
+test("cycle guard ignores type-only cycles and reports runtime cycle paths", () => {
+  assert.deepEqual(
+    cycleViolations(["src/a.ts", "src/b.ts", "src/c.ts"], {
+      "src/a.ts": 'import type { B } from "./b"; export type A = B;',
+      "src/b.ts": 'import { type A } from "./a"; export type { C } from "./c"; export type B = A;',
+      "src/c.ts": 'export type { A } from "./a";',
+    }),
+    [],
+  );
+  const violations = cycleViolations(["src/a.ts", "src/b.ts", "src/c.ts"], {
+    "src/a.ts": 'import { b } from "./b"; export const a = b;',
+    "src/b.ts": 'import { a } from "./a"; import type { C } from "./c"; export const b = a;',
+    "src/c.ts": "export type C = string;",
+  });
+  assert.deepEqual(violations, ["source import cycle: src/a.ts -> src/b.ts -> src/a.ts"]);
+});
+
+test("Mission Insights uses the uiComponent target and rejects excess lines", () => {
+  assert.equal(budgetCategory("src/features/mission-insights/example.tsx"), "missionInsights");
+  const config = { targets: { uiComponent: 400, missionInsights: 400 }, exceptions: [] };
+  assert.deepEqual(lineBudgetViolations({ "src/features/mission-insights/example.tsx": 400 }, config), []);
+  assert.match(
+    lineBudgetViolations({ "src/features/mission-insights/example.tsx": 401 }, config)[0],
+    /exceeds missionInsights target 400/,
+  );
+});
+
+test("legacy src/components files and resolved imports are rejected", () => {
+  assert.match(
+    legacyComponentsViolations(["src/components/old.tsx"], { "src/components/old.tsx": "export {};" })[0],
+    /under src\/components\/ are forbidden/,
+  );
+  assert.match(
+    legacyComponentsViolations(["src/features/demo/example.ts", "src/components/old.tsx"], {
+      "src/features/demo/example.ts": 'import Old from "@/components/old";',
+      "src/components/old.tsx": "export default {};",
+    })[0],
+    /resolves into forbidden src\/components\//,
+  );
+  assert.deepEqual(
+    legacyComponentsViolations(["src/features/demo/example.ts"], {
+      "src/features/demo/example.ts": 'import Button from "@/ui/components/button";',
+    }),
+    [],
+  );
 });

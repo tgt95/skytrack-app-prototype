@@ -10,6 +10,8 @@
      to fall back to seeds. */
 
 import { ensureSeededMission } from "./ensure-seeded-mission";
+import { BITEXCO_SAMPLE_MISSION_ID, SATORINI_SAMPLE_MISSION_ID } from "./sample-mission-ids";
+export { BITEXCO_SAMPLE_MISSION_ID, SATORINI_SAMPLE_MISSION_ID } from "./sample-mission-ids";
 import {
   alignSatoriniSeedMission,
   ensureLeevilleMission,
@@ -64,8 +66,6 @@ export interface LibTemplate {
 
 export const DB_KEY = STORAGE_KEYS.libraryDatabase;
 export const DB_VERSION = STORAGE_VERSIONS.libraryDatabase;
-export const SATORINI_SAMPLE_MISSION_ID = "m-local-mv909q3g-101";
-export const BITEXCO_SAMPLE_MISSION_ID = "m-local-mwv1r10q-101";
 const SAMPLE_SHARED_USERS = ["alex.chen@example.com", "sam.rivera@example.com"];
 
 interface DatabaseShape {

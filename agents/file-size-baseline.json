@@ -3,7 +3,8 @@
     "uiComponent": 400,
     "domainAndHook": 450,
     "imperativeScene": 500,
-    "persistence": 500
+    "persistence": 500,
+    "missionInsights": 400
   },
   "exceptions": [
     {
