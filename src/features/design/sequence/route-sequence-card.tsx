@@ -106,9 +106,10 @@ export default function RouteSequenceCard({
       !waypoint.generatedByAvoid &&
       (waypoint.routeId === route.id || (!waypoint.routeId && routeIndex === 0)),
   );
-  const routeLength = routeWaypoints
-    .slice(1)
-    .reduce((sum, waypoint, index) => sum + dist3(routeWaypoints[index], waypoint), 0);
+  const routeLength = routeWaypoints.slice(1).reduce((sum, waypoint, index) => {
+    const previous = routeWaypoints[index];
+    return previous ? sum + dist3(previous, waypoint) : sum;
+  }, 0);
   const routeActions = routeWaypoints.reduce((sum, waypoint) => sum + waypoint.actions.length, 0);
   const latestWaypoint = routeWaypoints.at(-1);
   const speed = route.targetSpeedMS ?? mission.targetSpeedMS;

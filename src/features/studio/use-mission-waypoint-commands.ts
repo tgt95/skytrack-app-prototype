@@ -213,6 +213,7 @@ export function useMissionWaypointCommands({
       if (idx < 0 || j < 0 || j >= mission.waypoints.length) return;
       const list = [...mission.waypoints];
       const [moved] = list.splice(idx, 1);
+      if (!moved) return;
       list.splice(j, 0, moved);
       const out = refreshAvoidDetours({ ...mission, waypoints: renumber(list) }, mission);
       commit(out, `Waypoint moved to position ${j + 1}.${detourNote(out)}`);
@@ -253,6 +254,7 @@ export function useMissionWaypointCommands({
       const sourceIndex = sourceActions.findIndex((action) => action.id === actionId);
       if (sourceIndex < 0) return;
       const [movingAction] = sourceActions.splice(sourceIndex, 1);
+      if (!movingAction) return;
       const targetActions = fromWpId === toWpId ? sourceActions : [...targetWaypoint.actions];
       let insertionIndex = targetActions.length;
 

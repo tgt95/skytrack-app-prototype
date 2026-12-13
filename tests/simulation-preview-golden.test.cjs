@@ -25,6 +25,7 @@ require.extensions[".tsx"] = (module, filename) => {
 
 const { applyMockFailure, buildSimPlan, samplePlan, telemetryAt } = require("../src/features/simulation/simulation.ts");
 const { previewPhotoCaptureAt, previewPositionAt } = require("../src/features/simulation/mission-preview.tsx");
+const { buildPreview } = require("../src/features/simulation/mission-preview-model.ts");
 const { computeDerivedTransfers } = require("../src/domain/transfer-planner.ts");
 Module._load = originalLoad;
 if (originalTsxLoader) require.extensions[".tsx"] = originalTsxLoader;
@@ -121,6 +122,18 @@ test("preview position and photo capture timing match golden outputs with and wi
   assert.equal(previewPhotoCaptureAt(goldenMission, 7.5, true), null);
   assert.equal(previewPhotoCaptureAt(goldenMission, 6, false), null);
   assert.deepEqual(previewPositionAt(goldenMission, 6.5, false), { x: 3, y: 0, z: 10 });
+});
+
+test("empty missions produce an empty preview and no simulation plan", () => {
+  const emptyMission = { ...goldenMission, routes: [], sequenceOrder: [], waypoints: [], areas: [] };
+  assert.deepEqual(buildPreview(emptyMission, false), {
+    rows: [],
+    events: [],
+    duration: 0,
+    transferBlocked: false,
+  });
+  assert.equal(previewPositionAt(emptyMission, 0), null);
+  assert.equal(buildSimPlan(emptyMission), null);
 });
 
 const round4 = (value) => {

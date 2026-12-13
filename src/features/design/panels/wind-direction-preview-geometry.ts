@@ -50,12 +50,18 @@ export function sectorPath(points: { x: number; y: number }[]) {
 }
 
 export function pointAlongPolyline(points: { x: number; y: number }[], progress: number) {
-  const segments = points.slice(1).map((point, index) => {
+  if (points.length === 0) return null;
+  const segments = points.slice(1).flatMap((point, index) => {
     const start = points[index];
+    if (!start) return [];
     const dx = point.x - start.x;
     const dy = point.y - start.y;
-    return { start, dx, dy, length: Math.hypot(dx, dy) };
+    return [{ start, dx, dy, length: Math.hypot(dx, dy) }];
   });
+  if (segments.length === 0) {
+    const point = points[0];
+    return point ? { x: point.x, y: point.y, angle: 0 } : null;
+  }
   const totalLength = segments.reduce((sum, segment) => sum + segment.length, 0);
   let distance = Math.min(1, Math.max(0, progress)) * totalLength;
 
@@ -72,5 +78,6 @@ export function pointAlongPolyline(points: { x: number; y: number }[], progress:
   }
 
   const last = points[points.length - 1];
+  if (!last) return null;
   return { x: last.x, y: last.y, angle: 0 };
 }

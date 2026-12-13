@@ -176,6 +176,7 @@ export default function useDesignPanelState({ mission: missionProps, sequence, h
     if (currentIndex < 0 || nextIndex < 0 || nextIndex >= preview.order.length) return;
     const order = [...preview.order];
     const [moved] = order.splice(currentIndex, 1);
+    if (!moved) return;
     order.splice(nextIndex, 0, moved);
     setGrab({ id, order });
     const waypoint = mission.waypoints.find((item) => item.id === id);

@@ -147,7 +147,10 @@ export default function AreaInspectorCard({
   const spacingLabel = area.reconnaissance?.enabled
     ? distanceToDisplay(spacingM, unitSystem).toFixed(1)
     : String(distanceToDisplay(spacingM, unitSystem));
-  const pathLength = waypoints.slice(1).reduce((sum, waypoint, index) => sum + dist3(waypoints[index], waypoint), 0);
+  const pathLength = waypoints.slice(1).reduce((sum, waypoint, index) => {
+    const previous = waypoints[index];
+    return previous ? sum + dist3(previous, waypoint) : sum;
+  }, 0);
 
   const addAIWorkflow = () => {
     if (!latestAreaWaypoint) return;

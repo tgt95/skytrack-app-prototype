@@ -80,8 +80,9 @@ function findOrCreateArtworkGroup(svg: SVGSVGElement, viewBox: ViewBox) {
 
   if (artworkChildren.length === 0) return null;
 
-  if (artworkChildren.length === 1 && artworkChildren[0].tagName === "g") {
-    const group = artworkChildren[0] as SVGGElement;
+  const onlyChild = artworkChildren[0];
+  if (artworkChildren.length === 1 && onlyChild instanceof SVGGElement) {
+    const group = onlyChild;
     group.setAttribute("data-normalize-artwork", "");
     return group;
   }

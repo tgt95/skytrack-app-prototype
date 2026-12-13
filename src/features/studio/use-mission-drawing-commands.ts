@@ -107,6 +107,7 @@ export function useMissionDrawingCommands({
             return;
           }
           const center = pending[0];
+          if (!center) return;
           const radiusM = Math.hypot(point.x - center.x, point.y - center.y);
           if (radiusM < 0.5) {
             say(
@@ -193,7 +194,8 @@ export function useMissionDrawingCommands({
           mission,
         );
         commit(out, `${routeLabel} committed: ${added.length} waypoints.${detourNote(out)}`);
-        setSelection({ kind: "waypoint", id: added[0].id });
+        const firstAdded = added[0];
+        if (firstAdded) setSelection({ kind: "waypoint", id: firstAdded.id });
         setPending([]);
         setDraftCursor(null);
         setCloseDraftAtStart(false);
