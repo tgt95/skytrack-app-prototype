@@ -2,13 +2,10 @@
 
 import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
-import { AirplaneTakeoffIcon } from "@phosphor-icons/react";
 import type { MissionSceneHandle, MissionSceneProps } from "./mission-scene-types";
 export type { MissionSceneHandle, SceneReadiness } from "./mission-scene-types";
 import type { Viewer } from "cesium";
 import { missionOrigin, type SceneTool, type StudioMission } from "@/domain/mission-model";
-import { MissionCompassCube } from "./mission-compass-cube";
-import type { MissionCubeSnap } from "./mission-compass-model";
 import { removeSceneEntitiesInLayer } from "./scene-entity-ownership";
 import { syncDraftOverlay } from "./scene-draft-sync";
 import { syncCommittedMissionEntities } from "./sync-committed-layer";
@@ -17,15 +14,14 @@ import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-
 import { createMissionSceneHandle } from "./mission-scene-handle";
 import { startMissionSceneRuntime } from "./scene-viewer-runtime";
 import { fitMission } from "./scene-fit-mission";
-import { MissionSceneStatus } from "./mission-scene-status";
 import { useMissionSceneWorldLayers } from "./use-mission-scene-world-layers";
-import { MissionSceneWorldModelStatus } from "./mission-scene-world-model-status";
-import { MissionScaleIndicator } from "./mission-scale-indicator";
-import { BASEMAPS } from "./basemaps";
 import { mapRenderResolutionScale } from "./map-render-quality";
 import { zoomSceneCameraSafely } from "./scene-camera-zoom";
 import { useMissionDesignPreferenceRevision } from "./use-mission-design-preference-revision";
 import { readMissionDesignPreferences } from "@/shared/mission-design-preferences";
+import { MissionSceneOverlays } from "./mission-scene-overlays";
+import { MissionScaleIndicator } from "./mission-scale-indicator";
+import type { MissionCubeSnap } from "./mission-compass-model";
 
 type CesiumNS = typeof import("cesium");
 
@@ -699,69 +695,26 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
         onPointerMove={handleHomeCursorMove}
         onPointerLeave={hideHomeCursor}
       />
-      {basemapTilesLoading && status === "ready" ? (
-        <div
-          className="pointer-events-none absolute left-1/2 bottom-1 z-30 -translate-x-1/2 rounded-(--radius) border border-border bg-card/95 px-3 py-1.5 text-xs text-muted-foreground shadow-md"
-          role="status"
-          aria-live="polite"
-          data-testid="ms-basemap-loading"
-        >
-          Loading map imagery…
-        </div>
-      ) : null}
-      {tool === "home" && status === "ready" ? (
-        <div
-          ref={homeCursorRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute z-50 -translate-x-1/2 -translate-y-full"
-          style={{ visibility: "hidden", pointerEvents: "none" }}
-        >
-          <div className="relative flex flex-col items-center">
-            <div className="relative z-10 grid size-9 place-items-center rounded-full border-2 border-background bg-primary text-primary-foreground shadow-lg ring-2 ring-primary/30">
-              <AirplaneTakeoffIcon size={18} weight="fill" />
-            </div>
-            <div className="-mt-1.5 size-3 rotate-45 rounded-br-sm border-r-2 border-b-2 border-background bg-primary" />
-          </div>
-        </div>
-      ) : null}
-      {status === "ready" ? (
-        <MissionScaleIndicator
-          viewer={viewerRef.current}
-          cesium={cesiumRef.current}
-          unitSystem={readMissionDesignPreferences().unitSystem}
-        />
-      ) : null}
-      {status === "ready" &&
-      (mission.worldType === "2D" || (mission.world !== "Blank space" && !worldModelScene.active)) ? (
-        <a
-          className="pointer-events-auto absolute left-0 bottom-0 z-20 rounded-tr-(--radius) bg-card/90 px-1 py-0.25 backdrop-blur-xs text-[10px] leading-tight text-muted-foreground [text-decoration:none] hover:text-foreground hover:[text-decoration:underline]"
-          href={
-            mission.worldType === "2D" && (basemap === "openstreetmap" || basemap === "basic")
-              ? BASEMAPS[basemap].osmCreditHref
-              : BASEMAPS[basemap].creditHref
-          }
-          target="_blank"
-          rel="noreferrer"
-          aria-label={`${BASEMAPS[basemap].label} basemap attribution`}
-          data-testid="ms-basemap-attribution"
-        >
-          {mission.worldType === "2D" && (basemap === "openstreetmap" || basemap === "basic")
-            ? BASEMAPS[basemap].osmCreditLabel
-            : BASEMAPS[basemap].creditLabel}
-        </a>
-      ) : null}
-      {status === "ready" && !without3d ? (
-        <MissionCompassCube
-          heading={orientation.heading}
-          pitch={orientation.pitch}
-          interactive
-          onSnap={handleCubeSnap}
-          onOrbitBy={handleCubeOrbitBy}
-          onOrbitEnd={handleCubeOrbitEnd}
-        />
-      ) : null}
-      <MissionSceneStatus
+      <MissionSceneOverlays
         status={status}
+        basemapTilesLoading={basemapTilesLoading}
+        homeCursorRef={homeCursorRef}
+        tool={tool}
+        scaleIndicator={
+          <MissionScaleIndicator
+            viewer={viewerRef.current}
+            cesium={cesiumRef.current}
+            unitSystem={readMissionDesignPreferences().unitSystem}
+          />
+        }
+        worldType={mission.worldType}
+        world={mission.world}
+        worldModelActive={worldModelScene.active}
+        basemap={basemap}
+        orientation={orientation}
+        onCubeSnap={handleCubeSnap}
+        onCubeOrbitBy={handleCubeOrbitBy}
+        onCubeOrbitEnd={handleCubeOrbitEnd}
         without3d={without3d}
         errorMessage={errorMessage}
         onRetry={() => {
@@ -774,11 +727,8 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
           setWithout3d(true);
           onReadinessChange("without-3d");
         }}
-      />
-      <MissionSceneWorldModelStatus
-        active={worldModelScene.active && status === "ready"}
-        loading={worldModelScene.loading}
-        error={worldModelScene.error}
+        worldModelLoading={worldModelScene.loading}
+        worldModelError={worldModelScene.error}
       />
     </div>
   );

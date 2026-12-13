@@ -18,8 +18,8 @@
     },
     {
       "path": "src/features/scene/mission-scene.tsx",
-      "maxLines": 898,
-      "why": "MissionScene owns Viewer creation, cleanup, scene interaction coordination, and terrain-aware placement for transient mission geometry; keep terrain sampling at this boundary until a lifecycle-safe extraction is reviewed."
+      "maxLines": 740,
+      "why": "MissionScene retains Viewer creation and teardown, refs, interaction coordination, readiness, and ordered entity sync effects; presentational overlay chrome is extracted while lifecycle ownership stays together."
     },
     {
       "path": "src/features/scene/scene-camera-gestures.ts",
