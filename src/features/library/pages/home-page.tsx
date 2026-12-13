@@ -50,7 +50,7 @@ function getHomeGreeting(username: string) {
             ? "evening"
             : "lateNight";
   const greetings = HOME_GREETINGS[period];
-  const greeting = greetings[Math.floor(Math.random() * greetings.length)];
+  const greeting = greetings[Math.floor(Math.random() * greetings.length)] ?? greetings[0] ?? "Hello";
   const firstName = username.trim().split(/\s+/)[0] || "there";
   const isQuestion = greeting.endsWith("?");
   const greetingText = isQuestion ? greeting.slice(0, -1) : greeting;

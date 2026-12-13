@@ -41,7 +41,7 @@ export default function DownloadSystemRequirements({
                   </tr>
                 </thead>
                 <tbody>
-                  {systemRequirements.map(({ label, value }) => (
+                  {(systemRequirements ?? []).map(({ label, value }) => (
                     <tr key={label} className="border-b border-border last:border-b-0">
                       <th scope="row" className="px-3 py-3 pl-0 text-left text-base font-medium text-foreground">
                         {label}

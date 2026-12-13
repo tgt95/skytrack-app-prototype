@@ -20,20 +20,25 @@ const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Se
 function formatDisplayDate(isoDate: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
   if (!match) return isoDate;
-  const year = parseInt(match[1], 10);
-  const month = parseInt(match[2], 10);
-  const day = parseInt(match[3], 10);
+  const [, yearPart, monthPart, dayPart] = match;
+  if (!yearPart || !monthPart || !dayPart) return isoDate;
+  const year = parseInt(yearPart, 10);
+  const month = parseInt(monthPart, 10);
+  const day = parseInt(dayPart, 10);
   if (month < 1 || month > 12) return isoDate;
   const monthName = MONTH_NAMES[month - 1];
+  if (!monthName) return isoDate;
   return `${monthName} ${day}, ${year}`;
 }
 
 function isValidIsoDate(str: string): boolean {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
   if (!match) return false;
-  const year = parseInt(match[1], 10);
-  const month = parseInt(match[2], 10);
-  const day = parseInt(match[3], 10);
+  const [, yearPart, monthPart, dayPart] = match;
+  if (!yearPart || !monthPart || !dayPart) return false;
+  const year = parseInt(yearPart, 10);
+  const month = parseInt(monthPart, 10);
+  const day = parseInt(dayPart, 10);
   if (month < 1 || month > 12 || day < 1 || day > 31) return false;
   const dateObj = new Date(Date.UTC(year, month - 1, day));
   return dateObj.getUTCFullYear() === year && dateObj.getUTCMonth() === month - 1 && dateObj.getUTCDate() === day;
@@ -54,7 +59,11 @@ function parseFrontmatterAndContent(raw: string): {
   }
 
   const yamlBlock = match[1];
-  const content = match[2].trim();
+  const body = match[2];
+  if (yamlBlock === undefined || body === undefined) {
+    throw new Error("Invalid frontmatter delimiters");
+  }
+  const content = body.trim();
 
   const frontmatter: Record<string, string> = {};
   const lines = yamlBlock.split(/\r?\n/);
@@ -101,7 +110,9 @@ function loadReleaseNotes(): ReleaseNote[] {
       continue;
     }
 
-    const [, fileDate, slug] = fileMatch;
+    const fileDate = fileMatch[1];
+    const slug = fileMatch[2];
+    if (!fileDate || !slug) continue;
     const { frontmatter, content } = parseFrontmatterAndContent(rawContent);
 
     const dateVal = frontmatter.date?.trim();

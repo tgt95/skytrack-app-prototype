@@ -478,15 +478,21 @@ function addRotorDuct(
 
     // 1. Upper rim rail
     for (let i = 0; i < arcSegments; i++) {
-      addBeam(group, topPoints[i], topPoints[i + 1], strutThickness, strutThickness, plaPropGuard);
+      const start = topPoints[i];
+      const end = topPoints[i + 1];
+      if (start && end) addBeam(group, start, end, strutThickness, strutThickness, plaPropGuard);
     }
     // 2. Lower rim rail
     for (let i = 0; i < arcSegments; i++) {
-      addBeam(group, botPoints[i], botPoints[i + 1], strutThickness, strutThickness, plaPropGuard);
+      const start = botPoints[i];
+      const end = botPoints[i + 1];
+      if (start && end) addBeam(group, start, end, strutThickness, strutThickness, plaPropGuard);
     }
     // 3. Vertical corner posts connecting top & bottom rails
     for (const idx of [0, 2, 4, arcSegments]) {
-      addBeam(group, botPoints[idx], topPoints[idx], strutThickness * 1.15, strutThickness * 1.15, plaPropGuard);
+      const bottom = botPoints[idx];
+      const top = topPoints[idx];
+      if (bottom && top) addBeam(group, bottom, top, strutThickness * 1.15, strutThickness * 1.15, plaPropGuard);
     }
 
     // 4. Rigid motor pad mounting collar & radial support brackets (100% physically connected)
@@ -502,10 +508,14 @@ function addRotorDuct(
 
     const armMountPt = new THREE.Vector3(x, bottomRailY, z);
     // Outer apex radial strut
-    addBeam(group, armMountPt, botPoints[3], strutThickness * 1.35, strutThickness * 1.35, plaPropGuard);
+    const apex = botPoints[3];
+    if (apex) addBeam(group, armMountPt, apex, strutThickness * 1.35, strutThickness * 1.35, plaPropGuard);
     // Left & right winglet radial struts
-    addBeam(group, armMountPt, botPoints[1], strutThickness * 1.1, strutThickness * 1.1, plaPropGuard);
-    addBeam(group, armMountPt, botPoints[5], strutThickness * 1.1, strutThickness * 1.1, plaPropGuard);
+    const leftWinglet = botPoints[1];
+    if (leftWinglet) addBeam(group, armMountPt, leftWinglet, strutThickness * 1.1, strutThickness * 1.1, plaPropGuard);
+    const rightWinglet = botPoints[5];
+    if (rightWinglet)
+      addBeam(group, armMountPt, rightWinglet, strutThickness * 1.1, strutThickness * 1.1, plaPropGuard);
   } else {
     const duct = new THREE.Mesh(new THREE.TorusGeometry(ringRadius, ductWall / 2, 12, 48), ductMat);
     duct.rotation.x = Math.PI / 2;
@@ -1301,7 +1311,8 @@ export function createDroneGeometry(
             .add(wireLift);
           const wStart = start.clone().add(offset);
           const wEnd = end.clone().add(offset);
-          addFlatArm(group, wStart, wEnd, wireThick, wireThick, wireColors[i]);
+          const wireColor = wireColors[i];
+          if (wireColor) addFlatArm(group, wStart, wEnd, wireThick, wireThick, wireColor);
         }
 
         const clipWidth = armWidth * 1.08;

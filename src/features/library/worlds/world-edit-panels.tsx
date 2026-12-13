@@ -43,6 +43,8 @@ export function WorldEditPanels({
   scalePoints: WorldVec3[];
   onClearPoints: () => void;
 }) {
+  const pointA = scalePoints[0];
+  const pointB = scalePoints[1];
   const [scaleMode, setScaleMode] = useState<"two" | "factor">("factor");
   const [factorDraft, setFactorDraft] = useState(String(params.scale));
   const [factorError, setFactorError] = useState("");
@@ -182,16 +184,16 @@ export function WorldEditPanels({
           {scaleMode === "two" ? (
             <>
               <p className="text-sm text-muted-foreground">Select Point A and Point B in the viewport.</p>
-              <p>Point A: {pointLabel(scalePoints[0])}</p>
-              <p>Point B: {pointLabel(scalePoints[1])}</p>
+              <p>Point A: {pointA ? pointLabel(pointA) : "Not selected"}</p>
+              <p>Point B: {pointB ? pointLabel(pointB) : "Not selected"}</p>
               {field("Real distance (m)", realDistance, setRealDistance)}
               <Button variant="outline" onClick={onClearPoints}>
                 Repick points
               </Button>
-              {scalePoints.length === 2 ? (
+              {scalePoints.length === 2 && pointA && pointB ? (
                 <Button
                   onClick={() => {
-                    const measured = computeScaleFromTwoPoints(scalePoints[0], scalePoints[1], realDistance);
+                    const measured = computeScaleFromTwoPoints(pointA, pointB, realDistance);
                     scaleTo(params.scale * measured.factor);
                   }}
                 >

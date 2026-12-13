@@ -90,6 +90,7 @@ export function resampleSpline(
     const p1 = p[i]
     const p2 = p[i + 1]
     const p3 = p[i + 2]
+    if (!p0 || !p1 || !p2 || !p3) continue
 
     for (let j = 0; j < samplesPerSegment; j++) {
       const t = j / samplesPerSegment
@@ -110,6 +111,7 @@ export function resampleSpline(
     }
   }
 
-  result.push(points[points.length - 1])
+  const lastPoint = points[points.length - 1]
+  if (lastPoint) result.push(lastPoint)
   return result
 }

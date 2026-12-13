@@ -125,7 +125,8 @@ export function WorldEditPage({
       ];
     }
     setCandidates(found);
-    selectCandidate(found[0]);
+    const firstCandidate = found[0];
+    if (firstCandidate) selectCandidate(firstCandidate);
   };
 
   const selectCandidate = (candidate: WorldGroundCandidate) => {

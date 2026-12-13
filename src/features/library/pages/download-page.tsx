@@ -24,12 +24,14 @@ function PlatformDetails({
   onHostOsChange: (host: DesktopHost) => void;
   platformName: string;
 }) {
-  const [skyTrackOsTarget, setSkyTrackOsTarget] = useState<string>(SKYTRACK_OS_TARGETS[0].id);
-  const selectedSkyTrackOsTarget = SKYTRACK_OS_TARGETS.find((target) => target.id === skyTrackOsTarget)!;
+  const [skyTrackOsTarget, setSkyTrackOsTarget] = useState<string>(SKYTRACK_OS_TARGETS[0]?.id ?? "");
+  const selectedSkyTrackOsTarget = SKYTRACK_OS_TARGETS.find((target) => target.id === skyTrackOsTarget);
   const compatibility =
     platformId === "desktop" || platformId === "field"
       ? null
-      : SKYTRACK_OS_COMPATIBILITY.replace("{target}", selectedSkyTrackOsTarget.label);
+      : selectedSkyTrackOsTarget
+        ? SKYTRACK_OS_COMPATIBILITY.replace("{target}", selectedSkyTrackOsTarget.label)
+        : null;
 
   return (
     <section

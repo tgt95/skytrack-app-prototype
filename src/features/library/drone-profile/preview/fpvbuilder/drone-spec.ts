@@ -516,10 +516,12 @@ export function generateDroneSpec(options: DroneConfigOptions = {}): DroneSpec {
         waypoints = [p1, p2, p3, p4, atMotor]
       }
 
+      const color = motorLeadColors[phase]
+      if (!color) return
       cables.push({
         cat: 'motor',
         nombre: `motor-phase-${mIdx}-${phase}`,
-        color: motorLeadColors[phase],
+        color,
         radio: 0.055,
         puntos: resampleSpline(waypoints, 6),
       })
