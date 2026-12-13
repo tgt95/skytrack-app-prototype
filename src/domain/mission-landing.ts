@@ -1,4 +1,4 @@
-import { isValidRing, pointOnOrInsideRing } from "./area-scan";
+import { isValidRing, pointOnOrInsideRing, ringEdges } from "./area-scan";
 import { zoneKindOf, type EnuPoint, type StudioMission } from "./mission-types";
 
 const LANDING_CLEARANCE_M = 0.5;
@@ -35,9 +35,7 @@ export function getMissionLandingPoint(mission: StudioMission): EnuPoint | null 
       ));
   let nearest: { point: EnuPoint; distance: number } | null = null;
   for (const zone of noLandings) {
-    for (let index = 0; index < zone.points.length; index += 1) {
-      const a = zone.points[index];
-      const b = zone.points[(index + 1) % zone.points.length];
+    for (const { current: a, next: b } of ringEdges(zone.points)) {
       const edge = closestPoint(mission.spawn, a, b);
       const dx = b.x - a.x;
       const dy = b.y - a.y;

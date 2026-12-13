@@ -93,7 +93,7 @@ export function validateMission(mission: StudioMission): ValidationIssue[] {
 export function simGate(mission: StudioMission): { ok: boolean; reason: string | null } {
   const issues = validateMission(mission);
   const errors = issues.filter((i) => i.level === "error");
-  if (errors.length > 0) return { ok: false, reason: errors[0].message };
+  if (errors.length > 0) return { ok: false, reason: errors[0]?.message ?? null };
   return { ok: true, reason: null };
 }
 

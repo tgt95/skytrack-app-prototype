@@ -34,8 +34,7 @@ const LEVELS = [12, 17, 22, 27, 32, 37, 42, 47];
 function seedWaypoints(): Waypoint[] {
   const pts: EnuVec[] = [];
   // Serpentine rows: alternate travel direction per level (drone-like scan).
-  for (let li = 0; li < LEVELS.length; li += 1) {
-    const z = LEVELS[li];
+  for (const [li, z] of LEVELS.entries()) {
     if (li % 2 === 0) {
       pts.push({ x: COL_A_X, y: STANDOFF_Y, z });
       pts.push({ x: COL_B_X, y: STANDOFF_Y, z });

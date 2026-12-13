@@ -139,6 +139,7 @@ export function withAvoidDetours(mission: StudioMission, priorDetours: Waypoint[
       for (let k = 0; k < pts.length - 1; k += 1) {
         const a = pts[k];
         const c = pts[k + 1];
+        if (!a || !c) continue;
         if (Math.min(a.z, c.z) > top) continue;
         if (Math.max(a.z, c.z) < base) continue;
         if (

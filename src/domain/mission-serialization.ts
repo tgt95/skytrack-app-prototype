@@ -184,8 +184,8 @@ export function missionToCode(mission: StudioMission): string {
         workflow.stopWaypointId === null
           ? null
           : norm.waypoints.findIndex((waypoint) => waypoint.id === workflow.stopWaypointId);
-      if (startWaypointIndex < 0 || (stopWaypointIndex !== null && stopWaypointIndex < 0)) return [];
       const start = norm.waypoints[startWaypointIndex];
+      if (!start || startWaypointIndex < 0 || (stopWaypointIndex !== null && stopWaypointIndex < 0)) return [];
       const startAfterActionIndex =
         workflow.startAfterActionId === null
           ? 0

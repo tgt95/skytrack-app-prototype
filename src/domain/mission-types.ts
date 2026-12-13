@@ -417,7 +417,7 @@ export function emptyMission(): StudioMission {
     name: "Untitled mission",
     world: WORLDS[0],
     worldType: "3D",
-    vehicle: VEHICLES[0].label,
+    vehicle: VEHICLES.find((vehicle) => vehicle.id === "x500-livox")?.label ?? "Drone x500 Livox Mid 360",
     spawn: { x: 0, y: -18 },
     takeoffAltM: 12,
     targetSpeedMS: 2,
