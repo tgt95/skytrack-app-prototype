@@ -7,12 +7,10 @@ import { viteSingleFile } from "vite-plugin-singlefile";
 
 // https://vite.dev/config/
 //
-// Default (`vite build` / `vite dev`): multi-asset app, unchanged behavior.
-// Single-file output is configured by the plugin below:
-//   SINGLES_ENTRY   = entry html under this folder, e.g. "singles/planner.html"
-//   SINGLES_OUT_DIR = output dir, e.g. "dist/planner"
-// Each build emits exactly one self-contained index.html (JS/CSS/fonts
-// inlined, no public/ copy) so stakeholders can open it via file://.
+// Default (`vite build` / `vite dev`): multi-asset app.
+// Setting SINGLES_ENTRY opts into vite-plugin-singlefile; SINGLES_OUT_DIR
+// selects its output directory. This optional mode inlines JS/CSS/fonts and
+// skips public/ copying so the entry can be opened via file://.
 const singlesEntry = process.env.SINGLES_ENTRY;
 const singlesOutDir = process.env.SINGLES_OUT_DIR;
 
