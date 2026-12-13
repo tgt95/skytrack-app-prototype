@@ -72,11 +72,6 @@
       "why": "Plotly setup, camera ownership, trace conversion, and disposal form one 3D flight-path lifecycle."
     },
     {
-      "path": "src/features/mission-insights/mission-insights-report-media-preview.tsx",
-      "maxLines": 859,
-      "why": "Preview playback, seek timeline, and event markers coordinate the same media clock and selected evidence. Hold the current ceiling pending a tested extraction that preserves seeking and cleanup."
-    },
-    {
       "path": "src/features/mission-insights/mission-insights-report-media-tab.tsx",
       "maxLines": 647,
       "why": "The Media tab owns filters, artifact selection, and composition of file, metadata, and preview views. Hold the exact ceiling until their selection state has a reviewed boundary."
