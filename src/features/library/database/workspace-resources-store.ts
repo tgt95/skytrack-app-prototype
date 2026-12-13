@@ -210,16 +210,20 @@ function appendSeededAIModels(state: WorkspaceResourceState): WorkspaceResourceS
     const index = aiModels.findIndex((model) => model.id === PERSONAL_AI_MODEL_SAMPLE.id);
     if (index < 0) {
       aiModels.push(PERSONAL_AI_MODEL_SAMPLE);
-    } else if (aiModels[index].packageFileSize !== undefined) {
-      const sample = { ...aiModels[index] };
-      delete sample.packageFileSize;
-      aiModels[index] = sample;
+    } else if (aiModels[index]?.packageFileSize !== undefined) {
+      const current = aiModels[index];
+      if (current) {
+        const sample = { ...current };
+        delete sample.packageFileSize;
+        aiModels[index] = sample;
+      }
     }
     changed = true;
   } else if (PERSONAL_AI_MODEL_SAMPLE) {
     const index = aiModels.findIndex((model) => model.id === PERSONAL_AI_MODEL_SAMPLE.id);
-    if (index >= 0 && aiModels[index].packageFileSize !== undefined) {
-      const sample = { ...aiModels[index] };
+    const current = aiModels[index];
+    if (current && current.packageFileSize !== undefined) {
+      const sample = { ...current };
       delete sample.packageFileSize;
       aiModels[index] = sample;
       changed = true;

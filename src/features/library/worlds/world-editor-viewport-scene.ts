@@ -150,7 +150,7 @@ function addDroneSilhouette(group: THREE.Group, spawn: WorldVec3) {
     [2, -1.5],
     [-2, 1.5],
     [2, 1.5],
-  ]) {
+  ] satisfies [number, number][]) {
     const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.7, 8), dark);
     arm.position.set(x * 0.45, y * 0.45, 0);
     arm.rotation.z = -Math.atan2(y, x);

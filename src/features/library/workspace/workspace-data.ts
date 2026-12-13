@@ -275,13 +275,17 @@ export function removeWorkspaceFromRegistry(id: string): {
   const deletedWorkspace = WORKSPACES.find((workspace) => workspace.id === id);
   if (!deletedWorkspace) throw new Error("This workspace is no longer available.");
   const remainingWorkspaces = WORKSPACES.filter((workspace) => workspace.id !== id);
+  const nextWorkspace = remainingWorkspaces[0];
+  if (!nextWorkspace) throw new Error("Keep at least one workspace.");
   persistWorkspaceRegistry(remainingWorkspaces);
   WORKSPACES.splice(0, WORKSPACES.length, ...remainingWorkspaces);
-  return { deletedWorkspace, nextWorkspace: remainingWorkspaces[0] };
+  return { deletedWorkspace, nextWorkspace };
 }
 
 export function getWorkspace(id: string | null | undefined): WorkspaceDefinition {
-  return WORKSPACES.find((workspace) => workspace.id === id) ?? WORKSPACES[0];
+  const workspace = WORKSPACES.find((item) => item.id === id) ?? WORKSPACES[0];
+  if (!workspace) throw new Error("No workspace is available.");
+  return workspace;
 }
 
 export function getWorkspaceBySlug(slug: string | null | undefined): WorkspaceDefinition | null {

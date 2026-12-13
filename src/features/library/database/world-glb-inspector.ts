@@ -75,9 +75,11 @@ function groundCandidates(
     const count = index ? index.count : position.count;
     for (let i = 0; i + 2 < count; i += 3) {
       const ids = [0, 1, 2].map((corner) => (index ? index.getX(i + corner) : i + corner));
-      const a = new THREE.Vector3().fromBufferAttribute(position, ids[0]).applyMatrix4(mesh.matrixWorld);
-      const b = new THREE.Vector3().fromBufferAttribute(position, ids[1]).applyMatrix4(mesh.matrixWorld);
-      const c = new THREE.Vector3().fromBufferAttribute(position, ids[2]).applyMatrix4(mesh.matrixWorld);
+      const [aId, bId, cId] = ids;
+      if (aId === undefined || bId === undefined || cId === undefined) continue;
+      const a = new THREE.Vector3().fromBufferAttribute(position, aId).applyMatrix4(mesh.matrixWorld);
+      const b = new THREE.Vector3().fromBufferAttribute(position, bId).applyMatrix4(mesh.matrixWorld);
+      const c = new THREE.Vector3().fromBufferAttribute(position, cId).applyMatrix4(mesh.matrixWorld);
       const weightedNormal = b.sub(a).cross(c.sub(a));
       const areaWeight = weightedNormal.length();
       if (!areaWeight) continue;

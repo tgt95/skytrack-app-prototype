@@ -423,9 +423,14 @@ export function createPropellerBladeGeometry(
   }
 
   const shape = new THREE.Shape()
-  shape.moveTo(upper[0][0], upper[0][1])
+  const firstUpper = upper[0]
+  if (!firstUpper) return tracker.g(new THREE.BufferGeometry())
+  shape.moveTo(firstUpper[0], firstUpper[1])
   for (const pt of upper) shape.lineTo(pt[0], pt[1])
-  for (let i = lower.length - 1; i >= 0; i--) shape.lineTo(lower[i][0], lower[i][1])
+  for (let i = lower.length - 1; i >= 0; i--) {
+    const point = lower[i]
+    if (point) shape.lineTo(point[0], point[1])
+  }
   shape.closePath()
 
   const thickness = 0.05 + radiusCm * 0.007
@@ -442,6 +447,7 @@ export function createPropellerBladeGeometry(
 
   // Apply aerodynamic twist along blade span
   const pos = geom.attributes.position
+  if (!pos) return tracker.g(geom)
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i)
     const y = pos.getY(i)
@@ -597,6 +603,7 @@ export function buildProceduralDrone(spec: DroneSpec): ProceduralDroneResult {
         [-0.85, chassisClampBz],
         [0.85, chassisClampBz],
       ]) {
+        if (bx === undefined || bz === undefined) continue
         const clampScrew = new THREE.Mesh(
           tracker.g(new THREE.CylinderGeometry(0.12, 0.12, 0.06, 10)),
           materials.acero
@@ -627,6 +634,7 @@ export function buildProceduralDrone(spec: DroneSpec): ProceduralDroneResult {
         [-0.85, chassisClampBz],
         [0.85, chassisClampBz],
       ]) {
+        if (bx === undefined || bz === undefined) continue
         const bottomClampScrew = new THREE.Mesh(
           tracker.g(new THREE.CylinderGeometry(0.12, 0.12, 0.06, 10)),
           materials.acero
@@ -758,6 +766,7 @@ export function buildProceduralDrone(spec: DroneSpec): ProceduralDroneResult {
         [-1.25, motorClampBz],
         [0.85, motorClampBz],
       ]) {
+        if (bx === undefined || bz === undefined) continue
         // Socket screw head resting on top face of carbon plate
         const screwHeadGeom = tracker.g(new THREE.CylinderGeometry(0.18, 0.18, 0.10, 12))
         const screwHead = new THREE.Mesh(screwHeadGeom, materials.acero)
@@ -923,6 +932,7 @@ export function buildProceduralDrone(spec: DroneSpec): ProceduralDroneResult {
 
       // 4. Central FC stack 30.5x30.5mm mounting holes
       for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+        if (sx === undefined || sz === undefined) continue
         const fcHole = new THREE.Path()
         fcHole.absarc(sx * 1.525, sz * 1.525, 0.16, 0, Math.PI * 2, false)
         plateShape.holes.push(fcHole)
@@ -940,6 +950,7 @@ export function buildProceduralDrone(spec: DroneSpec): ProceduralDroneResult {
         [-1.8, -3.8], [1.8, -3.8],
         [-1.8, 3.8], [1.8, 3.8],
       ]) {
+        if (hx === undefined || hz === undefined) continue
         const stHole = new THREE.Path()
         stHole.absarc(hx, hz, 0.15, 0, Math.PI * 2, false)
         plateShape.holes.push(stHole)
@@ -950,6 +961,7 @@ export function buildProceduralDrone(spec: DroneSpec): ProceduralDroneResult {
         [6.2, -1.1], [6.2, 1.1],
         [-6.2, -1.1], [-6.2, 1.1],
       ]) {
+        if (cx === undefined || cz === undefined) continue
         const tHole = new THREE.Path()
         tHole.absarc(cx, cz, 0.14, 0, Math.PI * 2, false)
         plateShape.holes.push(tHole)
@@ -985,6 +997,7 @@ export function buildProceduralDrone(spec: DroneSpec): ProceduralDroneResult {
       [-1.8, -3.8], [1.8, -3.8],
       [-1.8, 3.8], [1.8, 3.8],
     ]) {
+      if (hx === undefined || hz === undefined) continue
       const stPost = new THREE.Mesh(
         tracker.g(new THREE.CylinderGeometry(0.25, 0.25, topPlateY - (bottomPlateY + plateThickness), 6)),
         htxStandoffMat
@@ -1122,6 +1135,7 @@ export function buildProceduralDrone(spec: DroneSpec): ProceduralDroneResult {
       // Standoff mount holes
       if (halfX > standoffSpanX / 2 + standoffRadius * 0.75 && halfZ > standoffSpanZ / 2 + standoffRadius * 0.75) {
         for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+          if (sx === undefined || sz === undefined) continue
           const hole = new THREE.Path()
           hole.absarc((sx * standoffSpanX) / 2, (sz * standoffSpanZ) / 2, standoffRadius * 0.6, 0, Math.PI * 2, false)
           shape.holes.push(hole)
@@ -1155,6 +1169,7 @@ export function buildProceduralDrone(spec: DroneSpec): ProceduralDroneResult {
       // Steel screw heads on top plate
       if (hasScrewHeads) {
         for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+          if (sx === undefined || sz === undefined) continue
           const screw = new THREE.Mesh(tracker.g(new THREE.CylinderGeometry(screwRadius, screwRadius, 0.14, 16)), materials.acero)
           screw.position.set((sx * standoffSpanX) / 2, posY + 0.37, (sz * standoffSpanZ) / 2)
           plateGroup.add(screw)
@@ -1173,6 +1188,7 @@ export function buildProceduralDrone(spec: DroneSpec): ProceduralDroneResult {
     // 4 Golden Aluminum Standoffs
     const standoffMat = tracker.m(new THREE.MeshStandardMaterial({ color: '#d4a017', metalness: 0.85, roughness: 0.32 }))
     for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      if (sx === undefined || sz === undefined) continue
       const standoff = new THREE.Mesh(tracker.g(new THREE.CylinderGeometry(standoffRadius, standoffRadius, standoffHeight, 6)), standoffMat)
       standoff.position.set((sx * standoffSpanX) / 2, armThickness + standoffHeight / 2 + 0.15, (sz * standoffSpanZ) / 2)
       frameGroup.add(standoff)
@@ -1397,6 +1413,7 @@ export function buildProceduralDrone(spec: DroneSpec): ProceduralDroneResult {
       [-1, 1],
       [1, 1],
     ]) {
+        if (hx === undefined || hz === undefined) continue
       const hole = new THREE.Path()
       hole.absarc(hx * stackSpacing, hz * stackSpacing, 0.17, 0, Math.PI * 2, false)
       pcbShape.holes.push(hole)
@@ -1444,6 +1461,7 @@ export function buildProceduralDrone(spec: DroneSpec): ProceduralDroneResult {
       [-1, 1],
       [1, 1],
     ]) {
+        if (hx === undefined || hz === undefined) continue
       const eyelet = new THREE.Mesh(
         tracker.g(new THREE.RingGeometry(0.17, 0.3, 20)),
         materials.oro
@@ -1472,6 +1490,7 @@ export function buildProceduralDrone(spec: DroneSpec): ProceduralDroneResult {
         [1, 1],
       ]) {
         for (let u = 0; u < 2; u++) {
+          if (cx === undefined || cz === undefined) continue
           const mosfet = new THREE.Mesh(
             tracker.g(new THREE.BoxGeometry(0.3, 0.09, 0.3)),
             materials.chip
@@ -1516,20 +1535,22 @@ export function buildProceduralDrone(spec: DroneSpec): ProceduralDroneResult {
   if (spec.placas.length >= 2) {
     const escPlaca = spec.placas[0]
     const fcPlaca = spec.placas[1]
-    const wireX = (escPlaca.lado / 2) * 0.7
-    const wireY1 = escPlaca.y + escPlaca.grosor + 0.2
-    const wireY2 = fcPlaca.y - 0.15
-    const wireColors = ['#1b1b1d', '#c62828', '#e8b31c', '#e9e4d6']
-    wireColors.forEach((col, idx) => {
-      const zOff = (idx - 1.5) * 0.07
-      const pts: [number, number, number][] = [
-        [wireX, wireY1, zOff],
-        [wireX + 0.25, (wireY1 + wireY2) / 2 - 0.1, zOff],
-        [wireX + 0.2, (wireY1 + wireY2) / 2 + 0.15, zOff],
-        [wireX, wireY2, zOff],
-      ]
-      stackGroup.add(createTubeMesh(tracker, pts, 0.03, materials.silicona(col), 5))
-    })
+    if (escPlaca && fcPlaca) {
+      const wireX = (escPlaca.lado / 2) * 0.7
+      const wireY1 = escPlaca.y + escPlaca.grosor + 0.2
+      const wireY2 = fcPlaca.y - 0.15
+      const wireColors = ['#1b1b1d', '#c62828', '#e8b31c', '#e9e4d6']
+      wireColors.forEach((col, idx) => {
+        const zOff = (idx - 1.5) * 0.07
+        const pts: [number, number, number][] = [
+          [wireX, wireY1, zOff],
+          [wireX + 0.25, (wireY1 + wireY2) / 2 - 0.1, zOff],
+          [wireX + 0.2, (wireY1 + wireY2) / 2 + 0.15, zOff],
+          [wireX, wireY2, zOff],
+        ]
+        stackGroup.add(createTubeMesh(tracker, pts, 0.03, materials.silicona(col), 5))
+      })
+    }
   }
 
   // Low-ESR Capacitor
@@ -2132,7 +2153,7 @@ export function buildProceduralDrone(spec: DroneSpec): ProceduralDroneResult {
   // =========================================================================
   // 9. ANTENNAS & TPU MOUNTS
   // =========================================================================
-  if (spec.antenas && spec.antenas.length > 0) {
+  if (spec.antenas && spec.antenas[0]) {
     const antGroup = new THREE.Group()
     antGroup.name = 'antennas'
     antGroup.userData.cat = 'antennas'
@@ -2561,6 +2582,7 @@ export function buildProceduralDrone(spec: DroneSpec): ProceduralDroneResult {
       [halfL - 0.35, halfW - 0.35],
     ]
     standoffHoleOffsets.forEach(([hx, hz]) => {
+      if (hx === undefined || hz === undefined) return
       const hole = new THREE.Path()
       hole.absarc(hx, hz, 0.12, 0, Math.PI * 2, false)
       pcbShape.holes.push(hole)
@@ -2584,6 +2606,7 @@ export function buildProceduralDrone(spec: DroneSpec): ProceduralDroneResult {
     // 4 Brass Standoffs under carrier board down to FC stack
     const standoffH = 0.52
     standoffHoleOffsets.forEach(([hx, hz]) => {
+      if (hx === undefined || hz === undefined) return
       const hexStandoff = new THREE.Mesh(
         tracker.g(new THREE.CylinderGeometry(0.18, 0.18, standoffH, 6)),
         materials.separador
@@ -2735,6 +2758,7 @@ export function buildProceduralDrone(spec: DroneSpec): ProceduralDroneResult {
         [-1, 1],
         [1, 1],
       ]) {
+        if (fx === undefined || fz === undefined) continue
         const screw = new THREE.Mesh(
           tracker.g(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 8)),
           materials.tornillo
@@ -3406,6 +3430,7 @@ export function buildProceduralDrone(spec: DroneSpec): ProceduralDroneResult {
 
       // Diagonal carbon strut tubes (left and right splayed legs)
       for (const [zSide, zSign] of [[-runnerZ, -1], [runnerZ, 1]]) {
+        if (zSide === undefined || zSign === undefined) continue
         const legGroup = new THREE.Group()
 
         const topP = new THREE.Vector3(xStation, bellyPlateY, zSign * topAttachZ)
@@ -3674,7 +3699,8 @@ export function buildProceduralDrone(spec: DroneSpec): ProceduralDroneResult {
       : bottomPlateZ / 2
 
     // Left leg (zSign = -1) and Right leg (zSign = 1)
-    for (const zSign of [-1, 1]) {
+      for (const zSign of [-1, 1]) {
+        if (zSign === undefined) continue
       const legGroup = new THREE.Group()
       legGroup.name = `matrice-assembly-${zSign < 0 ? 'left' : 'right'}`
 
@@ -3913,6 +3939,7 @@ export function buildProceduralDrone(spec: DroneSpec): ProceduralDroneResult {
 
     // 4 fastening screws through upper deck into frame bottom plate
     for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      if (dx === undefined || dz === undefined) continue
       const boltGeom = tracker.g(new THREE.CylinderGeometry(0.08, 0.08, 0.14, 10))
       const bolt = new THREE.Mesh(boltGeom, materials.acero)
       bolt.position.set(dx * (dampSpacingX + 0.15), 0.02, dz * (dampSpacingZ + 0.15))
@@ -3923,6 +3950,7 @@ export function buildProceduralDrone(spec: DroneSpec): ProceduralDroneResult {
       new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.9, metalness: 0.1 })
     )
     for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      if (dx === undefined || dz === undefined) continue
       const ballGeom = tracker.g(new THREE.SphereGeometry(0.18, 12, 10))
       const ball = new THREE.Mesh(ballGeom, dampBallMat)
       ball.position.set(dx * dampSpacingX, -0.16, dz * dampSpacingZ)

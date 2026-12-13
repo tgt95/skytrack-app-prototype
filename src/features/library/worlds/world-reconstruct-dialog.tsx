@@ -74,7 +74,7 @@ export function WorldReconstructDialog({
       frameCount: lane === "images" ? (frameCount ?? 0) : undefined,
       status: "running" as const,
       overallProgress: 0,
-      stageLabel: stages[0],
+      stageLabel: stages[0] ?? "",
       etaLabel: "About 8 minutes",
       stages: stages.map((label, index) => ({
         id: `stage-${index}`,

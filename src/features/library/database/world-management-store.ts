@@ -178,7 +178,15 @@ export function createWorldIdentity(id: string, name: string, metrics: WorldGlbM
 
 export function worldRevisionFor(world: WorkspaceWorldRecord, revision = world.activeRevision): WorldRevision {
   const resolved = resolveWorldDetails(world);
-  return resolved.revisions?.find((item) => item.revision === revision) ?? resolved.revisions![0];
+  const activeRevision = resolved.revisions?.find((item) => item.revision === revision);
+  if (activeRevision) return activeRevision;
+  const firstRevision = resolved.revisions?.[0];
+  return (
+    firstRevision ?? {
+      ...createDefaultWorldRevision(resolved.metrics?.bboxM, resolved.ownerName),
+      savedAt: resolved.createdAt ?? EPOCH_TIMESTAMP,
+    }
+  );
 }
 
 export function appendWorldRevision(
