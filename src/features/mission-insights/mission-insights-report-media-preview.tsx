@@ -636,7 +636,7 @@ export function MediaPreview({
   return (
     <section className="flex min-w-0 flex-col gap-3" aria-label={`${selected.name} preview`}>
       {selected.imageUrl && selected.kind === "image" ? (
-        <figure className="relative m-0 aspect-video min-w-0 w-full max-w-2xl mx-auto overflow-hidden rounded-(--radius) border border-border bg-(--muted)">
+        <figure className="relative m-0 aspect-video min-w-0 w-full max-w-2xl mx-auto overflow-hidden rounded-(--radius) border border-border bg-muted">
           {selected.syntheticPreview && selected.previewFrameIndex !== undefined ? (
             <SurveyContactSheetFrame
               src={selected.imageUrl}

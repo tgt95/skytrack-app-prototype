@@ -94,7 +94,7 @@ export default function StudioSceneViewport({
     <div
       className={[
         `ms-scene-wrap${drawing && stageIsDesign ? " has-alt-ruler" : ""}${editModeActive ? " is-editing-mode" : ""}`,
-        "[@media_(max-width:_61.25rem)]:grow-0 shrink-0 basis-105 relative flex-[1_1_auto] min-h-0 bg-(--background)",
+        "[@media_(max-width:_61.25rem)]:grow-0 shrink-0 basis-105 relative flex-[1_1_auto] min-h-0 bg-background",
       ]
         .filter(Boolean)
         .join(" ")}

@@ -1,5 +1,5 @@
 import type { LibrarySection } from "./library-types";
-import { getWorkspaceBySlug } from "./workspace/workspace-data";
+import { getWorkspaceBySlug } from "@/features/library/workspace/workspace-data";
 
 export type DroneProfileEditorRoute = { mode: "create" } | { mode: "edit"; droneId: string };
 export type WorldRouteView =

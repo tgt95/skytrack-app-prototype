@@ -284,7 +284,7 @@ export default function SimulationPanel(props: SimulationPanelProps) {
                   <li key={`${ev.t}-${i}`}>
                     <button
                       type="button"
-                      className=" w-full flex gap-2 items-baseline text-left text-sm bg-(--background) text-foreground border border-border rounded-(--radius) py-1.5 px-2 cursor-pointer [&:hover]:bg-(--accent) focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-1"
+                      className=" w-full flex gap-2 items-baseline text-left text-sm bg-background text-foreground border border-border rounded-(--radius) py-1.5 px-2 cursor-pointer [&:hover]:bg-(--accent) focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-1"
                       onClick={() => onSelectEvent(ev)}
                       aria-label={`Focus ${formatMeasurementText(ev.label, unitSystem)}`}
                     >
@@ -308,7 +308,7 @@ export default function SimulationPanel(props: SimulationPanelProps) {
                 </Empty>
               ) : (
                 <ol
-                  className="[list-style:none] m-0 p-2 flex flex-col gap-0.75 max-h-80 overflow-y-auto font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-sm bg-(--background) border border-border rounded-(--radius)"
+                  className="[list-style:none] m-0 p-2 flex flex-col gap-0.75 max-h-80 overflow-y-auto font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-sm bg-background border border-border rounded-(--radius)"
                   aria-label="Simulation console"
                 >
                   {log.map((line, i) => (

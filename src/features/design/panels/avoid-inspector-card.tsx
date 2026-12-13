@@ -40,7 +40,7 @@ export default function AvoidInspectorCard({
   const unitSystem = useMeasurementSystem();
   return (
     <section
-      className={`ms-card border border-border rounded-(--radius) bg-(--background) gap-3 ms-object-block p-0 [&.is-editing]:border-(--primary) ${editing ? " is-editing" : ""}`}
+      className={`ms-card border border-border rounded-(--radius) bg-background gap-3 ms-object-block p-0 [&.is-editing]:border-(--primary) ${editing ? " is-editing" : ""}`}
       aria-label={zone.label}
     >
       <div className="ms-route-head flex flex-col gap-1 flex-row! items-center min-w-0 p-3 max-sm:flex-wrap">

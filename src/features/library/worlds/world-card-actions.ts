@@ -1,5 +1,5 @@
-import type { LibraryCardAction } from "../cards/library-presentation.tsx";
-import type { WorkspaceWorldRecord } from "../database/workspace-resources-store";
+import type { LibraryCardAction } from "@/features/library/cards/library-presentation.tsx";
+import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 
 export function getWorldCardActions({
   world,

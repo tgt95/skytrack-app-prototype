@@ -58,7 +58,7 @@
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { SidebarProvider } from "skytrack-ui/sidebar";
 
-import { seedTemplates, type LibTemplate } from "./database/store";
+import { seedTemplates, type LibTemplate } from "@/features/library/database/store";
 import {
   getSharedProject,
   getWorkspace,
@@ -66,24 +66,27 @@ import {
   readActiveWorkspaceId,
   saveActiveWorkspaceId,
   SHARED_PROJECTS,
-} from "./workspace/workspace-data.ts";
-import LibraryDialogsHost from "./dialogs/library-dialogs-host.tsx";
+} from "@/features/library/workspace/workspace-data.ts";
+import LibraryDialogsHost from "@/features/library/dialogs/library-dialogs-host.tsx";
 import LibraryAnnounceRegion from "./library-announce-region";
 import LibrarySidebar from "./library-sidebar";
 import LibraryTopbar, { droneEditorBreadcrumbName } from "./library-topbar";
 import LibraryMainContent from "./library-main-content";
-import { useWorkspaceResources } from "./workspace/use-workspace-resources.ts";
+import { useWorkspaceResources } from "@/features/library/workspace/use-workspace-resources.ts";
 import { useMapDataImport } from "./use-map-data-import";
 import {
   createLibraryResourceEditorActions,
   useLibraryResourceEditors,
-} from "./workspace/use-library-resource-editors.ts";
-import { useLibraryProjects } from "./workspace/use-library-projects.ts";
-import { useDroneProfileRoute } from "./workspace/use-drone-profile-route.ts";
-import { useLibraryNavigationActions, type LibraryNavigate } from "./workspace/use-library-navigation-actions.ts";
-import { useLibraryAccountSettings } from "./account/use-library-account-settings.ts";
-import { createLibraryCardActionHandlers } from "./cards/library-card-actions";
-import { SHARED_WORKSPACE_WORLDS } from "./database/world-management-store";
+} from "@/features/library/workspace/use-library-resource-editors.ts";
+import { useLibraryProjects } from "@/features/library/workspace/use-library-projects.ts";
+import { useDroneProfileRoute } from "@/features/library/workspace/use-drone-profile-route.ts";
+import {
+  useLibraryNavigationActions,
+  type LibraryNavigate,
+} from "@/features/library/workspace/use-library-navigation-actions.ts";
+import { useLibraryAccountSettings } from "@/features/library/account/use-library-account-settings.ts";
+import { createLibraryCardActionHandlers } from "@/features/library/cards/library-card-actions";
+import { SHARED_WORKSPACE_WORLDS } from "@/features/library/database/world-management-store";
 import { DEV_SCENARIO_IDS, useDevRouteScenarioEnabled, useDevScenarioEnabled } from "@/shared/dev-scenario-state";
 import { templateSearchAnnouncement, useTemplateSearch } from "./use-template-search";
 import type { AIModelCategory, LibraryEntry, LibrarySection } from "./library-types";
@@ -354,7 +357,7 @@ export default function StudioLibrary({
   });
   return (
     <div
-      className="h-full min-h-0 flex-[1_1_auto] flex flex-col overflow-hidden bg-(--background) text-foreground"
+      className="h-full min-h-0 flex-[1_1_auto] flex flex-col overflow-hidden bg-background text-foreground"
       data-testid="ms-lib"
     >
       <LibraryAnnounceRegion announce={announce} />

@@ -1,6 +1,6 @@
 import { Button } from "skytrack-ui/button";
-import { libraryToastManager } from "../library-toast-manager";
-import type { WorkspaceWorldRecord } from "../database/workspace-resources-store";
+import { libraryToastManager } from "@/features/library/library-toast-manager";
+import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 
 export function ShareWorldButton({

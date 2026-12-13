@@ -1,7 +1,10 @@
 import { useState } from "react";
-import type { WorkspaceWorldRecord } from "../database/workspace-resources-store";
-import type { WorldRouteView } from "../router";
-import { SHARED_WORKSPACE_WORLDS, duplicateSharedWorldRecord } from "../database/world-management-store";
+import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
+import type { WorldRouteView } from "@/features/library/router";
+import {
+  SHARED_WORKSPACE_WORLDS,
+  duplicateSharedWorldRecord,
+} from "@/features/library/database/world-management-store";
 import { WorldReconstructProgressPage } from "./world-reconstruct-progress-page";
 import { WorldDetailPage } from "./world-detail-page";
 import { WorldEditPage } from "./world-edit-page";

@@ -4,15 +4,15 @@ import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
 import { Card, CardContent, CardHeader, CardHeading, CardTitle, CardToolbar } from "skytrack-ui/card";
 import { Tabs, TabsList, TabsTab } from "skytrack-ui/tabs";
-import { libraryToastManager } from "../library-toast-manager";
-import type { WorkspaceWorldRecord } from "../database/workspace-resources-store";
-import { resolveWorldDetails } from "../database/world-management-store";
+import { libraryToastManager } from "@/features/library/library-toast-manager";
+import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
+import { resolveWorldDetails } from "@/features/library/database/world-management-store";
 import {
   applyUniformScaleToBbox,
   createDefaultWorldRevision,
   generateGazeboSdfPackageFiles,
 } from "@/domain/world-management";
-import { loadWorldGlbAssetBlob } from "../database/world-glb-assets";
+import { loadWorldGlbAssetBlob } from "@/features/library/database/world-glb-assets";
 import { WorldEditorViewport } from "./world-editor-viewport";
 import { WorldSyncDialog } from "./world-sync-dialog";
 import { WorldStatusBadge } from "./world-status-badge";

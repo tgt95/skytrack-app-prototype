@@ -108,7 +108,7 @@ function MissionDialogForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
-    <div className="ms-lib-form flex flex-col gap-3 py-1 px-0">
+    <div className="flex flex-col gap-3">
       <FieldRoot name="mission-title">
         <FieldLabel>Mission title</FieldLabel>
         <FieldControl
@@ -167,7 +167,7 @@ export function ProjectDialog({
               {dlg?.mode === "rename" ? "" : "Create project to manage your missions"}
             </DialogDescription>
           </DialogHeader>
-          <div className="ms-lib-form flex flex-col gap-3 py-1 px-0" key={key}>
+          <div className="flex flex-col gap-3" key={key}>
             <FieldRoot name="project-title">
               <FieldLabel>Project title</FieldLabel>
               <FieldControl
@@ -217,7 +217,7 @@ export function CloneProjectPicker({
 }) {
   const [pid, setPid] = useState(projects[0]?.id ?? "");
   return (
-    <div className="ms-lib-form flex flex-col gap-3 py-1 px-0">
+    <div className="flex flex-col gap-3">
       <FieldRoot name="clone-project">
         <FieldLabel id="ms-lib-clone-project-label">Project</FieldLabel>
         <Select value={pid} onValueChange={(v) => setPid(typeof v === "string" ? v : String(v))}>

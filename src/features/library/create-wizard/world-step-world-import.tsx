@@ -67,7 +67,7 @@ export function WorldImportDialog({
               <DialogTitle className="heading">Import World</DialogTitle>
             </div>
           </DialogHeader>
-          <div className="ms-lib-form flex flex-col gap-3 py-1 px-0">
+          <div className="flex flex-col gap-3">
             <FieldRoot name="world-name" invalid={Boolean(nameError)}>
               <FieldLabel>
                 World name <RequiredMarker />

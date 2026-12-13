@@ -20,11 +20,14 @@ import { Tabs, TabsList, TabsTab } from "skytrack-ui/tabs";
 import { WORLDS } from "@/domain/mission-model";
 import type { MissionMapSceneLayer } from "@/domain/mission-model";
 import type { MapDataFileRecord, MapTerrainLayer } from "@/features/map-data/map-data";
-import type { WorkspaceDroneProfile } from "./database/drone-store";
-import type { WorkspaceMapDatasetRecord, WorkspaceWorldRecord } from "./database/workspace-resources-store";
-import { DroneStep } from "./create-wizard/drone-step";
-import { GeneralStep } from "./create-wizard/general-step";
-import { WorldStep } from "./create-wizard/world-step";
+import type { WorkspaceDroneProfile } from "@/features/library/database/drone-store";
+import type {
+  WorkspaceMapDatasetRecord,
+  WorkspaceWorldRecord,
+} from "@/features/library/database/workspace-resources-store";
+import { DroneStep } from "@/features/library/create-wizard/drone-step";
+import { GeneralStep } from "@/features/library/create-wizard/general-step";
+import { WorldStep } from "@/features/library/create-wizard/world-step";
 
 export interface WizardResult {
   title: string;

@@ -128,7 +128,7 @@ export function FlightPathMap({
     >
       <figure className="m-0 flex min-w-0 flex-col gap-3">
         <div
-          className="relative aspect-video min-w-0 overflow-hidden rounded-(--radius) border border-border bg-(--muted)"
+          className="relative aspect-video min-w-0 overflow-hidden rounded-(--radius) border border-border bg-muted"
           onMouseLeave={() => setHoveredMarker(null)}
         >
           {worldImage ? (

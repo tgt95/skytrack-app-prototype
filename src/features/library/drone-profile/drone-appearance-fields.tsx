@@ -15,7 +15,7 @@ import {
   GLB_THUMBNAIL_THETA_OFFSET,
   THUMBNAIL_ISOMETRIC_PHI,
   THUMBNAIL_ISOMETRIC_THETA,
-} from "./preview/drone-preview";
+} from "@/features/library/drone-profile/preview/drone-preview";
 
 const DRONE_THUMBNAIL_WIDTH = 768;
 const DRONE_THUMBNAIL_HEIGHT = 576;

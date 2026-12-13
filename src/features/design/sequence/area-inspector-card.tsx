@@ -168,7 +168,7 @@ export default function AreaInspectorCard({
   };
   return (
     <section
-      className={`border border-border rounded-(--radius) bg-(--background) p-0 gap-3 [&:has([data-selected=true])]:border-(--primary)${editing ? " border-(--primary)" : ""}`}
+      className={`border border-border rounded-(--radius) bg-background p-0 gap-3 [&:has([data-selected=true])]:border-(--primary)${editing ? " border-(--primary)" : ""}`}
       aria-label={area.label}
     >
       <div className="flex flex-row items-center gap-2 min-w-0 p-3 max-sm:flex-wrap">

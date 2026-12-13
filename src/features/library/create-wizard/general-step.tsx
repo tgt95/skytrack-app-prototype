@@ -26,7 +26,7 @@ type GeneralStepProps = {
 export function GeneralStep({ title, onTitleChange, onNext, projects, projectId, onProjectChange }: GeneralStepProps) {
   return (
     <TabsPanel value="1" className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-      <div className="ms-lib-form flex flex-col gap-3 py-1 px-0">
+      <div className="flex flex-col gap-3">
         <FieldRoot name="wizard-mission-name">
           <FieldLabel>Mission name</FieldLabel>
           <FieldControl

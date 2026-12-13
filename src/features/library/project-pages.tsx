@@ -5,18 +5,18 @@ import { PageHeader } from "skytrack-ui/page-header";
 import { Menu, MenuItem, MenuPopup, MenuPortal, MenuPositioner, MenuTrigger } from "skytrack-ui/menu";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
-import { LibraryCardFrame, LibraryPageLayout } from "./cards/library-presentation.tsx";
+import { LibraryCardFrame, LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
 import {
   getMissionCardActions,
   getProjectCardActions,
   type LibraryCardActionHandlers as CardActionHandlers,
-} from "./cards/library-card-actions";
-import { missionFooter, missionMetadata, missionThumbnail } from "./cards/mission-card-content";
+} from "@/features/library/cards/library-card-actions";
+import { missionFooter, missionMetadata, missionThumbnail } from "@/features/library/cards/mission-card-content";
 import { LibraryCardThumbnail, LibraryCardThumbnailArtwork } from "@/ui/components/library-card-thumbnail";
 import { Badge } from "skytrack-ui/badge";
-import type { LibProject } from "./database/store";
-import type { WorkspaceWorldRecord } from "./database/workspace-resources-store";
-import { resolveMissionWorldAssetId } from "./cards/mission-world-asset";
+import type { LibProject } from "@/features/library/database/store";
+import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
+import { resolveMissionWorldAssetId } from "@/features/library/cards/mission-world-asset";
 
 export function ProjectsPage({
   workspaceName,

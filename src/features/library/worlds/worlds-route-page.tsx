@@ -7,8 +7,8 @@ import { Alert, AlertDescription, AlertTitle } from "skytrack-ui/alert";
 import { Search } from "skytrack-ui/search";
 import { Tabs, TabsList, TabsTab } from "skytrack-ui/tabs";
 import { Meter, MeterIndicator, MeterLabel, MeterTrack, MeterValue } from "skytrack-ui/meter";
-import type { WorkspaceWorldRecord } from "../database/workspace-resources-store";
-import type { WorldRouteView } from "../router";
+import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
+import type { WorldRouteView } from "@/features/library/router";
 import {
   SHARED_WORKSPACE_WORLDS,
   buildWorldFallbackSdfDownload,
@@ -16,17 +16,17 @@ import {
   duplicateSharedWorldRecord,
   resolveWorldDetails,
   worldsForLibraryTab,
-} from "../database/world-management-store";
+} from "@/features/library/database/world-management-store";
 import { formatWorldBytes } from "@/shared/file-size";
 import { WorldsRouteDialogs } from "./worlds-route-dialogs";
 import { WorldRouteDestination } from "./world-route-destination";
 import { WorldLibraryPageHeader } from "./world-library-page-header";
-import { WorldThumbnail } from "../cards/world-thumbnail";
-import { LibraryCardFrame } from "../cards/library-presentation.tsx";
+import { WorldThumbnail } from "@/features/library/cards/world-thumbnail";
+import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
 import { getWorldCardActions } from "./world-card-actions";
 import { WorldsEmptyState } from "./worlds-empty-state";
 import { DEV_SCENARIO_IDS, useDevRouteScenarioEnabled, useDevScenarioEnabled } from "@/shared/dev-scenario-state";
-import { loadWorldGlbAssetBlob } from "../database/world-glb-assets";
+import { loadWorldGlbAssetBlob } from "@/features/library/database/world-glb-assets";
 
 type Navigate = (section: "worlds", projectId: null, droneEditor?: undefined, worldView?: WorldRouteView) => void;
 export function WorldsRoutePage({

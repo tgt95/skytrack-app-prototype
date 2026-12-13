@@ -132,7 +132,7 @@ function ReconSlider({
         <div className=" flex items-baseline justify-between gap-2 text-foreground" data-testid="ms-recon-slider-head">
           <SliderLabel data-testid="ms-recon-slider-label">{label}</SliderLabel>
           <span
-            className=" py-0.25 px-2 rounded-(--radius) bg-(--muted) text-foreground text-[0.6875rem] font-semibold [font-variant-numeric:tabular-nums] whitespace-nowrap"
+            className=" py-0.25 px-2 rounded-(--radius) bg-muted text-foreground text-[0.6875rem] font-semibold [font-variant-numeric:tabular-nums] whitespace-nowrap"
             data-testid="ms-recon-slider-badge"
           >
             {display}
@@ -146,7 +146,7 @@ function ReconSlider({
               <span
                 key={mark}
                 aria-hidden="true"
-                className=" absolute left-(--ms-recon-mark-position) top-[50%] w-px h-2 transform-[translate(-50%,-50%)] bg-(--foreground) opacity-[0.4] pointer-events-none"
+                className=" absolute left-(--ms-recon-mark-position) top-[50%] w-px h-2 transform-[translate(-50%,-50%)] bg-foreground opacity-[0.4] pointer-events-none"
                 style={
                   {
                     "--ms-recon-mark-position": `${toPct(mark)}%`,

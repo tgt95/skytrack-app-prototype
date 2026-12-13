@@ -16,9 +16,9 @@ import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
 import { Meter, MeterIndicator, MeterTrack } from "skytrack-ui/meter";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "skytrack-ui/tabs";
 import { evaluateWorldChecklist, classifyWorldWeight, type WorldGlbMetrics } from "@/domain/world-management";
-import { inspectWorldGlbBuffer } from "../database/world-glb-inspector";
-import { useWorldGlbImport } from "../use-world-glb-import";
-import { libraryToastManager } from "../library-toast-manager";
+import { inspectWorldGlbBuffer } from "@/features/library/database/world-glb-inspector";
+import { useWorldGlbImport } from "@/features/library/use-world-glb-import";
+import { libraryToastManager } from "@/features/library/library-toast-manager";
 import { formatMegabytes } from "@/shared/file-size";
 
 const metricRows: [keyof WorldGlbMetrics, string][] = [

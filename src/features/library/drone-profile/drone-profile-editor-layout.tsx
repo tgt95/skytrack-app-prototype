@@ -23,7 +23,7 @@ import {
 } from "./drone-geometry-fields";
 import { DroneOnboardingFields } from "./drone-onboarding-fields";
 import { DronePreviewPanel } from "./drone-preview-panel";
-import { DroneArchetypeContext } from "./preview/drone-preview";
+import { DroneArchetypeContext } from "@/features/library/drone-profile/preview/drone-preview";
 import { DroneFlightTuningFields, DroneManualPidFields } from "./drone-tuning-fields";
 import type { QuadArchetypeId, QuadArchetypeShape } from "./quad-drone-archetypes";
 

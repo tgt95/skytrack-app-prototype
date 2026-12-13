@@ -17,7 +17,7 @@ import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
 import { Menu, MenuItem, MenuPopup, MenuPortal, MenuPositioner, MenuTrigger } from "skytrack-ui/menu";
 import type { GimbalAngles } from "@/domain/mission-model";
-import { GimbalAngleCard } from "../components/gimbal/gimbal-angle-card";
+import { GimbalAngleCard } from "@/features/design/components/gimbal/gimbal-angle-card";
 import {
   Tooltip,
   TooltipArrow,

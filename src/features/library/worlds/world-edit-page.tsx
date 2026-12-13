@@ -22,10 +22,14 @@ import {
   type WorldGroundCandidate,
   type WorldVec3,
 } from "@/domain/world-management";
-import { inspectWorldGlbBuffer } from "../database/world-glb-inspector";
-import { loadWorldGlbModel } from "../database/world-glb-asset-access";
-import type { WorkspaceWorldRecord } from "../database/workspace-resources-store";
-import { appendWorldRevision, resolveWorldDetails, worldRevisionFor } from "../database/world-management-store";
+import { inspectWorldGlbBuffer } from "@/features/library/database/world-glb-inspector";
+import { loadWorldGlbModel } from "@/features/library/database/world-glb-asset-access";
+import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
+import {
+  appendWorldRevision,
+  resolveWorldDetails,
+  worldRevisionFor,
+} from "@/features/library/database/world-management-store";
 import { WorldEditPanels, type EditStep } from "./world-edit-panels";
 import { WorldEditorViewport } from "./world-editor-viewport";
 

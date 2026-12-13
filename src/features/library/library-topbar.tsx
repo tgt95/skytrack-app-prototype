@@ -189,7 +189,7 @@ export default function LibraryTopbar({
               </BreadcrumbItem>
               <BreadcrumbSeparator className="text-muted-foreground" />
               <BreadcrumbItem className="min-w-0">
-                <BreadcrumbPage className="block min-w-0 max-w-80 overflow-hidden text-ellipsis whitespace-nowrap font-semibold [@media_(max-width:_73.75rem)]:max-w-45">
+                <BreadcrumbPage className="block min-w-0 max-w-80 overflow-hidden text-ellipsis whitespace-nowrap [@media_(max-width:_73.75rem)]:max-w-45">
                   {detailName}
                 </BreadcrumbPage>
               </BreadcrumbItem>

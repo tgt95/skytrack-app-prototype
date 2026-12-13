@@ -13,9 +13,12 @@ import {
 } from "skytrack-ui/dialog";
 import { Progress, ProgressIndicator, ProgressTrack } from "skytrack-ui/progress";
 import { useDevRouteScenarioEnabled } from "@/shared/dev-scenario-state";
-import type { WorkspaceWorldRecord } from "../database/workspace-resources-store";
-import { computeWorkspaceWorldStorage, updateWorldSyncStatus } from "../database/world-management-store";
-import { libraryToastManager } from "../library-toast-manager";
+import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
+import {
+  computeWorkspaceWorldStorage,
+  updateWorldSyncStatus,
+} from "@/features/library/database/world-management-store";
+import { libraryToastManager } from "@/features/library/library-toast-manager";
 import { formatWorldBytes } from "@/shared/file-size";
 
 export function WorldSyncDialog({

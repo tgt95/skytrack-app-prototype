@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import type { LibTemplate } from "./database/store";
+import type { LibTemplate } from "@/features/library/database/store";
 
 export function templateSearchAnnouncement(count: number, query: string): string {
   const searchTerm = query.trim();

@@ -9,8 +9,8 @@ import bitexcoMapSceneSeed from "./map-data/bitexco-map-scene.json";
 import bitexcoTerrainSeed from "./map-data/bitexco-terrain.json";
 import thanhAnMapSceneSeed from "./map-data/thanh-an-dau-tieng-map-scene.json";
 import thanhAnTerrainSeed from "./map-data/thanh-an-dau-tieng-terrain.json";
-import { BITEXCO_SAMPLE_MISSION_ID, SATORINI_SAMPLE_MISSION_ID } from "../store";
-import type { LibProject } from "../store";
+import { BITEXCO_SAMPLE_MISSION_ID, SATORINI_SAMPLE_MISSION_ID } from "@/features/library/database/store";
+import type { LibProject } from "@/features/library/database/store";
 import type { MissionMapSceneLayer, MissionTerrainLayer } from "@/domain/mission-model";
 
 type ProjectValidator = (value: unknown) => value is LibProject;

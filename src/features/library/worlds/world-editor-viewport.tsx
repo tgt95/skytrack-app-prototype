@@ -4,8 +4,8 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { applyUniformScaleToBbox } from "@/domain/world-management";
 import type { WorldGroundCandidate, WorldRevisionParams, WorldVec3 } from "@/domain/world-management";
-import type { WorkspaceWorldRecord } from "../database/workspace-resources-store";
-import { loadWorldGlbModel } from "../database/world-glb-asset-access";
+import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
+import { loadWorldGlbModel } from "@/features/library/database/world-glb-asset-access";
 import {
   captureMaterials,
   disposeTree,

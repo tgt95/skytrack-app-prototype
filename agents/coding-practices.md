@@ -30,6 +30,7 @@ they do not imply production readiness or full feature coverage.
   shared code and UI components must not depend on feature internals or own
   feature persistence.
 - Use `@/` imports for cross-directory modules inside `src/` (`@/*` maps to `src/*`); keep `./...` for same-directory modules and preserve relative paths for resources outside `src/`.
+- `npm run check:architecture` enforces the import rule for source modules, including static imports/exports and literal dynamic imports. It allows relative same-directory modules and non-source resources such as JSON, CSS, images, and vendored files outside `src/`.
 - Keep dependency direction explicit: `src/pages/mission-studio-page.tsx` composes feature modules through `src/ui/layout/`;
   feature modules may depend on `src/domain/`, `src/shared/`, and `src/ui/components/`; `src/shared/` and `src/ui/components/`
   must not depend on feature modules; and `src/domain/` must remain independent
@@ -140,11 +141,11 @@ they do not imply production readiness or full feature coverage.
 
 ## Executable architecture and storage contracts
 
-- `npm run check:architecture` parses TypeScript imports to enforce pure
-  `src/domain/` dependencies and prevent `src/shared/` from depending on feature
-  modules. It also checks path-specific line targets and their reviewed
-  ceilings. Keep fixtures for both accepted and rejected imports and size cases
-  in `tests/architecture-guardrails.test.cjs`.
+- `npm run check:architecture` parses TypeScript imports to enforce `@/` for
+  cross-directory source modules, pure `src/domain/` dependencies, and prevent
+  `src/shared/` from depending on feature modules. It also checks path-specific
+  line targets and their reviewed ceilings. Keep fixtures for both accepted and
+  rejected imports and size cases in `tests/architecture-guardrails.test.cjs`.
 - Keep browser storage names in [`storage-keys.ts`](../src/shared/storage-keys.ts)
   and versioned payload numbers in the same registry. `tests/storage-contracts.test.cjs`
   pins those names and versions and exercises store save/load round trips. Any

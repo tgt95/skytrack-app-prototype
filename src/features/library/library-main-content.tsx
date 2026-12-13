@@ -12,28 +12,31 @@ import {
   DialogTitle,
 } from "skytrack-ui/dialog";
 import { PageHeader } from "skytrack-ui/page-header";
-import type { LibMission, LibProject, LibTemplate } from "./database/store";
-import type { WorkspaceDroneProfile } from "./database/drone-store";
-import type { LibraryResourceEditor } from "./workspace/use-library-resource-editors";
-import type { LibraryNavigate } from "./workspace/use-library-navigation-actions";
-import type { WorkspaceAIModelRecord, WorkspaceWorldRecord } from "./database/workspace-resources-store";
-import { LibraryPageLayout } from "./cards/library-presentation.tsx";
-import { TemplateAttribution } from "./cards/template-attribution";
-import type { SharedProjectFixture } from "./workspace/workspace-data";
-import { getTemplateThumbnail } from "./cards/template-thumbnails.ts";
-import { HomePage } from "./pages/home-page";
-import RecentPage from "./pages/recent-page";
-import StarredPage from "./pages/starred-page";
-import TemplatesPage from "./pages/templates-page";
-import { SharedAccountsPage, SharedProjectPage, SharedWithMePage } from "./pages/shared-pages";
+import type { LibMission, LibProject, LibTemplate } from "@/features/library/database/store";
+import type { WorkspaceDroneProfile } from "@/features/library/database/drone-store";
+import type { LibraryResourceEditor } from "@/features/library/workspace/use-library-resource-editors";
+import type { LibraryNavigate } from "@/features/library/workspace/use-library-navigation-actions";
+import type {
+  WorkspaceAIModelRecord,
+  WorkspaceWorldRecord,
+} from "@/features/library/database/workspace-resources-store";
+import { LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
+import { TemplateAttribution } from "@/features/library/cards/template-attribution";
+import type { SharedProjectFixture } from "@/features/library/workspace/workspace-data";
+import { getTemplateThumbnail } from "@/features/library/cards/template-thumbnails.ts";
+import { HomePage } from "@/features/library/pages/home-page";
+import RecentPage from "@/features/library/pages/recent-page";
+import StarredPage from "@/features/library/pages/starred-page";
+import TemplatesPage from "@/features/library/pages/templates-page";
+import { SharedAccountsPage, SharedProjectPage, SharedWithMePage } from "@/features/library/pages/shared-pages";
 import { AIModelsPage } from "./workspace-resource-pages";
-import { WorldsRoutePage } from "./worlds/worlds-route-page";
+import { WorldsRoutePage } from "@/features/library/worlds/worlds-route-page";
 import { ProjectDetailPage, ProjectsPage } from "./project-pages";
-import type { LibraryCardActionHandlers } from "./cards/library-card-actions";
-import DownloadPage from "./pages/download-page";
-import LearnPage from "./pages/learn-page";
-import { LogAnalysisPageContent } from "./pages/log-analysis-page-content";
-import { DronesRoutePage } from "./pages/drones-route-page";
+import type { LibraryCardActionHandlers } from "@/features/library/cards/library-card-actions";
+import DownloadPage from "@/features/library/pages/download-page";
+import LearnPage from "@/features/library/pages/learn-page";
+import { LogAnalysisPageContent } from "@/features/library/pages/log-analysis-page-content";
+import { DronesRoutePage } from "@/features/library/pages/drones-route-page";
 import type { AIModelCategory, LibrarySection } from "./library-types";
 import type { WorldRouteView } from "./router";
 type MissionEntry = {
@@ -336,7 +339,7 @@ export default function LibraryMainContent({
                   <DialogTitle>{previewTemplate.title}</DialogTitle>
                   <DialogDescription>{previewTemplate.desc}</DialogDescription>
                 </DialogHeader>
-                <div className="relative aspect-video overflow-hidden rounded-(--radius) border border-border bg-(--muted)">
+                <div className="relative aspect-video overflow-hidden rounded-(--radius) border border-border bg-muted">
                   <img
                     src={getTemplateThumbnail(previewTemplate.id)}
                     alt=""

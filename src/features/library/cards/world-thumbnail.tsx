@@ -60,7 +60,7 @@ export function WorldThumbnail({
       ) : (
         <LibraryCardThumbnailArtwork kind="world" className="h-full aspect-auto" />
       )}
-      <span className="ms-world-thumb-action absolute right-2 bottom-2 rounded-(--radius) border border-border bg-(--background) px-2 py-1 text-xs text-foreground opacity-0 [transition:opacity_120ms_ease] [@media(hover:none)]:opacity-100 [.ms-world-thumb:hover_&]:opacity-100 [.ms-world-thumb:focus-visible_&]:opacity-100">
+      <span className="ms-world-thumb-action absolute right-2 bottom-2 rounded-(--radius) border border-border bg-background px-2 py-1 text-xs text-foreground opacity-0 [transition:opacity_120ms_ease] [@media(hover:none)]:opacity-100 [.ms-world-thumb:hover_&]:opacity-100 [.ms-world-thumb:focus-visible_&]:opacity-100">
         Open 3D preview
       </span>
     </LibraryCardThumbnail>

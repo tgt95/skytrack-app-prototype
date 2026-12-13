@@ -11,7 +11,7 @@ export function MissionSceneWorldModelStatus({
   if (error) {
     return (
       <div
-        className="ms-scene-overlay absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-center bg-(--background) text-foreground p-6"
+        className="ms-scene-overlay absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-center bg-background text-foreground p-6"
         role="alert"
         data-testid="ms-world-glb-error"
       >
@@ -23,7 +23,7 @@ export function MissionSceneWorldModelStatus({
   if (!loading) return null;
   return (
     <div
-      className="ms-scene-overlay absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-center bg-(--background) text-foreground p-6"
+      className="ms-scene-overlay absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-center bg-background text-foreground p-6"
       role="status"
       data-testid="ms-world-glb-loading"
     >

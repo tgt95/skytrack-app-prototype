@@ -41,10 +41,8 @@ const markdownComponents: Components = {
   blockquote: ({ children }) => (
     <blockquote className="m-0 border-l-2 border-(--border) pl-3 italic">{children}</blockquote>
   ),
-  code: ({ children }) => (
-    <code className="rounded-(--radius) bg-(--muted) px-1 py-0.5 font-mono text-xs">{children}</code>
-  ),
-  pre: ({ children }) => <pre className="m-0 overflow-x-auto rounded-(--radius) bg-(--muted) p-3">{children}</pre>,
+  code: ({ children }) => <code className="rounded-(--radius) bg-muted px-1 py-0.5 font-mono text-xs">{children}</code>,
+  pre: ({ children }) => <pre className="m-0 overflow-x-auto rounded-(--radius) bg-muted p-3">{children}</pre>,
 };
 
 export function ReleaseNotesPopover() {

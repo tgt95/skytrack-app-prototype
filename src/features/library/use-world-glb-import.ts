@@ -1,11 +1,15 @@
 import { useCallback, useRef } from "react";
-import { deleteWorldGlbAsset, prepareWorldGlbAsset, saveWorldGlbAsset } from "./database/world-glb-assets";
-import type { WorkspaceWorldRecord } from "./database/workspace-resources-store";
-import { createWorldIdentity } from "./database/world-management-store";
-import { inspectWorldGlbBuffer } from "./database/world-glb-inspector";
+import {
+  deleteWorldGlbAsset,
+  prepareWorldGlbAsset,
+  saveWorldGlbAsset,
+} from "@/features/library/database/world-glb-assets";
+import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
+import { createWorldIdentity } from "@/features/library/database/world-management-store";
+import { inspectWorldGlbBuffer } from "@/features/library/database/world-glb-inspector";
 import type { WorldGlbMetrics } from "@/domain/world-management";
-import { readAndValidateWorldGlbFile } from "./database/world-glb-validation";
-import type { WorldGlbAsset } from "./database/world-glb-asset-types";
+import { readAndValidateWorldGlbFile } from "@/features/library/database/world-glb-validation";
+import type { WorldGlbAsset } from "@/features/library/database/world-glb-asset-types";
 
 const FALLBACK_THUMBNAIL = new Uint8Array([
   137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 31, 21, 196, 137,

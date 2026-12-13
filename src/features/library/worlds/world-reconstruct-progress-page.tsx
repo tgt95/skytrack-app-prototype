@@ -14,8 +14,8 @@ import {
 import { Progress, ProgressIndicator, ProgressTrack } from "skytrack-ui/progress";
 import { ProgressStepIndicator } from "skytrack-ui/progress-indicator";
 import { Badge } from "skytrack-ui/badge";
-import type { WorkspaceWorldRecord } from "../database/workspace-resources-store";
-import { resolveWorldDetails } from "../database/world-management-store";
+import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
+import { resolveWorldDetails } from "@/features/library/database/world-management-store";
 import { useDevRouteScenarioEnabled } from "@/shared/dev-scenario-state";
 import { formatMegabytes } from "@/shared/file-size";
 

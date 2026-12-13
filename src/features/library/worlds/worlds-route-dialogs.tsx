@@ -9,8 +9,8 @@ import {
   AlertDialogPortal,
   AlertDialogTitle,
 } from "skytrack-ui/alert-dialog";
-import type { WorkspaceWorldRecord } from "../database/workspace-resources-store";
-import type { WorldRouteView } from "../router";
+import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
+import type { WorldRouteView } from "@/features/library/router";
 import { WorldImportDialog } from "./world-import-dialog";
 import { WorldReconstructDialog } from "./world-reconstruct-dialog";
 

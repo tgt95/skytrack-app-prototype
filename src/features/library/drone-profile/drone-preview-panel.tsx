@@ -4,8 +4,8 @@ import { Card, CardContent } from "skytrack-ui/card";
 import { Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator } from "skytrack-ui/toolbar";
 import type { DroneGeometry } from "@/domain/drone-geometry";
 import type { DroneSensorProfile } from "@/domain/drone-onboarding";
-import { DronePreview } from "./preview/drone-preview";
-import { DroneGlbPreview } from "./preview/drone-glb-preview";
+import { DronePreview } from "@/features/library/drone-profile/preview/drone-preview";
+import { DroneGlbPreview } from "@/features/library/drone-profile/preview/drone-glb-preview";
 import type { DroneAppearanceMode } from "@/features/library/database/drone-store";
 
 function StatTile({ label, value }: { label: string; value: string }) {

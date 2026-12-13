@@ -197,7 +197,7 @@ export function LibraryMissionActionDialogs({
                 ) : null}
               </DialogDescription>
             </DialogHeader>
-            <div className="ms-lib-form flex flex-col gap-3 py-1 px-0">
+            <div className="flex flex-col gap-3">
               <CloneProjectPicker
                 projects={projects}
                 onPick={cloneMission}

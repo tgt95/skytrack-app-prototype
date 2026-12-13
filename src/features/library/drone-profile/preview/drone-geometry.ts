@@ -2,14 +2,17 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { getDronePayloads, type DroneGeometry, type DronePayloadGeometry } from "@/domain/drone-geometry";
 import type { DroneSensorProfile } from "@/domain/drone-onboarding";
-import { QUAD_DRONE_ARCHETYPES, type QuadArchetypeShape } from "../quad-drone-archetypes";
+import { QUAD_DRONE_ARCHETYPES, type QuadArchetypeShape } from "@/features/library/drone-profile/quad-drone-archetypes";
 import {
   ductWallForDiameter,
   resolveArchetypeVisuals,
   type QuadArchetypeVisuals,
   type QuadGpsMastStyle,
 } from "./quad-archetype-visuals";
-import { buildFpvBuilderBlankDrone, type FpvBuilderVisibilityOptions } from "./fpvbuilder/build-blank-drone";
+import {
+  buildFpvBuilderBlankDrone,
+  type FpvBuilderVisibilityOptions,
+} from "@/features/library/drone-profile/preview/fpvbuilder/build-blank-drone";
 
 const steel = new THREE.MeshStandardMaterial({
   color: "#f4f5f6",

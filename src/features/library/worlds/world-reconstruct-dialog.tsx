@@ -16,7 +16,7 @@ import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
 import { Tabs, TabsList, TabsTab } from "skytrack-ui/tabs";
 import { useDevRouteScenarioEnabled } from "@/shared/dev-scenario-state";
 import { formatMegabytes } from "@/shared/file-size";
-import type { WorkspaceWorldRecord } from "../database/workspace-resources-store";
+import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 
 const stages = ["Preparing captures", "Aligning images", "Building geometry", "Generating textures", "Packaging World"];
 export function WorldReconstructDialog({

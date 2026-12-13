@@ -1,7 +1,7 @@
 import { useCallback, useRef } from "react";
 import { mapDataFileSummary, type MapDataFileRecord } from "@/features/map-data/map-data";
-import type { WorkspaceMapDatasetRecord } from "./database/workspace-resources-store";
-import { deleteMapDataAsset, saveMapDataAsset } from "./database/world-map-data-store";
+import type { WorkspaceMapDatasetRecord } from "@/features/library/database/workspace-resources-store";
+import { deleteMapDataAsset, saveMapDataAsset } from "@/features/library/database/world-map-data-store";
 
 export function useMapDataImport({
   workspaceId,

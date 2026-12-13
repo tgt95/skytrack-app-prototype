@@ -143,7 +143,7 @@ export default function AddressSearchControls({
                     }
                   }
                 }}
-                className="ms-address-search-input w-full min-w-0 h-8 border-(--border) bg-(--background) text-foreground"
+                className="ms-address-search-input w-full min-w-0 h-8 border-(--border) bg-background text-foreground"
               />
             </div>
           ) : null}

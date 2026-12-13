@@ -1,4 +1,4 @@
-import type { QuadArchetypeShape } from "../quad-drone-archetypes";
+import type { QuadArchetypeShape } from "@/features/library/drone-profile/quad-drone-archetypes";
 
 export type QuadLandingStyle = "dual-skids";
 

@@ -181,7 +181,7 @@ export default function RouteSequenceCard({
 
   return (
     <section
-      className="border border-border rounded-(--radius) bg-(--background) p-0 gap-3 [&:has([data-selected=true])]:border-(--primary)"
+      className="border border-border rounded-(--radius) bg-background p-0 gap-3 [&:has([data-selected=true])]:border-(--primary)"
       aria-label={`${route.label} sequence, ${routeWaypoints.length} waypoints, ${routeActions} actions`}
     >
       <RouteSequenceCardHeader

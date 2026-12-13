@@ -196,7 +196,7 @@ export function MediaBrowserFileList({
                     onClick={() => onSelect(item.id)}
                   >
                     <span
-                      className={`relative flex items-center justify-center overflow-hidden rounded-(--radius) border border-border bg-(--muted) ${
+                      className={`relative flex items-center justify-center overflow-hidden rounded-(--radius) border border-border bg-muted ${
                         viewMode === "grid" ? "aspect-video w-full" : "aspect-video w-24 shrink-0"
                       }`}
                     >

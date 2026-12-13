@@ -10,7 +10,11 @@
      to fall back to seeds. */
 
 import { ensureSeededMission } from "./ensure-seeded-mission";
-import { alignSatoriniSeedMission, ensureLeevilleMission, seedProjects } from "./seeds/library-seeds";
+import {
+  alignSatoriniSeedMission,
+  ensureLeevilleMission,
+  seedProjects,
+} from "@/features/library/database/seeds/library-seeds";
 import templatesSeed from "./seeds/templates.json";
 import { getWorkspace } from "@/features/library/workspace/workspace-data.ts";
 import { STORAGE_KEYS, STORAGE_VERSIONS } from "@/shared/storage-keys";

@@ -169,7 +169,7 @@ export function AccountMenuDialogs({
                 <FieldRoot name="account-email">
                   <FieldLabel>Email</FieldLabel>
                   <FieldControl
-                    className=" bg-(--muted) text-muted-foreground cursor-default"
+                    className=" bg-muted text-muted-foreground cursor-default"
                     aria-label="Email"
                     value={profile.email}
                     readOnly
@@ -270,7 +270,7 @@ export function AccountMenuDialogs({
             {panel === "logout" ? (
               <div className=" flex flex-col gap-3.5 min-w-0" data-testid="ms-lib-account-logout-content">
                 <div
-                  className="ms-lib-account-callout mt-3.5 py-3 px-3.5 border border-border rounded-(--radius) bg-(--muted) text-foreground text-[0.8125rem]  flex gap-2.5 border-[color-mix(in_oklab,var(--warning),var(--border)_55%)]"
+                  className="ms-lib-account-callout mt-3.5 py-3 px-3.5 border border-border rounded-(--radius) bg-muted text-foreground text-[0.8125rem]  flex gap-2.5 border-[color-mix(in_oklab,var(--warning),var(--border)_55%)]"
                   data-testid="ms-lib-account-callout"
                 >
                   <WarningCircleIcon aria-hidden="true" className="w-4.75 h-4.75 flex-[0_0_auto] text-(--warning)" />

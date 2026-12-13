@@ -2,8 +2,11 @@
    waypoint/END sequence, zones, validation, mission props, code view. */
 
 import { memo, useState } from "react";
-import { getSelectedAIModels, openAIModelManager as requestAIModelManager } from "./panels/ai-model-manager-toast";
-import { DesignPanelTabs } from "./panels/design-panel-tabs";
+import {
+  getSelectedAIModels,
+  openAIModelManager as requestAIModelManager,
+} from "@/features/design/panels/ai-model-manager-toast";
+import { DesignPanelTabs } from "@/features/design/panels/design-panel-tabs";
 import {
   zoneKindOf,
   type CameraActionKind,
@@ -13,20 +16,20 @@ import {
 } from "@/domain/mission-model";
 import type { DerivedTransfer } from "@/domain/transfer-planner";
 import MissionPreview from "@/features/simulation/mission-preview";
-import { ReconSettingsPage } from "./panels/reconnaissance-inspector";
-import { DesignSequenceBlocks } from "./sequence/design-sequence-blocks";
-import MissionSettingsCard, { MissionChecksCard } from "./panels/mission-settings-card";
-import { MissionSettingsToastHost } from "./panels/mission-settings-toast";
-import CodeInspectorPanel from "./panels/code-inspector-panel";
+import { ReconSettingsPage } from "@/features/design/panels/reconnaissance-inspector";
+import { DesignSequenceBlocks } from "@/features/design/sequence/design-sequence-blocks";
+import MissionSettingsCard, { MissionChecksCard } from "@/features/design/panels/mission-settings-card";
+import { MissionSettingsToastHost } from "@/features/design/panels/mission-settings-toast";
+import CodeInspectorPanel from "@/features/design/panels/code-inspector-panel";
 import type { AIModelCardModel } from "@/ui/components/ai-model-card";
-import AvoidInspectorCard from "./panels/avoid-inspector-card";
-import type { SequenceDropPosition } from "./sequence/sequence-drag";
+import AvoidInspectorCard from "@/features/design/panels/avoid-inspector-card";
+import type { SequenceDropPosition } from "@/features/design/sequence/sequence-drag";
 import useDesignPanelState from "./use-design-panel-state";
-import { AreaEditPanel } from "./panels/area-edit-panel";
+import { AreaEditPanel } from "@/features/design/panels/area-edit-panel";
 import { useAreaEditActions } from "./use-area-edit-actions";
-import { FlightZoneCard } from "./panels/flight-zone-card";
+import { FlightZoneCard } from "@/features/design/panels/flight-zone-card";
 import { resolveDroneCameraProfile } from "@/shared/drone-camera";
-export { ZoneDraftPanel } from "./drawing/zone-draft-panel";
+export { ZoneDraftPanel } from "@/features/design/drawing/zone-draft-panel";
 
 export interface DesignPanelMissionProps {
   mission: StudioMission;

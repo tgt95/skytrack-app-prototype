@@ -2,6 +2,11 @@
 
 Short source map for agents working on the Mission Studio prototype. Code is source of truth; update this note when structure or behavior changes.
 
+Cross-directory source modules inside `src/` use `@/` aliases; same-directory
+modules and non-source resources keep relative paths. `npm run check:architecture`
+enforces this import-path rule alongside dependency direction and reviewed file-size
+ceilings.
+
 This repository is the standalone Mission Studio app. Its browser entry, shell, route, assets, feature modules, and shared client code live under `src/`; pure domain code stays under `src/domain/`. It does not use Prototype Hub routing or shared state.
 
 ## Architecture

@@ -62,12 +62,12 @@ export default function RouteDraftPanel({
               };
               return (
                 <li
-                  className="grid grid-cols-[1.75rem_minmax(0,1fr)] items-center gap-2 min-w-0 p-2 border border-border rounded-(--radius) bg-(--background)"
+                  className="grid grid-cols-[1.75rem_minmax(0,1fr)] items-center gap-2 min-w-0 p-2 border border-border rounded-(--radius) bg-background"
                   key={`route-draft-${sequence}`}
                   data-testid="ms-route-draft-row"
                 >
                   <span
-                    className="grid place-items-center w-6 h-6 rounded-full bg-(--muted) text-foreground text-xs font-semibold"
+                    className="grid place-items-center w-6 h-6 rounded-full bg-muted text-foreground text-xs font-semibold"
                     data-testid="ms-route-draft-seq"
                   >
                     {sequence}

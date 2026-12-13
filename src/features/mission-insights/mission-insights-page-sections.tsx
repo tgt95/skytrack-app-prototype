@@ -182,7 +182,7 @@ export function MissionInsightsOutputs({
         {sample.outputs.map((output) => (
           <section
             key={output.id}
-            className="flex min-w-0 flex-col gap-3 rounded-(--radius) border border-border bg-(--background) p-4"
+            className="flex min-w-0 flex-col gap-3 rounded-(--radius) border border-border bg-background p-4"
             aria-labelledby={`ms-output-card-${output.id}`}
           >
             <header className="flex min-w-0 flex-wrap items-center justify-between gap-3">

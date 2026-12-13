@@ -372,7 +372,7 @@ export function WorldProfileDialog({
                   ) : null}
                   {fileError ? <FieldError match={true}>{fileError}</FieldError> : null}
                 </FieldRoot>
-                <div className="ms-resource-note m-0 text-muted-foreground text-xs leading-[1.5] col-span-full py-2.5 px-3 border border-border rounded-(--radius) bg-(--muted) ms-drone-form-wide col-span-full [@media_(max-width:_45rem)]:col-auto">
+                <div className="ms-resource-note m-0 text-muted-foreground text-xs leading-[1.5] col-span-full py-2.5 px-3 border border-border rounded-(--radius) bg-muted ms-drone-form-wide col-span-full [@media_(max-width:_45rem)]:col-auto">
                   {mode === "create"
                     ? "The GLB file is stored in this browser. Source and reconstruction references remain text only."
                     : "Source and reconstruction references are saved as text only. The GLB file is stored in this browser."}

@@ -17,7 +17,7 @@ import {
 import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
 import type { WorkspaceAIModelRecord } from "@/features/library/database/workspace-resources-store";
 import { getAIModelLibraryCardContent } from "@/ui/components/ai-model-card";
-import { canManageAIModel } from "../workspace/use-ai-model-access";
+import { canManageAIModel } from "@/features/library/workspace/use-ai-model-access";
 import { LibraryCardFrame, LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 import type { AIModelCategory } from "@/features/library/library-types";

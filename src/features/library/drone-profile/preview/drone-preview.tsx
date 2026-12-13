@@ -3,11 +3,11 @@ import * as THREE from "three";
 import type { DroneGeometry } from "@/domain/drone-geometry";
 import { getDronePayloads } from "@/domain/drone-geometry";
 import type { DroneSensorProfile } from "@/domain/drone-onboarding";
-import type { QuadArchetypeShape } from "../quad-drone-archetypes";
+import type { QuadArchetypeShape } from "@/features/library/drone-profile/quad-drone-archetypes";
 import { createDroneGeometry, disposeGroup, setDroneGeometryTheme } from "./drone-geometry";
 import { ductWallForDiameter, resolveArchetypeVisuals } from "./quad-archetype-visuals";
-import { FPV_FIXED_GROUND_CLEARANCE_M } from "./fpvbuilder/build-blank-drone";
-import * as preview from "./fpvbuilder/preview-environment";
+import { FPV_FIXED_GROUND_CLEARANCE_M } from "@/features/library/drone-profile/preview/fpvbuilder/build-blank-drone";
+import * as preview from "@/features/library/drone-profile/preview/fpvbuilder/preview-environment";
 
 /** Selected quad archetype shaping the 3D preview; null keeps the generic quad model. */
 export const DroneArchetypeContext = createContext<QuadArchetypeShape | null>(null);

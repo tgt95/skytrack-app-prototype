@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const {
   checkRepository,
   dependencyViolations,
+  importPathViolations,
   lineBudgetViolations,
 } = require("../scripts/architecture-guardrails.cjs");
 
@@ -47,6 +48,34 @@ test("dependency guard rejects domain framework/feature imports and shared featu
     dependencyViolations("src/ui/components/example.tsx", "export { feature } from '../../features/studio/feature'\n")
       .length,
     1,
+  );
+});
+
+test("import-path guard requires aliases across source directories and preserves local resources", () => {
+  assert.deepEqual(
+    importPathViolations(
+      "src/features/library/pages/worlds-page.tsx",
+      'import { store } from "../database/store.ts"; export { helper } from "../cards/helpers.ts"; const lazy = () => import("../worlds/world-editor.ts");',
+    ),
+    [
+      'src/features/library/pages/worlds-page.tsx: use "@/features/library/database/store.ts" for cross-directory source module imports; keep relative paths for same-directory modules and non-source resources',
+      'src/features/library/pages/worlds-page.tsx: use "@/features/library/cards/helpers.ts" for cross-directory source module imports; keep relative paths for same-directory modules and non-source resources',
+      'src/features/library/pages/worlds-page.tsx: use "@/features/library/worlds/world-editor.ts" for cross-directory source module imports; keep relative paths for same-directory modules and non-source resources',
+    ],
+  );
+  assert.deepEqual(
+    importPathViolations(
+      "src/features/library/pages/worlds-page.tsx",
+      'import { local } from "./local-helper.ts"; import icon from "../../assets/icon.svg?raw"; import fixture from "./fixtures/world.json"; import vendor from "../../../../vendor/model.ts";',
+    ),
+    [],
+  );
+  assert.deepEqual(
+    importPathViolations(
+      "src/features/library/pages/worlds-page.tsx",
+      'import { store } from "@/features/library/database/store";',
+    ),
+    [],
   );
 });
 

@@ -30,7 +30,7 @@ const stageToggleClassName = [
 ].join(" ");
 
 const stageNumberClassName =
-  "ms-stage-num inline-flex items-center justify-center min-w-4.5 h-4.5 py-0 px-1.25 border border-border rounded-full bg-(--muted) text-muted-foreground text-[0.6875rem] font-bold leading-none [&[data-active]]:bg-primary [&[data-active]]:text-primary-foreground [&[data-active]]:[border-color:transparent]";
+  "ms-stage-num inline-flex items-center justify-center min-w-4.5 h-4.5 py-0 px-1.25 border border-border rounded-full bg-muted text-muted-foreground text-[0.6875rem] font-bold leading-none [&[data-active]]:bg-primary [&[data-active]]:text-primary-foreground [&[data-active]]:[border-color:transparent]";
 
 interface StudioMapOverlaysProps {
   appTab: AppTab;

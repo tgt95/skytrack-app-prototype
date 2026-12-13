@@ -58,6 +58,44 @@ function resolveRelativeModule(filePath, specifier) {
     .replace(/\.(?:ts|tsx|js|jsx|json)$/, "");
 }
 
+function resolveRelativeSourceModule(filePath, specifier) {
+  if (!specifier.startsWith(".")) return null;
+  const cleanSpecifier = specifier.split(/[?#]/, 1)[0];
+  const explicitExtension = path.posix.extname(cleanSpecifier);
+  const sourceExtensions = new Set([".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"]);
+  if (explicitExtension && !sourceExtensions.has(explicitExtension)) return null;
+
+  const absoluteFile = path.resolve(root, filePath);
+  const resolution = ts.resolveModuleName(
+    specifier,
+    absoluteFile,
+    {
+      allowImportingTsExtensions: true,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      resolveJsonModule: true,
+    },
+    ts.sys,
+  ).resolvedModule;
+  const target = resolution?.resolvedFileName
+    ? path.relative(root, resolution.resolvedFileName).split(path.sep).join("/")
+    : explicitExtension
+      ? path.posix.normalize(path.posix.join(path.posix.dirname(filePath), cleanSpecifier))
+      : null;
+  if (!target?.startsWith("src/")) return null;
+  const extension = path.posix.extname(target);
+  return !extension || sourceExtensions.has(extension) ? target : null;
+}
+
+function importPathViolations(filePath, sourceText) {
+  return extractModuleSpecifiers(filePath, sourceText).flatMap((specifier) => {
+    const target = resolveRelativeSourceModule(filePath, specifier);
+    if (!target || path.posix.dirname(filePath) === path.posix.dirname(target)) return [];
+    return [
+      `${filePath}: use "@/${target.slice("src/".length)}" for cross-directory source module imports; keep relative paths for same-directory modules and non-source resources`,
+    ];
+  });
+}
+
 function dependencyViolations(filePath, sourceText) {
   const violations = [];
   for (const specifier of extractModuleSpecifiers(filePath, sourceText)) {
@@ -139,7 +177,11 @@ function collectLineCounts(files = sourceFiles()) {
 
 function checkRepository() {
   const files = sourceFiles();
-  const violations = [...collectDependencyViolations(files), ...lineBudgetViolations(collectLineCounts(files))];
+  const violations = [
+    ...files.flatMap((filePath) => importPathViolations(filePath, fs.readFileSync(path.join(root, filePath), "utf8"))),
+    ...collectDependencyViolations(files),
+    ...lineBudgetViolations(collectLineCounts(files)),
+  ];
   return { files, violations };
 }
 
@@ -159,5 +201,6 @@ module.exports = {
   collectDependencyViolations,
   dependencyViolations,
   extractModuleSpecifiers,
+  importPathViolations,
   lineBudgetViolations,
 };

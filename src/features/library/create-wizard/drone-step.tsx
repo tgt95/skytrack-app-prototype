@@ -14,7 +14,7 @@ type DroneStepProps = {
 export function DroneStep({ drones, droneId, onDroneSelect }: DroneStepProps) {
   return (
     <TabsPanel value="3" className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-      <div className="ms-lib-form flex flex-col gap-3 py-1 px-0">
+      <div className="flex flex-col gap-3">
         <FieldRoot name="wizard-drone">
           <FieldLabel id="ms-wizard-drone-label">Drone list</FieldLabel>
           <RadioGroup
@@ -38,11 +38,11 @@ export function DroneStep({ drones, droneId, onDroneSelect }: DroneStepProps) {
                 <span className="ms-wizard-row-text flex-[1_1_auto] min-w-0 font-medium">
                   {drone.name}
                   <span className="ms-wizard-tags flex gap-1.5 mt-1">
-                    <span className="ms-wizard-tag text-[0.6875rem] font-semibold py-0.25 px-2 rounded-(--radius) bg-(--muted) text-muted-foreground">
+                    <span className="ms-wizard-tag text-[0.6875rem] font-semibold py-0.25 px-2 rounded-(--radius) bg-muted text-muted-foreground">
                       {drone.firmwareFamily === "Unspecified" ? "Firmware not specified" : drone.firmwareFamily}
                     </span>
                     {drone.flightControllerModel ? (
-                      <span className="ms-wizard-tag text-[0.6875rem] font-semibold py-0.25 px-2 rounded-(--radius) bg-(--muted) text-muted-foreground">
+                      <span className="ms-wizard-tag text-[0.6875rem] font-semibold py-0.25 px-2 rounded-(--radius) bg-muted text-muted-foreground">
                         {drone.flightControllerModel}
                       </span>
                     ) : null}

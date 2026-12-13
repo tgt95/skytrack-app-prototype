@@ -1,7 +1,7 @@
-import type { LibProject, LibTemplate } from "../database/store";
+import type { LibProject, LibTemplate } from "@/features/library/database/store";
 import { getWorkspace, saveActiveWorkspaceId } from "./workspace-data.ts";
-import type { LibrarySection } from "../library-types";
-import type { DroneProfileEditorRoute, WorldRouteView } from "../router";
+import type { LibrarySection } from "@/features/library/library-types";
+import type { DroneProfileEditorRoute, WorldRouteView } from "@/features/library/router";
 
 export type LibraryNavigate = (
   section: LibrarySection,

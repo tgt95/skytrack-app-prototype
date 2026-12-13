@@ -112,7 +112,7 @@ export function LibraryCardFrame({
     <>
       {thumbnail}
       {hasStructuredContent ? (
-        <div className={bodyClassName ?? "ms-lib-card-body flex min-w-0 flex-1 flex-col gap-4 p-6"}>
+        <div className={bodyClassName ?? "ms-lib-card-body flex min-w-0 flex-1 flex-col gap-4 p-4"}>
           {hasHeaderContent ? (
             <div className={headerClassName ?? "ms-lib-card-header flex min-w-0 flex-col gap-1"}>
               {titleBefore}
