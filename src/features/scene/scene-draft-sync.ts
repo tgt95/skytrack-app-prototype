@@ -158,6 +158,7 @@ export function syncDraftOverlay(
         for (let j = 1; j < draftPoints.length; j += 1) {
           const a = draftPoints[j - 1];
           const b = draftPoints[j];
+          if (!a || !b) continue;
           const aZ = typeof a.z === "number" ? a.z : defaultDraftAlt;
           const bZ = typeof b.z === "number" ? b.z : defaultDraftAlt;
           const mid = {
@@ -182,13 +183,15 @@ export function syncDraftOverlay(
     }
 
     const checkCss = safeColor(Cesium, themeColor(zoneColor), zoneColor, 1).toCssColorString();
+    const firstDraftPoint = draftPoints[0];
     const checkPoint =
       closeAtStart && shape === "polygon"
-        ? draftPoints[0]
+        ? (firstDraftPoint ?? null)
         : shape === "cylinder" &&
             draftPoints.length === 1 &&
+            firstDraftPoint &&
             cursor &&
-            Math.hypot(cursor.x - draftPoints[0].x, cursor.y - draftPoints[0].y) >= 0.5
+            Math.hypot(cursor.x - firstDraftPoint.x, cursor.y - firstDraftPoint.y) >= 0.5
           ? cursor
           : null;
     if (checkPoint) {
@@ -207,47 +210,53 @@ export function syncDraftOverlay(
 
     if (shape === "polygon" && draftPoints.length >= 3 && cursor) {
       const last = draftPoints[draftPoints.length - 1];
-      const a = enuToLngLat(last.x, last.y, origin);
-      const b = enuToLngLat(cursor.x, cursor.y, origin);
-      viewer.entities.add({
-        id: "ms-pending-preview-edge",
-        polyline: {
-          positions: Cesium.Cartesian3.fromDegreesArrayHeights([
-            a.lng,
-            a.lat,
-            renderedHeight({ x: last.x, y: last.y, z: draftOutlineAlt }),
-            b.lng,
-            b.lat,
-            renderedHeight({ x: cursor.x, y: cursor.y, z: draftOutlineAlt }),
-          ]),
-          width: 2,
-          material: cssColor("--primary", 0.95),
-          depthFailMaterial: new Cesium.PolylineDashMaterialProperty({ color: cssColor("--primary", 0.95) }),
-          arcType: Cesium.ArcType.NONE,
-        },
-      });
-    } else if (shape === "cylinder" && draftPoints.length === 1 && cursor) {
-      const center = draftPoints[0];
-      const radius = Math.hypot(cursor.x - center.x, cursor.y - center.y);
-      if (radius >= 0.5) {
-        const ring = circleFootprint(center, radius);
-        const flat = ring.flatMap((p) => {
-          const g = enuToLngLat(p.x, p.y, origin);
-          return [g.lng, g.lat, renderedHeight({ ...p, z: draftOutlineAlt })];
-        });
-        const first = ring[0];
-        const fg = enuToLngLat(first.x, first.y, origin);
-        flat.push(fg.lng, fg.lat, renderedHeight({ ...first, z: draftOutlineAlt }));
+      if (last) {
+        const a = enuToLngLat(last.x, last.y, origin);
+        const b = enuToLngLat(cursor.x, cursor.y, origin);
         viewer.entities.add({
-          id: "ms-pending-circle-preview",
+          id: "ms-pending-preview-edge",
           polyline: {
-            positions: Cesium.Cartesian3.fromDegreesArrayHeights(flat),
+            positions: Cesium.Cartesian3.fromDegreesArrayHeights([
+              a.lng,
+              a.lat,
+              renderedHeight({ x: last.x, y: last.y, z: draftOutlineAlt }),
+              b.lng,
+              b.lat,
+              renderedHeight({ x: cursor.x, y: cursor.y, z: draftOutlineAlt }),
+            ]),
             width: 2,
             material: cssColor("--primary", 0.95),
             depthFailMaterial: new Cesium.PolylineDashMaterialProperty({ color: cssColor("--primary", 0.95) }),
             arcType: Cesium.ArcType.NONE,
           },
         });
+      }
+    } else if (shape === "cylinder" && draftPoints.length === 1 && cursor) {
+      const center = draftPoints[0];
+      if (center) {
+        const radius = Math.hypot(cursor.x - center.x, cursor.y - center.y);
+        if (radius >= 0.5) {
+          const ring = circleFootprint(center, radius);
+          const flat = ring.flatMap((p) => {
+            const g = enuToLngLat(p.x, p.y, origin);
+            return [g.lng, g.lat, renderedHeight({ ...p, z: draftOutlineAlt })];
+          });
+          const first = ring[0];
+          if (first) {
+            const fg = enuToLngLat(first.x, first.y, origin);
+            flat.push(fg.lng, fg.lat, renderedHeight({ ...first, z: draftOutlineAlt }));
+            viewer.entities.add({
+              id: "ms-pending-circle-preview",
+              polyline: {
+                positions: Cesium.Cartesian3.fromDegreesArrayHeights(flat),
+                width: 2,
+                material: cssColor("--primary", 0.95),
+                depthFailMaterial: new Cesium.PolylineDashMaterialProperty({ color: cssColor("--primary", 0.95) }),
+                arcType: Cesium.ArcType.NONE,
+              },
+            });
+          }
+        }
       }
     }
 
@@ -265,8 +274,11 @@ export function syncDraftOverlay(
       draftPoints.length === 1 &&
       cursor
     ) {
-      const radius = Math.hypot(cursor.x - draftPoints[0].x, cursor.y - draftPoints[0].y);
-      if (radius >= 0.5) ring = circleFootprint(draftPoints[0], radius);
+      const center = draftPoints[0];
+      if (center) {
+        const radius = Math.hypot(cursor.x - center.x, cursor.y - center.y);
+        if (radius >= 0.5) ring = circleFootprint(center, radius);
+      }
     }
     if (ring.length >= 3) {
       const ringCenter = ring.reduce(

@@ -106,16 +106,18 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
           const dx = next ? next.x - waypoint.x : prior ? waypoint.x - prior.x : 0;
           const dy = next ? next.y - waypoint.y : prior ? waypoint.y - prior.y : 1;
           const length = Math.max(0.001, Math.hypot(dx, dy));
-          const gimbalAngles = resolveFirstCaptureGimbalAngles(currentMission, waypoint)!;
-          const groundEnu = projectMockReconFootprintToGround(
-            waypoint,
-            { x: dx / length, y: dy / length },
-            gimbalAngles.pitch,
-            0,
-            { rollDeg: gimbalAngles.roll, yawDeg: gimbalAngles.yaw },
-            resolveDroneCameraProfile(currentMission.droneId, currentMission.vehicle),
-          );
-          if (groundEnu) {
+          const gimbalAngles = resolveFirstCaptureGimbalAngles(currentMission, waypoint);
+          const groundEnu = gimbalAngles
+            ? projectMockReconFootprintToGround(
+                waypoint,
+                { x: dx / length, y: dy / length },
+                gimbalAngles.pitch,
+                0,
+                { rollDeg: gimbalAngles.roll, yawDeg: gimbalAngles.yaw },
+                resolveDroneCameraProfile(currentMission.droneId, currentMission.vehicle),
+              )
+            : null;
+          if (groundEnu && groundEnu.length >= 3) {
             const ground = groundEnu.map((point) => {
               const geo = enuToLngLat(point.x, point.y, missionOrigin(missionRef.current));
               return Cesium.Cartesian3.fromDegrees(
@@ -138,6 +140,8 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
             );
             const scanColor = Cesium.Color.fromCssColorString("#ea4335");
             ground.forEach((corner, cornerIndex) => {
+              const nextCorner = ground[(cornerIndex + 1) % ground.length];
+              if (!nextCorner) return;
               viewer.entities.add({
                 id: `ms-preview-scan-ray-${cornerIndex}`,
                 polyline: {
@@ -150,21 +154,24 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
               viewer.entities.add({
                 id: `ms-preview-scan-face-${cornerIndex}`,
                 polygon: {
-                  hierarchy: new Cesium.PolygonHierarchy([origin, corner, ground[(cornerIndex + 1) % ground.length]]),
+                  hierarchy: new Cesium.PolygonHierarchy([origin, corner, nextCorner]),
                   perPositionHeight: true,
                   material: scanColor.withAlpha(0.2),
                 },
               });
             });
-            viewer.entities.add({
-              id: "ms-preview-scan-ground-outline",
-              polyline: {
-                positions: [...ground, ground[0]],
-                width: 3,
-                material: scanColor,
-                arcType: Cesium.ArcType.NONE,
-              },
-            });
+            const firstGround = ground[0];
+            if (firstGround) {
+              viewer.entities.add({
+                id: "ms-preview-scan-ground-outline",
+                polyline: {
+                  positions: [...ground, firstGround],
+                  width: 3,
+                  material: scanColor,
+                  arcType: Cesium.ArcType.NONE,
+                },
+              });
+            }
             viewer.entities.add({
               id: "ms-preview-scan-ground-fill",
               polygon: {
@@ -226,7 +233,9 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
       const route = getMissionRoutes(missionRef.current)[0];
       const waypoints = route ? getMissionRouteWaypoints(missionRef.current, route.id) : [];
       if (waypoints.length > 1) {
-        heading = Math.atan2(waypoints[1].x - waypoints[0].x, waypoints[1].y - waypoints[0].y);
+        const first = waypoints[0];
+        const second = waypoints[1];
+        if (first && second) heading = Math.atan2(second.x - first.x, second.y - first.y);
       }
     }
     if (!position) return;

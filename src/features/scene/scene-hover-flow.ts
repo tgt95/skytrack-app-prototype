@@ -92,7 +92,7 @@ export function createHoverFlow(deps: HoverFlowDeps): (movement: { endPosition: 
           // Use the same ellipsoid → ENU coordinates as placed points.
           // This avoids viewport/canvas origin differences in Cesium's
           // worldToWindowCoordinates across device scale factors.
-          nearStart = Math.hypot(point.x - first.x, point.y - first.y) <= 2;
+          if (first) nearStart = Math.hypot(point.x - first.x, point.y - first.y) <= 2;
         }
         pickRef.current.onDraftHover(point, nearStart);
       } else {

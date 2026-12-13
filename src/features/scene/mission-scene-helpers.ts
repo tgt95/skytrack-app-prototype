@@ -78,7 +78,7 @@ export function getSelectedPhotoId(
 export function waypointId(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const m = /^ms-wp-(.+)$/.exec(raw);
-  return m ? m[1] : null;
+  return m?.[1] ?? null;
 }
 
 export const WAYPOINT_GROUND_GUIDE_ID = "ms-waypoint-ground-guide";
@@ -101,16 +101,17 @@ export function photoWaypointId(raw: unknown): string | null {
     if (raw.startsWith(prefix)) return raw.slice(prefix.length);
   }
   const indexedEntity = /^ms-photo-(?:face|focus-ray|focus-face)-(.+)-\d+$/.exec(raw);
-  if (indexedEntity) return indexedEntity[1];
+  if (indexedEntity?.[1]) return indexedEntity[1];
   const groundProjection = /^ms-photo-focus-(?:ground|cap|axis|arrow)-(.+)$/.exec(raw);
-  return groundProjection ? groundProjection[1] : null;
+  return groundProjection?.[1] ?? null;
 }
 
 export function zoneId(raw: unknown): { kind: "area" | "avoid"; id: string } | null {
   if (typeof raw !== "string") return null;
   const m = /^ms-(area|avoid)-(.+)$/.exec(raw);
-  if (!m) return null;
-  return { kind: m[1] as "area" | "avoid", id: m[2] };
+  const [, kind, id] = m ?? [];
+  if (!id || (kind !== "area" && kind !== "avoid")) return null;
+  return { kind, id };
 }
 
 export function avoidHandleId(raw: unknown): string | null {

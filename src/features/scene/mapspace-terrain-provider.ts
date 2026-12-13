@@ -40,8 +40,15 @@ function sampleHeight(
   const columnWeight = column - column0;
   const rowWeight = row - row0;
   const at = (sampleRow: number, sampleColumn: number) => layer.elevationsM[sampleRow * layer.gridSize + sampleColumn];
-  const northHeight = at(row0, column0) * (1 - columnWeight) + at(row0, column1) * columnWeight;
-  const southHeight = at(row1, column0) * (1 - columnWeight) + at(row1, column1) * columnWeight;
+  const northWest = at(row0, column0);
+  const northEast = at(row0, column1);
+  const southWest = at(row1, column0);
+  const southEast = at(row1, column1);
+  if (northWest === undefined || northEast === undefined || southWest === undefined || southEast === undefined) {
+    return layer.baseElevationM;
+  }
+  const northHeight = northWest * (1 - columnWeight) + northEast * columnWeight;
+  const southHeight = southWest * (1 - columnWeight) + southEast * columnWeight;
   const relativeHeight = northHeight * (1 - rowWeight) + southHeight * rowWeight;
   const metersPerDegreeLongitude = 111_320 * Math.cos((latitude * Math.PI) / 180);
   const edgeDistanceM = Math.min(
