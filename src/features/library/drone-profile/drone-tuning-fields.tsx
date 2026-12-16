@@ -16,17 +16,6 @@ import {
   type DronePidGains,
 } from "@/domain/drone-tuning";
 
-function TuningCard({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <Card as="section">
-      <CardHeader>
-        <CardTitle size="h2">{title}</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">{children}</CardContent>
-    </Card>
-  );
-}
-
 function GainField({
   field,
   value,
@@ -87,38 +76,20 @@ export function DroneManualPidFields({
 
   return (
     <div className="flex flex-col gap-4">
-      <TuningCard title="Manual PID settings · Custom">
-        <p className="m-0 text-muted-foreground text-sm">
-          Changes apply with Update &amp; restart. Initial estimates are starting values, not flight-tested gains.
-        </p>
-        <h3 className="m-0 text-base font-semibold">Manual PID settings · Basic (12 gains)</h3>
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          {DRONE_RATE_PID_GROUPS.map((group) => (
-            <div key={group.label} className="flex flex-col gap-4 p-4 bg-muted rounded-(--radius)">
-              <div className="text-base font-medium text-foreground">{group.label}</div>
-              <div className="grid grid-cols-2 gap-3">
-                {group.fields.map((field) => (
-                  <GainField key={field.key} field={field} value={gains[field.key]} onChange={patchGain} />
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-        <FieldRoot orientation="vertical" className="flex flex-col gap-2">
-          <FieldLabel className="flex items-center gap-2 font-normal">
-            <CheckboxRoot checked={advanced} onCheckedChange={setAdvanced} />
-            Advanced — 20 gains
-          </FieldLabel>
+      <Card as="section">
+        <CardHeader>
+          <CardTitle size="h2">Manual PID settings · Custom</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
           <p className="m-0 text-muted-foreground text-sm">
-            Basic 12 + Position / Velocity 8. Hiding this table keeps saved gains.
+            Changes apply with Update &amp; restart. Initial estimates are starting values, not flight-tested gains.
           </p>
-        </FieldRoot>
-        {advanced && (
+          <h3 className="m-0 text-base font-semibold">Manual PID settings · Basic (12 gains)</h3>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            {DRONE_POSITION_VELOCITY_PID_GROUPS.map((group) => (
-              <div key={group.label} className="flex flex-col gap-4 p-4 bg-muted rounded-(--radius)">
+            {DRONE_RATE_PID_GROUPS.map((group) => (
+              <div key={group.label} className="flex flex-col gap-4 p-4 bg-card-nested rounded-(--radius)">
                 <div className="text-base font-medium text-foreground">{group.label}</div>
-                <div className="grid grid-cols-1 gap-3">
+                <div className="grid grid-cols-2 gap-3">
                   {group.fields.map((field) => (
                     <GainField key={field.key} field={field} value={gains[field.key]} onChange={patchGain} />
                   ))}
@@ -126,19 +97,42 @@ export function DroneManualPidFields({
               </div>
             ))}
           </div>
-        )}
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" onClick={resetOuter}>
-            Reset Position / Velocity to defaults
-          </Button>
-          <Button type="button" variant="outline" onClick={useInitialEstimate}>
-            Use initial PID estimate
-          </Button>
-          <Button type="button" variant="outline" onClick={() => onChange({ ...DEFAULT_DRONE_PID_GAINS_RESET })}>
-            Reset PID to defaults
-          </Button>
-        </div>
-      </TuningCard>
+          <FieldRoot orientation="vertical" className="flex flex-col gap-2">
+            <FieldLabel className="flex items-center gap-2 font-normal">
+              <CheckboxRoot checked={advanced} onCheckedChange={setAdvanced} />
+              Advanced — 20 gains
+            </FieldLabel>
+            <p className="m-0 text-muted-foreground text-sm">
+              Basic 12 + Position / Velocity 8. Hiding this table keeps saved gains.
+            </p>
+          </FieldRoot>
+          {advanced && (
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+              {DRONE_POSITION_VELOCITY_PID_GROUPS.map((group) => (
+                <div key={group.label} className="flex flex-col gap-4 p-4 bg-card-nested rounded-(--radius)">
+                  <div className="text-base font-medium text-foreground">{group.label}</div>
+                  <div className="grid grid-cols-1 gap-3">
+                    {group.fields.map((field) => (
+                      <GainField key={field.key} field={field} value={gains[field.key]} onChange={patchGain} />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="outline" onClick={resetOuter}>
+              Reset Position / Velocity to defaults
+            </Button>
+            <Button type="button" variant="outline" onClick={useInitialEstimate}>
+              Use initial PID estimate
+            </Button>
+            <Button type="button" variant="outline" onClick={() => onChange({ ...DEFAULT_DRONE_PID_GAINS_RESET })}>
+              Reset PID to defaults
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
@@ -174,64 +168,69 @@ export function DroneFlightTuningFields({ currentStep }: { currentStep: number }
           orientation="horizontal"
         />
       </div>
-      <TuningCard title="Flight tuning">
-        <p className="m-0 font-medium">Land and disarm · Wind off · Clear test area.</p>
-        <FieldRoot orientation="vertical" className="flex flex-col gap-2">
-          <FieldLabel className="flex items-center gap-2 font-normal">
-            <CheckboxRoot checked={consent} onCheckedChange={setConsent} />
-            Allow automatic test takeoffs and landings
-          </FieldLabel>
-        </FieldRoot>
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" disabled>
-            Find stable initial PID
-          </Button>
-          <Button type="button" variant="outline" disabled>
-            Run PX4 Autotune
-          </Button>
-          <Button type="button" variant="outline" disabled>
-            Position &amp; Velocity tuning
-          </Button>
-        </div>
-        <p className="m-0 text-muted-foreground text-sm" role="status">
-          Save the drone and open it in a running simulation to run these tests.
-        </p>
-        <Collapsible className="w-full border-t border-border pt-3">
-          <CollapsibleTrigger className="group flex w-full cursor-pointer items-center justify-between gap-2 text-left font-medium">
-            Test details and pass criteria
-            <CaretRightIcon
-              aria-hidden="true"
-              className="size-4 shrink-0 transition-transform group-data-panel-open:rotate-90"
-            />
-          </CollapsibleTrigger>
-          <CollapsiblePanel className="gap-4 pt-3">
-            <p className="m-0 text-muted-foreground text-sm">
-              Requires stable hover. Tests use short X/Y/Z movements; keep at least 3 m clear space horizontally and 1 m
-              above hover.
-            </p>
-            <div>
-              <h3 className="mb-2 mt-0 text-sm font-medium">Hover pass criteria</h3>
-              <p className="mb-3 mt-0 text-muted-foreground text-sm">
-                Simulator screening criteria only; passing does not certify real-flight safety.
+      <Card as="section">
+        <CardHeader>
+          <CardTitle size="h2">Flight tuning</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <p className="m-0 font-medium">Land and disarm · Wind off · Clear test area.</p>
+          <FieldRoot orientation="vertical" className="flex flex-col gap-2">
+            <FieldLabel className="flex items-center gap-2 font-normal">
+              <CheckboxRoot checked={consent} onCheckedChange={setConsent} />
+              Allow automatic test takeoffs and landings
+            </FieldLabel>
+          </FieldRoot>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="outline" disabled>
+              Find stable initial PID
+            </Button>
+            <Button type="button" variant="outline" disabled>
+              Run PX4 Autotune
+            </Button>
+            <Button type="button" variant="outline" disabled>
+              Position &amp; Velocity tuning
+            </Button>
+          </div>
+          <p className="m-0 text-muted-foreground text-sm" role="status">
+            Save the drone and open it in a running simulation to run these tests.
+          </p>
+          <Collapsible className="w-full border-t border-border pt-3">
+            <CollapsibleTrigger className="group flex w-full cursor-pointer items-center justify-between gap-2 text-left font-medium">
+              Test details and pass criteria
+              <CaretRightIcon
+                aria-hidden="true"
+                className="size-4 shrink-0 transition-transform group-data-panel-open:rotate-90"
+              />
+            </CollapsibleTrigger>
+            <CollapsiblePanel className="gap-4 pt-3">
+              <p className="m-0 text-muted-foreground text-sm">
+                Requires stable hover. Tests use short X/Y/Z movements; keep at least 3 m clear space horizontally and 1
+                m above hover.
               </p>
-              <dl className="m-0 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {FLIGHT_TUNING_THRESHOLDS.map((item) => (
-                  <div key={item.label} className="rounded-(--radius) bg-muted p-3">
-                    <dt className="text-muted-foreground text-xs">{item.label}</dt>
-                    <dd className="mb-0 mt-1 text-sm font-medium">{item.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-            <div className="border-t border-border pt-3">
-              <h3 className="mb-1 mt-0 text-sm font-medium">Trial results</h3>
-              <p className="m-0 text-muted-foreground text-sm" role="status">
-                No tuning runs yet. Run a test in a running simulation to see trial measurements here.
-              </p>
-            </div>
-          </CollapsiblePanel>
-        </Collapsible>
-      </TuningCard>
+              <div>
+                <h3 className="mb-2 mt-0 text-sm font-medium">Hover pass criteria</h3>
+                <p className="mb-3 mt-0 text-muted-foreground text-sm">
+                  Simulator screening criteria only; passing does not certify real-flight safety.
+                </p>
+                <dl className="m-0 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  {FLIGHT_TUNING_THRESHOLDS.map((item) => (
+                    <div key={item.label} className="rounded-(--radius) bg-card-nested p-3">
+                      <dt className="text-muted-foreground text-xs">{item.label}</dt>
+                      <dd className="mb-0 mt-1 text-sm font-medium">{item.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+              <div className="border-t border-border pt-3">
+                <h3 className="mb-1 mt-0 text-sm font-medium">Trial results</h3>
+                <p className="m-0 text-muted-foreground text-sm" role="status">
+                  No tuning runs yet. Run a test in a running simulation to see trial measurements here.
+                </p>
+              </div>
+            </CollapsiblePanel>
+          </Collapsible>
+        </CardContent>
+      </Card>
     </div>
   );
 }

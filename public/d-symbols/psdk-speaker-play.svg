@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 40 40">
+  <g style="mix-blend-mode:passthrough">
+    <circle cx="20" cy="20" stroke="#FFF" r="19.5" style="mix-blend-mode:passthrough"/>
+    <circle cx="20" cy="20" fill="#1890FF" r="18" style="mix-blend-mode:passthrough"/>
+    <g style="mix-blend-mode:passthrough">
+      <rect x="12" y="12" width="16" height="16" rx="0" fill="none" style="mix-blend-mode:passthrough"/>
+      <path d="M12 18.4c0-.22.18-.4.4-.4h2.2c.22 0 .4.18.4.4v3.2a.4.4 0 0 1-.4.4h-2.2a.4.4 0 0 1-.4-.4v-3.2z" fill="#FFF" style="mix-blend-mode:passthrough"/>
+      <path d="M18 28.751a.4.4 0 0 1 .378-.296l4.347-.089-.185 2.69-4.663.143a.4.4 0 0 1-.398-.503l.52-1.945z" fill="#FFF" transform="rotate(-105 17.465 28.366)" style="mix-blend-mode:passthrough"/>
+      <path d="M15.5 18.12v3.76l9.5 2.11V16.01l-9.5 2.11zm-1.193-1.194a.4.4 0 0 0-.307.39v5.368a.4.4 0 0 0 .307.39l11.7 2.807a.4.4 0 0 0 .493-.389V14.507a.4.4 0 0 0-.493-.389l-11.7 2.808z" fill-rule="evenodd" fill="#FFF" style="mix-blend-mode:passthrough"/>
+    </g>
+  </g>
+</svg>

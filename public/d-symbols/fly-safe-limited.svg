@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="fly-safe-limited_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#fly-safe-limited_a)">
+    <path d="M23 4H1v17h22V4zM3 19V6h18v13H3zM19.4 9h-7v1.7h7V9zm-1.5 3.5h-5.5v1.7h5.5v-1.7z" fill-rule="evenodd"/>
+    <path d="M11.875 16.971 7.937 8 4 16.971l.025.029 3.912-1.839L11.85 17l.025-.029zm-3.712-2.784v-3.374l1.962 4.387-1.962-1.012z" fill-rule="evenodd"/>
+  </g>
+</svg>

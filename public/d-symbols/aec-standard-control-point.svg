@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 20 20">
+  <defs>
+    <clipPath id="aec-standard-control-point_a">
+      <rect width="20" height="20" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#aec-standard-control-point_a)">
+    <path d="M16 5v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1m-1.5.5L10 10 5.5 5.5v9L10 10l4.5 4.5v-9z" fill-rule="evenodd" fill="#FFF"/>
+    <path d="m16 4-6 6-6-6v12l6-6 6 6V4z" fill-rule="evenodd" fill="#E41F29"/>
+  </g>
+</svg>

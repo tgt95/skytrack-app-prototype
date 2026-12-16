@@ -12,12 +12,18 @@ export type WorldGroundCandidate = {
   offsetZ: number;
 };
 export type WorldRevisionParams = {
+  groundOffsetX?: number;
+  groundOffsetY?: number;
   groundOffsetZ: number;
+  groundRollDeg?: number;
   groundTiltDeg: number;
+  groundYawDeg?: number;
   selectedCandidateId?: string;
   spawnM: WorldVec3;
   spawnHasCollision: boolean;
   scale: number;
+  scalePointsM?: WorldVec3[];
+  scaleRealDistanceM?: number;
   bboxM: WorldVec3;
   geo?: WorldGeoOrigin;
   flatGroundCollisionOnly: boolean;
@@ -30,11 +36,16 @@ export type WorldRevision = {
   params: WorldRevisionParams;
 };
 export function worldTransformFromRevision(
-  params: Pick<WorldRevisionParams, "groundOffsetZ" | "groundTiltDeg" | "scale" | "geo">,
+  params: Pick<WorldRevisionParams, "groundOffsetZ" | "groundTiltDeg" | "scale" | "geo"> &
+    Partial<Pick<WorldRevisionParams, "groundOffsetX" | "groundOffsetY" | "groundRollDeg" | "groundYawDeg">>,
 ) {
   return {
+    groundOffsetX: params.groundOffsetX ?? 0,
+    groundOffsetY: params.groundOffsetY ?? 0,
     groundOffsetZ: params.groundOffsetZ,
+    groundRollDeg: params.groundRollDeg ?? 0,
     groundTiltDeg: params.groundTiltDeg,
+    groundYawDeg: params.groundYawDeg ?? 0,
     scale: params.scale,
     northDeg: params.geo?.northDeg ?? 0,
   };
@@ -159,11 +170,19 @@ export function normalizeWorldRevisionParams(
 ): WorldRevisionParams {
   const base = { x: 0, y: 0, z: 0 };
   const normalized: WorldRevisionParams = {
+    groundOffsetX: finite(params?.groundOffsetX ?? NaN, 0),
+    groundOffsetY: finite(params?.groundOffsetY ?? NaN, 0),
     groundOffsetZ: finite(params?.groundOffsetZ ?? NaN, 0),
+    groundRollDeg: finite(params?.groundRollDeg ?? NaN, 0),
     groundTiltDeg: finite(params?.groundTiltDeg ?? NaN, 0),
+    groundYawDeg: finite(params?.groundYawDeg ?? NaN, 0),
     spawnM: normalizeVec3(params?.spawnM, base),
     spawnHasCollision: params?.spawnHasCollision === true,
     scale: Math.max(0.000001, finite(params?.scale ?? NaN, 1)),
+    scalePointsM: Array.isArray(params?.scalePointsM)
+      ? params.scalePointsM.slice(0, 2).map((point) => normalizeVec3(point, base))
+      : undefined,
+    scaleRealDistanceM: finite(params?.scaleRealDistanceM ?? NaN, 15.2),
     bboxM: normalizeVec3(params?.bboxM, bboxM),
     flatGroundCollisionOnly: params?.flatGroundCollisionOnly === true,
   };

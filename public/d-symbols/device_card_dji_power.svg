@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="device_card_dji_power_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#device_card_dji_power_a)">
+    <path d="M1 13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v10zm1.2-9.8v1.7h11.6V3.2H2.2zm11.6 9.6H2.2V6.1h11.6v6.7zM7.491 9.929H6L8.491 6.5v2.571H10L7.491 12.5V9.929z" fill-rule="evenodd" fill-opacity=".7"/>
+  </g>
+</svg>

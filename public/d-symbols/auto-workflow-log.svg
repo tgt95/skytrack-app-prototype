@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="auto-workflow-log_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#auto-workflow-log_a)">
+    <rect x="1.5" y="1.625" width="5.2" height="3.2" rx="1.05"/>
+    <rect x="5.4" y="6.4" width="5.2" height="3.2" rx="1.05"/>
+    <rect x="9.3" y="11.176" width="5.2" height="3.2" rx="1.05"/>
+    <path d="m8.769 12.775-2-1.5v3l2-1.5zM7.108 3.125l2-1.5v3l-2-1.5z"/>
+    <path d="M3.9 13.35h3.6v-1.1H3.9q-.766 0-1.308-.542T2.05 10.4q0-.766.542-1.308T3.9 8.55h.713v-1.1H3.9q-1.222 0-2.086.864Q.95 9.178.95 10.4t.864 2.086q.864.864 2.086.864zM12.1 2.575H8.5v1.1h3.6q.766 0 1.308.541.542.542.542 1.309 0 .766-.542 1.308t-1.308.542h-.713v1.1h.713q1.222 0 2.086-.864.864-.864.864-2.086t-.864-2.086q-.864-.864-2.086-.864z" fill-rule="evenodd"/>
+  </g>
+</svg>

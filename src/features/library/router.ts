@@ -7,7 +7,7 @@ export type WorldRouteView =
   | {
       mode: "edit";
       worldId: string;
-      step?: "ground" | "spawn" | "scale" | "location" | "preview";
+      step?: "overview" | "ground" | "scale" | "location" | "spawn" | "preview";
     }
   | { mode: "reconstruct"; worldId: string };
 

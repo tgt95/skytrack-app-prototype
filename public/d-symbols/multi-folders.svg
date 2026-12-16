@@ -1,0 +1,79 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 91.276 80.804">
+  <defs>
+    <filter id="multi-folders_a" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB" x="-14.161" y="-14.161" width="86.375" height="74.609">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+      <feOffset/>
+      <feGaussianBlur stdDeviation="3.54"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.10000000149011612 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+    <filter id="multi-folders_b" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB" x="-7.714" y="-7.714" width="73.48" height="53.588">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+      <feOffset/>
+      <feGaussianBlur stdDeviation="1.929"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.30000001192092896 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+    <filter id="multi-folders_c" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB" x="-14.161" y="-14.161" width="86.375" height="74.609">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+      <feOffset/>
+      <feGaussianBlur stdDeviation="3.54"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.10000000149011612 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+    <filter id="multi-folders_d" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB" x="-7.714" y="-7.714" width="73.48" height="53.588">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+      <feOffset/>
+      <feGaussianBlur stdDeviation="1.929"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.30000001192092896 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+    <filter id="multi-folders_e" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB" x="-25.714" y="-25.714" width="104.134" height="93.451">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+      <feOffset/>
+      <feGaussianBlur stdDeviation="6.429"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.6000000238418579 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+    <filter id="multi-folders_f" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB" x="-7.714" y="-7.714" width="68.134" height="50.073">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+      <feOffset/>
+      <feGaussianBlur stdDeviation="1.929"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.30000001192092896 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+  </defs>
+  <g filter="url(#multi-folders_a)" transform="rotate(-6.662 14.143 18.516)">
+    <path d="M14.143 25.406v-4.33a2.557 2.557 0 0 1 2.56-2.56H36.59a2.55 2.55 0 0 1 2.45 1.823l.843 2.794H69.64c1.413 0 2.556 1.016 2.556 2.273V62.53c0 1.252-1.149 2.273-2.556 2.273h-52.94c-1.413 0-2.556-1.016-2.556-2.273V25.406z" fill-rule="evenodd" fill="#FFE9B4"/>
+  </g>
+  <g filter="url(#multi-folders_b)" transform="rotate(-6.662 14.143 18.516)">
+    <path d="M69.639 64.803h-52.94a2.554 2.554 0 0 1-2.556-2.557V29.2a2.554 2.554 0 0 1 2.557-2.557h52.939a2.554 2.554 0 0 1 2.556 2.557v33.046a2.563 2.563 0 0 1-2.556 2.557z" fill="#FFCA28"/>
+  </g>
+  <g filter="url(#multi-folders_c)" transform="rotate(6.575 19.473 11.822)">
+    <path d="M19.473 27.424V14.38a2.557 2.557 0 0 1 2.559-2.56h19.887a2.55 2.55 0 0 1 2.45 1.823l.843 2.794h29.756c1.414 0 2.556 1.016 2.556 2.273v37.123c0 1.252-1.149 2.274-2.556 2.274H22.029c-1.414 0-2.556-1.016-2.556-2.274v-28.41z" fill-rule="evenodd" fill="#FFE9B4"/>
+  </g>
+  <g filter="url(#multi-folders_d)" transform="rotate(6.575 19.473 11.822)">
+    <path d="M74.968 58.108H22.03a2.554 2.554 0 0 1-2.557-2.557V22.506a2.554 2.554 0 0 1 2.557-2.557h52.938a2.554 2.554 0 0 1 2.557 2.557V55.55a2.563 2.563 0 0 1-2.557 2.557z" fill="#FFCA28"/>
+  </g>
+  <g>
+    <g filter="url(#multi-folders_e)">
+      <path d="M19.286 25.75v-3.93a2.321 2.321 0 0 1 2.323-2.324h18.056c1.027 0 1.93.669 2.224 1.654l.766 2.536H69.67c1.283 0 2.32.923 2.32 2.064v33.704c0 1.136-1.043 2.064-2.32 2.064H21.607c-1.284 0-2.321-.923-2.321-2.064V25.75z" fill-rule="evenodd" fill="#FFE9B4"/>
+    </g>
+    <g filter="url(#multi-folders_f)">
+      <path d="M69.67 61.518H21.607a2.319 2.319 0 0 1-2.321-2.321V29.195a2.319 2.319 0 0 1 2.32-2.321H69.67a2.319 2.319 0 0 1 2.32 2.32v30.003a2.327 2.327 0 0 1-2.32 2.321z" fill="#FFCA28"/>
+    </g>
+  </g>
+</svg>

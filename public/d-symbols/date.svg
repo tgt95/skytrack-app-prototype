@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <path d="m3.474 0-.001 2h7.012V0h1.5v2H13.5v12H.5V2h1.473V0h1.5zM12 6.559H2V12.5h10V6.559zm-1.762 2.674v1.5H4.062v-1.5h6.176zM12 3.5H2v1.559h10V3.5z" id="date_a"/>
+  </defs>
+  <g transform="translate(1 1)" fill-rule="evenodd">
+    <mask id="date_b">
+      <use xlink:href="#date_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#date_a"/>
+    <g mask="url(#date_b)">
+      <path d="M-27-28h68v68h-68z"/>
+    </g>
+  </g>
+</svg>

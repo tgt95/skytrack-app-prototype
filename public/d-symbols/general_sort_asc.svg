@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="general_sort_asc_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#general_sort_asc_a)">
+    <path d="M3.5 9h9L8 14 3.5 9z" fill-opacity=".5"/>
+    <path d="m8 2 4.5 5h-9L8 2z"/>
+  </g>
+</svg>

@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <path d="M19 6.85a2.65 2.65 0 0 1 .168 5.295L19 12.15H9a1.35 1.35 0 0 0-.13 2.694l.13.006h10a2.65 2.65 0 0 1 .168 5.295L19 20.15H7v-1.3h12a1.35 1.35 0 0 0 .13-2.694L19 16.15H9a2.65 2.65 0 0 1-.168-5.295L9 10.85h10a1.35 1.35 0 0 0 .13-2.694L19 8.15h-7v-1.3h7zM3.14 4l.046.01 7.748 3.142c.073.03.086.121.037.171l-.037.025-7.748 3.142A.135.135 0 0 1 3 10.367l.008-.046L4.11 7.263l.002-.013-.002-.013L3.008 4.18a.134.134 0 0 1 .088-.173L3.14 4zm5.388 3.49H4.8l-.02.006-.013.017-.65 1.702a.037.037 0 0 0 .026.049l.02-.003 4.38-1.701c.037-.016.026-.07-.014-.07z" id="wayline-mapping_a"/>
+  </defs>
+  <g fill-rule="evenodd">
+    <mask id="wayline-mapping_b">
+      <use xlink:href="#wayline-mapping_a"/>
+    </mask>
+    <use xlink:href="#wayline-mapping_a"/>
+    <g mask="url(#wayline-mapping_b)">
+      <path d="M-21-21h68v68h-68z"/>
+    </g>
+  </g>
+</svg>

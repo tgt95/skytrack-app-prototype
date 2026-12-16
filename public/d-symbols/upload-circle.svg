@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <g style="mix-blend-mode:passthrough">
+    <circle cx="8" cy="8" stroke="#FFF" stroke-width="1.5" r="7.25" style="mix-blend-mode:passthrough"/>
+    <path d="M8.534 8h1.513v4.911H8.534v-2.397l-4.061 4.062-.973-.973 4.09-4.09H5.066V8h3.468z" fill-rule="evenodd" transform="rotate(-45 3.5 8)" style="mix-blend-mode:passthrough"/>
+  </g>
+</svg>

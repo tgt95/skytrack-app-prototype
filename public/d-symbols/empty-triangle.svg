@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="empty-triangle_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#empty-triangle_a)">
+    <path d="M4.5 14.096V1.904L14.077 8 4.5 14.096zM6 11.35 11.27 8 6 4.65v6.7z" style="mix-blend-mode:passthrough"/>
+  </g>
+</svg>

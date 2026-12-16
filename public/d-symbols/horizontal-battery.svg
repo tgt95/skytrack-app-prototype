@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <mask id="horizontal-battery_a" style="mask-type:alpha" maskUnits="objectBoundingBox">
+      <path d="M39.4 1.5h-6.466v1.617H29.7V22.52h12.934V3.117h-3.233V1.5zm1.434 3.416h-9.335v15.802h9.335V4.916z" fill-rule="evenodd"/>
+    </mask>
+  </defs>
+  <path d="M22.5 15.4V8.935h-1.617V5.7H1.48v12.934h19.402v-3.233H22.5zm-3.416 1.434V7.499H3.282v9.335h15.802z" fill-rule="evenodd"/>
+</svg>

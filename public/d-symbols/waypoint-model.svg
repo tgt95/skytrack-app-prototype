@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 25.857 24">
+  <defs>
+    <filter id="waypoint-model_a" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB" x="-.222" y="-.19" width="1.444" height="1.381">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+      <feOffset/>
+      <feGaussianBlur stdDeviation=".952"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+  </defs>
+  <g transform="matrix(0 1 1 0 -.571 .571)" filter="url(#waypoint-model_a)">
+    <path d="M11.429 23.429c4.733 0 8.571-3.582 8.571-8a7.6 7.6 0 0 0-1.516-4.545q-1.547-2.087-7.055-7.455Q5.91 8.8 4.365 10.895a7.6 7.6 0 0 0-1.508 4.534c0 4.418 3.838 8 8.572 8z" fill-rule="evenodd"/>
+  </g>
+</svg>

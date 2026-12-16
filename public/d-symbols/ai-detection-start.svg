@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient x1=".251" y1=".118" x2=".882" y2=".918" id="ai-detection-start_a">
+      <stop offset="0%" stop-color="#E889F1"/>
+      <stop offset="100%" stop-color="#8064FE"/>
+    </linearGradient>
+  </defs>
+  <path d="M2.625 5.25v5.25h2.25V5.25q0-.375.375-.375h5.25v-2.25H5.25q-1.087 0-1.856.769-.769.769-.769 1.856zm18.75 0v5.25h-2.25V5.25q0-.375-.375-.375H13.5v-2.25h5.25q1.087 0 1.856.769.769.769.769 1.856zm-7.577 7.018 7.5 4.821-7.5 4.822v-9.643zM2.625 18.75V13.5h2.25v5.25q0 .375.375.375h5.25v2.25H5.25q-1.087 0-1.856-.769-.769-.769-.769-1.856z" fill-rule="evenodd" fill="url(#ai-detection-start_a)"/>
+</svg>

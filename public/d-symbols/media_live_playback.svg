@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 52 52">
+  <defs>
+    <filter id="media_live_playback_a" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+      <feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+      <feOffset/>
+      <feGaussianBlur stdDeviation="1"/>
+      <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.10000000149011612 0"/>
+      <feBlend in2="shape" result="effect1_innerShadow"/>
+    </filter>
+  </defs>
+  <g filter="url(#media_live_playback_a)">
+    <path d="M41.442 25.381c0-8.698-7.051-15.75-15.75-15.75-8.698 0-15.75 7.052-15.75 15.75 0 8.699 7.052 15.75 15.75 15.75h15.75v-3.375l-6.01.003a15.722 15.722 0 0 0 6.01-12.378zm-15.75-4.5a3.938 3.938 0 1 0 0-7.875 3.938 3.938 0 0 0 0 7.875zm-7.875 7.875a3.938 3.938 0 1 0 0-7.875 3.938 3.938 0 0 0 0 7.875zm15.75 0a3.937 3.937 0 1 0 0-7.875 3.937 3.937 0 0 0 0 7.875zm-7.875 7.875a3.937 3.937 0 1 0 0-7.875 3.937 3.937 0 0 0 0 7.875z" fill-rule="evenodd"/>
+  </g>
+</svg>

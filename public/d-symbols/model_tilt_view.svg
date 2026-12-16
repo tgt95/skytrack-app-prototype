@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <g fill="none" fill-rule="evenodd">
+    <path d="M0 0h24v24H0z"/>
+    <path d="M4 16.5V7l8 4 7-4v9.5L12 21l-8-4.5z" fill="#D8D8D8"/>
+    <path fill="#646464" d="m12 21 7-4.5V7l-7 4"/>
+    <path fill="#9B9B9B" d="M11.5 4 4 7l8 4 7-4z"/>
+    <path stroke="#212121" d="m4 7 7.5-3L19 7v9.5L12 21l-8-4.5z"/>
+  </g>
+</svg>

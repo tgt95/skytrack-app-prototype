@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="esim-config_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#esim-config_a)">
+    <path d="M3.75 1.25v21.5h6.5v-2h-4.5V3.25h8.086l4.414 4.414V13h2V6.836L14.664 1.25H3.75zm13 7V13h-1.5V9.75h-2.5V14h-4v2.75h1.5v1.5h-3v-10h9.5zm-8 1.5h2.5v2.75h-2.5V9.75zm5.425 5.676v-.676h-2.658v.676l.997-.001v1.38c0 .104.07.195.17.222l1.435.38v.44c0 .126.103.229.229.229h2.422a.228.228 0 0 0 .229-.229l-.001-.439 1.437-.381c.1-.027.17-.117.17-.221v-1.381h.996v-.675h-2.658v.676l.997-.001v.583h-4.763v-.583h.998zm-1.793 3.412v-.762h-.962v4.174h8.333v-4.174h-.962v.762l-.005.052a.229.229 0 0 1-.223.176H12.61l-.052-.006a.229.229 0 0 1-.176-.222z" fill-rule="evenodd" fill="#4E4E4E"/>
+  </g>
+</svg>

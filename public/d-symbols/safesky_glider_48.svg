@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 32 32">
+  <defs>
+    <clipPath id="safesky_glider_48_a">
+      <rect width="32" height="32" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#safesky_glider_48_a)">
+    <path d="M1.6 19.863v.627a.8.8 0 0 0 1.053.759l12.335-4.112a3.2 3.2 0 0 1 2.024 0l12.335 4.112a.8.8 0 0 0 1.053-.759v-.627a1.6 1.6 0 0 0-.469-1.132l-1.027-1.027a1.6 1.6 0 0 0-.225-.187L16.907 9.423a1.6 1.6 0 0 0-1.813 0L3.32 17.517a1.6 1.6 0 0 0-.225.187L2.07 18.73a1.6 1.6 0 0 0-.469 1.132z"/>
+    <rect x="11.2" y="20.8" width="9.6" height="2.4" rx=".4"/>
+  </g>
+</svg>

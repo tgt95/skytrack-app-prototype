@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 20 20">
+  <defs>
+    <clipPath id="flight_hms_a">
+      <rect width="20" height="20" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#flight_hms_a)">
+    <path d="M1.555 17.083 10 2.5l8.445 14.583H1.555zm2.153-1.25h12.584L10 5 3.708 15.833zM10 14.84q.286 0 .48-.194.193-.193.193-.48 0-.285-.193-.479-.194-.194-.48-.194t-.48.194q-.193.194-.193.48t.194.48q.193.193.48.193zm-.625-2.18h1.25V8.494h-1.25v4.166z" fill-opacity=".7"/>
+  </g>
+</svg>

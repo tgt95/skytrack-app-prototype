@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <path id="arrow_a" d="M0 6.678 6.693 0l6.72 6.705L12 8.12 6.692 2.825l-5.28 5.269z"/>
+  </defs>
+  <g transform="translate(1.294 3.587)" fill-rule="evenodd">
+    <mask id="arrow_b">
+      <use xlink:href="#arrow_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#arrow_a"/>
+    <g mask="url(#arrow_b)">
+      <path d="M-24.294-27.587h68v68h-68z"/>
+    </g>
+  </g>
+</svg>

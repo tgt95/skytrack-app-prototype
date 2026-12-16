@@ -106,84 +106,19 @@ function resolveSourceTarget(filePath, specifier, availableFiles) {
   return candidates.find((candidate) => availableFiles.has(candidate)) ?? null;
 }
 
-const layoutFeatureExceptions = new Map([
-  [
-    "src/ui/layout/header.tsx|@/features/library/library-types",
-    "Header consumes the library entry type for its tab contract.",
-  ],
-  ["src/ui/layout/footer.tsx|@/features/studio/use-studio-ui-state", "Footer consumes the studio shell state type."],
-  [
-    "src/ui/layout/page-layout.tsx|@/features/simulation/wind-visualization",
-    "Shell renders the simulation visualization mode.",
-  ],
-  [
-    "src/ui/layout/page-layout.tsx|@/features/search/use-address-search",
-    "Shell props carry the search feature hook contract.",
-  ],
-  ["src/ui/layout/page-layout.tsx|@/features/studio/studio-dialogs", "Shell owns studio dialog composition."],
-  ["src/ui/layout/page-layout.tsx|@/features/studio/studio-left-rail", "Shell owns studio left-rail composition."],
-  ["src/ui/layout/page-layout.tsx|@/features/studio/studio-map-overlays", "Shell owns studio map overlay composition."],
-  [
-    "src/ui/layout/page-layout.tsx|@/features/studio/studio-shell-inspector-host",
-    "Shell composes the feature inspector host.",
-  ],
-  [
-    "src/ui/layout/page-layout.tsx|@/features/studio/studio-shell-scene-viewport",
-    "Shell composes the feature scene viewport.",
-  ],
-  [
-    "src/ui/layout/page-layout.tsx|@/features/studio/use-dialog-focus-return",
-    "Shell coordinates dialog focus restoration.",
-  ],
-  [
-    "src/ui/layout/page-layout.tsx|@/features/studio/use-studio-document",
-    "Shell props carry the studio document contract.",
-  ],
-  [
-    "src/ui/layout/page-layout.tsx|@/features/studio/use-studio-ui-state",
-    "Shell props carry the studio UI state contract.",
-  ],
-  [
-    "src/ui/layout/page-layout.tsx|@/features/studio/use-drawing-session",
-    "Shell props carry the drawing session contract.",
-  ],
-  ["src/ui/layout/page-layout.tsx|@/features/studio/use-studio-routing", "Shell props carry the route state contract."],
-  [
-    "src/ui/layout/page-layout.tsx|@/features/studio/use-studio-simulation-model",
-    "Shell props carry the simulation model contract.",
-  ],
-  [
-    "src/ui/layout/page-layout.tsx|@/features/studio/use-studio-scene-session",
-    "Shell props carry the scene session contract.",
-  ],
-  [
-    "src/ui/layout/page-layout.tsx|@/features/studio/use-mission-commands",
-    "Shell props carry the mission command contract.",
-  ],
-  [
-    "src/ui/layout/page-layout.tsx|@/features/studio/use-studio-world-glb",
-    "Shell provides world model actions to scene composition.",
-  ],
-  [
-    "src/ui/layout/page-layout.tsx|@/features/studio/use-studio-actions",
-    "Shell props carry the studio action contract.",
-  ],
-  [
-    "src/ui/layout/page-layout.tsx|@/features/studio/use-studio-stage-actions",
-    "Shell props carry the stage action contract.",
-  ],
-  ["src/ui/layout/page-layout.tsx|@/features/simulation/simulation", "Shell renders simulation event details."],
-]);
-
 function layerViolations(filePath, sourceText) {
   if (!filePath.startsWith("src/ui/layout/")) return [];
   return extractModuleSpecifiers(filePath, sourceText).flatMap((specifier) => {
     const target = resolveRelativeModule(filePath, specifier);
-    if (!target?.startsWith("src/features/")) return [];
-    const key = `${filePath}|${specifier}`;
-    if (layoutFeatureExceptions.has(key)) return [];
+    if (target?.startsWith("src/features/")) {
+      return [
+        `${filePath}: layout import "${specifier}" reaches feature internals; compose feature entries from src/pages/`,
+      ];
+    }
+    const forbiddenLayer = ["src/pages/", "src/domain/"].find((layer) => target?.startsWith(layer));
+    if (!forbiddenLayer) return [];
     return [
-      `${filePath}: layout import "${specifier}" reaches feature internals; compose feature entries from src/pages/`,
+      `${filePath}: layout import "${specifier}" reaches forbidden ${forbiddenLayer} module; keep src/ui/layout/ neutral`,
     ];
   });
 }

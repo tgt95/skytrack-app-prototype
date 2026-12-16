@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <path d="M14.421 0v3.933L18.355 0v13.11L14.42 9.177v3.933H0V0h14.421zm-9.99 2.997v7.116l5.56-3.558-5.56-3.558z" id="video_a"/>
+  </defs>
+  <use xlink:href="#video_a" transform="translate(3 5)" fill-rule="evenodd"/>
+</svg>

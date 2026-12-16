@@ -2,7 +2,7 @@ import type { Dispatch, SetStateAction } from "react";
 import { Button } from "skytrack-ui/button";
 import { PageHeader } from "skytrack-ui/page-header";
 import { TabsList, TabsPanel, TabsTab } from "skytrack-ui/tabs";
-import { LibraryPageLayout } from "@/features/library/cards/library-presentation";
+import { ContentPageLayout } from "@/ui/layout/content-page-layout";
 import {
   getDronePayloads,
   withDronePayloads,
@@ -107,7 +107,7 @@ export function DroneProfileEditorLayout({
   onboardingRecordId: (prefix: string) => string;
 }) {
   return (
-    <LibraryPageLayout
+    <ContentPageLayout
       titleId="ms-drone-editor-title"
       sectionClassName="grid min-w-0 grid-cols-1 gap-0 bg-(--canvas) xl:grid-cols-[minmax(0,1fr)_minmax(24rem,0.8fr)] p-0!"
       header={
@@ -293,6 +293,6 @@ export function DroneProfileEditorLayout({
           glbRotationDegrees={appearanceGlbRotationDegrees}
         />
       </DroneArchetypeContext.Provider>
-    </LibraryPageLayout>
+    </ContentPageLayout>
   );
 }

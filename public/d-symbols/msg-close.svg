@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 20 20">
+  <defs>
+    <clipPath id="msg-close_a">
+      <path d="M0 0h20v20H0z"/>
+    </clipPath>
+  </defs>
+  <foreignObject x="0" y="0" width="20" height="20">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="backdrop-filter:blur(6.25px);-webkit-backdrop-filter:blur(6.25px);clip-path:url(#msg-close_a);height:100%;width:100%"/>
+  </foreignObject>
+  <rect width="20" height="20" rx="10" fill="#3E3E3E" fill-opacity=".5"/>
+  <rect x=".5" y=".5" width="19" height="19" rx="9.5" stroke-opacity=".15" stroke="#FFF"/>
+  <path d="M6.663 7.15a.125.125 0 0 0 0 .176L9.227 9.89l-2.674 2.673a.125.125 0 0 0 0 .177l.486.486a.125.125 0 0 0 .177 0l2.674-2.674 2.784 2.785a.125.125 0 0 0 .177 0l.486-.486a.125.125 0 0 0 0-.177L10.552 9.89l2.674-2.674a.125.125 0 0 0 0-.177l-.486-.486a.125.125 0 0 0-.177 0L9.89 9.227 7.326 6.663a.125.125 0 0 0-.177 0l-.486.486z" fill-rule="evenodd" fill="#FFF"/>
+</svg>

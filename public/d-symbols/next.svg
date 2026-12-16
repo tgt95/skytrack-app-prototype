@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <mask id="next_a" style="mask-type:alpha" maskUnits="userSpaceOnUse">
+      <path d="M19.15 36.048 29.19 26.03l10.079 10.057-2.12 2.124-7.96-7.944-7.92 7.904-2.12-2.124z" transform="rotate(90 19.15 26.031)"/>
+    </mask>
+  </defs>
+  <path d="m9.133 21.969 10.017-10.04L9.093 1.85 6.969 3.97l7.944 7.962-7.904 7.92 2.124 2.118z"/>
+</svg>

@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 20 20">
+  <path d="M14 3.5H2a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-11a1 1 0 0 0-1-1zM2.5 5v10h11V5h-11z" fill-rule="evenodd"/>
+  <path d="M18.293 5.821 13.5 8v4l4.793 2.179a.5.5 0 0 0 .707-.456V6.277a.5.5 0 0 0-.707-.456zM15 11.034l2.5 1.136V7.83L15 8.966v2.068z" fill-rule="evenodd"/>
+  <rect x="5.5" y="7.5" width="5" height="5" rx=".5"/>
+</svg>

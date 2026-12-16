@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <path d="M13.986 10.298H3.216v1.5h10.77v-1.5zM14.616 3.5V2H9.75v1.5h4.865z"/>
+  <rect x="14.616" y="2.154" width="9.644" height="1.5" rx="0" transform="rotate(90 14.616 2.154)"/>
+  <path d="M5.069 14.896 1.22 11.048l1.06-1.06 3.849 3.847-1.061 1.061z"/>
+  <path d="M5.069 7.2 1.22 11.048l1.06 1.06L6.13 8.26 5.069 7.2z"/>
+</svg>

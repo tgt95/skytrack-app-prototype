@@ -1,0 +1,323 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "ENT-WORKSPACE",
+      "title": "Workspace",
+      "authority": "OBSERVED",
+      "source": "specs/drone-deletion.md#ent-workspace"
+    },
+    {
+      "id": "ENT-PROJECT",
+      "title": "Project",
+      "authority": "OBSERVED",
+      "source": "specs/drone-deletion.md#ent-project"
+    },
+    {
+      "id": "ENT-MISSION",
+      "title": "Mission",
+      "authority": "OBSERVED",
+      "source": "specs/drone-deletion.md#ent-mission"
+    },
+    {
+      "id": "ENT-DRONE",
+      "title": "Drone profile",
+      "authority": "OBSERVED",
+      "source": "specs/drone-deletion.md#ent-drone"
+    },
+    {
+      "id": "DEC-ACCESS",
+      "title": "Owner-only Drone card access",
+      "authority": "APPROVED",
+      "source": "specs/drone-deletion.md#dec-access"
+    },
+    {
+      "id": "REQ-ACCESS",
+      "title": "Only owners can manage profiles",
+      "authority": "APPROVED",
+      "source": "specs/drone-deletion.md#req-access"
+    },
+    {
+      "id": "REQ-SCOPE",
+      "title": "Lookup is Workspace-scoped and ordered",
+      "authority": "OBSERVED",
+      "source": "specs/drone-deletion.md#req-scope"
+    },
+    {
+      "id": "REQ-MATCH",
+      "title": "Resolve IDs before labels",
+      "authority": "OBSERVED",
+      "source": "specs/drone-deletion.md#req-match"
+    },
+    {
+      "id": "REQ-DELETE",
+      "title": "Block referenced and failed deletions",
+      "authority": "OBSERVED",
+      "source": "specs/drone-deletion.md#req-delete"
+    },
+    {
+      "id": "DEBT-ID",
+      "title": "Duplicate IDs can cross Workspaces",
+      "authority": "UNRESOLVED",
+      "source": "specs/drone-deletion.md#debt-id"
+    },
+    {
+      "id": "AC-ACCESS",
+      "title": "Owner access cases",
+      "authority": "OBSERVED",
+      "source": "specs/drone-deletion.md#ac-access"
+    },
+    {
+      "id": "AC-SCOPE",
+      "title": "Workspace scope, order and multiplicity",
+      "authority": "OBSERVED",
+      "source": "specs/drone-deletion.md#ac-scope"
+    },
+    {
+      "id": "AC-ID",
+      "title": "Direct and snapshot ID precedence",
+      "authority": "OBSERVED",
+      "source": "specs/drone-deletion.md#ac-id"
+    },
+    {
+      "id": "AC-ALIAS",
+      "title": "Exact current and legacy labels",
+      "authority": "OBSERVED",
+      "source": "specs/drone-deletion.md#ac-alias"
+    },
+    {
+      "id": "AC-BLOCK",
+      "title": "Referenced profile blocks deletion",
+      "authority": "OBSERVED",
+      "source": "specs/drone-deletion.md#ac-block"
+    },
+    {
+      "id": "AC-CONFIRM",
+      "title": "Successful removal clears selection",
+      "authority": "OBSERVED",
+      "source": "specs/drone-deletion.md#ac-confirm"
+    },
+    {
+      "id": "AC-REJECT",
+      "title": "Rejected removal retains selection",
+      "authority": "OBSERVED",
+      "source": "specs/drone-deletion.md#ac-reject"
+    },
+    {
+      "id": "AC-DIALOG",
+      "title": "Rendered dialog and storage flow",
+      "authority": "OBSERVED",
+      "source": "specs/drone-deletion.md#ac-dialog"
+    },
+    {
+      "id": "AC-COLLISION",
+      "title": "Duplicate ID reproduction and follow-up",
+      "authority": "OBSERVED",
+      "source": "specs/drone-deletion.md#ac-collision"
+    },
+    {
+      "id": "TEST-ACCESS",
+      "title": "only the current non-platform owner can manage a Drone",
+      "authority": "OBSERVED",
+      "source": "specs/drone-deletion.md#test-access",
+      "test": "tests/drone-mission-references.test.cjs"
+    },
+    {
+      "id": "TEST-SCOPE",
+      "title": "Drone lookup preserves local order and duplicates without changing inputs",
+      "authority": "OBSERVED",
+      "source": "specs/drone-deletion.md#test-scope",
+      "test": "tests/drone-mission-references.test.cjs"
+    },
+    {
+      "id": "TEST-ID",
+      "title": "Drone IDs override labels and direct fields override snapshot fields",
+      "authority": "OBSERVED",
+      "source": "specs/drone-deletion.md#test-id",
+      "test": "tests/drone-mission-references.test.cjs"
+    },
+    {
+      "id": "TEST-ALIAS",
+      "title": "Drone legacy labels match exactly when no usable ID exists",
+      "authority": "OBSERVED",
+      "source": "specs/drone-deletion.md#test-alias",
+      "test": "tests/drone-mission-references.test.cjs"
+    },
+    {
+      "id": "TEST-REJECT",
+      "title": "a rejected Drone removal leaves the pending selection intact",
+      "authority": "OBSERVED",
+      "source": "specs/drone-deletion.md#test-reject",
+      "test": "tests/drone-mission-references.test.cjs"
+    },
+    {
+      "id": "TEST-BLOCK",
+      "title": "blocked Drone and World deletes make no persistence or close calls",
+      "authority": "OBSERVED",
+      "source": "specs/drone-deletion.md#test-block",
+      "test": "tests/library-resource-editors.test.cjs"
+    },
+    {
+      "id": "TEST-CONFIRM",
+      "title": "successful Drone, World, and AI model deletes clear their pending IDs",
+      "authority": "OBSERVED",
+      "source": "specs/drone-deletion.md#test-confirm",
+      "test": "tests/library-resource-editors.test.cjs"
+    },
+    {
+      "id": "ENT-WORLD-CALIBRATION",
+      "title": "Workspace World calibration state",
+      "authority": "APPROVED",
+      "source": "specs/world-calibration.md#ent-world-calibration"
+    },
+    {
+      "id": "ENT-WORLD-REVISION",
+      "title": "Saved World revision parameters",
+      "authority": "OBSERVED",
+      "source": "specs/world-calibration.md#ent-world-revision"
+    },
+    {
+      "id": "DEC-WORLD-CALIBRATION",
+      "title": "World calibration workspace scope and navigation order",
+      "authority": "APPROVED",
+      "source": "specs/world-calibration.md#dec-world-calibration"
+    },
+    {
+      "id": "REQ-WORLD-WORKSPACE",
+      "title": "Persistent World overview and calibration workspace",
+      "authority": "APPROVED",
+      "source": "specs/world-calibration.md#req-world-workspace"
+    },
+    {
+      "id": "REQ-WORLD-GROUND",
+      "title": "Ground transform stays in sync with the viewport",
+      "authority": "APPROVED",
+      "source": "specs/world-calibration.md#req-world-ground"
+    },
+    {
+      "id": "REQ-WORLD-SCALE",
+      "title": "Two-point measurement computes and applies uniform scale",
+      "authority": "APPROVED",
+      "source": "specs/world-calibration.md#req-world-scale"
+    },
+    {
+      "id": "REQ-WORLD-LOCATION",
+      "title": "GPS origin and true north update together",
+      "authority": "APPROVED",
+      "source": "specs/world-calibration.md#req-world-location"
+    },
+    {
+      "id": "REQ-WORLD-SPAWN",
+      "title": "Spawn stays synchronized with collision surface",
+      "authority": "APPROVED",
+      "source": "specs/world-calibration.md#req-world-spawn"
+    },
+    {
+      "id": "REQ-WORLD-REVISION",
+      "title": "Dirty calibration edits save as compatible revisions",
+      "authority": "APPROVED",
+      "source": "specs/world-calibration.md#req-world-revision"
+    },
+    {
+      "id": "AC-WORLD-OVERVIEW",
+      "title": "World overview display and existing actions",
+      "authority": "APPROVED",
+      "source": "specs/world-calibration.md#ac-world-overview"
+    },
+    {
+      "id": "AC-WORLD-GROUND",
+      "title": "Ground transform updates scene and fields",
+      "authority": "APPROVED",
+      "source": "specs/world-calibration.md#ac-world-ground"
+    },
+    {
+      "id": "AC-WORLD-SCALE",
+      "title": "Two-point scale measurement and override",
+      "authority": "APPROVED",
+      "source": "specs/world-calibration.md#ac-world-scale"
+    },
+    {
+      "id": "AC-WORLD-LOCATION",
+      "title": "Location inputs update north overlays",
+      "authority": "APPROVED",
+      "source": "specs/world-calibration.md#ac-world-location"
+    },
+    {
+      "id": "AC-WORLD-SPAWN",
+      "title": "Spawn picking and collision status",
+      "authority": "APPROVED",
+      "source": "specs/world-calibration.md#ac-world-spawn"
+    },
+    {
+      "id": "AC-WORLD-REVISION",
+      "title": "Dirty edits reset, discard, or save as revisions",
+      "authority": "APPROVED",
+      "source": "specs/world-calibration.md#ac-world-revision"
+    }
+  ],
+  "links": [
+    { "from": "ENT-WORKSPACE", "relation": "contains", "to": "ENT-PROJECT" },
+    { "from": "ENT-WORKSPACE", "relation": "contains", "to": "ENT-DRONE" },
+    { "from": "ENT-PROJECT", "relation": "contains", "to": "ENT-MISSION" },
+    { "from": "ENT-MISSION", "relation": "references", "to": "ENT-DRONE" },
+    { "from": "F004", "relation": "requires", "to": "REQ-ACCESS" },
+    { "from": "F004", "relation": "requires", "to": "REQ-SCOPE" },
+    { "from": "F004", "relation": "requires", "to": "REQ-MATCH" },
+    { "from": "F004", "relation": "requires", "to": "REQ-DELETE" },
+    { "from": "DEC-ACCESS", "relation": "authorizes", "to": "REQ-ACCESS" },
+    { "from": "REQ-ACCESS", "relation": "concerns", "to": "ENT-DRONE" },
+    { "from": "REQ-SCOPE", "relation": "concerns", "to": "ENT-WORKSPACE" },
+    { "from": "REQ-SCOPE", "relation": "concerns", "to": "ENT-PROJECT" },
+    { "from": "REQ-SCOPE", "relation": "concerns", "to": "ENT-MISSION" },
+    { "from": "REQ-SCOPE", "relation": "concerns", "to": "ENT-DRONE" },
+    { "from": "REQ-MATCH", "relation": "concerns", "to": "ENT-MISSION" },
+    { "from": "REQ-MATCH", "relation": "concerns", "to": "ENT-DRONE" },
+    { "from": "REQ-DELETE", "relation": "concerns", "to": "ENT-WORKSPACE" },
+    { "from": "REQ-DELETE", "relation": "concerns", "to": "ENT-PROJECT" },
+    { "from": "REQ-DELETE", "relation": "concerns", "to": "ENT-MISSION" },
+    { "from": "REQ-DELETE", "relation": "concerns", "to": "ENT-DRONE" },
+    { "from": "DEBT-ID", "relation": "affects", "to": "REQ-DELETE" },
+    { "from": "AC-ACCESS", "relation": "exercises", "to": "REQ-ACCESS" },
+    { "from": "AC-SCOPE", "relation": "exercises", "to": "REQ-SCOPE" },
+    { "from": "AC-ID", "relation": "exercises", "to": "REQ-MATCH" },
+    { "from": "AC-ALIAS", "relation": "exercises", "to": "REQ-MATCH" },
+    { "from": "AC-BLOCK", "relation": "exercises", "to": "REQ-DELETE" },
+    { "from": "AC-CONFIRM", "relation": "exercises", "to": "REQ-DELETE" },
+    { "from": "AC-REJECT", "relation": "exercises", "to": "REQ-DELETE" },
+    { "from": "AC-DIALOG", "relation": "exercises", "to": "REQ-DELETE" },
+    { "from": "AC-COLLISION", "relation": "exercises", "to": "REQ-DELETE" },
+    { "from": "TEST-ACCESS", "relation": "verifies", "to": "AC-ACCESS" },
+    { "from": "TEST-SCOPE", "relation": "verifies", "to": "AC-SCOPE" },
+    { "from": "TEST-ID", "relation": "verifies", "to": "AC-ID" },
+    { "from": "TEST-ALIAS", "relation": "verifies", "to": "AC-ALIAS" },
+    { "from": "TEST-REJECT", "relation": "verifies", "to": "AC-REJECT" },
+    { "from": "TEST-BLOCK", "relation": "verifies", "to": "AC-BLOCK" },
+    { "from": "TEST-CONFIRM", "relation": "verifies", "to": "AC-CONFIRM" },
+    { "from": "ENT-WORKSPACE", "relation": "contains", "to": "ENT-WORLD-CALIBRATION" },
+    { "from": "ENT-WORLD-CALIBRATION", "relation": "contains", "to": "ENT-WORLD-REVISION" },
+    { "from": "F005", "relation": "requires", "to": "REQ-WORLD-WORKSPACE" },
+    { "from": "F005", "relation": "requires", "to": "REQ-WORLD-GROUND" },
+    { "from": "F005", "relation": "requires", "to": "REQ-WORLD-SCALE" },
+    { "from": "F005", "relation": "requires", "to": "REQ-WORLD-LOCATION" },
+    { "from": "F005", "relation": "requires", "to": "REQ-WORLD-SPAWN" },
+    { "from": "F005", "relation": "requires", "to": "REQ-WORLD-REVISION" },
+    { "from": "DEC-WORLD-CALIBRATION", "relation": "authorizes", "to": "REQ-WORLD-WORKSPACE" },
+    { "from": "DEC-WORLD-CALIBRATION", "relation": "authorizes", "to": "REQ-WORLD-GROUND" },
+    { "from": "DEC-WORLD-CALIBRATION", "relation": "authorizes", "to": "REQ-WORLD-SCALE" },
+    { "from": "DEC-WORLD-CALIBRATION", "relation": "authorizes", "to": "REQ-WORLD-LOCATION" },
+    { "from": "DEC-WORLD-CALIBRATION", "relation": "authorizes", "to": "REQ-WORLD-SPAWN" },
+    { "from": "DEC-WORLD-CALIBRATION", "relation": "authorizes", "to": "REQ-WORLD-REVISION" },
+    { "from": "REQ-WORLD-WORKSPACE", "relation": "concerns", "to": "ENT-WORLD-CALIBRATION" },
+    { "from": "REQ-WORLD-GROUND", "relation": "concerns", "to": "ENT-WORLD-REVISION" },
+    { "from": "REQ-WORLD-SCALE", "relation": "concerns", "to": "ENT-WORLD-REVISION" },
+    { "from": "REQ-WORLD-LOCATION", "relation": "concerns", "to": "ENT-WORLD-REVISION" },
+    { "from": "REQ-WORLD-SPAWN", "relation": "concerns", "to": "ENT-WORLD-REVISION" },
+    { "from": "REQ-WORLD-REVISION", "relation": "concerns", "to": "ENT-WORLD-REVISION" },
+    { "from": "AC-WORLD-OVERVIEW", "relation": "exercises", "to": "REQ-WORLD-WORKSPACE" },
+    { "from": "AC-WORLD-GROUND", "relation": "exercises", "to": "REQ-WORLD-GROUND" },
+    { "from": "AC-WORLD-SCALE", "relation": "exercises", "to": "REQ-WORLD-SCALE" },
+    { "from": "AC-WORLD-LOCATION", "relation": "exercises", "to": "REQ-WORLD-LOCATION" },
+    { "from": "AC-WORLD-SPAWN", "relation": "exercises", "to": "REQ-WORLD-SPAWN" },
+    { "from": "AC-WORLD-REVISION", "relation": "exercises", "to": "REQ-WORLD-REVISION" }
+  ]
+}

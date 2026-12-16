@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 16 16">
+  <defs>
+    <mask id="wayline-waypoint_a" style="mask-type:alpha" maskUnits="objectBoundingBox">
+      <path d="M5.768 16.056.637 23.753A2.6 2.6 0 0 0 2.8 27.795h10.263a2.6 2.6 0 0 0 2.163-4.042l-5.131-7.697a2.6 2.6 0 0 0-4.327 0z" fill="#FFF" transform="matrix(1 0 0 -1 0 29.795)"/>
+    </mask>
+  </defs>
+  <path d="M5.768 13.74.637 6.041A2.6 2.6 0 0 1 2.8 2h10.263a2.6 2.6 0 0 1 2.163 4.042l-5.131 7.697a2.6 2.6 0 0 1-4.327 0z" fill="#00D691"/>
+</svg>

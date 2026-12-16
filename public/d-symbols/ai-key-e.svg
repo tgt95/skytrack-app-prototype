@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 20 20">
+  <defs>
+    <clipPath id="ai-key-e_a">
+      <rect width="20" height="20" rx="2"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#ai-key-e_a)">
+    <rect width="20" height="20" rx="2" fill="#E8EAEC"/>
+    <path d="M7.158 16h6.244v-1.386h-4.62v-3.318h3.78V9.924h-3.78v-2.87h4.466V5.682h-6.09V16z" fill="#000" fill-opacity=".85"/>
+  </g>
+</svg>

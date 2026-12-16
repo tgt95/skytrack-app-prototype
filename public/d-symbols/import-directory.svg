@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="import-directory_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#import-directory_a)">
+    <path d="m6.84 2 .928 1.154H14.5V14h-13V2h5.34zM3 6.5v6h10v-6H3zM13 5H3V3.5h3.121l.929 1.154H13V5z" fill-rule="evenodd"/>
+  </g>
+</svg>

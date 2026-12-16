@@ -5,7 +5,7 @@ import { Badge } from "skytrack-ui/badge";
 import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
 import { FilterButton } from "skytrack-ui/filter-button";
 import { PageHeader } from "skytrack-ui/page-header";
-import { LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
+import { ContentPageLayout } from "@/ui/layout/content-page-layout";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
 import type { LibraryCardActionHandlers } from "@/features/library/cards/library-card-actions";
@@ -81,7 +81,7 @@ export default function RecentPage({
   const visibleMissions = filteredMissions;
 
   return (
-    <LibraryPageLayout
+    <ContentPageLayout
       titleId="ms-lib-recent-page-title"
       header={
         <PageHeader
@@ -223,6 +223,6 @@ export default function RecentPage({
           </div>
         </>
       )}
-    </LibraryPageLayout>
+    </ContentPageLayout>
   );
 }

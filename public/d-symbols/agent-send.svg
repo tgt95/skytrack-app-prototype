@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="agent-send_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#agent-send_a)">
+    <path d="M11 20V7.825l-5.6 5.6L4 12l8-8 8 8-1.4 1.425-5.6-5.6V20h-2z"/>
+  </g>
+</svg>

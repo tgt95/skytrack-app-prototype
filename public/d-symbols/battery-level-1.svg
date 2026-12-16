@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 10 15">
+  <defs>
+    <path d="M7.267 0v1.077h2.156v12.935H.8V1.078l2.155-.001V0h4.312zm.956 2.277H2v10.535h6.223V2.277zm-.956 8.013v1.72H2.956v-1.72h4.311z" id="battery-level-1_a"/>
+  </defs>
+  <g fill-rule="evenodd">
+    <mask id="battery-level-1_b">
+      <use xlink:href="#battery-level-1_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#battery-level-1_a"/>
+    <g mask="url(#battery-level-1_b)">
+      <path d="M-27-25h68v68h-68z"/>
+    </g>
+  </g>
+</svg>

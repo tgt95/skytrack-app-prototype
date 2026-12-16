@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="aec-pic-broke_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#aec-pic-broke_a)">
+    <path d="M12.511 5.5H3.5v13h9.39l.843 1.5H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h8.949l.562 1.5zM15.5 10 12 14.5l3.5 5.5H21a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-7.5l2 6zm.081-4.5 1.596 4.787-3.344 4.3 2.49 3.913H20.5v-13h-4.919zM9.5 9.25a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0zm-1.5 0a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0z" fill-rule="evenodd"/>
+  </g>
+</svg>

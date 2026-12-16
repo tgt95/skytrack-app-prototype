@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="gimbal-free-mode-wayline_a">
+      <path d="M12 0 6.5 13.5h-1L0 0h12z"/>
+    </clipPath>
+    <clipPath id="gimbal-free-mode-wayline_c">
+      <path d="M.75 0 5.5 13.5h-.75L0 0h.75z"/>
+    </clipPath>
+    <clipPath id="gimbal-free-mode-wayline_e">
+      <path d="M17.857 4.724c2.64 4.227 1.756 9.657-1.861 12.85l.853.847-4.053 1.351a.1.1 0 0 1-.127-.126l1.342-4.043.913.906a8.54 8.54 0 1 0-13.2-10.334l-1.607.304A.099.099 0 0 1 0 6.4a.09.09 0 0 1 .008-.059C.98 4.193 2.314 2.59 4.012 1.528c4.706-2.94 10.904-1.51 13.845 3.196z"/>
+    </clipPath>
+    <clipPath id="gimbal-free-mode-wayline_f">
+      <path d="M5.636.021a.2.2 0 0 1 .269.09l5.527 11.013a.2.2 0 0 1-.277.264l-5.43-3.063-5.426 3.1a.2.2 0 0 1-.278-.262L5.547.11a.2.2 0 0 1 .09-.09z"/>
+    </clipPath>
+    <linearGradient id="gimbal-free-mode-wayline_b" x1="6" y1="1.706" x2="6" y2="13.5" gradientUnits="userSpaceOnUse">
+      <stop stop-color="rgba(0, 238, 138, 0)" offset="0%"/>
+      <stop stop-color="rgba(0, 238, 138, 0.8)" offset="100%"/>
+    </linearGradient>
+    <linearGradient id="gimbal-free-mode-wayline_d" x1="2.122" y1="2.442" x2="2.75" y2="5.975" gradientUnits="userSpaceOnUse">
+      <stop stop-color="rgba(0, 238, 138, 0)" offset="0%"/>
+      <stop stop-color="#00EE8A" offset="100%"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#gimbal-free-mode-wayline_a)" transform="translate(6 2)">
+    <path fill="url(#gimbal-free-mode-wayline_b)" d="M0 0h12v13.5H0V0z"/>
+  </g>
+  <g clip-path="url(#gimbal-free-mode-wayline_c)" transform="translate(6 2)">
+    <path fill="url(#gimbal-free-mode-wayline_d)" d="M0 0h5.5v13.5H0V0z"/>
+  </g>
+  <g clip-path="url(#gimbal-free-mode-wayline_c)" transform="matrix(-1 0 0 1 18 2)">
+    <path fill="url(#gimbal-free-mode-wayline_d)" d="M0 0h5.5v13.5H0V0z"/>
+  </g>
+  <g>
+    <g clip-path="url(#gimbal-free-mode-wayline_e)" transform="translate(2.63 1.957)">
+      <path fill="#FFF" d="M-.002 0h19.387v19.777H-.002V0z"/>
+    </g>
+  </g>
+  <g>
+    <g clip-path="url(#gimbal-free-mode-wayline_f)" transform="rotate(45 1.323 16.423)">
+      <path fill="#FFF" d="M0 0h11.453v11.452H0V0z"/>
+    </g>
+  </g>
+</svg>

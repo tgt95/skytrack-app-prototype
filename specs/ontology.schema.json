@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mission Studio behavior and verification map",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "nodes", "links"],
+  "properties": {
+    "version": { "const": 1 },
+    "nodes": { "type": "array", "items": { "$ref": "#/$defs/node" } },
+    "links": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/link" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^(ENT|REQ|AC|TEST|BUG|DEBT|DEC)-[A-Z0-9]+(-[A-Z0-9]+)*$" },
+    "endpoint": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "string", "pattern": "^F[0-9]{3,}$" }] },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "authority", "source"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "type": "string", "minLength": 1 },
+        "authority": { "enum": ["APPROVED", "OBSERVED", "UNRESOLVED"] },
+        "source": { "type": "string", "pattern": "^specs/[a-z0-9/-]+\\.md#[a-z0-9-]+$" },
+        "test": { "type": "string", "pattern": "^tests/[a-z0-9-]+\\.test\\.cjs$" }
+      },
+      "if": { "properties": { "id": { "pattern": "^TEST-" } } },
+      "then": { "required": ["test"] },
+      "else": { "not": { "required": ["test"] } }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "relation", "to"],
+      "properties": {
+        "from": { "$ref": "#/$defs/endpoint" },
+        "relation": {
+          "enum": ["contains", "references", "requires", "concerns", "exercises", "verifies", "affects", "authorizes"]
+        },
+        "to": { "$ref": "#/$defs/endpoint" }
+      }
+    }
+  }
+}

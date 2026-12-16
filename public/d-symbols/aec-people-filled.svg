@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="aec-people-filled_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g style="opacity:.5" clip-path="url(#aec-people-filled_a)">
+    <path d="M5.996 2.33q-.83.83-.83 2.003 0 1.174.83 2.004.83.83 2.003.83 1.174 0 2.004-.83.83-.83.83-2.004 0-1.173-.83-2.003-.83-.83-2.004-.83-1.173 0-2.003.83zM3.229 9.178q-.917.467-1.384 1.384-.244.48-.307 1.246-.038.464-.038 1.792v.4a.5.5 0 0 0 .5.5h12a.5.5 0 0 0 .5-.5v-.4q0-1.327-.038-1.792-.063-.766-.307-1.246-.467-.917-1.384-1.384-.48-.244-1.245-.307-.465-.038-1.793-.038H6.267q-1.328 0-1.793.038-.765.063-1.245.307z" fill-rule="evenodd" style="mix-blend-mode:passthrough"/>
+  </g>
+</svg>

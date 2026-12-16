@@ -355,6 +355,11 @@ export default function StudioLibrary({
     setProjectDialog: setProjectDlg,
     setDeleteProject,
   });
+  const immersiveWorldWorkspace =
+    !libraryEmptyStateEnabled &&
+    worldView !== null &&
+    worldView !== undefined &&
+    (worldView.mode === "detail" || worldView.mode === "edit");
   return (
     <div
       className="h-full min-h-0 flex-[1_1_auto] flex flex-col overflow-hidden bg-background text-foreground"
@@ -365,7 +370,7 @@ export default function StudioLibrary({
         className="min-h-0 w-full flex-[1_1_auto] flex flex-col overflow-hidden"
         style={{ "--sidebar-width": "18rem" } as CSSProperties}
       >
-        <LibraryTopbar
+        {!immersiveWorldWorkspace ? <LibraryTopbar
           runEnvironment={runEnvironment}
           canUseCloudSIM={canUseCloudSIM}
           onEnvironmentChange={setRunEnvironment}
@@ -383,11 +388,11 @@ export default function StudioLibrary({
               : null
           }
           onOpenTemplates={() => onOpenTemplate(null)}
-        />
+        /> : null}
 
         <div className="min-h-0 flex-[1_1_auto] flex overflow-hidden bg-(--canvas)" data-testid="ms-lib-body">
           <LibrarySidebar
-            hidden={Boolean(droneEditor) && !libraryEmptyStateEnabled}
+            hidden={immersiveWorldWorkspace || (Boolean(droneEditor) && !libraryEmptyStateEnabled)}
             section={section}
             hasStarredItems={!libraryEmptyStateEnabled && starredMissions.length > 0}
             isSharedAccountsDetail={sharedView !== null}

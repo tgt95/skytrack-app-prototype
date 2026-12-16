@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 20 23">
+  <defs>
+    <filter x="-2.7%" y="-1.4%" width="105.3%" height="102.8%" filterUnits="objectBoundingBox" id="add-tag_a">
+      <feMerge>
+        <feMergeNode in="shadowMatrixOuter1"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#add-tag_a)" transform="translate(-214 -434)" fill-rule="nonzero">
+    <path d="M218.2 438.4c0-.405.329-.733.734-.733H229.2c.405 0 .734.328.734.733v13.2a.733.733 0 0 1-1.108.63l-4.759-2.825-4.759 2.826a.733.733 0 0 1-1.108-.631v-13.2zm1.467.733v11.178l4.026-2.39a.733.733 0 0 1 .748 0l4.026 2.39v-11.178h-8.8z"/>
+    <path d="M224.839 441.372v4.323h-1.39v-4.323z"/>
+    <path d="M221.906 442.761h4.322v1.39h-4.322z"/>
+  </g>
+</svg>

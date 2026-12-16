@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <path d="m8.705.245 1.06 1.061-3.74 3.738 3.74 3.74-1.06 1.06-3.74-3.74-3.738 3.74-1.06-1.06 3.737-3.74L.166 1.306l1.06-1.06 3.74 3.737L8.704.245z" id="cancel_a"/>
+  </defs>
+  <g transform="translate(3 3)" fill-rule="evenodd">
+    <mask id="cancel_b">
+      <use xlink:href="#cancel_a"/>
+    </mask>
+    <use xlink:href="#cancel_a"/>
+  </g>
+</svg>

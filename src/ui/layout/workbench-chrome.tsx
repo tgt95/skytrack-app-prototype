@@ -1,0 +1,175 @@
+import type { ReactNode } from "react";
+import {
+  KeyboardIcon,
+  MouseLeftClickIcon,
+  MouseRightClickIcon,
+  MouseScrollIcon,
+  SidebarIcon,
+} from "@phosphor-icons/react";
+import { Button } from "skytrack-ui/button";
+import { Breadcrumb, BreadcrumbList } from "skytrack-ui/breadcrumb";
+
+export function WorkbenchTopBar({
+  breadcrumb,
+  actions,
+  children,
+  className,
+  dataTestId,
+  ariaLabel,
+}: {
+  breadcrumb?: ReactNode;
+  actions?: ReactNode;
+  children?: ReactNode;
+  className?: string;
+  dataTestId?: string;
+  ariaLabel?: string;
+}) {
+  return (
+    <header
+      className={[
+        "flex h-14 min-h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4",
+        className ?? "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      data-testid={dataTestId}
+      aria-label={ariaLabel}
+    >
+      {breadcrumb}
+      {children}
+      {actions}
+    </header>
+  );
+}
+
+export function WorkbenchBreadcrumb({
+  children,
+  className,
+  listClassName,
+}: {
+  children: ReactNode;
+  className?: string;
+  listClassName?: string;
+}) {
+  return (
+    <Breadcrumb
+      className={["flex min-w-0 flex-[1_1_auto] overflow-hidden text-[0.8125rem]", className ?? ""]
+        .filter(Boolean)
+        .join(" ")}
+      aria-label="Breadcrumb"
+    >
+      <BreadcrumbList
+        className={["m-0 min-w-0 list-none flex-nowrap gap-2 p-0 text-inherit", listClassName ?? ""]
+          .filter(Boolean)
+          .join(" ")}
+      >
+        {children}
+      </BreadcrumbList>
+    </Breadcrumb>
+  );
+}
+
+export function WorkbenchLeftRail({
+  children,
+  className,
+  ariaLabel,
+  dataTestId,
+}: {
+  children: ReactNode;
+  className?: string;
+  ariaLabel?: string;
+  dataTestId?: string;
+}) {
+  return (
+    <aside
+      className={[
+        "flex h-full min-h-0 w-14 min-w-14 shrink-0 flex-col overflow-y-auto border-r border-border bg-card px-0 py-2",
+        className ?? "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      aria-label={ariaLabel}
+      data-testid={dataTestId}
+    >
+      {children}
+    </aside>
+  );
+}
+
+export interface WorkbenchStatusBarProps {
+  panelOpen: boolean;
+  onTogglePanel: () => void;
+  onOpenShortcuts: () => void;
+  panelToggleLabel?: string;
+  panelToggleAriaLabel?: string;
+  shortcutsLabel?: string;
+  shortcutsAriaLabel?: string;
+  gestureHint?: ReactNode;
+  gestureItemGap?: "sm" | "md";
+  rightContent?: ReactNode;
+  ariaLabel?: string;
+  dataTestId?: string;
+  className?: string;
+  height?: "fill" | "fixed";
+}
+
+export function WorkbenchStatusBar({
+  panelOpen,
+  onTogglePanel,
+  onOpenShortcuts,
+  panelToggleLabel = panelOpen ? "Hide panel (\\)" : "Show panel (\\)",
+  panelToggleAriaLabel = "Toggle inspector panel",
+  shortcutsLabel = "Keyboard Shortcuts",
+  shortcutsAriaLabel = "Keyboard shortcuts",
+  gestureHint,
+  gestureItemGap = "md",
+  rightContent,
+  ariaLabel,
+  dataTestId,
+  className,
+  height = "fill",
+}: WorkbenchStatusBarProps) {
+  return (
+    <footer
+      className={[
+        height === "fixed"
+          ? "flex h-[41px] shrink-0 items-center justify-between gap-2.5 border-t border-border bg-card px-3"
+          : "flex h-full shrink-0 items-center justify-between gap-2.5 border-t border-border bg-card px-3 py-1",
+        className ?? "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      data-testid={dataTestId}
+      aria-label={ariaLabel}
+    >
+      <div className="flex min-w-0 items-center gap-3 text-muted-foreground">
+        <Button size="sm" variant="ghost" onClick={onTogglePanel} aria-label={panelToggleAriaLabel}>
+          <SidebarIcon className="rotate-180" aria-hidden="true" weight={panelOpen ? "fill" : "regular"} />
+          {panelToggleLabel}
+        </Button>
+        <Button size="sm" variant="ghost" onClick={onOpenShortcuts} aria-label={shortcutsAriaLabel}>
+          <KeyboardIcon aria-hidden="true" /> {shortcutsLabel}
+        </Button>
+        <div className="hidden items-center gap-3 border-l border-border pl-3 sm:flex" aria-label="Canvas gestures">
+          <span
+            className={`inline-flex items-center whitespace-nowrap ${gestureItemGap === "sm" ? "gap-1" : "gap-1.5"}`}
+          >
+            <MouseLeftClickIcon aria-hidden="true" className="size-4" weight="fill" /> Rotate
+          </span>
+          <span
+            className={`inline-flex items-center whitespace-nowrap ${gestureItemGap === "sm" ? "gap-1" : "gap-1.5"}`}
+          >
+            <MouseScrollIcon aria-hidden="true" className="size-4" /> Zoom
+          </span>
+          <span
+            className={`inline-flex items-center whitespace-nowrap ${gestureItemGap === "sm" ? "gap-1" : "gap-1.5"}`}
+          >
+            <MouseRightClickIcon aria-hidden="true" className="size-4" weight="fill" /> Pan
+          </span>
+          {gestureHint}
+        </div>
+      </div>
+      {rightContent}
+    </footer>
+  );
+}

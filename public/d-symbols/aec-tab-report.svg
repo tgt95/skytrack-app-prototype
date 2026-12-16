@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="aec-tab-report_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#aec-tab-report_a)">
+    <path d="M21 1.5H4.5v16.2h-3v1.8h15.3v-1.8H6.3V3.3h12.9v16.2q0 .497-.351.849-.352.351-.849.351t-.849-.351q-.351-.352-.351-.85H15c0 .428.09.834.25 1.201H4.5q-.497 0-.849-.351-.351-.352-.351-.849H1.5a3 3 0 0 0 3 3H18a3 3 0 0 0 3-3v-18zm-3.75 5.1h-9v1.8h9V6.6zm0 3.75h-9v1.8h9v-1.8z" fill-rule="evenodd"/>
+  </g>
+</svg>

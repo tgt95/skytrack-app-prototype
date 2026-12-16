@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="general_dislike_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#general_dislike_a)">
+    <path d="M4.18 3.002h7.536v7.333l-4.557 4.531-.264-.098q-.287-.203-.422-.508-.135-.304-.052-.622v.064l.608-3.367H2.206q-.443 0-.757-.315-.315-.314-.315-.757V8.57q0-.12.022-.216.021-.096.065-.2l1.894-4.457q.126-.32.422-.508.295-.187.643-.187zm8.402 7.333V3.002h2.285v7.333h-2.285z" style="mix-blend-mode:passthrough"/>
+  </g>
+</svg>

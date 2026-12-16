@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="resource_zip_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#resource_zip_a)">
+    <path d="M13.333 14.667H2.667A.667.667 0 0 1 2 14V2c0-.368.298-.667.667-.667h10.666c.369 0 .667.299.667.667v12a.667.667 0 0 1-.667.667zm-.666-1.334V2.667H3.333v10.666h9.334zM9.333 8v3.333H6.667v-2H8V8h1.333zM8 2.667h1.333V4H8V2.667zM6.667 4H8v1.333H6.667V4zM8 5.333h1.333v1.334H8V5.333zM6.667 6.667H8V8H6.667V6.667z"/>
+  </g>
+</svg>

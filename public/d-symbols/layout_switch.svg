@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="layout_switch_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#layout_switch_a)">
+    <path d="M14 19.5h5.692q.758 0 1.283-.525.525-.525.525-1.283V6.308q0-.758-.525-1.283-.525-.525-1.283-.525H4.308q-.758 0-1.283.525Q2.5 5.55 2.5 6.308V11H4V6.308q0-.116.096-.212Q4.192 6 4.308 6h15.384q.116 0 .212.096.096.096.096.212v11.384q0 .116-.096.212-.096.096-.212.096H14v1.5z" fill-rule="evenodd"/>
+    <rect x="3.25" y="13.75" width="8" height="5" rx=".25" stroke="#FFF" stroke-width="1.5"/>
+  </g>
+</svg>

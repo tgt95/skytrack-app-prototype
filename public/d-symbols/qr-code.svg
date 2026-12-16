@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="qr-code_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#qr-code_a)" stroke-opacity=".5" stroke="#FFF">
+    <rect x="2.25" y="2.25" width="4.5" height="4.5" rx=".25" stroke-width="1.5"/>
+    <rect x="2.25" y="9.25" width="4.5" height="4.5" rx=".25" stroke-width="1.5"/>
+    <rect x="9.125" y="9.125" width="1.25" height="1.25" rx=".208" stroke-width="1.25"/>
+    <rect x="9.125" y="12.625" width="1.25" height="1.25" rx=".208" stroke-width="1.25"/>
+    <rect x="12.625" y="9.125" width="1.25" height="1.25" rx=".208" stroke-width="1.25"/>
+    <rect x="12.625" y="12.625" width="1.25" height="1.25" rx=".208" stroke-width="1.25"/>
+    <rect x="9.25" y="2.25" width="4.5" height="4.5" rx=".25" stroke-width="1.5"/>
+  </g>
+</svg>

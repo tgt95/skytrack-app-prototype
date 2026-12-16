@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 14 14">
+  <defs>
+    <path d="M4.555 11.512h2.256l-3.002 3.15-3.01-3.15h2.256V1.163h1.5v10.349zm4.347-5.29H7.61L9.65.838h1.5l2.05 5.384h-1.335l-.448-1.382H9.35l-.448 1.382zm2.24-2.219-.19-.59c-.198-.56-.37-1.178-.56-1.76h-.034c-.164.59-.353 1.2-.543 1.76l-.19.59h1.517zm1.546 10.292H8.122v-.648l2.973-3.842H8.407V8.91h4.247v.64L9.69 13.394h2.998v.902z" id="ascend_a"/>
+  </defs>
+  <g transform="translate(0 -.75)" fill-rule="evenodd">
+    <mask id="ascend_b">
+      <use xlink:href="#ascend_a"/>
+    </mask>
+    <use xlink:href="#ascend_a"/>
+  </g>
+</svg>

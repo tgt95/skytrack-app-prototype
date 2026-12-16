@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 39.322 47.573">
+  <defs>
+    <filter id="cursor-rotate_a" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB" x="-4" y="-4" width="23" height="24.1">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+      <feOffset/>
+      <feGaussianBlur stdDeviation="1"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+    <filter id="cursor-rotate_b" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB" x="-4" y="-4" width="23" height="24.101">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+      <feOffset/>
+      <feGaussianBlur stdDeviation="1"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+  </defs>
+  <g fill-rule="evenodd">
+    <g transform="scale(-1 1) rotate(45 41.652 -7.111)" filter="url(#cursor-rotate_a)">
+      <path d="m32.827 57.18-4-4-4 4h2.9l-.003.277c-.147 5.34-4.522 9.623-9.897 9.623v2.2l.303-.004c6.543-.16 11.797-5.514 11.797-12.096h2.9z" fill="#000"/>
+      <path d="M30.983 58.28h4.5l-1.878-1.877-4.778-4.778-6.655 6.655h4.393q-.347 3.01-2.597 5.203-2.562 2.497-6.14 2.497h-1.1v4.414l1.416-.018q2.645-.065 5.036-1.127 2.313-1.027 4.089-2.844 1.778-1.82 2.75-4.158.797-1.914.964-3.967zm-1.056-1.1h2.9l-1.1-1.1-2.122-2.122-.778-.778-.777.778-2.122 2.122-1.1 1.1h2.9l-.004.277a9.985 9.985 0 0 1-.057.823c-.547 4.95-4.744 8.8-9.84 8.8v2.2l.303-.004c.268-.006.534-.022.798-.045 6.166-.556 11-5.739 11-12.05z" fill="#FFF"/>
+    </g>
+    <g transform="scale(1 -1) rotate(45 108.232 7.028)" filter="url(#cursor-rotate_b)">
+      <path d="m32.495 42.956 4 4h-8l4-4zm1.1 4c0 6.582-5.255 11.936-11.797 12.097l-.303.004v-2.2c5.375 0 9.75-4.284 9.896-9.623l.004-.277h2.2z" fill="#000"/>
+      <path d="m39.15 48.056-5.877-5.878-.778-.778-6.656 6.656h4.392q-.35 3.015-2.595 5.204-2.563 2.497-6.141 2.497h-1.1v4.413l1.43-.017q2.631-.065 5.023-1.127 2.313-1.027 4.088-2.845 1.778-1.819 2.751-4.158.796-1.914.963-3.967h4.5zm-5.555-1.1h-2.2l-.004.278a9.986 9.986 0 0 1-.057.822c-.546 4.95-4.743 8.8-9.84 8.8v2.2l.304-.003c.268-.007.533-.022.797-.046 5.805-.523 10.427-5.145 10.95-10.95v-.001c.033-.362.05-.729.05-1.1zm1.1 0h1.8l-1.1-1.1-2.122-2.122-.778-.778-.778.778-2.122 2.122-1.1 1.1h6.2z" fill="#FFF"/>
+    </g>
+  </g>
+</svg>

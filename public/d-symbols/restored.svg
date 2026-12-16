@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <path d="M9 5a5 5 0 1 1 0 10A5 5 0 0 1 9 5zM5 0v1.5h4V0h1.5v1.5H14v3h-1.5V3h-2v.75H9V3H5v.75H3.5V3h-2v9.5h1V14H0V1.5h3.5V0H5zm4 6.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2zM10.777 8l1.06 1.06-3.535 3.536L6 10.294l1.06-1.06 1.242 1.24L10.777 8z" id="restored_a"/>
+  </defs>
+  <g transform="translate(1 .5)" fill-rule="evenodd">
+    <mask id="restored_b">
+      <use xlink:href="#restored_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#restored_a"/>
+    <g mask="url(#restored_b)">
+      <path d="M-27-27.5h68v68h-68z"/>
+    </g>
+  </g>
+</svg>

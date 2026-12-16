@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 8 40">
+  <defs>
+    <linearGradient x1=".5" y1="0" x2=".5" y2="1" id="oa-vertical-warn-up_a">
+      <stop offset="2.143%" stop-color="#FF9F0A" stop-opacity=".7"/>
+      <stop offset="49.874%" stop-color="#FF9F0A" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M.5 2.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v37h-7z" stroke="url(#oa-vertical-warn-up_a)"/>
+</svg>

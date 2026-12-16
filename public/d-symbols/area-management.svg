@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 32 32">
+  <defs>
+    <clipPath id="area-management_a">
+      <rect width="32" height="32" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#area-management_a)" style="mix-blend-mode:passthrough">
+    <path d="M8 27V8.465L6.5 6.4 5 8.465V27h3zM5.264 4.7 3 7.816V29h7V7.815L7.736 4.7 6.5 3 5.264 4.7zM17.5 27V8.465L16 6.4l-1.5 2.064V27h3zM14.764 4.7 12.5 7.816V29h7V7.815L17.236 4.7 16 3l-1.236 1.7zM27 27V8.465L25.5 6.4 24 8.465V27h3zM24.264 4.7 22 7.816V29h7V7.815L26.736 4.7 25.5 3l-1.236 1.7z" fill-rule="evenodd" style="mix-blend-mode:passthrough"/>
+    <rect x="9" y="12" width="4" height="2" rx="0" style="mix-blend-mode:passthrough"/>
+    <rect x="19" y="12" width="4" height="2" rx="0" style="mix-blend-mode:passthrough"/>
+    <rect x="9" y="22" width="4" height="2" rx="0" style="mix-blend-mode:passthrough"/>
+    <rect x="19" y="22" width="4" height="2" rx="0" style="mix-blend-mode:passthrough"/>
+  </g>
+</svg>

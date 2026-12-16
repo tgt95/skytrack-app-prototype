@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 22 22">
+  <defs>
+    <path d="M21 0v21H4.5v-6h2.249l.001 3.75h12V2.25h-12L6.749 6H4.5V0H21zm-4.93 10.449-5.773 5.772-1.591-1.59 3.056-3.057H0v-2.25h11.763L8.706 6.268l1.59-1.591 5.773 5.772z" id="enter_a"/>
+  </defs>
+  <use fill-rule="nonzero" xlink:href="#enter_a" transform="translate(.5 .5)"/>
+</svg>

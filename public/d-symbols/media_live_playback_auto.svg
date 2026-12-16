@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 52 52">
+  <defs>
+    <filter id="media_live_playback_auto_b" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+      <feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+      <feOffset/>
+      <feGaussianBlur stdDeviation=".833"/>
+      <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.10000000149011612 0"/>
+      <feBlend in2="shape" result="effect1_innerShadow"/>
+    </filter>
+    <filter id="media_live_playback_auto_c" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+      <feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+      <feOffset/>
+      <feGaussianBlur stdDeviation="1"/>
+      <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.10000000149011612 0"/>
+      <feBlend in2="shape" result="effect1_innerShadow"/>
+    </filter>
+    <clipPath id="media_live_playback_auto_a">
+      <rect width="52" height="52" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#media_live_playback_auto_a)">
+    <g filter="url(#media_live_playback_auto_b)">
+      <path d="M38.868 15.484c0-7.248-5.876-13.125-13.125-13.125-7.248 0-13.125 5.877-13.125 13.125 0 7.25 5.877 13.125 13.125 13.125h13.125v-2.812l-5.008.002a13.102 13.102 0 0 0 5.008-10.315zm-13.125-3.75a3.281 3.281 0 1 0 0-6.562 3.281 3.281 0 0 0 0 6.562zm-6.562 6.563a3.281 3.281 0 1 0 0-6.563 3.281 3.281 0 0 0 0 6.563zm13.125 0a3.281 3.281 0 1 0 0-6.563 3.281 3.281 0 0 0 0 6.563zm-6.563 6.562a3.281 3.281 0 1 0 0-6.562 3.281 3.281 0 0 0 0 6.562z" fill-rule="evenodd"/>
+    </g>
+    <g filter="url(#media_live_playback_auto_c)">
+      <path d="M12.492 44.937h-4.11l-.78 2.344H5.109l4.235-11.375h2.172l4.257 11.375h-2.492l-.789-2.344zM9.016 43.04h2.843l-1.43-4.258-1.413 4.258zm16.297-7.133v7.492q0 1.867-1.168 2.953-1.168 1.086-3.192 1.086-1.992 0-3.164-1.054-1.172-1.055-1.195-2.899v-7.578h2.343v7.508q0 1.117.536 1.629.535.511 1.48.511 1.977 0 2.008-2.078v-7.57h2.352zm10.484 1.898h-3.484v9.477h-2.344v-9.477H26.53v-1.898h9.266v1.898zm10.46 4.047q0 1.68-.593 2.946-.594 1.265-1.7 1.953-1.105.687-2.534.687-1.414 0-2.524-.68t-1.718-1.94q-.61-1.263-.618-2.903v-.563q0-1.68.606-2.957.605-1.277 1.71-1.96 1.106-.684 2.528-.684t2.527.683q1.106.684 1.711 1.961.606 1.278.606 2.95v.507zm-2.374-.515q0-1.79-.64-2.72-.641-.929-1.829-.929-1.18 0-1.82.918-.64.918-.649 2.692v.554q0 1.743.64 2.703.642.961 1.845.961 1.18 0 1.812-.925.633-.926.64-2.7v-.554z"/>
+    </g>
+  </g>
+</svg>

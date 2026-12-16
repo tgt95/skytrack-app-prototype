@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="assistant-direction_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+    <clipPath id="assistant-direction_b">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#assistant-direction_a)">
+    <g fill-rule="evenodd" clip-path="url(#assistant-direction_b)">
+      <path d="m8 4 7 4.2V11L8 6.8 1 11V8.2L8 4z" fill="#FFF"/>
+      <path d="m8.412 3.314 7 4.2q.088.053.16.128.073.074.124.164.051.09.078.19.026.1.026.204V11q0 .079-.015.156-.016.077-.046.15t-.074.138q-.044.066-.1.122-.055.055-.12.1-.066.043-.139.073-.073.03-.15.046-.077.015-.156.015-.222 0-.412-.114L8 7.733l-6.588 3.953q-.137.082-.294.105-.158.024-.312-.015-.154-.038-.282-.133-.128-.095-.21-.231Q.2 11.222.2 11V8.2q0-.104.026-.204.027-.1.078-.19.05-.09.123-.164.073-.075.161-.128l7-4.2q.094-.056.199-.085Q7.89 3.2 8 3.2t.214.029q.104.03.198.085zM14.2 10.52 8 6.8l-6.2 3.72L1 11V8.2L8 4l7 4.2V11l-.8-.48z" fill="#000"/>
+    </g>
+  </g>
+</svg>

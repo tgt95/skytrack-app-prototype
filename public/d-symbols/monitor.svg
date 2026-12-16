@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 14 10">
+  <defs>
+    <path d="M11 0v3.998l3-1.997v6l-3-2.002V10H0V0h11zM9.5 1.5h-8v7h8v-7zM4.25 2.75l3 2.25-3 2.25v-4.5z" id="monitor_a"/>
+  </defs>
+  <g fill-rule="evenodd">
+    <mask id="monitor_b">
+      <use xlink:href="#monitor_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#monitor_a"/>
+    <g mask="url(#monitor_b)">
+      <path d="M-27-29h68v68h-68z"/>
+    </g>
+  </g>
+</svg>

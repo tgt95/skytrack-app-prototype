@@ -6,7 +6,7 @@ import { PageHeader } from "skytrack-ui/page-header";
 import { Search } from "skytrack-ui/search";
 import { FilterButton } from "skytrack-ui/filter-button";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
-import { LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
+import { ContentPageLayout } from "@/ui/layout/content-page-layout";
 import type { LibMission } from "@/features/library/database/store";
 import { WORKSPACES } from "@/features/library/workspace/workspace-data.ts";
 import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
@@ -57,7 +57,7 @@ export default function StarredPage({
   }, [missions, query, workspaceFilter]);
 
   return (
-    <LibraryPageLayout
+    <ContentPageLayout
       titleId="ms-lib-starred-title"
       header={
         <PageHeader
@@ -168,6 +168,6 @@ export default function StarredPage({
           })}
         </div>
       )}
-    </LibraryPageLayout>
+    </ContentPageLayout>
   );
 }

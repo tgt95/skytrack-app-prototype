@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { CrosshairIcon, MagnifyingGlassMinusIcon, MagnifyingGlassPlusIcon } from "@phosphor-icons/react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { TransformControls } from "three/examples/jsm/controls/TransformControls.js";
+import { Toolbar, ToolbarButton, ToolbarSeparator } from "skytrack-ui/toolbar";
 import { applyUniformScaleToBbox } from "@/domain/world-management";
 import type { WorldGroundCandidate, WorldRevisionParams, WorldVec3 } from "@/domain/world-management";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
@@ -24,6 +27,21 @@ function raycastGround(raycaster: THREE.Raycaster) {
   return raycaster.ray.intersectPlane(plane, point) ? point : null;
 }
 
+function collisionAtLocalPoint(view: ViewRuntime, point: WorldVec3) {
+  view.loaded.updateMatrixWorld(true);
+  const from = view.loaded.localToWorld(new THREE.Vector3(point.x, point.y, point.z + 1000));
+  const to = view.loaded.localToWorld(new THREE.Vector3(point.x, point.y, point.z - 1000));
+  const direction = to.sub(from).normalize();
+  const raycaster = new THREE.Raycaster(from, direction);
+  const hits = raycaster.intersectObject(view.loaded, true);
+  const clearance = hits.reduce((nearest, hit) => {
+    const localHit = view.loaded.worldToLocal(hit.point.clone());
+    const distance = point.z - localHit.z;
+    return distance >= -0.02 ? Math.min(nearest, distance) : nearest;
+  }, Number.POSITIVE_INFINITY);
+  return clearance <= 0.15;
+}
+
 export function WorldEditorViewport({
   world,
   params,
@@ -34,6 +52,9 @@ export function WorldEditorViewport({
   groundCandidates = EMPTY_CANDIDATES,
   onSpawn,
   onPickPoint,
+  onGroundTransform,
+  transformMode = "translate",
+  fillViewport = false,
 }: {
   world: WorkspaceWorldRecord;
   params: WorldRevisionParams;
@@ -44,6 +65,9 @@ export function WorldEditorViewport({
   groundCandidates?: WorldGroundCandidate[];
   onSpawn?: (point: WorldVec3, hasCollision: boolean) => void;
   onPickPoint?: (point: WorldVec3) => void;
+  onGroundTransform?: (transform: Pick<WorldRevisionParams, "groundOffsetX" | "groundOffsetY" | "groundOffsetZ" | "groundRollDeg" | "groundTiltDeg" | "groundYawDeg">) => void;
+  transformMode?: "translate" | "rotate";
+  fillViewport?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const runtime = useRef<ViewRuntime | null>(null);
@@ -53,6 +77,8 @@ export function WorldEditorViewport({
     step,
     collision,
     scalePoints,
+    transformMode,
+    onGroundTransform,
   });
   const candidates = useRef(groundCandidates);
   const [error, setError] = useState("");
@@ -63,8 +89,10 @@ export function WorldEditorViewport({
     step,
     collision,
     scalePoints,
+    transformMode,
     onSpawn,
     onPickPoint,
+    onGroundTransform,
   };
   candidates.current = groundCandidates;
 
@@ -84,6 +112,24 @@ export function WorldEditorViewport({
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.target.set(0, 0, 0);
+    const transform = new TransformControls(camera, renderer.domElement);
+    scene.add(transform.getHelper());
+    transform.addEventListener("dragging-changed", (event) => {
+      controls.enabled = !event.value;
+    });
+    transform.addEventListener("mouseUp", () => {
+      const current = state.current;
+      if (current.mode !== "edit" || current.step !== "ground") return;
+      const rotation = view.loaded.rotation;
+      current.onGroundTransform?.({
+        groundOffsetX: view.loaded.position.x,
+        groundOffsetY: view.loaded.position.y,
+        groundOffsetZ: view.loaded.position.z,
+        groundRollDeg: THREE.MathUtils.radToDeg(rotation.y),
+        groundTiltDeg: THREE.MathUtils.radToDeg(rotation.x - Math.PI / 2),
+        groundYawDeg: THREE.MathUtils.radToDeg(rotation.z),
+      });
+    });
 
     scene.add(new THREE.HemisphereLight(0xe8f2ff, 0x303944, 2));
     const key = new THREE.DirectionalLight(0xffffff, 2.3);
@@ -105,6 +151,7 @@ export function WorldEditorViewport({
       camera,
       renderer,
       controls,
+      transform,
       loaded: fallback,
       fallback,
       overlays,
@@ -126,14 +173,14 @@ export function WorldEditorViewport({
       const screenHit = raycaster.intersectObject(view.loaded, true)[0];
       const clicked = screenHit?.point ?? raycastGround(raycaster);
       if (!clicked) return;
-      const point = { x: clicked.x, y: clicked.y, z: clicked.z };
+      const localPoint = view.loaded.worldToLocal(clicked.clone());
+      const point = { x: localPoint.x, y: localPoint.y, z: localPoint.z };
       if (current.step === "scale") {
+        if (!screenHit) return;
         current.onPickPoint?.(point);
         return;
       }
-      raycaster.set(new THREE.Vector3(point.x, point.y, 1000), new THREE.Vector3(0, 0, -1));
-      const surface = raycaster.intersectObject(view.loaded, true)[0];
-      current.onSpawn?.({ x: point.x, y: point.y, z: surface?.point.z ?? point.z }, Boolean(surface));
+      current.onSpawn?.(point, Boolean(screenHit));
     };
     renderer.domElement.addEventListener("click", click);
     const resize = () => {
@@ -159,6 +206,7 @@ export function WorldEditorViewport({
       observer.disconnect();
       renderer.domElement.removeEventListener("click", click);
       controls.dispose();
+      transform.dispose();
       scene.remove(overlays);
       disposeTree(overlays);
       disposeTree(scene);
@@ -230,11 +278,61 @@ export function WorldEditorViewport({
     const view = runtime.current;
     if (!view) return;
     syncView(view, state.current, groundCandidates);
-  }, [params, mode, step, collision, scalePoints, groundCandidates]);
+    if (mode === "edit" && step === "spawn") {
+      const current = state.current;
+      const hit = collisionAtLocalPoint(view, params.spawnM);
+      if (hit !== current.params.spawnHasCollision) current.onSpawn?.(params.spawnM, hit);
+    }
+  }, [params, mode, step, collision, scalePoints, groundCandidates, transformMode]);
+
+  const zoom = (factor: number) => {
+    const view = runtime.current;
+    if (!view) return;
+    view.camera.position.copy(view.controls.target.clone().add(view.camera.position.clone().sub(view.controls.target).multiplyScalar(factor)));
+    view.controls.update();
+  };
+  const resetCamera = () => {
+    const view = runtime.current;
+    if (!view) return;
+    view.camera.up.set(0, 0, 1);
+    view.camera.position.set(32, -42, 34);
+    view.controls.target.set(0, 0, 0);
+    view.camera.lookAt(0, 0, 0);
+    view.controls.update();
+  };
+  const topDown = () => {
+    const view = runtime.current;
+    if (!view) return;
+    const target = view.controls.target.clone();
+    const distance = view.camera.position.distanceTo(target);
+    view.camera.up.set(0, 1, 0);
+    view.camera.position.set(target.x, target.y, target.z + distance);
+    view.camera.lookAt(target);
+    view.controls.update();
+  };
 
   return (
-    <figure className="m-0 overflow-hidden rounded-(--radius) border border-border bg-[#101820]">
-      <div ref={host} className="h-[min(48vh,440px)] min-h-[300px] w-full" aria-label="Interactive world viewport" />
+    <figure className={`relative m-0 flex min-h-0 flex-col overflow-hidden rounded-(--radius) border border-border bg-background ${fillViewport ? "h-full" : ""}`}>
+      <Toolbar orientation="vertical" aria-label="World viewport controls" className="absolute right-3 top-3 z-10">
+        <ToolbarButton type="button" size="icon" aria-label="Zoom in" title="Zoom in" onClick={() => zoom(0.82)}>
+          <MagnifyingGlassPlusIcon aria-hidden="true" />
+        </ToolbarButton>
+        <ToolbarButton type="button" size="icon" aria-label="Zoom out" title="Zoom out" onClick={() => zoom(1.22)}>
+          <MagnifyingGlassMinusIcon aria-hidden="true" />
+        </ToolbarButton>
+        <ToolbarSeparator />
+        <ToolbarButton type="button" size="icon" aria-label="Reset view" title="Reset view" onClick={resetCamera}>
+          <CrosshairIcon aria-hidden="true" />
+        </ToolbarButton>
+        <ToolbarButton type="button" size="sm" aria-label="Top-down view" title="Top-down view" onClick={topDown}>
+          2D
+        </ToolbarButton>
+      </Toolbar>
+      <div
+        ref={host}
+        className={`w-full ${fillViewport ? "min-h-[360px] flex-1" : "h-[min(48vh,440px)] min-h-[300px]"}`}
+        aria-label="Interactive world viewport"
+      />
       {error ? (
         <figcaption className="px-3 py-2 text-sm text-destructive">{error}</figcaption>
       ) : (

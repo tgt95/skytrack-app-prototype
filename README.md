@@ -11,7 +11,9 @@ npm run dev
 
 This is a public demo; no password or runtime environment variables are required. Select **Open public demo** to enter. Mission and project data stays in this browser and does not sync to a server. The prototype does not connect to or control a drone. The entry choice is stored in `localStorage` until you exit the demo or clear site data.
 
-Build and typecheck:
+`npm run typecheck` runs the standard TypeScript checks, then checks all of `src/` with `noUncheckedIndexedAccess`. Only the second pass ignores diagnostics inside the pinned `vendor/3d-model-studio/` submodule. Errors in app code that imports the submodule still fail the check. CI runs the same command.
+
+For a production build, run the following command.
 
 ```bash
 npm run build

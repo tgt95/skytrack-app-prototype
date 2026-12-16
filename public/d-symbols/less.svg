@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <path id="less_a" d="M6-6h2V8H6z"/>
+  </defs>
+  <use transform="rotate(-90 15 4)" xlink:href="#less_a" fill-rule="evenodd"/>
+</svg>

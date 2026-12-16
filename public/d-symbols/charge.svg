@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 10 15">
+  <defs>
+    <path d="M2.956 1.078V0h4.311v1.078h2.156v12.934H.8V1.078h2.156zm5.267 1.199H2v10.535h6.223V2.277zM3 7.154l2.182-.692V3l2.182 4.846-2.182.692V12L3 7.154z" id="charge_a"/>
+  </defs>
+  <g fill-rule="evenodd">
+    <mask id="charge_b">
+      <use xlink:href="#charge_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#charge_a"/>
+  </g>
+</svg>

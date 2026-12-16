@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 14 14">
+  <defs>
+    <path d="M13.333 4.667H12l-.001-3.334H8.667V0h4.666v4.667zM4.667 0v1.333H1.333v3.334H0V0h4.667zm8.666 13.333H8.667V12l3.332-.001L12 8.667h1.333v4.666zM0 13.333V8.667h1.333v3.332L4.667 12v1.333H0z" id="fullscreen_a"/>
+  </defs>
+  <g transform="translate(.333 .333)" fill-rule="evenodd">
+    <mask id="fullscreen_b">
+      <use xlink:href="#fullscreen_a"/>
+    </mask>
+    <use xlink:href="#fullscreen_a"/>
+    <g mask="url(#fullscreen_b)">
+      <path d="M-16.667-17.333h45.333V28h-45.333z"/>
+    </g>
+  </g>
+</svg>

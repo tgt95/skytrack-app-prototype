@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="general_position_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#general_position_a)">
+    <path d="M13.19 6.056c0-2.85-2.33-5.163-5.207-5.163-2.876 0-5.207 2.312-5.207 5.163 0 3.302 3.326 6.775 5.207 9.037 1.94-2.203 5.207-5.714 5.207-9.037zM7.983 8.637A2.593 2.593 0 0 1 5.38 6.056c0-1.425 1.166-2.582 2.603-2.582a2.592 2.592 0 0 1 2.604 2.582 2.592 2.592 0 0 1-2.604 2.581z" fill-opacity=".5"/>
+  </g>
+</svg>

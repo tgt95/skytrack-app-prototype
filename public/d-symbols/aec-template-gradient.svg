@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 20 20">
+  <defs>
+    <linearGradient x1="0" y1="-.05" x2=".77" y2="1.148" id="aec-template-gradient_b">
+      <stop offset="0%" stop-color="#00FFB7"/>
+      <stop offset="100%" stop-color="#00A87C"/>
+    </linearGradient>
+    <clipPath id="aec-template-gradient_a">
+      <rect width="20" height="20" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#aec-template-gradient_a)">
+    <path d="M15.5 5.637c0-.398-.15-.787-.432-1.069l-1.136-1.136A1.466 1.466 0 0 0 12.882 3H5.01a1 1 0 0 0-1 1L4 16a1 1 0 0 0 1 1h9.49a1 1 0 0 0 1-1l.01-10.363zM5.7 8.5a.2.2 0 0 1-.2-.2V7.2c0-.11.09-.2.2-.2h8.1c.11 0 .2.09.2.2v1.1a.2.2 0 0 1-.2.2H5.7zm-.2 1.7v1.1q0 .04.015.077.015.036.044.064.028.029.064.044.037.015.077.015h4.6q.04 0 .077-.015.036-.015.064-.044.029-.028.044-.064.015-.037.015-.077v-1.1q0-.04-.015-.077-.015-.036-.044-.064-.028-.029-.064-.044Q10.34 10 10.3 10H5.7q-.04 0-.077.015-.036.015-.064.044-.029.028-.044.064-.015.037-.015.077z" fill-rule="evenodd" fill="url(#aec-template-gradient_b)"/>
+  </g>
+</svg>

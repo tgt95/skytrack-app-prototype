@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="cockpit_flightroute_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#cockpit_flightroute_a)">
+    <path d="m14.488 9.756 6.154-3.077a.2.2 0 0 0 0-.358l-6.154-3.077a.2.2 0 0 0-.274.257L15.497 6.5l-1.283 2.999a.2.2 0 0 0 .274.257"/>
+    <circle cx="5.25" cy="19" r="1.75"/>
+    <path d="M18.75 18.25H7.733v1.5H19q.518 0 .884-.366t.366-.884v-5q0-.518-.366-.884T19 12.25H5.25v-5h9.25v-1.5H5q-.518 0-.884.366T3.75 7v5.5q0 .518.366.884T5 13.75h13.75v4.5z" fill-rule="evenodd"/>
+  </g>
+</svg>

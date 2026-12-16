@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <path style="fill:#f90" d="m7.208 0 7.207 2.45v6.054c0 2.595-1.514 4.9-3.892 5.91L7.063 16 3.82 14.486C1.442 13.405 0 11.17 0 8.648V2.45L7.208 0zm0 1.512L1.442 3.458v5.19a4.975 4.975 0 0 0 2.955 4.54l2.666 1.226 2.883-1.298c1.874-.792 3.027-2.594 3.027-4.612V3.457L7.209 1.512zM7.25 4c1.195 0 2.26.559 2.946 1.43l.034-.019.535.928-.032.018a3.75 3.75 0 0 1-6.429 3.713l-.034.019-.535-.928.032-.018A3.75 3.75 0 0 1 7.25 4zm2.542 2.902L5.245 9.526a2.679 2.679 0 0 0 4.605-2.42l-.058-.204zM7.25 5.072a2.679 2.679 0 0 0-2.542 3.526l4.547-2.624A2.672 2.672 0 0 0 7.25 5.07z" id="unauthorized_a"/>
+  </defs>
+  <g transform="translate(1)" fill-rule="evenodd">
+    <mask id="unauthorized_b">
+      <use xlink:href="#unauthorized_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#unauthorized_a"/>
+    <g mask="url(#unauthorized_b)">
+      <path d="M-22.5-27.5h68v68h-68z"/>
+    </g>
+  </g>
+</svg>

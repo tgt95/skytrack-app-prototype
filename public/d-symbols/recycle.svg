@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 32 32">
+  <defs>
+    <path d="m17.49 0 1.191 2.437h6.97v2.5h-2.617l-2.338 20.5H4.956l-2.34-20.5H0v-2.5h6.969L8.162 0h9.328zm3.028 4.937H5.133l2.053 18h11.279l2.053-18zm-8.958 4.5v9h-2.5v-9h2.5zm5.031 0v9h-2.5v-9h2.5z" id="recycle_a"/>
+  </defs>
+  <g transform="translate(3 3)" fill-rule="evenodd">
+    <mask id="recycle_b">
+      <use xlink:href="#recycle_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#recycle_a"/>
+    <g mask="url(#recycle_b)">
+      <path d="M-20-21h68v68h-68z"/>
+    </g>
+  </g>
+</svg>

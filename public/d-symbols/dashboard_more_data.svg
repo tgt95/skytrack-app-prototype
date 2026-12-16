@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="dashboard_more_data_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#dashboard_more_data_a)">
+    <path d="M15 13V3a.5.5 0 0 0-.5-.5h-13A.5.5 0 0 0 1 3v10a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5zm-1.125-9.375v8.75h-3.25v-8.75h3.25zm-7.5 8.75v-8.75h3.25v8.75h-3.25zm-4.25 0v-8.75h3.25v8.75h-3.25z"/>
+  </g>
+</svg>

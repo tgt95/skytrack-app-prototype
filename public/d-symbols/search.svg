@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <path d="M8.842.45a7.984 7.984 0 0 1 7.753 6.084 8 8 0 0 1 .227 1.897 7.95 7.95 0 0 1-1.99 5.273l4.307 4.306-1.54 1.54-4.419-4.42A7.98 7.98 0 1 1 8.841.45zm0 2a5.98 5.98 0 1 0 0 11.962 5.98 5.98 0 0 0 0-11.962z" id="search_a"/>
+  </defs>
+  <g transform="translate(2 2)" fill-rule="evenodd">
+    <mask id="search_b">
+      <use xlink:href="#search_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#search_a"/>
+    <g mask="url(#search_b)">
+      <path d="M-23-26h68v68h-68z"/>
+    </g>
+  </g>
+</svg>

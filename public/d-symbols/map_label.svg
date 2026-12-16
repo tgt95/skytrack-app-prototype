@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 32 32">
+  <defs>
+    <path d="M6.621 15v3.034H4.728l-1.19 7.918 20.918.01-1.2-7.929h-1.95V15h4.577L28 29l-28-.017L2.102 15h4.52zM14 0l8.5 11L14 22 5.5 11 14 0zm0 5.344-4.372 5.655L14 16.655l4.372-5.656L14 5.344z" id="map_label_a"/>
+  </defs>
+  <g transform="translate(2 1)" fill-rule="evenodd">
+    <mask id="map_label_b">
+      <use xlink:href="#map_label_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#map_label_a"/>
+    <g mask="url(#map_label_b)">
+      <path d="M-47.75-46.875h127.5v127.5h-127.5z"/>
+    </g>
+  </g>
+</svg>

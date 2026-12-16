@@ -131,7 +131,7 @@ export function WorldEditPanels({
                           </span>
                         </span>
                       </span>
-                      {selected ? <Badge count="Floor" status="success" size="sm" /> : null}
+                      {selected ? <Badge className="rounded-(--radius)" count="Floor" status="success" size="sm" /> : null}
                     </Button>
                   </li>
                 );

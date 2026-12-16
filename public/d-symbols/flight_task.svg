@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 30">
+  <defs>
+    <path d="m16.109 0-.011 1.347h2.66v1.35h5.333v26.667h-24V2.698h5.333v-1.35h2.672L8.116 0h7.993zm2.65 8.014H5.424v-2.65H2.757v21.333h18.667V5.364h-2.668l.001 2.65zm-4.445 9.418v2.666h-8.89v-2.666h8.89zm4.444-5.328v2.666H5.425v-2.666h13.333zM13.42 2.666h-2.677l-.02 1.348-2.63-.001v1.333h8V4.013H13.41l.01-1.347z" id="flight_task_a"/>
+  </defs>
+  <g transform="translate(-.091 .333)" fill-rule="evenodd">
+    <mask id="flight_task_b">
+      <use xlink:href="#flight_task_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#flight_task_a"/>
+    <g mask="url(#flight_task_b)">
+      <path d="M-29.333-32h90.667v90.667h-90.667z"/>
+    </g>
+  </g>
+</svg>

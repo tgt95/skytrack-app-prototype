@@ -130,11 +130,12 @@ export function WorldReconstructProgressPage({
         <div>
           <h1 className="h3 m-0">{world.name}</h1>
           <div className="mt-2 flex gap-2">
-            <Badge count={job.sourceType} variant="subtle" size="sm" />
+            <Badge className="rounded-(--radius)" count={job.sourceType} variant="subtle" size="sm" />
             <Badge
               count={job.status}
               status={job.status === "failed" ? "error" : job.status === "running" ? "processing" : "success"}
               size="sm"
+              className="rounded-(--radius)"
             />
             {world.worldCode ? <code>{world.worldCode}</code> : null}
           </div>

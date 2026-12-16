@@ -261,24 +261,3 @@ export function LibraryCardFrame({
     </ContextMenu>
   );
 }
-
-export function LibraryPageLayout({
-  titleId,
-  header,
-  children,
-  sectionClassName,
-}: {
-  titleId: string;
-  header: ReactNode;
-  children: ReactNode;
-  sectionClassName?: string;
-}) {
-  return (
-    <>
-      {header}
-      <section aria-labelledby={titleId} className={["min-w-0 p-6", sectionClassName ?? ""].filter(Boolean).join(" ")}>
-        {children}
-      </section>
-    </>
-  );
-}

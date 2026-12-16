@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="aec-enlarge-large_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#aec-enlarge-large_a)">
+    <path d="M18.5 11a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0zm-1.693 6.877a9 9 0 1 1 1.07-1.07l4.064 4.064a.202.202 0 0 1 0 .285l-.785.785a.202.202 0 0 1-.285 0l-4.064-4.064z" fill-rule="evenodd"/>
+    <path d="M11.55 7h-1.1a.2.2 0 0 0-.2.2v3.3H7.2a.2.2 0 0 0-.2.2v1.1c0 .11.09.2.2.2h3.05v2.8c0 .11.09.2.2.2h1.1a.2.2 0 0 0 .2-.2V12h3.05a.2.2 0 0 0 .2-.2v-1.1a.2.2 0 0 0-.2-.2h-3.05V7.2a.2.2 0 0 0-.2-.2z" fill-rule="evenodd"/>
+  </g>
+</svg>

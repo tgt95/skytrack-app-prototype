@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 40 40">
+  <g fill="none" fill-rule="evenodd">
+    <path d="m20 1 12 29-12-4.549L8 30 20 1z" fill="#5CADFF"/>
+    <path fill="#FFF" d="m20 1 4 26.14L20 32z"/>
+    <path fill="#004B99" d="m20 1-4 26.14L20 32z"/>
+  </g>
+</svg>

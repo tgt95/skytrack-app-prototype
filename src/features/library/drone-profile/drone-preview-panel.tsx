@@ -76,7 +76,7 @@ export function DronePreviewPanel({
                 Preview shows last valid geometry
               </div>
             )}
-            <Toolbar aria-label="Drone preview controls" className="absolute top-8 right-8">
+            <Toolbar aria-label="Drone preview controls" className="absolute top-4 right-4">
               <ToolbarGroup aria-label="Preview view">
                 {(["isometric", "top", "front"] as const).map((preset) => (
                   <ToolbarButton

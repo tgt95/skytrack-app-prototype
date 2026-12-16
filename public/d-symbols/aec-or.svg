@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="aec-or_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#aec-or_a)">
+    <path d="M5.465 13.437a.5.5 0 0 0 .664-.242l4.65-9.97a.5.5 0 0 0-.907-.422l-4.649 9.97a.5.5 0 0 0 .242.664z" fill-opacity=".7"/>
+  </g>
+</svg>

@@ -1,0 +1,177 @@
+{
+  "project": "SkyTrack Mission Studio (standalone)",
+  "scope_source": "Partial catalog. F001–F003 come from the 2026 resource-management inventory; F004 is an in-progress Drone deletion pilot; F005 is an Owner-approved World calibration workspace. See specs/README.md for provenance and limits.",
+  "coverage": "UNRECONCILED",
+  "features": [
+    {
+      "id": "F001",
+      "behavior": "Projects keep workspace-scoped local create, rename, and delete behavior; delete confirmation states the number of missions that will also be removed.",
+      "source": "UNRESOLVED. Legacy inventory, 2026-10-20 resource management (T-063).",
+      "depends_on": [],
+      "verification": {
+        "kind": "INSPECTION",
+        "procedure": "On an isolated origin, create and rename a disposable Workspace Project, inspect deletion copy for a project with missions, then confirm a disposable Project deletion and reload.",
+        "expected": "CRUD persists in the selected Workspace; confirmation shows the nested mission count; deleting the disposable Project removes its missions from the local Project store."
+      },
+      "checks": {
+        "STATIC": {
+          "applicability": "REQUIRED",
+          "procedure": "Run npm run typecheck in the standalone project.",
+          "expected": "TypeScript reports no errors.",
+          "reason": "The library dialog and persisted Project behavior are code changes."
+        },
+        "RUNTIME": {
+          "applicability": "REQUIRED",
+          "procedure": "On an isolated origin, inspect Project create/rename/delete controls and the mission-count confirmation.",
+          "expected": "Dialog reports the exact mission count, including zero and one, and existing Project flows remain operable.",
+          "reason": "The changed copy and dialog state are user-visible behavior."
+        },
+        "SYSTEM": {
+          "applicability": "REQUIRED",
+          "procedure": "Create a disposable Project with one mission, confirm deletion, reload, and inspect the Project localStorage record.",
+          "expected": "The Project and nested mission are removed; unrelated Projects/Missions remain intact.",
+          "reason": "Project deletion crosses the library UI and nested Project/Mission persistence boundary."
+        }
+      },
+      "status": "IN_PROGRESS",
+      "task": "T-063",
+      "evidence": null
+    },
+    {
+      "id": "F002",
+      "behavior": "Users manage Workspace Worlds with source 2D mission/flight and reconstruction references; cards show location, status, source, and saved reconstruction-reference state without implying that flight or assets were verified; sample Worlds remain distinct, selectable, and protected from silent deletion when referenced.",
+      "source": "UNRESOLVED. Legacy inventory, 2026-10-20 resource management (T-063).",
+      "depends_on": [],
+      "verification": {
+        "kind": "INSPECTION",
+        "procedure": "On an isolated origin, inspect sample, draft, and registered World cards; register a World from a saved 2D mission, use it in a 3D mission, save/reopen, switch Workspace, then inspect reference-protected deletion.",
+        "expected": "Cards show location, World status, source 2D mission or user-entered flight reference, and reconstruction-reference state. They do not imply that flight or assets were verified. The World ID and display label persist with the mission, the correct Workspace list is shown, legacy labels remain readable, and referenced deletion identifies the missions and is blocked."
+      },
+      "checks": {
+        "STATIC": {
+          "applicability": "REQUIRED",
+          "procedure": "Run npm run typecheck and inspect World/mission normalization for optional stable IDs.",
+          "expected": "Typecheck exits 0. old snapshots without worldId keep their world labels and new snapshots retain worldId.",
+          "reason": "The feature changes persisted resource and mission metadata."
+        },
+        "RUNTIME": {
+          "applicability": "REQUIRED",
+          "procedure": "On an isolated origin, add/edit a sample and registered World; inspect required registration inputs, source/output references, 3D picker options, and delete feedback.",
+          "expected": "Worlds are scoped, cards distinguish sample/draft/registered status and source/output reference state, registered entries require source/output references, and a mission-referenced World cannot be hard-deleted silently.",
+          "reason": "Management and picker rules depend on interactive state and user-entered metadata."
+        },
+        "SYSTEM": {
+          "applicability": "REQUIRED",
+          "procedure": "Create a 2D source mission, register a World with an opaque reconstruction reference, create a 3D mission using it, save/reopen, then attempt deletion.",
+          "expected": "The saved mission retains worldId and legacy world text; the reference is blocked from deletion with affected missions identified; no file upload or processing occurs.",
+          "reason": "The feature spans local Projects/Missions, the World registry, mission creation, and saved snapshots."
+        }
+      },
+      "status": "IN_PROGRESS",
+      "task": "T-063",
+      "evidence": null
+    },
+    {
+      "id": "F003",
+      "behavior": "Users browse AI models, import package metadata to a personal list, edit models permitted by Workspace role and ownership, and receive mission-reference details before removing a referenced model; package files are not uploaded, validated, run, or deployed.",
+      "source": "UNRESOLVED. Legacy inventory, 2026-10-21 model import and 2026-11-19 card management (T-506).",
+      "depends_on": [],
+      "verification": {
+        "kind": "INSPECTION",
+        "procedure": "On an isolated origin, inspect All/Me model cards, role-gated More and right-click actions, click-to-edit details, update name/description, and exercise the referenced-model warning in an isolated Workspace.",
+        "expected": "Editable models open a persistent edit dialog; read-only SkyTrack/Member models expose no menu actions and do not open a dialog when clicked; More and right-click share permitted actions; removing a referenced model presents its exact mission/project list before confirmation; package bytes are not stored or executed."
+      },
+      "checks": {
+        "STATIC": {
+          "applicability": "REQUIRED",
+          "procedure": "Run standalone npm run typecheck and focused Oxlint; inspect that model edits/removals update only Workspace resource metadata.",
+          "expected": "Typecheck and focused lint exit 0; Project/Mission storage is not rewritten by model edits or removals.",
+          "reason": "The feature adds a local data model and UI."
+        },
+        "RUNTIME": {
+          "applicability": "REQUIRED",
+          "procedure": "On an isolated origin, open import dialog, select a ZIP, import, inspect the personal tab, and remove the disposable model.",
+          "expected": "Imported metadata persists locally; Workspace models have no edit/delete action; UI states the package is not uploaded or checked and inference/deployment are not connected.",
+          "reason": "The registry uses interactive CRUD and storage-error feedback."
+        },
+        "SYSTEM": {
+          "applicability": "REQUIRED",
+          "procedure": "Import a disposable model in Workspace A, reload, switch to Workspace B and back, remove the disposable model, then inspect Project/Mission keys.",
+          "expected": "Imported metadata is visible only in Workspace A after reload; Workspace models stay unchanged; Project/Mission data and keys remain unchanged; no package upload or inference runs.",
+          "reason": "The feature crosses the Workspace selector, browser persistence, and existing library data boundary."
+        }
+      },
+      "status": "IN_PROGRESS",
+      "task": "T-506",
+      "evidence": null
+    },
+    {
+      "id": "F004",
+      "behavior": "An owner can inspect the Workspace's Project and Mission references to a Drone before deletion; referenced profiles cannot be deleted, and blocked or failed deletion leaves records unchanged.",
+      "source": "OBSERVED except owner-only card access, approved in T-566 on 2026-12-02. Lookup, guard and storage behavior were inspected at app revision 9765722. ID collision policy is unresolved.",
+      "depends_on": [],
+      "verification": {
+        "kind": "INSPECTION",
+        "procedure": "Run the linked Node tests for access, lookup and action guards. In an isolated browser origin, exercise the manual AC-DIALOG and AC-COLLISION procedures in specs/drone-deletion.md.",
+        "expected": "Pure lookup returns the matching references in stored order; referenced or unauthorized deletion is blocked; storage failure preserves the selected profile and pending dialog; successful permitted deletion removes only the selected profile. Manually verify dialog and duplicate-ID behavior before claiming full coverage."
+      },
+      "checks": {
+        "STATIC": {
+          "applicability": "REQUIRED",
+          "procedure": "Run node scripts/check-product-contracts.cjs and the focused Drone reference and product-contract tests.",
+          "expected": "Feature, entity, requirement, acceptance and test links resolve; exact documented test titles exist and the focused tests pass.",
+          "reason": "The contract and its graph must remain navigable and executable checks must not silently disappear."
+        },
+        "RUNTIME": {
+          "applicability": "REQUIRED",
+          "procedure": "On an isolated test origin, follow AC-DIALOG in specs/drone-deletion.md.",
+          "expected": "The dialog names each Project/Mission reference, blocks deletion while referenced, preserves selection after storage failure, and closes after successful deletion.",
+          "reason": "Dialog rendering, card permissions and browser-storage failure handling are not covered by the pure finder tests."
+        },
+        "SYSTEM": {
+          "applicability": "REQUIRED",
+          "procedure": "On isolated synthetic data, follow AC-COLLISION and reload after the attempted deletion.",
+          "expected": "Before the collision policy is decided and fixed, reproduce and record the observed outcome; after a decision, verify the warning resolves the intended Workspace profile and unrelated profiles persist.",
+          "reason": "A duplicate ID across Workspaces crosses selection, reference lookup and all-profile persistence."
+        }
+      },
+      "status": "IN_PROGRESS",
+      "task": "T-655",
+      "evidence": null
+    },
+    {
+      "id": "F005",
+      "behavior": "Users inspect and calibrate a Workspace World in a 3D workspace: review its overview, adjust ground transform, compute uniform scale from two picked points, set GPS origin and true north, place a collision-aware spawn point, and save revisions with dirty-state protection.",
+      "source": "APPROVED by Owner's direct request, 2026-12-15; contract and acceptance cases: specs/world-calibration.md.",
+      "depends_on": ["F002"],
+      "verification": {
+        "kind": "INSPECTION",
+        "procedure": "In a desktop browser, inspect a World Overview and each calibration step, then apply Ground, Scale, Location and Spawn edits, exercise dirty-step Save/Discard/Cancel and Reset, save, and reload.",
+        "expected": "The fixed navigation follows Overview, Ground, Scale, Location, Spawn; input values synchronize with viewport transform, point measurements, north overlay and spawn marker; saving appends a revision reflected in Overview and persists through reload; existing missions and old revisions remain readable."
+      },
+      "checks": {
+        "STATIC": {
+          "applicability": "REQUIRED",
+          "procedure": "Run npm run typecheck and inspect backward-compatible World revision normalization and storage validation.",
+          "expected": "Typecheck exits 0; old revisions without the newly added transform values normalize to current defaults and remain readable.",
+          "reason": "Calibration extends persisted World revision parameters and mission scene transform data."
+        },
+        "RUNTIME": {
+          "applicability": "REQUIRED",
+          "procedure": "Open a registered World in a desktop browser and inspect Overview, Ground, Scale, Location and Spawn, including one meaningful interaction on each step.",
+          "expected": "The viewport and inspector render without runtime errors; edits and overlay/status changes are visibly synchronized.",
+          "reason": "WebGL interaction and layout behavior are not established by static type checks."
+        },
+        "SYSTEM": {
+          "applicability": "REQUIRED",
+          "procedure": "Change Ground, pick Scale points, update Location, place Spawn, save the revision, return to Overview and reload.",
+          "expected": "All values persist in the selected Workspace World revision, the Overview reflects saved values, and prior revisions and mission references remain unchanged.",
+          "reason": "The feature crosses the World route, 3D viewport, World revision persistence and mission-scene consumer."
+        }
+      },
+      "status": "IN_PROGRESS",
+      "task": "T-674",
+      "evidence": null
+    }
+  ]
+}

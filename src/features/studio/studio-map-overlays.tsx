@@ -104,7 +104,7 @@ export default function StudioMapOverlays({
 
   return (
     <section
-      className=" [@media_(max-width:_61.25rem)]:flex-[0_0_auto] flex-[1_1_auto] flex flex-col min-w-0 min-h-0"
+      className=" [@media_(max-width:_61.25rem)]:flex-[0_0_auto] flex-[1_1_auto] flex flex-col min-w-0 min-h-0 h-full"
       aria-label="3D scene and run controls"
     >
       <div

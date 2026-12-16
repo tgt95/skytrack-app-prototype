@@ -127,11 +127,11 @@ export default function MissionPreview({
             (preview.rows.length ? "Take-off at Home" : "Add waypoints to preview this mission."))}
       </p>
 
-      <p className="mt-1 mx-0 mb-0 text-muted-foreground text-sm" data-testid="ms-preview-estimate">
+      {/* <p className="mt-1 mx-0 mb-0 text-muted-foreground text-sm" data-testid="ms-preview-estimate">
         For runnable missions, estimate follows the flight path from Home, including transfers, Area traversal and
         landing. {showPhotoScanDemo ? "Photo adds 1.5 s" : "Photo dwell is skipped"}; LiDAR adds 2 s per action. Other
         actions add no dwell time.
-      </p>
+      </p> */}
 
       <div className="flex flex-col gap-2">
         <div className="flex justify-between gap-2">

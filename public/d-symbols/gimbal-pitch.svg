@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 8 18.966 25.385">
+  <g style="mix-blend-mode:passthrough">
+    <path d="M9.114 11.199h9.852v.5q0 3.394-1.311 6.495-1.267 2.995-3.576 5.304-2.31 2.309-5.304 3.576-3.1 1.311-6.495 1.311h-.5v-9.852h1v9.352h-.5v-.5q3.192 0 6.106-1.232 2.815-1.191 4.986-3.362 2.171-2.172 3.362-4.987 1.232-2.914 1.232-6.105h.5v.5H9.114v-1z" fill="#979797" style="mix-blend-mode:passthrough"/>
+    <g style="mix-blend-mode:passthrough">
+      <path d="M19.722 12H18.762v-.8H19.723v.8zm-2.798 0H15.405v-.8h1.92v.8h-.4zm-3.357 0H12.048v-.8h1.92v.8h-.4zm-3.357 0h-.56v-.8h.96v.8h-.4zm9.512 0v-.8h.4v.8h-.4zm-10.071-.8v.8h-.4v-.8h.4z" fill="#FFF" transform="rotate(45 3.536 9.442)" style="mix-blend-mode:passthrough"/>
+      <path d="M7.536 9.442h-3a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-.25l1.666.833V9.86l-1.666.833v-.25a1 1 0 0 0-1-1z" fill-rule="evenodd" fill="#F7F9FA" transform="rotate(45 3.536 9.442)" style="mix-blend-mode:passthrough"/>
+      <path d="m23.319 10.161 1.439 2.878H21.88l1.439-2.878z" fill-rule="evenodd" fill="#00EE8B" transform="rotate(135 16.297 15.324)" style="mix-blend-mode:passthrough"/>
+    </g>
+  </g>
+</svg>

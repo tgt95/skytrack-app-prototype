@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 14 14">
+  <defs>
+    <path d="M1.87 2.238 4.05 6.01H1.59a5.5 5.5 0 0 0 9.31 4.868l.77 1.336a7 7 0 0 1-9.8-9.977zM7 0a7 7 0 0 1 5.721 11.034L11.87 9.56v-.002l-1.335-2.309h1.96a5.5 5.5 0 0 0-8.717-4.705l-.754-1.305A6.968 6.968 0 0 1 7 0z" id="retry_a"/>
+  </defs>
+  <use fill-rule="nonzero" xlink:href="#retry_a"/>
+</svg>

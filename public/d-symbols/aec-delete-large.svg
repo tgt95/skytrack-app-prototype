@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="aec-delete-large_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#aec-delete-large_a)">
+    <path d="M11 2h-.803a.196.196 0 0 0-.197.197V3.5H3.2a.2.2 0 0 0-.2.2v1.1c0 .11.09.2.2.2h1.381l.868 16.054a1 1 0 0 0 .998.946h11.106a1 1 0 0 0 .998-.946L19.42 5H20.8a.2.2 0 0 0 .2-.2V3.7a.2.2 0 0 0-.2-.2H14V2.197A.196.196 0 0 0 13.803 2H11zM6.083 5h11.834l-.838 15.5H6.92L6.083 5z" fill-rule="evenodd"/>
+  </g>
+</svg>

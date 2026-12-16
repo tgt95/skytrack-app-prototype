@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="device_land_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#device_land_a)">
+    <path d="m2 9 7-7H2v7zM2 15l7 7H2v-7zM22 9l-7-7h7v7zM22 15l-7 7h7v-7z"/>
+    <rect x="8" y="11" width="8" height="2" rx="0"/>
+    <rect x="10" y="7" width="10" height="2" rx="0" transform="rotate(90 10 7)"/>
+    <rect x="16" y="7" width="10" height="2" rx="0" transform="rotate(90 16 7)"/>
+  </g>
+</svg>

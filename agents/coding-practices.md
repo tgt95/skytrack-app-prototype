@@ -24,15 +24,21 @@ they do not imply production readiness or full feature coverage.
 - Keep `src/pages/mission-studio-page.tsx` as the Studio composition boundary. Extract cohesive
   responsibilities and render boundaries; do not move a large component body
   wholesale into a hook to reduce a file's line count.
-- Keep reusable React presentation in `src/ui/components/` and page framing in
-  `src/ui/layout/`. Keep non-visual feature-neutral state, storage keys, map data,
-  and helpers in `src/shared/`. Features may use domain, shared, and UI contracts;
-  shared code and UI components must not depend on feature internals or own
-  feature persistence.
+- Keep reusable React presentation in `src/ui/components/` and feature-neutral
+  framing in `src/ui/layout/`. `workbench-shell.tsx` owns only shared workbench
+  geometry and opaque slots; `workbench-chrome.tsx` owns shared top bar/breadcrumb,
+  left rail frame, and status bar presentation consumed by Mission and World adapters;
+  `content-page-layout.tsx` owns the ordinary Library
+  content-page archetype. Neither layout may import `src/features/`, `src/pages/`,
+  or `src/domain/`. Keep Mission composition and its `MissionWorkbench`,
+  `MissionTopbar`, and `MissionStatusBar` in `src/features/studio/`; keep the
+  World adapter and panels in `src/features/library/worlds/`. Normal Library
+  routes stay on the existing Library frame. Keep non-visual feature-neutral
+  state, storage keys, map data, and helpers in `src/shared/`.
 - Use `@/` imports for cross-directory modules inside `src/` (`@/*` maps to `src/*`); keep `./...` for same-directory modules and preserve relative paths for resources outside `src/`.
 - `npm run check:architecture` enforces the import rule for source modules, including static imports/exports and literal dynamic imports. It allows relative same-directory modules and non-source resources such as JSON, CSS, images, and vendored files outside `src/`.
-- Keep dependency direction explicit: `src/pages/mission-studio-page.tsx` composes feature modules through `src/ui/layout/`;
-  feature modules may depend on `src/domain/`, `src/shared/`, and `src/ui/components/`; `src/shared/` and `src/ui/components/`
+- Keep dependency direction explicit: `src/pages/mission-studio-page.tsx` composes Studio through its feature-owned adapter;
+  Studio and World adapters may both depend on neutral `src/ui/layout/` contracts, but `src/features/library/` must not depend on `src/features/studio/`; feature modules may depend on `src/domain/`, `src/shared/`, and `src/ui/components/`; `src/shared/` and `src/ui/components/`
   must not depend on feature modules; and `src/domain/` must remain independent
   of UI, scene, storage, and feature modules. Outside `src/domain/`, import its
   public APIs through `mission-model.ts`; use direct imports for internal domain
@@ -146,8 +152,9 @@ they do not imply production readiness or full feature coverage.
   `src/shared/` from depending on feature modules. It also checks path-specific
   line targets and their reviewed ceilings. Keep fixtures for both accepted and
   rejected imports and size cases in `tests/architecture-guardrails.test.cjs`.
-- Pages compose feature surfaces; layout feature dependencies are limited to the
-  reviewed path/specifier contracts in the guardrail, and new reach-throughs fail.
+- Pages and feature-owned adapters compose feature surfaces. `src/ui/layout/`
+  modules have no feature imports; WorkbenchShell and ContentPageLayout receive
+  presentation through slots and remain neutral. `library -> studio` is forbidden.
 - Cross-feature edges are frozen by feature pair; review and document each new
   edge before adding it to the allowlist.
 - Local runtime imports under `src/` must remain acyclic; type-only imports do

@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 62 25">
+  <rect x="21" width="20" height="12" rx="1.19" fill="#FFF"/>
+  <path d="m31 2.5 3.031 5.25H27.97L31 2.5z" fill="#000" fill-opacity=".85"/>
+  <rect x="21" y="25" width="20" height="12" rx="1.19" fill="#FFF" transform="matrix(1 0 0 -1 0 50)"/>
+  <path d="m31 22.5 3.031-5.25H27.97L31 22.5z" fill="#000" fill-opacity=".85"/>
+  <g>
+    <rect y="25" width="20" height="12" rx="1.19" fill="#FFF" transform="matrix(1 0 0 -1 0 50)"/>
+    <path d="m6.429 19 5.357-3.031v6.062L6.429 19z" fill="#000" fill-opacity=".85"/>
+  </g>
+  <g>
+    <rect x="42" y="25" width="20" height="12" rx="1.19" fill="#FFF" transform="matrix(1 0 0 -1 0 50)"/>
+    <path d="m55.5 19-5.25-3.031v6.062L55.5 19z" fill="#000" fill-opacity=".85"/>
+  </g>
+</svg>

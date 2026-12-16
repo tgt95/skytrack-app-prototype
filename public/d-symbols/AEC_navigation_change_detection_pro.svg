@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="AEC_navigation_change_detection_pro_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#AEC_navigation_change_detection_pro_a)">
+    <path d="M12.75 2h-1.5v20h1.5V2zM4 3h6v1.5H4.5v15H10V21H4q-.098 0-.195-.02-.097-.018-.188-.056-.09-.038-.173-.093-.081-.054-.151-.124-.07-.07-.124-.151-.055-.082-.093-.173-.038-.091-.057-.188Q3 20.098 3 20V4q0-.098.02-.195.018-.097.056-.188.038-.09.093-.173.054-.081.124-.151.07-.07.151-.124.082-.055.173-.093.091-.038.188-.057Q3.902 3 4 3zm11.5 0H14v1.5h1.5V3zm2.75 0h-1.5v1.5h1.5V3zm1.25 1.5V3h.5a1 1 0 0 1 1 1v.5h-1.5zM21 5.75h-1.5v1.5H21v-1.5zm0 2.75h-1.5V10H21V8.5zm0 2.75h-1.5v1.5H21v-1.5zM21 14h-1.5v1.5H21V14zm0 2.75h-1.5v1.5H21v-1.5zm-5.5 2.75H14V21h1.5v-1.5zm2.75 0h-1.5V21h1.5v-1.5zm1.25 0V21h.5a1 1 0 0 0 1-1v-.5h-1.5z" fill-rule="evenodd"/>
+  </g>
+</svg>

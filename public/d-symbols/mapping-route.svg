@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <g style="mix-blend-mode:passthrough">
+    <path d="M14.297 3.601a2.208 2.208 0 0 0-4.414.107v6.167l-.003.075a.958.958 0 0 1-1.914-.075V3.708l-.003-.107a2.208 2.208 0 0 0-4.414.107V5.71a1.25 1.25 0 1 0 1.25 0v-2l.003-.076a.958.958 0 0 1 1.914.075v6.167l.003.107a2.208 2.208 0 0 0 4.414-.107V3.708l.003-.075a.958.958 0 0 1 1.913.075v7.104a1.25 1.25 0 1 0 1.25 0V3.708l-.002-.107zM4.127 8.708l2.128 5.27-2.12-.691L2 13.979l2.127-5.27zm.003 2.013.004 1.778.003-.001.819.267-.826-2.044z" fill-rule="evenodd" fill-opacity=".45" transform="matrix(0 1 1 0 .5 -.5)" style="mix-blend-mode:passthrough"/>
+    <rect x="-6.5" y="-7.5" width="34" height="34" rx="0" fill-opacity=".45" style="mix-blend-mode:passthrough"/>
+  </g>
+</svg>

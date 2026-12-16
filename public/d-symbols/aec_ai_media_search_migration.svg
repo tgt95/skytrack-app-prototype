@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 32 32">
+  <defs>
+    <clipPath id="aec_ai_media_search_migration_a">
+      <rect x="6" y="6" width="20" height="20" rx="0"/>
+    </clipPath>
+    <mask id="aec_ai_media_search_migration_b" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="5.714" y="5.715" width="87.429" height="87.429">
+      <path d="M25 17.286V25h-9v-7.714h9zM16 7a9.002 9.002 0 0 1 8.909 7.714h-1.954a7.071 7.071 0 1 0-9.526 7.875v2.038A9 9 0 0 1 16 7zm7.714 11.571h-6.428v4.309l1.822-1.185 2.004.918 2.602-1.308V18.57zm-1.285.643a.643.643 0 1 1 0 1.286.643.643 0 0 1 0-1.286zM17.286 11.5V16h-2.617l-.001 1.286h-2.525v-1.929h3.214V11.5h1.929z" style="mix-blend-mode:passthrough"/>
+    </mask>
+  </defs>
+  <rect width="32" height="32" rx="8"/>
+  <g clip-path="url(#aec_ai_media_search_migration_a)">
+    <path d="M25 17.286V25h-9v-7.714h9zM16 7a9.002 9.002 0 0 1 8.909 7.714h-1.954a7.071 7.071 0 1 0-9.526 7.875v2.038A9 9 0 0 1 16 7zm7.714 11.571h-6.428v4.309l1.822-1.185 2.004.918 2.602-1.308V18.57zm-1.285.643a.643.643 0 1 1 0 1.286.643.643 0 0 1 0-1.286zM17.286 11.5V16h-2.617l-.001 1.286h-2.525v-1.929h3.214V11.5h1.929z" style="mix-blend-mode:passthrough"/>
+    <g mask="url(#aec_ai_media_search_migration_b)">
+      <rect x="5.715" y="5.715" width="87.429" height="87.429" rx="0" style="mix-blend-mode:passthrough"/>
+    </g>
+  </g>
+</svg>

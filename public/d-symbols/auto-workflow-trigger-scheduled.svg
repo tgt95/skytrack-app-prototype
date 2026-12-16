@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 14 14">
+  <defs>
+    <clipPath id="auto-workflow-trigger-scheduled_a">
+      <rect width="14" height="14" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#auto-workflow-trigger-scheduled_a)">
+    <path d="M3.914.875v1.75h6.135V.875h1.313v1.75h1.325v10.5H1.313v-10.5H2.6V.875h1.313zm7.461 5.74h-8.75v5.197h8.75V6.614zM9.833 8.953v1.312H4.43V8.954h5.404zm1.542-5.017h-8.75v1.365h8.75V3.938z" style="mix-blend-mode:passthrough"/>
+    <path d="M3.914.875v1.75h6.135V.875h1.313v1.75h1.325v10.5H1.313v-10.5H2.6V.875h1.313zm7.461 5.74h-8.75v5.197h8.75V6.614zM9.833 8.953v1.312H4.43V8.954h5.404zm1.542-5.017h-8.75v1.365h8.75V3.938z" style="mix-blend-mode:passthrough"/>
+    <path d="M3.914.875v1.75h6.135V.875h1.313v1.75h1.325v10.5H1.313v-10.5H2.6V.875h1.313zm7.461 5.74h-8.75v5.197h8.75V6.614zM9.833 8.953v1.312H4.43V8.954h5.404zm1.542-5.017h-8.75v1.365h8.75V3.938z" style="mix-blend-mode:passthrough"/>
+  </g>
+</svg>

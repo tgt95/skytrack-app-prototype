@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 21 20">
+  <defs>
+    <path d="M21 9v11H6V9h15zm-2.001 2h-11v7h11v-7zM8.982 0l6 3-6 3V4.022A5.5 5.5 0 0 0 3.006 10H1a7.5 7.5 0 0 1 7.984-7.984h-.001V0z" id="rotate-right_a"/>
+  </defs>
+  <g fill-rule="evenodd">
+    <mask id="rotate-right_b">
+      <use xlink:href="#rotate-right_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#rotate-right_a"/>
+    <g mask="url(#rotate-right_b)">
+      <path d="M-23-23h68v68h-68z"/>
+    </g>
+  </g>
+</svg>

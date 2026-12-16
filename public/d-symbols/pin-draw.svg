@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <path d="m6.562 0 6.563 9.9-6.563 9.899L0 9.899 6.562 0zm0 3.619L2.4 9.899l4.162 6.28 4.163-6.28-4.163-6.28z" id="pin-draw_a"/>
+  </defs>
+  <g transform="translate(5 2)" fill-rule="evenodd">
+    <mask id="pin-draw_b">
+      <use xlink:href="#pin-draw_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#pin-draw_a"/>
+    <g mask="url(#pin-draw_b)">
+      <path d="M-26-26h68v68h-68z"/>
+    </g>
+  </g>
+</svg>

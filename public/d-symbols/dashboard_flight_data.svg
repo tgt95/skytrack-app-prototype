@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="dashboard_flight_data_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#dashboard_flight_data_a)">
+    <path d="M21.703 3.844h-19.5a.75.75 0 0 0-.75.75v15c0 .415.336.75.75.75h19.5a.75.75 0 0 0 .75-.75v-15a.75.75 0 0 0-.75-.75zm-.937 14.812H3.141V5.531h17.625v13.125zM5.323 16.727a.188.188 0 0 0 .265 0l4.043-4.043 2.681 2.684a.188.188 0 0 0 .265 0l6.96-6.966a.188.188 0 0 0 0-.264l-.862-.863a.188.188 0 0 0-.265 0l-5.964 5.967-2.682-2.683a.188.188 0 0 0-.264 0l-5.037 5.039a.188.188 0 0 0 0 .264l.86.865z"/>
+  </g>
+</svg>

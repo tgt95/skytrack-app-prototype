@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 14 12">
+  <defs>
+    <path d="m6.854 4.465 2.3 2.3-.707.708L7.353 6.38v4.708h-1V6.38L5.261 7.473l-.708-.707 2.3-2.3zM6.667 0a4.35 4.35 0 0 1 4.167 3.103l.015.05.065.013a3.055 3.055 0 0 1 2.418 2.898l.001.089a3.07 3.07 0 0 1-2.98 3.068l-.09.001v-1a2.07 2.07 0 0 0 2.07-2.07 2.056 2.056 0 0 0-1.847-2.043l-.077-.006-.382-.027-.074-.375a3.349 3.349 0 0 0-6.211-.985l-.05.091-.123.238-.267.028A2.58 2.58 0 0 0 1 5.64 2.586 2.586 0 0 0 3.501 8.22l.082.001v1a3.581 3.581 0 0 1-.67-7.102l.021-.003.034-.057A4.35 4.35 0 0 1 6.555.001L6.667 0z" id="cloud-import_a"/>
+  </defs>
+  <g transform="translate(.333 .333)" fill-rule="evenodd">
+    <mask id="cloud-import_b">
+      <use xlink:href="#cloud-import_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#cloud-import_a"/>
+    <g mask="url(#cloud-import_b)">
+      <path d="M-4.667-5.667H18V17H-4.667z"/>
+    </g>
+  </g>
+</svg>

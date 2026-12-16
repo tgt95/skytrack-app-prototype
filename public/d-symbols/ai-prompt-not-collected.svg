@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="ai-prompt-not-collected_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#ai-prompt-not-collected_a)">
+    <path d="m8.85 16.825 3.15-1.9 3.15 1.925-.825-3.6 2.775-2.4-3.65-.325-1.45-3.4-1.45 3.375-3.65.325 2.775 2.425-.825 3.575zm-2.275 3.136 1.433-6.169L3.22 9.644l6.316-.548L12 3.28l2.463 5.817 6.316.548-4.787 4.148 1.433 6.17L12 16.687l-5.425 3.273z"/>
+  </g>
+</svg>

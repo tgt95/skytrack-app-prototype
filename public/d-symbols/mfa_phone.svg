@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 32 32">
+  <defs>
+    <clipPath id="mfa_phone_a">
+      <rect width="32" height="32" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#mfa_phone_a)">
+    <path d="M23.02 29.061H8.98a2.62 2.62 0 0 1-2.613-2.612V5.551A2.62 2.62 0 0 1 8.98 2.939H23.02a2.62 2.62 0 0 1 2.612 2.612v20.898a2.62 2.62 0 0 1-2.612 2.612zM8.98 4.245A1.31 1.31 0 0 0 7.672 5.55v20.898a1.31 1.31 0 0 0 1.306 1.306H23.02a1.31 1.31 0 0 0 1.306-1.306V5.551a1.31 1.31 0 0 0-1.306-1.306H8.98z" style="mix-blend-mode:passthrough"/>
+    <path d="M19.265 25.47h-6.53a.655.655 0 0 1-.653-.654c0-.359.293-.653.653-.653h6.53c.36 0 .653.294.653.653 0 .36-.294.653-.653.653z" style="mix-blend-mode:passthrough"/>
+  </g>
+</svg>

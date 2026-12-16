@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 14 14">
+  <defs>
+    <path d="M14.019.75V14.7H7.092v-1.5l5.426-.001V2.249l-5.409.001V.75h6.91zM3.849 3.868l1.06 1.06L2.87 6.966h7.552v1.5H2.87l2.038 2.038-1.06 1.06L0 7.716l1.06-1.06 2.788-2.788z" id="sign-out_a"/>
+  </defs>
+  <use fill-rule="nonzero" transform="matrix(-1 0 0 1 14.019 -.75)" xlink:href="#sign-out_a"/>
+</svg>

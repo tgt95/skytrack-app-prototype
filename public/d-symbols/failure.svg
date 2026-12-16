@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <path d="M7 0a7 7 0 1 1 0 14A7 7 0 0 1 7 0zm2.298 3.641L7 5.94 4.702 3.641l-1.06 1.06L5.94 7 3.641 9.298l1.06 1.06L7 8.06l2.298 2.299 1.06-1.06L8.06 7l2.299-2.298-1.06-1.06z" id="failure_a"/>
+  </defs>
+  <g transform="translate(1 1)" fill-rule="evenodd">
+    <mask id="failure_b">
+      <use xlink:href="#failure_a"/>
+    </mask>
+    <use xlink:href="#failure_a"/>
+    <g mask="url(#failure_b)">
+      <path d="M-26-28h68v68h-68z"/>
+    </g>
+  </g>
+</svg>

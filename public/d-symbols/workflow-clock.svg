@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="workflow-clock_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#workflow-clock_a)">
+    <path d="M10.347.5H5.659v1.406h4.688V.5zm3.778 2.841L12.9 4.567a6.562 6.562 0 1 1-1.045-.944l1.277-1.276.994.994zm-6.122.44a5.156 5.156 0 1 1 0 10.313 5.156 5.156 0 0 1 0-10.313zm.703 1.406v4.22H7.3v-4.22h1.406z" fill-rule="evenodd"/>
+  </g>
+</svg>

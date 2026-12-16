@@ -110,18 +110,38 @@ test("file-size guard blocks new crossings and growth, and requires stale except
   assert.match(lineBudgetViolations({ "src/features/scene/cohesive.ts": 500 }, config)[0], /stale size exception/);
 });
 
-test("layout layer accepts pages and pinned shell contracts, and rejects new feature reach-through", () => {
+test("layout layer stays neutral from features, pages, and domain modules", () => {
   assert.deepEqual(layerViolations("src/pages/example.tsx", 'import { thing } from "@/features/studio/internal";'), []);
   assert.deepEqual(
-    layerViolations(
-      "src/ui/layout/header.tsx",
-      'import type { LibraryEntry } from "@/features/library/library-types";',
-    ),
-    [],
+    layerViolations("src/ui/layout/workbench-shell.tsx", 'import { thing } from "@/features/library/database/store";'),
+    [
+      'src/ui/layout/workbench-shell.tsx: layout import "@/features/library/database/store" reaches feature internals; compose feature entries from src/pages/',
+    ],
   );
   assert.match(
-    layerViolations("src/ui/layout/new-shell.tsx", 'import { thing } from "@/features/library/database/store";')[0],
+    layerViolations("src/ui/layout/content-page-layout.tsx", 'export { thing } from "@/features/library/internal";')[0],
     /layout import .* reaches feature internals/,
+  );
+  assert.match(
+    layerViolations("src/ui/layout/workbench-shell.tsx", 'import { thing } from "../../pages/mission-studio-page";')[0],
+    /reaches forbidden src\/pages\//,
+  );
+  assert.match(
+    layerViolations("src/ui/layout/content-page-layout.tsx", 'export { thing } from "@/pages/example";')[0],
+    /reaches forbidden src\/pages\//,
+  );
+  assert.match(
+    layerViolations("src/ui/layout/workbench-shell.tsx", 'const thing = import("../../domain/mission-model");')[0],
+    /reaches forbidden src\/domain\//,
+  );
+  assert.match(
+    layerViolations("src/ui/layout/content-page-layout.tsx", 'export { thing } from "@/domain/mission-model";')[0],
+    /reaches forbidden src\/domain\//,
+  );
+  assert.deepEqual(layerViolations("src/ui/layout/workbench-shell.tsx", 'import type { ReactNode } from "react";'), []);
+  assert.deepEqual(
+    layerViolations("src/ui/layout/content-page-layout.tsx", 'import type { ReactNode } from "react";'),
+    [],
   );
 });
 
@@ -137,6 +157,12 @@ test("cross-feature guard accepts frozen edges and rejects a new feature edge", 
       "src/features/search/example.ts": 'export { store } from "@/features/library/database/store";',
     })[0],
     /unreviewed edge search -> library/,
+  );
+  assert.match(
+    featureImportViolations(["src/features/library/example.tsx"], {
+      "src/features/library/example.tsx": 'import { MissionWorkbench } from "@/features/studio/mission-workbench";',
+    })[0],
+    /unreviewed edge library -> studio/,
   );
 });
 

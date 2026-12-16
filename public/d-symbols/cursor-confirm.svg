@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 28 28">
+  <g fill-rule="evenodd">
+    <path d="M13.35 14.65V23h1.3v-8.35H23v-1.3h-8.35V5h-1.3v8.35H5v1.3h8.35z" fill="#000"/>
+    <path d="M13.35 15.65v-1H5v-1.3h8.35V5h1.3v8.35H23v1.3h-8.35V23h-1.3v-7.35zm-1 0H4v-3.3h8.35V4h3.3v8.35H24v3.3h-8.35V24h-3.3v-8.35z" fill="#FFF"/>
+  </g>
+  <path d="M16.728 21.64a5 5 0 1 0 10 0 5 5 0 0 0-10 0z" fill-rule="evenodd" fill="#19BE6B"/>
+  <path d="m20.923 24.299-.01.01-2.685-2.685.806-.805 1.89 1.89 3.499-3.5.805.805-4.295 4.295-.01-.01z" fill-rule="evenodd" fill="#000"/>
+  <path d="m21.897 23.464-.804.792-.048.053.852-.845z" fill="#4E4E4E"/>
+</svg>

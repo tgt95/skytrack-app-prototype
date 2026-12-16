@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 40 40">
+  <defs>
+    <mask id="psdk-speaker-record-end_c">
+      <path d="M20 37.778c9.818 0 17.778-7.96 17.778-17.778 0-9.818-7.96-17.778-17.778-17.778-9.818 0-17.778 7.96-17.778 17.778 0 9.818 7.96 17.778 17.778 17.778z" fill="#FFF" style="mix-blend-mode:passthrough"/>
+    </mask>
+    <mask id="psdk-speaker-record-end_d">
+      <path d="M20 0c11.046 0 20 8.954 20 20s-8.954 20-20 20S0 31.046 0 20 8.954 0 20 0zm0 .833C9.415.833.833 9.415.833 20 .833 30.586 9.415 39.167 20 39.167c10.586 0 19.167-8.581 19.167-19.167C39.167 9.415 30.586.833 20 .833z" fill="#FFF" style="mix-blend-mode:passthrough"/>
+    </mask>
+    <mask id="psdk-speaker-record-end_e">
+      <path d="M20 40c11.046 0 20-8.954 20-20S31.046 0 20 0 0 8.954 0 20s8.954 20 20 20z" fill="#FFF" style="mix-blend-mode:passthrough"/>
+    </mask>
+    <mask id="psdk-speaker-record-end_g">
+      <path d="M24.444 12.593h-8.888a2.963 2.963 0 0 0-2.963 2.963v8.888a2.963 2.963 0 0 0 2.963 2.963h8.888a2.963 2.963 0 0 0 2.963-2.963v-8.888a2.963 2.963 0 0 0-2.963-2.963z" fill="#FFF" style="mix-blend-mode:passthrough"/>
+    </mask>
+    <filter id="psdk-speaker-record-end_b" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB" x="-2" y="-2" width="39.556" height="39.556">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+      <feOffset/>
+      <feGaussianBlur stdDeviation=".5"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+    <filter id="psdk-speaker-record-end_f" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB" x="-2" y="-2" width="18.815" height="18.815">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+      <feOffset/>
+      <feGaussianBlur stdDeviation=".5"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.30000001192092896 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+    <clipPath id="psdk-speaker-record-end_a">
+      <rect width="40" height="40" rx="0"/>
+    </clipPath>
+  </defs>
+  <g style="mix-blend-mode:passthrough" clip-path="url(#psdk-speaker-record-end_a)">
+    <g style="mix-blend-mode:passthrough">
+      <g style="mix-blend-mode:passthrough" filter="url(#psdk-speaker-record-end_b)" mask="url(#psdk-speaker-record-end_c)">
+        <path d="M2.222 2.222h35.556v35.556H2.222V2.222z" fill-rule="evenodd" fill="#000" fill-opacity=".3" style="mix-blend-mode:passthrough"/>
+      </g>
+      <g style="mix-blend-mode:passthrough" mask="url(#psdk-speaker-record-end_d)">
+        <path d="M20 0c11.046 0 20 8.954 20 20s-8.954 20-20 20S0 31.046 0 20 8.954 0 20 0zm0 .833C9.415.833.833 9.415.833 20 .833 30.586 9.415 39.167 20 39.167c10.586 0 19.167-8.581 19.167-19.167C39.167 9.415 30.586.833 20 .833z" fill="#D8D8D8" style="mix-blend-mode:passthrough"/>
+        <g style="mix-blend-mode:passthrough" mask="url(#psdk-speaker-record-end_e)">
+          <path d="M-2.5-2.5h45v45h-45v-45z" fill-rule="evenodd" fill="#FFF" fill-opacity=".1" style="mix-blend-mode:passthrough"/>
+        </g>
+      </g>
+      <g style="mix-blend-mode:passthrough" filter="url(#psdk-speaker-record-end_f)" mask="url(#psdk-speaker-record-end_g)">
+        <path d="M12.593 12.593h14.814v14.814H12.593V12.593z" fill-rule="evenodd" fill="#F5222D" style="mix-blend-mode:passthrough"/>
+      </g>
+    </g>
+    <g style="mix-blend-mode:passthrough">
+      <circle cx="20" cy="20" stroke="#FFF" r="19.5" style="mix-blend-mode:passthrough"/>
+    </g>
+  </g>
+</svg>

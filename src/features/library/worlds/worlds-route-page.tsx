@@ -8,6 +8,7 @@ import { Search } from "skytrack-ui/search";
 import { Tabs, TabsList, TabsTab } from "skytrack-ui/tabs";
 import { Meter, MeterIndicator, MeterLabel, MeterTrack, MeterValue } from "skytrack-ui/meter";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
+import type { LibProject } from "@/features/library/database/store";
 import type { WorldRouteView } from "@/features/library/router";
 import {
   SHARED_WORKSPACE_WORLDS,
@@ -34,6 +35,7 @@ export function WorldsRoutePage({
   workspaceName,
   workspaceId,
   currentUserName,
+  projects,
   worlds,
   persistWorld,
   removeWorld,
@@ -44,6 +46,7 @@ export function WorldsRoutePage({
   workspaceName: string;
   workspaceId: string;
   currentUserName: string;
+  projects: LibProject[];
   worlds: WorkspaceWorldRecord[];
   persistWorld: (world: WorkspaceWorldRecord, mode: "create" | "edit") => boolean;
   removeWorld: (id: string) => void;
@@ -67,6 +70,17 @@ export function WorldsRoutePage({
       SHARED_WORKSPACE_WORLDS.find((world) => world.id === worldView.worldId) ??
       null)
     : null;
+  const missionUses = activeWorld
+    ? projects.flatMap((project) =>
+        project.missions
+          .filter((mission) =>
+            mission.worldId === activeWorld.id ||
+            mission.world === activeWorld.name ||
+            mission.world === activeWorld.location,
+          )
+          .map((mission) => ({ id: mission.id, name: mission.name, project: project.name })),
+      )
+    : [];
   const normalized = worlds.map(resolveWorldDetails);
   const list = libraryWorldsEmpty ? [] : worldsForLibraryTab(worlds, tab);
   const filtered = useMemo(
@@ -103,6 +117,7 @@ export function WorldsRoutePage({
         worlds={worlds}
         workspaceId={workspaceId}
         currentUserName={currentUserName}
+        missions={missionUses}
         persistWorld={persistWorld}
         onNavigate={routeTo}
         onBackToLibrary={() => onNavigate("worlds", null)}
@@ -274,7 +289,7 @@ export function WorldsRoutePage({
                   />
                 }
                 title={<strong className="truncate">{world.name}</strong>}
-                titleAside={<Badge count={lane} variant="subtle" size="sm" />}
+                titleAside={<Badge className="rounded-(--radius)" count={lane} variant="subtle" size="sm" />}
                 metadataClassName="ms-lib-card-metadata flex flex-col gap-1 text-xs text-muted-foreground"
                 metadata={
                   <>
@@ -287,12 +302,13 @@ export function WorldsRoutePage({
                     <span className="flex items-center justify-between text-xs text-muted-foreground">
                       <span>{world.weight} weight</span>
                       <span className="flex items-center gap-1">
-                        {world.sharedToWorkspace ? <Badge count="Shared" status="success" size="sm" /> : null}
+                        {world.sharedToWorkspace ? <Badge className="rounded-(--radius)" count="Shared" status="success" size="sm" /> : null}
                         <Badge
                           count={sync}
                           status={failed ? "error" : processing ? "processing" : "default"}
                           variant="subtle"
                           size="sm"
+                          className="rounded-(--radius)"
                         />
                       </span>
                     </span>

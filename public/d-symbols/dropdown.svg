@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <path id="dropdown_a" d="m5 0 5 6H0z"/>
+  </defs>
+  <g transform="translate(3 5)" fill-rule="evenodd">
+    <mask id="dropdown_b">
+      <use xlink:href="#dropdown_a"/>
+    </mask>
+    <use transform="rotate(-180 5 3)" xlink:href="#dropdown_a"/>
+  </g>
+</svg>

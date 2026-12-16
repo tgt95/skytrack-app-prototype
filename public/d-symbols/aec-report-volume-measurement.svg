@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="aec-report-volume-measurement_a">
+      <rect x="16" width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g transform="matrix(-1 0 0 1 32 0)" clip-path="url(#aec-report-volume-measurement_a)">
+    <path d="M21.5 2.45c0-.11.09-.2.2-.2h1.1c.11 0 .2.09.2.2V3h6.8c.11 0 .2.09.2.2v1.1a.2.2 0 0 1-.2.2H23v.55a.2.2 0 0 1-.2.2h-1.1a.2.2 0 0 1-.2-.2v-2.6zM20 3v1.5h-1.8a.2.2 0 0 1-.2-.2V3.2c0-.11.09-.2.2-.2H20zm6.5 3.45c0-.11.09-.2.2-.2h1.1c.11 0 .2.09.2.2V7h1.8c.11 0 .2.09.2.2v1.1a.2.2 0 0 1-.2.2H28v.55a.2.2 0 0 1-.2.2h-1.1a.2.2 0 0 1-.2-.2v-2.6zM25 7v1.5h-6.8a.2.2 0 0 1-.2-.2V7.2c0-.11.09-.2.2-.2H25zm-2.25 3.45c0-.11.09-.2.2-.2h1.1c.11 0 .2.09.2.2V11h5.55c.11 0 .2.09.2.2v1.1a.2.2 0 0 1-.2.2h-5.55v.55a.2.2 0 0 1-.2.2h-1.1a.2.2 0 0 1-.2-.2v-2.6zm-1.5.55v1.5H18.2a.2.2 0 0 1-.2-.2v-1.1c0-.11.09-.2.2-.2h3.05z" fill-rule="evenodd"/>
+  </g>
+</svg>

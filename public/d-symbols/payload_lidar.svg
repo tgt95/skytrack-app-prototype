@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="payload_lidar_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#payload_lidar_a)">
+    <path d="M12.101 4.399Q10.402 2.7 8 2.7T3.899 4.399L3.05 3.55Q5.1 1.5 8 1.5q2.9 0 4.95 2.05L12.1 4.4zM5.667 6.167l-.849-.849Q6.136 4 8 4q1.864 0 3.182 1.318l-.849.849Q8 3.833 5.667 6.167zm5.105 2.185c.152.367.228.75.228 1.148h1.5a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5h-9A.5.5 0 0 1 3 14v-4a.5.5 0 0 1 .5-.5H5q0-.597.228-1.148.229-.551.65-.973c.282-.282.606-.498.974-.65Q7.403 6.5 8 6.5q.597 0 1.148.228c.368.153.692.37.973.65.282.282.498.606.65.974zM4.2 10.7v2.6h7.6v-2.6H4.2z" fill-rule="evenodd" fill-opacity=".7"/>
+  </g>
+</svg>

@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 20 20">
+  <defs>
+    <linearGradient x1=".5" y1="0" x2=".5" y2="1" id="gimbal-free-mode_a">
+      <stop offset="0%" stop-color="#00EE8B" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#00EE8B" stop-opacity=".8"/>
+    </linearGradient>
+    <linearGradient x1=".5" y1="0" x2=".5" y2=".443" id="gimbal-free-mode_b">
+      <stop offset="0%" stop-color="#00EE8B" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#00EE8B"/>
+    </linearGradient>
+    <linearGradient x1=".5" y1="0" x2=".5" y2=".443" id="gimbal-free-mode_c">
+      <stop offset="0%" stop-color="#00EE8B" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#00EE8B"/>
+    </linearGradient>
+  </defs>
+  <path d="M1.021 8.123h10.527L6.723 19.965h-.877L1.02 8.123z" fill-rule="evenodd" fill="url(#gimbal-free-mode_a)" transform="rotate(-45 1.021 8.123)"/>
+  <path d="M1.021 8.123h.658l4.167 11.842h-.658L1.02 8.123z" fill-rule="evenodd" fill="url(#gimbal-free-mode_b)" transform="rotate(-45 1.021 8.123)"/>
+  <path d="M11.548 8.123h.657l4.167 11.842h-.658L11.548 8.123z" fill-rule="evenodd" fill="url(#gimbal-free-mode_c)" transform="scale(-1 1) rotate(45 10.526 -19.756)"/>
+  <g fill-rule="evenodd">
+    <path d="M15.334 8.414 5.174 11.8a.2.2 0 0 0 .011.383l5.21 1.421 1.447 5.19a.2.2 0 0 0 .382.01l3.363-10.137a.2.2 0 0 0-.253-.253" fill="#FFF"/>
+    <path d="m5.403 11.724 9.93-3.31a.2.2 0 0 1 .254.253L12.3 18.575l-.004.013-.072.215a.2.2 0 0 1-.382-.009l-.061-.219-.004-.012-1.381-4.959-4.979-1.357-.013-.004-.219-.06a.2.2 0 0 1-.01-.383l.215-.071.013-.005zm4.587 2.288 1.37 4.916q.14.5.657.512.518.013.682-.48L16.06 8.825q.136-.41-.17-.716-.305-.305-.715-.168l-10.16 3.386q-.493.164-.478.684.014.519.515.656l4.937 1.346z" fill="#000" fill-opacity=".3"/>
+  </g>
+</svg>

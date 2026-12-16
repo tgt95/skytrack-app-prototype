@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="columns-records_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#columns-records_a)">
+    <path d="M3.5 3.5h17v13h-17v-13zM5 5v10h14V5H5zm14.5 14h-15v1.5h15V19z" fill-rule="evenodd"/>
+  </g>
+</svg>

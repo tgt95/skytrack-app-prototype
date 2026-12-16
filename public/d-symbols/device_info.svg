@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 14 14">
+  <defs>
+    <path d="M12 12.5V14H2v-1.5h10zM14 0v11H0V0h14zm-1.5 1.5h-11v8h11v-8zM6 5.5v1h5v1H6v1H4.5v-1H3v-1h1.5v-1H6zm3.5-3v1H11v1H9.5v1H8v-1H3v-1h5v-1h1.5z" id="device_info_a"/>
+  </defs>
+  <g fill-rule="evenodd">
+    <mask id="device_info_b">
+      <use xlink:href="#device_info_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#device_info_a"/>
+    <g mask="url(#device_info_b)">
+      <path d="M-27-28h68v68h-68z"/>
+    </g>
+  </g>
+</svg>

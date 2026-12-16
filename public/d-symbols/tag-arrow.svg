@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 12 12">
+  <defs>
+    <clipPath id="tag-arrow_a">
+      <rect width="12" height="12" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#tag-arrow_a)">
+    <path d="M4 8.117a.5.5 0 0 0 .757.429l3.528-2.117a.5.5 0 0 0 0-.858L4.757 3.454a.5.5 0 0 0-.757.43v4.233z"/>
+  </g>
+</svg>

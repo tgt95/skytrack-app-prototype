@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="live-grid-normal-4_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#live-grid-normal-4_a)">
+    <path d="M3 3h8.25v8.25H3V3zm0 9.75h8.25V21H3v-8.25zM12.75 3H21v8.25h-8.25V3zm0 9.75H21V21h-8.25v-8.25z"/>
+  </g>
+</svg>

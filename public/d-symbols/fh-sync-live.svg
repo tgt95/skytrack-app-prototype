@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="fh-sync-live_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#fh-sync-live_a)">
+    <path d="M7.35 2.437 9.6 6.334a1.5 1.5 0 0 1 .098.205h4.604c.027-.07.06-.14.098-.205l2.25-3.897a1.5 1.5 0 1 1 2.598 1.5L17.746 6.54H21a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2h3.254L4.752 3.937a1.5 1.5 0 1 1 2.598-1.5zm2.041 17.266c-.714.346-1.56-.147-1.56-.909v-7.378c0-.762.846-1.254 1.56-.909l7.618 3.69a.998.998 0 0 1 0 1.817l-7.618 3.69z" fill-rule="evenodd"/>
+  </g>
+</svg>

@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="aec-hide_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#aec-hide_a)">
+    <path d="M14.946 8.172C14.348 9.05 11.466 13 8 13c-3.466 0-6.348-3.95-6.946-4.828a.3.3 0 0 1 0-.344C1.652 6.95 4.534 3 8 3c3.466 0 6.348 3.95 6.946 4.828a.3.3 0 0 1 0 .344zM11.362 8c0 1.84-1.505 3.333-3.362 3.333-1.857 0-3.362-1.492-3.362-3.333 0-1.84 1.505-3.333 3.362-3.333 1.857 0 3.362 1.492 3.362 3.333zM8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" fill-rule="evenodd"/>
+  </g>
+</svg>

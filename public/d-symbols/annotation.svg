@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="annotation_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#annotation_a)">
+    <path d="M4.5 2v20h2V2h-2z" fill-rule="evenodd" fill="#FFF"/>
+    <path d="M4.5 3.5V16h7.795l3.5 1.5H19.5q.828 0 1.414-.586T21.5 15.5V7q0-.828-.586-1.414T19.5 5h-3.295l-3.5-1.5H4.5zm2 10.5h6.205l3.5 1.5H19.5V7h-3.705l-3.5-1.5H6.5V14zM2.5 22h6v-2h-6v2z" fill-rule="evenodd" fill="#FFF"/>
+  </g>
+</svg>

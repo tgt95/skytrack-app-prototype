@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="live_handheld_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#live_handheld_a)">
+    <path d="M6.667 9.333h2.666V14a.667.667 0 0 1-.666.667H7.333A.667.667 0 0 1 6.667 14V9.333z"/>
+    <path d="M1.333 2.667c0-.737.597-1.334 1.334-1.334h10.666c.737 0 1.334.597 1.334 1.334V8c0 .737-.597 1.333-1.334 1.333H2.667A1.333 1.333 0 0 1 1.333 8V2.667zm9.334 4.666a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" fill-rule="evenodd"/>
+  </g>
+</svg>

@@ -153,15 +153,21 @@ function isWorldRevision(value: unknown): value is WorldRevision {
     typeof value.savedAt === "string" &&
     typeof value.savedBy === "string" &&
     typeof value.summary === "string" &&
+    (params.groundOffsetX === undefined || (typeof params.groundOffsetX === "number" && Number.isFinite(params.groundOffsetX))) &&
+    (params.groundOffsetY === undefined || (typeof params.groundOffsetY === "number" && Number.isFinite(params.groundOffsetY))) &&
     typeof params.groundOffsetZ === "number" &&
     Number.isFinite(params.groundOffsetZ) &&
+    (params.groundRollDeg === undefined || (typeof params.groundRollDeg === "number" && Number.isFinite(params.groundRollDeg))) &&
     typeof params.groundTiltDeg === "number" &&
     Number.isFinite(params.groundTiltDeg) &&
+    (params.groundYawDeg === undefined || (typeof params.groundYawDeg === "number" && Number.isFinite(params.groundYawDeg))) &&
     (params.selectedCandidateId === undefined || typeof params.selectedCandidateId === "string") &&
     isVec3(params.spawnM) &&
     typeof params.spawnHasCollision === "boolean" &&
     typeof params.scale === "number" &&
     Number.isFinite(params.scale) &&
+    (params.scalePointsM === undefined || (Array.isArray(params.scalePointsM) && params.scalePointsM.length <= 2 && params.scalePointsM.every(isVec3))) &&
+    (params.scaleRealDistanceM === undefined || (typeof params.scaleRealDistanceM === "number" && Number.isFinite(params.scaleRealDistanceM))) &&
     isVec3(params.bboxM) &&
     geoValid &&
     typeof params.flatGroundCollisionOnly === "boolean"

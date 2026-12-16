@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <path d="M10.312 9.626V0a10.638 10.638 0 0 1 9.626 9.626h-9.626zm7.77 2.036H8.408V1.988C3.87 2.397.312 6.208.312 10.852a8.906 8.906 0 0 0 8.906 8.905c4.644 0 8.455-3.556 8.864-8.095z" id="organization_a"/>
+  </defs>
+  <use fill-rule="nonzero" xlink:href="#organization_a" transform="translate(1.688 2)"/>
+</svg>

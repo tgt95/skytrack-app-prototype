@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="aec-tab-measurement_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#aec-tab-measurement_a)">
+    <rect x="15.578" y="2.851" width="8" height="16.5" rx=".25" stroke="#FFF" stroke-width="1.5" transform="rotate(45 14.828 2.1)"/>
+    <rect x="12.884" y="5.459" width="4" height="1.5" rx=".2" transform="rotate(45 12.884 5.459)"/>
+    <rect x="12.884" y="9.959" width="4" height="1.5" rx=".2" transform="rotate(45 12.884 5.459)"/>
+    <rect x="12.884" y="14.459" width="4" height="1.5" rx=".2" transform="rotate(45 12.884 5.459)"/>
+  </g>
+</svg>

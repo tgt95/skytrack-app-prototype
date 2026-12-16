@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="main-camera-icon_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#main-camera-icon_a)">
+    <path d="m5.528 12 .653-2.958L4 7.052l2.878-.262L8 4l1.122 2.79L12 7.052l-2.18 1.99.652 2.958L8 10.43 5.528 12z"/>
+  </g>
+</svg>

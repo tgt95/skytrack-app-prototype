@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="ai-search-copy_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#ai-search-copy_a)">
+    <path d="M2.417 1.75a.667.667 0 0 0-.667.667v8.166c0 .369.298.667.667.667h8.166a.667.667 0 0 0 .667-.667V2.417a.667.667 0 0 0-.667-.667H2.417zm.833 1.5v6.5h6.5v-6.5h-6.5zm11.05 1.5c.11 0 .2.09.2.2v8.55a1 1 0 0 1-1 1H4.95a.2.2 0 0 1-.2-.2v-1.1c0-.11.09-.2.2-.2H13V4.95c0-.11.09-.2.2-.2h1.1z" fill-rule="evenodd"/>
+  </g>
+</svg>

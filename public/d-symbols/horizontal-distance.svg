@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 16 16">
+  <path d="M1.225 10.807 6.79 8.95c.16-.053.311.098.258.258l-1.856 5.566a.204.204 0 0 1-.382.012l-1.03-2.569-2.568-1.03a.204.204 0 0 1 .012-.381z" fill="#FFF"/>
+  <path d="m8.03 9.03 3.5-3.5-1.06-1.06-3.5 3.5 1.06 1.06z" fill-rule="evenodd" fill="#FFF"/>
+  <circle cx="13" cy="7" fill="#FFF" r="2" transform="matrix(1 0 0 -1 0 10)"/>
+</svg>

@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <path d="m1.795 2.319.744.744A5.95 5.95 0 0 0 7 12.95V14A7 7 0 0 1 1.795 2.319zm2.272 1.172 3.774 2.695a1.186 1.186 0 1 1-1.655 1.655L3.491 4.067a.413.413 0 0 1 .576-.576zM7 0a7 7 0 0 1 7 7h-1.05a5.95 5.95 0 0 0-5.424-5.927L7.525 3.5h-1.05V.02A7.1 7.1 0 0 1 7 0z" id="interval-stop_a"/>
+  </defs>
+  <g fill-rule="evenodd">
+    <g transform="translate(1 1)">
+      <mask id="interval-stop_b">
+        <use xlink:href="#interval-stop_a"/>
+      </mask>
+      <use stroke="#FFF" stroke-width=".4" xlink:href="#interval-stop_a"/>
+      <g mask="url(#interval-stop_b)">
+        <path d="M-1-1h68v68H-1z"/>
+      </g>
+    </g>
+    <path d="M10 10h5v5h-5z"/>
+  </g>
+</svg>

@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <path d="M5.129 0v3.749h3.5V0h1.5v3.749l2.35.001V6.5h-1.5V5.249h-8.5v6.5l2.25.001v1.5H.979v-9.5l2.65-.001V0h1.5zm4.187 7.3c1.807 0 3.437 1.136 4.588 2.958-1.152 1.823-2.781 2.96-4.588 2.96S5.88 12.08 4.729 10.26c1.15-1.824 2.78-2.96 4.587-2.96zm0 1.3c-1.003 0-1.996.515-2.843 1.483l-.148.176.148.176c.791.903 1.709 1.412 2.643 1.475l.2.007c1.002 0 1.995-.515 2.843-1.483l.148-.176-.147-.175c-.792-.903-1.71-1.413-2.644-1.476l-.2-.007zm0 .409a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5z" id="display_a"/>
+  </defs>
+  <g transform="translate(1.021 1)" fill-rule="evenodd">
+    <mask id="display_b">
+      <use xlink:href="#display_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#display_a"/>
+  </g>
+</svg>

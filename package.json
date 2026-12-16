@@ -11,7 +11,7 @@
     "build": "tsc -b && vite build",
     "build:pages": "npm run build && node scripts/copy-pages-fallback.mjs",
     "deploy:pages": "node scripts/deploy-pages.mjs",
-    "typecheck": "tsc -b --pretty false && tsc -p tsconfig.domain-strict.json --pretty false",
+    "typecheck": "tsc -b --pretty false && node scripts/check-indexed-access.cjs",
     "lint": "oxlint src scripts tests",
     "format:check": "prettier --check .",
     "preview": "vite preview",
@@ -27,7 +27,7 @@
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-markdown": "^10.1.0",
-    "skytrack-ui": "file:vendor/skytrack-ui-0.1.7.tgz",
+    "skytrack-ui": "file:vendor/skytrack-ui-0.1.9.tgz",
     "three": "^0.186.1"
   },
   "devDependencies": {

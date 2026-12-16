@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 64 64">
+  <defs>
+    <clipPath id="cursor-aim_a">
+      <rect width="64" height="64" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#cursor-aim_a)">
+    <path d="M30 0v27.402q-1.854.744-2.598 2.598H0v4h27.402q.744 1.854 2.598 2.598V64h4V36.598q1.854-.744 2.598-2.598H64v-4H36.598q-.744-1.854-2.598-2.598V0h-4zm-1.874 31A4.007 4.007 0 0 1 31 28.126V1h2v27.126A4.007 4.007 0 0 1 35.874 31H63v2H35.874A4.007 4.007 0 0 1 33 35.874V63h-2V35.874A4.007 4.007 0 0 1 28.126 33H1v-2h27.126z" fill-rule="evenodd" fill="#FFF"/>
+    <rect x="31" y="1" width="2" height="28" rx="0" fill="#2A2A2A"/>
+    <rect x="1" y="31" width="28" height="2" rx="0" fill="#2A2A2A"/>
+    <rect x="35" y="31" width="28" height="2" rx="0" fill="#2A2A2A"/>
+    <rect x="31" y="35" width="2" height="28" rx="0" fill="#2A2A2A"/>
+    <path d="M32 36a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0-6a2 2 0 1 1 0 4 2 2 0 0 1 0-4z" fill-rule="evenodd" fill="#2A2A2A"/>
+  </g>
+</svg>

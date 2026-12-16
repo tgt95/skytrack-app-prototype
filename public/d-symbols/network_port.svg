@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 14 14">
+  <defs>
+    <path d="M12.25 0v9.625H7v1.313h2.188v1.312H3.5v-1.313h2.188V9.626H3.5V8.312h7.438v-7H4.811V0h7.438zm-8.4 0v6.125H2.625v6.125H1.312V6.125H0V0h3.85zM2.537 1.313H1.312v3.5h1.225v-3.5z" id="network_port_a"/>
+  </defs>
+  <g transform="translate(.875 .875)" fill="none" fill-rule="evenodd">
+    <mask id="network_port_b" fill="#fff">
+      <use xlink:href="#network_port_a"/>
+    </mask>
+    <use fill="#FFF" xlink:href="#network_port_a"/>
+    <g mask="url(#network_port_b)">
+      <path fill="#FFF" d="M-23.625-23.625h59.5v59.5h-59.5z"/>
+    </g>
+  </g>
+</svg>

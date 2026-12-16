@@ -254,7 +254,7 @@ function DesignPanel({ mission: missionProps, sequence, code, aiModels, handlers
           </div>
 
           <div
-            className={`${!codeView ? "p-3" : ""} ${!codeView && !previewView && "flex flex-col gap-3"} min-h-0 h-full`}
+            className={`${!codeView ? "p-3" : ""} ${!codeView && !previewView && "flex flex-col gap-3"} min-h-0 h-full bg-background`}
           >
             {codeView ? (
               <CodeInspectorPanel

@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 14 12">
+  <defs>
+    <path d="m3.56 0 2.442 1.313H10.5v2.184l1.75.003-1.75 7.875H0V0h3.56zm7.053 4.813H2.802l-1.166 5.25h7.81l1.167-5.25zm-4.51 0 2.166 2.165-.929.928-.56-.56.001 2.695H5.47L5.468 7.3l-.603.604-.928-.927 2.166-2.165zm-2.873-3.5H1.313l-.001 4.155L1.75 3.5h7.437v-.875H5.671L3.23 1.312z" id="media-upload_a"/>
+  </defs>
+  <g transform="translate(.875 .313)" fill-rule="evenodd">
+    <mask id="media-upload_b">
+      <use xlink:href="#media-upload_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#media-upload_a"/>
+    <g mask="url(#media-upload_b)">
+      <path d="M-23.625-24.938h59.5v59.5h-59.5z"/>
+    </g>
+  </g>
+</svg>

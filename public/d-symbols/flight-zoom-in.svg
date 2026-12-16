@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <mask id="flight-zoom-in_a" style="mask-type:alpha" maskUnits="userSpaceOnUse">
+      <path d="M7.045.667a6.181 6.181 0 0 1 6.179 6.178 6.154 6.154 0 0 1-1.45 3.976l3.348 3.347-1.165 1.165-3.402-3.402A6.179 6.179 0 1 1 7.045.666zm0 1.647a4.531 4.531 0 1 0 0 9.062 4.531 4.531 0 0 0 0-9.062zM3.75 6.021V7.67h6.59V6.021H3.75z" fill-rule="evenodd"/>
+    </mask>
+  </defs>
+  <path d="M7.045.667a6.181 6.181 0 0 1 6.179 6.178 6.154 6.154 0 0 1-1.45 3.976l3.348 3.347-1.165 1.165-3.402-3.402A6.179 6.179 0 1 1 7.045.666zm0 1.647a4.531 4.531 0 1 0 0 9.062 4.531 4.531 0 0 0 0-9.062zM3.75 6.021V7.67h6.59V6.021H3.75z" fill-rule="evenodd"/>
+</svg>

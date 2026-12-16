@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 14 14">
+  <defs>
+    <filter x="-30%" y="-30%" width="160%" height="160%" filterUnits="objectBoundingBox" id="return-home-point_a">
+      <feOffset in="SourceAlpha" result="shadowOffsetOuter1"/>
+      <feGaussianBlur stdDeviation="1" in="shadowOffsetOuter1" result="shadowBlurOuter1"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.299871271 0" in="shadowBlurOuter1"/>
+    </filter>
+    <circle id="return-home-point_b" cx="5" cy="5" r="5"/>
+  </defs>
+  <g fill="none" fill-rule="evenodd">
+    <g transform="translate(2 2)">
+      <use fill="#000" filter="url(#return-home-point_a)" xlink:href="#return-home-point_b"/>
+      <use fill="#FC0" xlink:href="#return-home-point_b"/>
+    </g>
+    <path d="M9 9.5H7.8V7.416H6.2V9.5H5v-5h1.2v1.666h1.6V4.5H9v5z" fill="#000"/>
+  </g>
+</svg>

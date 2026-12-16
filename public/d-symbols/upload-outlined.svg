@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 14 15">
+  <defs>
+    <path d="M14.083.116v13.967h-1.911v-1.5h.41V1.616h-.393v-1.5h1.894zm-10.35 3.14 1.06 1.06-2.038 2.038h7.969v1.5H2.755l2.038 2.038-1.06 1.06L.944 8.166l-1.061-1.06 1.06-1.061 2.788-2.788z" id="upload-outlined_a"/>
+  </defs>
+  <use fill-rule="nonzero" transform="rotate(90 6.582 7.501)" xlink:href="#upload-outlined_a"/>
+</svg>

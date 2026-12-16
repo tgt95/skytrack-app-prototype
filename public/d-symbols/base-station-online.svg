@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 14 14">
+  <defs>
+    <clipPath id="base-station-online_a">
+      <rect width="14" height="14" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#base-station-online_a)">
+    <path d="M12.833 7c0 1.547-.614 3.03-1.708 4.125l-.619-.619a4.958 4.958 0 1 0-7.012 0l-.619.619A5.833 5.833 0 1 1 12.833 7zM10.5 7a3.5 3.5 0 0 1-1.025 2.475l-.619-.619a2.625 2.625 0 1 0-3.712 0l-.619.619A3.5 3.5 0 1 1 10.5 7zM8.167 7c0 .394-.2.761-.53.977l1.113 2.669.911 2.187h-.947l-.547-1.312H5.833l-.547 1.312H4.34l.911-2.187 1.112-2.67A1.167 1.167 0 1 1 8.167 7zM7 8.72l.802 1.926H6.198L7 8.72z" fill-rule="evenodd"/>
+  </g>
+</svg>

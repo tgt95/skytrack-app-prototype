@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <path d="M8 2C4.688 2 2 4.545 2 7.682v4.416c0 1.046.896 1.894 2 1.894h2V8.94H3.336V7.682c0-2.44 2.088-4.417 4.664-4.417 2.576 0 4.664 1.977 4.664 4.417v1.265H10V14h2c1.104 0 2-.848 2-1.894V7.682C14 4.545 11.312 2 8 2z" style="mix-blend-mode:passthrough"/>
+</svg>

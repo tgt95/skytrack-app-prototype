@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient x1=".5" y1="0" x2=".5" y2="1" id="gimbal-reset_a">
+      <stop offset="0%" stop-color="#00EE8B" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#00EE8B" stop-opacity=".8"/>
+    </linearGradient>
+    <linearGradient x1=".5" y1="0" x2=".5" y2=".443" id="gimbal-reset_b">
+      <stop offset="0%" stop-color="#00EE8B" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#00EE8B"/>
+    </linearGradient>
+    <linearGradient x1=".5" y1="0" x2=".5" y2=".443" id="gimbal-reset_c">
+      <stop offset="0%" stop-color="#00EE8B" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#00EE8B"/>
+    </linearGradient>
+  </defs>
+  <g style="mix-blend-mode:passthrough">
+    <g style="mix-blend-mode:passthrough">
+      <rect x="14" y="14" width="7.111" height="7.111" rx="0" fill="none" style="mix-blend-mode:passthrough"/>
+      <path d="M19.778 14.705v5.073h-5.073l5.073-5.073zm-.445 1.073-3.555 3.555h3.555v-3.555z" fill-rule="evenodd" fill="#000" fill-opacity=".6" style="mix-blend-mode:passthrough"/>
+      <path d="M19.333 19.333v-3.555l-3.555 3.555h3.555z" fill-rule="evenodd" fill="#FFF" style="mix-blend-mode:passthrough"/>
+    </g>
+    <g style="mix-blend-mode:passthrough">
+      <path d="M11.282 14.632 16.428 2H5.2l5.147 12.632h.935z" fill-rule="evenodd" fill="url(#gimbal-reset_a)" style="mix-blend-mode:passthrough"/>
+      <path d="M10.347 14.632 5.902 2H5.2l4.445 12.632h.702z" fill-rule="evenodd" fill="url(#gimbal-reset_b)" style="mix-blend-mode:passthrough"/>
+      <path d="M19.67 14.632 15.226 2h-.702l4.444 12.632h.702z" fill-rule="evenodd" fill="url(#gimbal-reset_c)" transform="matrix(-1 0 0 1 29.048 0)" style="mix-blend-mode:passthrough"/>
+      <path d="M16.565 19.017 11.37 8.667a.622.622 0 0 0-.75-.312l-.085.035a.622.622 0 0 0-.277.278L5.066 19.054a.622.622 0 0 0 .278.835l.096.038c.162.05.34.031.491-.055l4.885-2.792 4.887 2.758a.622.622 0 0 0 .862-.821zm-11.117.28.015-.045 5.193-10.385a.178.178 0 0 1 .291-.04l.027.04 5.193 10.35a.178.178 0 0 1-.193.254l-.053-.02-5.106-2.881-5.105 2.916a.178.178 0 0 1-.262-.188z" fill-rule="evenodd" fill="#000" fill-opacity=".6" style="mix-blend-mode:passthrough"/>
+      <path d="m10.974 8.867 5.193 10.35a.178.178 0 0 1-.246.234l-5.106-2.881-5.105 2.916a.178.178 0 0 1-.247-.233l5.193-10.386a.178.178 0 0 1 .318 0z" fill-rule="evenodd" fill="#FFF" style="mix-blend-mode:passthrough"/>
+    </g>
+  </g>
+</svg>

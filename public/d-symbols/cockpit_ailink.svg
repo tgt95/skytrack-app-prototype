@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient x1=".251" y1=".118" x2=".964" y2=".199" id="cockpit_ailink_a">
+      <stop offset="0%" stop-color="#E889F1"/>
+      <stop offset="100%" stop-color="#8064FE"/>
+    </linearGradient>
+    <linearGradient x1=".251" y1=".118" x2=".941" y2=".172" id="cockpit_ailink_b">
+      <stop offset="0%" stop-color="#E889F1"/>
+      <stop offset="100%" stop-color="#8064FE"/>
+    </linearGradient>
+  </defs>
+  <path d="M5.974 6.913Q4.238 7.14 3.12 8.378 2 9.617 2 11.207q0 1.796 1.394 3.045Q4.788 15.5 6.762 15.5h4.55V18H10.2a.2.2 0 0 0-.2.2v2.6c0 .11.09.2.2.2h3.6a.2.2 0 0 0 .2-.2v-2.6a.2.2 0 0 0-.2-.2h-1.113v-2.5h5.504q1.593 0 2.7-1.008Q22 13.483 22 12.033q0-1.37-1.006-2.365-1.005-.995-2.51-1.101h-.294v-.434q0-2.351-1.803-3.992T12 2.5q-2.189 0-3.878 1.235-1.69 1.235-2.148 3.178zm12.451 3.154q.92.079 1.514.668.561.554.561 1.298 0 .787-.618 1.35-.679.617-1.692.617H6.762q-1.4 0-2.367-.866-.895-.8-.895-1.927 0-1.013.732-1.823.748-.828 1.936-.983l1.029-.135.237-1.009q.331-1.403 1.573-2.311Q10.301 4 12 4q2.004 0 3.378 1.25 1.313 1.195 1.313 2.883v1.934h1.735zM7.8 20.25H4.2a.2.2 0 0 1-.2-.2v-1.1c0-.11.09-.2.2-.2h3.6c.11 0 .2.09.2.2v1.1a.2.2 0 0 1-.2.2zm12 0h-3.6a.2.2 0 0 1-.2-.2v-1.1c0-.11.09-.2.2-.2h3.6c.11 0 .2.09.2.2v1.1a.2.2 0 0 1-.2.2z" fill-rule="evenodd" fill="#FFF"/>
+  <path d="M14 9.25H9v-1.5h5v1.5z" fill-rule="evenodd" fill="url(#cockpit_ailink_a)"/>
+  <path d="M13 12.25H7v-1.5h6v1.5z" fill-rule="evenodd" fill="url(#cockpit_ailink_b)"/>
+</svg>

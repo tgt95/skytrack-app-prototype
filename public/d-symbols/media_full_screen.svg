@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="media_full_screen_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#media_full_screen_a)">
+    <path d="M5.8 2c.11 0 .2.09.2.2v1.1a.2.2 0 0 1-.2.2H3.5v2.3a.2.2 0 0 1-.2.2H2.2a.2.2 0 0 1-.2-.2V3a1 1 0 0 1 1-1h2.8zM10 3.3c0 .11.09.2.2.2h2.3v2.3c0 .11.09.2.2.2h1.1a.2.2 0 0 0 .2-.2V3a1 1 0 0 0-1-1h-2.8a.2.2 0 0 0-.2.2v1.1zm.2 9.2a.2.2 0 0 0-.2.2v1.1c0 .11.09.2.2.2H13a1 1 0 0 0 1-1v-2.8a.2.2 0 0 0-.2-.2h-1.1a.2.2 0 0 0-.2.2v2.3h-2.3zm-6.7-2.3a.2.2 0 0 0-.2-.2H2.2a.2.2 0 0 0-.2.2V13a1 1 0 0 0 1 1h2.8a.2.2 0 0 0 .2-.2v-1.1a.2.2 0 0 0-.2-.2H3.5v-2.3z" fill-rule="evenodd"/>
+  </g>
+</svg>

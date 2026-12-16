@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="draw-survey_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+    <mask id="draw-survey_b" style="mask-type:alpha" maskUnits="userSpaceOnUse">
+      <rect x="4.492" y="4.508" width="14.336" height="14.336" rx="0"/>
+    </mask>
+  </defs>
+  <g clip-path="url(#draw-survey_a)">
+    <g mask="url(#draw-survey_b)">
+      <rect x="9.604" y="3.164" width="9.764" height="1.434" rx="0" transform="scale(-1 1) rotate(45 0 -20.022)"/>
+      <rect x="14.467" y="3.079" width="16.166" height="1.434" rx="0" transform="scale(-1 1) rotate(45 0 -31.848)"/>
+      <rect x="18.263" y="4.06" width="20.743" height="1.433" rx="0" transform="scale(-1 1) rotate(45 0 -40.032)"/>
+      <path d="m15.555 11.553 3.492-3.492 1.014 1.014-2.478 2.478h-2.028zm-3.824 3.824-4.115 4.115 1.014 1.014 3.101-3.101v-2.028z" fill-rule="evenodd"/>
+    </g>
+    <rect x="2.7" y="2.716" width="4.48" height="4.48" rx=".448"/>
+    <rect x="16.14" y="2.716" width="4.48" height="4.48" rx=".448"/>
+    <rect x="2.7" y="16.156" width="4.48" height="4.48" rx=".448"/>
+    <path d="M3.89 5.423v12.469c0 .837.679 1.515 1.516 1.515h6.325V17.47H5.828V5.845h11.625v5.707h1.937v-6.13c0-.836-.678-1.515-1.515-1.515H5.405c-.836 0-1.515.679-1.515 1.516z" fill-rule="evenodd"/>
+    <path d="M16.407 13.706q0-.315.223-.537.222-.222.536-.223h.277q.315 0 .537.223.223.223.222.537v2.685h2.685q.315 0 .538.223.222.222.222.537v.275q0 .315-.222.538-.223.223-.538.223h-2.685v2.684q0 .315-.222.538-.223.223-.538.222h-.276q-.314 0-.536-.222-.223-.222-.223-.538v-2.684h-2.685q-.315 0-.537-.223-.222-.222-.223-.537v-.277q0-.314.223-.536.222-.223.537-.223h2.685v-2.685z" fill-rule="evenodd"/>
+  </g>
+</svg>

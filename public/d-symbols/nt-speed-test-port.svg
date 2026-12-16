@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="nt-speed-test-port_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#nt-speed-test-port_a)">
+    <path d="M13.431 5.397h-.534V4.324a.8.8 0 0 0-.805-.803h-1.428v-.982a.8.8 0 0 0-.804-.805H6.11a.802.802 0 0 0-.805.805v.982H3.966a.8.8 0 0 0-.803.803v1.073h-.627a.8.8 0 0 0-.8.803v7.233a.8.8 0 0 0 .802.803H13.43a.8.8 0 0 0 .805-.803V6.2a.8.8 0 0 0-.805-.803zM3.788 7.99h.893v4.102h-.893V7.991zm1.88 0h.891v4.102h-.895l.003-4.102zm3.66 0h.892v4.102h-.895l.003-4.102zm-.982 0v4.102h-.897V7.991h.897zm2.857 0h.893v4.102h-.897l.004-4.102z"/>
+  </g>
+</svg>

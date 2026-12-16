@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="cockpit_disable_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#cockpit_disable_a)">
+    <path d="M1 2.5V12a1 1 0 0 0 1 1h3.5v1.5h5V13H14a1 1 0 0 0 1-1V2.5a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1zm1.5 9h11V3h-11v8.5z" fill-rule="evenodd" fill-opacity=".25"/>
+    <path d="M4.76 9.555a.2.2 0 0 0 .232.292l2.948-.92a.2.2 0 0 1 .12 0l2.948.92a.2.2 0 0 0 .232-.292L8.173 4.296a.2.2 0 0 0-.346 0L4.76 9.555z" fill-opacity=".3"/>
+  </g>
+</svg>

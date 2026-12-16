@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="general_delete_recovery_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#general_delete_recovery_a)">
+    <path d="M6.286 7.677a.327.327 0 0 1-.49.283L1.874 5.696a.327.327 0 0 1 0-.566l3.922-2.264a.327.327 0 0 1 .49.283v1.514h6.753q.518 0 .884.366t.366.884v6.115q0 .518-.366.884t-.884.366H1.911a.2.2 0 0 1-.2-.2v-1.1c0-.11.09-.2.2-.2h10.878V6.163H6.286v1.514z" fill-rule="evenodd"/>
+  </g>
+</svg>

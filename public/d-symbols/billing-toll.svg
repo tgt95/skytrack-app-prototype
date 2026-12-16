@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 16 16">
+  <defs>
+    <linearGradient x1=".5" y1="0" x2=".5" y2="1" id="billing-toll_b">
+      <stop offset="0%" stop-color="#FA0"/>
+      <stop offset="99.286%" stop-color="#FC0"/>
+    </linearGradient>
+    <clipPath id="billing-toll_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#billing-toll_a)">
+    <path d="M.935 7.522a1 1 0 0 1-.11-1.119l2.39-4.382a1 1 0 0 1 .878-.521h7.813a1 1 0 0 1 .878.521l2.39 4.382a1 1 0 0 1-.11 1.12l-6.296 7.555a1 1 0 0 1-1.536 0L.935 7.522zm1.37-.699L8 13.657l5.695-6.834L11.609 3H4.39L2.305 6.823zm5.3 4.891L3.94 7h1.9L8 9.778 10.161 7h1.9l-3.666 4.714a.5.5 0 0 1-.79 0z" fill-rule="evenodd" fill="url(#billing-toll_b)"/>
+  </g>
+</svg>

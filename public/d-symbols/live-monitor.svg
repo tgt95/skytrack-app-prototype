@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 20 20">
+  <rect x=".75" y="1.75" width="18.5" height="13.5" rx="0" stroke="#FFF" stroke-width="1.5"/>
+  <rect x="2.723" y="3.543" width="3.8" height="2.2" rx="0" fill="#FFF"/>
+  <rect x="8.085" y="3.543" width="3.8" height="2.2" rx="0" fill="#FFF"/>
+  <rect x="13.448" y="3.543" width="3.8" height="2.2" rx="0" fill="#FFF"/>
+  <rect x="2.723" y="7.343" width="3.8" height="2.2" rx="0" fill="#FFF"/>
+  <rect x="8.085" y="7.343" width="3.8" height="2.2" rx="0" fill="#FFF"/>
+  <rect x="13.448" y="7.343" width="3.8" height="2.2" rx="0" fill="#FFF"/>
+  <rect x="2.723" y="11.143" width="3.8" height="2.2" rx="0" fill="#FFF"/>
+  <rect x="8.085" y="11.143" width="3.8" height="2.2" rx="0" fill="#FFF"/>
+  <rect x="13.448" y="11.143" width="3.8" height="2.2" rx="0" fill="#FFF"/>
+  <g>
+    <rect x="3" y="17.745" width="14" height="1.2" rx="0" fill="#FFF"/>
+  </g>
+</svg>

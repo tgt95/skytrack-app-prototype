@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 20 20">
+  <g style="mix-blend-mode:passthrough">
+    <g style="mix-blend-mode:passthrough">
+      <rect x="2.5" y="2.5" width="15" height="15" rx="0" fill="red" fill-opacity=".3"/>
+      <rect x="2.5" y="2.5" width="15" height="15" rx="0" stroke="red" stroke-width="1.875"/>
+    </g>
+    <path d="M2.5.625h.625v3.75H2.5V.625zm1.875 0h1.25v3.75h-1.25V.625zm2.5 0h1.25v3.75h-1.25V.625zm2.5 0h1.25v3.75h-1.25V.625zm2.5 0h1.25v3.75h-1.25V.625zm2.5 0h1.25v3.75h-1.25V.625zm2.5 0h2.5v2.5h-3.75V2.5H17.5v1.875h-.625V.625zm2.5 3.75v1.25h-3.75v-1.25h3.75zm0 2.5v1.25h-3.75v-1.25h3.75zm0 2.5v1.25h-3.75v-1.25h3.75zm0 2.5v1.25h-3.75v-1.25h3.75zm0 2.5v1.25h-3.75v-1.25h3.75zm0 2.5v2.5h-2.5v-3.75h.625V17.5h-1.875v-.625h3.75zm-3.75 2.5h-1.25v-3.75h1.25v3.75zm-2.5 0h-1.25v-3.75h1.25v3.75zm-2.5 0h-1.25v-3.75h1.25v3.75zm-2.5 0h-1.25v-3.75h1.25v3.75zm-2.5 0h-1.25v-3.75h1.25v3.75zm-2.5 0h-2.5v-2.5h3.75v.625H2.5v-1.875h.625v3.75zm-2.5-3.75v-1.25h3.75v1.25H.625zm0-2.5v-1.25h3.75v1.25H.625zm0-2.5v-1.25h3.75v1.25H.625zm0-2.5v-1.25h3.75v1.25H.625zm0-2.5v-1.25h3.75v1.25H.625zm0-2.5v-2.5h2.5v3.75H2.5V2.5h1.875v.625H.625z" fill="red" fill-opacity=".5" style="mix-blend-mode:passthrough"/>
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 52 52">
+  <defs>
+    <clipPath id="media_zip_a">
+      <rect width="52" height="52" rx="0"/>
+    </clipPath>
+    <filter id="media_zip_b" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+      <feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+      <feOffset/>
+      <feGaussianBlur stdDeviation="1"/>
+      <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.10000000149011612 0"/>
+      <feBlend in2="shape" result="effect1_innerShadow"/>
+    </filter>
+  </defs>
+  <g filter="url(#media_zip_b)" clip-path="url(#media_zip_a)">
+    <path d="M12.74 31.176h8.602V34H8.346v-2.063l8.437-12.152H8.357v-2.848h12.797v2.016L12.74 31.176zM27.295 34h-3.516V16.937h3.516V34zm6.773-6.012V34h-3.515V16.937h6.656q1.922 0 3.38.704 1.46.703 2.245 1.998.785 1.295.785 2.947 0 2.508-1.717 3.955-1.716 1.447-4.752 1.447h-3.082zm0-2.847h3.141q1.395 0 2.127-.657.732-.656.732-1.875 0-1.254-.738-2.027-.738-.773-2.039-.797h-3.223v5.356z"/>
+  </g>
+</svg>

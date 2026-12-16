@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 20 20">
+  <defs>
+    <clipPath id="coordinate_vertical_a">
+      <rect width="20" height="20" rx="4"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#coordinate_vertical_a)">
+    <rect width="20" height="20" rx="4" fill="#0075FF" fill-opacity=".2"/>
+    <path d="M13.045 3.889h-6.09v1.26h2.408L8.31 6.976h1.109v6.326H8.309l1.054 1.827H6.955v1.26h6.09v-1.26h-2.358l1.054-1.827H10.64V6.976h1.101l-1.054-1.827h2.358V3.89z" fill="#2D8CF0"/>
+    <rect x=".25" y=".25" width="19.5" height="19.5" rx="3.75" stroke="#268AFF" stroke-width=".5"/>
+  </g>
+</svg>

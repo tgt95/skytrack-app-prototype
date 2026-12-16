@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 20 20">
+  <defs>
+    <clipPath id="more-setting_a">
+      <rect width="20" height="20" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#more-setting_a)">
+    <path d="M9.708 16.792v-4.584h1.084v1.75h6v1.084h-6v1.75H9.708zm-6.5-1.75v-1.084h4.584v1.084H3.208zm3-2.75v-1.75h-3V9.458h3v-1.75h1.084v4.584H6.208zm3-1.75V9.458h7.584v1.084H9.208zm3-2.75V3.208h1.084v1.75h3.5v1.084h-3.5v1.75h-1.084zm-9-1.75V4.958h7.584v1.084H3.208z"/>
+  </g>
+</svg>

@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 20 20">
+  <defs>
+    <linearGradient x1=".5" y1="0" x2=".5" y2="1" id="gimbal-lock-mode_a">
+      <stop offset="0%" stop-color="#00EE8B" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#00EE8B" stop-opacity=".8"/>
+    </linearGradient>
+    <linearGradient x1=".5" y1="0" x2=".5" y2=".443" id="gimbal-lock-mode_b">
+      <stop offset="0%" stop-color="#00EE8B" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#00EE8B"/>
+    </linearGradient>
+    <linearGradient x1=".5" y1="0" x2=".5" y2=".443" id="gimbal-lock-mode_c">
+      <stop offset="0%" stop-color="#00EE8B" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#00EE8B"/>
+    </linearGradient>
+  </defs>
+  <path d="M4.667 1.667h10.526l-4.825 11.842h-.877L4.667 1.667z" fill-rule="evenodd" fill="url(#gimbal-lock-mode_a)"/>
+  <path d="M4.667 1.667h.658L9.49 13.509h-.658L4.667 1.667z" fill-rule="evenodd" fill="url(#gimbal-lock-mode_b)"/>
+  <path d="M15.193 1.667h.658l4.167 11.842h-.658L15.193 1.667z" fill-rule="evenodd" fill="url(#gimbal-lock-mode_c)" transform="matrix(-1 0 0 1 30.386 0)"/>
+  <g fill-rule="evenodd">
+    <path d="m9.751 8.164-4.789 9.579a.2.2 0 0 0 .278.263l4.69-2.68 4.692 2.647a.2.2 0 0 0 .277-.264l-4.79-9.545a.2.2 0 0 0-.358 0" fill="#FFF"/>
+    <path d="M5.07 17.527 9.75 8.164a.2.2 0 0 1 .358 0l4.682 9.33.006.012.102.203a.2.2 0 0 1-.277.264l-.198-.111-.011-.007-4.483-2.53-4.48 2.561-.013.007-.197.113a.2.2 0 0 1-.278-.263l.102-.204.006-.012zm4.861-1.626 4.445 2.508q.452.254.827-.103.375-.358.143-.82l-4.79-9.546q-.194-.387-.626-.386-.433 0-.626.387l-4.79 9.578q-.231.464.146.821.377.357.828.1l4.443-2.54z" fill="#000" fill-opacity=".3"/>
+  </g>
+  <g>
+    <path d="M18.05 8.407a2.053 2.053 0 0 0-4.103.103v.559h-.744v4.474h5.594V9.07h-.744v-.56l-.003-.102zm-.747.662v-.56a1.303 1.303 0 0 0-2.603-.082l-.003.083v.559h2.606zm.743.75h-4.093v2.974h4.093V9.82zM16 10.747q-.055 0-.11.01-.053.011-.104.032t-.097.052q-.046.03-.085.07-.038.039-.07.084-.03.046-.05.097-.022.051-.033.105-.01.054-.01.11 0 .054.01.108.011.054.032.105t.052.097q.03.046.07.085.038.039.084.07.046.03.097.05.05.022.105.033.054.01.109.01t.11-.01q.053-.011.104-.032.05-.021.097-.052.045-.03.084-.07.04-.038.07-.084.03-.046.052-.097.02-.05.032-.105.01-.054.01-.109t-.01-.109q-.011-.054-.032-.105-.021-.05-.052-.097-.03-.045-.07-.084-.039-.04-.084-.07-.046-.03-.097-.052-.05-.02-.105-.031-.054-.011-.109-.011z" fill-rule="evenodd" fill="#FFF"/>
+  </g>
+  <g>
+    <rect x="13.5" y="9.5" width="5" height="4" rx="0" fill="#FFF"/>
+  </g>
+</svg>

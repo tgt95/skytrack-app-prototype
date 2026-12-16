@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="pin_map_a">
+      <rect x="-.38" y="-.38" width="24.76" height="24.76" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#pin_map_a)">
+    <path d="M19.667 11.264 12 .746 4.333 11.264l6.61 9.068v2.922h2.115v-2.922l6.61-9.068zm-12.717 0L12 4.336l5.05 6.928L12 18.192l-5.05-6.928z" fill-rule="evenodd"/>
+  </g>
+</svg>

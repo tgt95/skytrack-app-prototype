@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 26.037 26.037">
+  <defs>
+    <clipPath id="alarm_layer_pin_a">
+      <rect width="26.037" height="26.037" rx="13"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#alarm_layer_pin_a)">
+    <rect width="26.037" height="26.037" rx="13"/>
+    <g transform="rotate(-45 .558 13.019)">
+      <rect x=".558" y="13.019" width="17.622" height="17.622" rx=".667"/>
+      <rect x=".558" y="13.019" width="17.622" height="17.622" rx=".667"/>
+    </g>
+    <path d="M11.677 6.59c0-.86.593-1.571 1.318-1.571.73 0 1.318.625 1.318 1.484v8.538c0 .86-.593 1.442-1.318 1.442-.73 0-1.318-.573-1.318-1.428V6.589zm1.342 14.429c-.805 0-1.455-.674-1.455-1.51 0-.83.65-1.508 1.455-1.508s1.454.673 1.454 1.509c0 .835-.65 1.509-1.454 1.509z" style="mix-blend-mode:passthrough"/>
+  </g>
+</svg>

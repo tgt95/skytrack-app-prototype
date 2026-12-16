@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 28.981 28.981">
+  <defs>
+    <clipPath id="safesky_obstacle_48_a">
+      <rect width="28.981" height="28.981" rx="0"/>
+    </clipPath>
+    <mask id="safesky_obstacle_48_b" style="mask-type:alpha" maskUnits="objectBoundingBox">
+      <path d="M7.245 23.185h14.49l-3.622-11.593L16.365 6a.29.29 0 0 0-.276-.204h-3.197a.29.29 0 0 0-.276.204l-1.748 5.592-3.623 11.593z"/>
+    </mask>
+  </defs>
+  <g clip-path="url(#safesky_obstacle_48_a)">
+    <path d="M19.765 21.736H9.216l3.035-9.711 1.494-4.78h1.492l1.493 4.78 3.035 9.71zm-12.067 0 3.17-10.144 1.652-5.287a.725.725 0 0 1 .692-.509h2.557c.317 0 .597.206.692.509l1.652 5.287 3.17 10.144h3.713a1.087 1.087 0 1 1 0 2.173H3.985a1.087 1.087 0 1 1 0-2.173h3.713z" fill-rule="evenodd"/>
+    <g mask="url(#safesky_obstacle_48_b)">
+      <path d="M4.886 13.766 24.965 2.173l1.449 2.51L6.335 16.276l-1.449-2.51zm0 5.796L24.965 7.97l1.449 2.51L6.335 22.072l-1.449-2.51zm20.079-5.796L4.886 25.358l1.45 2.51 20.078-11.592-1.45-2.51z" fill-rule="evenodd"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="cockpit-string-line_a">
+      <rect y="24" width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g transform="matrix(1 0 0 -1 0 48)" clip-path="url(#cockpit-string-line_a)">
+    <path d="m3.517 32.122 6.528 2.176a.2.2 0 0 0 .253-.253l-2.176-6.528a.2.2 0 0 0-.375-.01l-1.214 3.026-3.027 1.214a.2.2 0 0 0 .011.375"/>
+    <circle cx="19" cy="43" r="2"/>
+    <path d="m11.53 34.47 6 6-1.06 1.06-6-6 1.06-1.06z" fill-rule="evenodd"/>
+  </g>
+</svg>

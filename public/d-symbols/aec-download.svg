@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="aec-download_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#aec-download_a)">
+    <path d="M2.5 13h11c.146 0 .266.047.36.14.093.094.14.214.14.36a.487.487 0 0 1-.14.36.487.487 0 0 1-.36.14h-11a.487.487 0 0 1-.36-.14.487.487 0 0 1-.14-.36c0-.146.047-.266.14-.36A.487.487 0 0 1 2.5 13zm6-3.968 3.688-3.688.718.703L7.953 11 3 6.047l.704-.703L7.5 9.141v-7.14h1v7.031z"/>
+  </g>
+</svg>

@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="device_airport_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#device_airport_a)">
+    <path d="M3 3h8v1.5H4.5V9H3V3zm18 0h-8v1.5h6.5V9H21V3zM3 11h1.5v6h15v-6H21v10H3V11z" fill-rule="evenodd"/>
+  </g>
+</svg>

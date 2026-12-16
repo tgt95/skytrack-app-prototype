@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 14 14">
+  <defs>
+    <clipPath id="auto-workflow-node-sync_a">
+      <rect width="14" height="14" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#auto-workflow-node-sync_a)">
+    <path d="M6.125 4.814v-2.69a.175.175 0 0 0-.287-.134L1.246 5.817a.175.175 0 0 0 .112.31H12.95a.175.175 0 0 0 .175-.176V4.99a.175.175 0 0 0-.175-.175H6.125zm1.75 4.375v2.688c0 .149.173.23.287.135l4.592-3.827a.175.175 0 0 0-.112-.309H1.05a.175.175 0 0 0-.175.175v.963c0 .096.078.175.175.175h6.825z" fill-rule="evenodd" style="mix-blend-mode:passthrough"/>
+  </g>
+</svg>

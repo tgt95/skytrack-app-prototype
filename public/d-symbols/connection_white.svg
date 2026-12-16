@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 14 14">
+  <defs>
+    <path d="M12.25 0v9.625H7v1.313h2.188v1.312H3.5v-1.313h2.188V9.626H3.5V8.312h7.438v-7H4.811V0h7.438zm-8.4 0v6.125H2.625v6.125H1.312V6.125H0V0h3.85zM2.537 1.313H1.312v3.5h1.225v-3.5z" id="connection_white_a"/>
+  </defs>
+  <use fill-opacity=".85" xlink:href="#connection_white_a" transform="translate(.875 .875)" fill-rule="evenodd"/>
+</svg>

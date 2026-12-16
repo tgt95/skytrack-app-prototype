@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="issue-report_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#issue-report_a)">
+    <path d="M10.444 13H15V1H1v12h4.556L8 15l2.444-2zM8 13.062 9.909 11.5H13.5v-9h-11v9h3.591L8 13.062z" fill-rule="evenodd"/>
+    <rect x="7.25" y="3.5" width="1.5" height="4.5" rx="0"/>
+    <rect x="7.25" y="9" width="1.5" height="1.5" rx="0"/>
+  </g>
+</svg>

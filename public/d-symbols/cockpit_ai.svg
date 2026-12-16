@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient x1=".251" y1=".118" x2=".947" y2=".857" id="cockpit_ai_b">
+      <stop offset="0%" stop-color="#E889F1"/>
+      <stop offset="100%" stop-color="#8064FE"/>
+    </linearGradient>
+    <clipPath id="cockpit_ai_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#cockpit_ai_a)">
+    <path d="M4.311 21.5q-.761 0-1.286-.525T2.5 19.689V16H4v3.692q0 .116.096.212.096.096.212.096H8v1.5H4.311zM2.5 8V4.311q0-.761.525-1.286T4.311 2.5H8V4H4.308q-.116 0-.212.096Q4 4.192 4 4.308V8H2.5zM16 21.5V20h3.692q.116 0 .212-.096.096-.096.096-.212V16h1.5v3.689q0 .761-.525 1.286t-1.286.525H16zM20 8V4.308q0-.116-.096-.212Q19.808 4 19.692 4H16V2.5h3.689q.761 0 1.286.525t.525 1.286V8H20z" fill="#FFF"/>
+    <path d="M10.613 8.815 8.66 16H7.012L9.7 7.469h1.03l-.116 1.346zM12.158 16l-1.956-7.185-.135-1.346h1.045L13.815 16h-1.657zm.051-3.175v1.307H8.296v-1.307h3.913zm4.126-5.356V16h-1.563V7.469h1.563z" fill="url(#cockpit_ai_b)"/>
+  </g>
+</svg>

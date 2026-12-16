@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 20 20">
+  <defs>
+    <path d="M16 0v16H0V0h16zm-1.5 1.5h-13v13h13v-13zM14 3v11H2v-1h1.5v-1H5v-1.5h1.5V9H8V7.5h1.5V6H11V4.5h1.5V3H14z" id="sawtooth_a"/>
+  </defs>
+  <g transform="translate(2 2)" fill-rule="evenodd">
+    <mask id="sawtooth_b">
+      <use xlink:href="#sawtooth_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#sawtooth_a"/>
+    <g mask="url(#sawtooth_b)">
+      <path d="M-15.538-15.538h68v68h-68z"/>
+    </g>
+  </g>
+</svg>

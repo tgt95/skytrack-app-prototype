@@ -2,21 +2,24 @@ import * as THREE from "three";
 import type { WorldGroundCandidate, WorldRevisionParams, WorldVec3 } from "@/domain/world-management";
 
 export type Mode = "detail" | "edit";
-export type Step = "ground" | "spawn" | "scale" | "location" | "preview";
+export type Step = "overview" | "ground" | "scale" | "location" | "spawn" | "preview";
 export type ViewState = {
   params: WorldRevisionParams;
   mode: Mode;
   step: Step;
   collision: boolean;
   scalePoints: WorldVec3[];
+  transformMode: "translate" | "rotate";
   onSpawn?: (point: WorldVec3, hasCollision: boolean) => void;
   onPickPoint?: (point: WorldVec3) => void;
+  onGroundTransform?: (transform: Pick<WorldRevisionParams, "groundOffsetX" | "groundOffsetY" | "groundOffsetZ" | "groundRollDeg" | "groundTiltDeg" | "groundYawDeg">) => void;
 };
 export type ViewRuntime = {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
   renderer: THREE.WebGLRenderer;
   controls: import("three/examples/jsm/controls/OrbitControls.js").OrbitControls;
+  transform: import("three/examples/jsm/controls/TransformControls.js").TransformControls;
   loaded: THREE.Object3D;
   fallback: THREE.Object3D;
   overlays: THREE.Group;
@@ -34,24 +37,38 @@ export function syncView(view: ViewRuntime, current: ViewState, candidates: Worl
       Math.max(1, params.bboxM.z),
     );
   }
-  view.loaded.rotation.set(
-    THREE.MathUtils.degToRad(90 + params.groundTiltDeg),
-    0,
-    THREE.MathUtils.degToRad(params.geo?.northDeg ?? 0),
-  );
-  view.loaded.position.set(0, 0, params.groundOffsetZ);
-  view.loaded.scale.setScalar(params.scale);
+  if (!view.transform.dragging) {
+    view.loaded.rotation.set(
+      THREE.MathUtils.degToRad(90 + params.groundTiltDeg),
+      THREE.MathUtils.degToRad(params.groundRollDeg ?? 0),
+      THREE.MathUtils.degToRad(params.groundYawDeg ?? 0),
+    );
+    view.loaded.position.set(params.groundOffsetX ?? 0, params.groundOffsetY ?? 0, params.groundOffsetZ);
+    view.loaded.scale.setScalar(params.scale);
+  }
+  if (current.mode === "edit" && step === "ground") {
+    view.transform.setMode(current.transformMode);
+    view.transform.setSpace("world");
+    if (view.transform.object !== view.loaded) view.transform.attach(view.loaded);
+  } else {
+    view.transform.detach();
+  }
   applyCollisionMode(view, collision);
   clearGroup(view.overlays);
-  if (candidates.length && step === "ground") addGroundBands(view.overlays, params, candidates);
-  if (scalePoints.length && step === "scale") addScaleOverlay(view.overlays, scalePoints);
-  if (step === "scale" || step === "preview") {
+  const localOverlays = new THREE.Group();
+  localOverlays.position.copy(view.loaded.position);
+  localOverlays.rotation.copy(view.loaded.rotation);
+  localOverlays.scale.copy(view.loaded.scale);
+  if (candidates.length && step === "ground") addGroundBands(localOverlays, params, candidates);
+  if (scalePoints.length && step === "scale") addScaleOverlay(localOverlays, scalePoints);
+  if (step === "spawn" || step === "overview" || step === "preview") addDroneSilhouette(localOverlays, params.spawnM);
+  view.overlays.add(localOverlays);
+  if (step === "scale" || step === "overview" || step === "preview") {
     view.loaded.updateMatrixWorld(true);
     const bounds = new THREE.Box3().setFromObject(view.loaded);
     if (!bounds.isEmpty()) view.overlays.add(new THREE.Box3Helper(bounds, 0xf2c14e));
   }
   if (step === "location") addNorthArrow(view.overlays, params.geo?.northDeg ?? 0);
-  if (step === "preview") addDroneSilhouette(view.overlays, params.spawnM);
 }
 
 export function captureMaterials(view: ViewRuntime) {
@@ -99,15 +116,10 @@ function addGroundBands(group: THREE.Group, params: WorldRevisionParams, candida
       depthWrite: false,
     });
     const plane = new THREE.Mesh(
-      new THREE.PlaneGeometry(Math.max(params.bboxM.x * params.scale, 2), Math.max(params.bboxM.y * params.scale, 2)),
+      new THREE.PlaneGeometry(Math.max(params.bboxM.x, 2), Math.max(params.bboxM.y, 2)),
       material,
     );
-    plane.rotation.set(
-      THREE.MathUtils.degToRad(params.groundTiltDeg),
-      0,
-      THREE.MathUtils.degToRad(params.geo?.northDeg ?? 0),
-    );
-    plane.position.set(0, 0, candidate.offsetZ * params.scale + params.groundOffsetZ);
+    plane.position.set(0, 0, candidate.offsetZ);
     group.add(plane);
   }
 }
@@ -129,11 +141,27 @@ function addScaleOverlay(group: THREE.Group, points: WorldVec3[]) {
 }
 
 function addNorthArrow(group: THREE.Group, northDeg: number) {
+  const radius = 10;
+  const sector = new THREE.Shape();
+  sector.moveTo(0, 0);
+  sector.lineTo(0, radius);
+  const steps = Math.max(4, Math.ceil(Math.abs(northDeg) / 4));
+  for (let index = 1; index <= steps; index += 1) {
+    const angle = THREE.MathUtils.degToRad((northDeg * index) / steps);
+    sector.lineTo(Math.sin(angle) * radius, Math.cos(angle) * radius);
+  }
+  sector.closePath();
+  const wedge = new THREE.Mesh(
+    new THREE.ShapeGeometry(sector),
+    new THREE.MeshBasicMaterial({ color: 0xef6461, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false }),
+  );
+  wedge.position.z = 0.08;
+  group.add(wedge);
   const arrow = new THREE.ArrowHelper(
     new THREE.Vector3(Math.sin(THREE.MathUtils.degToRad(northDeg)), Math.cos(THREE.MathUtils.degToRad(northDeg)), 0),
-    new THREE.Vector3(0, 0, 0.2),
-    8,
-    0x41d9aa,
+    new THREE.Vector3(0, 0, 0.15),
+    12,
+    0xef6461,
     2,
     1,
   );
@@ -142,7 +170,7 @@ function addNorthArrow(group: THREE.Group, northDeg: number) {
 
 function addDroneSilhouette(group: THREE.Group, spawn: WorldVec3) {
   const drone = new THREE.Group();
-  const dark = new THREE.MeshStandardMaterial({ color: 0xd9e5eb });
+  const dark = new THREE.MeshStandardMaterial({ color: 0xe6e2ff });
   const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.1, 0.35), dark);
   drone.add(body);
   for (const [x, y] of [
@@ -157,7 +185,7 @@ function addDroneSilhouette(group: THREE.Group, spawn: WorldVec3) {
     drone.add(arm);
     const rotor = new THREE.Mesh(
       new THREE.CylinderGeometry(0.72, 0.72, 0.08, 18),
-      new THREE.MeshBasicMaterial({ color: 0x41d9aa, wireframe: true }),
+      new THREE.MeshBasicMaterial({ color: 0x7c5cff, wireframe: true }),
     );
     rotor.position.set(x, y, 0.16);
     drone.add(rotor);

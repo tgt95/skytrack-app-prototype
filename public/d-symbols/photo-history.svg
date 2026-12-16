@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 14 14">
+  <defs>
+    <path d="M14 8v6H7V8h7zM7 0a7.002 7.002 0 0 1 6.93 6h-1.52A5.502 5.502 0 0 0 1.5 7 5.502 5.502 0 0 0 5 12.125v1.585A7 7 0 0 1 7 0zm6 9H8v3.351l1.417-.922 1.559.715L13 11.126V9zm-1 .5a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1zm-4-6V7H5.964v1H4V6.5h2.5v-3H8z" id="photo-history_a"/>
+  </defs>
+  <g fill-rule="evenodd">
+    <mask id="photo-history_b">
+      <use xlink:href="#photo-history_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#photo-history_a"/>
+    <g mask="url(#photo-history_b)">
+      <path d="M-1-1h68v68H-1z"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 24 24">
+  <defs>
+    <mask id="waypoint-wayline_a" style="mask-type:alpha" maskUnits="objectBoundingBox">
+      <path d="M24 14.5H0v-5h24v5z" fill-rule="evenodd" fill="#FFF"/>
+    </mask>
+  </defs>
+  <path d="M24 14.5H0v-5h24v5z" fill-rule="evenodd" fill="#00F380"/>
+  <g mask="url(#waypoint-wayline_a)">
+    <path d="m9.214 11.999 3.293 3.293-1.414 1.414L6.386 12l4.707-4.707 1.414 1.414L9.214 12z" fill-rule="evenodd" fill="#FFF"/>
+    <path d="m14.214 11.999 3.293 3.293-1.414 1.414L11.386 12l4.707-4.707 1.414 1.414L14.214 12z" fill-rule="evenodd" fill="#FFF"/>
+  </g>
+</svg>

@@ -3,7 +3,7 @@ import { CaretRightIcon, PlusIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
 import { PageHeader } from "skytrack-ui/page-header";
-import { LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
+import { ContentPageLayout } from "@/ui/layout/content-page-layout";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
 import type { LibraryCardActionHandlers } from "@/features/library/cards/library-card-actions";
@@ -80,7 +80,7 @@ export function HomePage({
   const [greeting] = useState(() => getHomeGreeting(currentUserName));
 
   return (
-    <LibraryPageLayout
+    <ContentPageLayout
       titleId="ms-lib-home-title"
       header={
         <PageHeader
@@ -257,6 +257,6 @@ export function HomePage({
           </div>
         )}
       </section>
-    </LibraryPageLayout>
+    </ContentPageLayout>
   );
 }

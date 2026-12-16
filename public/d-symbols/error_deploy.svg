@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="error_deploy_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#error_deploy_a)">
+    <path d="M12.999 11.726 9.272 8 13 4.273l-1.04-1.506L8 6.727 4.273 2.999l-.232-.232L3 4.273 6.727 8 3 11.726l1.04 1.506L8 9.272l3.96 3.96 1.039-1.506z" fill-rule="evenodd"/>
+  </g>
+</svg>

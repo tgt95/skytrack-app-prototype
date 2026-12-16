@@ -107,7 +107,6 @@ interface StudioInspectorContainerProps {
   onImportAIModel: () => void;
   onDeleteAIModel: (modelId: string) => boolean;
   inspectorWidth: number | null;
-  onInspectorWidthChange: (width: number) => void;
 }
 
 export default function StudioInspectorContainer({
@@ -126,7 +125,6 @@ export default function StudioInspectorContainer({
   onImportAIModel,
   onDeleteAIModel,
   inspectorWidth,
-  onInspectorWidthChange,
 }: StudioInspectorContainerProps) {
   const routeDraftActive = ui.appTab === "plan" && ui.stage === "design" && drawing.tool === "route";
   const zoneDraftActive =
@@ -243,7 +241,6 @@ export default function StudioInspectorContainer({
         },
       }}
       inspectorWidth={inspectorWidth}
-      onInspectorWidthChange={onInspectorWidthChange}
       simulation={{
         mission,
         onUpdateMission: commands.updateMissionFromPanel,

@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 54.143 58">
+  <defs>
+    <filter id="cockpit-left-arrow_a" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB" x="-2.667" y="-4.667" width="6.333" height="10.333">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+      <feOffset/>
+      <feGaussianBlur stdDeviation="6"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.36000001430511475 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+  </defs>
+  <g transform="scale(1 -1) rotate(90 63.143 0)" filter="url(#cockpit-left-arrow_a)" fill-rule="evenodd">
+    <path d="m34.513 38.22 3.401-3.887c.283-.324.066-.833-.363-.833h-6.816c-.43 0-.646.51-.364.833l3.402 3.887c.199.228.54.228.74 0"/>
+    <path d="M34.143 38.89q.447 0 .746-.34l1.88-2.15 1.522-1.738q.42-.48.168-1.065Q38.2 33 37.55 33h-6.816q-.65 0-.908.597-.253.584.168 1.065l1.522 1.739 1.88 2.148q.298.342.746.342zm3.771-4.557-3.401 3.887a.486.486 0 0 1-.74 0l-3.402-3.887c-.282-.324-.066-.833.364-.833h6.816c.43 0 .646.51.363.833z" fill-opacity=".6"/>
+  </g>
+</svg>

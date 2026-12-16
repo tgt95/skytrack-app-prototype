@@ -30,7 +30,8 @@ import { AvatarLabel } from "@/ui/components/avatar-label";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import { LibraryCardThumbnail } from "@/ui/components/library-card-thumbnail";
 import { canManageDroneProfile } from "@/features/library/workspace/use-drone-profile-access";
-import { LibraryCardFrame, LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
+import { ContentPageLayout } from "@/ui/layout/content-page-layout";
+import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 import { DEV_SCENARIO_IDS, useDevRouteScenarioEnabled, useDevScenarioEnabled } from "@/shared/dev-scenario-state";
 import { seedDroneProfiles } from "@/features/library/database/drone-store-fixtures";
@@ -196,7 +197,7 @@ export function DronesPage({
       }}
       data-testid="ms-drone-list-tabs"
     >
-      <LibraryPageLayout
+      <ContentPageLayout
         titleId="ms-lib-drones-title"
         header={
           <PageHeader
@@ -334,7 +335,7 @@ export function DronesPage({
             </div>
           )}
         </TabsPanel>
-      </LibraryPageLayout>
+      </ContentPageLayout>
     </Tabs>
   );
 }

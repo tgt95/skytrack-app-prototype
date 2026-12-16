@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient x1="0" y1="0" x2=".564" y2="1.204" id="ai-recommend-prompt_b">
+      <stop offset="0%" stop-color="#D599E7"/>
+      <stop offset="100%" stop-color="#A186FD"/>
+    </linearGradient>
+    <clipPath id="ai-recommend-prompt_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#ai-recommend-prompt_a)">
+    <path d="M10.183 17.808q-.748 0-1.278-.53T8.375 16v-1.596q-1.358-.908-2.116-2.337Q5.5 10.64 5.5 9.01q0-2.713 1.893-4.611Q9.287 2.5 12 2.5t4.607 1.893Q18.5 6.287 18.5 9q0 1.639-.759 3.06-.758 1.42-2.116 2.344V16q0 .748-.53 1.278t-1.278.53h-3.634zm0-1.5h3.634q.135 0 .222-.087.086-.086.086-.221v-2.386l.725-.514q1.016-.71 1.583-1.792Q17 10.225 17 9q0-2.075-1.463-3.537Q14.075 4 12 4T8.463 5.463Q7 6.925 7 9q0 1.225.567 2.308.567 1.082 1.583 1.792l.725.514V16q0 .135.087.221.086.087.22.087zm-.096 5.192q-.32 0-.535-.215-.215-.216-.215-.535V20h5.327v.75q0 .32-.216.535-.215.215-.534.215h-3.827z"/>
+  </g>
+</svg>

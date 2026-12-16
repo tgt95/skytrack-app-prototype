@@ -5,7 +5,8 @@ import { PageHeader } from "skytrack-ui/page-header";
 import { Menu, MenuItem, MenuPopup, MenuPortal, MenuPositioner, MenuTrigger } from "skytrack-ui/menu";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
-import { LibraryCardFrame, LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
+import { ContentPageLayout } from "@/ui/layout/content-page-layout";
+import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
 import {
   getMissionCardActions,
   getProjectCardActions,
@@ -30,7 +31,7 @@ export function ProjectsPage({
   onCreateProject: () => void;
 }) {
   return (
-    <LibraryPageLayout
+    <ContentPageLayout
       titleId="ms-lib-projects-title"
       header={
         <PageHeader
@@ -106,7 +107,7 @@ export function ProjectsPage({
           ))}
         </div>
       )}
-    </LibraryPageLayout>
+    </ContentPageLayout>
   );
 }
 
@@ -128,7 +129,7 @@ export function ProjectDetailPage({
   worlds: WorkspaceWorldRecord[];
 }) {
   return (
-    <LibraryPageLayout
+    <ContentPageLayout
       titleId="ms-lib-project-title"
       header={
         <PageHeader
@@ -231,6 +232,6 @@ export function ProjectDetailPage({
           })}
         </div>
       )}
-    </LibraryPageLayout>
+    </ContentPageLayout>
   );
 }

@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 20 20">
+  <defs>
+    <path d="m3.02 2.84 1.396 1.432a8 8 0 1 0 11.392.226l-.215-.218 1.399-1.43A9.971 9.971 0 0 1 20 10c0 5.523-4.477 10-10 10S0 15.523 0 10a9.969 9.969 0 0 1 2.784-6.923l.235-.237zM11 0v12H9V0h2z" id="video-exit_a"/>
+  </defs>
+  <g fill-rule="evenodd">
+    <mask id="video-exit_b">
+      <use xlink:href="#video-exit_a"/>
+    </mask>
+    <use xlink:href="#video-exit_a"/>
+    <g mask="url(#video-exit_b)">
+      <path d="M-25-28h68v68h-68z"/>
+    </g>
+  </g>
+</svg>

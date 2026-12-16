@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="gimbal-lock-mode-wayline_a">
+      <path d="m12.632 0-5.79 14.21H5.79L0 0h12.632z"/>
+    </clipPath>
+    <clipPath id="gimbal-lock-mode-wayline_c">
+      <path d="m.79 0 5 14.21H5L0 0h.79z"/>
+    </clipPath>
+    <clipPath id="gimbal-lock-mode-wayline_e">
+      <path d="m.79 0 5 14.21H5L0 0h.79z"/>
+    </clipPath>
+    <clipPath id="gimbal-lock-mode-wayline_g">
+      <path d="M5.938.008a.2.2 0 0 1 .268.09L12.05 11.74a.2.2 0 0 1-.277.263l-5.745-3.24-5.742 3.28a.2.2 0 0 1-.278-.263L5.849.098a.2.2 0 0 1 .089-.09z"/>
+    </clipPath>
+    <linearGradient id="gimbal-lock-mode-wayline_b" x1="6.316" y1="0" x2="6.316" y2="14.211" gradientUnits="userSpaceOnUse">
+      <stop stop-color="rgba(0, 238, 138, 0)" offset="0%"/>
+      <stop stop-color="rgba(0, 238, 138, 0.8)" offset="100%"/>
+    </linearGradient>
+    <linearGradient id="gimbal-lock-mode-wayline_d" x1="2.895" y1="0" x2="2.895" y2="6.289" gradientUnits="userSpaceOnUse">
+      <stop stop-color="rgba(0, 238, 138, 0)" offset="0%"/>
+      <stop stop-color="#00EE8A" offset="100%"/>
+    </linearGradient>
+    <linearGradient id="gimbal-lock-mode-wayline_f" x1="2.895" y1="0" x2="2.895" y2="6.289" gradientUnits="userSpaceOnUse">
+      <stop stop-color="rgba(0, 238, 138, 0)" offset="0%"/>
+      <stop stop-color="#00EE8A" offset="100%"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#gimbal-lock-mode-wayline_a)" transform="translate(5.6 2)">
+    <path fill="url(#gimbal-lock-mode-wayline_b)" d="M0 0h12.632v14.21H0V0z"/>
+  </g>
+  <g clip-path="url(#gimbal-lock-mode-wayline_c)" transform="translate(5.6 2)">
+    <path fill="url(#gimbal-lock-mode-wayline_d)" d="M0 0h5.79v14.21H0V0z"/>
+  </g>
+  <g clip-path="url(#gimbal-lock-mode-wayline_e)" transform="matrix(-1 0 0 1 18.232 2)">
+    <path fill="url(#gimbal-lock-mode-wayline_f)" d="M0 0h5.79v14.21H0V0z"/>
+  </g>
+  <g>
+    <path d="M11.737 9.726 5.895 21.409a.2.2 0 0 0 .279.263l5.742-3.281 5.744 3.241a.2.2 0 0 0 .277-.264L12.095 9.725a.2.2 0 0 0-.358 0z" stroke="rgba(0, 0, 0, 0.3)" stroke-width="2" fill="none" stroke-miterlimit="5"/>
+    <g clip-path="url(#gimbal-lock-mode-wayline_g)" transform="translate(5.889 9.628)">
+      <path fill="#FFF" d="M-.014-.013H12.07v12.084H-.014V-.013z"/>
+    </g>
+  </g>
+</svg>

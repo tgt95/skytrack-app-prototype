@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="damage_low_a">
+      <rect y="16" width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g transform="matrix(1 0 0 -1 0 32)" clip-path="url(#damage_low_a)">
+    <path d="M12.316 26.797 8 24.639l-4.316 2.158a.571.571 0 1 1-.51-1.022L8 23.36l4.827 2.414a.571.571 0 0 1-.511 1.022z" fill-rule="evenodd"/>
+    <path d="M12.316 23.368 8 21.21l-4.316 2.158a.571.571 0 1 1-.51-1.022L8 19.933l4.827 2.413a.571.571 0 0 1-.511 1.022z" fill-rule="evenodd"/>
+  </g>
+</svg>

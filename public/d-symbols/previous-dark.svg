@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 70 70">
+  <defs>
+    <path id="previous-dark_a" d="m28.295 35.341 9.6-9.6 1.829 1.829-7.772 7.771 7.772 7.772-1.829 1.828z"/>
+  </defs>
+  <g fill="none" fill-rule="evenodd">
+    <circle fill-opacity=".8" fill="#4E4E4E" cx="35" cy="35" r="35"/>
+    <path d="M19 19.341h32v32H19z"/>
+    <mask id="previous-dark_b" fill="#fff">
+      <use xlink:href="#previous-dark_a"/>
+    </mask>
+    <use fill="#FFF" xlink:href="#previous-dark_a"/>
+    <g mask="url(#previous-dark_b)">
+      <path fill="#FFF" d="M19 19.341h32v32H19z"/>
+    </g>
+  </g>
+</svg>

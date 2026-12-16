@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <mask id="flight-zoomup_a" style="mask-type:alpha" maskUnits="userSpaceOnUse">
+      <path d="m33.574 2.5 4.156 4.157-1.06 1.06-4.157-4.157v2.107h-1.5V1h4.666v1.5h-2.105zm8.89 10.993-4.157-4.157 1.061-1.06 4.157 4.157v-2.106h1.5v4.666H40.36v-1.5h2.105z" fill-rule="evenodd" transform="matrix(-1 0 0 1 62.025 0)"/>
+    </mask>
+  </defs>
+  <path d="m3.549 2.5 4.156 4.157-1.06 1.06L2.487 3.56v2.107h-1.5V1h4.667v1.5H3.55zm8.89 10.993L8.282 9.336l1.061-1.06 4.157 4.157v-2.106H15v4.666h-4.666v-1.5h2.105z" fill-rule="evenodd"/>
+  <g mask="url(#flight-zoomup_a)" transform="matrix(-1 0 0 1 32 0)">
+    <rect x="-10" y="-26" width="68" height="68" rx="0"/>
+  </g>
+</svg>

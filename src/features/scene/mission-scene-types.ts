@@ -27,7 +27,16 @@ export interface MissionWorldModelSource {
   blob?: Blob | null;
   error?: string | null;
   loading?: boolean;
-  worldTransform?: { groundOffsetZ: number; groundTiltDeg: number; scale: number; northDeg: number };
+  worldTransform?: {
+    groundOffsetX: number;
+    groundOffsetY: number;
+    groundOffsetZ: number;
+    groundRollDeg: number;
+    groundTiltDeg: number;
+    groundYawDeg: number;
+    scale: number;
+    northDeg: number;
+  };
 }
 
 export interface MissionSceneProps {

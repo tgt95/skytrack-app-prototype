@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="radio_checked_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#radio_checked_a)">
+    <circle cx="8" cy="8" fill="#2D8CF0" r="5"/>
+    <circle cx="8" cy="8" stroke="#2D8CF0" stroke-width="1.5" r="7.25"/>
+  </g>
+</svg>

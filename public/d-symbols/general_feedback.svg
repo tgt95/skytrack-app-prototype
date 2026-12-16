@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="general_feedback_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#general_feedback_a)">
+    <path d="M14 13H5l-4 2V2a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1zm-9.354-1.5L2.5 12.573V2.5h11v9H4.646z" fill-rule="evenodd"/>
+    <path d="M11.3 6H4.7a.2.2 0 0 1-.2-.2V4.7c0-.11.09-.2.2-.2h6.6c.11 0 .2.09.2.2v1.1a.2.2 0 0 1-.2.2m-2 3.5H4.7a.2.2 0 0 1-.2-.2V8.2c0-.11.09-.2.2-.2h4.6c.11 0 .2.09.2.2v1.1a.2.2 0 0 1-.2.2" fill-rule="evenodd"/>
+  </g>
+</svg>

@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="general_enter_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#general_enter_a)">
+    <path d="m4.99 14.755.778-.778a.2.2 0 0 0 0-.283l-1.896-1.896h10.323a.2.2 0 0 0 .2-.2V2.2a.2.2 0 0 0-.2-.2H9.73a.2.2 0 0 0-.2.2v1.1c0 .11.09.2.2.2h3.165v6.798H3.872l1.896-1.896a.2.2 0 0 0 0-.283L4.99 7.34a.2.2 0 0 0-.283 0l-3.565 3.565a.2.2 0 0 0 0 .283l3.565 3.566a.2.2 0 0 0 .283 0" fill-rule="evenodd"/>
+  </g>
+</svg>

@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient x1="-.005" y1=".5" x2="1" y2=".5" id="ir_sbs_b">
+      <stop offset="0%" stop-color="#FFF" stop-opacity=".7"/>
+      <stop offset="100%" stop-color="#FFF" stop-opacity=".1"/>
+      <stop offset="100%" stop-color="#D8D8D8" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="ir_sbs_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#ir_sbs_a)">
+    <path d="M5.308 19.5q-.758 0-1.283-.525-.525-.525-.525-1.283V6.308q0-.758.525-1.283Q4.55 4.5 5.308 4.5h3.75V6h-3.75q-.116 0-.212.096Q5 6.192 5 6.308v11.384q0 .116.096.212.096.096.212.096h3.75v1.5h-3.75zm5.942 2v-19h1.5v2h5.942q.758 0 1.283.525.525.525.525 1.283v11.384q0 .758-.525 1.283-.525.525-1.283.525H12.75v2h-1.5zm1.5-3.5h5.942q.116 0 .212-.096.096-.096.096-.212V6.308q0-.116-.096-.212Q18.808 6 18.692 6H12.75v12zM5 18V6v12zm14 0V6v12z" style="mix-blend-mode:passthrough"/>
+    <path d="M6 17h4V7H6v10z"/>
+  </g>
+</svg>

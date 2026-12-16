@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="geo-file_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#geo-file_a)">
+    <path d="M13 6H9V2H3v12h10V6zm-.406-1L10 2.406V5h2.594zM2.5 1H10l4 4v9.5a.487.487 0 0 1-.14.36.487.487 0 0 1-.36.14h-11a.487.487 0 0 1-.36-.14.487.487 0 0 1-.14-.36v-13c0-.146.047-.266.14-.36A.487.487 0 0 1 2.5 1zM5 8h6v1H5V8zm0-3h2.5v1H5V5zm0 6h6v1H5v-1z" fill="#FFF"/>
+  </g>
+</svg>

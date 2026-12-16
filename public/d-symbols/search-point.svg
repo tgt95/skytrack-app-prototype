@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 48 48">
+  <defs>
+    <filter x="-41.2%" y="-34.4%" width="182.5%" height="173.9%" filterUnits="objectBoundingBox" id="search-point_b">
+      <feMorphology radius="3" operator="dilate" in="SourceAlpha" result="shadowSpreadOuter1"/>
+      <feOffset in="shadowSpreadOuter1" result="shadowOffsetOuter1"/>
+      <feGaussianBlur stdDeviation="2" in="shadowOffsetOuter1" result="shadowBlurOuter1"/>
+      <feComposite in="shadowBlurOuter1" in2="SourceAlpha" operator="out" result="shadowBlurOuter1"/>
+      <feColorMatrix values="0 0 0 0 0.0980392157 0 0 0 0 0.745098039 0 0 0 0 0.419607843 0 0 0 1 0" in="shadowBlurOuter1"/>
+    </filter>
+    <path d="M24.333 8c7.358 0 13.326 5.93 13.334 13.256a13.232 13.232 0 0 1-3.91 9.37L24.333 40l-9.424-9.373A13.156 13.156 0 0 1 11 21.256C11 13.928 16.968 8 24.333 8zm-.003 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" id="search-point_a"/>
+  </defs>
+  <g fill-rule="nonzero" fill="none">
+    <use fill="#000" filter="url(#search-point_b)" xlink:href="#search-point_a"/>
+    <path stroke="#FFF" stroke-width="2" d="M24.333 7c3.955 0 7.535 1.594 10.129 4.173a14.195 14.195 0 0 1 4.205 10.084A14.232 14.232 0 0 1 35 30.771l-.265.286-10.402 10.354-10.129-10.074A14.153 14.153 0 0 1 10 21.256c0-3.94 1.604-7.505 4.198-10.084A14.329 14.329 0 0 1 24.333 7zm-.003 7a6.978 6.978 0 0 0-4.95 2.05A6.978 6.978 0 0 0 17.33 21c0 1.933.784 3.683 2.05 4.95A6.978 6.978 0 0 0 24.33 28a6.978 6.978 0 0 0 4.95-2.05A6.978 6.978 0 0 0 31.33 21a6.978 6.978 0 0 0-2.05-4.95A6.978 6.978 0 0 0 24.33 14z" fill="#19BE6B" fill-rule="evenodd"/>
+  </g>
+</svg>

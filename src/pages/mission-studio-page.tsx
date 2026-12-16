@@ -18,10 +18,10 @@ import { useStudioStageActions } from "@/features/studio/use-studio-stage-action
 import { useMissionStudioTestBridge } from "@/features/studio/use-mission-studio-test-bridge";
 import StudioLibraryRoute from "@/features/studio/studio-library-route";
 import NotFoundPage from "@/pages/not-found-page";
-import StudioShell from "@/ui/layout/page-layout";
+import { MissionWorkbench } from "@/features/studio/mission-workbench";
 import DevScenarioTool from "@/features/dev-tools/dev-scenario-tool";
-import { DEV_SCENARIO_TOOL_ENABLED } from "@/shared/dev-scenario-state";
-import { useMissionStudioDevScenarioRoute } from "./use-mission-studio-dev-scenario-route";
+import { missionStudioRouteKey, type MissionStudioRoute } from "@/features/library/router";
+import { DEV_SCENARIO_TOOL_ENABLED, useDevScenarioRouteScope } from "@/shared/dev-scenario-state";
 import { ImportAIModelDialog } from "@/features/library/dialogs/import-ai-model-dialog.tsx";
 import { AccountMenuDialogs } from "@/features/library/dialogs/account-menu-dialogs.tsx";
 import { useLibraryAccountSettings } from "@/features/library/account/use-library-account-settings.ts";
@@ -135,7 +135,6 @@ export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
     pythonSample: PYTHON_SAMPLE,
   });
   const {
-    route,
     section,
     libNav,
     libraryEntry,
@@ -145,7 +144,8 @@ export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
     selectableMissionWorlds,
     missionWorldOptions,
   } = routing;
-  useMissionStudioDevScenarioRoute(route);
+  const route: MissionStudioRoute = routing.route;
+  useDevScenarioRouteScope(missionStudioRouteKey(route));
 
   const basemapDirty = useStudioBasemapState({
     active: section !== "library",
@@ -397,7 +397,7 @@ export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
 
   return (
     <>
-      <StudioShell
+      <MissionWorkbench
         announce={announce}
         aiModels={aiModels}
         onImportAIModel={() => setImportAIModelOpen(true)}

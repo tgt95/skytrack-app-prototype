@@ -1,6 +1,6 @@
 import { TrashIcon, PlusIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "skytrack-ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "skytrack-ui/card";
 import { CheckboxRoot } from "skytrack-ui/checkbox";
 import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
 import { InputAdornment } from "skytrack-ui/input";
@@ -54,17 +54,6 @@ function ReadonlyDataField({ label, value }: { label: string; value: string }) {
   );
 }
 
-function DataCard({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <Card as="section">
-      <CardHeader>
-        <CardTitle size="h2">{title}</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">{children}</CardContent>
-    </Card>
-  );
-}
-
 function SensorRow({
   sensor,
   index,
@@ -78,7 +67,7 @@ function SensorRow({
 }) {
   const patch = (values: Partial<DroneSensorProfile>) => onChange({ ...sensor, ...values });
   return (
-    <section className="grid gap-4 p-4 bg-muted rounded-(--radius)">
+    <section className="grid gap-4 p-4 bg-card-nested rounded-(--radius)">
       <div className="flex items-center justify-between gap-3">
         <div className="text-base font-medium text-foreground">{sensor.sensorType}</div>
         <Button
@@ -193,121 +182,141 @@ export function DroneOnboardingFields({
     <div className="flex flex-col gap-4">
       {section === "sensors" && (
         <>
-          <DataCard title="Sensors">
-            <p className="m-0 text-muted-foreground text-sm">
-              Sensor positions and orientation are measured from the unloaded body centre.
-            </p>
-            {data.sensors.map((sensor, index) => (
-              <SensorRow
-                key={sensor.id}
-                sensor={sensor}
-                index={index}
-                onChange={onPatchSensor}
-                onRemove={() => onRemoveSensor(sensor.id)}
-              />
-            ))}
-            <Button type="button" variant="outline" onClick={onAddSensor}>
-              <PlusIcon aria-hidden="true" /> Add sensor
-            </Button>
-          </DataCard>
-          <DataCard title="Sensor noise">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              <TextField
-                label="IMU noise / bias drift"
-                value={data.sensorNoise.imuNoiseBiasDrift}
-                onChange={(imuNoiseBiasDrift) =>
-                  onPatch({
-                    sensorNoise: { ...data.sensorNoise, imuNoiseBiasDrift },
-                  })
-                }
-                placeholder="Not set"
-              />
-              <TextField
-                label="GPS error margin"
-                value={data.sensorNoise.gpsErrorMargin}
-                onChange={(gpsErrorMargin) =>
-                  onPatch({
-                    sensorNoise: { ...data.sensorNoise, gpsErrorMargin },
-                  })
-                }
-                placeholder="Not set"
-              />
-              <TextField
-                label="System latency"
-                value={data.sensorNoise.systemLatency}
-                onChange={(systemLatency) =>
-                  onPatch({
-                    sensorNoise: { ...data.sensorNoise, systemLatency },
-                  })
-                }
-                placeholder="Not set"
-              />
-            </div>
-          </DataCard>
+          <Card as="section">
+            <CardHeader>
+              <CardTitle>Sensors</CardTitle>
+              <CardDescription className="m-0">
+                Sensor positions and orientation are measured from the unloaded body centre.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4">
+              {data.sensors.map((sensor, index) => (
+                <SensorRow
+                  key={sensor.id}
+                  sensor={sensor}
+                  index={index}
+                  onChange={onPatchSensor}
+                  onRemove={() => onRemoveSensor(sensor.id)}
+                />
+              ))}
+              <Button type="button" variant="outline" onClick={onAddSensor}>
+                <PlusIcon aria-hidden="true" /> Add sensor
+              </Button>
+            </CardContent>
+          </Card>
+          <Card as="section">
+            <CardHeader>
+              <CardTitle>Sensor noise</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <TextField
+                  label="IMU noise / bias drift"
+                  value={data.sensorNoise.imuNoiseBiasDrift}
+                  onChange={(imuNoiseBiasDrift) =>
+                    onPatch({
+                      sensorNoise: { ...data.sensorNoise, imuNoiseBiasDrift },
+                    })
+                  }
+                  placeholder="Not set"
+                />
+                <TextField
+                  label="GPS error margin"
+                  value={data.sensorNoise.gpsErrorMargin}
+                  onChange={(gpsErrorMargin) =>
+                    onPatch({
+                      sensorNoise: { ...data.sensorNoise, gpsErrorMargin },
+                    })
+                  }
+                  placeholder="Not set"
+                />
+                <TextField
+                  label="System latency"
+                  value={data.sensorNoise.systemLatency}
+                  onChange={(systemLatency) =>
+                    onPatch({
+                      sensorNoise: { ...data.sensorNoise, systemLatency },
+                    })
+                  }
+                  placeholder="Not set"
+                />
+              </div>
+            </CardContent>
+          </Card>
         </>
       )}
       {section === "calibration" && (
-        <DataCard title="Calibration">
-          <SelectField
-            label="Calibration source"
-            value={data.calibration.source}
-            options={["derived", "measured"] as const}
-            formatOption={(value) => (value === "derived" ? "Derived from geometry" : "Measured")}
-            onChange={(source) => patchCalibration({ source })}
-          />
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <ReadonlyDataField label="Takeoff mass with battery and payload" value={`${totalMassKg.toFixed(2)} kg`} />
-            {data.calibration.source === "measured" && (
-              <TextField
-                label="Measured on"
-                value={data.calibration.measuredOn}
-                onChange={(measuredOn) => patchCalibration({ measuredOn })}
-                type="date"
-              />
-            )}
-          </div>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            {(
-              [
-                ["centerOfMassX", "CoG X", "m"],
-                ["centerOfMassY", "CoG Y", "m"],
-                ["centerOfMassZ", "CoG Z", "m"],
-                ["ixx", "Ixx", "kg·m²"],
-                ["iyy", "Iyy", "kg·m²"],
-                ["izz", "Izz", "kg·m²"],
-              ] as const
-            ).map(([key, label, unit]) =>
-              data.calibration.source === "measured" ? (
-                <DataNumberField
-                  key={key}
-                  id={`calibration-${key}`}
-                  label={label}
-                  value={data.calibration[key]}
-                  unit={unit}
-                  onChange={(value) => patchCalibration({ [key]: value })}
+        <Card as="section">
+          <CardHeader>
+            <CardTitle>Calibration</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <SelectField
+              label="Calibration source"
+              value={data.calibration.source}
+              options={["derived", "measured"] as const}
+              formatOption={(value) => (value === "derived" ? "Derived from geometry" : "Measured")}
+              onChange={(source) => patchCalibration({ source })}
+            />
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <ReadonlyDataField label="Takeoff mass with battery and payload" value={`${totalMassKg.toFixed(2)} kg`} />
+              {data.calibration.source === "measured" && (
+                <TextField
+                  label="Measured on"
+                  value={data.calibration.measuredOn}
+                  onChange={(measuredOn) => patchCalibration({ measuredOn })}
+                  type="date"
                 />
-              ) : (
-                <ReadonlyDataField key={key} label={label} value="—" />
-              ),
-            )}
-          </div>
-        </DataCard>
+              )}
+            </div>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              {(
+                [
+                  ["centerOfMassX", "CoG X", "m"],
+                  ["centerOfMassY", "CoG Y", "m"],
+                  ["centerOfMassZ", "CoG Z", "m"],
+                  ["ixx", "Ixx", "kg·m²"],
+                  ["iyy", "Iyy", "kg·m²"],
+                  ["izz", "Izz", "kg·m²"],
+                ] as const
+              ).map(([key, label, unit]) =>
+                data.calibration.source === "measured" ? (
+                  <DataNumberField
+                    key={key}
+                    id={`calibration-${key}`}
+                    label={label}
+                    value={data.calibration[key]}
+                    unit={unit}
+                    onChange={(value) => patchCalibration({ [key]: value })}
+                  />
+                ) : (
+                  <ReadonlyDataField key={key} label={label} value="—" />
+                ),
+              )}
+            </div>
+          </CardContent>
+        </Card>
       )}
       {section === "appearance" && (
-        <DataCard title="Appearance">
-          <DroneAppearanceFields
-            mode={appearanceMode}
-            thumbnailDataUrl={appearanceGlbThumbnailDataUrl}
-            fileName={appearanceGlbFileName}
-            glbSourceBytes={appearanceGlbSourceBytes}
-            rotationDegrees={appearanceGlbRotationDegrees}
-            onModeChange={(mode) => onAppearanceModeChange?.(mode)}
-            onImport={(thumbnailDataUrl, fileName, sourceBytes, rotationDegrees) =>
-              onAppearanceGlbImport?.(thumbnailDataUrl, fileName, sourceBytes, rotationDegrees)
-            }
-            onRotationChange={(rotationDegrees) => onAppearanceGlbRotationChange?.(rotationDegrees)}
-          />
-        </DataCard>
+        <Card as="section">
+          <CardHeader>
+            <CardTitle>Appearance</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <DroneAppearanceFields
+              mode={appearanceMode}
+              thumbnailDataUrl={appearanceGlbThumbnailDataUrl}
+              fileName={appearanceGlbFileName}
+              glbSourceBytes={appearanceGlbSourceBytes}
+              rotationDegrees={appearanceGlbRotationDegrees}
+              onModeChange={(mode) => onAppearanceModeChange?.(mode)}
+              onImport={(thumbnailDataUrl, fileName, sourceBytes, rotationDegrees) =>
+                onAppearanceGlbImport?.(thumbnailDataUrl, fileName, sourceBytes, rotationDegrees)
+              }
+              onRotationChange={(rotationDegrees) => onAppearanceGlbRotationChange?.(rotationDegrees)}
+            />
+          </CardContent>
+        </Card>
       )}
     </div>
   );

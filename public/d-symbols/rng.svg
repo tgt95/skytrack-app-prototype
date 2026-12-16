@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 32 32">
+  <defs>
+    <clipPath id="rng_a">
+      <rect width="32" height="32" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#rng_a)">
+    <path d="M14 25V7h4v18h-4zm1-1V8h2v16h-2z" fill-rule="evenodd" fill="#000" fill-opacity=".6"/>
+    <path d="M15 24V8h2v16h-2z" fill-rule="evenodd" fill="#FFF"/>
+  </g>
+</svg>

@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="move_arrow_a">
+      <path d="M8.946 11v2.012h2.041L8 16l-2.987-2.988h2.04V11h1.893zm4.066-5.987L16 7.999l-2.988 2.988v-2.04L11 8.945V7.053h2.012v-2.04zm-10.025 0v2.04H5v1.893H2.987v2.04L0 8.002l2.987-2.988zM8 6.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM8 0l2.987 2.988h-2.04L8.945 5H7.053V2.988h-2.04L8 0z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#move_arrow_a)">
+    <path d="M0 0h16v16H0V0z"/>
+    <path d="M-26-26.981h68v68h-68v-68z"/>
+  </g>
+</svg>

@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="map-expand_a">
+      <rect x="4" y="4" width="16" height="16" rx="0"/>
+    </clipPath>
+    <mask id="map-expand_b" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-14.663" y="-15.425" width="51.801" height="51.801">
+      <path d="M19.616 9.712h-1.523l-.002-3.808h-3.808V4.38h5.333v5.331zM9.712 4.381v1.523H5.904v3.808H4.38V4.381h5.331zm9.904 15.235h-5.333v-1.523l3.808-.002.002-3.808h1.523v5.333zm-15.235 0v-5.333h1.523v3.808l3.808.002v1.523H4.381z" fill="#FFF"/>
+    </mask>
+  </defs>
+  <rect width="24" height="24" rx="8" fill="#000" fill-opacity=".4"/>
+  <g clip-path="url(#map-expand_a)">
+    <path d="M19.616 9.712h-1.523l-.002-3.808h-3.808V4.38h5.333v5.331zM9.712 4.381v1.523H5.904v3.808H4.38V4.381h5.331zm9.904 15.235h-5.333v-1.523l3.808-.002.002-3.808h1.523v5.333zm-15.235 0v-5.333h1.523v3.808l3.808.002v1.523H4.381z" fill="#FFF"/>
+    <g mask="url(#map-expand_b)">
+      <path d="M-14.663-15.425h51.8v51.8h-51.8v-51.8z" fill="#FFF"/>
+    </g>
+  </g>
+</svg>

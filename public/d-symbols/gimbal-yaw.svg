@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 8 21 24">
+  <g style="mix-blend-mode:passthrough">
+    <circle cx="10.5" cy="18.5" stroke="#979797" r="9" style="mix-blend-mode:passthrough"/>
+    <path d="M20.5 19h-1v-1h1v1zm0 0v-1h.5v1h-.5zm-1-1v1H19v-1h.5zM1.5 19h-1v-1h1v1zm0 0v-1H2v1h-.5zm-1-1v1H0v-1h.5zM10 28.5v-1h1v1h-1zm0 0h1v.5h-1v-.5zm1-1h-1V27h1v.5z" fill="#979797" style="mix-blend-mode:passthrough"/>
+    <g style="mix-blend-mode:passthrough">
+      <path d="M20.868 24.714h-6v-.8h6v.8zm0 0v-.8h.4v.8h-.4zm-6-.8v.8h-.4v-.8h.4z" fill="#FFF" transform="rotate(-90 7.754 21.868)" style="mix-blend-mode:passthrough"/>
+      <path d="M11.754 21.868h-3a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-.25l1.666.833v-4.167l-1.666.834v-.25a1 1 0 0 0-1-1z" fill-rule="evenodd" fill="#F7F9FA" transform="rotate(-90 7.754 21.868)" style="mix-blend-mode:passthrough"/>
+      <path d="m23.537 22.914 1.439 2.878h-2.878l1.439-2.878z" fill-rule="evenodd" fill="#00EE8B" transform="translate(-13.298 -15.391)" style="mix-blend-mode:passthrough"/>
+    </g>
+  </g>
+</svg>

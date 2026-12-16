@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="model-rebuild_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#model-rebuild_a)">
+    <path d="M3 7.903v8.194a1 1 0 0 0 .49.86l8 4.74a1 1 0 0 0 1.02 0l8-4.74a1 1 0 0 0 .49-.86V7.903a1 1 0 0 0-.49-.86l-8-4.74a1 1 0 0 0-1.02 0l-8 4.74a1 1 0 0 0-.49.86m9-4.16L5.33 7.697l6.67 3.46 6.67-3.46L12 3.744zM4.5 8.957v6.856l6.75 4v-7.356l-6.75-3.5zm8.25 10.856 6.75-4V8.956l-6.75 3.5v7.356z" fill-rule="evenodd" fill="node"/>
+  </g>
+</svg>

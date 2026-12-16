@@ -96,13 +96,14 @@ export function WorldDetailPage({
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="mb-2 flex flex-wrap gap-2">
-            <Badge count={world.lane?.toUpperCase() ?? "GLB"} variant="subtle" size="sm" />
+            <Badge className="rounded-(--radius)" count={world.lane?.toUpperCase() ?? "GLB"} variant="subtle" size="sm" />
             <WorldStatusBadge status={world.status} />
             <Badge
               count={syncLabel}
               status={world.syncStatus === "failed" ? "error" : world.syncStatus === "synced" ? "success" : "default"}
               variant="subtle"
               size="sm"
+              className="rounded-(--radius)"
             />
           </div>
           <h1 className="h3 m-0">{world.name}</h1>
@@ -238,10 +239,10 @@ export function WorldDetailPage({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr>
-                  <th>Revision</th>
-                  <th>Saved</th>
-                  <th>Summary</th>
-                  <th />
+                  <th scope="col">Revision</th>
+                  <th scope="col">Saved</th>
+                  <th scope="col">Summary</th>
+                  <th scope="col">Actions</th>
                 </tr>
               </thead>
               <tbody>

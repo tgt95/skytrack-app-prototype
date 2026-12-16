@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <path d="M6.964 0a6.964 6.964 0 1 1 0 13.929A6.964 6.964 0 0 1 6.964 0zm0 1.5a5.464 5.464 0 1 0 0 10.929 5.464 5.464 0 0 0 0-10.929zM5.865 3.3v2.79h2.34V3.3H9.87v7.02H8.205V7.395h-2.34v2.925H4.2V3.3h1.665z" id="home_distance_a"/>
+  </defs>
+  <g transform="translate(1 1)" fill-rule="evenodd">
+    <mask id="home_distance_b">
+      <use xlink:href="#home_distance_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#home_distance_a"/>
+    <g mask="url(#home_distance_b)">
+      <path d="M-28-29h68v68h-68z"/>
+    </g>
+  </g>
+</svg>

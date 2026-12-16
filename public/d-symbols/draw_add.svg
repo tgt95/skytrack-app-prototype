@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 20 20">
+  <defs>
+    <path id="draw_add_a" d="M14 9h-3V6H9v3H6v2h3v3h2v-3h3z"/>
+  </defs>
+  <use xlink:href="#draw_add_a" fill-rule="evenodd"/>
+</svg>

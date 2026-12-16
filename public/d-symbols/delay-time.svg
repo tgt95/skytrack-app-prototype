@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 14 14">
+  <defs>
+    <mask id="delay-time_a">
+      <path d="m42.31 2.887.656-1.137 4.546 2.625v1.313h-12.25V4.375h9.625L42.31 2.887zM40.465 11.2l-.656 1.136-4.547-2.625V8.4h12.25v1.312h-9.625l2.578 1.489z" fill-rule="evenodd" transform="rotate(90 35.262 1.75)" style="mix-blend-mode:passthrough"/>
+    </mask>
+  </defs>
+  <g style="mix-blend-mode:passthrough">
+    <path d="m29.972 2.012.656-1.137L35.175 3.5v1.313h-12.25V3.5h9.625l-2.578-1.488zm-1.844 8.314-.656 1.136-4.547-2.625V7.525h12.25v1.312H25.55l2.578 1.489z" fill-rule="evenodd" transform="matrix(0 1 1 0 .875 -22.05)" style="mix-blend-mode:passthrough"/>
+  </g>
+</svg>

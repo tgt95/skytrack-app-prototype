@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 20 20">
+  <defs>
+    <path d="M10 0c5.523 0 10 4.477 10 10s-4.477 10-10 10S0 15.523 0 10 4.477 0 10 0zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM8.5 6v8h-2V6h2zm5 0v8h-2V6h2z" id="record_pause_a"/>
+  </defs>
+  <g fill-rule="evenodd">
+    <mask id="record_pause_b">
+      <use xlink:href="#record_pause_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#record_pause_a"/>
+    <g mask="url(#record_pause_b)">
+      <path d="M-23-27h68v68h-68z"/>
+    </g>
+  </g>
+</svg>

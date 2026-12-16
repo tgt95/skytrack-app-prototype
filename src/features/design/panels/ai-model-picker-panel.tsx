@@ -105,7 +105,7 @@ export function AIModelPickerPanel({
 
   return (
     <aside
-      className="flex min-h-0 min-w-0 grow-0 shrink-0 basis-100 flex-col overflow-hidden border-l border-border bg-card max-md:[border-left:none] max-md:border-b max-md:border-b-border"
+      className="flex min-h-0 min-w-0 grow-0 shrink-0 basis-100 flex-col overflow-hidden border-r border-border bg-card max-md:[border-left:none] max-md:border-b max-md:border-b-border"
       style={{ flexBasis: panelWidth, width: panelWidth }}
       aria-label="AI models"
       data-testid="ms-code-ai-models"

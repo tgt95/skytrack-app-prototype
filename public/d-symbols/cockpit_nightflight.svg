@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="cockpit_nightflight_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#cockpit_nightflight_a)">
+    <path d="m18.158 9.946-1.054-1.084 1.938-1.908 1.054 1.054-1.938 1.938zM2.25 19.75v-1.5h19.5v1.5H2.25zm9-12.634V4.423h1.5v2.693h-1.5zm-5.408 2.8L3.935 7.976l1.054-1.054 1.938 1.939-1.085 1.053zM7.425 14h9.15Q16 12.65 14.77 11.825 13.54 11 12 11t-2.77.825Q8 12.65 7.425 14zm-1.867 1.5q.173-2.55 2.023-4.275Q9.43 9.5 12 9.5q2.57 0 4.42 1.725t2.022 4.275H5.558z"/>
+  </g>
+</svg>

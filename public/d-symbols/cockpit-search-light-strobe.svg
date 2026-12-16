@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="cockpit-search-light-strobe_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#cockpit-search-light-strobe_a)">
+    <path d="M18.48 9.612h-2.628c-.564 0-2.16.276-2.7-.06-.108-.384.24-1.08.336-1.416.276-.972.54-1.932.816-2.916L15.48.984c.156-.552-.564-.792-.864-.372L5.112 13.656c-.216.3.084.72.42.72h3.852c.264 0 1.284-.168 1.452.084.156.204-.144.84-.204 1.068a873.508 873.508 0 0 0-2.112 7.488c-.156.552.564.792.864.372l9.492-13.044c.228-.312-.06-.732-.396-.732z"/>
+  </g>
+</svg>

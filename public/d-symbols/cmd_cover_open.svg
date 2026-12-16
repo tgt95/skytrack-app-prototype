@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <path d="M2 10v6h16v-6h2v10H0V10h2zM6 0v2H2v4H0V0h6zm8 0v2h4v4h2V0h-6z" id="cmd_cover_open_a"/>
+  </defs>
+  <g transform="translate(2 2)" fill-rule="evenodd">
+    <mask id="cmd_cover_open_b">
+      <use xlink:href="#cmd_cover_open_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#cmd_cover_open_a"/>
+    <g mask="url(#cmd_cover_open_b)">
+      <path d="M66-24H-2v68h68z"/>
+    </g>
+  </g>
+</svg>

@@ -52,8 +52,8 @@ export default function CodeInspectorPanel({
       className="ms-code-inspector flex flex-[1_1_auto] min-h-0 h-full min-w-0 overflow-hidden bg-card"
       aria-label="Mission script"
     >
-      <CodeBlock className="flex-[1_1_auto] min-h-0 min-w-0">
-        <CodeBlockHeader className="gap-3 py-3" data-testid="ms-python-head">
+      <CodeBlock className="flex-[1_1_auto] min-h-0 min-w-0 border-0 rounded-none">
+        <CodeBlockHeader className="bg-card gap-3 py-3" data-testid="ms-python-head">
           <CodeBlockTitle className="h6">{codeLang === "json" ? "Mission JSON" : "Mission script"}</CodeBlockTitle>
           <CodeBlockActions className="gap-2" role="group" aria-label="Mission script actions">
             <Select<"python" | "json">

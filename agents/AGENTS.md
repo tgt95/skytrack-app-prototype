@@ -16,6 +16,16 @@ Read this file before changing this standalone project. Also read
 
 ## Work and checks
 
+- Keep `src/ui/layout/` feature-neutral. `workbench-shell.tsx` owns shared workbench
+  geometry through opaque slots; `workbench-chrome.tsx` owns shared top bar/breadcrumb,
+  left rail frame, and status bar presentation consumed by Mission and World adapters;
+  `content-page-layout.tsx` owns the ordinary Library
+  content-page archetype. Neither may import feature, page, or domain modules. Mission
+  adapters (`MissionWorkbench`, `MissionTopbar`, and `MissionStatusBar`) belong in
+  `src/features/studio/`; the World adapter and panels belong in
+  `src/features/library/worlds/`. Normal Library routes keep their existing frame,
+  and `library -> studio` is forbidden.
+- Before changing behavior or refactoring, read the [product contracts](../specs/README.md). Trace the affected feature IDs, dependencies and scenarios. Record gaps and verification results at handoff.
 - Keep user-visible behavior and UI stable unless the Owner approves a feature change.
 - Keep mission calculations in `../src/domain/`, Viewer lifecycle and picking in `../src/features/scene/mission-scene.tsx`, coordinate/entity helpers in `../src/features/scene/mission-scene-helpers.ts`, inspector and leaf controls in `../src/features/design/`, library flow in `../src/features/library/`, and playback in `../src/features/simulation/`.
 - Before implementing or changing Front/Side overlap behavior, Area lane spacing, or photo capture spacing, read the [Front and Side overlap knowledge](../docs/front-side-overlap.md) and follow its links to the current domain/UI source.

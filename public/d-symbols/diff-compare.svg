@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="diff-compare_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#diff-compare_a)">
+    <path d="M11.167 2.833h1.666v18.334h-1.666V2.833zm-.834.834H3.667v16.666h6.666v-1.667h-5V5.333h5V3.667zm3.334 0h1.666v1.666h-1.666V3.667zm2.5 0h1.666v1.666h-1.666V3.667zm2.5 0h1.666v1.666h-1.666V3.667zm0 2.5h1.666v1.666h-1.666V6.167zm0 2.5h1.666v1.666h-1.666V8.667zm0 2.5h1.666v1.666h-1.666v-1.666zm0 2.5h1.666v1.666h-1.666v-1.667zm0 2.5h1.666v1.666h-1.666v-1.667zm-5 2.5h1.666v1.666h-1.666v-1.667zm2.5 0h1.666v1.666h-1.666v-1.667zm2.5 0h1.666v1.666h-1.666v-1.667z" fill-rule="evenodd" fill="node"/>
+  </g>
+</svg>

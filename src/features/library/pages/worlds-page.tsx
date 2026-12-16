@@ -7,7 +7,8 @@ import { PageHeader } from "skytrack-ui/page-header";
 import { WorldPreviewDialog } from "@/features/library/cards/world-preview-dialog";
 import { WorldThumbnail } from "@/features/library/cards/world-thumbnail";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
-import { LibraryCardFrame, LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
+import { ContentPageLayout } from "@/ui/layout/content-page-layout";
+import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
 import { formatMegabytes } from "@/shared/file-size";
 
 function worldSourceSummary(world: WorkspaceWorldRecord): string {
@@ -41,7 +42,7 @@ export function WorldsPage({
   const [selectedWorld, setSelectedWorld] = useState<WorkspaceWorldRecord | null>(null);
 
   return (
-    <LibraryPageLayout
+    <ContentPageLayout
       titleId="ms-lib-worlds-title"
       header={
         <PageHeader
@@ -135,6 +136,6 @@ export function WorldsPage({
         </Empty>
       ) : null}
       <WorldPreviewDialog world={selectedWorld} onClose={() => setSelectedWorld(null)} />
-    </LibraryPageLayout>
+    </ContentPageLayout>
   );
 }

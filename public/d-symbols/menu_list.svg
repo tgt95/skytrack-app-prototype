@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="menu_list_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#menu_list_a)">
+    <path d="M3.5 17.435v-1.1c0-.11.09-.2.2-.2h16.6c.11 0 .2.09.2.2v1.1a.2.2 0 0 1-.2.2H3.7a.2.2 0 0 1-.2-.2m0-4.885v-1.1c0-.11.09-.2.2-.2h16.6c.11 0 .2.09.2.2v1.1a.2.2 0 0 1-.2.2H3.7a.2.2 0 0 1-.2-.2m0-4.885v-1.1c0-.11.09-.2.2-.2h16.6c.11 0 .2.09.2.2v1.1a.2.2 0 0 1-.2.2H3.7a.2.2 0 0 1-.2-.2" fill-opacity=".8"/>
+  </g>
+</svg>

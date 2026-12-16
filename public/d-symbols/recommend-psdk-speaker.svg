@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="recommend-psdk-speaker_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#recommend-psdk-speaker_a)">
+    <path d="M3.155 5.087c0-.15.105-.28.254-.314l9.683-2.264a.329.329 0 0 1 .408.314v8.857c0 .208-.2.362-.408.313l-5.637-1.318.744 2.41a.324.324 0 0 1-.317.415H6.216a.33.33 0 0 1-.318-.233l-.945-3.177-1.544-.36a.324.324 0 0 1-.254-.314v-.552H1.831a.327.327 0 0 1-.331-.323v-2.58c0-.178.148-.322.331-.322h1.324v-.552zm1.242 3.68V5.735l7.862-1.702v6.436L4.397 8.767z" fill-rule="evenodd" fill="#FFF" fill-opacity=".7"/>
+  </g>
+</svg>

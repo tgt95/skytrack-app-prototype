@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 14 14">
+  <defs>
+    <clipPath id="info-shadow_a">
+      <path d="M7 0a7 7 0 1 1 0 14A7 7 0 0 1 7 0zm0 1.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zm.75 4.227v5h-1.5v-5h1.5zm0-2.454v1.5h-1.5v-1.5h1.5z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#info-shadow_a)">
+    <path d="M0 0h14v14H0V0z"/>
+    <path d="M-1-1h68v68H-1V-1z"/>
+  </g>
+</svg>

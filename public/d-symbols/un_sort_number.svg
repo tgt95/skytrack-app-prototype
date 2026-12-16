@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 10 14">
+  <defs>
+    <path id="un_sort_number_a" d="m5 7 5 6H0z"/>
+    <path id="un_sort_number_b" d="m5 0 5 6H0z"/>
+  </defs>
+  <g transform="translate(0 .643)" fill-rule="evenodd" opacity=".5">
+    <use transform="rotate(-180 5 10)" xlink:href="#un_sort_number_a"/>
+    <use transform="matrix(-1 0 0 1 10 0)" xlink:href="#un_sort_number_b"/>
+  </g>
+</svg>

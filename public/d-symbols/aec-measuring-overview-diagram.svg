@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="aec-measuring-overview-diagram_a">
+      <rect x="16" width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g transform="matrix(-1 0 0 1 32 0)" clip-path="url(#aec-measuring-overview-diagram_a)">
+    <path d="M17 13V3a.5.5 0 0 1 .5-.5h13a.5.5 0 0 1 .5.5v10a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5zm12.5-1h-11V4h11v8zm-9.8-7h2.8v1.5H21v1h-1.5V5.2c0-.11.09-.2.2-.2zm5.8 0v1.5H27v1h1.5V5.2a.2.2 0 0 0-.2-.2h-2.8zM21 9.5v-1h-1.5v2.3c0 .11.09.2.2.2h2.8V9.5H21zm6 0h-1.5V11h2.8a.2.2 0 0 0 .2-.2V8.5H27v1z" fill-rule="evenodd"/>
+  </g>
+</svg>

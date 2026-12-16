@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <path d="m8.542 0-.001 6.308h6.293v1.5H8.541l.001 6.276h-1.5l-.001-6.276H.75v-1.5h6.291L7.042 0h1.5z" id="add_a"/>
+  </defs>
+  <g transform="translate(.25 1)" fill-rule="evenodd">
+    <mask id="add_b">
+      <use xlink:href="#add_a"/>
+    </mask>
+    <use xlink:href="#add_a"/>
+    <g mask="url(#add_b)">
+      <path d="M-23-25h68v68h-68z"/>
+    </g>
+  </g>
+</svg>

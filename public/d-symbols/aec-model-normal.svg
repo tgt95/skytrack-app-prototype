@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="aec-model-normal_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#aec-model-normal_a)">
+    <path d="M1.7 5.303v5.394a1 1 0 0 0 .49.86l5.3 3.14a1 1 0 0 0 1.02 0l5.3-3.14a1 1 0 0 0 .49-.86V5.303a1 1 0 0 0-.49-.86l-5.3-3.14a1 1 0 0 0-1.02 0l-5.3 3.14a1 1 0 0 0-.49.86M8 2.221 3.33 4.988 8 7.408l4.67-2.42L8 2.22zM2.75 5.869v4.8l4.725 2.8v-5.15L2.75 5.87zm5.775 7.6 4.725-2.8v-4.8L8.525 8.32v5.15z" fill-rule="evenodd"/>
+  </g>
+</svg>

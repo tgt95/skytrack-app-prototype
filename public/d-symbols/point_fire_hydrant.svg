@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 18 18">
+  <defs>
+    <clipPath id="point_fire_hydrant_a">
+      <rect width="18" height="18" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#point_fire_hydrant_a)">
+    <path d="M9.5 1.5h-1A.5.5 0 0 0 8 2v.102C6.673 2.38 5.612 3.198 5.193 4.25H4.5a.5.5 0 0 0 0 1H5V8h-.5a.5.5 0 0 0-.5.5v2.449a.5.5 0 0 0 .5.5H5V15H4v1.5h10V15h-1v-3.551h.5a.5.5 0 0 0 .5-.5V8.5a.5.5 0 0 0-.5-.5H13V5.25h.456a.5.5 0 1 0 0-1h-.649c-.419-1.052-1.48-1.87-2.807-2.148V2a.5.5 0 0 0-.5-.5zm-.5 11a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm0-1a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z" fill-rule="evenodd"/>
+  </g>
+</svg>

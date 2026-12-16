@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 32 32">
+  <defs>
+    <path d="M22.751 15 28 18.533 14 28 0 18.533 5.251 15l2.546 1.722L5 18.557l9 5.902 9-5.902-2.797-1.834L22.751 15zM14.005 0 28 8.977 14 18 0 8.976 14.005 0zm-.002 3.375L5 9l9 5.625L23 9l-8.997-5.625z" id="imagery_label_a"/>
+  </defs>
+  <g transform="translate(2 2)" fill-rule="evenodd">
+    <mask id="imagery_label_b">
+      <use xlink:href="#imagery_label_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#imagery_label_a"/>
+    <g mask="url(#imagery_label_b)">
+      <path d="M-19-20.5h68v68h-68z"/>
+    </g>
+  </g>
+</svg>

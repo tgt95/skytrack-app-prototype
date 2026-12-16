@@ -3,7 +3,7 @@ import { Button } from "skytrack-ui/button";
 import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
 import { Input } from "skytrack-ui/input";
 import { PageHeader } from "skytrack-ui/page-header";
-import { LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
+import { ContentPageLayout } from "@/ui/layout/content-page-layout";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 import { LibraryCardThumbnail, LibraryCardThumbnailArtwork } from "@/ui/components/library-card-thumbnail";
 import { getTemplateThumbnail } from "@/features/library/cards/template-thumbnails.ts";
@@ -38,7 +38,7 @@ export default function TemplatesPage({
 
   if (activeTemplate)
     return (
-      <LibraryPageLayout
+      <ContentPageLayout
         titleId="ms-lib-template-title"
         header={
           <div className="sticky top-0 z-20 border-b border-border bg-card" data-testid="ms-lib-page-header-row">
@@ -89,11 +89,11 @@ export default function TemplatesPage({
             </p>
           </div>
         </div>
-      </LibraryPageLayout>
+      </ContentPageLayout>
     );
 
   return (
-    <LibraryPageLayout
+    <ContentPageLayout
       titleId="ms-lib-templates-page-title"
       header={
         <div className="sticky top-0 z-20 border-b border-border bg-card" data-testid="ms-lib-page-header-row">
@@ -213,6 +213,6 @@ export default function TemplatesPage({
           })}
         </div>
       )}
-    </LibraryPageLayout>
+    </ContentPageLayout>
   );
 }

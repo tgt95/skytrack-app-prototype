@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="device_unauthorized_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#device_unauthorized_a)">
+    <path d="M12 15.615q.343 0 .576-.232.232-.232.232-.575 0-.343-.232-.576Q12.343 14 12 14q-.343 0-.576.232-.232.233-.232.576 0 .343.232.575.233.232.576.232zm-.75-3.403h1.5V7.385h-1.5v4.827zM12 21.48q-3.244-.885-5.372-3.82Q4.5 14.728 4.5 11.1V5.346L12 2.54l7.5 2.807V11.1q0 3.627-2.128 6.562Q15.244 20.596 12 21.48zm0-1.581q2.6-.825 4.3-3.3 1.7-2.475 1.7-5.5V6.375l-6-2.24-6 2.24V11.1q0 3.025 1.7 5.5t4.3 3.3z"/>
+  </g>
+</svg>

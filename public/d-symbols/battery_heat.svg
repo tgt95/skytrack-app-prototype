@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <path d="M6.467 0v1.077h2.156V5H7.422V2.277H1.2v10.535h.499v1.2H0V1.078l2.155-.001V0h4.312zm0 2.965v1.72H2.156v-1.72h4.311z" id="battery_heat_a"/>
+  </defs>
+  <g transform="translate(2.8 1)" fill="none" fill-rule="evenodd">
+    <use fill="#F90" fill-rule="nonzero" xlink:href="#battery_heat_a"/>
+    <path d="M5.624 6.642c-1.763.89-1.977 1.862-1.112 3.364.865 1.502.92 2.806-1.112 3.364M9.424 6.642c-1.763.89-1.977 1.862-1.112 3.364.865 1.502.92 2.806-1.112 3.364" stroke="#F90" stroke-width="1.2"/>
+  </g>
+</svg>

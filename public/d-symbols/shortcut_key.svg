@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 28 14">
+  <defs>
+    <clipPath id="shortcut_key_a">
+      <path d="M29 2.5A1.5 1.5 0 0 1 30.5 1H41v12H30.5a1.5 1.5 0 0 1-1.5-1.5z"/>
+      <path d="M28.732.732Q28 1.464 28 2.5v9q0 1.036.732 1.768T30.5 14H42V0H30.5q-1.036 0-1.768.732zM30.5 1A1.5 1.5 0 0 0 29 2.5v9a1.5 1.5 0 0 0 1.5 1.5H41V1H30.5z" fill-rule="evenodd"/>
+    </clipPath>
+    <clipPath id="shortcut_key_b">
+      <path d="M43 1h10.5A1.5 1.5 0 0 1 55 2.5v9a1.5 1.5 0 0 1-1.5 1.5H43z"/>
+      <path d="M53.5 0H42v14h11.5q1.036 0 1.768-.732T56 11.5v-9q0-1.036-.732-1.768T53.5 0zM43 1v12h10.5a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 53.5 1H43z" fill-rule="evenodd"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#shortcut_key_a)" transform="matrix(-1 0 0 1 56 0)">
+    <path d="M29 2.5A1.5 1.5 0 0 1 30.5 1H41v12H30.5a1.5 1.5 0 0 1-1.5-1.5z" fill-opacity=".15"/>
+    <path d="M36.592 9.642V4.358L33.95 7l2.642 2.642z" fill-opacity=".5"/>
+    <path d="M28.732.732Q28 1.464 28 2.5v9q0 1.036.732 1.768T30.5 14H42V0H30.5q-1.036 0-1.768.732zM30.5 1A1.5 1.5 0 0 0 29 2.5v9a1.5 1.5 0 0 0 1.5 1.5H41V1H30.5z" stroke-opacity=".5" stroke="#FFF"/>
+  </g>
+  <g clip-path="url(#shortcut_key_b)" transform="matrix(-1 0 0 1 56 0)">
+    <path d="M43 1h10.5A1.5 1.5 0 0 1 55 2.5v9a1.5 1.5 0 0 1-1.5 1.5H43z" fill-opacity=".15"/>
+    <path d="M47.95 9.642V4.358L50.592 7 47.95 9.642z" fill-opacity=".5"/>
+    <path d="M53.5 0H42v14h11.5q1.036 0 1.768-.732T56 11.5v-9q0-1.036-.732-1.768T53.5 0zM43 1v12h10.5a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 53.5 1H43z" stroke-opacity=".5" stroke="#FFF"/>
+  </g>
+</svg>

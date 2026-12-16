@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 32 32">
+  <defs>
+    <clipPath id="safesky_fixed_wing_48_a">
+      <rect width="32" height="32" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#safesky_fixed_wing_48_a)">
+    <path d="M13.6 6.4a2.4 2.4 0 1 1 4.8 0v5.679l9.448 7.453a.4.4 0 0 1 .152.314v1.766a.4.4 0 0 1-.547.372l-9.053-3.57V24h.007l3.12 3.294a.4.4 0 0 1-.257.706H10.737a.4.4 0 0 1-.258-.706L13.6 24v-5.587l-9.053 3.571A.4.4 0 0 1 4 21.612v-1.766a.4.4 0 0 1 .152-.314L13.6 12.08V6.4z" fill-rule="evenodd"/>
+  </g>
+</svg>

@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 14 13">
+  <defs>
+    <path d="m0 7.688 7.81.002.15.01a2.933 2.933 0 1 1-2.675 3.095l-.005-.173h1.466a1.467 1.467 0 1 0 1.608-1.46l-.141-.007H0V7.688zM10.755.844a2.933 2.933 0 1 1-.253 5.856l-.062.004a2.48 2.48 0 0 1-.175.007H.487c-.166 0-.33-.017-.487-.049V5.244h10.755a1.467 1.467 0 1 0-1.467-1.467H7.822A2.933 2.933 0 0 1 10.755.844z" id="wind_speed_a"/>
+  </defs>
+  <g transform="translate(0 -.844)" fill-rule="evenodd">
+    <mask id="wind_speed_b">
+      <use xlink:href="#wind_speed_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#wind_speed_a"/>
+    <g mask="url(#wind_speed_b)">
+      <path d="M-27-27.156h68v68h-68z"/>
+    </g>
+  </g>
+</svg>

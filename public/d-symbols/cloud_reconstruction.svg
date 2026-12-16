@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <path d="M2.4 11c.297 0 .545.219.592.503L3 11.6v1.8a.602.602 0 0 1-.503.592L2.4 14H.6a.602.602 0 0 1-.592-.503L0 13.4v-1.8c0-.297.219-.545.503-.592L.6 11h1.8zm11 0c.297 0 .545.219.592.503L14 11.6v1.8a.602.602 0 0 1-.503.592L13.4 14h-1.8a.602.602 0 0 1-.592-.503L11 13.4v-1.8c0-.297.219-.545.503-.592L11.6 11h1.8zm-3.4.78v1.44H4v-1.44h6zM2 12H1v1h1v-1zm11 0h-1v1h1v-1zm.22-8v6h-1.44V4h1.44zm-11 0v6H.78V4h1.44zm4.842.5c.967 0 1.75.774 1.75 1.73.725 0 1.313.58 1.313 1.296 0 .694-.55 1.26-1.243 1.296l-.07.002h-3.5C4.588 8.824 4 8.243 4 7.526c0-.693.55-1.259 1.243-1.295l.07-.002.001-.077A1.74 1.74 0 0 1 7.062 4.5zM2.4 0c.297 0 .545.219.592.503L3 .6v1.8a.602.602 0 0 1-.503.592L2.4 3H.6a.602.602 0 0 1-.592-.503L0 2.4V.6C0 .303.219.055.503.008L.6 0h1.8zm11 0c.297 0 .545.219.592.503L14 .6v1.8a.602.602 0 0 1-.503.592L13.4 3h-1.8a.602.602 0 0 1-.592-.503L11 2.4V.6c0-.297.219-.545.503-.592L11.6 0h1.8zM10 .78v1.44H4V.78h6zM2 1H1v1h1V1zm11 0h-1v1h1V1z" id="cloud_reconstruction_a"/>
+  </defs>
+  <g transform="translate(1 1)" fill-rule="evenodd">
+    <mask id="cloud_reconstruction_b">
+      <use xlink:href="#cloud_reconstruction_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#cloud_reconstruction_a"/>
+    <g mask="url(#cloud_reconstruction_b)">
+      <path d="M-26-25h68v68h-68z"/>
+    </g>
+  </g>
+</svg>

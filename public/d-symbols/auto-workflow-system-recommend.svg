@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <linearGradient x1=".251" y1=".118" x2=".935" y2=".87" id="auto-workflow-system-recommend_b">
+      <stop offset="0%" stop-color="#E889F1"/>
+      <stop offset="100%" stop-color="#8064FE"/>
+    </linearGradient>
+    <clipPath id="auto-workflow-system-recommend_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#auto-workflow-system-recommend_a)">
+    <path d="m8.176 1.702 6.64 12.332c.095.176-.09.38-.268.289l-6.313-3.247a.517.517 0 0 0-.47 0l-6.313 3.247c-.178.092-.363-.113-.268-.29l6.64-12.33a.199.199 0 0 1 .352 0z"/>
+  </g>
+</svg>

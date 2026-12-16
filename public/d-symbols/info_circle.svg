@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <path d="M7 0a7 7 0 1 1 0 14A7 7 0 0 1 7 0zm.75 9.74h-1.5v1.5h1.5v-1.5zm0-6.98h-1.5v6h1.5v-6z" id="info_circle_a"/>
+  </defs>
+  <g transform="translate(1 1)" fill-rule="evenodd">
+    <mask id="info_circle_b">
+      <use xlink:href="#info_circle_a"/>
+    </mask>
+    <use transform="matrix(1 0 0 -1 0 14)" xlink:href="#info_circle_a"/>
+    <g mask="url(#info_circle_b)">
+      <path d="M-26-28h68v68h-68z"/>
+    </g>
+  </g>
+</svg>

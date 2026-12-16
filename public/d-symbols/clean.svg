@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <path d="m9.18 0 .007 5H14v9H0V5h4.713l-.02-5H9.18zm3.32 9.368h-11V12.5h1.713v-1.791h1.5V12.5H6.2v-1.791h1.5V12.5h1.486l.001-1.791h1.5l-.001 1.791H12.5V9.368zM7.682 1.5H6.198l.021 5H1.5v1.368h11V6.5H7.689l-.007-5z" id="clean_a"/>
+  </defs>
+  <g transform="translate(1 1)" fill-rule="evenodd">
+    <mask id="clean_b">
+      <use xlink:href="#clean_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#clean_a"/>
+  </g>
+</svg>

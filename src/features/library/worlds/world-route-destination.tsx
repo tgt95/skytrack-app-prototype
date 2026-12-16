@@ -7,13 +7,14 @@ import {
 } from "@/features/library/database/world-management-store";
 import { WorldReconstructProgressPage } from "./world-reconstruct-progress-page";
 import { WorldDetailPage } from "./world-detail-page";
-import { WorldEditPage } from "./world-edit-page";
+import { WorldCalibrationWorkspace, type WorldMissionUse } from "./world-calibration-workspace";
 
 export function WorldRouteDestination({
   worldView,
   worlds,
   workspaceId,
   currentUserName,
+  missions,
   persistWorld,
   onNavigate,
   onBackToLibrary,
@@ -24,6 +25,7 @@ export function WorldRouteDestination({
   worlds: WorkspaceWorldRecord[];
   workspaceId: string;
   currentUserName: string;
+  missions: WorldMissionUse[];
   persistWorld: (world: WorkspaceWorldRecord, mode: "create" | "edit") => boolean;
   onNavigate: (worldId: string, mode: WorldRouteView["mode"]) => void;
   onBackToLibrary: () => void;
@@ -50,7 +52,7 @@ export function WorldRouteDestination({
     );
   }
 
-  if (worldView.mode === "detail") {
+  if (shared) {
     return (
       <WorldDetailPage
         world={activeWorld}
@@ -59,10 +61,7 @@ export function WorldRouteDestination({
         persist={update}
         onNavigate={(mode) => {
           if (mode === "library") onBackToLibrary();
-          else {
-            setSelectedRevision(undefined);
-            onNavigate(activeWorld.id, "edit");
-          }
+          else onNavigate(activeWorld.id, "edit");
         }}
         onOpenRevision={(revision) => {
           setSelectedRevision(revision);
@@ -82,14 +81,21 @@ export function WorldRouteDestination({
   }
 
   return (
-    <WorldEditPage
+    <WorldCalibrationWorkspace
       world={activeWorld}
+      worlds={worlds}
+      missions={missions}
       key={`${activeWorld.id}:${selectedRevision ?? "active"}`}
       persist={(next) => persistWorld(next, "edit")}
-      initialStep={worldView.step}
+      initialStep={worldView.mode === "detail" ? "overview" : worldView.step === "preview" ? "overview" : worldView.step ?? "ground"}
       revision={selectedRevision}
       badSpawn={badSpawn}
-      onNavigate={(mode) => (mode === "library" ? onBackToLibrary() : onNavigate(activeWorld.id, "detail"))}
+      onBackToLibrary={onBackToLibrary}
+      onSaved={() => setSelectedRevision(undefined)}
+      onOpenRevision={(revision) => {
+        setSelectedRevision(revision);
+        onNavigate(activeWorld.id, "edit");
+      }}
     />
   );
 }

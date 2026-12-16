@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="flight_noreturn_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#flight_noreturn_a)">
+    <path d="M1 1v3.143h14V1H1z" fill="#F90"/>
+    <path d="M3.86 4.143h1.9L8.299 1h-1.9L3.86 4.143zM2.64 1h1.9L2.004 4.143H1V3.032L2.64 1zm7.495 0L7.598 4.143h1.9L12.036 1h-1.9zm3.768 0-2.537 3.143h1.9L15 1.995V1h-1.097zM15 5v-.857H1V5h14z" fill-rule="evenodd" fill="#E70102"/>
+    <g>
+      <path d="m8.8 13.933 4-5.333A1 1 0 0 0 12 7H4a1 1 0 0 0-.8 1.6l4 5.333a1 1 0 0 0 1.6 0zM5 8.5l3 4 3-4H5z" fill-rule="evenodd" fill="#FFF"/>
+    </g>
+  </g>
+</svg>

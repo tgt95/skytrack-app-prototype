@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient x1=".5" y1="0" x2=".5" y2="1" id="cockpit_gimbalmode_lock_b">
+      <stop offset="0%" stop-color="#00EE8B" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#00EE8B" stop-opacity=".8"/>
+    </linearGradient>
+    <linearGradient x1=".5" y1="0" x2=".5" y2=".443" id="cockpit_gimbalmode_lock_c">
+      <stop offset="0%" stop-color="#00EE8B" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#00EE8B"/>
+    </linearGradient>
+    <linearGradient x1=".5" y1="0" x2=".5" y2=".443" id="cockpit_gimbalmode_lock_d">
+      <stop offset="0%" stop-color="#00EE8B" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#00EE8B"/>
+    </linearGradient>
+    <clipPath id="cockpit_gimbalmode_lock_a">
+      <rect x="2" width="20" height="14" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#cockpit_gimbalmode_lock_a)">
+    <path d="M2 0h20l-8 14-2-4-2 4L2 0z" fill-rule="evenodd"/>
+    <path d="M2 0h1.25l7.917 16h-1.25L2 0z" fill-rule="evenodd"/>
+    <path d="M22 0h1.25l7.917 16h-1.25L22 0z" fill-rule="evenodd" transform="matrix(-1 0 0 1 44 0)"/>
+  </g>
+  <path d="m12 20.303-5.75 2.212q-.607.233-1.044-.248-.437-.482-.146-1.064l6.09-12.18q.263-.526.85-.526t.85.525l6.09 12.181q.291.582-.146 1.064-.437.481-1.045.248L12 20.303zm4.964.303L12.27 18.8 12 18.696l-4.964 1.91L12 10.677l4.964 9.929z" fill-rule="evenodd"/>
+</svg>

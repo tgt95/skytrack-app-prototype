@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="map_filter_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#map_filter_a)">
+    <path d="M10.5 7.107 13.895 2.5l.003-.005.515-.698A.5.5 0 0 0 14.01 1H1.99a.5.5 0 0 0-.403.797l.515.698.003.005L5.5 7.107V13l4.276 2.138a.5.5 0 0 0 .724-.447V7.107zM7 12.073l2 1V6.614L12.03 2.5H3.968L7 6.614v5.459z" fill-rule="evenodd"/>
+  </g>
+</svg>

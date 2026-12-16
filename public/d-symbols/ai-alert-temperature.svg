@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 20 20">
+  <defs>
+    <clipPath id="ai-alert-temperature_a">
+      <rect width="20" height="20" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#ai-alert-temperature_a)">
+    <path d="M10 17.917q-1.56 0-2.655-1.095-1.095-1.094-1.095-2.655 0-.952.441-1.765.442-.812 1.226-1.344V4.167q0-.874.605-1.479.605-.605 1.478-.605t1.478.605q.605.605.605 1.479v6.89q.784.533 1.226 1.345.441.813.441 1.765 0 1.56-1.095 2.655-1.094 1.095-2.655 1.095zm-.833-8.59h1.666V8.285H10v-.737h.833V5.785H10v-.737h.833v-.881q0-.354-.24-.594-.239-.24-.593-.24t-.594.24q-.24.24-.24.594v5.16z" fill="#E41F29"/>
+  </g>
+</svg>

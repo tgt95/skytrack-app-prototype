@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <path d="M22.016 11v11h-15V11h15zm-2 2h-11v7h11v-7zM9.999 2l6 3-6 3V6.022A5.5 5.5 0 0 0 4.023 12H2.016A7.5 7.5 0 0 1 10 4.017H10V2z" id="rotate-left_a"/>
+  </defs>
+  <use fill-rule="nonzero" transform="matrix(-1 0 0 1 24.016 0)" xlink:href="#rotate-left_a"/>
+</svg>

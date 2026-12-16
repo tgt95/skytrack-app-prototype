@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 48 48">
+  <g transform="translate(2 2)" fill-rule="evenodd">
+    <path d="M37.2 4.8H6A1.2 1.2 0 0 0 4.8 6v31.2A1.2 1.2 0 0 0 6 38.4h31.2a1.2 1.2 0 0 0 1.2-1.2V6a1.2 1.2 0 0 0-1.2-1.2zM36 7.2V36H7.2V7.2H36z" fill-rule="nonzero"/>
+    <circle cx="13.2" cy="21.6" r="2.4"/>
+    <circle cx="21.6" cy="21.6" r="2.4"/>
+    <circle cx="30" cy="21.6" r="2.4"/>
+  </g>
+</svg>

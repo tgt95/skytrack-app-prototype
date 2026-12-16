@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 12 12">
+  <rect width="12" height="12" rx="2"/>
+  <rect x="2" y="2" width="8" height="8" rx="0" stroke="#0075FF" stroke-width="4"/>
+  <g>
+    <path d="M4.042 6a.6.6 0 1 0-.849.849l.934.933c.316.317.475.475.658.534a.8.8 0 0 0 .494 0c.183-.059.341-.217.658-.534l3.196-3.196a.6.6 0 0 0-.849-.849L5.032 6.99 4.042 6z"/>
+  </g>
+</svg>

@@ -20,7 +20,7 @@ import type {
   WorkspaceAIModelRecord,
   WorkspaceWorldRecord,
 } from "@/features/library/database/workspace-resources-store";
-import { LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
+import { ContentPageLayout } from "@/ui/layout/content-page-layout";
 import { TemplateAttribution } from "@/features/library/cards/template-attribution";
 import type { SharedProjectFixture } from "@/features/library/workspace/workspace-data";
 import { getTemplateThumbnail } from "@/features/library/cards/template-thumbnails.ts";
@@ -166,14 +166,13 @@ export default function LibraryMainContent({
           : section === "home"
             ? "Home"
             : "Library";
+  const immersiveWorldWorkspace = worldView?.mode === "detail" || worldView?.mode === "edit";
 
   return (
     <section
-      className={
-        "ms-route-content [view-transition-name:ms-route-content] min-h-0 flex-[1_1_auto] min-w-0 overflow-y-auto overscroll-contain flex flex-col gap-0"
-      }
+      className={`ms-route-content [view-transition-name:ms-route-content] min-h-0 flex-[1_1_auto] min-w-0 ${immersiveWorldWorkspace ? "overflow-hidden" : "overflow-y-auto overscroll-contain"} flex flex-col gap-0`}
       data-section={section}
-      aria-label={label}
+      aria-label={immersiveWorldWorkspace ? "World workspace" : label}
     >
       {sharedView ? (
         <SharedAccountsPage
@@ -226,6 +225,7 @@ export default function LibraryMainContent({
           workspaceName={workspaceName}
           workspaceId={workspaceId}
           currentUserName={currentUserName}
+          projects={workspaceProjects}
           worlds={workspaceWorlds}
           persistWorld={onPersistWorld}
           removeWorld={onDeleteWorld}
@@ -280,7 +280,7 @@ export default function LibraryMainContent({
           onSave={onSaveAIModel}
         />
       ) : section === "logs" ? (
-        <LibraryPageLayout
+        <ContentPageLayout
           titleId="ms-lib-logs-title"
           header={
             <PageHeader
@@ -295,9 +295,9 @@ export default function LibraryMainContent({
           }
         >
           <LogAnalysisPageContent />
-        </LibraryPageLayout>
+        </ContentPageLayout>
       ) : (
-        <LibraryPageLayout
+        <ContentPageLayout
           titleId="ms-lib-placeholder-title"
           sectionClassName="ms-placeholder max-w-130 border border-border rounded-(--radius) bg-card py-5 px-5.5 flex flex-col gap-2"
           header={
@@ -318,7 +318,7 @@ export default function LibraryMainContent({
           <Button size="sm" variant="outline" onClick={onGoHome}>
             Back to Home
           </Button>
-        </LibraryPageLayout>
+        </ContentPageLayout>
       )}
       <Dialog
         open={previewTemplate !== null}

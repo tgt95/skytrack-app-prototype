@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="aec-filter_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#aec-filter_a)">
+    <path d="M13.854 4.146 10 8v4.191a.5.5 0 0 1-.276.447L7.5 13.75l-1.21.605a.2.2 0 0 1-.29-.179V8L2.146 4.146A.5.5 0 0 1 2 3.793V2.5a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 .5.5v1.293a.5.5 0 0 1-.146.353M8.5 7.38v4.194l-1 .5V7.379L3.621 3.5h8.758L8.5 7.379z" fill-rule="evenodd"/>
+  </g>
+</svg>

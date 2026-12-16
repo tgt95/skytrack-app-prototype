@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 20 20">
+  <defs>
+    <clipPath id="model_ai_comparison_a">
+      <rect width="20" height="20" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#model_ai_comparison_a)">
+    <path d="M2.8 1h3.6v1.8H2.8v3.6H1V2.8A1.8 1.8 0 0 1 2.8 1zm10.8 0v1.8h3.6v3.6H19V2.8A1.8 1.8 0 0 0 17.2 1h-3.6zM7.482 12.028h2.115l.41 1.572h1.657L9.249 5.922H7.83L5.43 13.6h1.64l.412-1.572zM12.45 13.6H14V5.922h-1.55V13.6zm-3.196-2.863H7.819L8.537 8l.717 2.737zM2.8 17.2h3.6V19H2.8A1.8 1.8 0 0 1 1 17.2v-3.6h1.8v3.6zm10.8 0V19h3.6a1.8 1.8 0 0 0 1.8-1.8v-3.6h-1.8v3.6h-3.6z" fill-rule="evenodd"/>
+  </g>
+</svg>

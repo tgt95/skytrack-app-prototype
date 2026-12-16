@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 14 12">
+  <defs>
+    <path d="M11.844 1.077V3.17a.5.5 0 0 1-.373.484l-2.23.583V4.8a.5.5 0 0 1-.5.5H5.076a.5.5 0 0 1-.5-.5v-.566l-2.228-.58a.5.5 0 0 1-.375-.484V1.077H.357V0h4.308v1.077H3.049v.93h7.718v-.93H9.152V0h4.308v1.077h-1.616zM1.758 5.3v1.078a.5.5 0 0 0 .5.5h9.39a.5.5 0 0 0 .5-.5V5.3h1.558v6.652H.2V5.3h1.558z" id="airport_a"/>
+  </defs>
+  <g fill-rule="evenodd">
+    <mask id="airport_b">
+      <use xlink:href="#airport_a"/>
+    </mask>
+    <use xlink:href="#airport_a"/>
+  </g>
+</svg>

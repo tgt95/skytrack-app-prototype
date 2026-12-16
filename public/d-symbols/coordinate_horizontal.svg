@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 20 20">
+  <defs>
+    <clipPath id="coordinate_horizontal_a">
+      <rect width="20" height="20" rx="4"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#coordinate_horizontal_a)">
+    <rect width="20" height="20" rx="4" fill="#0075FF" fill-opacity=".2"/>
+    <path d="M4.31 11.168v-.002h-.67v1.34h.67v-.002h10.487v.002h.67v-1.34h-.67v.002H4.31z" fill-rule="evenodd" fill="#2D8CF0"/>
+    <path d="m11.95 5.812.002.001.395-.541-1.083-.79-.395.542.002.002-6.236 8.56h-.002l-.394.54 1.083.79.394-.542h-.001l6.236-8.562z" fill-rule="evenodd" fill="#2D8CF0"/>
+    <g fill="#2D8CF0">
+      <path d="m16.81 11.836-2.672 1.928V9.907l2.672 1.929z"/>
+      <path d="m15.955 12.453.855-.617-.855-.617-.817-.59-1-.722v3.857l1-.721.817-.59z" fill-rule="evenodd"/>
+    </g>
+    <g fill="#2D8CF0">
+      <path d="m12.643 3.5.184 3.29L9.58 4.711l3.064-1.21z"/>
+      <path d="M12.702 4.552 12.643 3.5l-.98.387-.938.371-1.146.453 3.248 2.08-.069-1.232-.056-1.007z" fill-rule="evenodd"/>
+    </g>
+    <rect x=".25" y=".25" width="19.5" height="19.5" rx="3.75" stroke="#268AFF" stroke-width=".5"/>
+  </g>
+</svg>

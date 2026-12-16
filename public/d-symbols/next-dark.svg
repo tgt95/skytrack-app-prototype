@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 70 70">
+  <defs>
+    <path id="next-dark_a" d="m30.276 35.341 9.6-9.6 1.829 1.829-7.772 7.771 7.772 7.772-1.829 1.828z"/>
+  </defs>
+  <g fill="none" fill-rule="evenodd">
+    <circle fill-opacity=".8" fill="#4E4E4E" transform="matrix(-1 0 0 1 70 0)" cx="35" cy="35" r="35"/>
+    <use fill="#FFF" transform="rotate(180 35.99 35.341)" xlink:href="#next-dark_a"/>
+  </g>
+</svg>

@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <path d="M14.133 2.686v10.272H0V0h6.219l1.847 2.686h6.067zM1.5 4.186v7.27h11.133v-7.27H1.499zM5.429 1.5H1.5v1.186h4.746L5.429 1.5z" id="folder_outline_a"/>
+  </defs>
+  <g transform="translate(1 1.52)" fill-rule="evenodd">
+    <mask id="folder_outline_b">
+      <use xlink:href="#folder_outline_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#folder_outline_a"/>
+  </g>
+</svg>

@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="resume_route_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#resume_route_a)">
+    <path d="M8 2c4.253.006 7.14 4.327 5.517 8.259-1.622 3.931-6.716 4.959-9.736 1.964C.761 9.228 1.747 4.126 5.665 2.47A5.962 5.962 0 0 1 8 2zm0-1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z" fill="#1088F2"/>
+    <path d="M5.5 4v8l7-4-7-4z" fill="#1088F2"/>
+  </g>
+</svg>

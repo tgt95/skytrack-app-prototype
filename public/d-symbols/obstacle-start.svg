@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="obstacle-start_a">
+      <rect width="24" height="24" rx="12"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#obstacle-start_a)">
+    <rect width="24" height="24" rx="12" fill="#F90"/>
+    <path d="m18.762 4.667-4.35 4.284-1.435-6.237 5.785 1.953z" fill="#FFF"/>
+    <path d="M8.712 8.819q3.377-1.448 5.429-2.055l-.567-1.918q-2.165.64-5.65 2.135Q4.24 8.56 3.738 13.774H.923v2h4.71l.039-.96q.189-4.772 3.04-5.995z" fill-rule="evenodd" fill="#FFF"/>
+    <path d="M16.718 17.522a.356.356 0 0 0 .339.243h.559c.334-.002.806.47.802 1.004 0 .531-.471.998-.802.994H7.833c-.337.01-.815-.462-.815-.999 0-.537.478-1.008.815-.999h.905c.154 0 .29-.098.339-.244l2.692-7.25a.711.711 0 0 1 .675-.487h.908a.714.714 0 0 1 .683.493l2.683 7.245z" fill="#FFF" style="mix-blend-mode:passthrough"/>
+    <rect x=".5" y=".5" width="23" height="23" rx="11.5" stroke="#FFF"/>
+  </g>
+</svg>

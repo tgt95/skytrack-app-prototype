@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="cockpit_speaking_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+    <clipPath id="cockpit_speaking_b">
+      <rect width="24" height="24" rx="1.6"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#cockpit_speaking_a)">
+    <g clip-path="url(#cockpit_speaking_b)">
+      <rect x="2.75" y="8.75" width="1.7" height="6.5" rx=".8"/>
+      <rect x="6.95" y="6.25" width="1.7" height="11.5" rx=".8"/>
+      <rect x="15.35" y="6.25" width="1.7" height="11.5" rx=".8"/>
+      <rect x="19.55" y="8.75" width="1.7" height="6.5" rx=".8"/>
+      <rect x="11.15" y="2.75" width="1.7" height="18.5" rx=".8"/>
+    </g>
+  </g>
+</svg>

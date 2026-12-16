@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 12 12">
+  <defs>
+    <linearGradient x1=".251" y1=".118" x2=".882" y2=".918" id="ai-video_a">
+      <stop offset="0%" stop-color="#E889F1"/>
+      <stop offset="100%" stop-color="#8064FE"/>
+    </linearGradient>
+  </defs>
+  <rect width="12" height="12" rx="1.2" fill="#000" fill-opacity=".3"/>
+  <path d="M1.313 5.25V2.625q0-.544.384-.928.384-.385.928-.385H5.25v1.326H2.825l-.188.187V5.25H1.312zm0 1.5v2.625q0 .544.384.928t.928.384H5.25V9.363H2.825q-.188 0-.188-.187V6.75H1.312zm9.374-1.5V2.625q0-.544-.384-.928-.384-.385-.928-.385H6.75v1.326h2.425q.188 0 .188.187V5.25h1.325zm0 1.5v2.625q0 .544-.384.928t-.928.384H6.75V9.363h2.425q.188 0 .188-.187V6.75h1.325z" fill-rule="evenodd" fill="url(#ai-video_a)"/>
+</svg>

@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 30 10">
+  <g style="mix-blend-mode:passthrough">
+    <path d="M60 20v-7.858H30V20h30z" fill="#FF9F0A" transform="rotate(180 30 10)" style="mix-blend-mode:passthrough"/>
+    <path d="M60 14.926v-2.784h-2.146L52.417 20h4.072L60 14.926zM48.433 20l5.437-7.858h-4.072L44.36 20h4.073zm-8.007 0 5.438-7.858H41.79L36.354 20h4.072zm-8.074 0 5.438-7.858h-4.073L30 17.514V20h2.352z" fill-rule="evenodd" fill="#EB2F96" transform="rotate(180 30 10)" style="mix-blend-mode:passthrough"/>
+    <path d="M30 10v3h30v-3H30z" fill-rule="evenodd" fill="#EB2F96" transform="rotate(180 30 10)" style="mix-blend-mode:passthrough"/>
+  </g>
+</svg>

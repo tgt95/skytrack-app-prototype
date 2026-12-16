@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="device_airport_drone_in_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#device_airport_drone_in_a)">
+    <path d="M3 3h8v1.5H4.5V9H3V3zm18 0h-8v1.5h6.5V9H21V3zM3 11h1.5v6h15v-6H21v10H3V11z" fill-rule="evenodd"/>
+    <path d="M8.224 13.551a.2.2 0 0 0 .248.277l3.46-1.258a.2.2 0 0 1 .136 0l3.46 1.258a.2.2 0 0 0 .248-.277l-3.597-7.193a.2.2 0 0 0-.358 0L8.224 13.55z"/>
+  </g>
+</svg>

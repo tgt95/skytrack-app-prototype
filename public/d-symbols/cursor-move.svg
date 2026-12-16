@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 30.829 30.829">
+  <defs>
+    <filter id="cursor-move_a" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB" x="-4" y="-4" width="30" height="30">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+      <feOffset/>
+      <feGaussianBlur stdDeviation="1"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+  </defs>
+  <g filter="url(#cursor-move_a)">
+    <path d="m26.414 15.413-4.108-4.106v2.806h-5.59v-5.59h2.806l-4.108-4.109-4.107 4.108h2.806v5.591H8.522v-2.806l-4.108 4.108 4.108 4.106v-2.805h5.59v5.59h-2.805l4.108 4.108 4.107-4.108h-2.806v-5.59h5.59v2.805l4.108-4.108z" fill="#000"/>
+    <path d="m21.306 21.935 1.707-1.706 4.816-4.816-5.894-5.89L15.415 3 9.522 8.893 3 15.415l5.893 5.891 6.522 6.523 5.891-5.894zm0-.629v-3.59h-3.59v3.59h3.59zm-11.784 0h3.59v-3.59h-3.59v3.59zm0-11.784v3.591h3.59v-3.59h-3.59zm11.784 0h-3.59v3.591h3.59v-3.59zm2 7.585v-1.391h-7.59v7.59h1.392L15.415 25l-1.694-1.694h1.392v-7.59H7.522v1.392l-1.693-1.693 1.693-1.694v1.392h7.59v-7.59h-1.391l1.693-1.694 1.694 1.693h-1.392v7.591h7.59v-1.392L25 15.414l-1.694 1.693z" fill-rule="evenodd" fill="#FFF"/>
+  </g>
+  <path d="m26.414 15.413-4.108-4.106v2.806h-5.59v-5.59h2.806l-4.108-4.109-4.107 4.108h2.806v5.591H8.522v-2.806l-4.108 4.108 4.108 4.106v-2.805h5.59v5.59h-2.805l4.108 4.108 4.107-4.108h-2.806v-5.59h5.59v2.805l4.108-4.108z" fill="#000"/>
+</svg>

@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <path d="m3.193 5.681.384 1.211-.374.125c-1.274.422-1.953 1.056-1.953 1.69.017 1.069 2.136 2.07 5.017 2.279l.162.01-1.054-1.06.88-.888 2.632 2.644-2.631 2.645-.881-.89 1.165-1.171-.306-.017C2.726 12.022.136 10.705.005 8.86L0 8.714C0 7.423 1.028 6.4 2.809 5.809l.384-.128zm7.796-.172.388.105c2.182.588 3.423 1.658 3.423 3.099 0 1.595-1.66 2.793-4.354 3.295l-.388.072-.252-1.26.647-.118c1.925-.39 3.073-1.189 3.073-1.99 0-.735-.872-1.446-2.475-1.878l-.385-.103.323-1.222zM12.708 0 7.4 7.962 2.092 0h10.616zm-2.616 1.4H4.707L7.4 5.438 10.092 1.4z" id="first_perspective_a"/>
+  </defs>
+  <g transform="translate(.6 1)" fill-rule="evenodd">
+    <mask id="first_perspective_b">
+      <use xlink:href="#first_perspective_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#first_perspective_a"/>
+    <g mask="url(#first_perspective_b)">
+      <path d="M-26.6-27h68v68h-68z"/>
+    </g>
+  </g>
+</svg>

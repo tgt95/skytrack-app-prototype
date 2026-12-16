@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <circle cx="8" cy="8" fill-opacity=".7" r="3.333"/>
+  <rect x="7.333" y="1.333" width="1.333" height="2.333" rx=".267" fill-opacity=".7"/>
+  <rect x="1.333" y="7.338" width="2.333" height="1.337" rx=".267" fill-opacity=".7"/>
+  <rect x="2.827" y="3.77" width="1.333" height="2.333" rx=".267" fill-opacity=".7" transform="rotate(-45 2.827 3.77)"/>
+  <rect x="2.827" y="12.243" width="1.333" height="2.333" rx=".267" fill-opacity=".7" transform="scale(1 -1) rotate(-45 -26.73 0)"/>
+  <rect x="14.667" y="7.338" width="2.333" height="1.337" rx=".267" fill-opacity=".7" transform="matrix(-1 0 0 1 29.333 0)"/>
+  <rect x="13.173" y="3.77" width="1.333" height="2.333" rx=".267" fill-opacity=".7" transform="scale(-1 1) rotate(-45 0 35.572)"/>
+  <rect x="13.173" y="12.243" width="1.333" height="2.333" rx=".267" fill-opacity=".7" transform="rotate(135 13.173 12.243)"/>
+  <rect x="7.333" y="12.333" width="1.333" height="2.333" rx=".267" fill-opacity=".7"/>
+</svg>

@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 59 59">
+  <g transform="rotate(-45 7.059 29.056)">
+    <rect x="7.059" y="29.056" width="31.113" height="31.113" rx="1.296"/>
+    <rect x="8.059" y="30.056" width="29.113" height="29.113" rx=".296" stroke="#FFF" stroke-width="2"/>
+  </g>
+  <path d="M27.303 20.175c0-1.15.793-2.1 1.762-2.1.976 0 1.762.836 1.762 1.985v11.413c0 1.149-.792 1.928-1.762 1.928-.975 0-1.762-.766-1.762-1.91V20.176zm1.794 19.29c-1.076 0-1.945-.9-1.945-2.018 0-1.11.869-2.017 1.945-2.017s1.944.9 1.944 2.017-.868 2.017-1.944 2.017z" style="mix-blend-mode:passthrough"/>
+</svg>

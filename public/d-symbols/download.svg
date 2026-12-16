@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <path d="M13.985.018v13.967H7.074v-1.5h5.41V1.516H7.091v-1.5h6.894zM6.847 10.855l-1.061-1.06 2.037-2.04-7.84.001v-1.5h7.84L5.786 4.219l1.06-1.06 2.788 2.787 1.06 1.06-1.06 1.061-2.787 2.788z" id="download_a"/>
+  </defs>
+  <g transform="translate(1 1)" fill-rule="evenodd">
+    <mask id="download_b">
+      <use xlink:href="#download_a"/>
+    </mask>
+    <use fill-rule="nonzero" transform="rotate(90 6.984 7.001)" xlink:href="#download_a"/>
+  </g>
+</svg>

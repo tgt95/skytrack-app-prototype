@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 40 40">
+  <g style="opacity:.5;mix-blend-mode:passthrough">
+    <circle cx="20" cy="20" stroke="#FFF" r="19.5" style="mix-blend-mode:passthrough"/>
+    <circle cx="20" cy="20" fill="#1890FF" r="18" style="mix-blend-mode:passthrough"/>
+  </g>
+</svg>

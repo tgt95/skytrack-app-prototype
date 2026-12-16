@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="live-view-rng-distance_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#live-view-rng-distance_a)">
+    <path d="M5 7.25h6v1.5H5v-1.5zM3.75 5v6h-1.5V5h1.5zM13.75 5v6h-1.5V5h1.5z" fill-rule="evenodd"/>
+  </g>
+</svg>

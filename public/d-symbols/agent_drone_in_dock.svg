@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 44 44">
+  <defs>
+    <filter x="-16.7%" y="-16.7%" width="133.3%" height="133.3%" filterUnits="objectBoundingBox" id="agent_drone_in_dock_a">
+      <feOffset in="SourceAlpha" result="shadowOffsetOuter1"/>
+      <feGaussianBlur stdDeviation="2" in="shadowOffsetOuter1" result="shadowBlurOuter1"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0" in="shadowBlurOuter1"/>
+    </filter>
+    <circle id="agent_drone_in_dock_b" cx="20" cy="18" r="18"/>
+    <path d="M2.1 10.5v5.7h16.8v-5.7H21V21H0V10.5h2.1zm8.496-6.208.024.04 3.867 9.686a.168.168 0 0 1-.158.232l-.05-.01-3.763-1.377-.016-.003-.016.003-3.763 1.377c-.118.043-.23-.056-.22-.172l.012-.05 3.867-9.685a.13.13 0 0 1 .216-.04zm.062 3.07v4.347l2.082.845-2.082-5.192zM9.713 0v2.1H2.1v6.825H0V0h9.713zM21 0v8.925h-2.1V2.1h-7.612V0H21z" id="agent_drone_in_dock_c"/>
+  </defs>
+  <g fill-rule="evenodd">
+    <g transform="translate(2 4)">
+      <use filter="url(#agent_drone_in_dock_a)" xlink:href="#agent_drone_in_dock_b"/>
+      <use xlink:href="#agent_drone_in_dock_b"/>
+    </g>
+    <g transform="translate(11.5 11.626)">
+      <mask id="agent_drone_in_dock_d">
+        <use xlink:href="#agent_drone_in_dock_c"/>
+      </mask>
+      <use fill-rule="nonzero" xlink:href="#agent_drone_in_dock_c"/>
+      <g mask="url(#agent_drone_in_dock_d)">
+        <path d="M-42-42H60V60H-42z"/>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="aec-measurement_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#aec-measurement_a)">
+    <path d="M1.379 14.914 14.817 1.476a1 1 0 0 1 1.414 0l6.365 6.365a1 1 0 0 1 0 1.414L9.158 22.693a1 1 0 0 1-1.414 0l-6.365-6.365a1 1 0 0 1 0-1.414zm7.072 6.365L2.793 15.62l2.702-2.702 2.358 2.36a.2.2 0 0 0 .283 0l.778-.779a.2.2 0 0 0 0-.283L6.555 11.86l2.121-2.121 2.36 2.358a.2.2 0 0 0 .282 0l.778-.778a.2.2 0 0 0 0-.283L9.737 8.677l2.121-2.122 2.36 2.36a.2.2 0 0 0 .282 0l.778-.779a.2.2 0 0 0 0-.283l-2.359-2.358 2.605-2.605 5.658 5.658-12.73 12.73z" fill-rule="evenodd"/>
+  </g>
+</svg>

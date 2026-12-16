@@ -51,7 +51,6 @@ export function StudioShellInspectorHost({
       onImportAIModel={onImportAIModel}
       onDeleteAIModel={onDeleteAIModel}
       inspectorWidth={ui.inspectorWidth}
-      onInspectorWidthChange={ui.setInspectorWidth}
       ui={{
         appTab: ui.appTab,
         stage: ui.stage,

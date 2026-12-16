@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="dashboard_plan_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+    <filter id="dashboard_plan_b" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB" x="-.381" y="-.364" width="1.762" height="1.97">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+      <feOffset dy="2"/>
+      <feGaussianBlur stdDeviation="2"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.6000000238418579 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+  </defs>
+  <g filter="url(#dashboard_plan_b)" clip-path="url(#dashboard_plan_a)">
+    <path d="M21.75 5.25H18V3.937a.188.188 0 0 0-.188-.187H16.5a.188.188 0 0 0-.188.188V5.25h-3.468V3.937a.188.188 0 0 0-.188-.187h-1.312a.188.188 0 0 0-.188.188V5.25H7.687V3.937A.188.188 0 0 0 7.5 3.75H6.187A.188.188 0 0 0 6 3.938V5.25H2.25A.75.75 0 0 0 1.5 6v13.5c0 .415.335.75.75.75h19.5a.75.75 0 0 0 .75-.75V6a.75.75 0 0 0-.75-.75zM9.937 16.125a.188.188 0 0 1-.187.188H5.437a.188.188 0 0 1-.187-.188V15c0-.103.084-.188.188-.188H9.75c.103 0 .188.085.188.188v1.125zm0-3.188a.188.188 0 0 1-.187.188H5.437a.188.188 0 0 1-.187-.188v-1.124c0-.104.084-.188.188-.188H9.75c.103 0 .188.084.188.188v1.124zm8.778-2.14-3.867 5.36a.374.374 0 0 1-.473.115.373.373 0 0 1-.132-.114l-2.677-3.708a.188.188 0 0 1 .153-.298h1.287c.119 0 .232.059.302.155l1.237 1.713 2.43-3.368a.37.37 0 0 1 .303-.154h1.285c.152.002.24.175.152.3z"/>
+  </g>
+</svg>

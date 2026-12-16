@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 16 16">
+  <circle cx="24" cy="8" stroke="#FFF" stroke-width="1.5" r="7.25" transform="rotate(90 16 0)"/>
+  <path d="m9.108 4.605 3.473 3.473.05.05-3.474 3.474-1.07-1.07 1.697-1.696H4.04V7.46h5.784L8.038 5.675l1.07-1.07z" fill-rule="evenodd" fill="#FFF"/>
+</svg>

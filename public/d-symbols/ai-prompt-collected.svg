@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient x1="0" y1="0" x2="1.048" y2=".946" id="ai-prompt-collected_b">
+      <stop offset="2.143%" stop-color="#9D3DB9"/>
+      <stop offset="100%" stop-color="#7349FF"/>
+    </linearGradient>
+    <clipPath id="ai-prompt-collected_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#ai-prompt-collected_a)">
+    <path d="m6.575 19.961 1.433-6.169L3.22 9.644l6.315-.548L12 3.28l2.464 5.817 6.315.548-4.787 4.148 1.433 6.17L12 16.687l-5.425 3.273z" fill="url(#ai-prompt-collected_b)"/>
+  </g>
+</svg>

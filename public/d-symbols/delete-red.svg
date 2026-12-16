@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 15 15">
+  <defs>
+    <path d="M7 0a7 7 0 1 1 0 14A7 7 0 0 1 7 0zM3 6.25v1.5h8v-1.5H3z" id="delete-red_a"/>
+  </defs>
+  <g fill="none" fill-rule="evenodd">
+    <path fill="#FFF" d="M2.707 6.685h10v3h-10z"/>
+    <g transform="translate(.707 .685)">
+      <mask id="delete-red_b" fill="#fff">
+        <use xlink:href="#delete-red_a"/>
+      </mask>
+      <use fill="#E23C39" xlink:href="#delete-red_a"/>
+      <g mask="url(#delete-red_b)">
+        <path fill="#E70102" d="M-26-28h68v68h-68z"/>
+      </g>
+      <rect fill="#FFF" mask="url(#delete-red_b)" x="3" y="6.4" width="8" height="1.2" rx=".6"/>
+    </g>
+  </g>
+</svg>

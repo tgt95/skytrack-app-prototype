@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="end-wp_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#end-wp_a)">
+    <path d="M15 8A7 7 0 1 1 1 8a7 7 0 0 1 14 0zm-1.5 0a5.5 5.5 0 1 0-11 0 5.5 5.5 0 0 0 11 0zm-6.481-.976V5.042h3.56V3.72H5.5v8h5.078v-1.322h-3.56V8.346h3.039V7.024H7.019z" fill-rule="evenodd"/>
+  </g>
+</svg>

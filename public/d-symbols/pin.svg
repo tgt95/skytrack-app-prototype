@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <path d="m5 0 4.63 6.985L5 13.971.37 6.985 5 0zm0 2.713L2.169 6.984l2.83 4.271 2.833-4.27L5 2.713z" id="pin_a"/>
+  </defs>
+  <g transform="translate(3 1)" fill-rule="evenodd">
+    <mask id="pin_b">
+      <use xlink:href="#pin_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#pin_a"/>
+  </g>
+</svg>

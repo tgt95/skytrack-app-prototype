@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" viewBox="0 0 16 16">
+  <g fill-rule="evenodd">
+    <path d="M6.3 15h1.4v-1.3H15v-1.4H7.7V11H6.3v4zM1 13.7h5.3v-1.4H1v1.4zm9.3-3.7h1.4V8.699L15 8.7V7.3l-3.3-.001V6h-1.4v4zM1 8.7h9.3V7.3H1v1.4zM6.3 5h1.4V3.699L15 3.7V2.3l-7.3-.001V1H6.3v4zM1 3.7h5.3V2.3H1v1.4z" fill="#2D8CF0"/>
+    <path d="M5.8 5.5h2.4V4.2h7.3V1.8H8.2V.5H5.8v1.3H.5v2.4h5.3v1.3zm1.9-1.801V5H6.3V3.7H1V2.3h5.3V1h1.4v1.299L15 2.3v1.4H8.2l-.5-.001zM9.8 10.5h2.4V9.2h3.3V6.8h-3.3V5.5H9.8v1.3H.5v2.4h9.3v1.3zm1.9-1.801V10h-1.4V8.7H1V7.3h9.3V6h1.4v1.299L15 7.3v1.4h-2.8l-.5-.001zM5.8 15.5h2.4v-1.3h7.3v-2.4H8.2v-1.3H5.8v1.3H.5v2.4h5.3v1.3zm1.9-1.8V15H6.3v-1.3H1v-1.4h5.3V11h1.4v1.3H15v1.4H7.7z" fill="#000" fill-opacity=".6"/>
+  </g>
+</svg>

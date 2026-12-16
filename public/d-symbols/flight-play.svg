@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="flight-play_a">
+      <rect width="16" height="16" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#flight-play_a)">
+    <path d="m3.81 1.898 8.467 5.03a1 1 0 0 1 .027 1.704l-8.467 5.39a1 1 0 0 1-1.537-.844V2.758a1 1 0 0 1 1.51-.86" fill-rule="evenodd"/>
+  </g>
+</svg>

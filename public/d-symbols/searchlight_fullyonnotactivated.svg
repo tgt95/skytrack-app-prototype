@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient x1=".5" y1="0" x2=".5" y2="1" id="searchlight_fullyonnotactivated_d">
+      <stop offset="0%" stop-color="#FFF" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#FFF"/>
+    </linearGradient>
+    <linearGradient x1=".5" y1="0" x2=".5" y2=".969" id="searchlight_fullyonnotactivated_f">
+      <stop offset="0%" stop-color="#FFF" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#FFF"/>
+    </linearGradient>
+    <linearGradient x1=".5" y1="0" x2=".5" y2="1" id="searchlight_fullyonnotactivated_g">
+      <stop offset="0%" stop-color="#FFF" stop-opacity="0"/>
+      <stop offset="48.571%" stop-color="#FFF"/>
+    </linearGradient>
+    <linearGradient x1=".5" y1="0" x2=".5" y2="1" id="searchlight_fullyonnotactivated_h">
+      <stop offset="0%" stop-color="#FFF" stop-opacity="0"/>
+      <stop offset="61.134%" stop-color="#FFF"/>
+    </linearGradient>
+    <filter id="searchlight_fullyonnotactivated_c" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB" x="-.6" y="-.353" width="2.2" height="1.706">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+      <feGaussianBlur stdDeviation="1.5" result="effect1_foregroundBlur"/>
+    </filter>
+    <filter id="searchlight_fullyonnotactivated_e" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB" x="-.4" y="-.571" width="1.8" height="2.143">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+      <feGaussianBlur stdDeviation="2" result="effect1_foregroundBlur"/>
+    </filter>
+    <clipPath id="searchlight_fullyonnotactivated_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+    <mask id="searchlight_fullyonnotactivated_b" style="mask-type:alpha" maskUnits="objectBoundingBox">
+      <path d="m-2 27 5.645 12.53Q8.315 50 13.043 50q4.73 0 9.518-10.47L29 27H-2z" transform="rotate(-90 -2 27)"/>
+    </mask>
+  </defs>
+  <g clip-path="url(#searchlight_fullyonnotactivated_a)">
+    <g mask="url(#searchlight_fullyonnotactivated_b)">
+      <g transform="rotate(-90 3 16.5)" filter="url(#searchlight_fullyonnotactivated_c)">
+        <path d="M3 17.678Q5.469 33.5 7.969 33.5q2.5 0 5.031-15.822Q10.469 16.5 7.969 16.5q-2.5 0-4.969 1.178z" fill-opacity=".5"/>
+      </g>
+      <g transform="rotate(-90 7 22)" filter="url(#searchlight_fullyonnotactivated_e)">
+        <path d="M7 25.794Q11.937 36 16.937 36q5 0 10.063-10.206Q21.937 22 16.937 22q-5 0-9.937 3.794z" fill-opacity=".5"/>
+      </g>
+    </g>
+    <path d="M19.398 32.095q5.13 0 10.086-10.835l-1.136-.52q-4.622 10.105-8.95 10.105-4.323 0-8.827-10.1l-1.142.51q4.835 10.84 9.97 10.84z" fill-rule="evenodd" transform="rotate(-90 10 21)" style="opacity:.5"/>
+    <path d="M8.83 30.539q1.268-4.664 2.54-13.954l-1.24-.17q-1.26 9.21-2.507 13.796-.61 2.242-1.202 3.335-.45.829-.702.829-.252 0-.698-.828-.589-1.092-1.191-3.334-1.232-4.586-2.46-13.796l-1.24.166q1.24 9.29 2.493 13.954 1.366 5.088 3.096 5.088 1.727 0 3.11-5.086z" fill-rule="evenodd" transform="rotate(-90 .75 16.5)" style="opacity:.5"/>
+  </g>
+</svg>

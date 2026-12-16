@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 15.459">
+  <defs>
+    <clipPath id="equipmentmanagement-urgent_a">
+      <rect width="16" height="15.459" rx="0"/>
+    </clipPath>
+    <clipPath id="equipmentmanagement-urgent_b">
+      <rect x="7.318" y="5.093" width="6.682" height="9.136" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#equipmentmanagement-urgent_a)">
+    <path d="M1.316 14.47h6.445v-1.368H2.684V1.914h10.155v5.594h1.368V.546H1.316V14.47z" fill-rule="evenodd"/>
+    <g clip-path="url(#equipmentmanagement-urgent_b)">
+      <path d="M7.318 10.07c0 .157.137.273.33.273h2.584l-1.363 3.25c-.179.412.31.633.617.296l4.157-4.557c.078-.084.12-.164.12-.256 0-.153-.138-.273-.33-.273h-2.584l1.363-3.25c.178-.413-.311-.633-.618-.292L7.437 9.814c-.078.088-.119.168-.119.256z"/>
+    </g>
+  </g>
+</svg>

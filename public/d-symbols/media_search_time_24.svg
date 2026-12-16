@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="media_search_time_24_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#media_search_time_24_a)">
+    <path d="M21.354 12.5a9.5 9.5 0 1 0-7.5 9.287v-1.541a8 8 0 1 1 6-7.746h1.5zM7.365 13.846l3.739-1.81V7.7c0-.11.09-.2.2-.2h1.1c.11 0 .2.09.2.2v4.95a.5.5 0 0 1-.281.45l-4.291 2.09a.2.2 0 0 1-.267-.091l-.492-.983a.2.2 0 0 1 .092-.27zm12.72 4.732a3.501 3.501 0 0 0-5.424-4.363 3.5 3.5 0 0 0 4.363 5.423l1.683 1.684a.2.2 0 0 0 .283 0l.777-.778a.2.2 0 0 0 0-.283l-1.683-1.683zm-1.521-.487a2 2 0 1 0-.027.027l.027-.027z" fill-rule="evenodd"/>
+  </g>
+</svg>

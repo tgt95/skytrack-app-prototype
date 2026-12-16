@@ -3,7 +3,7 @@ import { Badge } from "skytrack-ui/badge";
 import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
 import { PageHeader } from "skytrack-ui/page-header";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
-import { LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
+import { ContentPageLayout } from "@/ui/layout/content-page-layout";
 import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
 import { LibraryCardThumbnail, LibraryCardThumbnailArtwork } from "@/ui/components/library-card-thumbnail";
 import { missionFooter, missionThumbnail } from "@/features/library/cards/mission-card-content";
@@ -24,7 +24,7 @@ export function SharedAccountsPage({
   onBack: () => void;
 }) {
   return (
-    <LibraryPageLayout
+    <ContentPageLayout
       titleId="ms-lib-shared-title"
       header={
         <div className="sticky top-0 z-20 border-b border-border bg-card" data-testid="ms-lib-page-header-row">
@@ -70,13 +70,13 @@ export function SharedAccountsPage({
           </span>
         </li>
       </ul>
-    </LibraryPageLayout>
+    </ContentPageLayout>
   );
 }
 
 export function SharedProjectPage({ project }: { project: SharedProjectFixture }) {
   return (
-    <LibraryPageLayout
+    <ContentPageLayout
       titleId="ms-lib-shared-project-title"
       header={
         <div className="sticky top-0 z-20 border-b border-border bg-card" data-testid="ms-lib-page-header-row">
@@ -134,7 +134,7 @@ export function SharedProjectPage({ project }: { project: SharedProjectFixture }
           />
         ))}
       </div>
-    </LibraryPageLayout>
+    </ContentPageLayout>
   );
 }
 
@@ -146,7 +146,7 @@ export function SharedWithMePage({
   cardHandlers: LibraryCardActionHandlers;
 }) {
   return (
-    <LibraryPageLayout
+    <ContentPageLayout
       titleId="ms-lib-sharedme-title"
       header={
         <PageHeader
@@ -236,6 +236,6 @@ export function SharedWithMePage({
           })}
         </div>
       )}
-    </LibraryPageLayout>
+    </ContentPageLayout>
   );
 }

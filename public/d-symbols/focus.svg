@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <path d="M1.875 9.318v3.166h3.167v1.5H.375V9.319h1.5zm12.506 4.667H9.714v-1.5l3.166-.001V9.318h1.5v4.667zM7.375 4.083a2.917 2.917 0 1 1 0 5.834 2.917 2.917 0 0 1 0-5.834zM5.042 0v1.5H1.875v3.167h-1.5V0h4.667zm9.339 0v4.667h-1.5V1.5H9.713V0h4.667z" id="focus_a"/>
+  </defs>
+  <g transform="translate(.625 1)" fill-rule="evenodd">
+    <mask id="focus_b">
+      <use xlink:href="#focus_a"/>
+    </mask>
+    <use xlink:href="#focus_a"/>
+  </g>
+</svg>

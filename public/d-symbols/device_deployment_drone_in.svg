@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+  <defs>
+    <clipPath id="device_deployment_drone_in_a">
+      <rect width="24" height="24" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#device_deployment_drone_in_a)">
+    <rect x="2" y="17" width="20" height="2" rx="0"/>
+    <circle cx="6" cy="19" r="2"/>
+    <circle cx="18" cy="19" r="2"/>
+    <path d="M9 17v-7H5l-3 5v2h7zm-5.5-1.585v.085h4v-4H5.85L3.5 15.415zM10 16h12V4H10v12zm1.5-10.5h9v9h-9v-9z" fill-rule="evenodd"/>
+    <rect x="10" y="13" width="12" height="3" rx="0"/>
+    <path d="M13.224 11.551a.2.2 0 0 0 .248.277l2.46-.894a.2.2 0 0 1 .136 0l2.46.894a.2.2 0 0 0 .248-.277l-2.597-5.193a.2.2 0 0 0-.358 0l-2.597 5.193z"/>
+  </g>
+</svg>

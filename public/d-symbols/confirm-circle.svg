@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 28 28">
+  <defs>
+    <clipPath id="confirm-circle_a">
+      <rect width="28" height="28" rx="0"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#confirm-circle_a)">
+    <circle cx="14" cy="14" fill-opacity=".1" r="14"/>
+    <path d="M12.004 18.986 11.99 19 7 14.05l1.1-1.09 3.904 3.87L19.899 9 21 10.092 12.018 19l-.014-.014z" fill-rule="evenodd"/>
+  </g>
+</svg>

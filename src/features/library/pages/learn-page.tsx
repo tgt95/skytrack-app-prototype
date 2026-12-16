@@ -1,7 +1,8 @@
 import { ArrowSquareOutIcon, BookOpenIcon } from "@phosphor-icons/react";
 import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
 import { PageHeader } from "skytrack-ui/page-header";
-import { LibraryCardFrame, LibraryPageLayout } from "@/features/library/cards/library-presentation.tsx";
+import { ContentPageLayout } from "@/ui/layout/content-page-layout";
+import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 import { LibraryCardThumbnail } from "@/ui/components/library-card-thumbnail";
 import { DEV_SCENARIO_IDS, useDevScenarioEnabled } from "@/shared/dev-scenario-state";
@@ -17,7 +18,7 @@ export default function LearnPage() {
   const libraryEmptyStateEnabled = useDevScenarioEnabled(DEV_SCENARIO_IDS.libraryEmptyState);
 
   return (
-    <LibraryPageLayout
+    <ContentPageLayout
       titleId="ms-lib-learn-page-title"
       header={
         <div className="sticky top-0 z-20 border-b border-border bg-card" data-testid="ms-lib-page-header-row">
@@ -110,6 +111,6 @@ export default function LearnPage() {
           />
         </div>
       )}
-    </LibraryPageLayout>
+    </ContentPageLayout>
   );
 }

@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16">
+  <defs>
+    <path d="M1.5 5.789a4.965 4.965 0 0 0 4.392 4.932V8.89L8.632 11.5l-2.738 2.616v-1.888A6.465 6.465 0 0 1 .003 6.021L0 5.789h1.5zM4.576 0v3.42l6.073 6.074h3.417v4.5h-4.5l-.001-3.463L3.534 4.5H.076V0h4.5zm7.99 10.994h-1.5v1.5h1.5v-1.5zM3.075 1.5h-1.5V3h1.5V1.5z" id="on_surface_a"/>
+  </defs>
+  <g transform="translate(1 1)" fill-rule="evenodd">
+    <mask id="on_surface_b">
+      <use xlink:href="#on_surface_a"/>
+    </mask>
+    <use fill-rule="nonzero" xlink:href="#on_surface_a"/>
+  </g>
+</svg>
