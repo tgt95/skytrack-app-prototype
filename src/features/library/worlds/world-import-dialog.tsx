@@ -124,7 +124,17 @@ export function WorldImportDialog({
     if (!file || !metrics || !name.trim() || (report?.blockers.length && !blockersCleared)) return;
     setBusy(true);
     try {
-      const world = await importWorld(file, name.trim());
+      const qualityChecklistPassed = Boolean(report && report.passCount === report.totalCount);
+      const world = await importWorld(file, name.trim(), {
+        location: "",
+        status: qualityChecklistPassed ? "Registered" : "Draft",
+        sourceType: "none",
+        sourceMissionId: "",
+        sourceMissionLabel: "",
+        sourceFlightReference: "",
+        reconstructionReference: "",
+        note: "Imported 3D World",
+      });
       libraryToastManager.add({
         title: `${world.name} added to World Library`,
       });

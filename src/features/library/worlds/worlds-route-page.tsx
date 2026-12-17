@@ -26,6 +26,7 @@ import { WorldThumbnail } from "@/features/library/cards/world-thumbnail";
 import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
 import { getWorldCardActions } from "./world-card-actions";
 import { WorldLibraryCardDetails } from "./world-library-card-details";
+import { resolveWorldStatus } from "./world-status-badge";
 import { WorldsEmptyState } from "./worlds-empty-state";
 import { DEV_SCENARIO_IDS, useDevRouteScenarioEnabled, useDevScenarioEnabled } from "@/shared/dev-scenario-state";
 import { loadWorldGlbAssetBlob } from "@/features/library/database/world-glb-assets";
@@ -209,6 +210,11 @@ export function WorldsRoutePage({
             const world = resolveWorldDetails(rawWorld);
             const processing = world.reconstructionJob?.status === "running";
             const failed = world.reconstructionJob?.status === "failed";
+            const resolvedStatus = resolveWorldStatus(world.status, world.reconstructionJob?.status);
+            const thumbnailStatus =
+              resolvedStatus?.severity === "processing" || resolvedStatus?.severity === "error"
+                ? resolvedStatus
+                : undefined;
             const shared = tab === "shared";
             const onOpen = () => routeTo(world.id, "detail");
             const onProgress = () => routeTo(world.id, "reconstruct");
@@ -280,7 +286,7 @@ export function WorldsRoutePage({
                   <WorldThumbnail
                     assetId={world.glbAssetId}
                     worldName={world.name}
-                    status={processing ? "processing" : failed ? "failed" : undefined}
+                    status={thumbnailStatus}
                     onPreview={processing || failed ? onProgress : onOpen}
                   />
                 }

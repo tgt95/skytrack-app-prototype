@@ -7,4 +7,5 @@ summary: Refine World calibration controls and make World library previews and s
 
 - Use Roll, Pitch, and Yaw labels to adjust ground orientation in the World calibration workspace.
 - Review World previews with clearer framing and reconstruction status, alongside more scannable World details.
+- World imports enter Registered when the quality checklist passes and Draft when it needs more work; status labels explain readiness and reconstruction state.
 - Keep Mission and World workspace navigation aligned for a consistent editing layout.

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
+import type { WorldStatusPresentation } from "@/features/library/worlds/world-status-badge";
 import { LibraryCardThumbnail, LibraryCardThumbnailArtwork } from "@/ui/components/library-card-thumbnail";
 
 export function WorldThumbnail({
@@ -11,7 +12,7 @@ export function WorldThumbnail({
 }: {
   assetId?: string;
   worldName: string;
-  status?: "processing" | "failed";
+  status?: WorldStatusPresentation;
   onPreview: () => void;
 }) {
   const [preview, setPreview] = useState<{
@@ -66,10 +67,11 @@ export function WorldThumbnail({
       {status ? (
         <Badge
           className="pointer-events-none absolute top-2 left-2 z-10"
-          count={status === "processing" ? "RECONSTRUCTING" : "FAILED"}
-          status={status === "processing" ? "processing" : "error"}
+          count={status.label}
+          status={status.severity}
           variant="subtle"
-          aria-label={status === "processing" ? "World reconstructing" : "World reconstruction failed"}
+          aria-label={status.tip}
+          title={status.tip}
           data-testid="ms-lib-world-status"
         />
       ) : null}

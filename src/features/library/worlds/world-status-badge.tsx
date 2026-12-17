@@ -3,6 +3,29 @@ import type { WorldReconstructionJob } from "@/domain/world-management";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 
+export type WorldStatusPresentation = {
+  label: string;
+  severity: "processing" | "error" | "success" | "warning";
+  tip: string;
+};
+
+export function resolveWorldStatus(
+  status: WorkspaceWorldRecord["status"],
+  reconstructionJobStatus?: WorldReconstructionJob["status"],
+): WorldStatusPresentation | null {
+  if (reconstructionJobStatus === "running") {
+    return { label: "Reconstructing", severity: "processing", tip: "Reconstructing 3D world from media" };
+  }
+  if (reconstructionJobStatus === "failed") {
+    return { label: "Failed", severity: "error", tip: "World reconstruction failed" };
+  }
+  if (status === "Registered" || status === "Sample" || reconstructionJobStatus === "ready") {
+    return { label: "Ready", severity: "success", tip: "Ready to use" };
+  }
+  if (status === "Draft") return null;
+  return { label: status, severity: "warning", tip: "Archived World" };
+}
+
 export function WorldStatusBadge({
   status,
   reconstructionJobStatus,
@@ -10,14 +33,8 @@ export function WorldStatusBadge({
   status: WorkspaceWorldRecord["status"];
   reconstructionJobStatus?: WorldReconstructionJob["status"];
 }) {
-  const resolved =
-    reconstructionJobStatus === "running"
-      ? { label: "Reconstructing", severity: "processing" as const, tip: "Reconstructing 3D world from media" }
-      : reconstructionJobStatus === "failed"
-        ? { label: "Failed", severity: "error" as const, tip: "World reconstruction failed" }
-        : status === "Registered" || status === "Sample" || reconstructionJobStatus === "ready"
-          ? { label: "Ready", severity: "success" as const, tip: "Ready to use" }
-          : { label: status, severity: "warning" as const, tip: "Draft world" };
+  const resolved = resolveWorldStatus(status, reconstructionJobStatus);
+  if (!resolved) return null;
 
   return (
     <SkyTooltip>
