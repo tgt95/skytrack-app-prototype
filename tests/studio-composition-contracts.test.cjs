@@ -5,15 +5,16 @@ const path = require("node:path");
 
 const source = (relativePath) => fs.readFileSync(path.join(__dirname, "..", relativePath), "utf8");
 
-test("Studio shell keeps scene composition and delegates inspector and footer boundaries", () => {
-  const shell = source("src/ui/layout/page-layout.tsx");
+test("Mission workbench composes scene and inspector through shared shell", () => {
+  const shell = source("src/features/studio/mission-workbench.tsx");
   const inspectorHost = source("src/features/studio/studio-shell-inspector-host.tsx");
 
   assert.match(shell, /<StudioShellSceneViewport\s/);
   assert.match(shell, /<StudioShellInspectorHost\s/);
+  assert.match(shell, /<WorkbenchInspectorFrame/);
+  assert.match(shell, /<WorkbenchShell\s/);
   assert.match(inspectorHost, /<StudioInspectorContainer\s/);
-  assert.match(shell, /<StudioStatusFooter\s/);
-  assert.doesNotMatch(shell, /<StudioInspector\s/);
+  assert.doesNotMatch(shell, /<StudioInspectorContainer\s/);
 });
 
 test("inspector adapter accepts focused hook slices and retains draft commit rules", () => {
@@ -30,11 +31,12 @@ test("inspector adapter accepts focused hook slices and retains draft commit rul
 });
 
 test("status footer keeps accessible actions without the removed status summary", () => {
-  const footer = source("src/ui/layout/footer.tsx");
+  const footer = source("src/features/studio/mission-status-bar.tsx");
+  const sharedFooter = source("src/ui/layout/workbench-chrome.tsx");
 
-  assert.match(footer, /data-testid=['"]ms-status['"]/);
-  assert.doesNotMatch(footer, /ms-status-line|formatDistance\(/);
-  assert.match(footer, /data-testid=['"]ms-status-actions['"]/);
-  assert.match(footer, /aria-label=['"]Keyboard shortcuts['"]/);
-  assert.match(footer, /aria-label=['"]Toggle inspector panel['"]/);
+  assert.match(footer, /dataTestId="ms-status"/);
+  assert.match(footer, /data-testid="ms-status-actions"/);
+  assert.match(footer, /shortcutsAriaLabel="Keyboard shortcuts"/);
+  assert.match(footer, /panelToggleAriaLabel="Toggle inspector panel"/);
+  assert.doesNotMatch(sharedFooter, /ms-status-line|formatDistance\(/);
 });

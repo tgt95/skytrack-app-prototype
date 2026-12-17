@@ -237,7 +237,16 @@ test("active revision resolves the Cesium scene transform parameters", () => {
       scale: 1.5,
       geo: { lat: 1, lon: 2, altM: 0, northDeg: 12 },
     }),
-    { groundOffsetZ: 2, groundTiltDeg: 5, scale: 1.5, northDeg: 12 },
+    {
+      groundOffsetX: 0,
+      groundOffsetY: 0,
+      groundOffsetZ: 2,
+      groundRollDeg: 0,
+      groundTiltDeg: 5,
+      groundYawDeg: 0,
+      scale: 1.5,
+      northDeg: 12,
+    },
   );
   assert.deepEqual(
     world.worldTransformFromRevision({
@@ -245,7 +254,16 @@ test("active revision resolves the Cesium scene transform parameters", () => {
       groundTiltDeg: 0,
       scale: 1,
     }),
-    { groundOffsetZ: 0, groundTiltDeg: 0, scale: 1, northDeg: 0 },
+    {
+      groundOffsetX: 0,
+      groundOffsetY: 0,
+      groundOffsetZ: 0,
+      groundRollDeg: 0,
+      groundTiltDeg: 0,
+      groundYawDeg: 0,
+      scale: 1,
+      northDeg: 0,
+    },
   );
 });
 

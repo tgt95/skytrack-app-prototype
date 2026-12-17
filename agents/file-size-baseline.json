@@ -159,8 +159,8 @@
     },
     {
       "path": "src/ui/components/custom-icons.tsx",
-      "maxLines": 706,
-      "why": "The custom icon catalog groups reusable visual primitives behind one shared export boundary. Prettier printWidth 120 reflow at 2026-12-12; format-only, no logic change. Follow-up: split or reduce."
+      "maxLines": 900,
+      "why": "Generated icon component output keeps SVG paths and six weight variants aligned with source assets in /icons; regenerate with build:icons rather than hand-splitting generated output."
     },
     {
       "path": "src/features/mission-insights/mission-insights-planner-events.tsx",
