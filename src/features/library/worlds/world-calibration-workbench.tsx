@@ -2,16 +2,11 @@ import { Button, buttonVariants } from "skytrack-ui/button";
 import { DiscordLogoIcon, GithubLogoIcon } from "@phosphor-icons/react";
 import { WorkbenchShell } from "@/ui/layout/workbench-shell";
 import { WorkbenchStatusBar, type WorkbenchTopBarAccount } from "@/ui/layout/workbench-chrome";
-import { Badge } from "skytrack-ui/badge";
 import { Tabs } from "skytrack-ui/tabs";
 import { Toolbar, ToolbarButton, ToolbarGroup } from "skytrack-ui/toolbar";
-import type { WorldGroundCandidate, WorldRevisionParams, WorldVec3 } from "@/domain/world-management";
+import type { WorldRevisionParams, WorldVec3 } from "@/domain/world-management";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
-import type {
-  WorldCalibrationInspectorProps,
-  WorldCalibrationStep,
-  WorldTransformMode,
-} from "./world-calibration-inspector-types";
+import type { WorldCalibrationInspectorProps, WorldCalibrationStep } from "./world-calibration-inspector-types";
 import { WorldCalibrationInspector } from "./world-calibration-inspector";
 import { WorldCalibrationLeftRail } from "./world-calibration-left-rail";
 import { WorldEditorViewport } from "./world-editor-viewport";
@@ -29,14 +24,10 @@ export function WorldCalibrationWorkbench({
   saved,
   saving,
   saveError,
-  candidates,
-  detecting,
-  detectError,
   scalePoints,
   scalePointTarget,
   realDistance,
   manualScaleFactor,
-  transformMode,
   inspectorOpen,
   inspectorWidth,
   layer,
@@ -55,12 +46,9 @@ export function WorldCalibrationWorkbench({
   onUndo,
   onRedo,
   onChange,
-  onDetect,
-  onSelectCandidate,
   onPickScalePoint,
   onRealDistanceChange,
   onManualScaleFactorChange,
-  onTransformModeChange,
   onCopyPath,
   onOpenFolder,
   onOpenMission,
@@ -85,14 +73,10 @@ export function WorldCalibrationWorkbench({
   saved: boolean;
   saving: boolean;
   saveError: string;
-  candidates: WorldGroundCandidate[];
-  detecting: boolean;
-  detectError: string;
   scalePoints: WorldVec3[];
   scalePointTarget: 0 | 1;
   realDistance: number;
   manualScaleFactor: boolean;
-  transformMode: WorldTransformMode;
   inspectorOpen: boolean;
   inspectorWidth: number;
   layer: "visual" | "collision";
@@ -111,12 +95,9 @@ export function WorldCalibrationWorkbench({
   onUndo: () => void;
   onRedo: () => void;
   onChange: (params: WorldRevisionParams) => void;
-  onDetect: () => void;
-  onSelectCandidate: (candidate: WorldGroundCandidate) => void;
   onPickScalePoint: (index: 0 | 1) => void;
   onRealDistanceChange: (value: number) => void;
   onManualScaleFactorChange: (value: number) => void;
-  onTransformModeChange: (mode: WorldTransformMode) => void;
   onCopyPath: () => void;
   onOpenFolder: () => void;
   onOpenMission?: (mission: WorldCalibrationInspectorProps["missions"][number]) => void;
@@ -138,23 +119,16 @@ export function WorldCalibrationWorkbench({
     baseline,
     revisions: world.revisions ?? [],
     missions,
-    candidates,
-    detecting,
-    detectError,
     collision: params.spawnHasCollision && !badSpawn,
     scalePoints,
     scalePointTarget,
     realDistance,
     manualScaleFactor,
-    transformMode,
     onChange,
     onStep,
-    onDetect,
-    onSelectCandidate,
     onPickScalePoint,
     onRealDistanceChange,
     onManualScaleFactorChange,
-    onTransformModeChange,
     onOpenRevision,
     onCopyPath,
     onOpenFolder,
@@ -232,10 +206,8 @@ export function WorldCalibrationWorkbench({
           mode="edit"
           step={step}
           fillViewport
-          transformMode={transformMode}
           collision={layer === "collision"}
           scalePoints={scalePoints}
-          groundCandidates={candidates}
           appliedBasemapGeo={appliedBasemapGeo}
           onGroundTransform={onGroundTransform}
           onSpawn={onSpawn}
@@ -260,13 +232,6 @@ export function WorldCalibrationWorkbench({
       gestureItemGap="sm"
       onTogglePanel={onToggleInspector}
       onOpenShortcuts={onShortcuts}
-      gestureHint={
-        step === "ground" ? (
-          <span className="flex flex-row gap-2 items-center border-l border-border pl-3">
-            <Badge count="W" variant="subtle" /> Move · <Badge count="E" variant="subtle" /> Rotate
-          </span>
-        ) : null
-      }
       rightContent={
         <div className="flex flex-[0_0_auto] items-center gap-1" data-testid="ms-status-actions">
           <Button

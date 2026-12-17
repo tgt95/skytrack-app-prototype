@@ -8,7 +8,7 @@ import { WorldCalibrationOverviewPanel } from "./world-calibration-overview-pane
 import { WorldCalibrationScalePanel } from "./world-calibration-scale-panel";
 import { WorldCalibrationSpawnPanel } from "./world-calibration-spawn-panel";
 
-export type { WorldCalibrationStep, WorldTransformMode } from "./world-calibration-inspector-types";
+export type { WorldCalibrationStep } from "./world-calibration-inspector-types";
 export type { WorldCalibrationInspectorProps } from "./world-calibration-inspector-types";
 
 const STEP_LABELS: Record<WorldCalibrationStep, string> = {
@@ -69,7 +69,7 @@ export function WorldCalibrationInspector(props: WorldCalibrationInspectorProps)
             disabled={!stepDiffers(step, params, baseline)}
             onClick={() => {
               onChange(resetStep(step, params, baseline));
-              if (step === "scale") onResetScale();
+              if (step === "scale" || step === "location") onResetScale();
             }}
             data-testid="world-inspector-reset"
           >
@@ -89,7 +89,7 @@ function stepDescription(step: WorldCalibrationStep) {
     overview: "World metadata and active calibration.",
     ground: "Align terrain elevation, tilt, and local axes.",
     scale: "Measure known landmarks to calibrate real-world scale.",
-    location: "Set the geographic origin and align true north.",
+    location: "Set geographic origin, true north, and uniform scale.",
     spawn: "Place the default takeoff position on the World surface.",
   }[step];
 }
@@ -108,7 +108,6 @@ function resetStep(
       groundRollDeg: baseline.groundRollDeg,
       groundTiltDeg: baseline.groundTiltDeg,
       groundYawDeg: baseline.groundYawDeg,
-      selectedCandidateId: baseline.selectedCandidateId,
     };
   if (step === "scale")
     return {
@@ -117,7 +116,7 @@ function resetStep(
       scalePointsM: baseline.scalePointsM,
       scaleRealDistanceM: baseline.scaleRealDistanceM,
     };
-  if (step === "location") return { ...current, geo: baseline.geo };
+  if (step === "location") return { ...current, geo: baseline.geo, scale: baseline.scale };
   if (step === "spawn") return { ...current, spawnM: baseline.spawnM, spawnHasCollision: baseline.spawnHasCollision };
   return current;
 }
@@ -128,22 +127,17 @@ function stepDiffers(
   baseline: WorldCalibrationInspectorProps["baseline"],
 ) {
   if (step === "ground")
-    return [
-      "groundOffsetX",
-      "groundOffsetY",
-      "groundOffsetZ",
-      "groundRollDeg",
-      "groundTiltDeg",
-      "groundYawDeg",
-      "selectedCandidateId",
-    ].some((key) => params[key as keyof typeof params] !== baseline[key as keyof typeof baseline]);
+    return ["groundOffsetX", "groundOffsetY", "groundOffsetZ", "groundRollDeg", "groundTiltDeg", "groundYawDeg"].some(
+      (key) => params[key as keyof typeof params] !== baseline[key as keyof typeof baseline],
+    );
   if (step === "scale")
     return (
       params.scale !== baseline.scale ||
       params.scaleRealDistanceM !== baseline.scaleRealDistanceM ||
       JSON.stringify(params.scalePointsM) !== JSON.stringify(baseline.scalePointsM)
     );
-  if (step === "location") return JSON.stringify(params.geo) !== JSON.stringify(baseline.geo);
+  if (step === "location")
+    return JSON.stringify(params.geo) !== JSON.stringify(baseline.geo) || params.scale !== baseline.scale;
   if (step === "spawn")
     return (
       JSON.stringify(params.spawnM) !== JSON.stringify(baseline.spawnM) ||

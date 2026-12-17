@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChartBarIcon, ClockCounterClockwiseIcon, CubeIcon } from "@phosphor-icons/react";
+import { ChartBarIcon, ClockCounterClockwiseIcon, ListBulletsIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import { Tabs, TabsList, TabsTab } from "skytrack-ui/tabs";
 import { Toolbar, ToolbarButton, ToolbarGroup } from "skytrack-ui/toolbar";
@@ -27,7 +27,7 @@ import { WorldDetailInspector, type WorldDetailSection } from "./world-detail-in
 import { WorldWorkbenchStatusBar } from "./world-workbench-status-bar";
 
 const SECTIONS = [
-  { id: "overview", label: "Overview", icon: CubeIcon },
+  { id: "overview", label: "Overview", icon: ListBulletsIcon },
   { id: "revisions", label: "Revisions", icon: ClockCounterClockwiseIcon },
   { id: "reports", label: "Reports", icon: ChartBarIcon },
 ] as const;

@@ -1,53 +1,29 @@
-/* world-editor-viewport-gizmo.ts — configures TransformControls to match DJI FlightHub 2 Move & Rotate behavior.
-   - Local-space 0.55-size gizmo with DJI X/Y/Z axis palette (#d9263c, #7cc21a, #2fbdb7).
-   - Hover/drag on any axis brightens that axis in its own bright glow color + shows a crisp 2.5px long axis line.
-   - Rotate drag isolates the active ring, hides its arrow, and renders a start spoke + cursor-tracking guide line
-     with true angular ring rotation. */
+/* world-editor-viewport-gizmo.ts — unified DJI-style Move & Rotate gizmo with shaded 3D handles.
+   - Arrows (X/Y/Z) translate along their axis; Rings (X/Y/Z) rotate around their axis in one unified gizmo.
+   - Hovering an arrow highlights only that arrow + axis line; hovering a ring highlights only that ring + ticks + axis line.
+   - Rotate drag isolates the active ring and renders start/cursor spokes with circular angle tracking. */
 
 import * as THREE from "three";
-import { Line2 } from "three/examples/jsm/lines/Line2.js";
-import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
-import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { TransformControls, TransformControlsGizmo } from "three/examples/jsm/controls/TransformControls.js";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import {
+  AXIS_HOVER_COLOR,
+  AXIS_NAMES,
+  RING_ROTATIONS,
+  applyShadedColorState,
+  buildRingGeometry,
+  configureDjiRingEntry,
+  createArrowPickerMesh,
+  createAxisGuideLine,
+  createDjiArrowEntry,
+  createOutlineMaterial,
+  createSimpleLine,
+  disposeHandleSet,
+  type AxisName,
+  type DjiHandleMeshSet,
+  type DjiRingMeshSet,
+} from "./world-editor-viewport-gizmo-meshes";
 
-const AXIS_NAMES = ["X", "Y", "Z"] as const;
-type AxisName = (typeof AXIS_NAMES)[number];
-
-const AXIS_BASE_HEX: Record<AxisName, number> = {
-  X: 0xd9263c,
-  Y: 0x7cc21a,
-  Z: 0x2fbdb7,
-};
-
-const WHITE = new THREE.Color(0xffffff);
-const AXIS_HOVER_COLOR: Record<AxisName, THREE.Color> = {
-  X: new THREE.Color(AXIS_BASE_HEX.X).lerp(WHITE, 0.48),
-  Y: new THREE.Color(AXIS_BASE_HEX.Y).lerp(WHITE, 0.48),
-  Z: new THREE.Color(AXIS_BASE_HEX.Z).lerp(WHITE, 0.48),
-};
-
-const setAxisUnit = (axis: AxisName, out: THREE.Vector3) =>
-  out.set(axis === "X" ? 1 : 0, axis === "Y" ? 1 : 0, axis === "Z" ? 1 : 0);
-
-type RotationHandleEntry = {
-  name: AxisName;
-  handle: THREE.Mesh;
-  arrow: THREE.Mesh;
-  idleGeometry: THREE.BufferGeometry;
-  hoverGeometry: THREE.BufferGeometry;
-  ticks: THREE.Mesh;
-  baseColor: THREE.Color;
-  hoverColor: THREE.Color;
-};
-
-type TranslateHandleEntry = {
-  name: AxisName;
-  mesh: THREE.Mesh;
-  baseColor: THREE.Color;
-  hoverColor: THREE.Color;
-};
-
+type GizmoRuntime = TransformControlsGizmo & { mode: "translate" | "rotate" | "scale"; axis: string | null };
 type RotateDragState = {
   axis: AxisName;
   worldPos: THREE.Vector3;
@@ -59,22 +35,9 @@ type RotateDragState = {
   ringRadius: number;
 };
 
-function createLine(color: number, opacity = 1): THREE.Line {
-  const geometry = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
-  const material = new THREE.LineBasicMaterial({
-    color,
-    depthTest: false,
-    depthWrite: false,
-    toneMapped: false,
-    transparent: opacity < 1,
-    opacity,
-  });
-  const line = new THREE.Line(geometry, material);
-  line.visible = false;
-  line.renderOrder = 999;
-  line.frustumCulled = false;
-  return line;
-}
+const tmpCross = new THREE.Vector3();
+const setAxisUnit = (axis: AxisName, out: THREE.Vector3) =>
+  out.set(axis === "X" ? 1 : 0, axis === "Y" ? 1 : 0, axis === "Z" ? 1 : 0);
 
 function updateLinePoints(line: THREE.Line, a: THREE.Vector3, b: THREE.Vector3) {
   const pos = line.geometry.getAttribute("position") as THREE.BufferAttribute;
@@ -82,8 +45,6 @@ function updateLinePoints(line: THREE.Line, a: THREE.Vector3, b: THREE.Vector3) 
   pos.setXYZ(1, b.x, b.y, b.z);
   pos.needsUpdate = true;
 }
-
-const tmpCross = new THREE.Vector3();
 
 function applyDragRotationStep(
   state: RotateDragState,
@@ -109,7 +70,6 @@ function applyDragRotationStep(
 export function installDjiGizmoBehavior(controls: TransformControls, onRenderNeeded?: () => void): () => void {
   controls.setSpace("local");
   controls.setSize(0.55);
-  controls.setColors(AXIS_BASE_HEX.X, AXIS_BASE_HEX.Y, AXIS_BASE_HEX.Z, 0xffff00);
   controls.showE = false;
   controls.showXYZE = false;
 
@@ -119,31 +79,7 @@ export function installDjiGizmoBehavior(controls: TransformControls, onRenderNee
   );
   if (!gizmo) return () => {};
 
-  const removedTranslateObjects: { parent: THREE.Object3D; child: THREE.Object3D }[] = [];
-  const stripNegativeCones = (group: THREE.Object3D | undefined) => {
-    if (!group) return;
-    for (const child of group.children.slice()) {
-      if (child.position.x < -0.1 || child.position.y < -0.1 || child.position.z < -0.1) {
-        group.remove(child);
-        removedTranslateObjects.push({ parent: group, child });
-      }
-    }
-  };
-  stripNegativeCones(gizmo.gizmo.translate);
-  stripNegativeCones(gizmo.picker.translate);
-
-  const translateHandles: TranslateHandleEntry[] = [];
-  gizmo.gizmo.translate.children.forEach((child) => {
-    if (!(child instanceof THREE.Mesh) || !AXIS_NAMES.includes(child.name as AxisName)) return;
-    const name = child.name as AxisName;
-    translateHandles.push({
-      name,
-      mesh: child,
-      baseColor: new THREE.Color(AXIS_BASE_HEX[name]),
-      hoverColor: AXIS_HOVER_COLOR[name],
-    });
-  });
-
+  const outlineMaterial = createOutlineMaterial();
   const tickMaterial = new THREE.MeshBasicMaterial({
     color: 0xe6e6e6,
     depthTest: false,
@@ -154,88 +90,50 @@ export function installDjiGizmoBehavior(controls: TransformControls, onRenderNee
     opacity: 0.9,
   });
 
-  const axisRotations: Record<AxisName, THREE.Matrix4> = {
-    X: new THREE.Matrix4().makeRotationZ(-Math.PI / 2),
-    Y: new THREE.Matrix4(),
-    Z: new THREE.Matrix4().makeRotationX(Math.PI / 2),
-  };
-  const ringRotations: Record<AxisName, THREE.Matrix4> = {
-    X: new THREE.Matrix4().makeRotationY(Math.PI / 2),
-    Y: new THREE.Matrix4().makeRotationX(Math.PI / 2),
-    Z: new THREE.Matrix4(),
-  };
+  const savedTranslateChildren = gizmo.gizmo.translate.children.slice();
+  const savedTranslatePickers = gizmo.picker.translate.children.slice();
+  const savedRotatePickers: { mesh: THREE.Mesh; geometry: THREE.BufferGeometry }[] = [];
 
-  const rotationHandles: RotationHandleEntry[] = [];
+  gizmo.gizmo.translate.clear();
+  gizmo.picker.translate.clear();
+
+  const arrowEntries: DjiHandleMeshSet[] = [];
+  const translatePickerMeshes: THREE.Mesh[] = [];
+  for (const axis of AXIS_NAMES) {
+    const entry = createDjiArrowEntry(axis, outlineMaterial);
+    if (!entry) continue;
+    gizmo.gizmo.translate.add(entry.mesh);
+    arrowEntries.push(entry);
+
+    const picker = createArrowPickerMesh(axis);
+    translatePickerMeshes.push(picker);
+    gizmo.picker.translate.add(picker);
+  }
+
+  const ringEntries: DjiRingMeshSet[] = [];
   gizmo.gizmo.rotate.children.forEach((child) => {
     if (!(child instanceof THREE.Mesh) || !AXIS_NAMES.includes(child.name as AxisName)) return;
-    const axisName = child.name as AxisName;
-    const axisRotation = axisRotations[axisName];
-    const ringRotation = ringRotations[axisName];
+    const entry = configureDjiRingEntry(child, child.name as AxisName, outlineMaterial, tickMaterial);
+    if (entry) ringEntries.push(entry);
+  });
 
-    const buildRing = (tube: number) => new THREE.TorusGeometry(0.5, tube, 8, 96).applyMatrix4(ringRotation);
-    const shaft = new THREE.CylinderGeometry(0.014, 0.014, 0.62, 8).translate(0, 0.31, 0);
-    const head = new THREE.ConeGeometry(0.048, 0.13, 12).translate(0, 0.68, 0);
-    const arrowGeometry = mergeGeometries([shaft.applyMatrix4(axisRotation), head.applyMatrix4(axisRotation)]);
-    shaft.dispose();
-    head.dispose();
-
-    const tickGeometries = Array.from({ length: 24 }, (_, i) =>
-      new THREE.BoxGeometry(0.01, 0.09, 0.01)
-        .translate(0, 0.645, 0)
-        .applyMatrix4(new THREE.Matrix4().makeRotationZ((i / 24) * Math.PI * 2))
-        .applyMatrix4(ringRotation),
-    );
-    const ticksGeometry = mergeGeometries(tickGeometries);
-    tickGeometries.forEach((g) => g.dispose());
-    if (!arrowGeometry || !ticksGeometry) {
-      arrowGeometry?.dispose();
-      ticksGeometry?.dispose();
-      return;
-    }
-    const idleGeometry = buildRing(0.012);
-    const hoverGeometry = buildRing(0.024);
-
-    const arrow = new THREE.Mesh(arrowGeometry, child.material as THREE.MeshBasicMaterial);
-    const ticks = new THREE.Mesh(ticksGeometry, tickMaterial);
-    ticks.visible = false;
-    child.add(arrow, ticks);
-
-    rotationHandles.push({
-      name: axisName,
-      handle: child,
-      arrow,
-      idleGeometry,
-      hoverGeometry,
-      ticks,
-      baseColor: new THREE.Color(AXIS_BASE_HEX[axisName]),
-      hoverColor: AXIS_HOVER_COLOR[axisName],
-    });
+  const rotatePickerMeshes: THREE.Mesh[] = [];
+  gizmo.picker.rotate.children.forEach((child) => {
+    if (!(child instanceof THREE.Mesh) || !AXIS_NAMES.includes(child.name as AxisName)) return;
+    savedRotatePickers.push({ mesh: child, geometry: child.geometry });
+    child.geometry = buildRingGeometry(RING_ROTATIONS[child.name as AxisName], 0.058);
+    rotatePickerMeshes.push(child);
   });
 
   const guideGroup = new THREE.Group();
-  const startLine = createLine(0xf2e879, 0.9);
-  const cursorLine = createLine(0xffffff, 0.95);
-  const axisLineGeometry = new LineGeometry();
-  axisLineGeometry.setPositions([0, 0, -600, 0, 0, 600]);
-  const axisLineMaterial = new LineMaterial({
-    color: AXIS_HOVER_COLOR.Z.getHex(),
-    linewidth: 2.5,
-    transparent: true,
-    opacity: 0.92,
-    depthTest: false,
-    depthWrite: false,
-    toneMapped: false,
-  });
-  const axisGuideLine = new Line2(axisLineGeometry, axisLineMaterial);
-  axisGuideLine.visible = false;
-  axisGuideLine.renderOrder = 998;
-  axisGuideLine.frustumCulled = false;
-
-  guideGroup.add(axisGuideLine, startLine, cursorLine);
+  const startLine = createSimpleLine(0xf2e879, 0.9);
+  const cursorLine = createSimpleLine(0xffffff, 0.95);
+  const axisGuide = createAxisGuideLine();
+  guideGroup.add(axisGuide.line, startLine, cursorLine);
   helperRoot.add(guideGroup);
 
+  const hoverRaycaster = new THREE.Raycaster();
   const pointerNdc = new THREE.Vector2();
-  const raycaster = new THREE.Raycaster();
   const plane = new THREE.Plane();
   const hitPoint = new THREE.Vector3();
   const tmpVec = new THREE.Vector3();
@@ -246,15 +144,15 @@ export function installDjiGizmoBehavior(controls: TransformControls, onRenderNee
   let applyingCircularAngle = false;
 
   const projectCursorToRingPlane = (worldPos: THREE.Vector3, worldNormal: THREE.Vector3, out: THREE.Vector3) => {
-    raycaster.setFromCamera(pointerNdc, controls.camera);
-    const dot = Math.abs(raycaster.ray.direction.dot(worldNormal));
+    hoverRaycaster.setFromCamera(pointerNdc, controls.camera);
+    const dot = Math.abs(hoverRaycaster.ray.direction.dot(worldNormal));
     if (dot > 0.12) {
       plane.setFromNormalAndCoplanarPoint(worldNormal, worldPos);
-      if (raycaster.ray.intersectPlane(plane, out)) return dot;
+      if (hoverRaycaster.ray.intersectPlane(plane, out)) return dot;
     }
     controls.camera.getWorldDirection(eyeDir);
     plane.setFromNormalAndCoplanarPoint(eyeDir, worldPos);
-    raycaster.ray.intersectPlane(plane, out);
+    hoverRaycaster.ray.intersectPlane(plane, out);
     return dot;
   };
 
@@ -271,10 +169,9 @@ export function installDjiGizmoBehavior(controls: TransformControls, onRenderNee
 
   const syncGuideLines = () => {
     const domElement = controls.domElement;
-    if (domElement) {
-      axisLineMaterial.resolution.set(domElement.clientWidth || 1, domElement.clientHeight || 1);
-    }
-    axisGuideLine.visible = false;
+    if (domElement) axisGuide.material.resolution.set(domElement.clientWidth || 1, domElement.clientHeight || 1);
+
+    axisGuide.line.visible = false;
     const activeAxis = AXIS_NAMES.includes(controls.axis as AxisName) ? (controls.axis as AxisName) : null;
     if (activeAxis && controls.object && (controls.mode === "rotate" || controls.mode === "translate")) {
       controls.object.getWorldPosition(tmpVec);
@@ -285,7 +182,7 @@ export function installDjiGizmoBehavior(controls: TransformControls, onRenderNee
       controls.camera.getWorldPosition(eyeDir).sub(tmpVec).normalize();
       if (Math.abs(tmpVecB.dot(eyeDir)) <= 0.9) {
         const s = 600;
-        axisLineGeometry.setPositions([
+        axisGuide.geometry.setPositions([
           tmpVec.x - tmpVecB.x * s,
           tmpVec.y - tmpVecB.y * s,
           tmpVec.z - tmpVecB.z * s,
@@ -293,8 +190,8 @@ export function installDjiGizmoBehavior(controls: TransformControls, onRenderNee
           tmpVec.y + tmpVecB.y * s,
           tmpVec.z + tmpVecB.z * s,
         ]);
-        axisLineMaterial.color.copy(AXIS_HOVER_COLOR[activeAxis]);
-        axisGuideLine.visible = true;
+        axisGuide.material.color.copy(AXIS_HOVER_COLOR[activeAxis]);
+        axisGuide.line.visible = true;
       }
     }
 
@@ -303,13 +200,37 @@ export function installDjiGizmoBehavior(controls: TransformControls, onRenderNee
       cursorLine.visible = false;
       return;
     }
-    const entry = rotationHandles.find((item) => item.name === dragState?.axis);
-    const radius = entry ? Math.max(entry.handle.scale.x * 0.5, 0.05) : dragState.ringRadius;
+    const entry = ringEntries.find((item) => item.name === dragState?.axis);
+    const radius = entry ? Math.max(entry.mesh.scale.x * 0.5, 0.05) : dragState.ringRadius;
     tmpVec.copy(dragState.worldPos).addScaledVector(dragState.startDir, radius);
     updateLinePoints(startLine, dragState.worldPos, tmpVec);
     updateLinePoints(cursorLine, dragState.worldPos, dragState.curPoint);
     startLine.visible = true;
     cursorLine.visible = true;
+  };
+
+  const originalPointerHover = controls.pointerHover.bind(controls);
+  controls.pointerHover = (pointer: Parameters<TransformControls["pointerHover"]>[0]) => {
+    if (!controls.object || controls.dragging) return;
+    if (pointer !== null) hoverRaycaster.setFromCamera(pointer as unknown as THREE.Vector2, controls.camera);
+    const translateHit = hoverRaycaster.intersectObjects(translatePickerMeshes, false).find((h) => h.object.visible);
+    const rotateHit = hoverRaycaster.intersectObjects(rotatePickerMeshes, false).find((h) => h.object.visible);
+
+    let nextMode: "translate" | "rotate" = controls.mode === "rotate" ? "rotate" : "translate";
+    let nextAxis: AxisName | null = null;
+    if (translateHit && (!rotateHit || translateHit.distance <= rotateHit.distance + 0.02)) {
+      nextMode = "translate";
+      nextAxis = translateHit.object.name as AxisName;
+    } else if (rotateHit) {
+      nextMode = "rotate";
+      nextAxis = rotateHit.object.name as AxisName;
+    }
+
+    const changed = controls.mode !== nextMode || controls.axis !== nextAxis;
+    if (controls.mode !== nextMode) controls.mode = nextMode;
+    if (controls.axis !== nextAxis) controls.axis = nextAxis;
+    if (controls.domElement) controls.domElement.style.cursor = nextAxis ? "pointer" : "";
+    if (changed) helperRoot.updateMatrixWorld(true);
   };
 
   const onPointerMove = (event: Event) => {
@@ -324,10 +245,7 @@ export function installDjiGizmoBehavior(controls: TransformControls, onRenderNee
     onRenderNeeded?.();
   };
 
-  const onPointerDown = (event: Event) => {
-    updatePointerNdc(event as PointerEvent);
-  };
-
+  const onPointerDown = (event: Event) => updatePointerNdc(event as PointerEvent);
   controls.domElement?.addEventListener("pointerdown", onPointerDown);
   controls.domElement?.addEventListener("pointermove", onPointerMove);
 
@@ -351,8 +269,8 @@ export function installDjiGizmoBehavior(controls: TransformControls, onRenderNee
       .clone()
       .applyQuaternion(controls.space === "local" ? worldQuat : new THREE.Quaternion())
       .normalize();
-    const entry = rotationHandles.find((item) => item.name === axis);
-    const ringRadius = entry ? Math.max(entry.handle.scale.x * 0.5, 0.05) : 1;
+    const entry = ringEntries.find((item) => item.name === axis);
+    const ringRadius = entry ? Math.max(entry.mesh.scale.x * 0.5, 0.05) : 1;
     projectCursorToRingPlane(worldPos, worldNormal, hitPoint);
     const startDir = hitPoint.clone().sub(worldPos);
     if (startDir.lengthSq() < 1e-6) startDir.set(axis === "X" ? 0 : 1, axis === "X" ? 1 : 0, 0);
@@ -370,9 +288,8 @@ export function installDjiGizmoBehavior(controls: TransformControls, onRenderNee
   };
 
   const onObjectChange = () => {
-    if (applyingCircularAngle || !dragState || !controls.dragging || controls.mode !== "rotate" || !controls.object) {
+    if (applyingCircularAngle || !dragState || !controls.dragging || controls.mode !== "rotate" || !controls.object)
       return;
-    }
     const dot = projectCursorToRingPlane(dragState.worldPos, dragState.worldNormal, hitPoint);
     dragState.curPoint.copy(hitPoint);
     syncGuideLines();
@@ -384,65 +301,80 @@ export function installDjiGizmoBehavior(controls: TransformControls, onRenderNee
 
   const applyDjiStyle = () => {
     gizmo.helper.rotate.visible = false;
-    for (const helperChild of gizmo.helper.translate.children) {
-      if (helperChild.name === "X" || helperChild.name === "Y" || helperChild.name === "Z") {
-        helperChild.visible = false;
-      }
+    gizmo.helper.translate.visible = false;
+    const activeAxis = AXIS_NAMES.includes(controls.axis as AxisName) ? (controls.axis as AxisName) : null;
+    const isMoveActive = controls.mode === "translate" && activeAxis !== null;
+    const isRotateActive = controls.mode === "rotate" && activeAxis !== null;
+    const isolatingRotate = controls.dragging && isRotateActive;
+
+    gizmo.gizmo.translate.visible = !isolatingRotate;
+    gizmo.gizmo.rotate.visible = true;
+
+    for (const entry of arrowEntries) {
+      applyShadedColorState(entry, isMoveActive && activeAxis === entry.name);
     }
-    for (const { name, mesh, baseColor, hoverColor } of translateHandles) {
-      const active =
-        controls.mode === "translate" &&
-        Boolean(controls.axis) &&
-        controls.axis !== "XYZ" &&
-        (controls.axis === name || controls.axis?.includes(name) === true);
-      const material = mesh.material as THREE.MeshBasicMaterial;
-      material.color.copy(active ? hoverColor : baseColor);
-      material.opacity = 1;
-      if (active) mesh.scale.multiplyScalar(1.16);
-    }
-    const isolatingRotate = controls.mode === "rotate" && controls.dragging && Boolean(controls.axis);
-    for (const { name, handle, arrow, idleGeometry, hoverGeometry, ticks, baseColor, hoverColor } of rotationHandles) {
-      const active = controls.mode === "rotate" && controls.axis === name;
-      handle.visible = !isolatingRotate || active;
-      handle.geometry = active ? hoverGeometry : idleGeometry;
-      arrow.visible = !isolatingRotate;
-      ticks.visible = active;
-      const material = handle.material as THREE.MeshBasicMaterial;
-      material.color.copy(active ? hoverColor : baseColor);
-      material.opacity = 1;
+    for (const entry of ringEntries) {
+      const active = isRotateActive && activeAxis === entry.name;
+      entry.mesh.visible = !isolatingRotate || active;
+      entry.ticks.visible = active;
+      applyShadedColorState(entry, active);
     }
     syncGuideLines();
   };
 
+  const gizmoState = gizmo as unknown as GizmoRuntime;
   const originalUpdateMatrixWorld = gizmo.updateMatrixWorld.bind(gizmo);
   gizmo.updateMatrixWorld = (force?: boolean) => {
+    const savedMode = gizmoState.mode;
+    const savedAxis = gizmoState.axis;
+    gizmoState.mode = "translate";
+    gizmoState.axis = savedMode === "translate" ? savedAxis : null;
     originalUpdateMatrixWorld(force);
+    gizmoState.mode = "rotate";
+    gizmoState.axis = savedMode === "rotate" ? savedAxis : null;
+    originalUpdateMatrixWorld(force);
+    gizmoState.mode = savedMode;
+    gizmoState.axis = savedAxis;
     applyDjiStyle();
   };
 
   return () => {
+    controls.pointerHover = originalPointerHover;
     gizmo.updateMatrixWorld = originalUpdateMatrixWorld;
+    if (controls.domElement) controls.domElement.style.cursor = "";
     controls.domElement?.removeEventListener("pointerdown", onPointerDown);
     controls.domElement?.removeEventListener("pointermove", onPointerMove);
     controls.removeEventListener("dragging-changed", onDraggingChanged);
     controls.removeEventListener("objectChange", onObjectChange);
     helperRoot.remove(guideGroup);
-    axisLineGeometry.dispose();
-    axisLineMaterial.dispose();
+    axisGuide.geometry.dispose();
+    axisGuide.material.dispose();
     startLine.geometry.dispose();
     (startLine.material as THREE.Material).dispose();
     cursorLine.geometry.dispose();
     (cursorLine.material as THREE.Material).dispose();
-    for (const { parent, child } of removedTranslateObjects) parent.add(child);
-    for (const { handle, arrow, idleGeometry, hoverGeometry, ticks } of rotationHandles) {
-      handle.geometry = idleGeometry;
-      handle.visible = true;
-      handle.remove(arrow, ticks);
-      arrow.geometry.dispose();
-      ticks.geometry.dispose();
-      idleGeometry.dispose();
-      hoverGeometry.dispose();
-    }
+    gizmo.gizmo.translate.clear();
+    savedTranslateChildren.forEach((child) => gizmo.gizmo.translate.add(child));
+    gizmo.picker.translate.clear();
+    savedTranslatePickers.forEach((child) => gizmo.picker.translate.add(child));
+    translatePickerMeshes.forEach((m) => {
+      m.geometry.dispose();
+      (m.material as THREE.Material).dispose();
+    });
+    arrowEntries.forEach(disposeHandleSet);
+    savedRotatePickers.forEach(({ mesh, geometry }) => {
+      mesh.geometry.dispose();
+      mesh.geometry = geometry;
+    });
+    ringEntries.forEach((entry) => {
+      entry.mesh.visible = true;
+      entry.mesh.material = entry.originalMaterial;
+      entry.mesh.geometry = entry.originalGeometry;
+      entry.mesh.remove(entry.outline, entry.ticks);
+      entry.ticks.geometry.dispose();
+      disposeHandleSet(entry);
+    });
+    outlineMaterial.dispose();
     tickMaterial.dispose();
   };
 }

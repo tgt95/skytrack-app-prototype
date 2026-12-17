@@ -273,23 +273,16 @@ test("WorldCalibrationOverviewPanel displays shared status, source sync icon, op
       baseline: params,
       revisions: [],
       missions: [{ id: "m-1", name: "Roof Flight", project: "Inspection", projectId: "p-1" }],
-      candidates: [],
-      detecting: false,
-      detectError: "",
       collision: true,
       scalePoints: [],
       scalePointTarget: 0,
       realDistance: 10,
       manualScaleFactor: false,
-      transformMode: "translate",
       onChange: () => {},
       onStep: () => {},
-      onDetect: () => {},
-      onSelectCandidate: () => {},
       onPickScalePoint: () => {},
       onRealDistanceChange: () => {},
       onManualScaleFactorChange: () => {},
-      onTransformModeChange: () => {},
       onOpenRevision: () => {},
       onCopyPath: () => {},
       onOpenFolder: () => {},
@@ -463,23 +456,16 @@ test("WorldCalibrationTopNavigation and WorldSyncDialog unify workspace sync UX"
       baseline: railParams,
       revisions: [],
       missions: [],
-      candidates: [],
-      detecting: false,
-      detectError: "",
       collision: true,
       scalePoints: [],
       scalePointTarget: 0,
       realDistance: 10,
       manualScaleFactor: false,
-      transformMode: "translate",
       onChange: () => {},
       onStep: () => {},
-      onDetect: () => {},
-      onSelectCandidate: () => {},
       onPickScalePoint: () => {},
       onRealDistanceChange: () => {},
       onManualScaleFactorChange: () => {},
-      onTransformModeChange: () => {},
       onOpenRevision: () => {},
       onCopyPath: () => {},
       onOpenFolder: () => {},
@@ -493,6 +479,8 @@ test("WorldCalibrationTopNavigation and WorldSyncDialog unify workspace sync UX"
   );
   assert.match(locationMarkup, /Locate on 2D map/);
   assert.match(locationMarkup, /data-testid="world-origin-map-toggle"/);
+  assert.match(locationMarkup, /Scale factor/);
+  assert.match(locationMarkup, /Uniform scale factor/);
 
   const mapPickerMarkup = renderToStaticMarkup(
     React.createElement(WorldOriginMapPicker, {

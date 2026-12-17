@@ -9,12 +9,18 @@ import { WorldOriginMapPicker } from "./world-origin-map-picker";
 export function WorldCalibrationLocationPanel({
   params,
   onChange,
+  onManualScaleFactorChange,
   appliedBasemapGeo,
   onApplyBasemap,
 }: WorldCalibrationInspectorProps) {
   const [mapPickerOpen, setMapPickerOpen] = useState(false);
   const geo = params.geo ?? { lat: 0, lon: 0, altM: 0, northDeg: 0 };
   const setGeo = (key: keyof typeof geo, value: number) => onChange({ ...params, geo: { ...geo, [key]: value } });
+  const scaled = {
+    x: params.bboxM.x * params.scale,
+    y: params.bboxM.y * params.scale,
+    z: params.bboxM.z * params.scale,
+  };
   return (
     <div className="flex flex-col gap-0">
       <InspectorGroup title="World origin">
@@ -68,6 +74,30 @@ export function WorldCalibrationLocationPanel({
         <p className="m-0 text-sm text-muted-foreground">
           Rotates the 3D World around vertical axis to align true north.
         </p>
+      </InspectorGroup>
+      <InspectorGroup title="Scale factor">
+        <NumericField
+          label="Uniform scale factor"
+          value={params.scale}
+          step="0.0001"
+          onChange={onManualScaleFactorChange}
+        />
+        <RangeField
+          label="Scale"
+          value={params.scale}
+          min={0.1}
+          max={2}
+          step={0.001}
+          unit="×"
+          onChange={onManualScaleFactorChange}
+        />
+        <p className="m-0 text-xs text-muted-foreground">Applied uniformly to X, Y, Z axes for matching the 2D map.</p>
+        <div className="flex items-center justify-between border-t border-border pt-3 text-sm">
+          <span>Scaled bounds</span>
+          <strong>
+            {scaled.x.toFixed(1)} × {scaled.y.toFixed(1)} × {scaled.z.toFixed(1)} m
+          </strong>
+        </div>
       </InspectorGroup>
       {!params.geo ? (
         <Alert variant="warning">

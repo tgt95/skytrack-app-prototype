@@ -209,7 +209,6 @@ export function WorldEditPage({
           params={params}
           step={step}
           scalePoints={scalePoints}
-          groundCandidates={candidates}
           onSpawn={(point, hit) =>
             change({
               ...params,

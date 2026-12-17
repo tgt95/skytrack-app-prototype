@@ -2,24 +2,24 @@ import {
   AirplaneTakeoffIcon,
   ArrowUUpLeftIcon,
   ArrowUUpRightIcon,
-  BoundingBoxIcon,
   ChartLineUpIcon,
-  CubeIcon,
+  ListBulletsIcon,
   MapPinIcon,
 } from "@phosphor-icons/react";
 import { TabsList, TabsTab } from "skytrack-ui/tabs";
 import { Toolbar, ToolbarButton } from "skytrack-ui/toolbar";
 import type { WorldRevisionParams } from "@/domain/world-management";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
+import { StackGridIcon } from "@/ui/components/custom-icons";
 import { WorkbenchLeftRail } from "@/ui/layout/workbench-chrome";
 import type { WorldCalibrationStep } from "./world-calibration-inspector-types";
 import { isWorldCalibrationStepDirty } from "./world-calibration-workspace-utils";
 
 const RAIL = [
-  { id: "overview", label: "Overview", icon: CubeIcon },
-  { id: "ground", label: "Ground", icon: BoundingBoxIcon },
-  { id: "scale", label: "Scale", icon: ChartLineUpIcon },
+  { id: "overview", label: "Overview", icon: ListBulletsIcon },
+  { id: "ground", label: "Ground", icon: StackGridIcon },
   { id: "location", label: "Location", icon: MapPinIcon },
+  { id: "scale", label: "Scale", icon: ChartLineUpIcon },
   { id: "spawn", label: "Spawn", icon: AirplaneTakeoffIcon },
 ] as const;
 

@@ -5,18 +5,11 @@ import {
   createWorldEditorHistory,
   redoWorldEditorEdit,
   undoWorldEditorEdit,
-  type WorldGroundCandidate,
   type WorldRevisionParams,
   type WorldVec3,
 } from "@/domain/world-management";
-import { inspectWorldGlbBuffer } from "@/features/library/database/world-glb-inspector";
-import { loadWorldGlbModel } from "@/features/library/database/world-glb-asset-access";
 import { appendWorldRevision, resolveWorldDetails } from "@/features/library/database/world-management-store";
-import type {
-  WorldCalibrationStep,
-  WorldTransformMode,
-  WorldCalibrationWorkspaceProps,
-} from "./world-calibration-inspector-types";
+import type { WorldCalibrationStep, WorldCalibrationWorkspaceProps } from "./world-calibration-inspector-types";
 import { initialWorldCalibrationParams } from "./world-calibration-workspace-utils";
 import {
   copyWorldCalibrationPath,
@@ -54,12 +47,8 @@ export function WorldCalibrationWorkspace({
   const [scalePoints, setScalePoints] = useState<WorldVec3[]>(initial.scalePointsM ?? []);
   const [scalePointTarget, setScalePointTarget] = useState<0 | 1>(0);
   const [manualScaleFactor, setManualScaleFactor] = useState(false);
-  const [detecting, setDetecting] = useState(false);
-  const [detectError, setDetectError] = useState("");
-  const [candidates, setCandidates] = useState<WorldGroundCandidate[]>([]);
   const [layer, setLayer] = useState<"visual" | "collision">("visual");
   const [appliedBasemapGeo, setAppliedBasemapGeo] = useState<{ lat: number; lon: number } | null>(null);
-  const [transformMode, setTransformMode] = useState<WorldTransformMode>("translate");
   const [syncOpen, setSyncOpen] = useState(false);
   const [renameOpen, setRenameOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -98,15 +87,11 @@ export function WorldCalibrationWorkspace({
         event.preventDefault();
         setSaved(false);
         setHistory((current) => (event.shiftKey ? redoWorldEditorEdit(current) : undoWorldEditorEdit(current)));
-        return;
       }
-      if (step !== "ground" || event.metaKey || event.ctrlKey || event.altKey) return;
-      if (event.key.toLowerCase() === "w") setTransformMode("translate");
-      if (event.key.toLowerCase() === "e") setTransformMode("rotate");
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [step]);
+  }, []);
 
   const change = (next: WorldRevisionParams) => {
     setSaved(false);
@@ -172,53 +157,6 @@ export function WorldCalibrationWorkspace({
     setDirtyDialogOpen(false);
     setSaveError("");
     if (target) moveTo(target);
-  };
-
-  const detectGround = async () => {
-    setDetecting(true);
-    setDetectError("");
-    let found: WorldGroundCandidate[] = [];
-    try {
-      const blob = world.glbAssetId ? await loadWorldGlbModel(world.glbAssetId) : null;
-      if (blob) found = (await inspectWorldGlbBuffer(await blob.arrayBuffer(), blob.size)).groundCandidates;
-    } catch {
-      setDetectError("Ground detection used World bounds because the GLB could not be inspected.");
-    } finally {
-      setDetecting(false);
-    }
-    if (!found.length) {
-      const bbox = world.metrics?.bboxM ?? params.bboxM;
-      found = [
-        {
-          id: "ground-bounds-bottom",
-          label: "Bounding box floor",
-          pointCount: world.metrics?.triangles ?? 0,
-          quality: "partial",
-          normalYUp: { x: 0, y: 1, z: 0 },
-          offsetZ: -bbox.z / 2,
-        },
-        {
-          id: "ground-central-plane",
-          label: "Central horizontal plane",
-          pointCount: Math.max(1, Math.floor((world.metrics?.triangles ?? 0) * 0.18)),
-          quality: "ambiguous",
-          normalYUp: { x: 0, y: 1, z: 0 },
-          offsetZ: 0,
-        },
-      ];
-    }
-    setCandidates(found);
-    if (found[0]) selectCandidate(found[0]);
-  };
-
-  const selectCandidate = (candidate: WorldGroundCandidate) => {
-    const tilt = Math.atan2(-candidate.normalYUp.z, candidate.normalYUp.y) * (180 / Math.PI);
-    change({
-      ...params,
-      groundOffsetZ: -candidate.offsetZ * params.scale,
-      groundTiltDeg: tilt,
-      selectedCandidateId: candidate.id,
-    });
   };
 
   const pickScalePoint = (index: 0 | 1) => {
@@ -296,14 +234,10 @@ export function WorldCalibrationWorkspace({
     saved,
     saving,
     saveError,
-    candidates,
-    detecting,
-    detectError,
     scalePoints,
     scalePointTarget,
     realDistance,
     manualScaleFactor,
-    transformMode,
     inspectorOpen,
     inspectorWidth,
     layer,
@@ -328,12 +262,9 @@ export function WorldCalibrationWorkspace({
       setHistory(redoWorldEditorEdit(history));
     },
     onChange: change,
-    onDetect: () => void detectGround(),
-    onSelectCandidate: selectCandidate,
     onPickScalePoint: pickScalePoint,
     onRealDistanceChange: changeRealDistance,
     onManualScaleFactorChange: changeScaleFactor,
-    onTransformModeChange: setTransformMode,
     onCopyPath: copyPath,
     onOpenFolder: openFolder,
     onOpenMission,

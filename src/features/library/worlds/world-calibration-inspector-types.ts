@@ -1,9 +1,8 @@
-import type { WorldGroundCandidate, WorldRevision, WorldRevisionParams, WorldVec3 } from "@/domain/world-management";
+import type { WorldRevision, WorldRevisionParams, WorldVec3 } from "@/domain/world-management";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 import type { WorkbenchTopBarAccount } from "@/ui/layout/workbench-chrome";
 
 export type WorldCalibrationStep = "overview" | "ground" | "scale" | "location" | "spawn";
-export type WorldTransformMode = "translate" | "rotate";
 export type WorldMissionUse = { id: string; name: string; project: string; projectId: string };
 export type WorldCalibrationChange = (params: WorldRevisionParams) => void;
 
@@ -32,23 +31,16 @@ export interface WorldCalibrationInspectorProps {
   baseline: WorldRevisionParams;
   revisions: WorldRevision[];
   missions: WorldMissionUse[];
-  candidates: WorldGroundCandidate[];
-  detecting: boolean;
-  detectError: string;
   collision: boolean;
   scalePoints: WorldVec3[];
   scalePointTarget: 0 | 1;
   realDistance: number;
   manualScaleFactor: boolean;
-  transformMode: WorldTransformMode;
   onChange: WorldCalibrationChange;
   onStep: (step: WorldCalibrationStep) => void;
-  onDetect: () => void;
-  onSelectCandidate: (candidate: WorldGroundCandidate) => void;
   onPickScalePoint: (index: 0 | 1) => void;
   onRealDistanceChange: (value: number) => void;
   onManualScaleFactorChange: (value: number) => void;
-  onTransformModeChange: (mode: WorldTransformMode) => void;
   onOpenRevision: (revision: number) => void;
   onCopyPath: () => void;
   onOpenFolder: () => void;

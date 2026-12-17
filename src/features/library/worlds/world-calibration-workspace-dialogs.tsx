@@ -220,8 +220,6 @@ export function WorldCalibrationWorkspaceDialogs({
               <DialogDescription>Use these controls while editing a World.</DialogDescription>
             </DialogHeader>
             <div className="flex flex-col gap-3 p-4 text-sm">
-              <Shortcut keys="W" action="Move the World in Ground." />
-              <Shortcut keys="E" action="Rotate the World in Ground." />
               <Shortcut keys="⌘ Z / Ctrl Z" action="Undo the last calibration change." />
               <Shortcut keys="⌘ ⇧ Z / Ctrl Shift Z" action="Redo the last calibration change." />
             </div>

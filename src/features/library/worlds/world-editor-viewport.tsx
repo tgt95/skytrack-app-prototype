@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { TransformControls } from "three/examples/jsm/controls/TransformControls.js";
-import type { WorldGroundCandidate, WorldRevisionParams, WorldVec3 } from "@/domain/world-management";
+import type { WorldRevisionParams, WorldVec3 } from "@/domain/world-management";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 import {
   collisionAtLocalPoint,
@@ -29,8 +29,6 @@ import { installViewportNavigation, type ViewportNavigationController } from "./
 import { WorldEditorViewportOverlays } from "./world-editor-viewport-overlays";
 import { useMeasurementSystem } from "@/shared/measurement-units";
 
-const EMPTY_CANDIDATES: WorldGroundCandidate[] = [];
-
 export function WorldEditorViewport({
   world,
   params,
@@ -38,12 +36,10 @@ export function WorldEditorViewport({
   step = "preview",
   collision = false,
   scalePoints = [],
-  groundCandidates = EMPTY_CANDIDATES,
   appliedBasemapGeo = null,
   onSpawn,
   onPickPoint,
   onGroundTransform,
-  transformMode = "translate",
   fillViewport = false,
 }: {
   world: WorkspaceWorldRecord;
@@ -52,7 +48,6 @@ export function WorldEditorViewport({
   step?: Step;
   collision?: boolean;
   scalePoints?: WorldVec3[];
-  groundCandidates?: WorldGroundCandidate[];
   appliedBasemapGeo?: { lat: number; lon: number } | null;
   onSpawn?: (point: WorldVec3, hasCollision: boolean) => void;
   onPickPoint?: (point: WorldVec3) => void;
@@ -62,7 +57,6 @@ export function WorldEditorViewport({
       "groundOffsetX" | "groundOffsetY" | "groundOffsetZ" | "groundRollDeg" | "groundTiltDeg" | "groundYawDeg"
     >,
   ) => void;
-  transformMode?: "translate" | "rotate";
   fillViewport?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
@@ -84,10 +78,8 @@ export function WorldEditorViewport({
     step,
     collision,
     scalePoints,
-    transformMode,
     onGroundTransform,
   });
-  const candidates = useRef(groundCandidates);
   const [error, setError] = useState("");
   state.current = {
     params,
@@ -95,12 +87,10 @@ export function WorldEditorViewport({
     step,
     collision,
     scalePoints,
-    transformMode,
     onSpawn,
     onPickPoint,
     onGroundTransform,
   };
-  candidates.current = groundCandidates;
 
   // Renderer lifetime belongs to the viewport, not to editor input changes.
   useEffect(() => {
@@ -332,7 +322,6 @@ export function WorldEditorViewport({
       view,
       glbAssetId: world.glbAssetId,
       getState: () => state.current,
-      getCandidates: () => candidates.current,
       onReady: () => renderRequestRef.current(),
       onError: setError,
     });
@@ -342,14 +331,14 @@ export function WorldEditorViewport({
   useEffect(() => {
     const view = runtime.current;
     if (!view) return;
-    syncView(view, state.current, groundCandidates);
+    syncView(view, state.current);
     renderRequestRef.current();
     if (mode === "edit" && step === "spawn") {
       const current = state.current;
       const hit = collisionAtLocalPoint(view, params.spawnM);
       if (hit !== current.params.spawnHasCollision) current.onSpawn?.(params.spawnM, hit);
     }
-  }, [params, mode, step, collision, scalePoints, groundCandidates, transformMode]);
+  }, [params, mode, step, collision, scalePoints]);
 
   useEffect(() => {
     const meshes = basemapRefs.current;
@@ -372,7 +361,7 @@ export function WorldEditorViewport({
     >
       <WorldEditorViewportOverlays
         orientation={orientation}
-        showCompassDial={step === "location"}
+        showCompassDial={true}
         scaleReading={scaleReading}
         unitSystem={unitSystem}
         spawnPinRef={spawnPinRef}

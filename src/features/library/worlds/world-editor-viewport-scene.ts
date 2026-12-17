@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import type { WorldGroundCandidate, WorldRevisionParams, WorldVec3 } from "@/domain/world-management";
+import type { WorldRevisionParams, WorldVec3 } from "@/domain/world-management";
 import { loadWorldGlbModel } from "@/features/library/database/world-glb-asset-access";
 import { collectObjectRayHits, warmObjectPickingCache } from "./world-editor-viewport-bvh";
 
@@ -12,7 +12,6 @@ export type ViewState = {
   step: Step;
   collision: boolean;
   scalePoints: WorldVec3[];
-  transformMode: "translate" | "rotate";
   onSpawn?: (point: WorldVec3, hasCollision: boolean) => void;
   onPickPoint?: (point: WorldVec3) => void;
   onGroundTransform?: (
@@ -36,7 +35,7 @@ export type ViewRuntime = {
   materials: Map<THREE.Material, boolean>;
 };
 
-export function syncView(view: ViewRuntime, current: ViewState, candidates: WorldGroundCandidate[]) {
+export function syncView(view: ViewRuntime, current: ViewState) {
   const { params, step, scalePoints, collision } = current;
   if (view.loaded === view.fallback) {
     const mesh = view.fallback as THREE.Mesh;
@@ -60,7 +59,6 @@ export function syncView(view: ViewRuntime, current: ViewState, candidates: Worl
   view.worldNorthGroup.updateMatrixWorld(true);
   view.axesHelper.visible = !(current.mode === "edit" && step === "ground");
   if (current.mode === "edit" && step === "ground") {
-    view.transform.setMode(current.transformMode);
     view.transform.setSpace("local");
     if (view.transform.object !== view.loaded) view.transform.attach(view.loaded);
   } else {
@@ -70,7 +68,6 @@ export function syncView(view: ViewRuntime, current: ViewState, candidates: Worl
   clearGroup(view.overlays);
   const localOverlays = new THREE.Group();
   view.loaded.matrixWorld.decompose(localOverlays.position, localOverlays.quaternion, localOverlays.scale);
-  if (candidates.length && step === "ground") addGroundBands(localOverlays, params, candidates);
   if (scalePoints.length && step === "scale") addScaleOverlay(localOverlays, scalePoints);
   view.overlays.add(localOverlays);
   if (step === "scale" || step === "overview" || step === "preview") {
@@ -115,24 +112,6 @@ function clearGroup(group: THREE.Group) {
   }
 }
 
-function addGroundBands(group: THREE.Group, params: WorldRevisionParams, candidates: WorldGroundCandidate[]) {
-  for (const candidate of candidates) {
-    const material = new THREE.MeshBasicMaterial({
-      color: candidate.id === params.selectedCandidateId ? 0x42d9ae : 0x6c94a7,
-      transparent: true,
-      opacity: candidate.id === params.selectedCandidateId ? 0.3 : 0.12,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    });
-    const plane = new THREE.Mesh(
-      new THREE.PlaneGeometry(Math.max(params.bboxM.x, 2), Math.max(params.bboxM.y, 2)),
-      material,
-    );
-    plane.position.set(0, 0, candidate.offsetZ);
-    group.add(plane);
-  }
-}
-
 function addScaleOverlay(group: THREE.Group, points: WorldVec3[]) {
   const material = new THREE.MeshStandardMaterial({ color: 0xf2c14e });
   for (const point of points) {
@@ -160,10 +139,10 @@ function makeCardinalSprite(text: string): THREE.Sprite {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.lineJoin = "round";
-    ctx.lineWidth = 10;
-    ctx.strokeStyle = "rgba(10, 14, 18, 0.9)";
+    ctx.lineWidth = 13;
+    ctx.strokeStyle = "rgba(8, 12, 16, 0.96)";
     ctx.strokeText(text, 64, 64);
-    ctx.fillStyle = text === "N" ? "#f8fafc" : "#cbd5e1";
+    ctx.fillStyle = text === "N" ? "#f8fafc" : "#e2e8f0";
     ctx.fillText(text, 64, 64);
   }
   const texture = new THREE.CanvasTexture(canvas);
@@ -171,10 +150,12 @@ function makeCardinalSprite(text: string): THREE.Sprite {
   const material = new THREE.SpriteMaterial({
     map: texture,
     transparent: true,
+    depthTest: false,
     depthWrite: false,
     toneMapped: false,
   });
   const sprite = new THREE.Sprite(material);
+  sprite.renderOrder = 950;
   sprite.scale.set(5.5, 5.5, 1);
   return sprite;
 }
@@ -235,14 +216,12 @@ export function mountWorldAssetLoader({
   view,
   glbAssetId,
   getState,
-  getCandidates,
   onReady,
   onError,
 }: {
   view: ViewRuntime;
   glbAssetId?: string;
   getState: () => ViewState;
-  getCandidates: () => WorldGroundCandidate[];
   onReady: () => void;
   onError: (message: string) => void;
 }): () => void {
@@ -263,7 +242,7 @@ export function mountWorldAssetLoader({
     warmObjectPickingCache(next);
     view.materials.clear();
     captureMaterials(view);
-    syncView(view, getState(), getCandidates());
+    syncView(view, getState());
     onReady();
   };
   view.fallback.visible = !glbAssetId;
