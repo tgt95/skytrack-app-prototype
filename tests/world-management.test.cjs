@@ -150,7 +150,6 @@ test("world library helpers normalize records without mutating storage inputs", 
   const {
     resolveWorldDetails,
     computeWorkspaceWorldStorage,
-    SHARED_WORKSPACE_WORLDS,
     duplicateSharedWorldRecord,
     appendWorldRevision,
     worldRevisionFor,
@@ -182,7 +181,7 @@ test("world library helpers normalize records without mutating storage inputs", 
     cloudAllowanceBytes: 10 * 1024 ** 3,
     cloudPercent: 0,
   });
-  assert.equal(SHARED_WORKSPACE_WORLDS.length, 2);
+  assert.equal(worldsForLibraryTab([], "shared").length, 0);
   const ownerShared = {
     ...stored,
     id: "owner-shared",
@@ -205,12 +204,10 @@ test("world library helpers normalize records without mutating storage inputs", 
   );
   assert.equal(worldsForLibraryTab([ownerShared, ownerPrivate], "mine").length, 2);
   assert.equal(
-    worldsForLibraryTab([SHARED_WORKSPACE_WORLDS[0], ownerShared], "shared").filter(
-      (item) => item.id === ownerShared.id,
-    ).length,
+    worldsForLibraryTab([ownerShared, ownerShared], "shared").filter((item) => item.id === ownerShared.id).length,
     1,
   );
-  const copy = duplicateSharedWorldRecord(SHARED_WORKSPACE_WORLDS[0], "workspace-a", "Tuan", "copy-1");
+  const copy = duplicateSharedWorldRecord(ownerShared, "workspace-a", "Tuan", "copy-1");
   assert.equal(copy.workspaceId, "workspace-a");
   assert.equal(copy.sharedToWorkspace, false);
   assert.equal(copy.syncStatus, "local");

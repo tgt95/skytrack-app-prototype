@@ -86,7 +86,6 @@ import {
 } from "@/features/library/workspace/use-library-navigation-actions.ts";
 import { useLibraryAccountSettings } from "@/features/library/account/use-library-account-settings.ts";
 import { createLibraryCardActionHandlers } from "@/features/library/cards/library-card-actions";
-import { SHARED_WORKSPACE_WORLDS } from "@/features/library/database/world-management-store";
 import { DEV_SCENARIO_IDS, useDevRouteScenarioEnabled, useDevScenarioEnabled } from "@/shared/dev-scenario-state";
 import { templateSearchAnnouncement, useTemplateSearch } from "./use-template-search";
 import type { AIModelCategory, LibraryEntry, LibrarySection } from "./library-types";
@@ -359,6 +358,7 @@ export default function StudioLibrary({
     !libraryEmptyStateEnabled &&
     worldView !== null &&
     worldView !== undefined &&
+    workspaceWorlds.some((world) => world.id === worldView.worldId) &&
     (worldView.mode === "detail" || worldView.mode === "edit");
   return (
     <div
@@ -384,8 +384,7 @@ export default function StudioLibrary({
             worldView={libraryEmptyStateEnabled ? null : worldView}
             worldName={
               !libraryEmptyStateEnabled && worldView
-                ? ([...workspaceWorlds, ...SHARED_WORKSPACE_WORLDS].find((world) => world.id === worldView.worldId)
-                    ?.name ?? null)
+                ? (workspaceWorlds.find((world) => world.id === worldView.worldId)?.name ?? null)
                 : null
             }
             onOpenTemplates={() => onOpenTemplate(null)}

@@ -45,68 +45,14 @@ export function resolveWorldDetails(world: WorkspaceWorldRecord): WorkspaceWorld
   };
 }
 
-function sampleWorld(id: string, name: string, ownerName: string, size: number): WorkspaceWorldRecord {
-  const metrics: WorldGlbMetrics = {
-    fileSizeBytes: size,
-    gltfVersion: 2,
-    generator: "SkyTrack Reconstruction",
-    triangles: 420000,
-    vertices: 212000,
-    meshes: 18,
-    materials: 12,
-    textures: 6,
-    maxTextureWidth: 4096,
-    maxTextureHeight: 4096,
-    estimatedTextureMemoryMb: 256,
-    nodes: 24,
-    collisionTriangles: 0,
-    bboxM: { x: 72, y: 48, z: 14 },
-    animationCount: 0,
-    cameraCount: 0,
-    lightCount: 0,
-    hasEmbeddedScripts: false,
-    decoderExtensions: [],
-    emptyPrimitiveCount: 0,
-  };
-  return resolveWorldDetails({
-    id,
-    workspaceId: "shared-worlds",
-    name,
-    location: "Shared Workspace",
-    status: "Registered",
-    sourceType: "none",
-    sourceMissionId: "",
-    sourceMissionLabel: "",
-    sourceFlightReference: "",
-    reconstructionReference: "Photogrammetry reconstruction",
-    note: "Shared Workspace World",
-    worldCode: id,
-    lane: "bundled",
-    weight: "light",
-    syncStatus: "synced",
-    sharedToWorkspace: true,
-    ownerName,
-    createdAt: "2026-01-15T00:00:00.000Z",
-    updatedAt: "2026-11-30T00:00:00.000Z",
-    metrics,
-    revisions: [createDefaultWorldRevision(metrics.bboxM, ownerName)],
-    activeRevision: 1,
-  });
-}
-
-export const SHARED_WORKSPACE_WORLDS: WorkspaceWorldRecord[] = [
-  sampleWorld("wld_7Q2M4K", "Warehouse Alpha", "Alex Morgan", 84_000_000),
-  sampleWorld("wld_9M5V2X", "Rooftop Solar Array", "Sam Rivera", 61_000_000),
-];
-
 export function worldsForLibraryTab(
   ownedWorlds: WorkspaceWorldRecord[],
   tab: "mine" | "shared",
 ): WorkspaceWorldRecord[] {
   if (tab === "mine") return ownedWorlds.map(resolveWorldDetails);
   const sharedById = new Map<string, WorkspaceWorldRecord>();
-  for (const world of [...SHARED_WORKSPACE_WORLDS, ...ownedWorlds]) {
-    if (world.sharedToWorkspace || SHARED_WORKSPACE_WORLDS.includes(world)) {
+  for (const world of ownedWorlds) {
+    if (world.sharedToWorkspace) {
       sharedById.set(world.id, resolveWorldDetails(world));
     }
   }

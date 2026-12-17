@@ -2,10 +2,7 @@ import { useState } from "react";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 import type { WorldRouteView } from "@/features/library/router";
 import type { WorkbenchTopBarAccount } from "@/ui/layout/workbench-chrome";
-import {
-  SHARED_WORKSPACE_WORLDS,
-  duplicateSharedWorldRecord,
-} from "@/features/library/database/world-management-store";
+import { duplicateSharedWorldRecord } from "@/features/library/database/world-management-store";
 import { WorldReconstructProgressPage } from "./world-reconstruct-progress-page";
 import { WorldDetailPage } from "./world-detail-page";
 import { WorldCalibrationWorkspace, type WorldMissionUse } from "./world-calibration-workspace";
@@ -42,10 +39,7 @@ export function WorldRouteDestination({
   shared: boolean;
 }) {
   const [selectedRevision, setSelectedRevision] = useState<number>();
-  const activeWorld =
-    worlds.find((world) => world.id === worldView.worldId) ??
-    SHARED_WORKSPACE_WORLDS.find((world) => world.id === worldView.worldId) ??
-    null;
+  const activeWorld = worlds.find((world) => world.id === worldView.worldId) ?? null;
 
   if (!activeWorld) return null;
 

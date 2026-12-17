@@ -11,7 +11,6 @@ import type { LibProject } from "@/features/library/database/store";
 import type { WorldRouteView } from "@/features/library/router";
 import type { WorkbenchTopBarAccount } from "@/ui/layout/workbench-chrome";
 import {
-  SHARED_WORKSPACE_WORLDS,
   buildWorldFallbackSdfDownload,
   computeWorkspaceWorldStorage,
   duplicateSharedWorldRecord,
@@ -75,11 +74,7 @@ export function WorldsRoutePage({
   const effectiveQuery = noSearchResultsScenario ? "No matching worlds" : query;
   const badSpawn = useDevRouteScenarioEnabled("world-edit-bad-spawn");
   const sharedWorlds = libraryWorldsEmpty ? [] : worldsForLibraryTab(worlds, "shared");
-  const activeWorld = worldView
-    ? (worlds.find((world) => world.id === worldView.worldId) ??
-      SHARED_WORKSPACE_WORLDS.find((world) => world.id === worldView.worldId) ??
-      null)
-    : null;
+  const activeWorld = worldView ? (worlds.find((world) => world.id === worldView.worldId) ?? null) : null;
   const missionUses = activeWorld
     ? projects.flatMap((project) =>
         project.missions
