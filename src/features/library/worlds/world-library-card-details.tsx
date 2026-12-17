@@ -52,7 +52,7 @@ export function WorldLibraryCardDetails({
   const fileSize = world.glbFileSize ?? world.metrics?.fileSizeBytes ?? 0;
 
   return (
-    <div className="flex flex-col gap-3 text-xs text-muted-foreground">
+    <div className="flex flex-col gap-3 text-muted-foreground">
       <div className="flex min-w-0 items-center justify-between gap-2">
         <span className="inline-flex shrink-0 items-center gap-1.5">
           <span

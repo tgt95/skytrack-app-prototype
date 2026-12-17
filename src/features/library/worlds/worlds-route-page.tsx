@@ -291,7 +291,7 @@ export function WorldsRoutePage({
                   />
                 }
                 title={<div className="truncate">{world.name}</div>}
-                metadataClassName="ms-lib-card-metadata flex flex-col gap-2 text-xs text-muted-foreground"
+                // metadataClassName="ms-lib-card-metadata flex flex-col gap-2 text-muted-foreground"
                 metadata={<WorldLibraryCardDetails world={world} currentUserName={currentUserName} />}
               />
             );
