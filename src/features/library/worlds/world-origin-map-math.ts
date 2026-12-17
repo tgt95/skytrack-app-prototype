@@ -32,6 +32,99 @@ export function roundGeoCoord(value: number) {
   return Number(value.toFixed(6));
 }
 
+export type ParsedWorldOriginQuery =
+  | {
+      kind: "coords";
+      lat: number;
+      lon: number;
+      zoom?: number;
+      source: "google-maps" | "osm" | "coordinates";
+    }
+  | { kind: "short-google-link" };
+
+function validLatLon(lat: number, lon: number) {
+  return Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
+}
+
+function parseCoordPair(raw: string, requireDecimalOrComma = false): { lat: number; lon: number } | null {
+  const cleaned = raw.trim().replace(/^loc:/i, "").replace(/^\(/, "").replace(/\)$/, "").trim();
+  const match = cleaned.match(/^([+-]?\d+(?:\.\d+)?)\s*[,;\s]\s*([+-]?\d+(?:\.\d+)?)$/);
+  const latRaw = match?.[1];
+  const lonRaw = match?.[2];
+  if (!latRaw || !lonRaw) return null;
+  if (requireDecimalOrComma && !cleaned.includes(",") && !latRaw.includes(".") && !lonRaw.includes(".")) {
+    return null;
+  }
+  const lat = Number(latRaw);
+  const lon = Number(lonRaw);
+  if (!validLatLon(lat, lon)) return null;
+  return { lat: roundGeoCoord(lat), lon: roundGeoCoord(lon) };
+}
+
+/** Parses pasted Google Maps links, OSM links, geo URIs, or raw `lat, lon` strings into WGS84 coordinates. */
+export function parseWorldOriginQuery(raw: string): ParsedWorldOriginQuery | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  if (/^https?:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps)\b/i.test(trimmed)) {
+    return { kind: "short-google-link" };
+  }
+
+  if (/^geo:/i.test(trimmed)) {
+    const pair = parseCoordPair(trimmed.slice(4).split(/[?;]/)[0] ?? "");
+    return pair ? { kind: "coords", ...pair, source: "coordinates" } : null;
+  }
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      const url = new URL(trimmed);
+      const host = url.hostname.toLowerCase();
+
+      if (host.includes("openstreetmap.org")) {
+        const mlat = url.searchParams.get("mlat");
+        const mlon = url.searchParams.get("mlon");
+        if (mlat && mlon) {
+          const pair = parseCoordPair(`${mlat},${mlon}`);
+          if (pair) return { kind: "coords", ...pair, source: "osm" };
+        }
+        const hashMatch = url.hash.match(/map=(\d{1,2})\/([+-]?\d+(?:\.\d+)?)\/([+-]?\d+(?:\.\d+)?)/);
+        if (hashMatch) {
+          const pair = parseCoordPair(`${hashMatch[2]},${hashMatch[3]}`);
+          const zoom = Number(hashMatch[1]);
+          if (pair) return { kind: "coords", ...pair, zoom: Number.isFinite(zoom) ? zoom : undefined, source: "osm" };
+        }
+      }
+
+      if (host.includes("google.") || url.pathname.includes("/maps")) {
+        const dataPin = url.href.match(/!3d([+-]?\d+(?:\.\d+)?)!4d([+-]?\d+(?:\.\d+)?)/);
+        const atMatch = url.href.match(/@([+-]?\d+(?:\.\d+)?),([+-]?\d+(?:\.\d+)?)(?:,(\d+(?:\.\d+)?)z)?/);
+        const zoom = atMatch?.[3] ? Math.round(Number(atMatch[3])) : undefined;
+        if (dataPin) {
+          const pair = parseCoordPair(`${dataPin[1]},${dataPin[2]}`);
+          if (pair) return { kind: "coords", ...pair, zoom, source: "google-maps" };
+        }
+        for (const param of ["q", "query", "ll", "sll", "center", "destination"]) {
+          const val = url.searchParams.get(param);
+          if (val) {
+            const pair = parseCoordPair(val);
+            if (pair) return { kind: "coords", ...pair, zoom, source: "google-maps" };
+          }
+        }
+        if (atMatch) {
+          const pair = parseCoordPair(`${atMatch[1]},${atMatch[2]}`);
+          if (pair) return { kind: "coords", ...pair, zoom, source: "google-maps" };
+        }
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  }
+
+  const direct = parseCoordPair(trimmed, true);
+  return direct ? { kind: "coords", ...direct, source: "coordinates" } : null;
+}
+
 export function buildVisibleOsmTiles(
   center: { lat: number; lon: number },
   zoom: number,

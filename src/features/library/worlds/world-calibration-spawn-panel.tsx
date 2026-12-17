@@ -1,3 +1,4 @@
+import { CheckCircleIcon, WarningIcon } from "@phosphor-icons/react";
 import { Alert, AlertDescription, AlertTitle } from "skytrack-ui/alert";
 import type { WorldVec3 } from "@/domain/world-management";
 import type { WorldCalibrationInspectorProps } from "./world-calibration-inspector-types";
@@ -8,7 +9,7 @@ export function WorldCalibrationSpawnPanel({ params, collision, onChange }: Worl
     onChange({ ...params, spawnM: { ...params.spawnM, [axis]: value } });
   return (
     <div className="flex flex-col gap-0">
-      <InspectorGroup title="Default spawn">
+      <InspectorGroup>
         <p className="m-0 text-sm text-muted-foreground">Click on the 3D surface or enter coordinates.</p>
         <div className="grid grid-cols-3 gap-3">
           <NumericField
@@ -33,15 +34,20 @@ export function WorldCalibrationSpawnPanel({ params, collision, onChange }: Worl
             onChange={(value) => setSpawn("z", value)}
           />
         </div>
-      </InspectorGroup>
-      <InspectorGroup title="Collision status">
         <Alert variant={collision ? "success" : "warning"}>
-          <AlertTitle>{collision ? "Supported surface found" : "No collision surface below spawn"}</AlertTitle>
-          <AlertDescription>
-            {collision
-              ? "Spawn point sits on a collision surface."
-              : "Click a solid area on the 3D mesh for a safe takeoff surface."}
-          </AlertDescription>
+          {collision ? (
+            <CheckCircleIcon className="size-5 shrink-0" aria-hidden="true" />
+          ) : (
+            <WarningIcon className="size-5 shrink-0" aria-hidden="true" />
+          )}
+          <div className="grid gap-1">
+            <AlertTitle>{collision ? "Supported surface found" : "No collision surface below takeoff"}</AlertTitle>
+            <AlertDescription>
+              {collision
+                ? "Takeoff point sits on a collision surface."
+                : "Click a solid area on the 3D mesh for a safe takeoff surface."}
+            </AlertDescription>
+          </div>
         </Alert>
       </InspectorGroup>
     </div>

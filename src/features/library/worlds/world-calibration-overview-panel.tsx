@@ -246,7 +246,7 @@ export function WorldCalibrationOverviewPanel({
             value={`${params.scale.toFixed(2)}× (${scaled.x.toFixed(1)} × ${scaled.y.toFixed(1)} × ${scaled.z.toFixed(1)} m)`}
           />
           <InfoRow
-            label="Spawn"
+            label="Take off"
             value={`(${params.spawnM.x.toFixed(1)}, ${params.spawnM.y.toFixed(1)}, ${params.spawnM.z.toFixed(1)}) m`}
           />
         </div>

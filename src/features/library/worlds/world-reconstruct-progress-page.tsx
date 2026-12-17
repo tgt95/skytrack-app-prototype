@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { InfoIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import { Alert, AlertDescription, AlertTitle } from "skytrack-ui/alert";
 import {
@@ -174,16 +175,22 @@ export function WorldReconstructProgressPage({
       </header>
       {job.status === "running" ? (
         <Alert>
-          <AlertTitle>Running in SkyTrack Cloud</AlertTitle>
-          <AlertDescription>
-            You can leave this page. Reconstruction continues while you work in the Library.
-          </AlertDescription>
+          <InfoIcon className="size-5 shrink-0" aria-hidden="true" />
+          <div className="grid gap-1">
+            <AlertTitle>Running in SkyTrack Cloud</AlertTitle>
+            <AlertDescription>
+              You can leave this page. Reconstruction continues while you work in the Library.
+            </AlertDescription>
+          </div>
         </Alert>
       ) : null}
       {job.status === "failed" ? (
         <Alert variant="destructive">
-          <AlertTitle>Reconstruction failed</AlertTitle>
-          <AlertDescription>{job.errorMessage ?? "The reconstruction could not be completed."}</AlertDescription>
+          <WarningCircleIcon className="size-5 shrink-0" aria-hidden="true" />
+          <div className="grid gap-1">
+            <AlertTitle>Reconstruction failed</AlertTitle>
+            <AlertDescription>{job.errorMessage ?? "The reconstruction could not be completed."}</AlertDescription>
+          </div>
         </Alert>
       ) : null}
       <div className="grid gap-5 md:grid-cols-2">

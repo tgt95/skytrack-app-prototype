@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MutableRefObject } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { TransformControls } from "three/examples/jsm/controls/TransformControls.js";
@@ -7,6 +7,7 @@ import type { WorldRevisionParams, WorldVec3 } from "@/domain/world-management";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 import {
   collisionAtLocalPoint,
+  computeGroundCenterOffset,
   createGridCardinalLabels,
   disposeTree,
   mountWorldAssetLoader,
@@ -43,6 +44,7 @@ export function WorldEditorViewport({
   onSpawn,
   onPickPoint,
   onGroundTransform,
+  centerGroundRef,
   fillViewport = false,
 }: {
   world: WorkspaceWorldRecord;
@@ -62,6 +64,9 @@ export function WorldEditorViewport({
       "groundOffsetX" | "groundOffsetY" | "groundOffsetZ" | "groundRollDeg" | "groundTiltDeg" | "groundYawDeg"
     >,
   ) => void;
+  centerGroundRef?: MutableRefObject<
+    (() => Pick<WorldRevisionParams, "groundOffsetX" | "groundOffsetY"> | null) | null
+  >;
   fillViewport?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
@@ -360,6 +365,22 @@ export function WorldEditorViewport({
       onLoaded: () => renderRequestRef.current(),
     });
   }, [appliedBasemapGeo, basemapStyle]);
+
+  useEffect(() => {
+    if (!centerGroundRef) return;
+    centerGroundRef.current = () => {
+      const view = runtime.current;
+      if (!view) return null;
+      const offset = computeGroundCenterOffset(view);
+      view.controls.target.set(0, 0, 0);
+      view.controls.update();
+      renderRequestRef.current();
+      return { groundOffsetX: offset.x, groundOffsetY: offset.y };
+    };
+    return () => {
+      centerGroundRef.current = null;
+    };
+  }, [centerGroundRef]);
 
   return (
     <figure

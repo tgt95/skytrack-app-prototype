@@ -57,8 +57,9 @@ export function syncView(view: ViewRuntime, current: ViewState) {
     view.loaded.scale.setScalar(params.scale);
   }
   view.worldNorthGroup.updateMatrixWorld(true);
-  view.axesHelper.visible = !(current.mode === "edit" && step === "ground");
-  if (current.mode === "edit" && step === "ground") {
+  const showTransformGizmo = current.mode === "edit" && step === "ground";
+  view.axesHelper.visible = !showTransformGizmo;
+  if (showTransformGizmo) {
     view.transform.setSpace("local");
     if (view.transform.object !== view.loaded) view.transform.attach(view.loaded);
   } else {
@@ -196,6 +197,19 @@ export function disposeTree(root: THREE.Object3D) {
 
 function isWireframeMaterial(material: THREE.Material): material is THREE.Material & { wireframe: boolean } {
   return "wireframe" in material && typeof material.wireframe === "boolean";
+}
+
+export function computeGroundCenterOffset(view: ViewRuntime): { x: number; y: number } {
+  view.worldNorthGroup.updateMatrixWorld(true);
+  view.loaded.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(view.loaded);
+  if (box.isEmpty()) return { x: 0, y: 0 };
+  const center = box.getCenter(new THREE.Vector3());
+  const localCenter = view.worldNorthGroup.worldToLocal(center);
+  return {
+    x: Number((view.loaded.position.x - localCenter.x).toFixed(2)),
+    y: Number((view.loaded.position.y - localCenter.y).toFixed(2)),
+  };
 }
 
 export function collisionAtLocalPoint(view: ViewRuntime, point: WorldVec3) {

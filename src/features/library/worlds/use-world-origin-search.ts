@@ -1,15 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 import { searchGeocoder, suggestGeocoder, type GeocodeResult } from "@/shared/geocoder";
+import { parseWorldOriginQuery } from "./world-origin-map-math";
+
+export type WorldOriginPickResult = GeocodeResult & { zoom?: number };
+
+const SHORT_LINK_NOTICE =
+  "Short Google Maps links can't be resolved offline. Paste the full google.com/maps URL or lat, lon coordinates.";
 
 export function useWorldOriginSearch({
   center,
   onPickResult,
 }: {
   center: { lat: number; lon: number };
-  onPickResult: (result: GeocodeResult) => void;
+  onPickResult: (result: WorldOriginPickResult) => void;
 }) {
   const [query, setQuery] = useState("");
-  const [suggestions, setSuggestions] = useState<GeocodeResult[]>([]);
+  const [suggestions, setSuggestions] = useState<WorldOriginPickResult[]>([]);
   const [suggestionsOpen, setSuggestionsOpen] = useState(false);
   const [searching, setSearching] = useState(false);
   const [status, setStatus] = useState("");
@@ -23,6 +29,32 @@ export function useWorldOriginSearch({
   const nearLat = center.lat;
   const nearLon = center.lon;
 
+  const tryResolveLocalQuery = (raw: string): boolean => {
+    const parsed = parseWorldOriginQuery(raw);
+    if (!parsed) return false;
+    suggestAbortRef.current?.abort();
+    if (parsed.kind === "short-google-link") {
+      setSuggestions([]);
+      setSuggestionsOpen(false);
+      setStatus(SHORT_LINK_NOTICE);
+      return true;
+    }
+    const formatted = `${parsed.lat.toFixed(6)}, ${parsed.lon.toFixed(6)}`;
+    selectedTextRef.current = formatted;
+    setQuery(formatted);
+    setSuggestions([]);
+    setSuggestionsOpen(false);
+    setStatus(
+      parsed.source === "google-maps"
+        ? `Converted Google Maps link · ${formatted}`
+        : parsed.source === "osm"
+          ? `Located from OpenStreetMap link · ${formatted}`
+          : `Located ${formatted}`,
+    );
+    onPickRef.current({ lat: parsed.lat, lon: parsed.lon, displayName: formatted, zoom: parsed.zoom });
+    return true;
+  };
+
   useEffect(() => {
     suggestAbortRef.current?.abort();
     const trimmed = query.trim();
@@ -32,6 +64,28 @@ export function useWorldOriginSearch({
       return;
     }
     selectedTextRef.current = null;
+
+    const parsed = parseWorldOriginQuery(trimmed);
+    if (parsed?.kind === "short-google-link") {
+      setSuggestions([]);
+      setSuggestionsOpen(false);
+      setStatus(SHORT_LINK_NOTICE);
+      return;
+    }
+    if (parsed?.kind === "coords") {
+      const formatted = `${parsed.lat.toFixed(6)}, ${parsed.lon.toFixed(6)}`;
+      const label =
+        parsed.source === "google-maps"
+          ? `Use Google Maps coordinates: ${formatted}`
+          : parsed.source === "osm"
+            ? `Use OpenStreetMap coordinates: ${formatted}`
+            : `Jump to ${formatted}`;
+      setSuggestions([{ lat: parsed.lat, lon: parsed.lon, displayName: label, zoom: parsed.zoom }]);
+      setSuggestionsOpen(true);
+      setActiveIndex(0);
+      return;
+    }
+
     const controller = new AbortController();
     suggestAbortRef.current = controller;
     const timer = window.setTimeout(() => {
@@ -54,7 +108,19 @@ export function useWorldOriginSearch({
 
   useEffect(() => () => searchAbortRef.current?.abort(), []);
 
-  const applyResult = (result: GeocodeResult) => {
+  const clearSearch = () => {
+    selectedTextRef.current = null;
+    setQuery("");
+    setSuggestions([]);
+    setSuggestionsOpen(false);
+  };
+
+  const applyResult = (result: WorldOriginPickResult) => {
+    const parsed = parseWorldOriginQuery(query);
+    if (parsed?.kind === "coords") {
+      tryResolveLocalQuery(query);
+      return;
+    }
     selectedTextRef.current = result.displayName;
     setQuery(result.displayName);
     setSuggestions([]);
@@ -63,9 +129,13 @@ export function useWorldOriginSearch({
     onPickRef.current(result);
   };
 
+  const resolvePaste = (text: string): boolean => tryResolveLocalQuery(text);
+
   const runSearch = async () => {
     const trimmed = query.trim();
     if (!trimmed || searching) return;
+    if (tryResolveLocalQuery(trimmed)) return;
+    suggestAbortRef.current?.abort();
     searchAbortRef.current?.abort();
     const controller = new AbortController();
     searchAbortRef.current = controller;
@@ -101,6 +171,8 @@ export function useWorldOriginSearch({
     activeIndex,
     setActiveIndex,
     applyResult,
+    clearSearch,
+    resolvePaste,
     runSearch,
   };
 }

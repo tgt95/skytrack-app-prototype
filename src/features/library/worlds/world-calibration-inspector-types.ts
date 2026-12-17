@@ -3,7 +3,7 @@ import type { MissionBasemapStyle } from "@/features/scene/basemaps";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 import type { WorkbenchTopBarAccount } from "@/ui/layout/workbench-chrome";
 
-export type WorldCalibrationStep = "overview" | "ground" | "scale" | "location" | "spawn";
+export type WorldCalibrationStep = "overview" | "ground" | "location" | "scale" | "spawn";
 export type WorldMissionUse = { id: string; name: string; project: string; projectId: string };
 export type WorldCalibrationChange = (params: WorldRevisionParams) => void;
 
@@ -49,6 +49,7 @@ export interface WorldCalibrationInspectorProps {
   onOpenProject?: (projectId: string) => void;
   onSave: () => void;
   onResetScale: () => void;
+  onCenterGround?: () => void;
   dirty: boolean;
   saved: boolean;
   saving: boolean;

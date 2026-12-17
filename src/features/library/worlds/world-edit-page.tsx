@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { CheckCircleIcon } from "@phosphor-icons/react";
 import { Alert, AlertDescription, AlertTitle } from "skytrack-ui/alert";
 import {
   AlertDialog,
@@ -234,9 +235,14 @@ export function WorldEditPage({
         />
       </div>
       {saved ? (
-        <Alert>
-          <AlertTitle>Revision {world.activeRevision ?? 1} saved</AlertTitle>
-          <AlertDescription>World parameters are saved. The original file and World ID are unchanged.</AlertDescription>
+        <Alert variant="success">
+          <CheckCircleIcon className="size-5 shrink-0" aria-hidden="true" />
+          <div className="grid gap-1">
+            <AlertTitle>Revision {world.activeRevision ?? 1} saved</AlertTitle>
+            <AlertDescription>
+              World parameters are saved. The original file and World ID are unchanged.
+            </AlertDescription>
+          </div>
         </Alert>
       ) : null}
       <AlertDialog open={confirm} onOpenChange={setConfirm}>

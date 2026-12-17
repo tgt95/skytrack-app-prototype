@@ -7,6 +7,7 @@ import { WorldCalibrationLocationPanel } from "./world-calibration-location-pane
 import { WorldCalibrationOverviewPanel } from "./world-calibration-overview-panel";
 import { WorldCalibrationScalePanel } from "./world-calibration-scale-panel";
 import { WorldCalibrationSpawnPanel } from "./world-calibration-spawn-panel";
+import { isWorldCalibrationStepDirty } from "./world-calibration-workspace-utils";
 
 export type { WorldCalibrationStep } from "./world-calibration-inspector-types";
 export type { WorldCalibrationInspectorProps } from "./world-calibration-inspector-types";
@@ -14,25 +15,26 @@ export type { WorldCalibrationInspectorProps } from "./world-calibration-inspect
 const STEP_LABELS: Record<WorldCalibrationStep, string> = {
   overview: "Overview",
   ground: "Ground",
-  scale: "Scale",
   location: "Location",
-  spawn: "Spawn",
+  scale: "Scale",
+  spawn: "Take off",
 };
 
 export function WorldCalibrationInspector(props: WorldCalibrationInspectorProps) {
   const { step, params, baseline, dirty, saved, saving, saveError, onChange, onSave, onResetScale } = props;
+  const description = stepDescription(step);
   const header =
     step === "overview" ? null : (
       <div
         role="group"
         aria-labelledby="world-inspector-heading"
-        className="flex shrink-0 items-start justify-between gap-3 border-b border-border bg-card p-5"
+        className="flex shrink-0 items-start justify-between gap-3 border-b border-border bg-card py-4 px-6"
       >
         <div className="min-w-0">
-          <h2 id="world-inspector-heading" className="h4 m-0">
+          <div id="world-inspector-heading" className="h3 m-0">
             {STEP_LABELS[step]}
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">{stepDescription(step)}</p>
+          </div>
+          {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
         </div>
       </div>
     );
@@ -44,11 +46,11 @@ export function WorldCalibrationInspector(props: WorldCalibrationInspectorProps)
       <TabsPanel value="ground">
         <WorldCalibrationGroundPanel {...props} />
       </TabsPanel>
-      <TabsPanel value="scale">
-        <WorldCalibrationScalePanel {...props} />
-      </TabsPanel>
       <TabsPanel value="location">
         <WorldCalibrationLocationPanel {...props} />
+      </TabsPanel>
+      <TabsPanel value="scale">
+        <WorldCalibrationScalePanel {...props} />
       </TabsPanel>
       <TabsPanel value="spawn">
         <WorldCalibrationSpawnPanel {...props} />
@@ -69,7 +71,7 @@ export function WorldCalibrationInspector(props: WorldCalibrationInspectorProps)
             disabled={!stepDiffers(step, params, baseline)}
             onClick={() => {
               onChange(resetStep(step, params, baseline));
-              if (step === "scale" || step === "location") onResetScale();
+              if (step === "scale") onResetScale();
             }}
             data-testid="world-inspector-reset"
           >
@@ -88,9 +90,9 @@ function stepDescription(step: WorldCalibrationStep) {
   return {
     overview: "World metadata and active calibration.",
     ground: "Adjust position and rotation to align the 3D terrain.",
-    scale: "Measure known landmarks to calibrate real-world scale.",
-    location: "Set the origin, true north, and scale against the 2D map.",
-    spawn: "Place the default takeoff position on the World surface.",
+    location: "",
+    scale: "",
+    spawn: "",
   }[step];
 }
 
@@ -116,7 +118,7 @@ function resetStep(
       scalePointsM: baseline.scalePointsM,
       scaleRealDistanceM: baseline.scaleRealDistanceM,
     };
-  if (step === "location") return { ...current, geo: baseline.geo, scale: baseline.scale };
+  if (step === "location") return { ...current, geo: baseline.geo };
   if (step === "spawn") return { ...current, spawnM: baseline.spawnM, spawnHasCollision: baseline.spawnHasCollision };
   return current;
 }
@@ -126,22 +128,5 @@ function stepDiffers(
   params: WorldCalibrationInspectorProps["params"],
   baseline: WorldCalibrationInspectorProps["baseline"],
 ) {
-  if (step === "ground")
-    return ["groundOffsetX", "groundOffsetY", "groundOffsetZ", "groundRollDeg", "groundTiltDeg", "groundYawDeg"].some(
-      (key) => params[key as keyof typeof params] !== baseline[key as keyof typeof baseline],
-    );
-  if (step === "scale")
-    return (
-      params.scale !== baseline.scale ||
-      params.scaleRealDistanceM !== baseline.scaleRealDistanceM ||
-      JSON.stringify(params.scalePointsM) !== JSON.stringify(baseline.scalePointsM)
-    );
-  if (step === "location")
-    return JSON.stringify(params.geo) !== JSON.stringify(baseline.geo) || params.scale !== baseline.scale;
-  if (step === "spawn")
-    return (
-      JSON.stringify(params.spawnM) !== JSON.stringify(baseline.spawnM) ||
-      params.spawnHasCollision !== baseline.spawnHasCollision
-    );
-  return false;
+  return isWorldCalibrationStepDirty(step, params, baseline);
 }

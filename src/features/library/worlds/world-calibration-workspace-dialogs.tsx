@@ -131,12 +131,14 @@ export function WorldCalibrationWorkspaceDialogs({
           <AlertDialogBackdrop />
           <AlertDialogPopup>
             <AlertDialogHeader>
-              <AlertDialogTitle>No collision surface at spawn point</AlertDialogTitle>
-              <AlertDialogDescription>Review the spawn point or save these coordinates anyway?</AlertDialogDescription>
+              <AlertDialogTitle>No collision surface at takeoff point</AlertDialogTitle>
+              <AlertDialogDescription>
+                Review the takeoff point or save these coordinates anyway?
+              </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <Button variant="outline" onClick={onReviewSpawn}>
-                Review Spawn
+                Review Take off
               </Button>
               <Button variant="destructive" onClick={onSaveAnyway}>
                 Save anyway

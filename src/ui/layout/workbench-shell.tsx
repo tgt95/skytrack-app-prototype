@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useSyncExternalStore, type ComponentProps, type ReactNode, type Ref } from "react";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "skytrack-ui/resizable";
+import { railWidthProps } from "./workbench-chrome";
 
 const WORKBENCH_NARROW_QUERY = "(max-width: 61.25rem)";
 
@@ -19,6 +20,7 @@ function isNarrowViewport() {
 export interface WorkbenchShellProps {
   topNavigation: ReactNode;
   leftRail: ReactNode;
+  leftRailWidth?: number | string;
   viewportToolbar?: ReactNode;
   viewport: ReactNode;
   inspector?: ReactNode;
@@ -51,6 +53,7 @@ export function WorkbenchInspectorFrame({ header, body, footer, className }: Wor
 export function WorkbenchShell({
   topNavigation,
   leftRail,
+  leftRailWidth,
   viewportToolbar,
   viewport,
   inspector,
@@ -99,7 +102,11 @@ export function WorkbenchShell({
         data-testid="workbench-body"
       >
         <div
-          className="h-full w-14 min-w-14 shrink-0 overflow-hidden [@media_(max-width:_61.25rem)]:h-auto [@media_(max-width:_61.25rem)]:w-full [@media_(max-width:_61.25rem)]:min-w-0 [@media_(max-width:_61.25rem)]:shrink-0"
+          className={[
+            "h-full shrink-0 overflow-hidden [@media_(max-width:_61.25rem)]:h-auto [@media_(max-width:_61.25rem)]:w-full [@media_(max-width:_61.25rem)]:min-w-0 [@media_(max-width:_61.25rem)]:shrink-0",
+            railWidthProps(leftRailWidth, "--workbench-shell-rail-width").widthClass,
+          ].join(" ")}
+          style={railWidthProps(leftRailWidth, "--workbench-shell-rail-width").widthStyle}
           data-testid="workbench-rail"
         >
           {leftRail}

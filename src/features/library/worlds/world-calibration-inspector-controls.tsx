@@ -2,7 +2,7 @@ import { useEffect, useId, useState, type ReactNode } from "react";
 import type { WorldVec3 } from "@/domain/world-management";
 import { Button } from "skytrack-ui/button";
 import { Card, CardContent, CardHeader, CardHeading, CardTitle, CardToolbar } from "skytrack-ui/card";
-import { FieldLabel, FieldRoot } from "skytrack-ui/field";
+import { FieldDescription, FieldLabel, FieldRoot } from "skytrack-ui/field";
 import { Input } from "skytrack-ui/input";
 import { NumberField, NumberFieldGroup, NumberFieldInput } from "skytrack-ui/number-field";
 import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "skytrack-ui/slider";
@@ -12,22 +12,24 @@ export function InspectorGroup({
   action,
   children,
 }: {
-  title: string;
+  title?: string;
   action?: ReactNode;
   children: ReactNode;
 }) {
   const titleId = useId();
   return (
-    <Card size="md" className="border-x-0! border-t-0! rounded-0!" aria-labelledby={titleId}>
-      <CardHeader>
-        <CardHeading>
-          <CardTitle id={titleId} role="heading" aria-level={3} size="h4">
-            {title}
-          </CardTitle>
-          {action != null ? <CardToolbar>{action}</CardToolbar> : null}
-        </CardHeading>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">{children}</CardContent>
+    <Card size="md" className="border-x-0! border-t-0! rounded-0!" aria-labelledby={title ? titleId : undefined}>
+      {title ? (
+        <CardHeader>
+          <CardHeading>
+            <CardTitle id={titleId} role="heading" aria-level={3} size="h4">
+              {title}
+            </CardTitle>
+            {action != null ? <CardToolbar>{action}</CardToolbar> : null}
+          </CardHeading>
+        </CardHeader>
+      ) : null}
+      <CardContent className="flex flex-col gap-4">{children}</CardContent>
     </Card>
   );
 }
@@ -76,12 +78,14 @@ export function NumericField({
   value,
   step = "any",
   unit,
+  placeholder,
   onChange,
 }: {
   label: string;
   value: number;
   step?: string;
   unit?: string;
+  placeholder?: string;
   onChange: (value: number) => void;
 }) {
   const inputId = useId();
@@ -106,6 +110,7 @@ export function NumericField({
         type="number"
         step={step}
         value={draft}
+        placeholder={placeholder}
         aria-label={unit ? `${label} (${unit})` : label}
         endAdornment={unit ? <span className="pr-2.5 text-xs select-none">{unit}</span> : undefined}
         onChange={(event) => update(event.currentTarget.value)}
@@ -123,22 +128,30 @@ export function RangeField({
   value,
   min,
   max,
+  inputMin,
+  inputMax,
   step,
   unit,
+  description,
   onChange,
 }: {
   label: string;
   value: number;
   min: number;
   max: number;
+  inputMin?: number;
+  inputMax?: number;
   step: number;
   unit: string;
+  description?: ReactNode;
   onChange: (value: number) => void;
 }) {
   const safeValue = Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
+  const resolvedInputMin = inputMin ?? min;
+  const resolvedInputMax = inputMax ?? max;
   const ariaLabel = `${label} (${unit})`;
   return (
-    <FieldRoot orientation="horizontal" className="gap-4">
+    <FieldRoot orientation="horizontal" className="gap-x-4 gap-y-1.5">
       <FieldLabel className="w-28 shrink-0">{label}</FieldLabel>
       <div className="flex min-w-0 w-full flex-row items-center gap-3">
         <Slider
@@ -163,8 +176,8 @@ export function RangeField({
         <NumberField
           size="sm"
           value={Number.isFinite(value) ? value : min}
-          min={min}
-          max={max}
+          min={resolvedInputMin}
+          max={resolvedInputMax}
           step={step}
           className="w-22 shrink-0"
           onValueChange={(next) => {
@@ -182,6 +195,7 @@ export function RangeField({
           </NumberFieldGroup>
         </NumberField>
       </div>
+      {description ? <FieldDescription className="m-0">{description}</FieldDescription> : null}
     </FieldRoot>
   );
 }

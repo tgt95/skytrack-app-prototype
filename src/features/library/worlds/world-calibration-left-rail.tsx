@@ -20,7 +20,7 @@ const RAIL = [
   { id: "ground", label: "Ground", icon: StackGridIcon },
   { id: "location", label: "Location", icon: MapPinIcon },
   { id: "scale", label: "Scale", icon: ChartLineUpIcon },
-  { id: "spawn", label: "Spawn", icon: AirplaneTakeoffIcon },
+  { id: "spawn", label: "Take off", icon: AirplaneTakeoffIcon },
 ] as const;
 
 export function WorldCalibrationLeftRail({

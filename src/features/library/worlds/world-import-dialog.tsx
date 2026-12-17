@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { InfoIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import { Alert, AlertDescription, AlertTitle } from "skytrack-ui/alert";
 import {
@@ -171,8 +172,11 @@ export function WorldImportDialog({
             {busy ? <p role="status">Inspecting GLB…</p> : null}
             {error ? (
               <Alert variant="destructive">
-                <AlertTitle>Import needs attention</AlertTitle>
-                <AlertDescription>{error}</AlertDescription>
+                <WarningCircleIcon className="size-5 shrink-0" aria-hidden="true" />
+                <div className="grid gap-1">
+                  <AlertTitle>Import needs attention</AlertTitle>
+                  <AlertDescription>{error}</AlertDescription>
+                </div>
               </Alert>
             ) : null}
             {metrics ? (
@@ -215,8 +219,11 @@ export function WorldImportDialog({
                     ))}
                   </dl>
                   <Alert>
-                    <AlertTitle>Coordinate frame</AlertTitle>
-                    <AlertDescription>Y-up (glTF) to Z-up (Gazebo), fixed +90° about X.</AlertDescription>
+                    <InfoIcon className="size-5 shrink-0" aria-hidden="true" />
+                    <div className="grid gap-1">
+                      <AlertTitle>Coordinate frame</AlertTitle>
+                      <AlertDescription>Y-up (glTF) to Z-up (Gazebo), fixed +90° about X.</AlertDescription>
+                    </div>
                   </Alert>
                 </TabsPanel>
                 <TabsPanel value="checklist" className="flex flex-col gap-3 pt-4">
@@ -230,15 +237,18 @@ export function WorldImportDialog({
                   ))}
                   {report?.blockers.length && !blockersCleared ? (
                     <Alert variant="destructive">
-                      <AlertTitle>Upload blockers detected</AlertTitle>
-                      <AlertDescription>{report.blockers.join(", ")}</AlertDescription>
-                      <div className="mt-3 flex gap-2">
-                        <Button size="sm" onClick={() => setBlockersCleared(true)}>
-                          Remove blockers &amp; continue
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={onClose}>
-                          Cancel import
-                        </Button>
+                      <WarningCircleIcon className="size-5 shrink-0" aria-hidden="true" />
+                      <div className="grid min-w-0 flex-1 gap-1">
+                        <AlertTitle>Upload blockers detected</AlertTitle>
+                        <AlertDescription>{report.blockers.join(", ")}</AlertDescription>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          <Button size="sm" onClick={() => setBlockersCleared(true)}>
+                            Remove blockers &amp; continue
+                          </Button>
+                          <Button size="sm" variant="outline" onClick={onClose}>
+                            Cancel import
+                          </Button>
+                        </div>
                       </div>
                     </Alert>
                   ) : null}

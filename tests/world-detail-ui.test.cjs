@@ -26,8 +26,14 @@ Module._load = function (request, ...args) {
   if (request === "@/shared/dev-scenario-state") return { useDevRouteScenarioEnabled: () => false };
   if (request === "skytrack-ui/input") {
     return {
-      Input: ({ startAdornment: _start, endAdornment, ...props }) =>
-        React.createElement("span", null, React.createElement("input", props), endAdornment ?? null),
+      Input: ({ startAdornment, endAdornment, ...props }) =>
+        React.createElement(
+          "span",
+          null,
+          startAdornment ? React.createElement("span", { "data-position": "start" }, startAdornment) : null,
+          React.createElement("input", props),
+          endAdornment ?? null,
+        ),
     };
   }
   if (request === "skytrack-ui/switch") {
@@ -164,6 +170,8 @@ Module._load = function (request, ...args) {
   if (request === "skytrack-ui/field") {
     return {
       FieldControl: (props) => React.createElement("input", props),
+      FieldDescription: ({ children, ...props }) =>
+        React.createElement("p", { "data-slot": "field-description", ...props }, children),
       FieldLabel: ({ children }) => React.createElement("label", null, children),
       FieldRoot: ({ children }) => React.createElement("div", null, children),
     };
@@ -195,14 +203,18 @@ require.extensions[".tsx"] = (module, filename) => {
 };
 
 const { WorldStatusBadge } = require("../src/features/library/worlds/world-status-badge.tsx");
-const { WorkbenchTopBar } = require("../src/ui/layout/workbench-chrome.tsx");
+const { WorkbenchLeftRail, WorkbenchTopBar } = require("../src/ui/layout/workbench-chrome.tsx");
 const {
   WorldCalibrationOverviewPanel,
 } = require("../src/features/library/worlds/world-calibration-overview-panel.tsx");
+const { WorldCalibrationGroundPanel } = require("../src/features/library/worlds/world-calibration-ground-panel.tsx");
 const {
   WorldCalibrationLocationPanel,
 } = require("../src/features/library/worlds/world-calibration-location-panel.tsx");
+const { WorldCalibrationScalePanel } = require("../src/features/library/worlds/world-calibration-scale-panel.tsx");
 const { WorldOriginMapPicker } = require("../src/features/library/worlds/world-origin-map-picker.tsx");
+const { WorldCalibrationSpawnPanel } = require("../src/features/library/worlds/world-calibration-spawn-panel.tsx");
+const { parseWorldOriginQuery } = require("../src/features/library/worlds/world-origin-map-math.ts");
 const { WorldCalibrationLeftRail } = require("../src/features/library/worlds/world-calibration-left-rail.tsx");
 const {
   WorldCalibrationTopNavigation,
@@ -238,6 +250,12 @@ test("WorkbenchTopBar includes a vertical separator and Avatar by default", () =
   assert.match(markup, /data-slot="separator"/);
   assert.match(markup, /data-testid="workbench-topbar-avatar"/);
   assert.match(markup, />T</);
+
+  const railMarkup = renderToStaticMarkup(
+    React.createElement(WorkbenchLeftRail, { width: 68 }, React.createElement("div", null, "Overview")),
+  );
+  assert.match(railMarkup, /--workbench-left-rail-width:68px/);
+  assert.match(railMarkup, /w-\[var\(--workbench-left-rail-width\)\]/);
 });
 
 test("WorldCalibrationOverviewPanel displays shared status, source sync icon, open folder, and mission open action", () => {
@@ -383,6 +401,9 @@ test("WorldCalibrationTopNavigation and WorldSyncDialog unify workspace sync UX"
       onRedo: () => {},
     }),
   );
+  assert.match(leftRailMarkup, /data-testid="world-step-ground"/);
+  assert.match(leftRailMarkup, /data-testid="world-step-location"/);
+  assert.match(leftRailMarkup, />Take off</);
   assert.match(
     leftRailMarkup,
     /role="toolbar"[^>]*data-orientation="vertical"[^>]*class="border-0 bg-transparent p-0"/,
@@ -392,7 +413,7 @@ test("WorldCalibrationTopNavigation and WorldSyncDialog unify workspace sync UX"
 
   const idleLeftRailMarkup = renderToStaticMarkup(
     React.createElement(WorldCalibrationLeftRail, {
-      step: "ground",
+      step: "location",
       params: railParams,
       baseline: railParams,
       canUndo: false,
@@ -482,10 +503,242 @@ test("WorldCalibrationTopNavigation and WorldSyncDialog unify workspace sync UX"
       saveError: "",
     }),
   );
+  assert.match(locationMarkup, /Latitude/);
+  assert.match(locationMarkup, /Longitude/);
+  assert.match(locationMarkup, /Altitude \(AMSL\)/);
   assert.match(locationMarkup, /Locate on 2D map/);
   assert.match(locationMarkup, /data-testid="world-origin-map-toggle"/);
-  assert.match(locationMarkup, /Scale factor/);
-  assert.match(locationMarkup, /Uniform scale/);
+  assert.match(locationMarkup, /North alignment/);
+  assert.match(
+    locationMarkup,
+    /data-slot="field-description"[^>]*>Rotates the 3D World around the vertical axis to align true north\.</,
+  );
+  assert.doesNotMatch(locationMarkup, /Scale factor/);
+  assert.doesNotMatch(locationMarkup, /Model offset/);
+
+  const scaleMarkup = renderToStaticMarkup(
+    React.createElement(WorldCalibrationScalePanel, {
+      step: "scale",
+      params: railParams,
+      baseline: railParams,
+      revision: 1,
+      world: {
+        id: "w-1",
+        code: "W-1",
+        name: "World 1",
+        sourceType: "glb",
+        sourceLabel: "world.glb",
+        filePath: "/tmp/world.glb",
+        status: "Registered",
+        updatedAt: "",
+        activeRevision: 1,
+        revisions: [],
+      },
+      missions: [],
+      collision: true,
+      scalePoints: [],
+      scalePointTarget: 0,
+      realDistance: 10,
+      manualScaleFactor: false,
+      onChange: () => {},
+      onStep: () => {},
+      onPickScalePoint: () => {},
+      onRealDistanceChange: () => {},
+      onManualScaleFactorChange: () => {},
+      onOpenRevision: () => {},
+      onCopyPath: () => {},
+      onOpenFolder: () => {},
+      onSave: () => {},
+      onResetScale: () => {},
+      dirty: false,
+      saved: false,
+      saving: false,
+      saveError: "",
+    }),
+  );
+  assert.match(scaleMarkup, /Measure on 3D model/);
+  assert.match(scaleMarkup, /Not calculated/);
+  assert.match(scaleMarkup, /data-testid="world-scale-pick"/);
+  assert.match(scaleMarkup, /Real distance \(optional\)/);
+  assert.match(scaleMarkup, /Scale factor/);
+  assert.match(scaleMarkup, /Uniform scale/);
+  assert.match(scaleMarkup, /min="0\.01"[^>]*max="100"/);
+  assert.match(scaleMarkup, /aria-label="Uniform scale \(×\)"/);
+  assert.match(
+    scaleMarkup,
+    /data-slot="field-description"[^>]*>Applied uniformly to X, Y and Z axes in the SDF pose\/scale parameters\.</,
+  );
+
+  const groundMarkup = renderToStaticMarkup(
+    React.createElement(WorldCalibrationGroundPanel, {
+      step: "ground",
+      params: railParams,
+      baseline: railParams,
+      revision: 1,
+      world: {
+        id: "w-1",
+        code: "W-1",
+        name: "World 1",
+        sourceType: "glb",
+        sourceLabel: "world.glb",
+        filePath: "/tmp/world.glb",
+        status: "Registered",
+        updatedAt: "",
+        activeRevision: 1,
+        revisions: [],
+      },
+      missions: [],
+      collision: true,
+      scalePoints: [],
+      scalePointTarget: 0,
+      realDistance: 10,
+      manualScaleFactor: false,
+      onChange: () => {},
+      onStep: () => {},
+      onPickScalePoint: () => {},
+      onRealDistanceChange: () => {},
+      onManualScaleFactorChange: () => {},
+      onOpenRevision: () => {},
+      onCopyPath: () => {},
+      onOpenFolder: () => {},
+      onSave: () => {},
+      onResetScale: () => {},
+      dirty: false,
+      saved: false,
+      saving: false,
+      saveError: "",
+    }),
+  );
+  assert.match(groundMarkup, /Position/);
+  assert.match(groundMarkup, /Height \(Z\)/);
+  assert.match(groundMarkup, /Rotation/);
+  assert.match(groundMarkup, /Tilt X/);
+  assert.match(groundMarkup, /Tilt Y/);
+  assert.match(groundMarkup, /Heading \(Z\)/);
+  assert.match(groundMarkup, /Flatten to ground/);
+  assert.match(groundMarkup, /Center on grid/);
+  assert.match(groundMarkup, /data-testid="world-ground-center-grid"/);
+
+  const appliedCollapsedMarkup = renderToStaticMarkup(
+    React.createElement(WorldCalibrationLocationPanel, {
+      step: "location",
+      params: railParams,
+      baseline: railParams,
+      revision: 1,
+      world: {
+        id: "w-1",
+        code: "W-1",
+        name: "World 1",
+        sourceType: "glb",
+        sourceLabel: "world.glb",
+        filePath: "/tmp/world.glb",
+        status: "Registered",
+        updatedAt: "",
+        activeRevision: 1,
+        revisions: [],
+      },
+      appliedBasemapGeo: { lat: 36.19847, lon: -86.31224 },
+      onApplyBasemap: () => {},
+      missions: [],
+      onChange: () => {},
+      onStep: () => {},
+      onPickScalePoint: () => {},
+      onRealDistanceChange: () => {},
+      onManualScaleFactorChange: () => {},
+      onOpenRevision: () => {},
+      onCopyPath: () => {},
+      onOpenFolder: () => {},
+      onSave: () => {},
+      onResetScale: () => {},
+      dirty: false,
+      saved: false,
+      saving: false,
+      saveError: "",
+    }),
+  );
+  assert.match(appliedCollapsedMarkup, /aria-checked="true"/);
+  assert.doesNotMatch(appliedCollapsedMarkup, /2D map applied beneath 3D World/);
+
+  const spawnMarkup = renderToStaticMarkup(
+    React.createElement(WorldCalibrationSpawnPanel, {
+      step: "spawn",
+      params: railParams,
+      baseline: railParams,
+      revision: 1,
+      world: {
+        id: "w-1",
+        code: "W-1",
+        name: "World 1",
+        sourceType: "glb",
+        sourceLabel: "world.glb",
+        filePath: "/tmp/world.glb",
+        status: "Registered",
+        updatedAt: "",
+        activeRevision: 1,
+        revisions: [],
+      },
+      missions: [],
+      collision: false,
+      scalePoints: [],
+      scalePointTarget: 0,
+      realDistance: 10,
+      manualScaleFactor: false,
+      onChange: () => {},
+      onStep: () => {},
+      onPickScalePoint: () => {},
+      onRealDistanceChange: () => {},
+      onManualScaleFactorChange: () => {},
+      onOpenRevision: () => {},
+      onCopyPath: () => {},
+      onOpenFolder: () => {},
+      onSave: () => {},
+      onResetScale: () => {},
+      dirty: false,
+      saved: false,
+      saving: false,
+      saveError: "",
+    }),
+  );
+  assert.match(spawnMarkup, /class="grid gap-1"/);
+  assert.match(spawnMarkup, /No collision surface below takeoff/);
+  assert.doesNotMatch(spawnMarkup, /Default spawn|Collision status/);
+
+  assert.deepEqual(parseWorldOriginQuery("https://www.google.com/maps?q=36.19847,-86.31224"), {
+    kind: "coords",
+    lat: 36.19847,
+    lon: -86.31224,
+    zoom: undefined,
+    source: "google-maps",
+  });
+  assert.deepEqual(
+    parseWorldOriginQuery(
+      "https://www.google.com/maps/place/Test/@36.19,-86.31,17z/data=!3m1!1e3!4m5!3m4!1s0x0:0x0!8m2!3d36.19847!4d-86.31224",
+    ),
+    {
+      kind: "coords",
+      lat: 36.19847,
+      lon: -86.31224,
+      zoom: 17,
+      source: "google-maps",
+    },
+  );
+  assert.deepEqual(parseWorldOriginQuery("https://www.openstreetmap.org/#map=16/36.19847/-86.31224"), {
+    kind: "coords",
+    lat: 36.19847,
+    lon: -86.31224,
+    zoom: 16,
+    source: "osm",
+  });
+  assert.deepEqual(parseWorldOriginQuery("36.19847, -86.31224"), {
+    kind: "coords",
+    lat: 36.19847,
+    lon: -86.31224,
+    source: "coordinates",
+  });
+  assert.deepEqual(parseWorldOriginQuery("https://maps.app.goo.gl/abc123"), {
+    kind: "short-google-link",
+  });
+  assert.equal(parseWorldOriginQuery("123 Main St, Lebanon"), null);
 
   const mapPickerMarkup = renderToStaticMarkup(
     React.createElement(WorldOriginMapPicker, {
@@ -496,6 +749,8 @@ test("WorldCalibrationTopNavigation and WorldSyncDialog unify workspace sync UX"
       onApply: () => {},
     }),
   );
+  assert.match(mapPickerMarkup, /data-position="start"/);
+  assert.doesNotMatch(mapPickerMarkup, /data-testid="world-origin-search-submit"/);
   assert.match(mapPickerMarkup, /data-testid="world-origin-apply-map"/);
   assert.match(mapPickerMarkup, />Apply</);
 

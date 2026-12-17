@@ -114,25 +114,43 @@ export function WorkbenchBreadcrumb({
   );
 }
 
+export function railWidthProps(
+  width: number | string | undefined,
+  varName: string,
+  defaultClass = "w-[var(--workbench-shell-rail-width,3.5rem)] min-w-[var(--workbench-shell-rail-width,3.5rem)]",
+) {
+  if (width == null) return { widthClass: defaultClass, widthStyle: undefined };
+  const resolved = typeof width === "number" ? `${width}px` : width;
+  return {
+    widthClass: `w-[var(${varName})] min-w-[var(${varName})]`,
+    widthStyle: { [varName]: resolved } as React.CSSProperties,
+  };
+}
+
 export function WorkbenchLeftRail({
   children,
   className,
+  width,
   ariaLabel,
   dataTestId,
 }: {
   children: ReactNode;
   className?: string;
+  width?: number | string;
   ariaLabel?: string;
   dataTestId?: string;
 }) {
+  const { widthClass, widthStyle } = railWidthProps(width, "--workbench-left-rail-width");
   return (
     <aside
       className={[
-        "flex h-full min-h-0 w-14 min-w-14 shrink-0 flex-col overflow-y-auto border-r border-border bg-card px-0 py-2",
+        "flex h-full min-h-0 shrink-0 flex-col overflow-y-auto border-r border-border bg-card px-0 py-2",
+        widthClass,
         className ?? "",
       ]
         .filter(Boolean)
         .join(" ")}
+      style={widthStyle}
       aria-label={ariaLabel}
       data-testid={dataTestId}
     >

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { InfoIcon } from "@phosphor-icons/react";
 import { Alert, AlertDescription, AlertTitle } from "skytrack-ui/alert";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
@@ -80,8 +81,11 @@ export function WorldDetailInspector({
         <>
           {shared ? (
             <Alert>
-              <AlertTitle>Shared World · Read only</AlertTitle>
-              <AlertDescription>Duplicate this World to edit its parameters in My Worlds.</AlertDescription>
+              <InfoIcon className="size-5 shrink-0" aria-hidden="true" />
+              <div className="grid gap-1">
+                <AlertTitle>Shared World · Read only</AlertTitle>
+                <AlertDescription>Duplicate this World to edit its parameters in My Worlds.</AlertDescription>
+              </div>
             </Alert>
           ) : null}
           <InfoCard title="World">

@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Button, buttonVariants } from "skytrack-ui/button";
 import { DiscordLogoIcon, GithubLogoIcon } from "@phosphor-icons/react";
 import { WorkbenchShell } from "@/ui/layout/workbench-shell";
@@ -116,6 +117,9 @@ export function WorldCalibrationWorkbench({
   onApplyBasemap: (geo: { lat: number; lon: number } | null) => void;
   onBasemapStyleChange: (style: MissionBasemapStyle) => void;
 }) {
+  const centerGroundRef = useRef<(() => Pick<WorldRevisionParams, "groundOffsetX" | "groundOffsetY"> | null) | null>(
+    null,
+  );
   const inspectorProps: WorldCalibrationInspectorProps = {
     step,
     world,
@@ -141,6 +145,7 @@ export function WorldCalibrationWorkbench({
     onOpenProject,
     onSave,
     onResetScale,
+    onCenterGround: () => onGroundTransform(centerGroundRef.current?.() ?? { groundOffsetX: 0, groundOffsetY: 0 }),
     dirty,
     saved,
     saving,
@@ -218,6 +223,7 @@ export function WorldCalibrationWorkbench({
           basemapStyle={basemapStyle}
           onBasemapStyleChange={onBasemapStyleChange}
           onGroundTransform={onGroundTransform}
+          centerGroundRef={centerGroundRef}
           onSpawn={onSpawn}
           onPickPoint={onPickPoint}
         />
@@ -283,6 +289,7 @@ export function WorldCalibrationWorkbench({
       <WorkbenchShell
         topNavigation={topNavigation}
         leftRail={leftRail}
+        leftRailWidth={68}
         viewportToolbar={viewportToolbar}
         viewport={viewport}
         inspector={inspectorOpen ? <WorldCalibrationInspector {...inspectorProps} /> : undefined}

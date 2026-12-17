@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { CheckCircleIcon, WarningCircleIcon, WarningIcon } from "@phosphor-icons/react";
 import { Alert, AlertDescription, AlertTitle } from "skytrack-ui/alert";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
@@ -164,13 +165,20 @@ export function WorldEditPanels({
             {field("Y (m)", params.spawnM.y, (value) => setSpawn("y", value))}
             {field("Z (m)", params.spawnM.z, (value) => setSpawn("z", value))}
           </div>
-          <Alert variant={params.spawnHasCollision ? "default" : "destructive"}>
-            <AlertTitle>{params.spawnHasCollision ? "Collision surface found" : "No collision surface"}</AlertTitle>
-            <AlertDescription>
-              {params.spawnHasCollision
-                ? "Spawn is above a detected surface."
-                : "Move the spawn marker onto the World surface."}
-            </AlertDescription>
+          <Alert variant={params.spawnHasCollision ? "success" : "destructive"}>
+            {params.spawnHasCollision ? (
+              <CheckCircleIcon className="size-5 shrink-0" aria-hidden="true" />
+            ) : (
+              <WarningCircleIcon className="size-5 shrink-0" aria-hidden="true" />
+            )}
+            <div className="grid gap-1">
+              <AlertTitle>{params.spawnHasCollision ? "Collision surface found" : "No collision surface"}</AlertTitle>
+              <AlertDescription>
+                {params.spawnHasCollision
+                  ? "Spawn is above a detected surface."
+                  : "Move the spawn marker onto the World surface."}
+              </AlertDescription>
+            </div>
           </Alert>
           <Button onClick={() => onStep("scale")}>Next: Scale</Button>
         </>
@@ -247,9 +255,12 @@ export function WorldEditPanels({
             {field("North offset (°)", geo.northDeg, (value) => set("geo", { ...geo, northDeg: value }))}
           </div>
           {!params.geo ? (
-            <Alert>
-              <AlertTitle>Origin not set</AlertTitle>
-              <AlertDescription>Add the World origin to place it accurately in the scene.</AlertDescription>
+            <Alert variant="warning">
+              <WarningIcon className="size-5 shrink-0" aria-hidden="true" />
+              <div className="grid gap-1">
+                <AlertTitle>Origin not set</AlertTitle>
+                <AlertDescription>Add the World origin to place it accurately in the scene.</AlertDescription>
+              </div>
             </Alert>
           ) : null}
           <Button onClick={() => onStep("preview")}>Continue to Preview</Button>

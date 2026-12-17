@@ -29,24 +29,29 @@ export function initialWorldCalibrationParams(world: WorkspaceWorldRecord, revis
   };
 }
 
+export const WORLD_MODEL_OFFSET_KEYS = [
+  "groundOffsetX",
+  "groundOffsetY",
+  "groundOffsetZ",
+  "groundRollDeg",
+  "groundTiltDeg",
+  "groundYawDeg",
+] as const;
+
 export function isWorldCalibrationStepDirty(
   step: WorldCalibrationStep,
   params: WorldRevisionParams,
   baseline: WorldRevisionParams,
 ) {
   if (step === "overview") return false;
-  if (step === "ground")
-    return ["groundOffsetX", "groundOffsetY", "groundOffsetZ", "groundRollDeg", "groundTiltDeg", "groundYawDeg"].some(
-      (key) => params[key as keyof WorldRevisionParams] !== baseline[key as keyof WorldRevisionParams],
-    );
+  if (step === "ground") return WORLD_MODEL_OFFSET_KEYS.some((key) => params[key] !== baseline[key]);
   if (step === "scale")
     return (
       params.scale !== baseline.scale ||
       params.scaleRealDistanceM !== baseline.scaleRealDistanceM ||
       JSON.stringify(params.scalePointsM) !== JSON.stringify(baseline.scalePointsM)
     );
-  if (step === "location")
-    return JSON.stringify(params.geo) !== JSON.stringify(baseline.geo) || params.scale !== baseline.scale;
+  if (step === "location") return JSON.stringify(params.geo) !== JSON.stringify(baseline.geo);
   return (
     JSON.stringify(params.spawnM) !== JSON.stringify(baseline.spawnM) ||
     params.spawnHasCollision !== baseline.spawnHasCollision

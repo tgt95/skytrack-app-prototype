@@ -62,7 +62,7 @@ export function getWorldCardActions({
 
   if (shared) {
     return [
-      { id: "open", label: "Open detail", group: "primary", onSelect: onOpen },
+      { id: "open", label: "Open", group: "primary", onSelect: onOpen },
       {
         id: "duplicate",
         label: "Duplicate to My Worlds",
@@ -74,8 +74,8 @@ export function getWorldCardActions({
   }
 
   return [
-    { id: "open", label: "Open detail", group: "primary", onSelect: onOpen },
-    { id: "edit", label: "Edit world", group: "primary", onSelect: onEdit },
+    { id: "open", label: "Open", group: "primary", onSelect: onOpen },
+    { id: "edit", label: "Edit", group: "primary", onSelect: onEdit },
     ...(world.syncStatus === "synced"
       ? []
       : [

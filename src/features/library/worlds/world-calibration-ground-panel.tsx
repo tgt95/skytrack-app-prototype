@@ -1,26 +1,19 @@
-import { CrosshairIcon } from "@phosphor-icons/react";
+import { ArrowsInCardinalIcon, CrosshairIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import type { WorldCalibrationInspectorProps } from "./world-calibration-inspector-types";
 import { InspectorGroup, RangeField } from "./world-calibration-inspector-controls";
 
-export function WorldCalibrationGroundPanel({ params, onChange }: WorldCalibrationInspectorProps) {
+export function WorldCalibrationGroundPanel({ params, onChange, onCenterGround }: WorldCalibrationInspectorProps) {
   return (
     <div className="flex flex-col gap-0">
       <InspectorGroup title="Position">
-        <RangeField
-          label="Elevation (Z)"
-          value={params.groundOffsetZ}
-          min={-50}
-          max={50}
-          step={0.01}
-          unit="m"
-          onChange={(value) => onChange({ ...params, groundOffsetZ: value })}
-        />
         <RangeField
           label="X"
           value={params.groundOffsetX ?? 0}
           min={-200}
           max={200}
+          inputMin={-5000}
+          inputMax={5000}
           step={0.1}
           unit="m"
           onChange={(value) => onChange({ ...params, groundOffsetX: value })}
@@ -30,23 +23,25 @@ export function WorldCalibrationGroundPanel({ params, onChange }: WorldCalibrati
           value={params.groundOffsetY ?? 0}
           min={-200}
           max={200}
+          inputMin={-5000}
+          inputMax={5000}
           step={0.1}
           unit="m"
           onChange={(value) => onChange({ ...params, groundOffsetY: value })}
         />
+        <RangeField
+          label="Height (Z)"
+          value={params.groundOffsetZ}
+          min={-50}
+          max={50}
+          step={0.01}
+          unit="m"
+          onChange={(value) => onChange({ ...params, groundOffsetZ: value })}
+        />
       </InspectorGroup>
       <InspectorGroup title="Rotation">
         <RangeField
-          label="Roll"
-          value={params.groundRollDeg ?? 0}
-          min={-180}
-          max={180}
-          step={0.1}
-          unit="°"
-          onChange={(value) => onChange({ ...params, groundRollDeg: value })}
-        />
-        <RangeField
-          label="Pitch"
+          label="Tilt X"
           value={params.groundTiltDeg}
           min={-180}
           max={180}
@@ -55,20 +50,39 @@ export function WorldCalibrationGroundPanel({ params, onChange }: WorldCalibrati
           onChange={(value) => onChange({ ...params, groundTiltDeg: value })}
         />
         <RangeField
-          label="Yaw"
+          label="Tilt Y"
+          value={params.groundRollDeg ?? 0}
+          min={-180}
+          max={180}
+          step={0.1}
+          unit="°"
+          onChange={(value) => onChange({ ...params, groundRollDeg: value })}
+        />
+        <RangeField
+          label="Heading (Z)"
           value={params.groundYawDeg ?? 0}
-          min={0}
-          max={360}
+          min={-180}
+          max={180}
           step={0.1}
           unit="°"
           onChange={(value) => onChange({ ...params, groundYawDeg: value })}
         />
-        <div className="pt-1">
+        <div className="flex flex-wrap items-center gap-2 pt-1">
           <Button
             variant="outline"
             onClick={() => onChange({ ...params, groundOffsetZ: 0, groundRollDeg: 0, groundTiltDeg: 0 })}
           >
-            <CrosshairIcon aria-hidden="true" /> Zero elevation &amp; tilt
+            <CrosshairIcon aria-hidden="true" /> Flatten to ground
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => {
+              if (onCenterGround) onCenterGround();
+              else onChange({ ...params, groundOffsetX: 0, groundOffsetY: 0 });
+            }}
+            data-testid="world-ground-center-grid"
+          >
+            <ArrowsInCardinalIcon aria-hidden="true" /> Center on grid
           </Button>
         </div>
       </InspectorGroup>

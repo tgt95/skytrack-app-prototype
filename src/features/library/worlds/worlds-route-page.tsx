@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowCircleUpIcon } from "@phosphor-icons/react";
+import { ArrowCircleUpIcon, InfoIcon } from "@phosphor-icons/react";
 import { Badge } from "skytrack-ui/badge";
 import { Separator } from "skytrack-ui/separator";
 import { Button } from "skytrack-ui/button";
@@ -193,11 +193,14 @@ export function WorldsRoutePage({
       </div>
       {running.length ? (
         <Alert className="mx-6">
-          <AlertTitle>World reconstruction in progress</AlertTitle>
-          <AlertDescription>
-            {running.map((world) => world.name).join(", ")} {running.length === 1 ? "is" : "are"} processing in SkyTrack
-            Cloud.
-          </AlertDescription>
+          <InfoIcon className="size-5 shrink-0" aria-hidden="true" />
+          <div className="grid gap-1">
+            <AlertTitle>World reconstruction in progress</AlertTitle>
+            <AlertDescription>
+              {running.map((world) => world.name).join(", ")} {running.length === 1 ? "is" : "are"} processing in
+              SkyTrack Cloud.
+            </AlertDescription>
+          </div>
         </Alert>
       ) : null}
       {filtered.length ? (

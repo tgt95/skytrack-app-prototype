@@ -495,18 +495,20 @@ export function TimelineActionDetail({
       {error.code || error.message ? (
         <Alert variant="destructive" role="status">
           <WarningCircleIcon className="size-5 shrink-0" aria-hidden="true" />
-          <AlertTitle>{textValue(error.message, textValue(error.code, "Action failed"))}</AlertTitle>
-          <AlertDescription>
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge count={textValue(error.code)} status="error" />
-              {textValue(action.type)}
-            </div>
-            {typeof error.stack === "string" && error.stack ? (
-              <pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words font-mono text-xs">
-                {error.stack}
-              </pre>
-            ) : null}
-          </AlertDescription>
+          <div className="grid min-w-0 flex-1 gap-1">
+            <AlertTitle>{textValue(error.message, textValue(error.code, "Action failed"))}</AlertTitle>
+            <AlertDescription>
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge count={textValue(error.code)} status="error" />
+                {textValue(action.type)}
+              </div>
+              {typeof error.stack === "string" && error.stack ? (
+                <pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words font-mono text-xs">
+                  {error.stack}
+                </pre>
+              ) : null}
+            </AlertDescription>
+          </div>
         </Alert>
       ) : null}
 
