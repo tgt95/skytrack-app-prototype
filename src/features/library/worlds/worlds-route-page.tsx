@@ -121,8 +121,6 @@ export function WorldsRoutePage({
       <WorldRouteDestination
         worldView={worldView}
         worlds={worlds}
-        workspaceId={workspaceId}
-        currentUserName={currentUserName}
         missions={missionUses}
         account={account}
         persistWorld={persistWorld}
@@ -134,7 +132,7 @@ export function WorldsRoutePage({
         onNavigate={routeTo}
         onBackToLibrary={() => onNavigate("worlds", null)}
         badSpawn={badSpawn}
-        shared={tab === "shared" || !worlds.some((world) => world.id === worldView.worldId)}
+        readOnly={tab === "shared"}
       />
     );
   const running = worlds.filter((world) => world.reconstructionJob?.status === "running");

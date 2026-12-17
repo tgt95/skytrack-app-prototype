@@ -20,6 +20,7 @@ export type LibraryCardAction = {
   onSelect: () => void;
   group: "primary" | "common" | "destructive";
   destructive?: boolean;
+  disabled?: boolean;
 };
 
 function renderLibraryCardActions(actions: LibraryCardAction[], contextMenu = false) {
@@ -37,12 +38,18 @@ function renderLibraryCardActions(actions: LibraryCardAction[], contextMenu = fa
       <ContextMenuItem
         key={action.id}
         variant={action.destructive ? "destructive" : "default"}
+        disabled={action.disabled}
         onClick={action.onSelect}
       >
         {action.label}
       </ContextMenuItem>
     ) : (
-      <MenuItem key={action.id} variant={action.destructive ? "destructive" : "default"} onClick={action.onSelect}>
+      <MenuItem
+        key={action.id}
+        variant={action.destructive ? "destructive" : "default"}
+        disabled={action.disabled}
+        onClick={action.onSelect}
+      >
         {action.label}
       </MenuItem>
     );

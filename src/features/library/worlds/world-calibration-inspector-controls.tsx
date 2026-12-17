@@ -85,6 +85,7 @@ export function NumericField({
   step = "any",
   unit,
   placeholder,
+  disabled = false,
   onChange,
 }: {
   label: string;
@@ -92,6 +93,7 @@ export function NumericField({
   step?: string;
   unit?: string;
   placeholder?: string;
+  disabled?: boolean;
   onChange: (value: number) => void;
 }) {
   const inputId = useId();
@@ -114,6 +116,7 @@ export function NumericField({
       <Input
         id={inputId}
         type="number"
+        disabled={disabled}
         step={step}
         value={draft}
         placeholder={placeholder}
@@ -139,6 +142,7 @@ export function RangeField({
   step,
   unit,
   description,
+  disabled = false,
   onChange,
 }: {
   label: string;
@@ -150,6 +154,7 @@ export function RangeField({
   step: number;
   unit: string;
   description?: ReactNode;
+  disabled?: boolean;
   onChange: (value: number) => void;
 }) {
   const safeValue = Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
@@ -162,6 +167,7 @@ export function RangeField({
       <div className="flex min-w-0 w-full flex-row items-center gap-3">
         <Slider
           className="min-w-0 flex-1"
+          disabled={disabled}
           aria-label={ariaLabel}
           min={min}
           max={max}
@@ -181,6 +187,7 @@ export function RangeField({
         </Slider>
         <NumberField
           size="sm"
+          disabled={disabled}
           value={Number.isFinite(value) ? value : min}
           min={resolvedInputMin}
           max={resolvedInputMax}

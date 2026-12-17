@@ -22,10 +22,12 @@ export interface WorldCalibrationWorkspaceProps {
   initialStep?: WorldCalibrationStep;
   revision?: number;
   badSpawn?: boolean;
+  readOnly?: boolean;
 }
 
 export interface WorldCalibrationInspectorProps {
   step: WorldCalibrationStep;
+  readOnly?: boolean;
   world: WorkspaceWorldRecord;
   currentUserName?: string;
   params: WorldRevisionParams;

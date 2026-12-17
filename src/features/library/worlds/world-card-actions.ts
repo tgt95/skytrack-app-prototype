@@ -32,6 +32,48 @@ export function getWorldCardActions({
   onShare: () => void;
   onDelete: () => void;
 }): LibraryCardAction[] {
+  if (shared) {
+    return [
+      {
+        id: processing || failed ? "progress" : "open",
+        label: processing || failed ? "View progress" : "Open",
+        group: "primary",
+        onSelect: processing || failed ? onProgress : onOpen,
+      },
+      ...(failed
+        ? [
+            {
+              id: "retry",
+              label: "Retry",
+              group: "common" as const,
+              disabled: true,
+              onSelect: onRetry,
+            },
+          ]
+        : []),
+      ...(processing
+        ? [
+            {
+              id: "cancel",
+              label: "Cancel reconstruction",
+              group: "destructive" as const,
+              destructive: true,
+              disabled: true,
+              onSelect: onCancel,
+            },
+          ]
+        : []),
+      {
+        id: "duplicate",
+        label: "Duplicate to My Worlds",
+        group: "common",
+        disabled: true,
+        onSelect: onDuplicate,
+      },
+      { id: "export", label: "Export", group: "common", onSelect: onExport },
+    ];
+  }
+
   if (processing || failed) {
     return [
       {
@@ -57,19 +99,6 @@ export function getWorldCardActions({
         destructive: true,
         onSelect: onCancel,
       },
-    ];
-  }
-
-  if (shared) {
-    return [
-      { id: "open", label: "Open", group: "primary", onSelect: onOpen },
-      {
-        id: "duplicate",
-        label: "Duplicate to My Worlds",
-        group: "common",
-        onSelect: onDuplicate,
-      },
-      { id: "export", label: "Export", group: "common", onSelect: onExport },
     ];
   }
 

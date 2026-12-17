@@ -35,6 +35,7 @@ export function WorldCalibrationScalePanel({
   scalePointTarget,
   realDistance,
   manualScaleFactor,
+  readOnly = false,
   onPickScalePoint,
   onRealDistanceChange,
   onManualScaleFactorChange,
@@ -76,6 +77,7 @@ export function WorldCalibrationScalePanel({
                 type="button"
                 variant="outline"
                 size="sm"
+                disabled={readOnly}
                 onClick={() => onPickScalePoint(pickingB ? 1 : 0)}
                 data-testid="world-scale-pick"
               >
@@ -100,6 +102,7 @@ export function WorldCalibrationScalePanel({
               value={realDistance}
               step="0.01"
               unit="m"
+              disabled={readOnly}
               placeholder="Enter distance"
               onChange={onRealDistanceChange}
             />
@@ -126,6 +129,7 @@ export function WorldCalibrationScalePanel({
           inputMax={100}
           step={0.001}
           unit="×"
+          disabled={readOnly}
           description="Applied uniformly to X, Y and Z axes in the SDF pose/scale parameters."
           onChange={onManualScaleFactorChange}
         />

@@ -9,6 +9,7 @@ import { WorldOriginMapPicker } from "./world-origin-map-picker";
 export function WorldCalibrationLocationPanel({
   params,
   onChange,
+  readOnly = false,
   appliedBasemapGeo,
   basemapStyle = "basic",
   onApplyBasemap,
@@ -25,6 +26,7 @@ export function WorldCalibrationLocationPanel({
             value={geo.lat}
             step="0.000001"
             unit="°"
+            disabled={readOnly}
             onChange={(value) => setGeo("lat", value)}
           />
           <NumericField
@@ -32,6 +34,7 @@ export function WorldCalibrationLocationPanel({
             value={geo.lon}
             step="0.000001"
             unit="°"
+            disabled={readOnly}
             onChange={(value) => setGeo("lon", value)}
           />
         </div>
@@ -40,6 +43,7 @@ export function WorldCalibrationLocationPanel({
           value={geo.altM}
           step="0.1"
           unit="m"
+          disabled={readOnly}
           onChange={(value) => setGeo("altM", value)}
         />
         <p className="m-0 text-sm text-muted-foreground hidden">
@@ -50,6 +54,7 @@ export function WorldCalibrationLocationPanel({
             <span className="text-sm font-medium text-foreground">Locate on 2D map</span>
             <Switch
               checked={mapPickerOpen}
+              disabled={readOnly}
               aria-label="Locate on 2D map"
               onCheckedChange={(checked) => {
                 setMapPickerOpen(checked);
@@ -91,6 +96,7 @@ export function WorldCalibrationLocationPanel({
           max={180}
           step={0.1}
           unit="°"
+          disabled={readOnly}
           description="Rotates the 3D World around the vertical axis to align true north."
           onChange={(value) => setGeo("northDeg", value)}
         />

@@ -4,7 +4,12 @@ import type { WorldVec3 } from "@/domain/world-management";
 import type { WorldCalibrationInspectorProps } from "./world-calibration-inspector-types";
 import { InspectorGroup, NumericField } from "./world-calibration-inspector-controls";
 
-export function WorldCalibrationSpawnPanel({ params, collision, onChange }: WorldCalibrationInspectorProps) {
+export function WorldCalibrationSpawnPanel({
+  params,
+  collision,
+  onChange,
+  readOnly = false,
+}: WorldCalibrationInspectorProps) {
   const setSpawn = (axis: keyof WorldVec3, value: number) =>
     onChange({ ...params, spawnM: { ...params.spawnM, [axis]: value } });
   return (
@@ -17,6 +22,7 @@ export function WorldCalibrationSpawnPanel({ params, collision, onChange }: Worl
             value={params.spawnM.x}
             step="0.01"
             unit="m"
+            disabled={readOnly}
             onChange={(value) => setSpawn("x", value)}
           />
           <NumericField
@@ -24,6 +30,7 @@ export function WorldCalibrationSpawnPanel({ params, collision, onChange }: Worl
             value={params.spawnM.y}
             step="0.01"
             unit="m"
+            disabled={readOnly}
             onChange={(value) => setSpawn("y", value)}
           />
           <NumericField
@@ -31,6 +38,7 @@ export function WorldCalibrationSpawnPanel({ params, collision, onChange }: Worl
             value={params.spawnM.z}
             step="0.01"
             unit="m"
+            disabled={readOnly}
             onChange={(value) => setSpawn("z", value)}
           />
         </div>

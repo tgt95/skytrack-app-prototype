@@ -19,6 +19,7 @@ export function WorldCalibrationWorkbench({
   missions,
   account,
   step,
+  readOnly = false,
   params,
   baseline,
   history,
@@ -70,6 +71,7 @@ export function WorldCalibrationWorkbench({
   missions: WorldCalibrationInspectorProps["missions"];
   account?: WorkbenchTopBarAccount;
   step: WorldCalibrationStep;
+  readOnly?: boolean;
   params: WorldRevisionParams;
   baseline: WorldRevisionParams;
   history: { past: unknown[]; present: WorldRevisionParams; future: unknown[] };
@@ -122,6 +124,7 @@ export function WorldCalibrationWorkbench({
   );
   const inspectorProps: WorldCalibrationInspectorProps = {
     step,
+    readOnly,
     world,
     currentUserName: account?.profile.name,
     params,
@@ -160,6 +163,7 @@ export function WorldCalibrationWorkbench({
       account={account}
       dirty={dirty}
       saving={saving}
+      readOnly={readOnly}
       onBackToWorlds={onBackToLibrary}
       onEditName={onEditName}
       onDeleteWorld={onDeleteWorld}
@@ -173,8 +177,8 @@ export function WorldCalibrationWorkbench({
       step={step}
       params={params}
       baseline={baseline}
-      canUndo={history.past.length > 0}
-      canRedo={history.future.length > 0}
+      canUndo={!readOnly && history.past.length > 0}
+      canRedo={!readOnly && history.future.length > 0}
       onUndo={onUndo}
       onRedo={onRedo}
     />
@@ -214,7 +218,7 @@ export function WorldCalibrationWorkbench({
         <WorldEditorViewport
           world={world}
           params={params}
-          mode="edit"
+          mode={readOnly ? "detail" : "edit"}
           step={step}
           fillViewport
           collision={layer === "collision"}

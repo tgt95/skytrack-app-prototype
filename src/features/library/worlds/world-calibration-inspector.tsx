@@ -21,7 +21,19 @@ const STEP_LABELS: Record<WorldCalibrationStep, string> = {
 };
 
 export function WorldCalibrationInspector(props: WorldCalibrationInspectorProps) {
-  const { step, params, baseline, dirty, saved, saving, saveError, onChange, onSave, onResetScale } = props;
+  const {
+    step,
+    readOnly = false,
+    params,
+    baseline,
+    dirty,
+    saved,
+    saving,
+    saveError,
+    onChange,
+    onSave,
+    onResetScale,
+  } = props;
   const description = stepDescription(step);
   const header =
     step === "overview" ? null : (
@@ -58,7 +70,7 @@ export function WorldCalibrationInspector(props: WorldCalibrationInspectorProps)
     </div>
   );
   const footer =
-    step === "overview" ? undefined : (
+    step === "overview" || readOnly ? undefined : (
       <div role="group" aria-label="Step actions" className="shrink-0 border-t border-border bg-card p-4">
         <div className="flex items-center justify-end gap-3">
           {saveError ? (

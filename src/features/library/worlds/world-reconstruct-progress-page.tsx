@@ -23,10 +23,12 @@ import { formatMegabytes } from "@/shared/file-size";
 export function WorldReconstructProgressPage({
   world,
   onSave,
+  readOnly = false,
   onNavigate,
 }: {
   world: WorkspaceWorldRecord;
   onSave: (world: WorkspaceWorldRecord) => boolean;
+  readOnly?: boolean;
   onNavigate: (mode: "library" | "edit" | "reconstruct") => void;
 }) {
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -34,7 +36,7 @@ export function WorldReconstructProgressPage({
   const job = world.reconstructionJob;
   const progress = job?.overallProgress ?? 0;
   useEffect(() => {
-    if (!job || job.status !== "running") return;
+    if (readOnly || !job || job.status !== "running") return;
     const timer = window.setInterval(() => {
       const next = Math.min(100, (job.overallProgress ?? 0) + 10);
       const active = Math.min(4, Math.floor(next / 20));
@@ -100,7 +102,7 @@ export function WorldReconstructProgressPage({
       onSave(updated);
     }, 1200);
     return () => window.clearInterval(timer);
-  }, [job, world, failScenario, onSave]);
+  }, [job, world, failScenario, onSave, readOnly]);
   if (!job)
     return (
       <section className="p-6">
@@ -142,9 +144,9 @@ export function WorldReconstructProgressPage({
           </div>
         </div>
         <div className="flex gap-2">
-          {job.status === "ready" ? (
+          {!readOnly && job.status === "ready" ? (
             <Button onClick={() => onNavigate("edit")}>Open World Editing</Button>
-          ) : job.status === "failed" ? (
+          ) : !readOnly && job.status === "failed" ? (
             <Button
               onClick={() =>
                 onSave({
@@ -166,11 +168,11 @@ export function WorldReconstructProgressPage({
             >
               Retry
             </Button>
-          ) : (
+          ) : !readOnly ? (
             <Button variant="outline" onClick={() => setConfirmCancel(true)}>
               Cancel reconstruction
             </Button>
-          )}
+          ) : null}
         </div>
       </header>
       {job.status === "running" ? (

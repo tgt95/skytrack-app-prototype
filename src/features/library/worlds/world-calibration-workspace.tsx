@@ -40,6 +40,7 @@ export function WorldCalibrationWorkspace({
   initialStep = "overview",
   revision,
   badSpawn = false,
+  readOnly = false,
 }: WorldCalibrationWorkspaceProps) {
   const world = resolveWorldDetails(input);
   const initial = useMemo(() => initialWorldCalibrationParams(world, revision), [input, revision]);
@@ -85,6 +86,7 @@ export function WorldCalibrationWorkspace({
         setInspectorOpen((open) => !open);
         return;
       }
+      if (readOnly) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z") {
         event.preventDefault();
         setSaved(false);
@@ -93,9 +95,10 @@ export function WorldCalibrationWorkspace({
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [readOnly]);
 
   const change = (next: WorldRevisionParams) => {
+    if (readOnly) return;
     setSaved(false);
     setSaveError("");
     setHistory((current) => applyWorldEditorEdit(current, next));
@@ -108,6 +111,10 @@ export function WorldCalibrationWorkspace({
   };
 
   const requestMove = (destination: Destination) => {
+    if (readOnly) {
+      moveTo(destination);
+      return;
+    }
     if (destination === step) return;
     if (destination === "library" && !dirty) {
       moveTo(destination);
@@ -122,6 +129,7 @@ export function WorldCalibrationWorkspace({
   };
 
   const commit = (destination: Destination | null = null) => {
+    if (readOnly) return;
     setSaving(true);
     const next = appendWorldRevision(world, params, "World calibration updated", world.ownerName ?? "You");
     const persisted = persist(next);
@@ -140,6 +148,7 @@ export function WorldCalibrationWorkspace({
   };
 
   const requestSave = (destination: Destination | null = null) => {
+    if (readOnly) return;
     if (!dirty) {
       if (destination) moveTo(destination);
       return;
@@ -151,6 +160,7 @@ export function WorldCalibrationWorkspace({
   };
 
   const discardAndMove = () => {
+    if (readOnly) return;
     const target = pendingDestination;
     setHistory(createWorldEditorHistory(initial));
     setScalePoints(initial.scalePointsM ?? []);
@@ -162,6 +172,7 @@ export function WorldCalibrationWorkspace({
   };
 
   const pickScalePoint = (index: 0 | 1) => {
+    if (readOnly) return;
     setManualScaleFactor(false);
     if (index === 1 && !scalePoints[0]) {
       setScalePointTarget(0);
@@ -176,6 +187,7 @@ export function WorldCalibrationWorkspace({
   };
 
   const handleScalePoint = (point: WorldVec3) => {
+    if (readOnly) return;
     const next = scalePointTarget === 0 || !scalePoints[0] ? [point] : [scalePoints[0], point];
     setScalePoints(next);
     const updated: WorldRevisionParams = { ...params, scalePointsM: next };
@@ -187,6 +199,7 @@ export function WorldCalibrationWorkspace({
   };
 
   const changeRealDistance = (value: number) => {
+    if (readOnly) return;
     const next: WorldRevisionParams = { ...params, scaleRealDistanceM: value };
     setManualScaleFactor(false);
     const [pointA, pointB] = scalePoints;
@@ -195,6 +208,7 @@ export function WorldCalibrationWorkspace({
   };
 
   const changeScaleFactor = (value: number) => {
+    if (readOnly) return;
     if (!Number.isFinite(value) || value <= 0) return;
     setManualScaleFactor(true);
     change({ ...params, scale: value });
@@ -202,10 +216,13 @@ export function WorldCalibrationWorkspace({
 
   const copyPath = () => copyWorldCalibrationPath(world);
   const openFolder = () => openWorldCalibrationFolder(world);
-  const exportModel = () => exportWorldCalibrationModel(world, setSaving);
+  const exportModel = () => {
+    void exportWorldCalibrationModel(world, setSaving);
+  };
   const exportSdf = () => exportWorldCalibrationSdf(world, revision);
 
   const renameWorld = (nextName: string) => {
+    if (readOnly) return;
     const updated = persist({ ...world, name: nextName, updatedAt: new Date().toISOString() });
     if (updated) {
       setRenameOpen(false);
@@ -216,6 +233,7 @@ export function WorldCalibrationWorkspace({
   };
 
   const confirmDeleteWorld = () => {
+    if (readOnly) return;
     setDeleteOpen(false);
     const deleted = onDeleteWorld?.(world.id);
     if (deleted !== false) {
@@ -229,6 +247,7 @@ export function WorldCalibrationWorkspace({
     missions,
     account,
     step,
+    readOnly,
     params,
     baseline: initial,
     history,
@@ -250,17 +269,25 @@ export function WorldCalibrationWorkspace({
     onToggleInspector: () => setInspectorOpen((open) => !open),
     onStep: requestMove,
     onBackToLibrary: () => requestMove("library"),
-    onEditName: () => setRenameOpen(true),
-    onDeleteWorld: () => setDeleteOpen(true),
+    onEditName: () => {
+      if (!readOnly) setRenameOpen(true);
+    },
+    onDeleteWorld: () => {
+      if (!readOnly) setDeleteOpen(true);
+    },
     onOpenRevision,
     onExportModel: () => void exportModel(),
     onExportSdf: exportSdf,
-    onSync: () => setSyncOpen(true),
+    onSync: () => {
+      if (!readOnly) setSyncOpen(true);
+    },
     onUndo: () => {
+      if (readOnly) return;
       setSaved(false);
       setHistory(undoWorldEditorEdit(history));
     },
     onRedo: () => {
+      if (readOnly) return;
       setSaved(false);
       setHistory(redoWorldEditorEdit(history));
     },
@@ -274,14 +301,20 @@ export function WorldCalibrationWorkspace({
     onOpenProject,
     onSave: () => requestSave(null),
     onShortcuts: () => setShortcutsOpen(true),
-    onResetScale: () => setManualScaleFactor(false),
+    onResetScale: () => {
+      if (!readOnly) setManualScaleFactor(false);
+    },
     onGroundTransform: (transform: Partial<WorldRevisionParams>) => change({ ...params, ...transform }),
     onSpawn: (point: WorldVec3, hit: boolean) =>
       change({ ...params, spawnM: point, spawnHasCollision: badSpawn ? false : hit }),
     onPickPoint: handleScalePoint,
     onLayerChange: setLayer,
-    onApplyBasemap: setAppliedBasemapGeo,
-    onBasemapStyleChange: setBasemapStyle,
+    onApplyBasemap: (geo: { lat: number; lon: number } | null) => {
+      if (!readOnly) setAppliedBasemapGeo(geo);
+    },
+    onBasemapStyleChange: (style: MissionBasemapStyle) => {
+      if (!readOnly) setBasemapStyle(style);
+    },
   };
   const dialogProps = {
     dirtyOpen: dirtyDialogOpen,

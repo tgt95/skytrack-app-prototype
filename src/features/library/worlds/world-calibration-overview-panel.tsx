@@ -7,9 +7,11 @@ import {
   FolderOpenIcon,
   GlobeHemisphereWestIcon,
   HardDrivesIcon,
+  InfoIcon,
   LockIcon,
 } from "@phosphor-icons/react";
 import { Avatar, AvatarFallback } from "skytrack-ui/avatar";
+import { Alert, AlertDescription, AlertTitle } from "skytrack-ui/alert";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
 import { DataTable, type DataTableColumnDef } from "skytrack-ui/data-table";
@@ -79,6 +81,7 @@ function formatCreated(value: string | number | undefined) {
 export function WorldCalibrationOverviewPanel({
   world,
   currentUserName,
+  readOnly = false,
   params,
   missions,
   onCopyPath,
@@ -107,7 +110,7 @@ export function WorldCalibrationOverviewPanel({
         header: "Mission",
         meta: { wrap: true },
         cell: ({ row }) =>
-          onOpenMission ? (
+          onOpenMission && !readOnly ? (
             <button
               type="button"
               className="m-0 border-0 bg-transparent p-0 text-left font-medium text-foreground hover:text-primary hover:underline cursor-pointer"
@@ -133,6 +136,7 @@ export function WorldCalibrationOverviewPanel({
               variant="outline"
               aria-label={`Open project ${row.original.project}`}
               title={`Open project ${row.original.project}`}
+              disabled={readOnly}
               onClick={() => onOpenProject?.(row.original.projectId)}
               data-testid={`world-mission-open-project-${row.original.id}`}
             >
@@ -142,12 +146,21 @@ export function WorldCalibrationOverviewPanel({
         ),
       },
     ],
-    [onOpenMission, onOpenProject],
+    [onOpenMission, onOpenProject, readOnly],
   );
 
   return (
     <div className="flex flex-col gap-0">
       <InspectorGroup title="General">
+        {readOnly ? (
+          <Alert>
+            <InfoIcon className="size-5 shrink-0" aria-hidden="true" />
+            <div className="grid gap-1">
+              <AlertTitle>Read-only in Shared</AlertTitle>
+              <AlertDescription>You can view and export this World, but not edit it.</AlertDescription>
+            </div>
+          </Alert>
+        ) : null}
         <dl className="m-0 grid min-w-0 grid-cols-2 gap-x-6 gap-y-4 text-sm">
           <InfoRow label="World name" value={world.name} className="col-span-2" />
           <InfoRow
@@ -222,8 +235,8 @@ export function WorldCalibrationOverviewPanel({
                     size="icon-sm"
                     variant="outline"
                     onClick={onOpenFolder}
-                    aria-label="Open folder"
-                    title="Open folder"
+                    aria-label="Show in Finder"
+                    title="Show in Finder"
                     data-testid="world-open-folder"
                   >
                     <FolderOpenIcon aria-hidden="true" />
