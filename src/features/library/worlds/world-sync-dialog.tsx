@@ -190,7 +190,7 @@ export function WorldSyncDialog({
                   {plan
                     ? "Cloud sync is not included in the Community plan."
                     : full || projectedFull
-                      ? "Free workspace storage is full. Remove a cloud World or upgrade the plan."
+                      ? "Workspace cloud storage is full. Remove a synced World or upgrade your plan."
                       : "The upload did not complete. Try again."}
                 </AlertDescription>
               </div>

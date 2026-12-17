@@ -11,6 +11,7 @@ export function WorldCalibrationLocationPanel({
   onChange,
   onManualScaleFactorChange,
   appliedBasemapGeo,
+  basemapStyle = "basic",
   onApplyBasemap,
 }: WorldCalibrationInspectorProps) {
   const [mapPickerOpen, setMapPickerOpen] = useState(false);
@@ -24,42 +25,52 @@ export function WorldCalibrationLocationPanel({
   return (
     <div className="flex flex-col gap-0">
       <InspectorGroup title="World origin">
-        <label className="flex cursor-pointer items-center justify-between gap-3 text-sm">
-          <span>Locate on 2D map</span>
-          <Switch
-            checked={mapPickerOpen}
-            size="sm"
-            aria-label="Locate on 2D map"
-            onCheckedChange={setMapPickerOpen}
-            data-testid="world-origin-map-toggle"
-          >
-            <SwitchThumb />
-          </Switch>
-        </label>
-        {mapPickerOpen ? (
-          <WorldOriginMapPicker
-            lat={geo.lat}
-            lon={geo.lon}
-            appliedGeo={appliedBasemapGeo}
-            onSelect={(nextLat, nextLon) => onChange({ ...params, geo: { ...geo, lat: nextLat, lon: nextLon } })}
-            onApply={onApplyBasemap}
-          />
-        ) : null}
+        <div className="flex flex-col text-sm bg-card-nested">
+          <label className="flex cursor-pointer items-center justify-between gap-3 p-4">
+            <span className="text-sm font-medium text-foreground">Locate on 2D map</span>
+            <Switch
+              checked={mapPickerOpen}
+              aria-label="Locate on 2D map"
+              onCheckedChange={setMapPickerOpen}
+              data-testid="world-origin-map-toggle"
+            >
+              <SwitchThumb />
+            </Switch>
+          </label>
+          {mapPickerOpen ? (
+            <WorldOriginMapPicker
+              lat={geo.lat}
+              lon={geo.lon}
+              appliedGeo={appliedBasemapGeo}
+              basemapStyle={basemapStyle}
+              onSelect={(nextLat, nextLon) => onChange({ ...params, geo: { ...geo, lat: nextLat, lon: nextLon } })}
+              onApply={onApplyBasemap}
+            />
+          ) : null}
+        </div>
         <div className="grid grid-cols-2 gap-4">
           <NumericField
-            label="Latitude (°)"
+            label="Latitude"
             value={geo.lat}
             step="0.000001"
+            unit="°"
             onChange={(value) => setGeo("lat", value)}
           />
           <NumericField
-            label="Longitude (°)"
+            label="Longitude"
             value={geo.lon}
             step="0.000001"
+            unit="°"
             onChange={(value) => setGeo("lon", value)}
           />
         </div>
-        <NumericField label="Altitude (m)" value={geo.altM} step="0.1" onChange={(value) => setGeo("altM", value)} />
+        <NumericField
+          label="Altitude"
+          value={geo.altM}
+          step="0.1"
+          unit="m"
+          onChange={(value) => setGeo("altM", value)}
+        />
       </InspectorGroup>
       <InspectorGroup title="North alignment">
         <RangeField
@@ -72,18 +83,12 @@ export function WorldCalibrationLocationPanel({
           onChange={(value) => setGeo("northDeg", value)}
         />
         <p className="m-0 text-sm text-muted-foreground">
-          Rotates the 3D World around vertical axis to align true north.
+          Rotates the 3D World around the vertical axis to align true north.
         </p>
       </InspectorGroup>
       <InspectorGroup title="Scale factor">
-        <NumericField
-          label="Uniform scale factor"
-          value={params.scale}
-          step="0.0001"
-          onChange={onManualScaleFactorChange}
-        />
         <RangeField
-          label="Scale"
+          label="Uniform scale"
           value={params.scale}
           min={0.1}
           max={2}
@@ -91,7 +96,7 @@ export function WorldCalibrationLocationPanel({
           unit="×"
           onChange={onManualScaleFactorChange}
         />
-        <p className="m-0 text-xs text-muted-foreground">Applied uniformly to X, Y, Z axes for matching the 2D map.</p>
+        <p className="m-0 text-xs text-muted-foreground">Applies uniformly across X, Y, and Z to match the 2D map.</p>
         <div className="flex items-center justify-between border-t border-border pt-3 text-sm">
           <span>Scaled bounds</span>
           <strong>

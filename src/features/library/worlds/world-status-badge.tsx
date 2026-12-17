@@ -26,7 +26,6 @@ export function WorldStatusBadge({
         count={resolved.label}
         status={resolved.severity}
         variant="subtle"
-        size="sm"
         title={resolved.tip}
       />
     </SkyTooltip>

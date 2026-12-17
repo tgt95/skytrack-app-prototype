@@ -18,6 +18,7 @@ import {
   openWorldCalibrationFolder,
 } from "./world-calibration-workspace-exports";
 import { libraryToastManager } from "@/features/library/library-toast-manager";
+import type { MissionBasemapStyle } from "@/features/scene/basemaps";
 import { WorldCalibrationWorkbench } from "./world-calibration-workbench";
 import { WorldCalibrationWorkspaceDialogs } from "./world-calibration-workspace-dialogs";
 
@@ -49,6 +50,7 @@ export function WorldCalibrationWorkspace({
   const [manualScaleFactor, setManualScaleFactor] = useState(false);
   const [layer, setLayer] = useState<"visual" | "collision">("visual");
   const [appliedBasemapGeo, setAppliedBasemapGeo] = useState<{ lat: number; lon: number } | null>(null);
+  const [basemapStyle, setBasemapStyle] = useState<MissionBasemapStyle>("openstreetmap");
   const [syncOpen, setSyncOpen] = useState(false);
   const [renameOpen, setRenameOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -242,6 +244,7 @@ export function WorldCalibrationWorkspace({
     inspectorWidth,
     layer,
     appliedBasemapGeo,
+    basemapStyle,
     badSpawn,
     onInspectorWidthChange: setInspectorWidth,
     onToggleInspector: () => setInspectorOpen((open) => !open),
@@ -278,6 +281,7 @@ export function WorldCalibrationWorkspace({
     onPickPoint: handleScalePoint,
     onLayerChange: setLayer,
     onApplyBasemap: setAppliedBasemapGeo,
+    onBasemapStyleChange: setBasemapStyle,
   };
   const dialogProps = {
     dirtyOpen: dirtyDialogOpen,

@@ -73,7 +73,7 @@ function formatCreated(value: string | number | undefined) {
   if (Number.isNaN(date.getTime())) return "—";
   const day = date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
   const time = date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", hour12: false });
-  return `${day} - ${time}`;
+  return `${day} · ${time}`;
 }
 
 export function WorldCalibrationOverviewPanel({
@@ -175,7 +175,7 @@ export function WorldCalibrationOverviewPanel({
               </span>
             }
           />
-          <InfoRow label="Proceed type" value={world.sourceType === "none" ? "Import" : world.sourceType} />
+          <InfoRow label="Source" value={world.sourceType === "none" ? "Import" : world.sourceType} />
           <InfoRow
             label="Status"
             value={<WorldStatusBadge status={world.status} reconstructionJobStatus={world.reconstructionJob?.status} />}
@@ -234,7 +234,7 @@ export function WorldCalibrationOverviewPanel({
           />
         </dl>
       </InspectorGroup>
-      <InspectorGroup title="Location" action={<Badge count="ENU · HEADING_DEG = 0" variant="outline" />}>
+      <InspectorGroup title="Location" action={<Badge count="ENU · Heading 0°" variant="outline" />}>
         <div className="grid min-w-0 grid-cols-2 gap-x-6 gap-y-3">
           <InfoRow
             label="Origin"
@@ -243,7 +243,7 @@ export function WorldCalibrationOverviewPanel({
           <InfoRow label="North" value={`${geo.northDeg.toFixed(0)}°`} />
           <InfoRow
             label="Scale"
-            value={`${params.scale.toFixed(2)} (${scaled.x.toFixed(1)} × ${scaled.y.toFixed(1)} × ${scaled.z.toFixed(1)} m)`}
+            value={`${params.scale.toFixed(2)}× (${scaled.x.toFixed(1)} × ${scaled.y.toFixed(1)} × ${scaled.z.toFixed(1)} m)`}
           />
           <InfoRow
             label="Spawn"

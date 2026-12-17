@@ -15,9 +15,9 @@ export function WorldCalibrationScalePanel({
   const measured = pointA && pointB ? computeScaleFromTwoPoints(pointA, pointB, realDistance) : null;
   return (
     <div className="flex flex-col gap-0">
-      <InspectorGroup title="Estimate on World">
+      <InspectorGroup title="Measure on 3D model">
         <p className="m-0 text-sm text-muted-foreground">
-          Pick two landmarks on the terrain and enter their known distance.
+          Pick two landmarks on the 3D mesh to measure their model distance.
         </p>
         <PointCard
           label="Point A"
@@ -32,18 +32,26 @@ export function WorldCalibrationScalePanel({
           onRepick={() => onPickScalePoint(1)}
         />
         <div className="flex items-center justify-between border-t border-border pt-3 text-sm">
-          <span>Measured in model</span>
+          <span>Model distance</span>
           <strong>{measured ? `${measured.measuredM.toFixed(2)} m` : "—"}</strong>
         </div>
       </InspectorGroup>
-      <InspectorGroup title="Estimate on real World">
-        <NumericField label="Real distance (m)" value={realDistance} step="0.01" onChange={onRealDistanceChange} />
+      <InspectorGroup title="Real-world distance">
+        <NumericField
+          label="Known distance"
+          value={realDistance}
+          step="0.01"
+          unit="m"
+          onChange={onRealDistanceChange}
+        />
         <div className="flex items-center justify-between border-t border-border pt-3 text-sm">
           <span>Computed factor</span>
           <strong>{measured ? `${measured.factor.toFixed(4)}×` : "Pick two points"}</strong>
         </div>
         {measured && !manualScaleFactor ? (
-          <p className="m-0 text-xs text-muted-foreground">Scale factor follows the measured distance.</p>
+          <p className="m-0 text-xs text-muted-foreground">
+            Computed scale applies automatically; fine-tune in Location if needed.
+          </p>
         ) : null}
       </InspectorGroup>
     </div>

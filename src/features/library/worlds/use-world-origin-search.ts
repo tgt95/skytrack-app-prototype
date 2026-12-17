@@ -59,7 +59,7 @@ export function useWorldOriginSearch({
     setQuery(result.displayName);
     setSuggestions([]);
     setSuggestionsOpen(false);
-    setStatus(`Allocated: ${result.displayName.split(",").slice(0, 2).join(",")}`);
+    setStatus(`Selected: ${result.displayName.split(",").slice(0, 2).join(",")}`);
     onPickRef.current(result);
   };
 

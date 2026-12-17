@@ -91,14 +91,20 @@ export function WorldCalibrationTopNavigation({
               <MenuPortal>
                 <MenuPositioner side="bottom" align="end" sideOffset={4}>
                   <MenuPopup>
-                    <MenuItem onClick={onExportModel}>Export GLB (default)</MenuItem>
-                    <MenuItem onClick={onExportSdf}>Export SDF</MenuItem>
+                    <MenuItem onClick={onExportModel}>Export GLB</MenuItem>
+                    <MenuItem onClick={onExportSdf}>Export Gazebo SDF</MenuItem>
                   </MenuPopup>
                 </MenuPositioner>
               </MenuPortal>
             </Menu>
           </SplitButton>
-          <Button variant="outline" onClick={onEditName} data-testid="world-topbar-edit">
+          <Button
+            variant="outline"
+            onClick={onEditName}
+            aria-label="Rename World"
+            title="Rename World"
+            data-testid="world-topbar-edit"
+          >
             <PencilSimpleIcon aria-hidden="true" /> Edit
           </Button>
           {world.syncStatus !== "synced" ? (

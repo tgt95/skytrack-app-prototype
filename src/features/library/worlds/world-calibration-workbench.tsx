@@ -5,6 +5,7 @@ import { WorkbenchStatusBar, type WorkbenchTopBarAccount } from "@/ui/layout/wor
 import { Tabs } from "skytrack-ui/tabs";
 import { Toolbar, ToolbarButton, ToolbarGroup } from "skytrack-ui/toolbar";
 import type { WorldRevisionParams, WorldVec3 } from "@/domain/world-management";
+import type { MissionBasemapStyle } from "@/features/scene/basemaps";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 import type { WorldCalibrationInspectorProps, WorldCalibrationStep } from "./world-calibration-inspector-types";
 import { WorldCalibrationInspector } from "./world-calibration-inspector";
@@ -32,6 +33,7 @@ export function WorldCalibrationWorkbench({
   inspectorWidth,
   layer,
   appliedBasemapGeo,
+  basemapStyle,
   badSpawn,
   onInspectorWidthChange,
   onToggleInspector,
@@ -61,6 +63,7 @@ export function WorldCalibrationWorkbench({
   onPickPoint,
   onLayerChange,
   onApplyBasemap,
+  onBasemapStyleChange,
 }: {
   world: WorkspaceWorldRecord;
   missions: WorldCalibrationInspectorProps["missions"];
@@ -81,6 +84,7 @@ export function WorldCalibrationWorkbench({
   inspectorWidth: number;
   layer: "visual" | "collision";
   appliedBasemapGeo: { lat: number; lon: number } | null;
+  basemapStyle: MissionBasemapStyle;
   badSpawn: boolean;
   onInspectorWidthChange: (width: number) => void;
   onToggleInspector: () => void;
@@ -110,6 +114,7 @@ export function WorldCalibrationWorkbench({
   onPickPoint: (point: WorldVec3) => void;
   onLayerChange: (layer: "visual" | "collision") => void;
   onApplyBasemap: (geo: { lat: number; lon: number } | null) => void;
+  onBasemapStyleChange: (style: MissionBasemapStyle) => void;
 }) {
   const inspectorProps: WorldCalibrationInspectorProps = {
     step,
@@ -141,6 +146,7 @@ export function WorldCalibrationWorkbench({
     saving,
     saveError,
     appliedBasemapGeo,
+    basemapStyle,
     onApplyBasemap,
   };
   const topNavigation = (
@@ -209,6 +215,8 @@ export function WorldCalibrationWorkbench({
           collision={layer === "collision"}
           scalePoints={scalePoints}
           appliedBasemapGeo={appliedBasemapGeo}
+          basemapStyle={basemapStyle}
+          onBasemapStyleChange={onBasemapStyleChange}
           onGroundTransform={onGroundTransform}
           onSpawn={onSpawn}
           onPickPoint={onPickPoint}

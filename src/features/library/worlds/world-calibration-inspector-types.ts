@@ -1,4 +1,5 @@
 import type { WorldRevision, WorldRevisionParams, WorldVec3 } from "@/domain/world-management";
+import type { MissionBasemapStyle } from "@/features/scene/basemaps";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 import type { WorkbenchTopBarAccount } from "@/ui/layout/workbench-chrome";
 
@@ -53,5 +54,6 @@ export interface WorldCalibrationInspectorProps {
   saving: boolean;
   saveError: string;
   appliedBasemapGeo?: { lat: number; lon: number } | null;
+  basemapStyle?: MissionBasemapStyle;
   onApplyBasemap?: (geo: { lat: number; lon: number } | null) => void;
 }

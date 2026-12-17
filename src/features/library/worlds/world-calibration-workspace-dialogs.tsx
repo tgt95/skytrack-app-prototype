@@ -110,7 +110,7 @@ export function WorldCalibrationWorkspaceDialogs({
           <AlertDialogPopup>
             <AlertDialogHeader>
               <AlertDialogTitle>Unsaved changes</AlertDialogTitle>
-              <AlertDialogDescription>Save this World revision before leaving the current step?</AlertDialogDescription>
+              <AlertDialogDescription>Save your changes before leaving this World?</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <Button variant="outline" onClick={onCancel}>
@@ -131,10 +131,8 @@ export function WorldCalibrationWorkspaceDialogs({
           <AlertDialogBackdrop />
           <AlertDialogPopup>
             <AlertDialogHeader>
-              <AlertDialogTitle>Spawn point has no collision surface</AlertDialogTitle>
-              <AlertDialogDescription>
-                Review the spawn position or save this revision with the current coordinates.
-              </AlertDialogDescription>
+              <AlertDialogTitle>No collision surface at spawn point</AlertDialogTitle>
+              <AlertDialogDescription>Review the spawn point or save these coordinates anyway?</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <Button variant="outline" onClick={onReviewSpawn}>
@@ -150,9 +148,9 @@ export function WorldCalibrationWorkspaceDialogs({
       <Dialog open={renameOpen} onOpenChange={setRenameOpen}>
         <DialogPortal>
           <DialogBackdrop />
-          <DialogPopup aria-label="Edit World name">
+          <DialogPopup aria-label="Rename World">
             <DialogHeader>
-              <DialogTitle>Edit World</DialogTitle>
+              <DialogTitle>Rename World</DialogTitle>
             </DialogHeader>
             <div className="flex flex-col gap-3">
               <FieldRoot invalid={Boolean(nameError)}>
@@ -195,7 +193,7 @@ export function WorldCalibrationWorkspaceDialogs({
               <AlertDialogDescription>
                 {missions.length > 0
                   ? `This World is used by ${missions.length} mission${missions.length === 1 ? "" : "s"}. Reassign those missions before deleting it.`
-                  : `Delete "${world.name}"? This removes the World and its stored 3D model from this browser.`}
+                  : `Delete "${world.name}"? This permanently removes the World and its local 3D model.`}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

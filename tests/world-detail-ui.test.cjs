@@ -24,7 +24,12 @@ Module._load = function (request, ...args) {
   }
   if (request.endsWith(".svg")) return "logo.svg";
   if (request === "@/shared/dev-scenario-state") return { useDevRouteScenarioEnabled: () => false };
-  if (request === "skytrack-ui/input") return { Input: (props) => React.createElement("input", props) };
+  if (request === "skytrack-ui/input") {
+    return {
+      Input: ({ startAdornment: _start, endAdornment, ...props }) =>
+        React.createElement("span", null, React.createElement("input", props), endAdornment ?? null),
+    };
+  }
   if (request === "skytrack-ui/switch") {
     return {
       Switch: ({ checked, children, ...props }) =>
@@ -302,7 +307,7 @@ test("WorldCalibrationOverviewPanel displays shared status, source sync icon, op
   assert.match(markup, /Tuan Trinh \(Me\)/);
   assert.match(markup, />T</);
   assert.match(markup, /data-testid="world-open-folder"/);
-  assert.match(markup, /ENU · HEADING_DEG = 0/);
+  assert.match(markup, /ENU · Heading 0°/);
   assert.match(markup, /10\.8231, 106\.6297 · 4\.0 m/);
   assert.match(markup, /data-testid="world-mission-open-project-m-1"/);
 });
@@ -480,7 +485,7 @@ test("WorldCalibrationTopNavigation and WorldSyncDialog unify workspace sync UX"
   assert.match(locationMarkup, /Locate on 2D map/);
   assert.match(locationMarkup, /data-testid="world-origin-map-toggle"/);
   assert.match(locationMarkup, /Scale factor/);
-  assert.match(locationMarkup, /Uniform scale factor/);
+  assert.match(locationMarkup, /Uniform scale/);
 
   const mapPickerMarkup = renderToStaticMarkup(
     React.createElement(WorldOriginMapPicker, {

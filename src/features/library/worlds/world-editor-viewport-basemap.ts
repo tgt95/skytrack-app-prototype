@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { OPENSTREETMAP_TILE_TEMPLATE } from "@/shared/map-tiles";
+import { BASEMAPS, type MissionBasemapStyle } from "@/features/scene/basemaps";
 import { latToWorldY, lonToWorldX, TILE_SIZE, worldXToLon, worldYToLat } from "./world-origin-map-math";
 
 const EARTH_CIRCUMFERENCE_M = 40_075_016.686;
@@ -35,7 +35,15 @@ function loadTileImage(url: string): Promise<HTMLImageElement | null> {
   return promise;
 }
 
-async function renderOsmGroundCanvas(lat: number, lon: number, sizeM: number, zoom: number, canvasPx: number) {
+async function renderOsmGroundCanvas(
+  lat: number,
+  lon: number,
+  sizeM: number,
+  zoom: number,
+  canvasPx: number,
+  basemapStyle: MissionBasemapStyle,
+) {
+  const basemap = BASEMAPS[basemapStyle];
   const cosLat = Math.max(0.1, Math.cos((lat * Math.PI) / 180));
   const metersPerPx = (EARTH_CIRCUMFERENCE_M * cosLat) / (TILE_SIZE * 2 ** zoom);
   const spanPx = sizeM / metersPerPx;
@@ -56,16 +64,18 @@ async function renderOsmGroundCanvas(lat: number, lon: number, sizeM: number, zo
   for (let ty = minTy; ty <= maxTy; ty += 1) {
     for (let tx = minTx; tx <= maxTx; tx += 1) {
       const wrappedX = ((tx % worldTiles) + worldTiles) % worldTiles;
-      const osmUrl = OPENSTREETMAP_TILE_TEMPLATE.replace("{z}", String(zoom))
+      const tileUrl = basemap.url
+        .replace("{z}", String(zoom))
         .replace("{x}", String(wrappedX))
         .replace("{y}", String(ty));
+      const useFallback = basemapStyle === "openstreetmap" || basemapStyle === "basic";
       const fallbackUrl = FALLBACK_STREET_TILE_TEMPLATE.replace("{z}", String(zoom))
         .replace("{y}", String(ty))
         .replace("{x}", String(wrappedX));
       jobs.push({
         tx,
         ty,
-        promise: loadTileImage(osmUrl).then((img) => img ?? loadTileImage(fallbackUrl)),
+        promise: loadTileImage(tileUrl).then((img) => (img || !useFallback ? img : loadTileImage(fallbackUrl))),
       });
     }
   }
@@ -77,7 +87,7 @@ async function renderOsmGroundCanvas(lat: number, lon: number, sizeM: number, zo
   const ctx = canvas.getContext("2d");
   if (!ctx) return canvas;
 
-  ctx.fillStyle = "#1b2026";
+  ctx.fillStyle = basemapStyle === "dark" || basemapStyle === "satellite" ? "#1b2026" : "#e6eaee";
   ctx.fillRect(0, 0, canvasPx, canvasPx);
   const scale = canvasPx / spanPx;
   for (const { tx, ty, img } of loaded) {
@@ -131,6 +141,7 @@ export function mountOsmBasemapPlane({
   controls,
   viewportEl,
   geo,
+  basemapStyle = "basic",
   onLoaded,
 }: {
   meshes: BasemapTierMeshes;
@@ -138,6 +149,7 @@ export function mountOsmBasemapPlane({
   controls: OrbitControls;
   viewportEl: HTMLElement;
   geo: { lat: number; lon: number } | null | undefined;
+  basemapStyle?: MissionBasemapStyle;
   onLoaded: () => void;
 }): () => void {
   const tiers = [meshes.outer, meshes.mid, meshes.inner];
@@ -155,14 +167,15 @@ export function mountOsmBasemapPlane({
   let timer: number | null = null;
   let lastState: { zoom: number; sizeM: number; targetX: number; targetY: number } | null = null;
 
+  const maxNativeZoom = BASEMAPS[basemapStyle].maxNativeZoom ?? 19;
   const cosLat = Math.max(0.1, Math.cos((geo.lat * Math.PI) / 180));
-  const outerZoom = cosLat < 0.7 ? 13 : 14;
-  const midZoom = cosLat < 0.7 ? 15 : 16;
+  const outerZoom = Math.min(maxNativeZoom, cosLat < 0.7 ? 13 : 14);
+  const midZoom = Math.min(maxNativeZoom, cosLat < 0.7 ? 15 : 16);
 
   const paintStaticLayer = (mesh: THREE.Mesh, sizeM: number, zoom: number, canvasPx: number) => {
     mesh.position.set(0, 0, -0.02);
     mesh.scale.set(sizeM, sizeM, 1);
-    void renderOsmGroundCanvas(geo.lat, geo.lon, sizeM, zoom, canvasPx).then((canvas) => {
+    void renderOsmGroundCanvas(geo.lat, geo.lon, sizeM, zoom, canvasPx, basemapStyle).then((canvas) => {
       if (cancelled) return;
       disposeMeshTexture(mesh);
       const texture = new THREE.CanvasTexture(canvas);
@@ -188,7 +201,8 @@ export function mountOsmBasemapPlane({
     const idealZoom = Math.round(
       Math.log2((EARTH_CIRCUMFERENCE_M * cosLat) / (TILE_SIZE * Math.max(metersPerPx, 0.05) * 1.1)),
     );
-    const zoom = THREE.MathUtils.clamp(idealZoom, 14, 19);
+    const minDynamicZoom = Math.min(14, maxNativeZoom);
+    const zoom = THREE.MathUtils.clamp(idealZoom, minDynamicZoom, maxNativeZoom);
     const targetX = controls.target.x;
     const targetY = controls.target.y;
     const sizeM = THREE.MathUtils.clamp(dist * 4.2, 90, 1400);
@@ -211,7 +225,7 @@ export function mountOsmBasemapPlane({
     const targetLat = worldYToLat(targetWy, zoom);
     const targetLon = worldXToLon(targetWx, zoom);
 
-    void renderOsmGroundCanvas(targetLat, targetLon, sizeM, zoom, 2048).then((canvas) => {
+    void renderOsmGroundCanvas(targetLat, targetLon, sizeM, zoom, 2048, basemapStyle).then((canvas) => {
       if (cancelled || seq !== innerSeq) return;
       disposeMeshTexture(meshes.inner);
       const texture = new THREE.CanvasTexture(canvas);

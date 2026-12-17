@@ -8,7 +8,7 @@ import {
 import { MagnifyingGlassIcon, MapPinIcon, MinusIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import { Input } from "skytrack-ui/input";
-import { geocoderAttribution } from "@/shared/geocoder";
+import { BASEMAPS, type MissionBasemapStyle } from "@/features/scene/basemaps";
 import { useWorldOriginSearch } from "./use-world-origin-search";
 import {
   buildVisibleOsmTiles,
@@ -27,12 +27,14 @@ export function WorldOriginMapPicker({
   lat,
   lon,
   appliedGeo,
+  basemapStyle = "openstreetmap",
   onSelect,
   onApply,
 }: {
   lat: number;
   lon: number;
   appliedGeo?: { lat: number; lon: number } | null;
+  basemapStyle?: MissionBasemapStyle;
   onSelect: (nextLat: number, nextLon: number) => void;
   onApply?: (geo: { lat: number; lon: number } | null) => void;
 }) {
@@ -92,10 +94,22 @@ export function WorldOriginMapPicker({
     },
   });
 
-  const { tiles, centerWx, centerWy, halfW, halfH } = buildVisibleOsmTiles(center, zoom, mapSize.width, mapSize.height);
+  const effectiveMaxZoom = BASEMAPS[basemapStyle].maxNativeZoom ?? MAX_ZOOM;
+  const clampedZoom = Math.min(zoom, effectiveMaxZoom);
+  const { tiles, centerWx, centerWy, halfW, halfH } = buildVisibleOsmTiles(
+    center,
+    clampedZoom,
+    mapSize.width,
+    mapSize.height,
+    basemapStyle,
+  );
 
-  const pinLeft = hasOrigin ? lonToWorldX(lat === 0 && lon === 0 ? center.lon : lon, zoom) - centerWx + halfW : halfW;
-  const pinTop = hasOrigin ? latToWorldY(lat === 0 && lon === 0 ? center.lat : lat, zoom) - centerWy + halfH : halfH;
+  const pinLeft = hasOrigin
+    ? lonToWorldX(lat === 0 && lon === 0 ? center.lon : lon, clampedZoom) - centerWx + halfW
+    : halfW;
+  const pinTop = hasOrigin
+    ? latToWorldY(lat === 0 && lon === 0 ? center.lat : lat, clampedZoom) - centerWy + halfH
+    : halfH;
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
@@ -126,8 +140,8 @@ export function WorldOriginMapPicker({
     drag.lastY = event.clientY;
     if (!drag.moved) return;
     setCenter((prev) => ({
-      lat: worldYToLat(latToWorldY(prev.lat, zoom) - dy, zoom),
-      lon: worldXToLon(lonToWorldX(prev.lon, zoom) - dx, zoom),
+      lat: worldYToLat(latToWorldY(prev.lat, clampedZoom) - dy, clampedZoom),
+      lon: worldXToLon(lonToWorldX(prev.lon, clampedZoom) - dx, clampedZoom),
     }));
   };
 
@@ -146,8 +160,8 @@ export function WorldOriginMapPicker({
     const rect = event.currentTarget.getBoundingClientRect();
     const clickWx = centerWx + (event.clientX - rect.left - halfW);
     const clickWy = centerWy + (event.clientY - rect.top - halfH);
-    const nextLat = roundGeoCoord(worldYToLat(clickWy, zoom));
-    const nextLon = roundGeoCoord(worldXToLon(clickWx, zoom));
+    const nextLat = roundGeoCoord(worldYToLat(clickWy, clampedZoom));
+    const nextLon = roundGeoCoord(worldXToLon(clickWx, clampedZoom));
     onSelect(nextLat, nextLon);
     setStatus(`Pinned ${nextLat.toFixed(6)}, ${nextLon.toFixed(6)}`);
   };
@@ -157,13 +171,11 @@ export function WorldOriginMapPicker({
     setZoom((prev) => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, prev + (event.deltaY < 0 ? 1 : -1))));
   };
 
-  const credit = geocoderAttribution();
+  const basemapMeta = BASEMAPS[basemapStyle];
+  const credit = { label: basemapMeta.creditLabel, href: basemapMeta.creditHref };
 
   return (
-    <div
-      className="flex flex-col gap-2 rounded-(--radius) border border-border bg-card-nested p-2.5"
-      data-testid="world-origin-map-picker"
-    >
+    <div className="flex flex-col gap-2 border-t border-border p-4" data-testid="world-origin-map-picker">
       <div className="relative flex items-center gap-1.5">
         <div className="relative min-w-0 flex-1">
           <Input
@@ -289,7 +301,7 @@ export function WorldOriginMapPicker({
             variant="ghost"
             size="icon-sm"
             aria-label="Zoom in map"
-            onClick={() => setZoom((z) => Math.min(MAX_ZOOM, z + 1))}
+            onClick={() => setZoom((z) => Math.min(effectiveMaxZoom, z + 1))}
             style={{
               backgroundColor: "rgba(18, 20, 24, 0.9)",
               color: "#ffffff",
@@ -326,20 +338,21 @@ export function WorldOriginMapPicker({
         </a>
       </div>
 
-      <div className="flex items-center justify-between gap-2 pt-0.5">
+      <div className="flex flex-col justify-between gap-1">
         <p className="m-0 min-w-0 flex-1 text-xs text-muted-foreground">
-          {status || "Drag to pan, scroll to zoom, click map or search to set coordinates."}
+          {status || "Drag to pan · Scroll to zoom · Click or search to set origin."}
         </p>
         {onApply ? (
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-2 min-w-0 w-full">
             {appliedGeo ? (
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
+                className="min-w-0 flex-1"
                 onClick={() => {
                   onApply(null);
-                  setStatus("2D map removed from 3D floor.");
+                  setStatus("2D map cleared.");
                 }}
                 data-testid="world-origin-clear-map"
               >
@@ -349,10 +362,11 @@ export function WorldOriginMapPicker({
             <Button
               type="button"
               size="sm"
+              className="min-w-0 flex-1"
               disabled={!hasOrigin}
               onClick={() => {
                 onApply({ lat, lon });
-                setStatus("Applied 2D map underneath 3D World.");
+                setStatus("2D map applied beneath the 3D World.");
               }}
               data-testid="world-origin-apply-map"
             >

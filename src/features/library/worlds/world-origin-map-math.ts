@@ -1,4 +1,4 @@
-import { OPENSTREETMAP_TILE_TEMPLATE } from "@/shared/map-tiles";
+import { BASEMAPS, type MissionBasemapStyle } from "@/features/scene/basemaps";
 
 export const TILE_SIZE = 256;
 
@@ -37,7 +37,9 @@ export function buildVisibleOsmTiles(
   zoom: number,
   width: number,
   height: number,
+  basemapStyle: MissionBasemapStyle = "basic",
 ) {
+  const basemap = BASEMAPS[basemapStyle];
   const worldTiles = 2 ** zoom;
   const centerWx = lonToWorldX(center.lon, zoom);
   const centerWy = latToWorldY(center.lat, zoom);
@@ -53,10 +55,8 @@ export function buildVisibleOsmTiles(
     for (let tx = minTx; tx <= maxTx; tx += 1) {
       const wrappedX = ((tx % worldTiles) + worldTiles) % worldTiles;
       tiles.push({
-        key: `${zoom}-${tx}-${ty}`,
-        url: OPENSTREETMAP_TILE_TEMPLATE.replace("{z}", String(zoom))
-          .replace("{x}", String(wrappedX))
-          .replace("{y}", String(ty)),
+        key: `${basemapStyle}-${zoom}-${tx}-${ty}`,
+        url: basemap.url.replace("{z}", String(zoom)).replace("{x}", String(wrappedX)).replace("{y}", String(ty)),
         left: tx * TILE_SIZE - centerWx + halfW,
         top: ty * TILE_SIZE - centerWy + halfH,
       });

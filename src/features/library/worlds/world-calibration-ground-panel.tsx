@@ -8,7 +8,7 @@ export function WorldCalibrationGroundPanel({ params, onChange }: WorldCalibrati
     <div className="flex flex-col gap-0">
       <InspectorGroup title="Position">
         <RangeField
-          label="Z (Elevation)"
+          label="Elevation (Z)"
           value={params.groundOffsetZ}
           min={-50}
           max={50}
@@ -68,7 +68,7 @@ export function WorldCalibrationGroundPanel({ params, onChange }: WorldCalibrati
             variant="outline"
             onClick={() => onChange({ ...params, groundOffsetZ: 0, groundRollDeg: 0, groundTiltDeg: 0 })}
           >
-            <CrosshairIcon aria-hidden="true" /> Auto-level to Zero Plane
+            <CrosshairIcon aria-hidden="true" /> Zero elevation &amp; tilt
           </Button>
         </div>
       </InspectorGroup>

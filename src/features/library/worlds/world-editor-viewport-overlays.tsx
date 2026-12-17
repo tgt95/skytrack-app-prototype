@@ -1,14 +1,37 @@
 import type { RefObject } from "react";
-import { CrosshairIcon, DroneIcon, MagnifyingGlassMinusIcon, MagnifyingGlassPlusIcon } from "@phosphor-icons/react";
+import {
+  CrosshairIcon,
+  DroneIcon,
+  MagnifyingGlassMinusIcon,
+  MagnifyingGlassPlusIcon,
+  StackIcon,
+  XIcon,
+} from "@phosphor-icons/react";
+import { Button } from "skytrack-ui/button";
+import {
+  Popover,
+  PopoverArrow,
+  PopoverClose,
+  PopoverPopup,
+  PopoverPortal,
+  PopoverPositioner,
+  PopoverTrigger,
+} from "skytrack-ui/popover";
 import { Toolbar, ToolbarButton, ToolbarSeparator } from "skytrack-ui/toolbar";
+import type { MissionBasemapStyle } from "@/features/scene/basemaps";
+import { BasemapPickerGrid } from "@/features/studio/basemap-picker-grid";
 import { formatDistance, type UnitSystem } from "@/shared/measurement-units";
 import { CompassCube, type MissionCubeSnap } from "@/ui/components/compass-cube";
 import { CompassDial } from "@/ui/components/compass-dial";
+import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import type { ViewportScaleReading } from "./world-editor-viewport-camera";
 
 export function WorldEditorViewportOverlays({
   orientation,
   showCompassDial,
+  showBasemapSwitcher = false,
+  basemapStyle = "basic",
+  onBasemapStyleChange,
   scaleReading,
   unitSystem,
   spawnPinRef,
@@ -23,6 +46,9 @@ export function WorldEditorViewportOverlays({
 }: {
   orientation: { heading: number; pitch: number };
   showCompassDial: boolean;
+  showBasemapSwitcher?: boolean;
+  basemapStyle?: MissionBasemapStyle;
+  onBasemapStyleChange?: (style: MissionBasemapStyle) => void;
   scaleReading: ViewportScaleReading | null;
   unitSystem: UnitSystem;
   spawnPinRef: RefObject<HTMLDivElement | null>;
@@ -81,21 +107,72 @@ export function WorldEditorViewportOverlays({
           className="absolute bottom-3 right-16 z-10"
         />
       ) : null}
-      <Toolbar orientation="vertical" aria-label="World viewport controls" className="absolute bottom-3 right-3 z-10">
-        <ToolbarButton size="icon" type="button" aria-label="Zoom in" title="Zoom in" onClick={onZoomIn}>
-          <MagnifyingGlassPlusIcon aria-hidden="true" />
-        </ToolbarButton>
-        <ToolbarButton size="icon" type="button" aria-label="Zoom out" title="Zoom out" onClick={onZoomOut}>
-          <MagnifyingGlassMinusIcon aria-hidden="true" />
-        </ToolbarButton>
-        <ToolbarButton size="icon" type="button" aria-label="Reset view" title="Reset view" onClick={onReset}>
-          <CrosshairIcon aria-hidden="true" />
-        </ToolbarButton>
-        <ToolbarSeparator className="mx-0" />
-        <ToolbarButton size="icon" type="button" aria-label="Top-down view" title="Top-down view" onClick={onTopDown}>
-          2D
-        </ToolbarButton>
-      </Toolbar>
+      <div className="pointer-events-auto absolute bottom-3 right-3 z-10 flex flex-col items-end gap-2">
+        <Toolbar orientation="vertical" aria-label="World viewport controls">
+          <ToolbarButton size="icon" type="button" aria-label="Zoom in" title="Zoom in" onClick={onZoomIn}>
+            <MagnifyingGlassPlusIcon aria-hidden="true" />
+          </ToolbarButton>
+          <ToolbarButton size="icon" type="button" aria-label="Zoom out" title="Zoom out" onClick={onZoomOut}>
+            <MagnifyingGlassMinusIcon aria-hidden="true" />
+          </ToolbarButton>
+          <ToolbarButton size="icon" type="button" aria-label="Reset view" title="Reset view" onClick={onReset}>
+            <CrosshairIcon aria-hidden="true" />
+          </ToolbarButton>
+          <ToolbarSeparator className="mx-0" />
+          <ToolbarButton size="icon" type="button" aria-label="Top-down view" title="Top-down view" onClick={onTopDown}>
+            2D
+          </ToolbarButton>
+        </Toolbar>
+        {showBasemapSwitcher && onBasemapStyleChange ? (
+          <Toolbar orientation="vertical" aria-label="2D basemap style">
+            <Popover>
+              <PopoverTrigger
+                aria-label="Basemap settings"
+                title="Basemap settings"
+                data-testid="world-basemap-trigger"
+                render={
+                  <ToolbarButton type="button" size="icon">
+                    <StackIcon aria-hidden="true" />
+                  </ToolbarButton>
+                }
+              />
+              <PopoverPortal>
+                <PopoverPositioner side="left" align="end" sideOffset={8}>
+                  <PopoverPopup
+                    className="flex w-90 max-h-[min(80vh,35rem)] flex-col gap-4 overflow-y-auto rounded-(--radius) border border-(--border) bg-card p-4 text-foreground shadow-lg"
+                    data-testid="world-basemap-popup"
+                  >
+                    <PopoverArrow />
+                    <div className="h6 flex items-center justify-between">
+                      Basemap
+                      <SkyTooltip>
+                        <PopoverClose
+                          render={
+                            <Button
+                              className="relative! top-0! right-0!"
+                              size="icon-sm"
+                              variant="ghost"
+                              aria-label="Close basemap settings"
+                              title="Close"
+                            >
+                              <XIcon aria-hidden="true" />
+                            </Button>
+                          }
+                        />
+                      </SkyTooltip>
+                    </div>
+                    <BasemapPickerGrid
+                      value={basemapStyle}
+                      onChange={onBasemapStyleChange}
+                      testidPrefix="world-basemap"
+                    />
+                  </PopoverPopup>
+                </PopoverPositioner>
+              </PopoverPortal>
+            </Popover>
+          </Toolbar>
+        ) : null}
+      </div>
     </>
   );
 }

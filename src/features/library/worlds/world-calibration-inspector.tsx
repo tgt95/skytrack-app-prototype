@@ -87,9 +87,9 @@ export function WorldCalibrationInspector(props: WorldCalibrationInspectorProps)
 function stepDescription(step: WorldCalibrationStep) {
   return {
     overview: "World metadata and active calibration.",
-    ground: "Align terrain elevation, tilt, and local axes.",
+    ground: "Adjust position and rotation to align the 3D terrain.",
     scale: "Measure known landmarks to calibrate real-world scale.",
-    location: "Set geographic origin, true north, and uniform scale.",
+    location: "Set the origin, true north, and scale against the 2D map.",
     spawn: "Place the default takeoff position on the World surface.",
   }[step];
 }

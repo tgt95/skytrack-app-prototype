@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { TransformControls } from "three/examples/jsm/controls/TransformControls.js";
+import type { MissionBasemapStyle } from "@/features/scene/basemaps";
 import type { WorldRevisionParams, WorldVec3 } from "@/domain/world-management";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 import {
@@ -37,6 +38,8 @@ export function WorldEditorViewport({
   collision = false,
   scalePoints = [],
   appliedBasemapGeo = null,
+  basemapStyle = "basic",
+  onBasemapStyleChange,
   onSpawn,
   onPickPoint,
   onGroundTransform,
@@ -49,6 +52,8 @@ export function WorldEditorViewport({
   collision?: boolean;
   scalePoints?: WorldVec3[];
   appliedBasemapGeo?: { lat: number; lon: number } | null;
+  basemapStyle?: MissionBasemapStyle;
+  onBasemapStyleChange?: (style: MissionBasemapStyle) => void;
   onSpawn?: (point: WorldVec3, hasCollision: boolean) => void;
   onPickPoint?: (point: WorldVec3) => void;
   onGroundTransform?: (
@@ -351,9 +356,10 @@ export function WorldEditorViewport({
       controls: view.controls,
       viewportEl: element,
       geo: appliedBasemapGeo,
+      basemapStyle,
       onLoaded: () => renderRequestRef.current(),
     });
-  }, [appliedBasemapGeo]);
+  }, [appliedBasemapGeo, basemapStyle]);
 
   return (
     <figure
@@ -362,6 +368,9 @@ export function WorldEditorViewport({
       <WorldEditorViewportOverlays
         orientation={orientation}
         showCompassDial={true}
+        showBasemapSwitcher={Boolean(appliedBasemapGeo)}
+        basemapStyle={basemapStyle}
+        onBasemapStyleChange={onBasemapStyleChange}
         scaleReading={scaleReading}
         unitSystem={unitSystem}
         spawnPinRef={spawnPinRef}

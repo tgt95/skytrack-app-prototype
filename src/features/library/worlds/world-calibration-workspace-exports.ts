@@ -16,7 +16,7 @@ export function copyWorldCalibrationPath(world: WorkspaceWorldRecord) {
 export function openWorldCalibrationFolder(world: WorkspaceWorldRecord) {
   const folderPath = `~/SkyTrack/worlds/${world.worldCode ?? world.id}/original`;
   void navigator.clipboard?.writeText(folderPath).then(
-    () => libraryToastManager.add({ title: `Folder path copied: ${folderPath}` }),
+    () => libraryToastManager.add({ title: `Copied folder path: ${folderPath}` }),
     () => libraryToastManager.add({ title: `World folder: ${folderPath}` }),
   );
 }
