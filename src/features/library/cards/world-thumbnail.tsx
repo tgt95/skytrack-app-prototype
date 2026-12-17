@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
+import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
 import { LibraryCardThumbnail, LibraryCardThumbnailArtwork } from "@/ui/components/library-card-thumbnail";
 
 export function WorldThumbnail({
   assetId,
   worldName,
+  status,
   onPreview,
 }: {
   assetId?: string;
   worldName: string;
+  status?: "processing" | "failed";
   onPreview: () => void;
 }) {
   const [preview, setPreview] = useState<{
@@ -48,7 +51,7 @@ export function WorldThumbnail({
     <LibraryCardThumbnail
       as={Button}
       fallbackArtworkKind="world"
-      className="ms-world-thumb h-auto min-h-0 w-full aspect-4/3 rounded-none p-0 border-0 border-b border-b-border bg-muted hover:bg-muted cursor-pointer focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-[-2px] [&_img]:block [&_img]:size-full [&_img]:object-cover"
+      className="ms-world-thumb h-auto min-h-0 w-full rounded-none p-0 border-0 border-b border-b-border bg-muted hover:bg-muted cursor-pointer focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-[-2px] [&_img]:block [&_img]:size-full [&_img]:object-contain"
       type="button"
       variant="ghost"
       aria-label={`Preview ${worldName} in 3D`}
@@ -60,6 +63,16 @@ export function WorldThumbnail({
       ) : (
         <LibraryCardThumbnailArtwork kind="world" className="h-full aspect-auto" />
       )}
+      {status ? (
+        <Badge
+          className="pointer-events-none absolute top-2 left-2 z-10"
+          count={status === "processing" ? "RECONSTRUCTING" : "FAILED"}
+          status={status === "processing" ? "processing" : "error"}
+          variant="subtle"
+          aria-label={status === "processing" ? "World reconstructing" : "World reconstruction failed"}
+          data-testid="ms-lib-world-status"
+        />
+      ) : null}
       <span className="ms-world-thumb-action absolute right-2 bottom-2 rounded-(--radius) border border-border bg-background px-2 py-1 text-xs text-foreground opacity-0 [transition:opacity_120ms_ease] [@media(hover:none)]:opacity-100 [.ms-world-thumb:hover_&]:opacity-100 [.ms-world-thumb:focus-visible_&]:opacity-100">
         Open 3D preview
       </span>

@@ -11,14 +11,20 @@ export function InspectorGroup({
   title,
   action,
   children,
+  className = "",
 }: {
   title?: string;
   action?: ReactNode;
   children: ReactNode;
+  className?: string;
 }) {
   const titleId = useId();
   return (
-    <Card size="md" className="border-x-0! border-t-0! rounded-0!" aria-labelledby={title ? titleId : undefined}>
+    <Card
+      size="md"
+      className={`border-x-0! border-t-0! rounded-0! ${className}`}
+      aria-labelledby={title ? titleId : undefined}
+    >
       {title ? (
         <CardHeader>
           <CardHeading>

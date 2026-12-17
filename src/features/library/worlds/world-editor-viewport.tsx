@@ -1,10 +1,8 @@
-import { useEffect, useRef, useState, type MutableRefObject } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { TransformControls } from "three/examples/jsm/controls/TransformControls.js";
-import type { MissionBasemapStyle } from "@/features/scene/basemaps";
-import type { WorldRevisionParams, WorldVec3 } from "@/domain/world-management";
-import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
+import type { WorldEditorViewportProps } from "./world-editor-viewport-types";
 import {
   collisionAtLocalPoint,
   computeGroundCenterOffset,
@@ -12,8 +10,6 @@ import {
   disposeTree,
   mountWorldAssetLoader,
   syncView,
-  type Mode,
-  type Step,
   type ViewRuntime,
   type ViewState,
 } from "./world-editor-viewport-scene";
@@ -46,29 +42,7 @@ export function WorldEditorViewport({
   onGroundTransform,
   centerGroundRef,
   fillViewport = false,
-}: {
-  world: WorkspaceWorldRecord;
-  params: WorldRevisionParams;
-  mode?: Mode;
-  step?: Step;
-  collision?: boolean;
-  scalePoints?: WorldVec3[];
-  appliedBasemapGeo?: { lat: number; lon: number } | null;
-  basemapStyle?: MissionBasemapStyle;
-  onBasemapStyleChange?: (style: MissionBasemapStyle) => void;
-  onSpawn?: (point: WorldVec3, hasCollision: boolean) => void;
-  onPickPoint?: (point: WorldVec3) => void;
-  onGroundTransform?: (
-    transform: Pick<
-      WorldRevisionParams,
-      "groundOffsetX" | "groundOffsetY" | "groundOffsetZ" | "groundRollDeg" | "groundTiltDeg" | "groundYawDeg"
-    >,
-  ) => void;
-  centerGroundRef?: MutableRefObject<
-    (() => Pick<WorldRevisionParams, "groundOffsetX" | "groundOffsetY"> | null) | null
-  >;
-  fillViewport?: boolean;
-}) {
+}: WorldEditorViewportProps) {
   const host = useRef<HTMLDivElement>(null);
   const spawnPinRef = useRef<HTMLDivElement>(null);
   const runtime = useRef<ViewRuntime | null>(null);

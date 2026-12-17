@@ -1,9 +1,9 @@
-/* Planner-style basemap preview grid for the Studio map pickers.
-   Basic uses OSM for MapSpace scenes; switching styles only swaps imagery. */
+/* Shared basemap preview grid. Basic uses OSM for MapSpace scenes. */
 
 import { Button } from "skytrack-ui/button";
 import { CheckboxRoot as Checkbox } from "skytrack-ui/checkbox";
-import { BASEMAPS, type MissionBasemapStyle } from "@/features/scene/basemaps";
+import { BASEMAPS } from "@/shared/basemaps";
+import type { MissionBasemapStyle } from "@/shared/map-tiles";
 
 export function BasemapPickerGrid({
   value,

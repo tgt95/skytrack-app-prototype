@@ -612,9 +612,9 @@ test("WorldCalibrationTopNavigation and WorldSyncDialog unify workspace sync UX"
   assert.match(groundMarkup, /Position/);
   assert.match(groundMarkup, /Height \(Z\)/);
   assert.match(groundMarkup, /Rotation/);
-  assert.match(groundMarkup, /Tilt X/);
-  assert.match(groundMarkup, /Tilt Y/);
-  assert.match(groundMarkup, /Heading \(Z\)/);
+  assert.match(groundMarkup, /Roll/);
+  assert.match(groundMarkup, /Pitch/);
+  assert.match(groundMarkup, /Yaw/);
   assert.match(groundMarkup, /Flatten to ground/);
   assert.match(groundMarkup, /Center on grid/);
   assert.match(groundMarkup, /data-testid="world-ground-center-grid"/);

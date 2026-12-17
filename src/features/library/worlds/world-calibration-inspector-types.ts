@@ -1,5 +1,5 @@
 import type { WorldRevision, WorldRevisionParams, WorldVec3 } from "@/domain/world-management";
-import type { MissionBasemapStyle } from "@/features/scene/basemaps";
+import type { MissionBasemapStyle } from "@/shared/map-tiles";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 import type { WorkbenchTopBarAccount } from "@/ui/layout/workbench-chrome";
 

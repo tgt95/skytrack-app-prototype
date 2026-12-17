@@ -41,16 +41,7 @@ export function WorldCalibrationGroundPanel({ params, onChange, onCenterGround }
       </InspectorGroup>
       <InspectorGroup title="Rotation">
         <RangeField
-          label="Tilt X"
-          value={params.groundTiltDeg}
-          min={-180}
-          max={180}
-          step={0.1}
-          unit="°"
-          onChange={(value) => onChange({ ...params, groundTiltDeg: value })}
-        />
-        <RangeField
-          label="Tilt Y"
+          label="Roll"
           value={params.groundRollDeg ?? 0}
           min={-180}
           max={180}
@@ -59,7 +50,16 @@ export function WorldCalibrationGroundPanel({ params, onChange, onCenterGround }
           onChange={(value) => onChange({ ...params, groundRollDeg: value })}
         />
         <RangeField
-          label="Heading (Z)"
+          label="Pitch"
+          value={params.groundTiltDeg}
+          min={-180}
+          max={180}
+          step={0.1}
+          unit="°"
+          onChange={(value) => onChange({ ...params, groundTiltDeg: value })}
+        />
+        <RangeField
+          label="Yaw"
           value={params.groundYawDeg ?? 0}
           min={-180}
           max={180}

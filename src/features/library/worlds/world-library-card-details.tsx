@@ -1,0 +1,81 @@
+import { CloudArrowUpIcon, CloudIcon, CloudSlashIcon, HardDrivesIcon } from "@phosphor-icons/react";
+import { Avatar, AvatarFallback } from "skytrack-ui/avatar";
+import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
+import { formatWorldBytes } from "@/shared/file-size";
+import { getNameInitials } from "@/shared/name-initials";
+
+const WEIGHT_CONFIG = {
+  light: { label: "Light", bars: 1, barClass: "bg-info" },
+  medium: { label: "Medium", bars: 2, barClass: "bg-warning" },
+  heavy: { label: "Heavy", bars: 3, barClass: "bg-destructive" },
+} as const;
+
+function WorldWeightIndicator({ weight }: { weight: NonNullable<WorkspaceWorldRecord["weight"]> }) {
+  const config = WEIGHT_CONFIG[weight];
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1.5">
+      <span className="inline-flex items-center gap-0.5" aria-hidden="true">
+        {Array.from({ length: 3 }, (_, index) => (
+          <span key={index} className={`h-3 w-1 ${index < config.bars ? config.barClass : "bg-muted"}`} />
+        ))}
+      </span>
+      <span>{config.label}</span>
+    </span>
+  );
+}
+
+export function WorldLibraryCardDetails({
+  world,
+  currentUserName,
+}: {
+  world: WorkspaceWorldRecord;
+  currentUserName: string;
+}) {
+  const isCloud = world.syncStatus === "synced";
+  const SourceIcon = isCloud
+    ? CloudIcon
+    : world.syncStatus === "syncing"
+      ? CloudArrowUpIcon
+      : world.syncStatus === "failed"
+        ? CloudSlashIcon
+        : HardDrivesIcon;
+  const sourceLabel = isCloud ? "Cloud" : "Local";
+  const sourceDescription =
+    world.syncStatus === "synced"
+      ? "Synced to SkyTrack Cloud"
+      : world.syncStatus === "syncing"
+        ? "Syncing to SkyTrack Cloud"
+        : world.syncStatus === "failed"
+          ? "Cloud sync failed"
+          : "Stored locally on this device";
+  const ownerName = world.ownerName && world.ownerName !== "You" ? world.ownerName : currentUserName || "You";
+  const fileSize = world.glbFileSize ?? world.metrics?.fileSizeBytes ?? 0;
+
+  return (
+    <div className="flex flex-col gap-3 text-xs text-muted-foreground">
+      <div className="flex min-w-0 items-center justify-between gap-2">
+        <span className="inline-flex shrink-0 items-center gap-1.5">
+          <span
+            className={`inline-flex shrink-0 items-center ${world.syncStatus === "failed" ? "text-destructive" : ""}`}
+            role="img"
+            aria-label={sourceDescription}
+            title={sourceDescription}
+          >
+            <SourceIcon className="size-4" aria-hidden="true" />
+          </span>
+          <span>{sourceLabel}</span>
+        </span>
+        <span className="inline-flex min-w-0 items-center justify-end gap-1.5 whitespace-nowrap">
+          <WorldWeightIndicator weight={world.weight ?? "light"} />
+          <span>({formatWorldBytes(fileSize)})</span>
+        </span>
+      </div>
+      <span className="inline-flex min-w-0 items-center gap-2">
+        <Avatar size="xs" aria-hidden="true">
+          <AvatarFallback>{getNameInitials(ownerName)}</AvatarFallback>
+        </Avatar>
+        <span className="truncate">{ownerName}</span>
+      </span>
+    </div>
+  );
+}

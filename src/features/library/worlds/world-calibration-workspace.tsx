@@ -18,7 +18,7 @@ import {
   openWorldCalibrationFolder,
 } from "./world-calibration-workspace-exports";
 import { libraryToastManager } from "@/features/library/library-toast-manager";
-import type { MissionBasemapStyle } from "@/features/scene/basemaps";
+import type { MissionBasemapStyle } from "@/shared/map-tiles";
 import { WorldCalibrationWorkbench } from "./world-calibration-workbench";
 import { WorldCalibrationWorkspaceDialogs } from "./world-calibration-workspace-dialogs";
 

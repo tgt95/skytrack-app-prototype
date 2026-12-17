@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { ArrowCircleUpIcon, InfoIcon } from "@phosphor-icons/react";
-import { Badge } from "skytrack-ui/badge";
 import { Separator } from "skytrack-ui/separator";
 import { Button } from "skytrack-ui/button";
 import { Alert, AlertDescription, AlertTitle } from "skytrack-ui/alert";
@@ -26,6 +25,7 @@ import { WorldLibraryPageHeader } from "./world-library-page-header";
 import { WorldThumbnail } from "@/features/library/cards/world-thumbnail";
 import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
 import { getWorldCardActions } from "./world-card-actions";
+import { WorldLibraryCardDetails } from "./world-library-card-details";
 import { WorldsEmptyState } from "./worlds-empty-state";
 import { DEV_SCENARIO_IDS, useDevRouteScenarioEnabled, useDevScenarioEnabled } from "@/shared/dev-scenario-state";
 import { loadWorldGlbAssetBlob } from "@/features/library/database/world-glb-assets";
@@ -267,25 +267,6 @@ export function WorldsRoutePage({
               },
               onDelete: () => removeWorld(world.id),
             });
-            const lane = (
-              {
-                glb: "GLB",
-                video: "Video",
-                images: "Images",
-                bundled: "Sample",
-              } as const
-            )[world.lane ?? "bundled"];
-            const sync = processing
-              ? "Processing"
-              : failed
-                ? "Failed"
-                : world.syncStatus === "synced"
-                  ? "Synced"
-                  : world.syncStatus === "failed"
-                    ? "Sync failed"
-                    : "Local only";
-            const size = world.glbFileSize ?? world.metrics?.fileSizeBytes ?? 0;
-
             return (
               <LibraryCardFrame
                 key={world.id}
@@ -293,38 +274,19 @@ export function WorldsRoutePage({
                 className="min-h-52"
                 testId={`ms-lib-world-${world.id}`}
                 actions={actions}
+                actionsAlwaysVisible
                 onOpen={processing || failed ? onProgress : onOpen}
                 thumbnail={
                   <WorldThumbnail
                     assetId={world.glbAssetId}
                     worldName={world.name}
+                    status={processing ? "processing" : failed ? "failed" : undefined}
                     onPreview={processing || failed ? onProgress : onOpen}
                   />
                 }
                 title={<div className="truncate">{world.name}</div>}
-                titleAside={<Badge count={lane} variant="subtle" />}
-                metadataClassName="ms-lib-card-metadata flex flex-col gap-1 text-xs text-muted-foreground"
-                metadata={
-                  <>
-                    <span className="flex items-center justify-between text-xs text-muted-foreground">
-                      <code>{world.worldCode}</code>
-                      <span>
-                        {processing ? `${world.reconstructionJob?.overallProgress ?? 0}%` : formatWorldBytes(size)}
-                      </span>
-                    </span>
-                    <span className="flex items-center justify-between text-xs text-muted-foreground">
-                      <span>{world.weight} weight</span>
-                      <span className="flex items-center gap-1">
-                        {world.sharedToWorkspace ? <Badge count="Shared" status="success" /> : null}
-                        <Badge
-                          count={sync}
-                          status={failed ? "error" : processing ? "processing" : "default"}
-                          variant="subtle"
-                        />
-                      </span>
-                    </span>
-                  </>
-                }
+                metadataClassName="ms-lib-card-metadata flex flex-col gap-2 text-xs text-muted-foreground"
+                metadata={<WorldLibraryCardDetails world={world} currentUserName={currentUserName} />}
               />
             );
           })}

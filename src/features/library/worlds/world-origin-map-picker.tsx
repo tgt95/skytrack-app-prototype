@@ -8,7 +8,8 @@ import {
 import { MagnifyingGlassIcon, MapPinIcon, MinusIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import { Input } from "skytrack-ui/input";
-import { BASEMAPS, type MissionBasemapStyle } from "@/features/scene/basemaps";
+import { BASEMAPS } from "@/shared/basemaps";
+import type { MissionBasemapStyle } from "@/shared/map-tiles";
 import { useWorldOriginSearch } from "./use-world-origin-search";
 import {
   buildVisibleOsmTiles,

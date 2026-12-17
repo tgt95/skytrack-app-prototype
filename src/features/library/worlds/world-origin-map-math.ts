@@ -1,4 +1,5 @@
-import { BASEMAPS, type MissionBasemapStyle } from "@/features/scene/basemaps";
+import { BASEMAPS } from "@/shared/basemaps";
+import type { MissionBasemapStyle } from "@/shared/map-tiles";
 
 export const TILE_SIZE = 256;
 

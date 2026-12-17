@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { BASEMAPS, type MissionBasemapStyle } from "@/features/scene/basemaps";
+import { BASEMAPS } from "@/shared/basemaps";
+import type { MissionBasemapStyle } from "@/shared/map-tiles";
 import { latToWorldY, lonToWorldX, TILE_SIZE, worldXToLon, worldYToLat } from "./world-origin-map-math";
 
 const EARTH_CIRCUMFERENCE_M = 40_075_016.686;

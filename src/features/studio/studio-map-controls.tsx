@@ -25,7 +25,7 @@ import type { MissionBasemapStyle } from "@/features/scene/basemaps";
 import type { StudioMission } from "@/domain/mission-model";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import MapControlTooltip from "@/ui/components/map-control-tooltip";
-import { BasemapPickerGrid } from "./basemap-picker-grid";
+import { BasemapPickerGrid } from "@/ui/components/basemap-picker-grid";
 import AddressSearchControls from "@/features/search/address-search-controls";
 import type { useAddressSearch } from "@/features/search/use-address-search";
 

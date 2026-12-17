@@ -18,8 +18,8 @@ import {
   PopoverTrigger,
 } from "skytrack-ui/popover";
 import { Toolbar, ToolbarButton, ToolbarSeparator } from "skytrack-ui/toolbar";
-import type { MissionBasemapStyle } from "@/features/scene/basemaps";
-import { BasemapPickerGrid } from "@/features/studio/basemap-picker-grid";
+import type { MissionBasemapStyle } from "@/shared/map-tiles";
+import { BasemapPickerGrid } from "@/ui/components/basemap-picker-grid";
 import { formatDistance, type UnitSystem } from "@/shared/measurement-units";
 import { CompassCube, type MissionCubeSnap } from "@/ui/components/compass-cube";
 import { CompassDial } from "@/ui/components/compass-dial";

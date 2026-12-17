@@ -332,6 +332,7 @@ export function MissionWorkbench({
     <WorkbenchShell
       topNavigation={missionTopbar}
       leftRail={rail}
+      leftRailWidth={68}
       viewport={sceneViewport}
       inspector={inspector}
       statusBar={statusBar}

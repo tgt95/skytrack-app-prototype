@@ -69,6 +69,7 @@ export function LibraryCardFrame({
   children,
   actions,
   testId,
+  actionsAlwaysVisible = false,
   starred,
   onToggleStar,
   onOpen,
@@ -96,6 +97,7 @@ export function LibraryCardFrame({
   children?: ReactNode;
   actions: LibraryCardAction[];
   testId?: string;
+  actionsAlwaysVisible?: boolean;
   starred?: boolean;
   onToggleStar?: () => void;
   onOpen?: () => void;
@@ -142,6 +144,9 @@ export function LibraryCardFrame({
     </>
   );
   const isInteractive = Boolean(onOpen || onToggleStar || actions.length > 0);
+  const actionOverlayVisibilityClass = actionsAlwaysVisible
+    ? "opacity-[1] pointer-events-auto"
+    : "opacity-[0] pointer-events-none [.ms-lib-card:hover_&]:opacity-[1] [.ms-lib-card:hover_&]:pointer-events-auto [.ms-lib-card:focus-within_&]:opacity-[1] [.ms-lib-card:focus-within_&]:pointer-events-auto [@media_(hover:_none)]:opacity-[1] [@media_(hover:_none)]:pointer-events-auto";
   const cardClassName = [
     "ms-lib-card relative isolate flex flex-col w-full gap-0 p-0 border border-border rounded-(--radius) bg-card text-foreground text-left overflow-hidden shadow-xs",
     isInteractive
@@ -195,9 +200,7 @@ export function LibraryCardFrame({
         }
       >
         <span
-          className={
-            " absolute top-1 right-1 z-10 inline-flex gap-1 opacity-[0] pointer-events-none [transition:opacity_120ms_ease] [.ms-lib-card:hover_&]:opacity-[1] [.ms-lib-card:hover_&]:pointer-events-auto [.ms-lib-card:focus-within_&]:opacity-[1] [.ms-lib-card:focus-within_&]:pointer-events-auto [@media_(hover:_none)]:opacity-[1] [@media_(hover:_none)]:pointer-events-auto motion-reduce:[transition:none]"
-          }
+          className={`absolute top-1 right-1 z-10 inline-flex gap-1 ${actionOverlayVisibilityClass} [transition:opacity_120ms_ease] motion-reduce:[transition:none]`}
           onClick={(event) => event.stopPropagation()}
           data-testid="ms-lib-card-overlay-actions"
         >

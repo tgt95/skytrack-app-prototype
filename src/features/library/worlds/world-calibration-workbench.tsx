@@ -6,7 +6,7 @@ import { WorkbenchStatusBar, type WorkbenchTopBarAccount } from "@/ui/layout/wor
 import { Tabs } from "skytrack-ui/tabs";
 import { Toolbar, ToolbarButton, ToolbarGroup } from "skytrack-ui/toolbar";
 import type { WorldRevisionParams, WorldVec3 } from "@/domain/world-management";
-import type { MissionBasemapStyle } from "@/features/scene/basemaps";
+import type { MissionBasemapStyle } from "@/shared/map-tiles";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 import type { WorldCalibrationInspectorProps, WorldCalibrationStep } from "./world-calibration-inspector-types";
 import { WorldCalibrationInspector } from "./world-calibration-inspector";

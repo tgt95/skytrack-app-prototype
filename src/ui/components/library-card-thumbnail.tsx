@@ -24,7 +24,7 @@ const CARD_ARTWORK = Object.fromEntries(
 ) as Record<LibraryCardThumbnailArtworkKind, string>;
 
 const BASE_CLASSES =
-  "relative flex items-center justify-center aspect-4/3 overflow-hidden text-muted-foreground bg-muted border-b border-b-border";
+  "relative flex items-center justify-center aspect-video overflow-hidden text-muted-foreground bg-muted border-b border-b-border";
 
 type LibraryCardThumbnailProps<T extends ElementType> = {
   as?: T;
