@@ -1,23 +1,40 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import type { WorldVec3 } from "@/domain/world-management";
 import { Button } from "skytrack-ui/button";
+import { Card, CardContent, CardHeader, CardHeading, CardTitle, CardToolbar } from "skytrack-ui/card";
 import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
 import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "skytrack-ui/slider";
 
-export function InspectorGroup({ title, children }: { title: string; children: ReactNode }) {
+export function InspectorGroup({
+  title,
+  action,
+  children,
+}: {
+  title: string;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  const titleId = useId();
   return (
-    <section className="flex flex-col gap-3">
-      <h3 className="text-lg font-medium text-(--foreground)">{title}</h3>
-      {children}
-    </section>
+    <Card size="md" className="border-x-0! border-t-0! rounded-0!" aria-labelledby={titleId}>
+      <CardHeader>
+        <CardHeading>
+          <CardTitle id={titleId} role="heading" aria-level={3} size="h4">
+            {title}
+          </CardTitle>
+          {action != null ? <CardToolbar>{action}</CardToolbar> : null}
+        </CardHeading>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">{children}</CardContent>
+    </Card>
   );
 }
 
-export function InfoRow({ label, value }: { label: string; value: string }) {
+export function InfoRow({ label, value, className }: { label: string; value: ReactNode; className?: string }) {
   return (
-    <div className="flex items-start justify-between gap-3 border-b border-border pb-1.5 last:border-0">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="m-0 min-w-0 max-w-[65%] truncate text-right">{value}</dd>
+    <div className={`min-w-0 flex flex-col gap-1 ${className ?? ""}`}>
+      <div className="text-muted-foreground">{label}</div>
+      <div className="text-base min-w-0 wrap-break-word">{value}</div>
     </div>
   );
 }

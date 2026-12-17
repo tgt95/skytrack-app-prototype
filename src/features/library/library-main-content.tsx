@@ -21,6 +21,7 @@ import type {
   WorkspaceWorldRecord,
 } from "@/features/library/database/workspace-resources-store";
 import { ContentPageLayout } from "@/ui/layout/content-page-layout";
+import type { WorkbenchTopBarAccount } from "@/ui/layout/workbench-chrome";
 import { TemplateAttribution } from "@/features/library/cards/template-attribution";
 import type { SharedProjectFixture } from "@/features/library/workspace/workspace-data";
 import { getTemplateThumbnail } from "@/features/library/cards/template-thumbnails.ts";
@@ -94,6 +95,8 @@ interface LibraryMainContentProps {
   onOpenSharedAccounts: (missionId: string | null) => void;
   onUseTemplate: (template: LibTemplate) => void;
   onDeleteWorld: (worldId: string) => void;
+  onDeleteWorldDirect?: (worldId: string) => boolean;
+  account?: WorkbenchTopBarAccount;
   onPersistWorld: (world: WorkspaceWorldRecord, mode: "create" | "edit") => boolean;
   onAnnounce: (message: string) => void;
   onCreateDrone: () => void;
@@ -143,6 +146,8 @@ export default function LibraryMainContent({
   onOpenSharedAccounts,
   onUseTemplate,
   onDeleteWorld,
+  onDeleteWorldDirect,
+  account,
   onPersistWorld,
   onAnnounce,
   onCreateDrone,
@@ -227,8 +232,12 @@ export default function LibraryMainContent({
           currentUserName={currentUserName}
           projects={workspaceProjects}
           worlds={workspaceWorlds}
+          account={account}
           persistWorld={onPersistWorld}
           removeWorld={onDeleteWorld}
+          onDeleteWorldDirect={onDeleteWorldDirect}
+          onOpenMission={cardHandlers.openMission}
+          onOpenProject={cardHandlers.openProject}
           onAnnounce={onAnnounce}
           onNavigate={onNavigate}
         />

@@ -225,6 +225,7 @@ test("world library helpers normalize records without mutating storage inputs", 
   const failed = updateWorldSyncStatus(uploading, "failed");
   assert.equal(uploading.syncStatus, "syncing");
   assert.equal(synced.syncStatus, "synced");
+  assert.equal(synced.sharedToWorkspace, true);
   assert.equal(failed.syncStatus, "failed");
 });
 

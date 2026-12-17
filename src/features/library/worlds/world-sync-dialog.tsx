@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { CheckCircleIcon, InfoIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { Alert, AlertDescription, AlertTitle } from "skytrack-ui/alert";
 import { Button } from "skytrack-ui/button";
 import {
@@ -102,19 +103,21 @@ export function WorldSyncDialog({
     >
       <DialogPortal>
         <DialogBackdrop />
-        <DialogPopup aria-label="Sync world to cloud" className="sm:max-w-xl">
+        <DialogPopup aria-label="Sync world to workspace" className="sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>
               {phase === "done"
-                ? "World synced"
+                ? "World synced to Workspace"
                 : phase === "upload"
-                  ? "Syncing world"
+                  ? "Syncing to Workspace"
                   : phase === "checks"
-                    ? "Cloud upload checks"
-                    : "Sync to cloud"}
+                    ? "Workspace upload checks"
+                    : "Sync to Workspace"}
             </DialogTitle>
             <DialogDescription>
-              {phase === "confirm" ? "Review the file and projected workspace storage before syncing." : ""}
+              {phase === "confirm"
+                ? "Syncing uploads this World and shares it with all members in this workspace."
+                : ""}
             </DialogDescription>
           </DialogHeader>
           {phase === "confirm" ? (
@@ -128,22 +131,34 @@ export function WorldSyncDialog({
               </p>
               {projectedFull ? (
                 <Alert variant="destructive">
-                  <AlertTitle>Cloud storage limit exceeded</AlertTitle>
-                  <AlertDescription>This World would exceed the workspace cloud allowance.</AlertDescription>
+                  <WarningCircleIcon className="size-5 shrink-0" aria-hidden="true" />
+                  <div className="grid gap-1">
+                    <AlertTitle>Cloud storage limit exceeded</AlertTitle>
+                    <AlertDescription>This World would exceed the workspace cloud allowance.</AlertDescription>
+                  </div>
                 </Alert>
               ) : null}
               <Alert>
-                <AlertTitle>Pre-upload check</AlertTitle>
-                <AlertDescription>World metadata and file size will be checked before upload.</AlertDescription>
+                <InfoIcon className="size-5 shrink-0" aria-hidden="true" />
+                <div className="grid gap-1">
+                  <AlertTitle>Visible to workspace members</AlertTitle>
+                  <AlertDescription>
+                    Once synced, all members in this workspace can view and use this World in Missions. Metadata and
+                    file size are checked before upload.
+                  </AlertDescription>
+                </div>
               </Alert>
             </div>
           ) : null}
           {phase === "checks" ? (
             <Alert variant="destructive">
-              <AlertTitle>Blocked metadata found</AlertTitle>
-              <AlertDescription>
-                Embedded scripts or unsupported metadata must be removed before this World can sync.
-              </AlertDescription>
+              <WarningCircleIcon className="size-5 shrink-0" aria-hidden="true" />
+              <div className="grid gap-1">
+                <AlertTitle>Blocked metadata found</AlertTitle>
+                <AlertDescription>
+                  Embedded scripts or unsupported metadata must be removed before this World can sync.
+                </AlertDescription>
+              </div>
             </Alert>
           ) : null}
           {phase === "upload" ? (
@@ -158,21 +173,27 @@ export function WorldSyncDialog({
             </div>
           ) : null}
           {phase === "done" ? (
-            <Alert>
-              <AlertTitle>{world.name} is synced</AlertTitle>
-              <AlertDescription>Workspace members can now use this World.</AlertDescription>
+            <Alert variant="success">
+              <CheckCircleIcon className="size-5 shrink-0" aria-hidden="true" />
+              <div className="grid gap-1">
+                <AlertTitle>{world.name} is synced</AlertTitle>
+                <AlertDescription>Workspace members can now use this World.</AlertDescription>
+              </div>
             </Alert>
           ) : null}
           {phase === "failed" ? (
             <Alert variant="destructive">
-              <AlertTitle>{gateTitle || "Sync failed"}</AlertTitle>
-              <AlertDescription>
-                {plan
-                  ? "Cloud sync is not included in the Community plan."
-                  : full || projectedFull
-                    ? "Free workspace storage is full. Remove a cloud World or upgrade the plan."
-                    : "The upload did not complete. Try again."}
-              </AlertDescription>
+              <WarningCircleIcon className="size-5 shrink-0" aria-hidden="true" />
+              <div className="grid gap-1">
+                <AlertTitle>{gateTitle || "Sync failed"}</AlertTitle>
+                <AlertDescription>
+                  {plan
+                    ? "Cloud sync is not included in the Community plan."
+                    : full || projectedFull
+                      ? "Free workspace storage is full. Remove a cloud World or upgrade the plan."
+                      : "The upload did not complete. Try again."}
+                </AlertDescription>
+              </div>
             </Alert>
           ) : null}
           <DialogFooter>
@@ -182,7 +203,7 @@ export function WorldSyncDialog({
                   Cancel
                 </Button>
                 <Button onClick={begin} disabled={projectedFull}>
-                  Check and sync
+                  Sync to Workspace
                 </Button>
               </>
             ) : phase === "checks" ? (

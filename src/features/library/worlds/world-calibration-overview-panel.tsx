@@ -1,17 +1,90 @@
-import { Button } from "skytrack-ui/button";
+import { useMemo } from "react";
+import {
+  CloudArrowUpIcon,
+  CloudCheckIcon,
+  CloudSlashIcon,
+  CopyIcon,
+  FolderOpenIcon,
+  GlobeHemisphereWestIcon,
+  HardDrivesIcon,
+  LockIcon,
+} from "@phosphor-icons/react";
+import { Avatar, AvatarFallback } from "skytrack-ui/avatar";
 import { Badge } from "skytrack-ui/badge";
-import type { WorldCalibrationInspectorProps } from "./world-calibration-inspector-types";
-import { formatPoint, InfoRow, InspectorGroup } from "./world-calibration-inspector-controls";
+import { Button } from "skytrack-ui/button";
+import { DataTable, type DataTableColumnDef } from "skytrack-ui/data-table";
+import type { WorldSyncStatus } from "@/domain/world-management";
+import type { WorldCalibrationInspectorProps, WorldMissionUse } from "./world-calibration-inspector-types";
+import { InfoRow, InspectorGroup } from "./world-calibration-inspector-controls";
 import { formatWorldBytes } from "@/shared/file-size";
-import { formatLocalDate } from "@/shared/date-time";
+import { getNameInitials } from "@/shared/name-initials";
+import { SkyTooltip } from "@/ui/components/sky-tooltip";
+import { WorldStatusBadge } from "./world-status-badge";
+
+const TOTAL_WEIGHT_BARS = 3;
+
+const WEIGHT_CONFIG = {
+  light: { label: "Light", bars: 1, barClass: "bg-info" },
+  medium: { label: "Medium", bars: 2, barClass: "bg-warning" },
+  heavy: { label: "Heavy", bars: 3, barClass: "bg-destructive" },
+} as const;
+
+function WorldWeightIndicator({ weight }: { weight: "light" | "medium" | "heavy" }) {
+  const config = WEIGHT_CONFIG[weight];
+  return (
+    <span className="inline-flex items-center gap-2">
+      <span className="inline-flex items-center gap-0.5" aria-hidden="true">
+        {Array.from({ length: TOTAL_WEIGHT_BARS }, (_, index) => (
+          <span key={index} className={`h-3 w-1 rounded-[1px] ${index < config.bars ? config.barClass : "bg-muted"}`} />
+        ))}
+      </span>
+      <span>{config.label}</span>
+    </span>
+  );
+}
+
+function SourceSyncIcon({ syncStatus }: { syncStatus?: WorldSyncStatus }) {
+  const meta =
+    syncStatus === "synced"
+      ? { Icon: CloudCheckIcon, tip: "Synced to SkyTrack Cloud", tone: "text-success" }
+      : syncStatus === "syncing"
+        ? { Icon: CloudArrowUpIcon, tip: "Syncing to SkyTrack Cloud", tone: "text-info" }
+        : syncStatus === "failed"
+          ? { Icon: CloudSlashIcon, tip: "Cloud sync failed", tone: "text-destructive" }
+          : { Icon: HardDrivesIcon, tip: "Stored locally on this device", tone: "text-muted-foreground" };
+  const { Icon, tip, tone } = meta;
+  return (
+    <SkyTooltip>
+      <span
+        className={`inline-flex shrink-0 items-center ${tone}`}
+        title={tip}
+        aria-label={tip}
+        data-testid="world-source-sync-icon"
+      >
+        <Icon aria-hidden="true" className="size-4" />
+      </span>
+    </SkyTooltip>
+  );
+}
+
+function formatCreated(value: string | number | undefined) {
+  if (!value && value !== 0) return "—";
+  const date = new Date(value as string | number);
+  if (Number.isNaN(date.getTime())) return "—";
+  const day = date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  const time = date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", hour12: false });
+  return `${day} - ${time}`;
+}
 
 export function WorldCalibrationOverviewPanel({
   world,
+  currentUserName,
   params,
   missions,
-  revisions,
   onCopyPath,
-  onOpenRevision,
+  onOpenFolder,
+  onOpenMission,
+  onOpenProject,
 }: WorldCalibrationInspectorProps) {
   const geo = params.geo ?? { lat: 0, lon: 0, altM: 0, northDeg: 0 };
   const scaled = {
@@ -20,78 +93,179 @@ export function WorldCalibrationOverviewPanel({
     z: params.bboxM.z * params.scale,
   };
   const sourcePath = `~/SkyTrack/worlds/${world.worldCode ?? world.id}/original/${world.glbFileName ?? "world.glb"}`;
+  const sourceName = world.glbFileName ?? world.reconstructionJob?.fileName ?? "World asset";
+  const isLocal = world.syncStatus !== "synced";
+  const isSelfOwner =
+    !world.ownerName || world.ownerName === "You" || (Boolean(currentUserName) && world.ownerName === currentUserName);
+  const resolvedOwnerName = world.ownerName && world.ownerName !== "You" ? world.ownerName : (currentUserName ?? "You");
+  const ownerDisplay = isSelfOwner && currentUserName ? `${currentUserName} (Me)` : resolvedOwnerName;
+
+  const missionColumns = useMemo<DataTableColumnDef<WorldMissionUse>[]>(
+    () => [
+      {
+        accessorKey: "name",
+        header: "Mission",
+        meta: { wrap: true },
+        cell: ({ row }) =>
+          onOpenMission ? (
+            <button
+              type="button"
+              className="m-0 border-0 bg-transparent p-0 text-left font-medium text-foreground hover:text-primary hover:underline cursor-pointer"
+              onClick={() => onOpenMission(row.original)}
+            >
+              {row.original.name}
+            </button>
+          ) : (
+            row.original.name
+          ),
+      },
+      { accessorKey: "project", header: "Project" },
+      {
+        id: "actions",
+        header: () => <span className="sr-only">Open project</span>,
+        enableSorting: false,
+        meta: { align: "right", width: "3rem" },
+        cell: ({ row }) => (
+          <SkyTooltip>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="outline"
+              aria-label={`Open project ${row.original.project}`}
+              title={`Open project ${row.original.project}`}
+              onClick={() => onOpenProject?.(row.original.projectId)}
+              data-testid={`world-mission-open-project-${row.original.id}`}
+            >
+              <FolderOpenIcon aria-hidden="true" />
+            </Button>
+          </SkyTooltip>
+        ),
+      },
+    ],
+    [onOpenMission, onOpenProject],
+  );
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-0">
       <InspectorGroup title="General">
-        <dl className="m-0 flex flex-col gap-2 text-sm">
-          <InfoRow label="Source" value={world.glbFileName ?? world.reconstructionJob?.fileName ?? "World asset"} />
+        <dl className="m-0 grid min-w-0 grid-cols-2 gap-x-6 gap-y-4 text-sm">
+          <InfoRow label="World name" value={world.name} className="col-span-2" />
+          <InfoRow
+            label="Source file"
+            className="col-span-2"
+            value={
+              <span className="inline-flex min-w-0 items-center gap-2">
+                <SourceSyncIcon syncStatus={world.syncStatus} />
+                <span className="truncate">{sourceName}</span>
+                {isLocal ? <span className="shrink-0 text-muted-foreground">(Local)</span> : null}
+              </span>
+            }
+          />
           <InfoRow label="Size" value={formatWorldBytes(world.glbFileSize ?? world.metrics?.fileSizeBytes ?? 0)} />
-          <InfoRow label="Weight" value={world.weight ?? "light"} />
-          <InfoRow label="Created" value={formatLocalDate(world.createdAt ?? 0)} />
-          <InfoRow label="Owner" value={world.ownerName ?? "You"} />
-          <InfoRow label="Status" value={world.status} />
+          <InfoRow label="Weight" value={<WorldWeightIndicator weight={world.weight ?? "light"} />} />
+          <InfoRow label="Created" value={formatCreated(world.createdAt)} />
+          <InfoRow
+            label="Owner"
+            value={
+              <span className="inline-flex min-w-0 items-center gap-2">
+                <Avatar size="xs" aria-hidden="true">
+                  <AvatarFallback>{getNameInitials(resolvedOwnerName)}</AvatarFallback>
+                </Avatar>
+                <span>{ownerDisplay}</span>
+              </span>
+            }
+          />
           <InfoRow label="Proceed type" value={world.sourceType === "none" ? "Import" : world.sourceType} />
+          <InfoRow
+            label="Status"
+            value={<WorldStatusBadge status={world.status} reconstructionJobStatus={world.reconstructionJob?.status} />}
+          />
+          <InfoRow
+            label="Shared status"
+            className="col-span-2"
+            value={
+              <span className="inline-flex min-w-0 items-center gap-2" data-testid="world-shared-status">
+                {world.sharedToWorkspace ? (
+                  <>
+                    <GlobeHemisphereWestIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                    <span>Shared to workspace</span>
+                  </>
+                ) : (
+                  <>
+                    <LockIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                    <span>Not shared to workspace</span>
+                  </>
+                )}
+              </span>
+            }
+          />
+          <InfoRow
+            label="Local path"
+            className="col-span-2"
+            value={
+              <span className="flex min-w-0 items-center gap-2">
+                <div className="min-w-0 flex-1 truncate">{sourcePath}</div>
+                <SkyTooltip>
+                  <Button
+                    size="icon-sm"
+                    variant="outline"
+                    onClick={onCopyPath}
+                    aria-label="Copy local path"
+                    title="Copy local path"
+                    data-testid="world-copy-path"
+                  >
+                    <CopyIcon aria-hidden="true" />
+                  </Button>
+                </SkyTooltip>
+                <SkyTooltip>
+                  <Button
+                    size="icon-sm"
+                    variant="outline"
+                    onClick={onOpenFolder}
+                    aria-label="Open folder"
+                    title="Open folder"
+                    data-testid="world-open-folder"
+                  >
+                    <FolderOpenIcon aria-hidden="true" />
+                  </Button>
+                </SkyTooltip>
+              </span>
+            }
+          />
         </dl>
-        <div className="mt-3 flex min-w-0 items-center gap-2">
-          <code className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{sourcePath}</code>
-          <Button size="sm" variant="outline" onClick={onCopyPath}>
-            Copy
-          </Button>
-        </div>
       </InspectorGroup>
-      <InspectorGroup title="Location summary">
-        <dl className="m-0 flex flex-col gap-2 text-sm">
+      <InspectorGroup title="Location" action={<Badge count="ENU · HEADING_DEG = 0" variant="outline" />}>
+        <div className="grid min-w-0 grid-cols-2 gap-x-6 gap-y-3">
           <InfoRow
             label="Origin"
-            value={params.geo ? `${geo.lat.toFixed(6)}, ${geo.lon.toFixed(6)} · ${geo.altM.toFixed(1)} m` : "Not set"}
+            value={params.geo ? `${geo.lat.toFixed(4)}, ${geo.lon.toFixed(4)} · ${geo.altM.toFixed(1)} m` : "Not set"}
           />
-          <InfoRow label="North" value={`${geo.northDeg.toFixed(1)}°`} />
+          <InfoRow label="North" value={`${geo.northDeg.toFixed(0)}°`} />
           <InfoRow
             label="Scale"
-            value={`${params.scale.toFixed(4)}× · ${scaled.x.toFixed(1)} × ${scaled.y.toFixed(1)} × ${scaled.z.toFixed(1)} m`}
+            value={`${params.scale.toFixed(2)} (${scaled.x.toFixed(1)} × ${scaled.y.toFixed(1)} × ${scaled.z.toFixed(1)} m)`}
           />
-          <InfoRow label="Spawn" value={formatPoint(params.spawnM)} />
-        </dl>
+          <InfoRow
+            label="Spawn"
+            value={`(${params.spawnM.x.toFixed(1)}, ${params.spawnM.y.toFixed(1)}, ${params.spawnM.z.toFixed(1)}) m`}
+          />
+        </div>
       </InspectorGroup>
       <InspectorGroup title="Used in missions">
-        {missions.length ? (
-          <ul className="m-0 flex list-none flex-col gap-2 p-0 text-sm">
-            {missions.map((mission) => (
-              <li key={mission.id} className="flex flex-col gap-0.5 border-b border-border pb-2 last:border-0">
-                <span>{mission.name}</span>
-                <span className="text-xs text-muted-foreground">Project: {mission.project}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="m-0 text-sm text-muted-foreground">No missions use this World yet.</p>
-        )}
-      </InspectorGroup>
-      <InspectorGroup title="Revision history">
-        <ul className="m-0 flex list-none flex-col gap-2 p-0 text-sm">
-          {[...revisions]
-            .sort((a, b) => b.revision - a.revision)
-            .slice(0, 4)
-            .map((revision) => (
-              <li
-                key={revision.revision}
-                className="flex items-center justify-between gap-3 border-b border-border pb-2 last:border-0"
-              >
-                <span>
-                  Revision {revision.revision}
-                  <span className="block text-xs text-muted-foreground">{revision.summary}</span>
-                </span>
-                <Button size="sm" variant="outline" onClick={() => onOpenRevision(revision.revision)}>
-                  Open
-                </Button>
-              </li>
-            ))}
-        </ul>
+        <DataTable
+          columns={missionColumns}
+          data={missions}
+          getRowId={(row) => row.id}
+          size="sm"
+          pageSize={Math.max(missions.length, 5)}
+          renderSearch={() => null}
+          renderColumnVisibility={() => null}
+          renderPagination={() => null}
+          showRowCount={false}
+          showSelectedCountInFooter={false}
+          emptyMessage="No missions use this World yet."
+        />
       </InspectorGroup>
     </div>
   );
-}
-
-export function OverviewRevisionBadge({ revision }: { revision: number }) {
-  return <Badge className="rounded-(--radius)" count={`REV ${revision}`} variant="subtle" size="sm" />;
 }

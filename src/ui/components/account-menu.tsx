@@ -39,6 +39,7 @@ interface AccountMenuProps {
   onOpenPanel: (panel: AccountMenuPanel) => void;
   onUpdateThemePreference: (preference: ThemePreference) => void;
   variant?: "library" | "studio";
+  menuSide?: "right" | "bottom";
 }
 
 export function AccountMenu({
@@ -47,6 +48,7 @@ export function AccountMenu({
   onOpenPanel,
   onUpdateThemePreference,
   variant = "library",
+  menuSide = "right",
 }: AccountMenuProps) {
   const compact = variant === "studio";
   const testPrefix = compact ? "ms-studio-account" : "ms-lib-account";
@@ -74,7 +76,7 @@ export function AccountMenu({
         )}
       </MenuTrigger>
       <MenuPortal>
-        <MenuPositioner side="right" align="end" sideOffset={-2}>
+        <MenuPositioner side={menuSide} align="end" sideOffset={menuSide === "bottom" ? 6 : -2}>
           <MenuPopup
             className="w-[min(16rem,calc(100vw-1.5rem))] p-2 rounded-(--radius)"
             aria-label={`${profile.name} account settings`}

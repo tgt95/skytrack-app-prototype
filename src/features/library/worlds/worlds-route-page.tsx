@@ -10,6 +10,7 @@ import { Meter, MeterIndicator, MeterLabel, MeterTrack, MeterValue } from "skytr
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 import type { LibProject } from "@/features/library/database/store";
 import type { WorldRouteView } from "@/features/library/router";
+import type { WorkbenchTopBarAccount } from "@/ui/layout/workbench-chrome";
 import {
   SHARED_WORKSPACE_WORLDS,
   buildWorldFallbackSdfDownload,
@@ -37,8 +38,12 @@ export function WorldsRoutePage({
   currentUserName,
   projects,
   worlds,
+  account,
   persistWorld,
   removeWorld,
+  onDeleteWorldDirect,
+  onOpenMission,
+  onOpenProject,
   onAnnounce,
   onNavigate,
 }: {
@@ -48,8 +53,12 @@ export function WorldsRoutePage({
   currentUserName: string;
   projects: LibProject[];
   worlds: WorkspaceWorldRecord[];
+  account?: WorkbenchTopBarAccount;
   persistWorld: (world: WorkspaceWorldRecord, mode: "create" | "edit") => boolean;
   removeWorld: (id: string) => void;
+  onDeleteWorldDirect?: (id: string) => boolean | void;
+  onOpenMission?: (projectId: string, projectName: string, missionId: string) => void;
+  onOpenProject?: (projectId: string) => void;
   onAnnounce: (message: string) => void;
   onNavigate: Navigate;
 }) {
@@ -73,12 +82,13 @@ export function WorldsRoutePage({
   const missionUses = activeWorld
     ? projects.flatMap((project) =>
         project.missions
-          .filter((mission) =>
-            mission.worldId === activeWorld.id ||
-            mission.world === activeWorld.name ||
-            mission.world === activeWorld.location,
+          .filter(
+            (mission) =>
+              mission.worldId === activeWorld.id ||
+              mission.world === activeWorld.name ||
+              mission.world === activeWorld.location,
           )
-          .map((mission) => ({ id: mission.id, name: mission.name, project: project.name })),
+          .map((mission) => ({ id: mission.id, name: mission.name, project: project.name, projectId: project.id })),
       )
     : [];
   const normalized = worlds.map(resolveWorldDetails);
@@ -118,7 +128,13 @@ export function WorldsRoutePage({
         workspaceId={workspaceId}
         currentUserName={currentUserName}
         missions={missionUses}
+        account={account}
         persistWorld={persistWorld}
+        onDeleteWorld={onDeleteWorldDirect ?? removeWorld}
+        onOpenMission={
+          onOpenMission ? (mission) => onOpenMission(mission.projectId, mission.project, mission.id) : undefined
+        }
+        onOpenProject={onOpenProject}
         onNavigate={routeTo}
         onBackToLibrary={() => onNavigate("worlds", null)}
         badSpawn={badSpawn}
@@ -146,12 +162,6 @@ export function WorldsRoutePage({
             className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-b-border bg-card px-6 py-4"
             aria-label="World storage"
           >
-            {/* <div>
-          <strong>Local storage</strong>
-          <p className="m-0 text-sm text-muted-foreground">
-            {formatWorldBytes(storage.localBytes)} on this computer
-          </p>
-        </div> */}
             <Meter
               className="min-w-0 flex-1 basis-64"
               value={storage.cloudPercent}
@@ -288,8 +298,8 @@ export function WorldsRoutePage({
                     onPreview={processing || failed ? onProgress : onOpen}
                   />
                 }
-                title={<strong className="truncate">{world.name}</strong>}
-                titleAside={<Badge className="rounded-(--radius)" count={lane} variant="subtle" size="sm" />}
+                title={<div className="truncate">{world.name}</div>}
+                titleAside={<Badge count={lane} variant="subtle" />}
                 metadataClassName="ms-lib-card-metadata flex flex-col gap-1 text-xs text-muted-foreground"
                 metadata={
                   <>
@@ -302,13 +312,11 @@ export function WorldsRoutePage({
                     <span className="flex items-center justify-between text-xs text-muted-foreground">
                       <span>{world.weight} weight</span>
                       <span className="flex items-center gap-1">
-                        {world.sharedToWorkspace ? <Badge className="rounded-(--radius)" count="Shared" status="success" size="sm" /> : null}
+                        {world.sharedToWorkspace ? <Badge count="Shared" status="success" /> : null}
                         <Badge
                           count={sync}
                           status={failed ? "error" : processing ? "processing" : "default"}
                           variant="subtle"
-                          size="sm"
-                          className="rounded-(--radius)"
                         />
                       </span>
                     </span>

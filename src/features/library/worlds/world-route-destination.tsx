@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 import type { WorldRouteView } from "@/features/library/router";
+import type { WorkbenchTopBarAccount } from "@/ui/layout/workbench-chrome";
 import {
   SHARED_WORKSPACE_WORLDS,
   duplicateSharedWorldRecord,
@@ -15,7 +16,11 @@ export function WorldRouteDestination({
   workspaceId,
   currentUserName,
   missions,
+  account,
   persistWorld,
+  onDeleteWorld,
+  onOpenMission,
+  onOpenProject,
   onNavigate,
   onBackToLibrary,
   badSpawn,
@@ -26,7 +31,11 @@ export function WorldRouteDestination({
   workspaceId: string;
   currentUserName: string;
   missions: WorldMissionUse[];
+  account?: WorkbenchTopBarAccount;
   persistWorld: (world: WorkspaceWorldRecord, mode: "create" | "edit") => boolean;
+  onDeleteWorld?: (worldId: string) => boolean | void;
+  onOpenMission?: (mission: WorldMissionUse) => void;
+  onOpenProject?: (projectId: string) => void;
   onNavigate: (worldId: string, mode: WorldRouteView["mode"]) => void;
   onBackToLibrary: () => void;
   badSpawn: boolean;
@@ -58,6 +67,7 @@ export function WorldRouteDestination({
         world={activeWorld}
         worlds={worlds}
         shared={shared}
+        account={account}
         persist={update}
         onNavigate={(mode) => {
           if (mode === "library") onBackToLibrary();
@@ -85,9 +95,19 @@ export function WorldRouteDestination({
       world={activeWorld}
       worlds={worlds}
       missions={missions}
+      account={account}
       key={`${activeWorld.id}:${selectedRevision ?? "active"}`}
       persist={(next) => persistWorld(next, "edit")}
-      initialStep={worldView.mode === "detail" ? "overview" : worldView.step === "preview" ? "overview" : worldView.step ?? "ground"}
+      onDeleteWorld={onDeleteWorld}
+      onOpenMission={onOpenMission}
+      onOpenProject={onOpenProject}
+      initialStep={
+        worldView.mode === "detail"
+          ? "overview"
+          : worldView.step === "preview"
+            ? "overview"
+            : (worldView.step ?? "ground")
+      }
       revision={selectedRevision}
       badSpawn={badSpawn}
       onBackToLibrary={onBackToLibrary}

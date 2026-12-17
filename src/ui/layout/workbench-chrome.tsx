@@ -6,12 +6,38 @@ import {
   MouseScrollIcon,
   SidebarIcon,
 } from "@phosphor-icons/react";
+import { Avatar, AvatarFallback } from "skytrack-ui/avatar";
 import { Button } from "skytrack-ui/button";
 import { Breadcrumb, BreadcrumbList } from "skytrack-ui/breadcrumb";
+import { Separator } from "skytrack-ui/separator";
+import { AccountMenu, type AccountMenuPanel, type AccountMenuProfile } from "@/ui/components/account-menu";
+import { getNameInitials } from "@/shared/name-initials";
+import { STORAGE_KEYS } from "@/shared/storage-keys";
+import type { ThemePreference } from "@/shared/theme-preference";
+
+export interface WorkbenchTopBarAccount {
+  profile: AccountMenuProfile;
+  themePreference: ThemePreference;
+  onOpenPanel: (panel: AccountMenuPanel) => void;
+  onUpdateThemePreference: (preference: ThemePreference) => void;
+}
+
+function readStoredAccountName(): string {
+  try {
+    if (typeof window === "undefined") return "Tuan Trinh";
+    const raw = window.localStorage.getItem(STORAGE_KEYS.accountProfile);
+    if (!raw) return "Tuan Trinh";
+    const parsed = JSON.parse(raw) as { name?: unknown };
+    return typeof parsed?.name === "string" && parsed.name.trim() ? parsed.name.trim() : "Tuan Trinh";
+  } catch {
+    return "Tuan Trinh";
+  }
+}
 
 export function WorkbenchTopBar({
   breadcrumb,
   actions,
+  account,
   children,
   className,
   dataTestId,
@@ -19,11 +45,13 @@ export function WorkbenchTopBar({
 }: {
   breadcrumb?: ReactNode;
   actions?: ReactNode;
+  account?: WorkbenchTopBarAccount;
   children?: ReactNode;
   className?: string;
   dataTestId?: string;
   ariaLabel?: string;
 }) {
+  const fallbackName = account?.profile.name ?? readStoredAccountName();
   return (
     <header
       className={[
@@ -37,7 +65,24 @@ export function WorkbenchTopBar({
     >
       {breadcrumb}
       {children}
-      {actions}
+      <div className="flex shrink-0 items-center gap-3">
+        {actions}
+        <Separator orientation="vertical" className="h-5 shrink-0" />
+        {account ? (
+          <AccountMenu
+            profile={account.profile}
+            themePreference={account.themePreference}
+            onOpenPanel={account.onOpenPanel}
+            onUpdateThemePreference={account.onUpdateThemePreference}
+            variant="studio"
+            menuSide="bottom"
+          />
+        ) : (
+          <Avatar size="sm" aria-label={`${fallbackName} account`} data-testid="workbench-topbar-avatar">
+            <AvatarFallback>{getNameInitials(fallbackName)}</AvatarFallback>
+          </Avatar>
+        )}
+      </div>
     </header>
   );
 }

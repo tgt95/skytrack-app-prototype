@@ -21,7 +21,7 @@ export function WorldCalibrationScalePanel({
     z: params.bboxM.z * params.scale,
   };
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-0">
       <InspectorGroup title="Estimate on World">
         <p className="m-0 text-sm text-muted-foreground">
           Pick two landmarks on the terrain and enter their known distance.

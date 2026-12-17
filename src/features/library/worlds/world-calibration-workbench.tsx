@@ -1,17 +1,9 @@
 import { Button, buttonVariants } from "skytrack-ui/button";
-import {
-  BoundingBoxIcon,
-  CompassIcon,
-  CubeIcon,
-  MapPinIcon,
-  RulerIcon,
-  DiscordLogoIcon,
-  GithubLogoIcon,
-} from "@phosphor-icons/react";
+import { DiscordLogoIcon, GithubLogoIcon } from "@phosphor-icons/react";
 import { WorkbenchShell } from "@/ui/layout/workbench-shell";
-import { WorkbenchLeftRail, WorkbenchStatusBar } from "@/ui/layout/workbench-chrome";
+import { WorkbenchStatusBar, type WorkbenchTopBarAccount } from "@/ui/layout/workbench-chrome";
 import { Badge } from "skytrack-ui/badge";
-import { Tabs, TabsList, TabsTab } from "skytrack-ui/tabs";
+import { Tabs } from "skytrack-ui/tabs";
 import { Toolbar, ToolbarButton, ToolbarGroup } from "skytrack-ui/toolbar";
 import type { WorldGroundCandidate, WorldRevisionParams, WorldVec3 } from "@/domain/world-management";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
@@ -21,22 +13,14 @@ import type {
   WorldTransformMode,
 } from "./world-calibration-inspector-types";
 import { WorldCalibrationInspector } from "./world-calibration-inspector";
+import { WorldCalibrationLeftRail } from "./world-calibration-left-rail";
 import { WorldEditorViewport } from "./world-editor-viewport";
 import { WorldCalibrationTopNavigation } from "./world-calibration-top-navigation";
-import { isWorldCalibrationStepDirty } from "./world-calibration-workspace-utils";
-
-const RAIL = [
-  { id: "overview", label: "Overview", icon: CubeIcon },
-  { id: "ground", label: "Ground", icon: BoundingBoxIcon },
-  { id: "scale", label: "Scale", icon: RulerIcon },
-  { id: "location", label: "Location", icon: CompassIcon },
-  { id: "spawn", label: "Spawn", icon: MapPinIcon },
-] as const;
 
 export function WorldCalibrationWorkbench({
   world,
   missions,
-  persist,
+  account,
   step,
   params,
   baseline,
@@ -56,11 +40,14 @@ export function WorldCalibrationWorkbench({
   inspectorOpen,
   inspectorWidth,
   layer,
+  appliedBasemapGeo,
   badSpawn,
   onInspectorWidthChange,
   onToggleInspector,
   onStep,
   onBackToLibrary,
+  onEditName,
+  onDeleteWorld,
   onOpenRevision,
   onExportModel,
   onExportSdf,
@@ -75,6 +62,9 @@ export function WorldCalibrationWorkbench({
   onManualScaleFactorChange,
   onTransformModeChange,
   onCopyPath,
+  onOpenFolder,
+  onOpenMission,
+  onOpenProject,
   onSave,
   onShortcuts,
   onResetScale,
@@ -82,10 +72,11 @@ export function WorldCalibrationWorkbench({
   onSpawn,
   onPickPoint,
   onLayerChange,
+  onApplyBasemap,
 }: {
   world: WorkspaceWorldRecord;
   missions: WorldCalibrationInspectorProps["missions"];
-  persist: (world: WorkspaceWorldRecord) => boolean;
+  account?: WorkbenchTopBarAccount;
   step: WorldCalibrationStep;
   params: WorldRevisionParams;
   baseline: WorldRevisionParams;
@@ -105,11 +96,14 @@ export function WorldCalibrationWorkbench({
   inspectorOpen: boolean;
   inspectorWidth: number;
   layer: "visual" | "collision";
+  appliedBasemapGeo: { lat: number; lon: number } | null;
   badSpawn: boolean;
   onInspectorWidthChange: (width: number) => void;
   onToggleInspector: () => void;
   onStep: (step: WorldCalibrationStep) => void;
   onBackToLibrary: () => void;
+  onEditName: () => void;
+  onDeleteWorld: () => void;
   onOpenRevision: (revision: number) => void;
   onExportModel: () => void;
   onExportSdf: () => void;
@@ -124,6 +118,9 @@ export function WorldCalibrationWorkbench({
   onManualScaleFactorChange: (value: number) => void;
   onTransformModeChange: (mode: WorldTransformMode) => void;
   onCopyPath: () => void;
+  onOpenFolder: () => void;
+  onOpenMission?: (mission: WorldCalibrationInspectorProps["missions"][number]) => void;
+  onOpenProject?: (projectId: string) => void;
   onSave: () => void;
   onShortcuts: () => void;
   onResetScale: () => void;
@@ -131,11 +128,12 @@ export function WorldCalibrationWorkbench({
   onSpawn: (point: WorldVec3, hit: boolean) => void;
   onPickPoint: (point: WorldVec3) => void;
   onLayerChange: (layer: "visual" | "collision") => void;
+  onApplyBasemap: (geo: { lat: number; lon: number } | null) => void;
 }) {
-  const geo = params.geo ?? { lat: 0, lon: 0, altM: 0, northDeg: 0 };
   const inspectorProps: WorldCalibrationInspectorProps = {
     step,
     world,
+    currentUserName: account?.profile.name,
     params,
     baseline,
     revisions: world.revisions ?? [],
@@ -159,95 +157,71 @@ export function WorldCalibrationWorkbench({
     onTransformModeChange,
     onOpenRevision,
     onCopyPath,
+    onOpenFolder,
+    onOpenMission,
+    onOpenProject,
     onSave,
     onResetScale,
     dirty,
     saved,
     saving,
     saveError,
+    appliedBasemapGeo,
+    onApplyBasemap,
   };
   const topNavigation = (
     <WorldCalibrationTopNavigation
       world={world}
+      account={account}
       dirty={dirty}
       saving={saving}
-      canUndo={history.past.length > 0}
-      canRedo={history.future.length > 0}
-      persist={persist}
       onBackToWorlds={onBackToLibrary}
+      onEditName={onEditName}
+      onDeleteWorld={onDeleteWorld}
       onExportModel={onExportModel}
       onExportSdf={onExportSdf}
       onSync={onSync}
+    />
+  );
+  const leftRail = (
+    <WorldCalibrationLeftRail
+      step={step}
+      params={params}
+      baseline={baseline}
+      canUndo={history.past.length > 0}
+      canRedo={history.future.length > 0}
       onUndo={onUndo}
       onRedo={onRedo}
     />
   );
-  const leftRail = (
-    <WorkbenchLeftRail className="justify-between gap-3">
-      <nav aria-label="World calibration steps" className="flex w-full flex-col items-center gap-2">
-        <TabsList
-          aria-label="World calibration steps"
-          variant="line"
-          width="full"
-          className="ms-world-steps data-[orientation=vertical]:h-auto flex w-full flex-col items-stretch gap-0.5 rounded-none border-0 bg-transparent p-0"
-        >
-          {RAIL.map(({ id, label, icon: Icon }) => {
-            const stepDirty = isWorldCalibrationStepDirty(id, params, baseline);
-            return (
-              <TabsTab
-                key={id}
-                value={id}
-                aria-label={`${label}${stepDirty ? ", unsaved changes" : ""}`}
-                data-testid={`world-step-${id}`}
-                className="relative h-auto min-h-[58px] w-full flex-none flex-col gap-0.5 rounded-none px-0.5 py-1.5 text-xs data-active:text-primary"
-              >
-                <Icon aria-hidden="true" className="size-5" />
-                <span>{label}</span>
-                {stepDirty ? (
-                  <span aria-hidden="true" className="absolute right-2 top-2 size-1.5 rounded-full bg-warning" />
-                ) : null}
-              </TabsTab>
-            );
-          })}
-        </TabsList>
-      </nav>
-    </WorkbenchLeftRail>
-  );
   const viewportToolbar = (
     <div className="pointer-events-auto absolute left-2.5 top-2.5 z-10">
-      <Toolbar aria-label="World display layers" className="bg-background/75 backdrop-blur-sm dark:bg-background/70">
-        {step === "location" ? (
-          <ToolbarGroup aria-label="World layer">
-            <ToolbarButton
-              type="button"
-              isActivated={layer === "visual"}
-              aria-pressed={layer === "visual"}
-              onClick={() => onLayerChange("visual")}
-            >
-              Visual
-            </ToolbarButton>
-            <ToolbarButton
-              type="button"
-              isActivated={layer === "collision"}
-              aria-pressed={layer === "collision"}
-              onClick={() => onLayerChange("collision")}
-            >
-              Collision
-            </ToolbarButton>
-          </ToolbarGroup>
-        ) : step === "spawn" ? (
-          <span className="px-2 text-xs font-medium">SPAWN</span>
-        ) : step === "ground" ? (
-          <span className="px-2 text-xs text-muted-foreground">
-            {transformMode === "translate" ? "Move · W" : "Rotate · E"}
-          </span>
-        ) : null}
+      <Toolbar aria-label="World display layers">
+        <ToolbarGroup aria-label="World layer">
+          <ToolbarButton
+            type="button"
+            isActivated={layer === "visual"}
+            aria-pressed={layer === "visual"}
+            onClick={() => onLayerChange("visual")}
+          >
+            Visual
+          </ToolbarButton>
+          <ToolbarButton
+            type="button"
+            isActivated={layer === "collision"}
+            aria-pressed={layer === "collision"}
+            onClick={() => onLayerChange("collision")}
+            data-testid="world-collision-tab"
+          >
+            {`Collision (${(world.metrics?.collisionTriangles ?? 0).toLocaleString()} layers)`}
+          </ToolbarButton>
+        </ToolbarGroup>
       </Toolbar>
     </div>
   );
   const viewport = (
     <section
-      className="relative flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-canvas p-3"
+      className="relative flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-canvas"
       aria-label={`${world.name} World viewport`}
     >
       <h1 className="sr-only">{world.name}</h1>
@@ -262,33 +236,13 @@ export function WorldCalibrationWorkbench({
           collision={layer === "collision"}
           scalePoints={scalePoints}
           groundCandidates={candidates}
+          appliedBasemapGeo={appliedBasemapGeo}
           onGroundTransform={onGroundTransform}
           onSpawn={onSpawn}
           onPickPoint={onPickPoint}
         />
-        <div className="pointer-events-none absolute bottom-7 left-7 flex items-center gap-2">
-          <Badge
-            className="rounded-(--radius)"
-            count={`${(world.metrics?.collisionTriangles ?? 0).toLocaleString()} collision tris`}
-            variant="subtle"
-            size="sm"
-          />
-          <Badge
-            className="rounded-(--radius)"
-            count={`${params.scale.toFixed(3)}× scale`}
-            variant="subtle"
-            size="sm"
-          />
-        </div>
-        {step === "location" ? (
-          <CompassOverlay northDeg={geo.northDeg} />
-        ) : (
-          <div className="absolute right-16 top-3 rounded-(--radius) border border-border bg-background/75 px-3 py-2 text-xs text-muted-foreground backdrop-blur-sm dark:bg-background/70">
-            TOP · +Z
-          </div>
-        )}
         {scalePointTarget === 1 && step === "scale" && scalePoints.length === 1 ? (
-          <div className="absolute bottom-7 right-28 rounded-(--radius) border border-primary bg-background/75 px-3 py-2 text-xs backdrop-blur-sm dark:bg-background/70">
+          <div className="absolute bottom-7 right-28 rounded-(--radius) border border-primary bg-background px-3 py-2 text-xs">
             Pick Point B
           </div>
         ) : null}
@@ -306,7 +260,13 @@ export function WorldCalibrationWorkbench({
       gestureItemGap="sm"
       onTogglePanel={onToggleInspector}
       onOpenShortcuts={onShortcuts}
-      gestureHint={step === "ground" ? <span className="border-l border-border pl-3">W Move · E Rotate</span> : null}
+      gestureHint={
+        step === "ground" ? (
+          <span className="flex flex-row gap-2 items-center border-l border-border pl-3">
+            <Badge count="W" variant="subtle" /> Move · <Badge count="E" variant="subtle" /> Rotate
+          </span>
+        ) : null
+      }
       rightContent={
         <div className="flex flex-[0_0_auto] items-center gap-1" data-testid="ms-status-actions">
           <Button
@@ -357,24 +317,10 @@ export function WorldCalibrationWorkbench({
         inspectorOpen={inspectorOpen}
         inspectorWidth={inspectorWidth}
         onInspectorWidthChange={onInspectorWidthChange}
+        inspectorWidthLimits={{ min: 480, max: 800 }}
         inspectorAriaLabel="World inspector"
         className="h-full min-h-0 bg-canvas text-foreground"
       />
     </Tabs>
-  );
-}
-
-function CompassOverlay({ northDeg }: { northDeg: number }) {
-  return (
-    <div
-      className="pointer-events-none absolute bottom-7 right-7 flex size-[88px] flex-col items-center justify-center rounded-full border border-border bg-background/75 shadow-md backdrop-blur-sm dark:bg-background/70"
-      aria-label={`North offset ${northDeg.toFixed(1)} degrees`}
-    >
-      <span className="absolute top-1 text-xs font-medium">N</span>
-      <span className="text-primary" style={{ transform: `rotate(${northDeg}deg)` }} aria-hidden="true">
-        ▲
-      </span>
-      <span className="absolute bottom-1 text-xs text-muted-foreground">{northDeg.toFixed(0)}°</span>
-    </div>
   );
 }

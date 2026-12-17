@@ -1,46 +1,35 @@
 import { useEffect, useRef, useState } from "react";
-import { CrosshairIcon, MagnifyingGlassMinusIcon, MagnifyingGlassPlusIcon } from "@phosphor-icons/react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { TransformControls } from "three/examples/jsm/controls/TransformControls.js";
-import { Toolbar, ToolbarButton, ToolbarSeparator } from "skytrack-ui/toolbar";
-import { applyUniformScaleToBbox } from "@/domain/world-management";
 import type { WorldGroundCandidate, WorldRevisionParams, WorldVec3 } from "@/domain/world-management";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
-import { loadWorldGlbModel } from "@/features/library/database/world-glb-asset-access";
 import {
-  captureMaterials,
+  collisionAtLocalPoint,
+  createGridCardinalLabels,
   disposeTree,
+  mountWorldAssetLoader,
   syncView,
   type Mode,
   type Step,
   type ViewRuntime,
   type ViewState,
 } from "./world-editor-viewport-scene";
+import { pickObjectSurface } from "./world-editor-viewport-bvh";
+import {
+  computeViewportScaleReading,
+  MIN_ORBIT_DISTANCE_M,
+  projectLocalPointToViewport,
+  raycastGround,
+  type ViewportScaleReading,
+} from "./world-editor-viewport-camera";
+import { installDjiGizmoBehavior } from "./world-editor-viewport-gizmo";
+import { type BasemapTierMeshes, createOsmBasemapPlanes, mountOsmBasemapPlane } from "./world-editor-viewport-basemap";
+import { installViewportNavigation, type ViewportNavigationController } from "./world-editor-viewport-navigation";
+import { WorldEditorViewportOverlays } from "./world-editor-viewport-overlays";
+import { useMeasurementSystem } from "@/shared/measurement-units";
 
 const EMPTY_CANDIDATES: WorldGroundCandidate[] = [];
-
-function raycastGround(raycaster: THREE.Raycaster) {
-  const point = new THREE.Vector3();
-  const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
-  return raycaster.ray.intersectPlane(plane, point) ? point : null;
-}
-
-function collisionAtLocalPoint(view: ViewRuntime, point: WorldVec3) {
-  view.loaded.updateMatrixWorld(true);
-  const from = view.loaded.localToWorld(new THREE.Vector3(point.x, point.y, point.z + 1000));
-  const to = view.loaded.localToWorld(new THREE.Vector3(point.x, point.y, point.z - 1000));
-  const direction = to.sub(from).normalize();
-  const raycaster = new THREE.Raycaster(from, direction);
-  const hits = raycaster.intersectObject(view.loaded, true);
-  const clearance = hits.reduce((nearest, hit) => {
-    const localHit = view.loaded.worldToLocal(hit.point.clone());
-    const distance = point.z - localHit.z;
-    return distance >= -0.02 ? Math.min(nearest, distance) : nearest;
-  }, Number.POSITIVE_INFINITY);
-  return clearance <= 0.15;
-}
 
 export function WorldEditorViewport({
   world,
@@ -50,6 +39,7 @@ export function WorldEditorViewport({
   collision = false,
   scalePoints = [],
   groundCandidates = EMPTY_CANDIDATES,
+  appliedBasemapGeo = null,
   onSpawn,
   onPickPoint,
   onGroundTransform,
@@ -63,14 +53,31 @@ export function WorldEditorViewport({
   collision?: boolean;
   scalePoints?: WorldVec3[];
   groundCandidates?: WorldGroundCandidate[];
+  appliedBasemapGeo?: { lat: number; lon: number } | null;
   onSpawn?: (point: WorldVec3, hasCollision: boolean) => void;
   onPickPoint?: (point: WorldVec3) => void;
-  onGroundTransform?: (transform: Pick<WorldRevisionParams, "groundOffsetX" | "groundOffsetY" | "groundOffsetZ" | "groundRollDeg" | "groundTiltDeg" | "groundYawDeg">) => void;
+  onGroundTransform?: (
+    transform: Pick<
+      WorldRevisionParams,
+      "groundOffsetX" | "groundOffsetY" | "groundOffsetZ" | "groundRollDeg" | "groundTiltDeg" | "groundYawDeg"
+    >,
+  ) => void;
   transformMode?: "translate" | "rotate";
   fillViewport?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
+  const spawnPinRef = useRef<HTMLDivElement>(null);
   const runtime = useRef<ViewRuntime | null>(null);
+  const basemapRefs = useRef<BasemapTierMeshes | null>(null);
+  const navRef = useRef<ViewportNavigationController | null>(null);
+  const renderRequestRef = useRef<() => void>(() => {});
+  const lastOrientationRef = useRef({ heading: -0.65, pitch: -0.58 });
+  const [orientation, setOrientation] = useState({ heading: -0.65, pitch: -0.58 });
+  const unitSystem = useMeasurementSystem();
+  const unitSystemRef = useRef(unitSystem);
+  unitSystemRef.current = unitSystem;
+  const lastScaleRef = useRef<ViewportScaleReading | null>(null);
+  const [scaleReading, setScaleReading] = useState<ViewportScaleReading | null>(null);
   const state = useRef<ViewState>({
     params,
     mode,
@@ -82,7 +89,6 @@ export function WorldEditorViewport({
   });
   const candidates = useRef(groundCandidates);
   const [error, setError] = useState("");
-  const scaledBbox = applyUniformScaleToBbox(params.bboxM, params.scale);
   state.current = {
     params,
     mode,
@@ -102,21 +108,37 @@ export function WorldEditorViewport({
     if (!element) return;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#101820");
-    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 2000);
+    scene.background = new THREE.Color("#000000");
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 6000);
     camera.up.set(0, 0, 1);
     camera.position.set(32, -42, 34);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.domElement.className = "block size-full";
     element.appendChild(renderer.domElement);
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.target.set(0, 0, 0);
+
+    let needsRender = true;
+    const requestRender = () => {
+      needsRender = true;
+    };
+    renderRequestRef.current = requestRender;
+
+    // Register TransformControls first, custom navigation second, and OrbitControls last
+    // so gizmos keep priority and cursor-anchored orbit can suppress OrbitControls snap.
     const transform = new TransformControls(camera, renderer.domElement);
+    const disposeGizmo = installDjiGizmoBehavior(transform, requestRender);
     scene.add(transform.getHelper());
+    const controls = new OrbitControls(camera);
+    controls.enableDamping = true;
+    controls.minDistance = MIN_ORBIT_DISTANCE_M;
+    controls.target.set(0, 0, 0);
+
     transform.addEventListener("dragging-changed", (event) => {
       controls.enabled = !event.value;
+      requestRender();
     });
+    transform.addEventListener("change", requestRender);
+    transform.addEventListener("objectChange", requestRender);
     transform.addEventListener("mouseUp", () => {
       const current = state.current;
       if (current.mode !== "edit" || current.step !== "ground") return;
@@ -137,15 +159,21 @@ export function WorldEditorViewport({
     scene.add(key);
     const grid = new THREE.GridHelper(100, 20, 0x657b8b, 0x344653);
     grid.rotation.x = Math.PI / 2;
+    grid.position.z = 0.01;
     scene.add(grid);
-    scene.add(new THREE.AxesHelper(12));
+    basemapRefs.current = createOsmBasemapPlanes(scene);
+    scene.add(createGridCardinalLabels());
+    const axesHelper = new THREE.AxesHelper(12);
+    scene.add(axesHelper);
 
+    const worldNorthGroup = new THREE.Group();
     const fallback = new THREE.Mesh(
       new THREE.BoxGeometry(1, 1, 1),
       new THREE.MeshStandardMaterial({ color: 0x718b9b }),
     );
+    worldNorthGroup.add(fallback);
     const overlays = new THREE.Group();
-    scene.add(fallback, overlays);
+    scene.add(worldNorthGroup, overlays);
     const view: ViewRuntime = {
       scene,
       camera,
@@ -154,24 +182,40 @@ export function WorldEditorViewport({
       transform,
       loaded: fallback,
       fallback,
+      worldNorthGroup,
+      axesHelper,
       overlays,
       materials: new Map(),
     };
     runtime.current = view;
 
+    const navigation = installViewportNavigation({
+      domElement: renderer.domElement,
+      camera,
+      controls,
+      transform,
+      getLoaded: () => view.loaded,
+      onRenderNeeded: requestRender,
+    });
+    navRef.current = navigation;
+    controls.connect(renderer.domElement);
+    controls.addEventListener("change", requestRender);
+
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     const click = (event: MouseEvent) => {
+      if (navigation.consumeDragSuppress()) return;
       const current = state.current;
       if (current.mode !== "edit" || (current.step !== "spawn" && current.step !== "scale")) return;
       const rect = renderer.domElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
       pointer.set(
         ((event.clientX - rect.left) / rect.width) * 2 - 1,
         -((event.clientY - rect.top) / rect.height) * 2 + 1,
       );
       raycaster.setFromCamera(pointer, camera);
-      const screenHit = raycaster.intersectObject(view.loaded, true)[0];
-      const clicked = screenHit?.point ?? raycastGround(raycaster);
+      const screenHit = pickObjectSurface(view.loaded, raycaster.ray);
+      const clicked = screenHit ?? raycastGround(raycaster);
       if (!clicked) return;
       const localPoint = view.loaded.worldToLocal(clicked.clone());
       const point = { x: localPoint.x, y: localPoint.y, z: localPoint.z };
@@ -183,20 +227,78 @@ export function WorldEditorViewport({
       current.onSpawn?.(point, Boolean(screenHit));
     };
     renderer.domElement.addEventListener("click", click);
+
     const resize = () => {
       const width = element.clientWidth || 640;
       const height = element.clientHeight || 390;
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
+      requestRender();
     };
     const observer = new ResizeObserver(resize);
     observer.observe(element);
     resize();
+
+    const syncOverlays = () => {
+      const next = navigation.getOrientation();
+      const prev = lastOrientationRef.current;
+      if (Math.abs(next.heading - prev.heading) > 1e-3 || Math.abs(next.pitch - prev.pitch) > 1e-3) {
+        lastOrientationRef.current = next;
+        setOrientation(next);
+      }
+      const nextScale = computeViewportScaleReading(
+        camera,
+        controls.target,
+        element.clientHeight,
+        unitSystemRef.current,
+      );
+      const prevScale = lastScaleRef.current;
+      if (
+        nextScale &&
+        (!prevScale || prevScale.meters !== nextScale.meters || Math.abs(prevScale.width - nextScale.width) >= 0.5)
+      ) {
+        lastScaleRef.current = nextScale;
+        setScaleReading(nextScale);
+      } else if (!nextScale && prevScale) {
+        lastScaleRef.current = null;
+        setScaleReading(null);
+      }
+      const pinEl = spawnPinRef.current;
+      if (!pinEl) return;
+      const cur = state.current;
+      const showPin = cur.step === "spawn" || cur.step === "overview" || cur.step === "preview";
+      if (!showPin) {
+        pinEl.style.opacity = "0";
+        return;
+      }
+      const pos = projectLocalPointToViewport(
+        view.loaded,
+        cur.params.spawnM,
+        camera,
+        element.clientWidth,
+        element.clientHeight,
+      );
+      if (!pos.visible) {
+        pinEl.style.opacity = "0";
+        return;
+      }
+      pinEl.style.opacity = "1";
+      pinEl.style.transform = `translate3d(${pos.x.toFixed(1)}px, ${pos.y.toFixed(1)}px, 0) translate(-50%, -100%)`;
+    };
+
     let frame = 0;
-    const render = () => {
-      controls.update();
-      renderer.render(scene, camera);
+    let prevTime = 0;
+    const render = (now: number) => {
+      const dtSec = prevTime ? (now - prevTime) / 1000 : 1 / 60;
+      prevTime = now;
+      const navMoved = navigation.step(dtSec);
+      const controlsMoved = controls.update();
+      if (navMoved || controlsMoved || needsRender) {
+        needsRender = false;
+        renderer.render(scene, camera);
+        syncOverlays();
+      }
       frame = requestAnimationFrame(render);
     };
     frame = requestAnimationFrame(render);
@@ -205,13 +307,19 @@ export function WorldEditorViewport({
       cancelAnimationFrame(frame);
       observer.disconnect();
       renderer.domElement.removeEventListener("click", click);
+      controls.removeEventListener("change", requestRender);
+      navigation.dispose();
+      navRef.current = null;
+      renderRequestRef.current = () => {};
       controls.dispose();
+      disposeGizmo();
       transform.dispose();
       scene.remove(overlays);
       disposeTree(overlays);
       disposeTree(scene);
       renderer.dispose();
       renderer.domElement.remove();
+      basemapRefs.current = null;
       runtime.current = null;
     };
   }, []);
@@ -220,57 +328,14 @@ export function WorldEditorViewport({
   useEffect(() => {
     const view = runtime.current;
     if (!view) return;
-    let cancelled = false;
-    let objectUrl: string | null = null;
-    const replace = (next: THREE.Object3D) => {
-      if (cancelled) {
-        disposeTree(next);
-        return;
-      }
-      if (view.loaded !== view.fallback) {
-        view.scene.remove(view.loaded);
-        disposeTree(view.loaded);
-      }
-      view.fallback.visible = next === view.fallback;
-      view.loaded = next;
-      view.scene.add(next);
-      view.materials.clear();
-      captureMaterials(view);
-      syncView(view, state.current, candidates.current);
-    };
-    view.fallback.visible = !world.glbAssetId;
-    if (!world.glbAssetId) {
-      replace(view.fallback);
-      setError("");
-    } else {
-      void loadWorldGlbModel(world.glbAssetId)
-        .then((blob) => {
-          if (!blob || cancelled) return;
-          objectUrl = URL.createObjectURL(blob);
-          new GLTFLoader().load(
-            objectUrl,
-            (gltf) => {
-              if (objectUrl) URL.revokeObjectURL(objectUrl);
-              objectUrl = null;
-              replace(gltf.scene);
-              setError("");
-            },
-            undefined,
-            () => {
-              if (objectUrl) URL.revokeObjectURL(objectUrl);
-              objectUrl = null;
-              if (!cancelled) setError("World model preview could not be loaded.");
-            },
-          );
-        })
-        .catch(() => {
-          if (!cancelled) setError("World model preview could not be loaded.");
-        });
-    }
-    return () => {
-      cancelled = true;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
+    return mountWorldAssetLoader({
+      view,
+      glbAssetId: world.glbAssetId,
+      getState: () => state.current,
+      getCandidates: () => candidates.current,
+      onReady: () => renderRequestRef.current(),
+      onError: setError,
+    });
   }, [world.glbAssetId]);
 
   // Param edits and overlays update in place; no WebGL or GLB lifecycle work runs here.
@@ -278,6 +343,7 @@ export function WorldEditorViewport({
     const view = runtime.current;
     if (!view) return;
     syncView(view, state.current, groundCandidates);
+    renderRequestRef.current();
     if (mode === "edit" && step === "spawn") {
       const current = state.current;
       const hit = collisionAtLocalPoint(view, params.spawnM);
@@ -285,62 +351,46 @@ export function WorldEditorViewport({
     }
   }, [params, mode, step, collision, scalePoints, groundCandidates, transformMode]);
 
-  const zoom = (factor: number) => {
+  useEffect(() => {
+    const meshes = basemapRefs.current;
     const view = runtime.current;
-    if (!view) return;
-    view.camera.position.copy(view.controls.target.clone().add(view.camera.position.clone().sub(view.controls.target).multiplyScalar(factor)));
-    view.controls.update();
-  };
-  const resetCamera = () => {
-    const view = runtime.current;
-    if (!view) return;
-    view.camera.up.set(0, 0, 1);
-    view.camera.position.set(32, -42, 34);
-    view.controls.target.set(0, 0, 0);
-    view.camera.lookAt(0, 0, 0);
-    view.controls.update();
-  };
-  const topDown = () => {
-    const view = runtime.current;
-    if (!view) return;
-    const target = view.controls.target.clone();
-    const distance = view.camera.position.distanceTo(target);
-    view.camera.up.set(0, 1, 0);
-    view.camera.position.set(target.x, target.y, target.z + distance);
-    view.camera.lookAt(target);
-    view.controls.update();
-  };
+    const element = host.current;
+    if (!meshes || !view || !element) return;
+    return mountOsmBasemapPlane({
+      meshes,
+      camera: view.camera,
+      controls: view.controls,
+      viewportEl: element,
+      geo: appliedBasemapGeo,
+      onLoaded: () => renderRequestRef.current(),
+    });
+  }, [appliedBasemapGeo]);
 
   return (
-    <figure className={`relative m-0 flex min-h-0 flex-col overflow-hidden rounded-(--radius) border border-border bg-background ${fillViewport ? "h-full" : ""}`}>
-      <Toolbar orientation="vertical" aria-label="World viewport controls" className="absolute right-3 top-3 z-10">
-        <ToolbarButton type="button" size="icon" aria-label="Zoom in" title="Zoom in" onClick={() => zoom(0.82)}>
-          <MagnifyingGlassPlusIcon aria-hidden="true" />
-        </ToolbarButton>
-        <ToolbarButton type="button" size="icon" aria-label="Zoom out" title="Zoom out" onClick={() => zoom(1.22)}>
-          <MagnifyingGlassMinusIcon aria-hidden="true" />
-        </ToolbarButton>
-        <ToolbarSeparator />
-        <ToolbarButton type="button" size="icon" aria-label="Reset view" title="Reset view" onClick={resetCamera}>
-          <CrosshairIcon aria-hidden="true" />
-        </ToolbarButton>
-        <ToolbarButton type="button" size="sm" aria-label="Top-down view" title="Top-down view" onClick={topDown}>
-          2D
-        </ToolbarButton>
-      </Toolbar>
+    <figure
+      className={`relative m-0 flex min-h-0 flex-col overflow-hidden rounded-(--radius) border border-border bg-black ${fillViewport ? "h-full" : ""}`}
+    >
+      <WorldEditorViewportOverlays
+        orientation={orientation}
+        showCompassDial={step === "location"}
+        scaleReading={scaleReading}
+        unitSystem={unitSystem}
+        spawnPinRef={spawnPinRef}
+        onSnap={(snap) => navRef.current?.snapView(snap)}
+        onOrbitBy={(dx, dy) => navRef.current?.orbitBy(dx, dy)}
+        onOrbitEnd={() => renderRequestRef.current()}
+        onResetNorth={() => navRef.current?.snapView({ heading: 0 })}
+        onZoomIn={() => navRef.current?.zoomByButton(0.82)}
+        onZoomOut={() => navRef.current?.zoomByButton(1.22)}
+        onReset={() => navRef.current?.resetCamera()}
+        onTopDown={() => navRef.current?.topDown()}
+      />
       <div
         ref={host}
-        className={`w-full ${fillViewport ? "min-h-[360px] flex-1" : "h-[min(48vh,440px)] min-h-[300px]"}`}
+        className={`w-full min-h-0 overflow-hidden ${fillViewport ? "flex-1" : "h-[min(48vh,440px)] min-h-[300px]"}`}
         aria-label="Interactive world viewport"
       />
-      {error ? (
-        <figcaption className="px-3 py-2 text-sm text-destructive">{error}</figcaption>
-      ) : (
-        <figcaption className="px-3 py-2 text-xs text-muted-foreground">
-          Z = 0 grid · X/Y/Z axes · {scaledBbox.x} × {scaledBbox.y} × {scaledBbox.z} m ·{" "}
-          {world.metrics?.triangles.toLocaleString() ?? "Procedural preview"} triangles
-        </figcaption>
-      )}
+      {error ? <figcaption className="px-3 py-2 pr-14 text-sm text-destructive">{error}</figcaption> : null}
     </figure>
   );
 }

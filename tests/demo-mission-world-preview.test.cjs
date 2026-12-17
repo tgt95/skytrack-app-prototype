@@ -56,11 +56,13 @@ test("3D mission thumbnails resolve workspace IDs and legacy GLB asset IDs", () 
   assert.equal(resolveMissionWorldAssetId({ worldId: "missing-world", world: railroadWorld.name }, worlds), undefined);
 });
 
-test("all bundled World preview assets are valid PNG files", () => {
+test("all bundled World preview assets are valid transparent RGBA PNG files", () => {
   const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
   for (const fileName of ["750-railroad-ave.png", "leeville-pike.png", "55-acres-uselton-rd.png"]) {
     const file = fs.readFileSync(path.join(previewDir, fileName));
     assert.deepEqual(file.subarray(0, pngSignature.length), pngSignature);
+    // PNG IHDR color type byte at offset 25 must be 6 (RGBA) so bg-muted shows behind the terrain.
+    assert.equal(file[25], 6, `${fileName} uses RGBA color type`);
     assert.ok(file.length > 10_000, `${fileName} contains a rendered preview`);
   }
 });

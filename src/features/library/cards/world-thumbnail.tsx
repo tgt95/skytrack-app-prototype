@@ -48,7 +48,7 @@ export function WorldThumbnail({
     <LibraryCardThumbnail
       as={Button}
       fallbackArtworkKind="world"
-      className="ms-world-thumb h-auto min-h-0 w-full aspect-auto rounded-none p-0 border-0 border-b border-b-border cursor-pointer focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-[-2px] [&_img]:block [&_img]:size-full [&_img]:object-cover"
+      className="ms-world-thumb h-auto min-h-0 w-full aspect-4/3 rounded-none p-0 border-0 border-b border-b-border bg-muted hover:bg-muted cursor-pointer focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-[-2px] [&_img]:block [&_img]:size-full [&_img]:object-cover"
       type="button"
       variant="ghost"
       aria-label={`Preview ${worldName} in 3D`}

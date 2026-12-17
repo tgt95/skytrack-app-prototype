@@ -1,0 +1,368 @@
+import {
+  type PointerEvent as ReactPointerEvent,
+  type WheelEvent as ReactWheelEvent,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { MagnifyingGlassIcon, MapPinIcon, MinusIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
+import { Button } from "skytrack-ui/button";
+import { Input } from "skytrack-ui/input";
+import { geocoderAttribution } from "@/shared/geocoder";
+import { useWorldOriginSearch } from "./use-world-origin-search";
+import {
+  buildVisibleOsmTiles,
+  latToWorldY,
+  lonToWorldX,
+  roundGeoCoord,
+  worldXToLon,
+  worldYToLat,
+} from "./world-origin-map-math";
+
+const MIN_ZOOM = 2;
+const MAX_ZOOM = 18;
+const DEFAULT_CENTER = { lat: 10.762622, lon: 106.660172 };
+
+export function WorldOriginMapPicker({
+  lat,
+  lon,
+  appliedGeo,
+  onSelect,
+  onApply,
+}: {
+  lat: number;
+  lon: number;
+  appliedGeo?: { lat: number; lon: number } | null;
+  onSelect: (nextLat: number, nextLon: number) => void;
+  onApply?: (geo: { lat: number; lon: number } | null) => void;
+}) {
+  const hasOrigin = Math.abs(lat) > 1e-6 || Math.abs(lon) > 1e-6;
+  const [center, setCenter] = useState(() => (hasOrigin ? { lat, lon } : DEFAULT_CENTER));
+  const [zoom, setZoom] = useState(() => (hasOrigin ? 16 : 13));
+  const [mapSize, setMapSize] = useState({ width: 320, height: 220 });
+
+  const mapRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    lastX: number;
+    lastY: number;
+    moved: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    if (Math.abs(lat) > 1e-6 || Math.abs(lon) > 1e-6) {
+      setCenter({ lat, lon });
+    }
+  }, [lat, lon]);
+
+  useEffect(() => {
+    const el = mapRef.current;
+    if (!el) return;
+    const sync = () => setMapSize({ width: el.clientWidth || 320, height: el.clientHeight || 220 });
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const {
+    query,
+    setQuery,
+    suggestions,
+    setSuggestions,
+    suggestionsOpen,
+    setSuggestionsOpen,
+    searching,
+    status,
+    setStatus,
+    activeIndex,
+    setActiveIndex,
+    applyResult,
+    runSearch,
+  } = useWorldOriginSearch({
+    center,
+    onPickResult: (result) => {
+      const lat6 = roundGeoCoord(result.lat);
+      const lon6 = roundGeoCoord(result.lon);
+      setCenter({ lat: lat6, lon: lon6 });
+      setZoom(17);
+      onSelect(lat6, lon6);
+    },
+  });
+
+  const { tiles, centerWx, centerWy, halfW, halfH } = buildVisibleOsmTiles(center, zoom, mapSize.width, mapSize.height);
+
+  const pinLeft = hasOrigin ? lonToWorldX(lat === 0 && lon === 0 ? center.lon : lon, zoom) - centerWx + halfW : halfW;
+  const pinTop = hasOrigin ? latToWorldY(lat === 0 && lon === 0 ? center.lat : lat, zoom) - centerWy + halfH : halfH;
+
+  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      lastY: event.clientY,
+      moved: false,
+    };
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const dx = event.clientX - drag.lastX;
+    const dy = event.clientY - drag.lastY;
+    if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) > 4) {
+      drag.moved = true;
+    }
+    drag.lastX = event.clientX;
+    drag.lastY = event.clientY;
+    if (!drag.moved) return;
+    setCenter((prev) => ({
+      lat: worldYToLat(latToWorldY(prev.lat, zoom) - dy, zoom),
+      lon: worldXToLon(lonToWorldX(prev.lon, zoom) - dx, zoom),
+    }));
+  };
+
+  const handlePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    dragRef.current = null;
+    try {
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      }
+    } catch {
+      /* ignore */
+    }
+    if (drag.moved) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const clickWx = centerWx + (event.clientX - rect.left - halfW);
+    const clickWy = centerWy + (event.clientY - rect.top - halfH);
+    const nextLat = roundGeoCoord(worldYToLat(clickWy, zoom));
+    const nextLon = roundGeoCoord(worldXToLon(clickWx, zoom));
+    onSelect(nextLat, nextLon);
+    setStatus(`Pinned ${nextLat.toFixed(6)}, ${nextLon.toFixed(6)}`);
+  };
+
+  const handleWheel = (event: ReactWheelEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setZoom((prev) => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, prev + (event.deltaY < 0 ? 1 : -1))));
+  };
+
+  const credit = geocoderAttribution();
+
+  return (
+    <div
+      className="flex flex-col gap-2 rounded-(--radius) border border-border bg-card-nested p-2.5"
+      data-testid="world-origin-map-picker"
+    >
+      <div className="relative flex items-center gap-1.5">
+        <div className="relative min-w-0 flex-1">
+          <Input
+            type="text"
+            inputMode="search"
+            aria-label="Search address on 2D map"
+            placeholder="Search address or place…"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.currentTarget.value);
+              setStatus("");
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowDown" && suggestions.length) {
+                event.preventDefault();
+                setSuggestionsOpen(true);
+                setActiveIndex((index) => (index + 1) % suggestions.length);
+              } else if (event.key === "ArrowUp" && suggestions.length) {
+                event.preventDefault();
+                setSuggestionsOpen(true);
+                setActiveIndex((index) => (index <= 0 ? suggestions.length - 1 : index - 1));
+              } else if (event.key === "Enter") {
+                event.preventDefault();
+                const picked = suggestions[activeIndex];
+                if (suggestionsOpen && activeIndex >= 0 && picked) applyResult(picked);
+                else void runSearch();
+              } else if (event.key === "Escape") {
+                setSuggestionsOpen(false);
+              }
+            }}
+            className="h-8 pr-7"
+            data-testid="world-origin-search-input"
+          />
+          {query ? (
+            <button
+              type="button"
+              aria-label="Clear address search"
+              onClick={() => {
+                setQuery("");
+                setSuggestions([]);
+                setSuggestionsOpen(false);
+                setStatus("");
+              }}
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-(--radius) p-0.5 text-muted-foreground hover:text-foreground"
+            >
+              <XIcon aria-hidden="true" className="size-3.5" />
+            </button>
+          ) : null}
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon-sm"
+          aria-label="Search address"
+          disabled={searching || !query.trim()}
+          onClick={() => void runSearch()}
+          data-testid="world-origin-search-submit"
+        >
+          <MagnifyingGlassIcon aria-hidden="true" />
+        </Button>
+        {suggestionsOpen && suggestions.length ? (
+          <div
+            role="listbox"
+            className="absolute left-0 right-0 top-[calc(100%+4px)] z-30 max-h-48 overflow-auto rounded-(--radius) border border-border bg-popover text-xs text-popover-foreground shadow-lg"
+          >
+            {suggestions.map((item, index) => (
+              <button
+                key={`${item.lat},${item.lon}`}
+                type="button"
+                role="option"
+                aria-selected={index === activeIndex}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => applyResult(item)}
+                className={[
+                  "block w-full cursor-pointer border-0 px-2.5 py-1.5 text-left hover:bg-accent hover:text-accent-foreground",
+                  index === activeIndex ? "bg-accent text-accent-foreground" : "bg-transparent",
+                ].join(" ")}
+              >
+                {item.displayName}
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+
+      <div
+        ref={mapRef}
+        role="application"
+        aria-label="2D OpenStreetMap coordinate picker"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onWheel={handleWheel}
+        className="relative h-52 w-full cursor-crosshair select-none overflow-hidden rounded-(--radius) border border-border bg-muted touch-none"
+        data-testid="world-origin-osm-canvas"
+      >
+        {tiles.map((tile) => (
+          <img
+            key={tile.key}
+            src={tile.url}
+            alt=""
+            draggable={false}
+            className="pointer-events-none absolute size-[256px] max-w-none select-none"
+            style={{ left: `${tile.left}px`, top: `${tile.top}px` }}
+          />
+        ))}
+        {hasOrigin ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full text-primary drop-shadow"
+            style={{ left: `${pinLeft}px`, top: `${pinTop}px` }}
+            data-testid="world-origin-map-pin"
+          >
+            <MapPinIcon weight="fill" className="size-7" />
+          </div>
+        ) : null}
+        <div
+          className="absolute right-2 top-2 z-20 flex flex-col gap-1"
+          onPointerDown={(event) => event.stopPropagation()}
+        >
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Zoom in map"
+            onClick={() => setZoom((z) => Math.min(MAX_ZOOM, z + 1))}
+            style={{
+              backgroundColor: "rgba(18, 20, 24, 0.9)",
+              color: "#ffffff",
+              borderColor: "rgba(255, 255, 255, 0.22)",
+            }}
+            className="border shadow-sm hover:opacity-90"
+          >
+            <PlusIcon aria-hidden="true" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Zoom out map"
+            onClick={() => setZoom((z) => Math.max(MIN_ZOOM, z - 1))}
+            style={{
+              backgroundColor: "rgba(18, 20, 24, 0.9)",
+              color: "#ffffff",
+              borderColor: "rgba(255, 255, 255, 0.22)",
+            }}
+            className="border shadow-sm hover:opacity-90"
+          >
+            <MinusIcon aria-hidden="true" />
+          </Button>
+        </div>
+        <a
+          href={credit.href}
+          target="_blank"
+          rel="noreferrer"
+          onPointerDown={(event) => event.stopPropagation()}
+          className="absolute bottom-1 left-1.5 z-20 rounded-(--radius) bg-background/85 px-1.5 py-0.5 text-[10px] text-muted-foreground hover:text-foreground"
+        >
+          {credit.label}
+        </a>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 pt-0.5">
+        <p className="m-0 min-w-0 flex-1 text-xs text-muted-foreground">
+          {status || "Drag to pan, scroll to zoom, click map or search to set coordinates."}
+        </p>
+        {onApply ? (
+          <div className="flex shrink-0 items-center gap-1.5">
+            {appliedGeo ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  onApply(null);
+                  setStatus("2D map removed from 3D floor.");
+                }}
+                data-testid="world-origin-clear-map"
+              >
+                Clear
+              </Button>
+            ) : null}
+            <Button
+              type="button"
+              size="sm"
+              disabled={!hasOrigin}
+              onClick={() => {
+                onApply({ lat, lon });
+                setStatus("Applied 2D map underneath 3D World.");
+              }}
+              data-testid="world-origin-apply-map"
+            >
+              {appliedGeo && Math.abs(appliedGeo.lat - lat) < 1e-6 && Math.abs(appliedGeo.lon - lon) < 1e-6
+                ? "Applied"
+                : "Apply"}
+            </Button>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}

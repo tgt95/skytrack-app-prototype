@@ -17,7 +17,7 @@ export interface RenderGlbThumbnailOptions {
 export const DEFAULT_PREVIEW_WIDTH = 640;
 export const DEFAULT_PREVIEW_HEIGHT = 480;
 export const DEFAULT_PREVIEW_BACKGROUND = 0x000000;
-export const WORLD_GLB_THUMBNAIL_VERSION = 3;
+export const WORLD_GLB_THUMBNAIL_VERSION = 4;
 
 function checkWebGLAvailability(): void {
   if (typeof document === "undefined") {
@@ -122,7 +122,7 @@ export async function renderGlbThumbnail(
 
   try {
     scene = new THREE.Scene();
-    const transparentBackground = options?.transparentBackground ?? false;
+    const transparentBackground = options?.transparentBackground ?? options?.backgroundColor === undefined;
     scene.background = transparentBackground
       ? null
       : new THREE.Color(options?.backgroundColor ?? DEFAULT_PREVIEW_BACKGROUND);

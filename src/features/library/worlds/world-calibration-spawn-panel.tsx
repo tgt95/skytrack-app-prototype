@@ -8,7 +8,7 @@ export function WorldCalibrationSpawnPanel({ params, collision, onChange }: Worl
   const setSpawn = (axis: keyof WorldVec3, value: number) =>
     onChange({ ...params, spawnM: { ...params.spawnM, [axis]: value } });
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-0">
       <InspectorGroup title="Default spawn">
         <p className="m-0 text-sm text-muted-foreground">Click the terrain or enter the default coordinates.</p>
         <div className="grid grid-cols-3 gap-3">

@@ -1,11 +1,10 @@
-import { ArrowRightIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import { TabsPanel } from "skytrack-ui/tabs";
 import { WorkbenchInspectorFrame } from "@/ui/layout/workbench-shell";
 import type { WorldCalibrationInspectorProps, WorldCalibrationStep } from "./world-calibration-inspector-types";
 import { WorldCalibrationGroundPanel } from "./world-calibration-ground-panel";
 import { WorldCalibrationLocationPanel } from "./world-calibration-location-panel";
-import { WorldCalibrationOverviewPanel, OverviewRevisionBadge } from "./world-calibration-overview-panel";
+import { WorldCalibrationOverviewPanel } from "./world-calibration-overview-panel";
 import { WorldCalibrationScalePanel } from "./world-calibration-scale-panel";
 import { WorldCalibrationSpawnPanel } from "./world-calibration-spawn-panel";
 
@@ -21,25 +20,24 @@ const STEP_LABELS: Record<WorldCalibrationStep, string> = {
 };
 
 export function WorldCalibrationInspector(props: WorldCalibrationInspectorProps) {
-  const { step, world, params, baseline, dirty, saved, saving, saveError, onStep, onChange, onSave, onResetScale } =
-    props;
-  const header = (
-    <div
-      role="group"
-      aria-labelledby="world-inspector-heading"
-      className="flex shrink-0 items-start justify-between gap-3 border-b border-border bg-card p-5"
-    >
-      <div className="min-w-0">
-        <h2 id="world-inspector-heading" className="h4 m-0">
-          {STEP_LABELS[step]}
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">{stepDescription(step)}</p>
+  const { step, params, baseline, dirty, saved, saving, saveError, onChange, onSave, onResetScale } = props;
+  const header =
+    step === "overview" ? null : (
+      <div
+        role="group"
+        aria-labelledby="world-inspector-heading"
+        className="flex shrink-0 items-start justify-between gap-3 border-b border-border bg-card p-5"
+      >
+        <div className="min-w-0">
+          <h2 id="world-inspector-heading" className="h4 m-0">
+            {STEP_LABELS[step]}
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">{stepDescription(step)}</p>
+        </div>
       </div>
-      {step === "overview" ? <OverviewRevisionBadge revision={world.activeRevision ?? 1} /> : null}
-    </div>
-  );
+    );
   const body = (
-    <div className="w-full min-w-0 gap-0 p-5 text-inherit leading-normal">
+    <div className="w-full min-w-0">
       <TabsPanel value="overview">
         <WorldCalibrationOverviewPanel {...props} />
       </TabsPanel>
@@ -57,48 +55,32 @@ export function WorldCalibrationInspector(props: WorldCalibrationInspectorProps)
       </TabsPanel>
     </div>
   );
-  const footer = (
-    <div role="group" aria-label="Step actions" className="shrink-0 border-t border-border bg-card p-4">
-      <div className="mb-3 flex items-center justify-between text-xs text-muted-foreground">
-        <span>{step === "overview" ? `Revision ${world.activeRevision ?? 1}` : stepProgress(step)}</span>
-        {step !== "spawn" && step !== "overview" ? (
+  const footer =
+    step === "overview" ? undefined : (
+      <div role="group" aria-label="Step actions" className="shrink-0 border-t border-border bg-card p-4">
+        <div className="flex items-center justify-end gap-3">
+          {saveError ? (
+            <span className="mr-auto min-w-0 truncate text-xs text-destructive" role="alert" title={saveError}>
+              {saveError}
+            </span>
+          ) : null}
           <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="inline-flex items-center gap-1 px-1"
-            onClick={() => onStep(nextStep(step))}
+            variant="outline"
+            disabled={!stepDiffers(step, params, baseline)}
+            onClick={() => {
+              onChange(resetStep(step, params, baseline));
+              if (step === "scale") onResetScale();
+            }}
+            data-testid="world-inspector-reset"
           >
-            Next <ArrowRightIcon aria-hidden="true" />
+            Reset
           </Button>
-        ) : null}
+          <Button disabled={!dirty || saving} onClick={onSave} data-testid="world-inspector-save">
+            {saving ? "Saving…" : saved && !dirty ? "Saved" : "Save"}
+          </Button>
+        </div>
       </div>
-      <div className="flex items-center justify-between gap-3">
-        <Button
-          variant="outline"
-          disabled={step === "overview" || !stepDiffers(step, params, baseline)}
-          onClick={() => {
-            onChange(resetStep(step, params, baseline));
-            if (step === "scale") onResetScale();
-          }}
-        >
-          Reset
-        </Button>
-        {saveError ? (
-          <span className="min-w-0 truncate text-xs text-destructive" role="alert">
-            {saveError}
-          </span>
-        ) : (
-          <span className="min-w-0 truncate text-xs text-muted-foreground">
-            {dirty ? "Unsaved changes" : saved ? "Saved" : `${STEP_LABELS[step]} calibration`}
-          </span>
-        )}
-        <Button disabled={!dirty || saving} onClick={onSave}>
-          {saving ? "Saving…" : saved && !dirty ? "Saved" : "Save"}
-        </Button>
-      </div>
-    </div>
-  );
+    );
   return <WorkbenchInspectorFrame header={header} body={body} footer={footer} />;
 }
 
@@ -110,16 +92,6 @@ function stepDescription(step: WorldCalibrationStep) {
     location: "Set the geographic origin and align true north.",
     spawn: "Place the default takeoff position on the World surface.",
   }[step];
-}
-
-function stepProgress(step: WorldCalibrationStep) {
-  const order: WorldCalibrationStep[] = ["ground", "scale", "location", "spawn"];
-  return `Step ${order.indexOf(step) + 1} of ${order.length}`;
-}
-
-function nextStep(step: WorldCalibrationStep): WorldCalibrationStep {
-  const order: WorldCalibrationStep[] = ["ground", "scale", "location", "spawn"];
-  return order[Math.min(order.indexOf(step) + 1, order.length - 1)] ?? "spawn";
 }
 
 function resetStep(

@@ -1,5 +1,8 @@
 import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { WorldGroundCandidate, WorldRevisionParams, WorldVec3 } from "@/domain/world-management";
+import { loadWorldGlbModel } from "@/features/library/database/world-glb-asset-access";
+import { collectObjectRayHits, warmObjectPickingCache } from "./world-editor-viewport-bvh";
 
 export type Mode = "detail" | "edit";
 export type Step = "overview" | "ground" | "scale" | "location" | "spawn" | "preview";
@@ -12,7 +15,12 @@ export type ViewState = {
   transformMode: "translate" | "rotate";
   onSpawn?: (point: WorldVec3, hasCollision: boolean) => void;
   onPickPoint?: (point: WorldVec3) => void;
-  onGroundTransform?: (transform: Pick<WorldRevisionParams, "groundOffsetX" | "groundOffsetY" | "groundOffsetZ" | "groundRollDeg" | "groundTiltDeg" | "groundYawDeg">) => void;
+  onGroundTransform?: (
+    transform: Pick<
+      WorldRevisionParams,
+      "groundOffsetX" | "groundOffsetY" | "groundOffsetZ" | "groundRollDeg" | "groundTiltDeg" | "groundYawDeg"
+    >,
+  ) => void;
 };
 export type ViewRuntime = {
   scene: THREE.Scene;
@@ -22,6 +30,8 @@ export type ViewRuntime = {
   transform: import("three/examples/jsm/controls/TransformControls.js").TransformControls;
   loaded: THREE.Object3D;
   fallback: THREE.Object3D;
+  worldNorthGroup: THREE.Group;
+  axesHelper: THREE.AxesHelper;
   overlays: THREE.Group;
   materials: Map<THREE.Material, boolean>;
 };
@@ -37,6 +47,7 @@ export function syncView(view: ViewRuntime, current: ViewState, candidates: Worl
       Math.max(1, params.bboxM.z),
     );
   }
+  view.worldNorthGroup.rotation.z = THREE.MathUtils.degToRad(-(params.geo?.northDeg ?? 0));
   if (!view.transform.dragging) {
     view.loaded.rotation.set(
       THREE.MathUtils.degToRad(90 + params.groundTiltDeg),
@@ -46,9 +57,11 @@ export function syncView(view: ViewRuntime, current: ViewState, candidates: Worl
     view.loaded.position.set(params.groundOffsetX ?? 0, params.groundOffsetY ?? 0, params.groundOffsetZ);
     view.loaded.scale.setScalar(params.scale);
   }
+  view.worldNorthGroup.updateMatrixWorld(true);
+  view.axesHelper.visible = !(current.mode === "edit" && step === "ground");
   if (current.mode === "edit" && step === "ground") {
     view.transform.setMode(current.transformMode);
-    view.transform.setSpace("world");
+    view.transform.setSpace("local");
     if (view.transform.object !== view.loaded) view.transform.attach(view.loaded);
   } else {
     view.transform.detach();
@@ -56,19 +69,15 @@ export function syncView(view: ViewRuntime, current: ViewState, candidates: Worl
   applyCollisionMode(view, collision);
   clearGroup(view.overlays);
   const localOverlays = new THREE.Group();
-  localOverlays.position.copy(view.loaded.position);
-  localOverlays.rotation.copy(view.loaded.rotation);
-  localOverlays.scale.copy(view.loaded.scale);
+  view.loaded.matrixWorld.decompose(localOverlays.position, localOverlays.quaternion, localOverlays.scale);
   if (candidates.length && step === "ground") addGroundBands(localOverlays, params, candidates);
   if (scalePoints.length && step === "scale") addScaleOverlay(localOverlays, scalePoints);
-  if (step === "spawn" || step === "overview" || step === "preview") addDroneSilhouette(localOverlays, params.spawnM);
   view.overlays.add(localOverlays);
   if (step === "scale" || step === "overview" || step === "preview") {
     view.loaded.updateMatrixWorld(true);
     const bounds = new THREE.Box3().setFromObject(view.loaded);
     if (!bounds.isEmpty()) view.overlays.add(new THREE.Box3Helper(bounds, 0xf2c14e));
   }
-  if (step === "location") addNorthArrow(view.overlays, params.geo?.northDeg ?? 0);
 }
 
 export function captureMaterials(view: ViewRuntime) {
@@ -140,58 +149,50 @@ function addScaleOverlay(group: THREE.Group, points: WorldVec3[]) {
   material.dispose();
 }
 
-function addNorthArrow(group: THREE.Group, northDeg: number) {
-  const radius = 10;
-  const sector = new THREE.Shape();
-  sector.moveTo(0, 0);
-  sector.lineTo(0, radius);
-  const steps = Math.max(4, Math.ceil(Math.abs(northDeg) / 4));
-  for (let index = 1; index <= steps; index += 1) {
-    const angle = THREE.MathUtils.degToRad((northDeg * index) / steps);
-    sector.lineTo(Math.sin(angle) * radius, Math.cos(angle) * radius);
+function makeCardinalSprite(text: string): THREE.Sprite {
+  const canvas = document.createElement("canvas");
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.clearRect(0, 0, 128, 128);
+    ctx.font = "600 54px -apple-system, BlinkMacSystemFont, 'Inter', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = "rgba(10, 14, 18, 0.9)";
+    ctx.strokeText(text, 64, 64);
+    ctx.fillStyle = text === "N" ? "#f8fafc" : "#cbd5e1";
+    ctx.fillText(text, 64, 64);
   }
-  sector.closePath();
-  const wedge = new THREE.Mesh(
-    new THREE.ShapeGeometry(sector),
-    new THREE.MeshBasicMaterial({ color: 0xef6461, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false }),
-  );
-  wedge.position.z = 0.08;
-  group.add(wedge);
-  const arrow = new THREE.ArrowHelper(
-    new THREE.Vector3(Math.sin(THREE.MathUtils.degToRad(northDeg)), Math.cos(THREE.MathUtils.degToRad(northDeg)), 0),
-    new THREE.Vector3(0, 0, 0.15),
-    12,
-    0xef6461,
-    2,
-    1,
-  );
-  group.add(arrow);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.needsUpdate = true;
+  const material = new THREE.SpriteMaterial({
+    map: texture,
+    transparent: true,
+    depthWrite: false,
+    toneMapped: false,
+  });
+  const sprite = new THREE.Sprite(material);
+  sprite.scale.set(5.5, 5.5, 1);
+  return sprite;
 }
 
-function addDroneSilhouette(group: THREE.Group, spawn: WorldVec3) {
-  const drone = new THREE.Group();
-  const dark = new THREE.MeshStandardMaterial({ color: 0xe6e2ff });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.1, 0.35), dark);
-  drone.add(body);
-  for (const [x, y] of [
-    [-2, -1.5],
-    [2, -1.5],
-    [-2, 1.5],
-    [2, 1.5],
-  ] satisfies [number, number][]) {
-    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.7, 8), dark);
-    arm.position.set(x * 0.45, y * 0.45, 0);
-    arm.rotation.z = -Math.atan2(y, x);
-    drone.add(arm);
-    const rotor = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.72, 0.72, 0.08, 18),
-      new THREE.MeshBasicMaterial({ color: 0x7c5cff, wireframe: true }),
-    );
-    rotor.position.set(x, y, 0.16);
-    drone.add(rotor);
+export function createGridCardinalLabels(): THREE.Group {
+  const group = new THREE.Group();
+  const entries: readonly [string, number, number][] = [
+    ["N", 0, 54.5],
+    ["E", 54.5, 0],
+    ["S", 0, -54.5],
+    ["W", -54.5, 0],
+  ];
+  for (const [label, x, y] of entries) {
+    const sprite = makeCardinalSprite(label);
+    sprite.position.set(x, y, 0.25);
+    group.add(sprite);
   }
-  drone.position.set(spawn.x, spawn.y, spawn.z + 2);
-  group.add(drone);
+  return group;
 }
 
 export function disposeTree(root: THREE.Object3D) {
@@ -214,4 +215,88 @@ export function disposeTree(root: THREE.Object3D) {
 
 function isWireframeMaterial(material: THREE.Material): material is THREE.Material & { wireframe: boolean } {
   return "wireframe" in material && typeof material.wireframe === "boolean";
+}
+
+export function collisionAtLocalPoint(view: ViewRuntime, point: WorldVec3) {
+  view.loaded.updateMatrixWorld(true);
+  const from = view.loaded.localToWorld(new THREE.Vector3(point.x, point.y, point.z + 1000));
+  const to = view.loaded.localToWorld(new THREE.Vector3(point.x, point.y, point.z - 1000));
+  const direction = to.sub(from).normalize();
+  const hits = collectObjectRayHits(view.loaded, new THREE.Ray(from, direction));
+  const clearance = hits.reduce((nearest, hit) => {
+    const localHit = view.loaded.worldToLocal(hit.clone());
+    const distance = point.z - localHit.z;
+    return distance >= -0.02 ? Math.min(nearest, distance) : nearest;
+  }, Number.POSITIVE_INFINITY);
+  return clearance <= 0.15;
+}
+
+export function mountWorldAssetLoader({
+  view,
+  glbAssetId,
+  getState,
+  getCandidates,
+  onReady,
+  onError,
+}: {
+  view: ViewRuntime;
+  glbAssetId?: string;
+  getState: () => ViewState;
+  getCandidates: () => WorldGroundCandidate[];
+  onReady: () => void;
+  onError: (message: string) => void;
+}): () => void {
+  let cancelled = false;
+  let objectUrl: string | null = null;
+  const replace = (next: THREE.Object3D) => {
+    if (cancelled) {
+      disposeTree(next);
+      return;
+    }
+    if (view.loaded !== view.fallback) {
+      view.worldNorthGroup.remove(view.loaded);
+      disposeTree(view.loaded);
+    }
+    view.fallback.visible = next === view.fallback;
+    view.loaded = next;
+    if (next !== view.fallback) view.worldNorthGroup.add(next);
+    warmObjectPickingCache(next);
+    view.materials.clear();
+    captureMaterials(view);
+    syncView(view, getState(), getCandidates());
+    onReady();
+  };
+  view.fallback.visible = !glbAssetId;
+  if (!glbAssetId) {
+    replace(view.fallback);
+    onError("");
+  } else {
+    void loadWorldGlbModel(glbAssetId)
+      .then((blob) => {
+        if (!blob || cancelled) return;
+        objectUrl = URL.createObjectURL(blob);
+        new GLTFLoader().load(
+          objectUrl,
+          (gltf) => {
+            if (objectUrl) URL.revokeObjectURL(objectUrl);
+            objectUrl = null;
+            replace(gltf.scene);
+            onError("");
+          },
+          undefined,
+          () => {
+            if (objectUrl) URL.revokeObjectURL(objectUrl);
+            objectUrl = null;
+            if (!cancelled) onError("World model preview could not be loaded.");
+          },
+        );
+      })
+      .catch(() => {
+        if (!cancelled) onError("World model preview could not be loaded.");
+      });
+  }
+  return () => {
+    cancelled = true;
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  };
 }

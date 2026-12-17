@@ -25,7 +25,7 @@ export function ShareWorldButton({
           });
         }}
       >
-        {world.sharedToWorkspace ? "Shared to Workspace" : "Share to Workspace"}
+        {world.sharedToWorkspace ? "Shared" : "Share"}
       </Button>
     </SkyTooltip>
   );

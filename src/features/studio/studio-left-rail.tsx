@@ -11,7 +11,6 @@ import {
 } from "@phosphor-icons/react";
 import { Tabs, TabsList, TabsTab } from "skytrack-ui/tabs";
 import { Toolbar, ToolbarButton, ToolbarGroup } from "skytrack-ui/toolbar";
-import { Separator } from "skytrack-ui/separator";
 import { Toggle } from "skytrack-ui/toggle";
 import {
   Menu,
@@ -25,9 +24,7 @@ import {
 } from "skytrack-ui/menu";
 import { AreaIcon } from "@/ui/components/icons";
 import { AirplaneLandingSplashIcon, ExclusionIcon, InclusionIcon } from "@/ui/components/custom-icons";
-import { AccountMenu, type AccountMenuPanel, type AccountMenuProfile } from "@/ui/components/account-menu";
 import { WorkbenchLeftRail } from "@/ui/layout/workbench-chrome";
-import type { ThemePreference } from "@/shared/theme-preference";
 import { ToolButton } from "@/features/design/controls/design-controls";
 import type { SceneTool, ZoneTool } from "@/domain/mission-model";
 
@@ -59,10 +56,6 @@ interface StudioLeftRailProps {
   onClearDraftClosure: () => void;
   onSetPolygon: () => void;
   onAnnounce: (message: string) => void;
-  accountProfile: AccountMenuProfile;
-  themePreference: ThemePreference;
-  onOpenAccountPanel: (panel: AccountMenuPanel) => void;
-  onUpdateThemePreference: (preference: ThemePreference) => void;
 }
 
 function StudioLeftRail({
@@ -79,10 +72,6 @@ function StudioLeftRail({
   onClearDraftClosure,
   onSetPolygon,
   onAnnounce,
-  accountProfile,
-  themePreference,
-  onOpenAccountPanel,
-  onUpdateThemePreference,
 }: StudioLeftRailProps) {
   const resetDraft = () => {
     onClearPending();
@@ -127,84 +116,74 @@ function StudioLeftRail({
           })}
         </TabsList>
       </Tabs>
-      <Toolbar
-        orientation="vertical"
-        aria-label="Mission tools"
-        className="ms-rail-bottom [@media_(max-width:_61.25rem)]:mt-0 [@media_(max-width:_61.25rem)]:flex-row [@media_(max-width:_61.25rem)]:items-center [@media_(max-width:_61.25rem)]:justify-start [@media_(max-width:_61.25rem)]:overflow-x-auto [@media_(max-width:_61.25rem)]:pb-0.5 mt-auto flex flex-col items-center gap-2.5 [.ms-rail-bottom&]:bg-transparent [.ms-rail-bottom&]:[border:0] [.ms-rail-bottom&]:rounded-none [.ms-rail-bottom&]:p-0"
-      >
-        {appTab !== "report" ? (
-          <>
-            <ToolbarGroup
-              aria-label="Draw tools"
-              className=" [@media_(max-width:_61.25rem)]:flex-row [@media_(max-width:_61.25rem)]:items-center [@media_(max-width:_61.25rem)]:flex-[0_0_auto] flex flex-col items-center gap-1"
+      {appTab !== "report" ? (
+        <Toolbar
+          orientation="vertical"
+          aria-label="Mission tools"
+          className="ms-rail-bottom [@media_(max-width:_61.25rem)]:mt-0 [@media_(max-width:_61.25rem)]:flex-row [@media_(max-width:_61.25rem)]:items-center [@media_(max-width:_61.25rem)]:justify-start [@media_(max-width:_61.25rem)]:overflow-x-auto [@media_(max-width:_61.25rem)]:pb-0.5 mt-auto flex flex-col items-center gap-2.5 [.ms-rail-bottom&]:bg-transparent [.ms-rail-bottom&]:[border:0] [.ms-rail-bottom&]:rounded-none [.ms-rail-bottom&]:p-0"
+        >
+          <ToolbarGroup
+            aria-label="Draw tools"
+            className=" [@media_(max-width:_61.25rem)]:flex-row [@media_(max-width:_61.25rem)]:items-center [@media_(max-width:_61.25rem)]:flex-[0_0_auto] flex flex-col items-center gap-1"
+          >
+            <ToolButton
+              label="Cursor"
+              hint="Select · Esc"
+              active={tool === "select"}
+              testid="ms-tool-select"
+              onClick={() => {
+                resetDraft();
+                onToolChange("select");
+              }}
+              disabled={!stageIsDesign}
             >
-              <ToolButton
-                label="Cursor"
-                hint="Select · Esc"
-                active={tool === "select"}
-                testid="ms-tool-select"
-                onClick={() => {
-                  resetDraft();
-                  onToolChange("select");
-                }}
-                disabled={!stageIsDesign}
-              >
-                <HandIcon weight={tool === "select" ? "fill" : "regular"} aria-hidden="true" />
-              </ToolButton>
-              <ToolButton
-                label="Home point"
-                hint="H · Click map to place drone Home"
-                active={tool === "home"}
-                testid="ms-tool-home"
-                onClick={() => {
-                  resetDraft();
-                  onToolChange("home");
-                  onAnnounce("Click the map to place the drone Home point.");
-                }}
-                disabled={!stageIsDesign}
-              >
-                <AirplaneTakeoffIcon weight={tool === "home" ? "fill" : "regular"} aria-hidden="true" />
-              </ToolButton>
-              <ToolButton
-                label="Route"
-                hint="R"
-                active={tool === "route"}
-                testid="ms-tool-route"
-                onClick={() => {
-                  resetDraft();
-                  onToolChange("route");
-                }}
-                disabled={!stageIsDesign}
-              >
-                <PathIcon weight={tool === "route" ? "fill" : "regular"} aria-hidden="true" />
-              </ToolButton>
-              <ToolButton
-                label="Area"
-                hint="A"
-                active={tool === "area"}
-                testid="ms-tool-area"
-                onClick={() => {
-                  resetDraft();
-                  onSetPolygon();
-                  onToolChange("area");
-                }}
-                disabled={!stageIsDesign}
-              >
-                <AreaIcon aria-hidden="true" />
-              </ToolButton>
-              <ZoneModeMenu tool={tool} zoneMode={zoneMode} disabled={!stageIsDesign} onSelect={onZoneModeChange} />
-            </ToolbarGroup>
-            <Separator orientation="horizontal" aria-hidden="true" className="w-8" />
-          </>
-        ) : null}
-        <AccountMenu
-          profile={accountProfile}
-          themePreference={themePreference}
-          onOpenPanel={onOpenAccountPanel}
-          onUpdateThemePreference={onUpdateThemePreference}
-          variant="studio"
-        />
-      </Toolbar>
+              <HandIcon weight={tool === "select" ? "fill" : "regular"} aria-hidden="true" />
+            </ToolButton>
+            <ToolButton
+              label="Home point"
+              hint="H · Click map to place drone Home"
+              active={tool === "home"}
+              testid="ms-tool-home"
+              onClick={() => {
+                resetDraft();
+                onToolChange("home");
+                onAnnounce("Click the map to place the drone Home point.");
+              }}
+              disabled={!stageIsDesign}
+            >
+              <AirplaneTakeoffIcon weight={tool === "home" ? "fill" : "regular"} aria-hidden="true" />
+            </ToolButton>
+            <ToolButton
+              label="Route"
+              hint="R"
+              active={tool === "route"}
+              testid="ms-tool-route"
+              onClick={() => {
+                resetDraft();
+                onToolChange("route");
+              }}
+              disabled={!stageIsDesign}
+            >
+              <PathIcon weight={tool === "route" ? "fill" : "regular"} aria-hidden="true" />
+            </ToolButton>
+            <ToolButton
+              label="Area"
+              hint="A"
+              active={tool === "area"}
+              testid="ms-tool-area"
+              onClick={() => {
+                resetDraft();
+                onSetPolygon();
+                onToolChange("area");
+              }}
+              disabled={!stageIsDesign}
+            >
+              <AreaIcon aria-hidden="true" />
+            </ToolButton>
+            <ZoneModeMenu tool={tool} zoneMode={zoneMode} disabled={!stageIsDesign} onSelect={onZoneModeChange} />
+          </ToolbarGroup>
+        </Toolbar>
+      ) : null}
     </WorkbenchLeftRail>
   );
 }

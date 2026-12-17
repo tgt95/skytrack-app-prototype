@@ -370,25 +370,27 @@ export default function StudioLibrary({
         className="min-h-0 w-full flex-[1_1_auto] flex flex-col overflow-hidden"
         style={{ "--sidebar-width": "18rem" } as CSSProperties}
       >
-        {!immersiveWorldWorkspace ? <LibraryTopbar
-          runEnvironment={runEnvironment}
-          canUseCloudSIM={canUseCloudSIM}
-          onEnvironmentChange={setRunEnvironment}
-          onAnnounce={onAnnounce}
-          onNavigate={goto}
-          projectName={libraryEmptyStateEnabled ? null : (activeProject?.name ?? null)}
-          templateName={libraryEmptyStateEnabled ? null : (activeTemplate?.title ?? null)}
-          sharedProjectName={libraryEmptyStateEnabled ? null : (activeSharedProject?.name ?? null)}
-          droneEditorName={libraryEmptyStateEnabled ? null : droneEditorBreadcrumbName(droneEditor)}
-          worldView={libraryEmptyStateEnabled ? null : worldView}
-          worldName={
-            !libraryEmptyStateEnabled && worldView
-              ? ([...workspaceWorlds, ...SHARED_WORKSPACE_WORLDS].find((world) => world.id === worldView.worldId)
-                  ?.name ?? null)
-              : null
-          }
-          onOpenTemplates={() => onOpenTemplate(null)}
-        /> : null}
+        {!immersiveWorldWorkspace ? (
+          <LibraryTopbar
+            runEnvironment={runEnvironment}
+            canUseCloudSIM={canUseCloudSIM}
+            onEnvironmentChange={setRunEnvironment}
+            onAnnounce={onAnnounce}
+            onNavigate={goto}
+            projectName={libraryEmptyStateEnabled ? null : (activeProject?.name ?? null)}
+            templateName={libraryEmptyStateEnabled ? null : (activeTemplate?.title ?? null)}
+            sharedProjectName={libraryEmptyStateEnabled ? null : (activeSharedProject?.name ?? null)}
+            droneEditorName={libraryEmptyStateEnabled ? null : droneEditorBreadcrumbName(droneEditor)}
+            worldView={libraryEmptyStateEnabled ? null : worldView}
+            worldName={
+              !libraryEmptyStateEnabled && worldView
+                ? ([...workspaceWorlds, ...SHARED_WORKSPACE_WORLDS].find((world) => world.id === worldView.worldId)
+                    ?.name ?? null)
+                : null
+            }
+            onOpenTemplates={() => onOpenTemplate(null)}
+          />
+        ) : null}
 
         <div className="min-h-0 flex-[1_1_auto] flex overflow-hidden bg-(--canvas)" data-testid="ms-lib-body">
           <LibrarySidebar
@@ -470,6 +472,13 @@ export default function StudioLibrary({
             onOpenSharedAccounts={onOpenSharedAccounts}
             onUseTemplate={useTemplate}
             onDeleteWorld={setDeleteWorldId}
+            onDeleteWorldDirect={deleteWorldProfile}
+            account={{
+              profile: accountProfile,
+              themePreference,
+              onOpenPanel: setAccountPanel,
+              onUpdateThemePreference: updateThemePreference,
+            }}
             onPersistWorld={persistWorldProfile}
             onAnnounce={onAnnounce}
             onCreateDrone={() => onNavigate("drones", null, { mode: "create" })}

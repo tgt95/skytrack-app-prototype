@@ -81,7 +81,7 @@ export function getWorldCardActions({
       : [
           {
             id: "sync",
-            label: "Sync to cloud",
+            label: "Sync to Workspace",
             group: "common" as const,
             onSelect: onSync,
           },

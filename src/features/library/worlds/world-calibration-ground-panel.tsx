@@ -18,7 +18,7 @@ export function WorldCalibrationGroundPanel({
   onTransformModeChange,
 }: WorldCalibrationInspectorProps) {
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-0">
       <InspectorGroup title="Interaction mode">
         <Toolbar aria-label="Ground transform mode" className="w-full">
           <ToolbarButton
@@ -130,7 +130,6 @@ export function WorldCalibrationGroundPanel({
                     </span>
                   </span>
                   <Badge
-                    className="rounded-(--radius)"
                     count={candidate.quality}
                     status={
                       candidate.quality === "clean"

@@ -22,7 +22,9 @@ import {
   copyWorldCalibrationPath,
   exportWorldCalibrationModel,
   exportWorldCalibrationSdf,
+  openWorldCalibrationFolder,
 } from "./world-calibration-workspace-exports";
+import { libraryToastManager } from "@/features/library/library-toast-manager";
 import { WorldCalibrationWorkbench } from "./world-calibration-workbench";
 import { WorldCalibrationWorkspaceDialogs } from "./world-calibration-workspace-dialogs";
 
@@ -33,7 +35,11 @@ export function WorldCalibrationWorkspace({
   world: input,
   worlds,
   missions,
+  account,
   persist,
+  onDeleteWorld,
+  onOpenMission,
+  onOpenProject,
   onBackToLibrary,
   onOpenRevision,
   onSaved,
@@ -52,8 +58,11 @@ export function WorldCalibrationWorkspace({
   const [detectError, setDetectError] = useState("");
   const [candidates, setCandidates] = useState<WorldGroundCandidate[]>([]);
   const [layer, setLayer] = useState<"visual" | "collision">("visual");
+  const [appliedBasemapGeo, setAppliedBasemapGeo] = useState<{ lat: number; lon: number } | null>(null);
   const [transformMode, setTransformMode] = useState<WorldTransformMode>("translate");
   const [syncOpen, setSyncOpen] = useState(false);
+  const [renameOpen, setRenameOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -252,13 +261,33 @@ export function WorldCalibrationWorkspace({
   };
 
   const copyPath = () => copyWorldCalibrationPath(world);
+  const openFolder = () => openWorldCalibrationFolder(world);
   const exportModel = () => exportWorldCalibrationModel(world, setSaving);
   const exportSdf = () => exportWorldCalibrationSdf(world, revision);
+
+  const renameWorld = (nextName: string) => {
+    const updated = persist({ ...world, name: nextName, updatedAt: new Date().toISOString() });
+    if (updated) {
+      setRenameOpen(false);
+      libraryToastManager.add({ title: `Renamed World to ${nextName}.` });
+    } else {
+      libraryToastManager.add({ title: "World name could not be saved." });
+    }
+  };
+
+  const confirmDeleteWorld = () => {
+    setDeleteOpen(false);
+    const deleted = onDeleteWorld?.(world.id);
+    if (deleted !== false) {
+      libraryToastManager.add({ title: `${world.name} deleted.` });
+      onBackToLibrary();
+    }
+  };
 
   const workbenchProps = {
     world,
     missions,
-    persist,
+    account,
     step,
     params,
     baseline: initial,
@@ -278,11 +307,14 @@ export function WorldCalibrationWorkspace({
     inspectorOpen,
     inspectorWidth,
     layer,
+    appliedBasemapGeo,
     badSpawn,
     onInspectorWidthChange: setInspectorWidth,
     onToggleInspector: () => setInspectorOpen((open) => !open),
     onStep: requestMove,
     onBackToLibrary: () => requestMove("library"),
+    onEditName: () => setRenameOpen(true),
+    onDeleteWorld: () => setDeleteOpen(true),
     onOpenRevision,
     onExportModel: () => void exportModel(),
     onExportSdf: exportSdf,
@@ -303,6 +335,9 @@ export function WorldCalibrationWorkspace({
     onManualScaleFactorChange: changeScaleFactor,
     onTransformModeChange: setTransformMode,
     onCopyPath: copyPath,
+    onOpenFolder: openFolder,
+    onOpenMission,
+    onOpenProject,
     onSave: () => requestSave(null),
     onShortcuts: () => setShortcutsOpen(true),
     onResetScale: () => setManualScaleFactor(false),
@@ -311,6 +346,7 @@ export function WorldCalibrationWorkspace({
       change({ ...params, spawnM: point, spawnHasCollision: badSpawn ? false : hit }),
     onPickPoint: handleScalePoint,
     onLayerChange: setLayer,
+    onApplyBasemap: setAppliedBasemapGeo,
   };
   const dialogProps = {
     dirtyOpen: dirtyDialogOpen,
@@ -319,9 +355,14 @@ export function WorldCalibrationWorkspace({
     setCollisionOpen: setCollisionDialogOpen,
     shortcutsOpen,
     setShortcutsOpen,
+    renameOpen,
+    setRenameOpen,
+    deleteOpen,
+    setDeleteOpen,
     syncOpen,
     world,
     worlds,
+    missions,
     persist,
     onCloseSync: () => setSyncOpen(false),
     onCancel: () => {
@@ -337,6 +378,8 @@ export function WorldCalibrationWorkspace({
       setStep("spawn");
     },
     onSaveAnyway: () => commit(pendingDestination),
+    onRenameWorld: renameWorld,
+    onConfirmDeleteWorld: confirmDeleteWorld,
   };
   return (
     <>

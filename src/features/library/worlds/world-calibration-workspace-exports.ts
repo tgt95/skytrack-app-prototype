@@ -13,6 +13,14 @@ export function copyWorldCalibrationPath(world: WorkspaceWorldRecord) {
   );
 }
 
+export function openWorldCalibrationFolder(world: WorkspaceWorldRecord) {
+  const folderPath = `~/SkyTrack/worlds/${world.worldCode ?? world.id}/original`;
+  void navigator.clipboard?.writeText(folderPath).then(
+    () => libraryToastManager.add({ title: `Folder path copied: ${folderPath}` }),
+    () => libraryToastManager.add({ title: `World folder: ${folderPath}` }),
+  );
+}
+
 export async function exportWorldCalibrationModel(world: WorkspaceWorldRecord, setSaving: (saving: boolean) => void) {
   if (!world.glbAssetId) {
     libraryToastManager.add({ title: "Original GLB is unavailable." });

@@ -72,7 +72,7 @@ export async function prepareWorldGlbAsset(file: File, id: string): Promise<Worl
   // Dynamically import world-glb-preview so Three.js & GLTFLoader are only loaded on demand
   const { renderGlbThumbnail, WORLD_GLB_THUMBNAIL_VERSION } = await import("./world-glb-preview.ts");
 
-  const thumbnail = await renderGlbThumbnail(buffer);
+  const thumbnail = await renderGlbThumbnail(buffer, { transparentBackground: true });
 
   // Preserve model as a Blob with standard gltf-binary MIME type
   const modelBlob = file.type === "model/gltf-binary" ? file : new Blob([buffer], { type: "model/gltf-binary" });
@@ -217,7 +217,7 @@ export async function loadWorldGlbAsset(id: string): Promise<WorldGlbAsset | nul
 
   try {
     const { renderGlbThumbnail } = await import("./world-glb-preview.ts");
-    const thumbnail = await renderGlbThumbnail(await asset.model.arrayBuffer());
+    const thumbnail = await renderGlbThumbnail(await asset.model.arrayBuffer(), { transparentBackground: true });
     const refreshedAsset = {
       ...asset,
       thumbnail,

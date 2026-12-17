@@ -11,7 +11,7 @@ const {
   resolveRegionSnap,
 } = require("../src/features/scene/mission-compass-model.ts");
 
-const component = fs.readFileSync(path.join(__dirname, "../src/features/scene/mission-compass-cube.tsx"), "utf8");
+const component = fs.readFileSync(path.join(__dirname, "../src/ui/components/compass-cube.tsx"), "utf8");
 const closeTo = (actual, expected) =>
   assert.ok(Math.abs(actual - expected) < 1e-12, `${actual} should equal ${expected}`);
 
@@ -123,6 +123,10 @@ test("component retains keyboard snaps and pointer-capture cleanup ownership", (
   assert.match(component, /onLostPointerCapture=\{handleLostPointerCapture\}/);
   assert.match(component, /releasePointerCapture\(activePointerIdRef\.current\)/);
   assert.match(component, /activePointerIdRef\.current = null/);
+  assert.doesNotMatch(
+    fs.readFileSync(path.join(__dirname, "../src/ui/components/compass-cube-model.ts"), "utf8"),
+    /from ["'](?:react|cesium)/,
+  );
   assert.doesNotMatch(
     fs.readFileSync(path.join(__dirname, "../src/features/scene/mission-compass-model.ts"), "utf8"),
     /from ["'](?:react|cesium)/,

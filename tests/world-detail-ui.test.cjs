@@ -1,0 +1,529 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const Module = require("node:module");
+const React = require("react");
+const { renderToStaticMarkup } = require("react-dom/server");
+const ts = require("typescript");
+
+const Fragment = ({ children }) => React.createElement(React.Fragment, null, children);
+const Button = ({ children, variant, ...props }) =>
+  React.createElement("button", { "data-variant": variant, ...props }, children);
+
+const loadModule = Module._load;
+Module._load = function (request, ...args) {
+  if (request === "@phosphor-icons/react") {
+    const Icon = (props) => React.createElement("svg", { "data-icon": "phosphor", ...props });
+    return new Proxy({ __esModule: true }, { get: (_, key) => (key === "__esModule" ? true : Icon) });
+  }
+  if (request === "@/ui/components/sky-tooltip") return { SkyTooltip: Fragment };
+  if (request === "@/ui/components/account-menu") {
+    return {
+      AccountMenu: ({ profile }) => React.createElement("button", { "data-testid": "account-menu-stub" }, profile.name),
+    };
+  }
+  if (request.endsWith(".svg")) return "logo.svg";
+  if (request === "@/shared/dev-scenario-state") return { useDevRouteScenarioEnabled: () => false };
+  if (request === "skytrack-ui/input") return { Input: (props) => React.createElement("input", props) };
+  if (request === "skytrack-ui/switch") {
+    return {
+      Switch: ({ checked, children, ...props }) =>
+        React.createElement("button", { role: "switch", "aria-checked": checked, ...props }, children),
+      SwitchThumb: () => null,
+    };
+  }
+  if (request === "skytrack-ui/button") return { Button };
+  if (request === "skytrack-ui/alert") {
+    return {
+      Alert: ({ children, ...props }) => React.createElement("div", { role: "alert", ...props }, children),
+      AlertDescription: ({ children }) => React.createElement("p", null, children),
+      AlertTitle: ({ children }) => React.createElement("strong", null, children),
+    };
+  }
+  if (request === "skytrack-ui/dialog") {
+    return {
+      Dialog: ({ open, children }) => (open ? React.createElement("div", { "data-slot": "dialog" }, children) : null),
+      DialogBackdrop: () => null,
+      DialogDescription: ({ children }) => React.createElement("p", null, children),
+      DialogFooter: ({ children }) => React.createElement("footer", null, children),
+      DialogHeader: ({ children }) => React.createElement("header", null, children),
+      DialogPopup: ({ children, ...props }) => React.createElement("section", props, children),
+      DialogPortal: Fragment,
+      DialogTitle: ({ children }) => React.createElement("h2", null, children),
+    };
+  }
+  if (request === "skytrack-ui/menu") {
+    return {
+      Menu: Fragment,
+      MenuItem: ({ children, ...props }) => React.createElement("button", { role: "menuitem", ...props }, children),
+      MenuPopup: Fragment,
+      MenuPortal: Fragment,
+      MenuPositioner: Fragment,
+      MenuSeparator: () => React.createElement("hr"),
+      MenuTrigger: ({ render, children, ...props }) =>
+        render ? React.cloneElement(render, props, children) : React.createElement("button", props, children),
+    };
+  }
+  if (request === "skytrack-ui/progress") {
+    return {
+      Progress: ({ children }) => React.createElement("div", null, children),
+      ProgressIndicator: () => null,
+      ProgressTrack: ({ children }) => React.createElement("div", null, children),
+    };
+  }
+  if (request === "skytrack-ui/split-button") {
+    return {
+      SplitButton: Fragment,
+      SplitButtonAction: ({ children, ...props }) => React.createElement("button", props, children),
+      SplitButtonTrigger: (props) => React.createElement("button", props),
+    };
+  }
+  if (request === "skytrack-ui/tabs") {
+    return {
+      TabsList: ({ children, ...props }) => React.createElement("div", { role: "tablist", ...props }, children),
+      TabsTab: ({ children, ...props }) => React.createElement("button", { role: "tab", ...props }, children),
+    };
+  }
+  if (request === "skytrack-ui/toolbar") {
+    return {
+      Toolbar: ({ children, orientation, ...props }) =>
+        React.createElement("div", { role: "toolbar", "data-orientation": orientation, ...props }, children),
+      ToolbarButton: ({ children, size, ...props }) =>
+        React.createElement("button", { "data-size": size, ...props }, children),
+      ToolbarGroup: Fragment,
+      ToolbarSeparator: (props) => React.createElement("hr", { "data-slot": "toolbar-separator", ...props }),
+    };
+  }
+  if (request === "skytrack-ui/badge") {
+    return {
+      Badge: ({ count, status, title }) =>
+        React.createElement("span", { "data-slot": "badge", "data-status": status, title }, count),
+    };
+  }
+  if (request === "skytrack-ui/avatar") {
+    return {
+      Avatar: ({ children, ...props }) => React.createElement("span", { "data-slot": "avatar", ...props }, children),
+      AvatarFallback: ({ children }) => React.createElement("span", { "data-slot": "avatar-fallback" }, children),
+    };
+  }
+  if (request === "skytrack-ui/separator") {
+    return { Separator: (props) => React.createElement("hr", { "data-slot": "separator", ...props }) };
+  }
+  if (request === "skytrack-ui/breadcrumb") {
+    return {
+      Breadcrumb: ({ children }) => React.createElement("nav", null, children),
+      BreadcrumbItem: ({ children }) => React.createElement("li", null, children),
+      BreadcrumbLink: ({ render, children, ...props }) =>
+        render ? React.cloneElement(render, props, children) : React.createElement("a", props, children),
+      BreadcrumbList: ({ children }) => React.createElement("ol", null, children),
+      BreadcrumbPage: ({ children }) => React.createElement("span", null, children),
+      BreadcrumbSeparator: () => React.createElement("span", null, "/"),
+    };
+  }
+  if (request === "skytrack-ui/card") {
+    return {
+      Card: ({ children }) => React.createElement("section", null, children),
+      CardContent: ({ children }) => React.createElement("div", null, children),
+      CardHeader: ({ children }) => React.createElement("header", null, children),
+      CardHeading: ({ children }) => React.createElement("div", null, children),
+      CardTitle: ({ children }) => React.createElement("h3", null, children),
+      CardToolbar: ({ children }) => React.createElement("div", null, children),
+    };
+  }
+  if (request === "skytrack-ui/data-table") {
+    return {
+      DataTable: ({ columns, data }) =>
+        React.createElement(
+          "table",
+          { "data-testid": "missions-data-table" },
+          React.createElement(
+            "tbody",
+            null,
+            data.map((row) =>
+              React.createElement(
+                "tr",
+                { key: row.id },
+                columns.map((col, idx) =>
+                  React.createElement(
+                    "td",
+                    { key: col.id ?? col.accessorKey ?? idx },
+                    col.cell ? col.cell({ row: { original: row } }) : row[col.accessorKey],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+    };
+  }
+  if (request === "skytrack-ui/field") {
+    return {
+      FieldControl: (props) => React.createElement("input", props),
+      FieldLabel: ({ children }) => React.createElement("label", null, children),
+      FieldRoot: ({ children }) => React.createElement("div", null, children),
+    };
+  }
+  if (request === "skytrack-ui/slider") {
+    return {
+      Slider: ({ children }) => React.createElement("div", null, children),
+      SliderControl: ({ children }) => React.createElement("div", null, children),
+      SliderIndicator: () => null,
+      SliderThumb: () => null,
+      SliderTrack: ({ children }) => React.createElement("div", null, children),
+    };
+  }
+  return loadModule.call(this, request, ...args);
+};
+
+require.extensions[".tsx"] = (module, filename) => {
+  const source = fs.readFileSync(filename, "utf8");
+  const output = ts.transpileModule(source, {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+      esModuleInterop: true,
+      jsx: ts.JsxEmit.ReactJSX,
+    },
+    fileName: filename,
+  }).outputText;
+  module._compile(output, filename);
+};
+
+const { WorldStatusBadge } = require("../src/features/library/worlds/world-status-badge.tsx");
+const { WorkbenchTopBar } = require("../src/ui/layout/workbench-chrome.tsx");
+const {
+  WorldCalibrationOverviewPanel,
+} = require("../src/features/library/worlds/world-calibration-overview-panel.tsx");
+const {
+  WorldCalibrationLocationPanel,
+} = require("../src/features/library/worlds/world-calibration-location-panel.tsx");
+const { WorldOriginMapPicker } = require("../src/features/library/worlds/world-origin-map-picker.tsx");
+const { WorldCalibrationLeftRail } = require("../src/features/library/worlds/world-calibration-left-rail.tsx");
+const {
+  WorldCalibrationTopNavigation,
+} = require("../src/features/library/worlds/world-calibration-top-navigation.tsx");
+const { CompassDial } = require("../src/ui/components/compass-dial.tsx");
+const { WorldEditorViewportOverlays } = require("../src/features/library/worlds/world-editor-viewport-overlays.tsx");
+const { WorldSyncDialog } = require("../src/features/library/worlds/world-sync-dialog.tsx");
+
+test("WorldStatusBadge renders Ready, Failed, and Reconstructing states", () => {
+  const ready = renderToStaticMarkup(React.createElement(WorldStatusBadge, { status: "Registered" }));
+  assert.match(ready, />Ready</);
+  assert.match(ready, /data-status="success"/);
+
+  const reconstructing = renderToStaticMarkup(
+    React.createElement(WorldStatusBadge, { status: "Draft", reconstructionJobStatus: "running" }),
+  );
+  assert.match(reconstructing, />Reconstructing</);
+  assert.match(reconstructing, /data-status="processing"/);
+
+  const failed = renderToStaticMarkup(
+    React.createElement(WorldStatusBadge, { status: "Draft", reconstructionJobStatus: "failed" }),
+  );
+  assert.match(failed, />Failed</);
+  assert.match(failed, /data-status="error"/);
+});
+
+test("WorkbenchTopBar includes a vertical separator and Avatar by default", () => {
+  const markup = renderToStaticMarkup(
+    React.createElement(WorkbenchTopBar, {
+      actions: React.createElement("button", null, "Export"),
+    }),
+  );
+  assert.match(markup, /data-slot="separator"/);
+  assert.match(markup, /data-testid="workbench-topbar-avatar"/);
+  assert.match(markup, />T</);
+});
+
+test("WorldCalibrationOverviewPanel displays shared status, source sync icon, open folder, and mission open action", () => {
+  const baseWorld = {
+    id: "w-1",
+    workspaceId: "ws-1",
+    name: "Test World",
+    location: "Shelbyville, TN",
+    status: "Registered",
+    sourceType: "none",
+    sourceMissionId: "",
+    sourceMissionLabel: "",
+    sourceFlightReference: "",
+    reconstructionReference: "",
+    note: "",
+    glbFileName: "site.glb",
+    glbFileSize: 1000000,
+    syncStatus: "synced",
+    sharedToWorkspace: true,
+    ownerName: "Tuan Trinh",
+  };
+  const params = {
+    groundOffsetZ: 0,
+    groundTiltDeg: 0,
+    spawnM: { x: 0, y: 0, z: 0 },
+    spawnHasCollision: true,
+    scale: 1,
+    bboxM: { x: 10, y: 10, z: 5 },
+    flatGroundCollisionOnly: false,
+    geo: { lat: 10.8231, lon: 106.6297, altM: 4, northDeg: 0 },
+  };
+  const markup = renderToStaticMarkup(
+    React.createElement(WorldCalibrationOverviewPanel, {
+      step: "overview",
+      world: { ...baseWorld, ownerName: "You" },
+      currentUserName: "Tuan Trinh",
+      params,
+      baseline: params,
+      revisions: [],
+      missions: [{ id: "m-1", name: "Roof Flight", project: "Inspection", projectId: "p-1" }],
+      candidates: [],
+      detecting: false,
+      detectError: "",
+      collision: true,
+      scalePoints: [],
+      scalePointTarget: 0,
+      realDistance: 10,
+      manualScaleFactor: false,
+      transformMode: "translate",
+      onChange: () => {},
+      onStep: () => {},
+      onDetect: () => {},
+      onSelectCandidate: () => {},
+      onPickScalePoint: () => {},
+      onRealDistanceChange: () => {},
+      onManualScaleFactorChange: () => {},
+      onTransformModeChange: () => {},
+      onOpenRevision: () => {},
+      onCopyPath: () => {},
+      onOpenFolder: () => {},
+      onOpenMission: () => {},
+      onOpenProject: () => {},
+      onSave: () => {},
+      onResetScale: () => {},
+      dirty: false,
+      saved: false,
+      saving: false,
+      saveError: "",
+    }),
+  );
+
+  assert.match(markup, /Shared to workspace/);
+  assert.match(markup, /Synced to SkyTrack Cloud/);
+  assert.match(markup, /Tuan Trinh \(Me\)/);
+  assert.match(markup, />T</);
+  assert.match(markup, /data-testid="world-open-folder"/);
+  assert.match(markup, /ENU · HEADING_DEG = 0/);
+  assert.match(markup, /10\.8231, 106\.6297 · 4\.0 m/);
+  assert.match(markup, /data-testid="world-mission-open-project-m-1"/);
+});
+
+test("WorldCalibrationTopNavigation and WorldSyncDialog unify workspace sync UX", () => {
+  const localWorld = {
+    id: "w-local",
+    workspaceId: "ws-1",
+    name: "Local World",
+    location: "",
+    status: "Registered",
+    sourceType: "none",
+    sourceMissionId: "",
+    sourceMissionLabel: "",
+    sourceFlightReference: "",
+    reconstructionReference: "",
+    note: "",
+    glbFileName: "site.glb",
+    glbFileSize: 1024,
+    syncStatus: "local",
+    sharedToWorkspace: false,
+  };
+  const topNavMarkup = renderToStaticMarkup(
+    React.createElement(WorldCalibrationTopNavigation, {
+      world: localWorld,
+      dirty: false,
+      saving: false,
+      onBackToWorlds: () => {},
+      onEditName: () => {},
+      onDeleteWorld: () => {},
+      onExportModel: () => {},
+      onExportSdf: () => {},
+      onSync: () => {},
+    }),
+  );
+  assert.match(topNavMarkup, /data-variant="outline"[^>]*data-testid="world-topbar-sync"/);
+  assert.match(topNavMarkup, /Sync to Workspace/);
+  assert.doesNotMatch(topNavMarkup, /Sync to Cloud/);
+  assert.doesNotMatch(topNavMarkup, /Share to workspace/);
+  assert.doesNotMatch(topNavMarkup, /aria-label="Undo"/);
+  assert.doesNotMatch(topNavMarkup, />Save</);
+
+  const dialogMarkup = renderToStaticMarkup(
+    React.createElement(WorldSyncDialog, {
+      open: true,
+      world: localWorld,
+      worlds: [localWorld],
+      persist: () => true,
+      onClose: () => {},
+    }),
+  );
+  assert.match(dialogMarkup, /Sync to Workspace/);
+  assert.match(dialogMarkup, /Visible to workspace members/);
+  assert.match(dialogMarkup, /<div role="alert"><svg data-icon="phosphor"[^>]*><\/svg><div class="grid gap-1">/);
+
+  const railParams = {
+    groundOffsetZ: 0,
+    groundTiltDeg: 0,
+    spawnM: { x: 0, y: 0, z: 0 },
+    spawnHasCollision: true,
+    scale: 1,
+    bboxM: { x: 10, y: 10, z: 5 },
+    flatGroundCollisionOnly: false,
+  };
+  const leftRailMarkup = renderToStaticMarkup(
+    React.createElement(WorldCalibrationLeftRail, {
+      step: "ground",
+      params: railParams,
+      baseline: railParams,
+      canUndo: true,
+      canRedo: false,
+      onUndo: () => {},
+      onRedo: () => {},
+    }),
+  );
+  assert.match(
+    leftRailMarkup,
+    /role="toolbar"[^>]*data-orientation="vertical"[^>]*class="border-0 bg-transparent p-0"/,
+  );
+  assert.match(leftRailMarkup, /data-size="icon"[^>]*aria-label="Undo"/);
+  assert.match(leftRailMarkup, /data-size="icon"[^>]*aria-label="Redo"/);
+
+  const idleLeftRailMarkup = renderToStaticMarkup(
+    React.createElement(WorldCalibrationLeftRail, {
+      step: "ground",
+      params: railParams,
+      baseline: railParams,
+      canUndo: false,
+      canRedo: false,
+      onUndo: () => {},
+      onRedo: () => {},
+    }),
+  );
+  assert.doesNotMatch(idleLeftRailMarkup, /role="toolbar"/);
+
+  const overviewLeftRailMarkup = renderToStaticMarkup(
+    React.createElement(WorldCalibrationLeftRail, {
+      step: "overview",
+      params: railParams,
+      baseline: railParams,
+      canUndo: true,
+      canRedo: false,
+      onUndo: () => {},
+      onRedo: () => {},
+    }),
+  );
+  assert.doesNotMatch(overviewLeftRailMarkup, /role="toolbar"/);
+
+  const dialMarkup = renderToStaticMarkup(
+    React.createElement(CompassDial, {
+      heading: 0,
+      interactive: true,
+      onOrbitBy: () => {},
+      onOrbitEnd: () => {},
+      onResetNorth: () => {},
+    }),
+  );
+  assert.match(dialMarkup, /data-testid="world-compass-dial"/);
+  assert.match(dialMarkup, />N</);
+  assert.match(dialMarkup, />000°</);
+
+  const southDialMarkup = renderToStaticMarkup(
+    React.createElement(CompassDial, {
+      heading: Math.PI,
+      interactive: true,
+      onOrbitBy: () => {},
+      onOrbitEnd: () => {},
+      onResetNorth: () => {},
+    }),
+  );
+  assert.match(southDialMarkup, />S</);
+  assert.match(southDialMarkup, />180°</);
+
+  const locationMarkup = renderToStaticMarkup(
+    React.createElement(WorldCalibrationLocationPanel, {
+      step: "location",
+      world: {
+        id: "w-1",
+        workspaceId: "ws-1",
+        name: "Test",
+        location: "",
+        status: "Registered",
+        sourceType: "none",
+        sourceMissionId: "",
+        sourceMissionLabel: "",
+        sourceFlightReference: "",
+        reconstructionReference: "",
+        note: "",
+      },
+      params: railParams,
+      baseline: railParams,
+      revisions: [],
+      missions: [],
+      candidates: [],
+      detecting: false,
+      detectError: "",
+      collision: true,
+      scalePoints: [],
+      scalePointTarget: 0,
+      realDistance: 10,
+      manualScaleFactor: false,
+      transformMode: "translate",
+      onChange: () => {},
+      onStep: () => {},
+      onDetect: () => {},
+      onSelectCandidate: () => {},
+      onPickScalePoint: () => {},
+      onRealDistanceChange: () => {},
+      onManualScaleFactorChange: () => {},
+      onTransformModeChange: () => {},
+      onOpenRevision: () => {},
+      onCopyPath: () => {},
+      onOpenFolder: () => {},
+      onSave: () => {},
+      onResetScale: () => {},
+      dirty: false,
+      saved: false,
+      saving: false,
+      saveError: "",
+    }),
+  );
+  assert.match(locationMarkup, /Locate on 2D map/);
+  assert.match(locationMarkup, /data-testid="world-origin-map-toggle"/);
+
+  const mapPickerMarkup = renderToStaticMarkup(
+    React.createElement(WorldOriginMapPicker, {
+      lat: 10.762622,
+      lon: 106.660172,
+      appliedGeo: null,
+      onSelect: () => {},
+      onApply: () => {},
+    }),
+  );
+  assert.match(mapPickerMarkup, /data-testid="world-origin-apply-map"/);
+  assert.match(mapPickerMarkup, />Apply</);
+
+  const overlaysMarkup = renderToStaticMarkup(
+    React.createElement(WorldEditorViewportOverlays, {
+      orientation: { heading: Math.PI, pitch: -0.5 },
+      showCompassDial: true,
+      scaleReading: { meters: 2, width: 96 },
+      unitSystem: "metric",
+      spawnPinRef: { current: null },
+      onSnap: () => {},
+      onOrbitBy: () => {},
+      onOrbitEnd: () => {},
+      onResetNorth: () => {},
+      onZoomIn: () => {},
+      onZoomOut: () => {},
+      onReset: () => {},
+      onTopDown: () => {},
+    }),
+  );
+  assert.match(overlaysMarkup, /data-testid="world-compass-dial"/);
+  assert.match(overlaysMarkup, /data-testid="world-viewport-scale"/);
+  assert.match(overlaysMarkup, />2 m</);
+});

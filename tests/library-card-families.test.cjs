@@ -94,6 +94,7 @@ for (const extension of [".svg", ".jpg", ".png", ".webp", ".glb"]) {
 const { emptyMission, snapshotOf } = require("../src/domain/mission-model.ts");
 const { MissionCardSummary } = require("../src/features/library/cards/mission-card-summary.tsx");
 const { LibraryCardFrame } = require("../src/features/library/cards/library-presentation.tsx");
+const { WorldThumbnail } = require("../src/features/library/cards/world-thumbnail.tsx");
 const { getMissionCardActions } = require("../src/features/library/cards/library-card-actions.ts");
 const { getNameInitials } = require("../src/shared/name-initials.ts");
 
@@ -259,4 +260,18 @@ test("mission card action definitions keep open first and omit edits for view-on
     readOnlyActions.map(({ id }) => id),
     ["open"],
   );
+});
+
+test("WorldThumbnail renders on bg-muted surface with hover:bg-muted", () => {
+  const markup = renderToStaticMarkup(
+    React.createElement(WorldThumbnail, {
+      assetId: "bundled-world-750-railroad-ave",
+      worldName: "750 Railroad Ave",
+      onPreview: () => {},
+    }),
+  );
+
+  assert.match(markup, /\bbg-muted\b/);
+  assert.match(markup, /\bhover:bg-muted\b/);
+  assert.match(markup, /data-testid="ms-lib-world-thumbnail-bundled-world-750-railroad-ave"/);
 });

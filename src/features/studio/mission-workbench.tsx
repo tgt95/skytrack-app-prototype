@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Tabs, TabsPanel } from "skytrack-ui/tabs";
 import type { StudioMission, WindEnvironmentSettings } from "@/domain/mission-model";
@@ -9,7 +9,6 @@ import StudioLeftRail from "@/features/studio/studio-left-rail";
 import StudioMapOverlays from "@/features/studio/studio-map-overlays";
 import { StudioShellInspectorHost } from "@/features/studio/studio-shell-inspector-host";
 import { parseMissionInsightsRoute } from "@/shared/mission-report-url";
-import { useStableCallback } from "@/shared/use-stable-callback";
 import { StudioShellSceneViewport } from "@/features/studio/studio-shell-scene-viewport";
 import { MissionStatusBar } from "@/features/studio/mission-status-bar";
 import { MissionTopbar } from "@/features/studio/mission-topbar";
@@ -217,21 +216,13 @@ export function MissionWorkbench({
   const onRailClearDraftClosure = useCallback(() => draftActions.clearClosure(), [draftActions.clearClosure]);
   const onRailSetPolygon = useCallback(() => draftActions.selectPolygon(), [draftActions.selectPolygon]);
   const onRailAnnounce = useCallback((message: string) => say(message), [say]);
-  const railAccountProfile = useMemo(
-    () => ({ name: account.profile.name, email: account.profile.email }),
-    [account.profile.email, account.profile.name],
-  );
-  const onRailOpenAccountPanel = useCallback(
-    (panel: AccountMenuPanel) => account.onOpenPanel(panel),
-    [account.onOpenPanel],
-  );
-  const onRailUpdateThemePreference = useStableCallback(account.onUpdateThemePreference);
   const missionTopbar = (
     <MissionTopbar
       missionName={mission.name}
       libraryEntry={libraryEntry}
       dirty={dirty}
       reportSubpageOpen={reportSubpageOpen}
+      account={account}
       onBackToLibrary={backToLibrary}
       onOpenCrumbProject={openCrumbProject}
       onOpenCrumbMission={openMissionDesignFromReport}
@@ -254,10 +245,6 @@ export function MissionWorkbench({
       onClearDraftClosure={onRailClearDraftClosure}
       onSetPolygon={onRailSetPolygon}
       onAnnounce={onRailAnnounce}
-      accountProfile={railAccountProfile}
-      themePreference={account.themePreference}
-      onOpenAccountPanel={onRailOpenAccountPanel}
-      onUpdateThemePreference={onRailUpdateThemePreference}
     />
   );
   const sceneViewport = (

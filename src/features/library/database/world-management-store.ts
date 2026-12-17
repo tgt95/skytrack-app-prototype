@@ -220,6 +220,7 @@ export function updateWorldSyncStatus(
   return {
     ...resolveWorldDetails(world),
     syncStatus,
+    ...(syncStatus === "synced" ? { sharedToWorkspace: true } : {}),
     updatedAt: new Date().toISOString(),
   };
 }

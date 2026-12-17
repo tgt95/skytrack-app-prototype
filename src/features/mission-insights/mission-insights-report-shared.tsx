@@ -75,8 +75,8 @@ export function KeyValueList({
     <dl className={`m-0 grid min-w-0 grid-cols-1 gap-x-6 gap-y-3 ${columns}`}>
       {rows.map(([label, value]) => (
         <div key={label} className="min-w-0">
-          <dt className="text-muted-foreground">{label}</dt>
-          <dd className="m-0 mt-1 min-w-0 break-words">{value}</dd>
+          <div className="text-muted-foreground">{label}</div>
+          <div className="text-sm mt-1 min-w-0 wrap-break-word">{value}</div>
         </div>
       ))}
     </dl>
