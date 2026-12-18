@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   CrosshairIcon,
   DownloadSimpleIcon,
@@ -7,6 +8,7 @@ import {
   StackIcon,
   XIcon,
 } from "@phosphor-icons/react";
+import { FieldDescription, FieldLabel, FieldRoot } from "skytrack-ui/field";
 import { CheckboxIndicator, CheckboxRoot } from "skytrack-ui/checkbox";
 import {
   Popover,
@@ -15,10 +17,12 @@ import {
   PopoverPopup,
   PopoverPortal,
   PopoverPositioner,
+  PopoverTitle,
   PopoverTrigger,
 } from "skytrack-ui/popover";
 import { Button } from "skytrack-ui/button";
 import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "skytrack-ui/slider";
+import { Switch, SwitchThumb } from "skytrack-ui/switch";
 import { Toolbar, ToolbarButton, ToolbarSeparator } from "skytrack-ui/toolbar";
 import type { MissionSceneHandle } from "@/features/scene/mission-scene";
 import type { MissionBasemapStyle } from "@/features/scene/basemaps";
@@ -67,12 +71,29 @@ export function StudioMapControls({
   basemapStyle,
   onBasemapStyleChange,
 }: StudioMapControlsProps) {
+  const [followDroneYaw, setFollowDroneYaw] = useState(false);
+
+  const handleFollowDroneYawChange = (enabled: boolean) => {
+    setFollowDroneYaw(enabled);
+    sceneRef.current?.setFollowDroneYaw(enabled);
+  };
+
+  useEffect(() => sceneRef.current?.subscribeFollowDroneYawChanged(setFollowDroneYaw), [sceneRef]);
+
+  useEffect(() => {
+    if (!stageIsDesign) return;
+    setFollowDroneYaw(false);
+    sceneRef.current?.setFollowDroneYaw(false);
+  }, [sceneRef, stageIsDesign]);
+
   return (
     <div
-      className=" [.ms-scene-wrap.has-alt-ruler_&]:right-8 absolute left-3 right-3 bottom-3 z-5 pointer-events-none flex flex-col items-end gap-2.5 *:pointer-events-auto"
+      className=" [.ms-scene-wrap.has-alt-ruler_&]:right-8 pointer-events-none flex flex-col items-end gap-2.5 *:pointer-events-auto"
       data-testid="ms-control-groups"
     >
-      {worldType === "2D" ? <AddressSearchControls controller={addressSearch} onAnnounce={onAnnounce} /> : null}
+      {stageIsDesign && worldType === "2D" ? (
+        <AddressSearchControls controller={addressSearch} onAnnounce={onAnnounce} />
+      ) : null}
       <Toolbar orientation="vertical" aria-label="Camera controls">
         <MapControlTooltip
           label="Zoom in"
@@ -127,6 +148,51 @@ export function StudioMapControls({
             2D
           </span>
         </MapControlTooltip>
+        {!stageIsDesign ? (
+          <>
+            <ToolbarSeparator className="mx-0" />
+            <Popover>
+              <MapControlTooltip
+                label="Simulation settings"
+                trigger={
+                  <PopoverTrigger
+                    aria-label="Simulation settings"
+                    data-testid="ms-simulation-settings-trigger"
+                    render={
+                      <ToolbarButton type="button" size="icon">
+                        <GearIcon aria-hidden="true" />
+                      </ToolbarButton>
+                    }
+                  />
+                }
+              />
+              <PopoverPortal>
+                <PopoverPositioner side="left" align="end" sideOffset={8}>
+                  <PopoverPopup className="w-72 gap-3" data-testid="ms-simulation-settings-popup">
+                    <PopoverArrow />
+                    <PopoverTitle>Camera settings</PopoverTitle>
+                    <FieldRoot className="gap-1.5">
+                      <FieldLabel className="flex cursor-pointer items-center justify-between gap-3 font-normal">
+                        <span>Follow drone</span>
+                        <Switch
+                          checked={followDroneYaw}
+                          onCheckedChange={handleFollowDroneYawChange}
+                          size="default"
+                          data-testid="ms-follow-drone-yaw-toggle"
+                        >
+                          <SwitchThumb />
+                        </Switch>
+                      </FieldLabel>
+                      <FieldDescription>
+                        Third-person camera follows from behind, tracking the drone's position and Yaw (drone heading).
+                      </FieldDescription>
+                    </FieldRoot>
+                  </PopoverPopup>
+                </PopoverPositioner>
+              </PopoverPortal>
+            </Popover>
+          </>
+        ) : null}
       </Toolbar>
       {stageIsDesign ? (
         <Toolbar orientation="vertical" aria-label="Map settings">

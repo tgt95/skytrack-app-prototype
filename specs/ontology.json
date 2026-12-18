@@ -253,6 +253,42 @@
       "title": "Dirty edits reset, discard, or save as revisions",
       "authority": "APPROVED",
       "source": "specs/world-calibration.md#ac-world-revision"
+    },
+    {
+      "id": "DEC-SIM-CAMERA-FOLLOW",
+      "title": "Simulation settings and optional Yaw-follow camera",
+      "authority": "APPROVED",
+      "source": "specs/simulation-camera-follow.md#dec-sim-camera-follow"
+    },
+    {
+      "id": "ENT-SIM-CAMERA",
+      "title": "Transient Simulation camera-follow setting",
+      "authority": "OBSERVED",
+      "source": "specs/simulation-camera-follow.md#ent-sim-camera"
+    },
+    {
+      "id": "REQ-SIM-CAMERA-YAW",
+      "title": "Optional third-person camera follows drone position and Yaw",
+      "authority": "APPROVED",
+      "source": "specs/simulation-camera-follow.md#req-sim-camera-yaw"
+    },
+    {
+      "id": "AC-SIM-CAMERA-SETTING",
+      "title": "Simulation-only camera settings control",
+      "authority": "APPROVED",
+      "source": "specs/simulation-camera-follow.md#ac-sim-camera-setting"
+    },
+    {
+      "id": "AC-SIM-CAMERA-FOLLOW",
+      "title": "Third-person camera tracks the drone and follows its Yaw",
+      "authority": "APPROVED",
+      "source": "specs/simulation-camera-follow.md#ac-sim-camera-follow"
+    },
+    {
+      "id": "AC-SIM-CAMERA-OFF",
+      "title": "Disabled camera follow releases control to manual pan and orbit",
+      "authority": "APPROVED",
+      "source": "specs/simulation-camera-follow.md#ac-sim-camera-off"
     }
   ],
   "links": [
@@ -318,6 +354,12 @@
     { "from": "AC-WORLD-SCALE", "relation": "exercises", "to": "REQ-WORLD-SCALE" },
     { "from": "AC-WORLD-LOCATION", "relation": "exercises", "to": "REQ-WORLD-LOCATION" },
     { "from": "AC-WORLD-SPAWN", "relation": "exercises", "to": "REQ-WORLD-SPAWN" },
-    { "from": "AC-WORLD-REVISION", "relation": "exercises", "to": "REQ-WORLD-REVISION" }
+    { "from": "AC-WORLD-REVISION", "relation": "exercises", "to": "REQ-WORLD-REVISION" },
+    { "from": "F006", "relation": "requires", "to": "REQ-SIM-CAMERA-YAW" },
+    { "from": "DEC-SIM-CAMERA-FOLLOW", "relation": "authorizes", "to": "REQ-SIM-CAMERA-YAW" },
+    { "from": "REQ-SIM-CAMERA-YAW", "relation": "concerns", "to": "ENT-SIM-CAMERA" },
+    { "from": "AC-SIM-CAMERA-SETTING", "relation": "exercises", "to": "REQ-SIM-CAMERA-YAW" },
+    { "from": "AC-SIM-CAMERA-FOLLOW", "relation": "exercises", "to": "REQ-SIM-CAMERA-YAW" },
+    { "from": "AC-SIM-CAMERA-OFF", "relation": "exercises", "to": "REQ-SIM-CAMERA-YAW" }
   ]
 }

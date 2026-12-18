@@ -8,8 +8,11 @@ export interface MissionSceneHandle {
   /** Project mission-relative ENU positions through the current Cesium camera. */
   projectWindEnuPoints: (points: readonly { x: number; y: number; z: number }[]) => ({ x: number; y: number } | null)[];
   subscribeCameraChanged: (listener: () => void) => () => void;
+  subscribeFollowDroneYawChanged: (listener: (enabled: boolean) => void) => () => void;
   downloadMapImage: () => boolean;
   resetCamera: () => void;
+  /** Enable or disable the third-person drone-follow camera for the active simulation. */
+  setFollowDroneYaw: (enabled: boolean) => void;
   focusVehicle: () => void;
   focusPoint: (p: { x: number; y: number; z: number }) => void;
   flyToLocation: (location: { latitude: number; longitude: number }) => void;
@@ -44,6 +47,8 @@ export interface MissionSceneProps {
   tool: SceneTool;
   selection: SceneSelection | null;
   simActive: boolean;
+  /** True only while the Simulation playback clock is running. */
+  simulationRunning?: boolean;
   clockRef: { current: number };
   previewPositionRef: { current: { x: number; y: number; z: number } | null };
   previewCaptureRef: { current: string | null };

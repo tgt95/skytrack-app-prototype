@@ -22,6 +22,9 @@ interface MissionSceneHandleArgs {
   missionRef: MutableRef<StudioMission>;
   worldTerrainTrianglesRef: MutableRef<WorldTerrainTriangle[]>;
   planRef: MutableRef<SimPlan | null>;
+  followDroneYawRef: MutableRef<boolean>;
+  followDroneYawStartRef: MutableRef<boolean>;
+  followDroneYawListenersRef: MutableRef<Set<(enabled: boolean) => void>>;
   reducedRef: MutableRef<boolean>;
   clockRef: { current: number };
   topDownRef: MutableRef<() => void>;
@@ -41,6 +44,9 @@ export function createMissionSceneHandle({
   missionRef,
   worldTerrainTrianglesRef,
   planRef,
+  followDroneYawRef,
+  followDroneYawStartRef,
+  followDroneYawListenersRef,
   reducedRef,
   clockRef,
   topDownRef,
@@ -114,6 +120,13 @@ export function createMissionSceneHandle({
       if (!viewer || viewer.isDestroyed()) return () => undefined;
       return viewer.camera.changed.addEventListener(listener);
     },
+    subscribeFollowDroneYawChanged: (listener) => {
+      followDroneYawListenersRef.current.add(listener);
+      listener(followDroneYawRef.current);
+      return () => {
+        followDroneYawListenersRef.current.delete(listener);
+      };
+    },
     downloadMapImage: () => {
       const viewer = viewerRef.current;
       const Cesium = cesiumRef.current;
@@ -166,6 +179,11 @@ export function createMissionSceneHandle({
       const viewer = viewerRef.current;
       const Cesium = cesiumRef.current;
       if (viewer && Cesium && !viewer.isDestroyed()) fitRef.current(viewer, Cesium, missionRef.current);
+    },
+    setFollowDroneYaw: (enabled) => {
+      followDroneYawRef.current = enabled;
+      followDroneYawStartRef.current = enabled;
+      followDroneYawListenersRef.current.forEach((listener) => listener(enabled));
     },
     focusVehicle: () => {
       const viewer = viewerRef.current;

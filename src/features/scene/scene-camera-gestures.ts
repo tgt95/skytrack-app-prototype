@@ -46,8 +46,15 @@ export function installCameraGestures(deps: {
   orbitByRef: { current: (dx: number, dy: number) => void };
   orbitEndRef: { current: () => void };
   topDownRef: { current: () => void };
+  onManualCameraControl: () => void;
   edit: EditGestureHooks;
-}): { install: () => void; dispose: () => void; abortGestures: () => void; pushOrientation: () => void } {
+}): {
+  install: () => void;
+  dispose: () => void;
+  abortGestures: () => void;
+  pushOrientation: () => void;
+  followDronePose: (position: import("cesium").Cartesian3, heading: number, enterChaseView?: boolean) => boolean;
+} {
   const {
     viewer,
     Cesium,
@@ -63,12 +70,18 @@ export function installCameraGestures(deps: {
     orbitByRef,
     orbitEndRef,
     topDownRef,
+    onManualCameraControl,
     edit,
   } = deps;
   /* Runtime ownership of the cube-gesture refs lives here between install
      and dispose; install() assigns them and dispose() zeroes them. */
 
   const DEG = Math.PI / 180;
+  // Match Mission Insights Chase: camera sits 3.4 m behind and 1.7 m above the drone.
+  const DRONE_CHASE_REAR_OFFSET_M = 3.4;
+  const DRONE_CHASE_HEIGHT_OFFSET_M = 1.7;
+  const DRONE_CHASE_RANGE_M = Math.hypot(DRONE_CHASE_REAR_OFFSET_M, DRONE_CHASE_HEIGHT_OFFSET_M);
+  const DRONE_CHASE_PITCH = -Math.atan2(DRONE_CHASE_HEIGHT_OFFSET_M, DRONE_CHASE_REAR_OFFSET_M);
   const MIN_PITCH = -89.5 * DEG;
   const MAX_PITCH = -10 * DEG;
   const cam: {
@@ -186,6 +199,41 @@ export function installCameraGestures(deps: {
     viewer.camera.lookAtTransform(Cesium.Matrix4.IDENTITY);
     viewer.scene.requestRender();
     pushOrientation();
+  };
+  const followDronePose = (position: import("cesium").Cartesian3, heading: number, enterChaseView = false): boolean => {
+    if (
+      !position ||
+      !Number.isFinite(position.x) ||
+      !Number.isFinite(position.y) ||
+      !Number.isFinite(position.z) ||
+      !Number.isFinite(heading) ||
+      viewer.isDestroyed() ||
+      !isMounted() ||
+      cam.pointerId !== null ||
+      cam.mode !== "none" ||
+      snapRaf !== 0
+    ) {
+      return false;
+    }
+    const headingDelta = Math.atan2(
+      Math.sin(heading - viewer.camera.heading),
+      Math.cos(heading - viewer.camera.heading),
+    );
+    const pivotDelta = cam.pivot ? Cesium.Cartesian3.distance(position, cam.pivot) : Number.POSITIVE_INFINITY;
+    if (!enterChaseView && Math.abs(headingDelta) < 0.003 && pivotDelta < 0.03) return false;
+
+    const currentPivot = cam.pivot ?? resolvePivot(false);
+    const range = enterChaseView
+      ? DRONE_CHASE_RANGE_M
+      : Cesium.Cartesian3.distance(viewer.camera.positionWC, currentPivot);
+    if (!Number.isFinite(range) || range <= 0) return false;
+
+    cam.pivot = Cesium.Cartesian3.clone(position);
+    cam.range = range;
+    cam.heading = Cesium.Math.zeroToTwoPi(heading);
+    cam.pitch = enterChaseView ? DRONE_CHASE_PITCH : viewer.camera.pitch;
+    applyLook();
+    return true;
   };
   const applyPan = (dx: number, dy: number) => {
     if (viewer.isDestroyed()) return;
@@ -336,6 +384,7 @@ export function installCameraGestures(deps: {
     if (!cam.thresh) {
       if (totalDx * totalDx + totalDy * totalDy < SCENE_POINTER_DRAG_THRESHOLD_PX ** 2) return;
       cam.thresh = true;
+      onManualCameraControl();
       // Suppress the release LEFT_CLICK so a camera drag never edits.
       dragState.dragged = true;
       try {
@@ -487,6 +536,7 @@ export function installCameraGestures(deps: {
     orbitByRef.current = (dx: number, dy: number) => {
       if (viewer.isDestroyed() || !isMounted()) return;
       if (cam.pointerId !== null) return;
+      onManualCameraControl();
       cancelSnap();
       if (!cam.pivot) {
         cam.pivot = resolvePivot(false);
@@ -565,5 +615,5 @@ export function installCameraGestures(deps: {
     topDownRef.current = () => {};
   };
 
-  return { install, dispose, abortGestures, pushOrientation };
+  return { install, dispose, abortGestures, pushOrientation, followDronePose };
 }

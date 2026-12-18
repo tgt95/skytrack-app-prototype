@@ -1,11 +1,28 @@
-/* lidar-preview.tsx — deterministic mock LiDAR corner preview.
-   Points derive from the same sim clock; nothing is sensed. */
+/* Sensor preview — LiDAR and first-person camera imagery derive from the sim clock. */
 
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import { useEffect, useRef, useState } from "react";
-import { ArrowsInSimpleIcon, ArrowsOutSimpleIcon } from "@phosphor-icons/react";
+import { CornersInIcon, CornersOutIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
+import {
+  Select,
+  SelectItem,
+  SelectItemIndicator,
+  SelectItemText,
+  SelectIcon,
+  SelectList,
+  SelectPopup,
+  SelectPortal,
+  SelectPositioner,
+  SelectTrigger,
+  SelectValue,
+} from "skytrack-ui/select";
 import { samplePlan, type SimPlan } from "@/features/simulation/simulation";
+import type { DroneSensorProfile } from "@/domain/drone-onboarding";
+import type { StudioMission } from "@/domain/mission-model";
+import type { MissionBasemapStyle } from "@/features/scene/basemaps";
+import type { MissionWorldModelSource } from "@/features/scene/mission-scene-types";
+import CameraPreview from "./camera-preview";
 
 // The parent unmounts this preview when V hides it. Keep size until the page reloads.
 let rememberedExpanded = false;
@@ -48,13 +65,31 @@ export default function LidarPreview({
   plan,
   clockRef,
   reducedMotion,
+  sensors,
+  mission,
+  basemapStyle,
+  worldModel,
 }: {
   plan: SimPlan | null;
   clockRef: { current: number };
   reducedMotion: boolean;
+  sensors: DroneSensorProfile[];
+  mission: StudioMission;
+  basemapStyle: MissionBasemapStyle;
+  worldModel?: MissionWorldModelSource;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [expanded, setExpanded] = useState(rememberedExpanded);
+  const cameraSensors = sensors.filter((sensor) => sensor.enabled && sensor.sensorType !== "Rangefinder");
+  const feedOptions = [
+    { value: "lidar", label: "LiDAR" },
+    ...cameraSensors.map((sensor, index) => ({
+      value: sensor.id || `camera-${index}`,
+      label: `${sensor.sensorType} · ${sensor.cameraSlot}`,
+    })),
+  ];
+  const [selectedFeed, setSelectedFeed] = useState("lidar");
+  const activeFeed = feedOptions.some((option) => option.value === selectedFeed) ? selectedFeed : "lidar";
 
   const toggleSize = () => {
     const next = !expanded;
@@ -63,6 +98,7 @@ export default function LidarPreview({
   };
 
   useEffect(() => {
+    if (activeFeed !== "lidar") return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -119,7 +155,7 @@ export default function LidarPreview({
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [plan, clockRef, reducedMotion]);
+  }, [plan, clockRef, reducedMotion, activeFeed, cameraSensors]);
 
   return (
     <div
@@ -130,32 +166,72 @@ export default function LidarPreview({
         .filter(Boolean)
         .join(" ")}
     >
-      <div className=" grow-0 shrink-0 basis-8 flex items-center justify-between pl-2.5" data-testid="ms-lidar-header">
-        <span className=" text-[0.6875rem] font-semibold text-foreground" data-testid="ms-lidar-tag">
-          LiDAR
-        </span>
+      <div
+        className="grow-0 shrink-0 basis-8 flex items-center justify-between gap-2 p-1"
+        data-testid="ms-lidar-header"
+      >
+        <Select<string>
+          items={feedOptions}
+          value={activeFeed}
+          onValueChange={(value: unknown) => {
+            if (typeof value === "string" && feedOptions.some((option) => option.value === value))
+              setSelectedFeed(value);
+          }}
+        >
+          <SelectTrigger
+            aria-label="Select sensor preview"
+            className="min-w-0 w-fit max-w-[min(13rem,calc(100%-3rem))] border-0 bg-transparent px-3 text-sm font-medium text-foreground"
+          >
+            <SelectValue />
+            <SelectIcon />
+          </SelectTrigger>
+          <SelectPortal>
+            <SelectPositioner side="bottom" align="start" sideOffset={4}>
+              <SelectPopup>
+                <SelectList>
+                  {feedOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      <SelectItemIndicator />
+                      <SelectItemText>{option.label}</SelectItemText>
+                    </SelectItem>
+                  ))}
+                </SelectList>
+              </SelectPopup>
+            </SelectPositioner>
+          </SelectPortal>
+        </Select>
         <SkyTooltip>
           <Button
-            type="button"
-            size="icon-sm"
+            size="icon"
             variant="ghost"
-            className=" flex-[0_0_auto]"
-            aria-label={expanded ? "Restore LiDAR preview" : "Expand LiDAR preview"}
+            aria-label={expanded ? "Restore sensor preview" : "Expand sensor preview"}
             aria-expanded={expanded}
             onClick={toggleSize}
           >
-            {expanded ? <ArrowsInSimpleIcon aria-hidden="true" /> : <ArrowsOutSimpleIcon aria-hidden="true" />}
+            {expanded ? <CornersInIcon aria-hidden="true" /> : <CornersOutIcon aria-hidden="true" />}
           </Button>
         </SkyTooltip>
       </div>
-      <canvas
-        ref={canvasRef}
-        width={232}
-        height={148}
-        className=" block flex-[1_1_auto] w-full min-h-0"
-        role="img"
-        aria-label="LiDAR preview"
-      />
+      {activeFeed === "lidar" ? (
+        <canvas
+          ref={canvasRef}
+          width={232}
+          height={148}
+          className=" block flex-[1_1_auto] w-full min-h-0"
+          role="img"
+          aria-label="LiDAR preview"
+        />
+      ) : (
+        <CameraPreview
+          camera={cameraSensors.find((sensor) => sensor.id === activeFeed) ?? cameraSensors[0]!}
+          plan={plan}
+          clockRef={clockRef}
+          reducedMotion={reducedMotion}
+          mission={mission}
+          basemapStyle={basemapStyle}
+          worldModel={worldModel}
+        />
+      )}
     </div>
   );
 }

@@ -159,7 +159,7 @@ export default function SimulationPanel(props: SimulationPanelProps) {
   }
 
   return (
-    <div className="ms-inspector flex flex-col gap-0" data-testid="ms-sim-panel">
+    <div className="ms-inspector flex h-full min-h-0 flex-col gap-0 overflow-hidden" data-testid="ms-sim-panel">
       {!plan ? (
         <section
           className="ms-card border border-border rounded-(--radius) bg-background p-3 flex flex-col gap-2"
@@ -169,7 +169,7 @@ export default function SimulationPanel(props: SimulationPanelProps) {
           <p className="ms-hint m-0 text-xs text-muted-foreground">{gateReason ?? "Add mission logic first."}</p>
         </section>
       ) : (
-        <Tabs className="gap-0" value={activeTab} onValueChange={(v: unknown) => onTabChange(String(v))}>
+        <Tabs className="flex min-h-0 flex-1 flex-col gap-0" value={activeTab} onValueChange={(v: unknown) => onTabChange(String(v))}>
           <div className="ms-pane-head sticky top-0 bg-card z-2 in-[.ms-inspector]:bg-card">
             <div className="ms-pane-tabs flex items-center justify-between gap-2 py-3 px-4 min-h-16 border-b border-border">
               <TabsList variant="filled" aria-label="Simulation views">
@@ -180,7 +180,7 @@ export default function SimulationPanel(props: SimulationPanelProps) {
             </div>
           </div>
 
-          <TabsPanel value="details">
+          <TabsPanel value="details" className="min-h-0 flex-1 overflow-y-auto">
             <section
               className="flex flex-col gap-3 p-4 border-b border-border"
               aria-label="Simulation settings"
@@ -266,7 +266,7 @@ export default function SimulationPanel(props: SimulationPanelProps) {
             />
           </TabsPanel>
 
-          <TabsPanel value="events">
+          <TabsPanel value="events" className="min-h-0 flex-1 overflow-y-auto">
             {fired.length === 0 ? (
               <div className="p-3">
                 <Empty role="status">
@@ -300,7 +300,7 @@ export default function SimulationPanel(props: SimulationPanelProps) {
           </TabsPanel>
 
           {showConsole ? (
-            <TabsPanel value="console">
+            <TabsPanel value="console" className="min-h-0 flex-1 overflow-y-auto">
               {log.length === 0 ? (
                 <Empty role="status" aria-label="Simulation console">
                   <EmptyTitle>Console is empty</EmptyTitle>
@@ -384,7 +384,7 @@ export default function SimulationPanel(props: SimulationPanelProps) {
       ) : null}
 
       <div
-        className=" flex flex-wrap gap-1.5 py-2.5 px-3 border-t border-t-border bg-card sticky bottom-0"
+        className="flex shrink-0 flex-wrap gap-1.5 py-2.5 px-3 border-t border-t-border bg-card"
         data-testid="ms-run-footer"
       >
         {!running && !paused ? (

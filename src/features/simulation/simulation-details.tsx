@@ -11,19 +11,6 @@ import {
   useMeasurementSystem,
 } from "@/shared/measurement-units";
 
-function Stat({ label, value, size }: { label: string; value: string; size?: string }) {
-  return (
-    <div className="ms-stat">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd
-        className={`${size == "lg" ? "text-lg" : "text-base"} font-medium m-0 overflow-hidden text-ellipsis truncate`}
-      >
-        {value}
-      </dd>
-    </div>
-  );
-}
-
 export interface SimulationDetailsProps {
   mission: StudioMission;
   plan: SimPlan;
@@ -55,48 +42,11 @@ export default function SimulationDetails({
   return (
     <>
       <Accordion
-        aria-label="Drone and route details"
+        aria-label="Route details"
         multiple
-        defaultValue={["drone", "route"]}
+        defaultValue={["route"]}
         // className='px-4'
       >
-        <AccordionItem value="drone">
-          <AccordionHeader>
-            <AccordionTrigger className="px-4">
-              Drone telemetry{telemetry ? ` — ${telemetry.mode}` : ""}
-            </AccordionTrigger>
-          </AccordionHeader>
-          <AccordionPanel>
-            {telemetry ? (
-              <div data-testid="ms-telemetry">
-                <dl className="m-0 grid grid-cols-2 gap-3 px-4 pb-3" data-testid="ms-telemetry-1">
-                  <Stat label="Vehicle" value={mission.vehicle} />
-                  <Stat label="Mode" value={telemetry.mode} />
-                  <Stat label="Signal" value={telemetry.signal} />
-                  <Stat label="Battery" value={`${telemetry.batteryPct.toFixed(0)}%`} />
-                </dl>
-                <dl className="m-0 grid grid-cols-3 gap-3 px-4 pb-3" data-testid="ms-telemetry-2">
-                  <Stat label="Roll" value={`${telemetry.rollDeg.toFixed(1)}°`} />
-                  <Stat label="Pitch" value={`${telemetry.pitchDeg.toFixed(1)}°`} />
-                  <Stat label="Yaw" value={`${telemetry.yawDeg.toFixed(1)}°`} />
-                  <Stat
-                    label="Altitude"
-                    value={`${distanceToDisplay(telemetry.altM, unitSystem).toFixed(1)} ${distanceUnit(unitSystem)}`}
-                  />
-                  <Stat
-                    label="Speed"
-                    value={`${speedToDisplay(telemetry.speedMS, unitSystem).toFixed(2)} ${speedUnit(unitSystem)}`}
-                  />
-                  <Stat label="Home distance" value={formatDistance(telemetry.homeDistM, unitSystem)} />
-                </dl>
-              </div>
-            ) : (
-              <p className="ms-hint m-0 text-xs text-muted-foreground leading-[1.5]">
-                Run the simulation to view telemetry.
-              </p>
-            )}
-          </AccordionPanel>
-        </AccordionItem>
         <AccordionItem value="route">
           <AccordionHeader>
             <AccordionTrigger className="px-4">Route — {mission.waypoints.length} waypoints</AccordionTrigger>

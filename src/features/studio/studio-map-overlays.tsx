@@ -104,11 +104,11 @@ export default function StudioMapOverlays({
 
   return (
     <section
-      className=" [@media_(max-width:_61.25rem)]:flex-[0_0_auto] flex-[1_1_auto] flex flex-col min-w-0 min-h-0 h-full"
+      className="[@media_(max-width:_61.25rem)]:flex-[0_0_auto] flex-[1_1_auto] flex flex-col min-w-0 min-h-0 h-full"
       aria-label="3D scene and run controls"
     >
       <div
-        className="ms-stage-minibar flex-[0_0_auto] flex items-stretch bg-card border-b border-b-border py-0 px-4 [@media_(max-width:_61.25rem)]:py-0 [@media_(max-width:_61.25rem)]:px-2"
+        className="ms-stage-minibar flex-[0_0_auto] flex items-stretch bg-card border-b border-b-border py-0 pl-0 pr-4 [@media_(max-width:_61.25rem)]:py-0 [@media_(max-width:_61.25rem)]:px-2"
         data-testid="ms-stage-minibar"
       >
         <ToggleGroup

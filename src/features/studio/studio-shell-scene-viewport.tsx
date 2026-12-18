@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from "react";
+import type { ReactNode } from "react";
 import type { useAddressSearch } from "@/features/search/use-address-search";
 import type { StudioMission } from "@/domain/mission-model";
 import type { WindEnvironmentSettings } from "@/domain/mission-model";
@@ -29,6 +30,7 @@ interface StudioShellSceneViewportProps {
   worldModel: MissionWorldModelSource;
   sceneDrawingAltitudeM: number;
   dialogFocus: ReturnType<typeof useDialogFocusReturn>;
+  designToolbar: ReactNode;
 }
 
 export function StudioShellSceneViewport({
@@ -45,6 +47,7 @@ export function StudioShellSceneViewport({
   worldModel,
   sceneDrawingAltitudeM,
   dialogFocus,
+  designToolbar,
 }: StudioShellSceneViewportProps) {
   const {
     stage,
@@ -119,15 +122,17 @@ export function StudioShellSceneViewport({
   return (
     <StudioSceneViewport
       mission={mission}
+      designToolbar={designToolbar}
       windPreview={windPreview}
       windVisualization={windVisualization}
-      hideContextCards={ui.aiModelsOpen}
+      hideContextCards={ui.aiModelsOpen || stage === "simulation"}
       sceneRef={sceneRef}
       sceneProps={{
         mission,
         tool: stage === "design" ? tool : "select",
         selection,
         simActive,
+        simulationRunning: sim.status === "running",
         clockRef: sim.clockRef,
         previewPositionRef,
         previewCaptureRef,
@@ -171,6 +176,7 @@ export function StudioShellSceneViewport({
       toolIsArea={tool === "area" && mission.worldType === "2D"}
       simActive={simActive}
       simulationStatus={sim.status}
+      telemetry={simulation.telemetry}
       lidarOn={ui.lidarOn}
       plan={plan}
       simClockRef={sim.clockRef}

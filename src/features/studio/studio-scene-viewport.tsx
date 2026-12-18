@@ -1,4 +1,4 @@
-import type { ComponentProps, RefObject } from "react";
+import type { ComponentProps, ReactNode, RefObject } from "react";
 import MissionScene, { type MissionSceneHandle } from "@/features/scene/mission-scene";
 import LidarPreview from "@/features/scene/lidar-preview";
 import { DrawingAltitudeRuler } from "@/features/design/drawing/drawing-altitude-ruler";
@@ -8,7 +8,9 @@ import type { WindEnvironmentSettings } from "@/domain/mission-model";
 import type { WindVisualizationMode } from "@/features/simulation/wind-visualization";
 import type { SimPlan } from "@/features/simulation/simulation";
 import type { SimStatus } from "@/features/simulation/simulation";
+import type { Telemetry } from "@/features/simulation/simulation";
 import { WindParticleOverlay } from "@/features/simulation/wind-particle-overlay";
+import { TelemetryOverlay } from "@/features/simulation/telemetry-overlay";
 import type { useAddressSearch } from "@/features/search/use-address-search";
 import { MissionContextCards, type DroneChoice } from "./mission-context-cards";
 import { StudioMapControls } from "./studio-map-controls";
@@ -17,6 +19,7 @@ type SceneProps = Omit<ComponentProps<typeof MissionScene>, "ref">;
 
 interface StudioSceneViewportProps {
   mission: StudioMission;
+  designToolbar: ReactNode;
   windPreview: WindEnvironmentSettings | null;
   windVisualization: WindVisualizationMode;
   hideContextCards?: boolean;
@@ -28,6 +31,7 @@ interface StudioSceneViewportProps {
   toolIsArea: boolean;
   simActive: boolean;
   simulationStatus: SimStatus;
+  telemetry: Telemetry | null;
   lidarOn: boolean;
   plan: SimPlan | null;
   simClockRef: { current: number };
@@ -56,6 +60,7 @@ interface StudioSceneViewportProps {
 
 export default function StudioSceneViewport({
   mission,
+  designToolbar,
   windPreview,
   windVisualization,
   hideContextCards = false,
@@ -67,6 +72,7 @@ export default function StudioSceneViewport({
   toolIsArea,
   simActive,
   simulationStatus,
+  telemetry,
   lidarOn,
   plan,
   simClockRef,
@@ -106,14 +112,16 @@ export default function StudioSceneViewport({
           className=" absolute inset-0 z-4 pointer-events-none [&_.ms-drone-trigger]:flex-[1_1_auto] [&_.ms-drone-trigger]:min-w-0 [&_.ms-drone-trigger]:w-auto [&_.ms-drone-trigger]:min-h-0 [&_.ms-drone-trigger]:flex [&_.ms-drone-trigger]:items-center [&_.ms-drone-trigger]:gap-1.5 [&_.ms-drone-trigger]:pt-0.5 [&_.ms-drone-trigger]:pr-2 [&_.ms-drone-trigger]:pb-0.5 [&_.ms-drone-trigger]:pl-0.5 [&_.ms-drone-trigger]:[border:0] [&_.ms-drone-trigger]:rounded-(--radius) [&_.ms-drone-trigger]:bg-transparent [&_.ms-drone-trigger]:[box-shadow:none] [&_.ms-drone-trigger]:text-inherit [&_.ms-drone-trigger]:[font:inherit] [&_.ms-drone-trigger]:text-left [&_.ms-drone-trigger]:cursor-pointer [&_.ms-drone-trigger:focus-visible]:outline-2 [&_.ms-drone-trigger:focus-visible]:outline-(--primary) [&_.ms-drone-trigger:focus-visible]:outline-offset-1"
           data-testid="ms-map-overlays"
         >
-          <MissionContextCards
-            mission={mission}
-            droneChoices={droneChoices}
-            selectedDroneValue={selectedDroneValue}
-            onSelectVehicle={onSelectVehicle}
-            onOpenWorldPicker={onOpenWorldPicker}
-            worldAssetId={worldAssetId}
-          />
+          {!editModeActive && !hideContextCards ? (
+            <MissionContextCards
+              mission={mission}
+              droneChoices={droneChoices}
+              selectedDroneValue={selectedDroneValue}
+              onSelectVehicle={onSelectVehicle}
+              onOpenWorldPicker={onOpenWorldPicker}
+              worldAssetId={worldAssetId}
+            />
+          ) : null}
         </div>
       ) : null}
       <div
@@ -145,28 +153,50 @@ export default function StudioSceneViewport({
         />
       ) : null}
       {simActive && lidarOn && plan ? (
-        <LidarPreview plan={plan} clockRef={simClockRef} reducedMotion={reducedMotion} />
+        <LidarPreview
+          plan={plan}
+          clockRef={simClockRef}
+          reducedMotion={reducedMotion}
+          sensors={droneChoices.find((choice) => choice.value === selectedDroneValue)?.sensors ?? []}
+          mission={mission}
+          basemapStyle={basemapStyle}
+          worldModel={sceneProps.worldModel}
+        />
       ) : null}
       {drawing && stageIsDesign && !toolIsArea ? (
         <DrawingAltitudeRuler value={drawingAltM} onCommit={onDrawingAltitudeCommit} onAnnounce={onAnnounce} />
       ) : null}
-      <StudioMapControls
-        worldType={mission.worldType}
-        sceneRef={sceneRef}
-        addressSearch={addressSearch}
-        onAnnounce={onAnnounce}
-        stageIsDesign={stage === "design"}
-        showPhotoMarkers={showPhotoMarkers}
-        onShowPhotoMarkersChange={onShowPhotoMarkersChange}
-        showCameraFootprint={showCameraFootprint}
-        onShowCameraFootprintChange={onShowCameraFootprintChange}
-        showWindVisualization={showWindVisualization}
-        onShowWindVisualizationChange={onShowWindVisualizationChange}
-        footprintOpacity={footprintOpacity}
-        onFootprintOpacityChange={onFootprintOpacityChange}
-        basemapStyle={basemapStyle}
-        onBasemapStyleChange={onBasemapStyleChange}
-      />
+      {stageIsDesign && designToolbar ? (
+        <div
+          className="absolute left-3 top-1/2 z-6 max-h-[calc(100%-1.5rem)] -translate-y-1/2 overflow-y-auto"
+          data-testid="ms-design-tools-overlay"
+        >
+          {designToolbar}
+        </div>
+      ) : null}
+      <div
+        className="absolute bottom-3 right-3 z-5 pointer-events-none flex flex-row justify-end gap-3"
+        data-testid="ms-map-hud-layer"
+      >
+        {simActive ? <TelemetryOverlay mission={mission} telemetry={telemetry} /> : null}
+        <StudioMapControls
+          worldType={mission.worldType}
+          sceneRef={sceneRef}
+          addressSearch={addressSearch}
+          onAnnounce={onAnnounce}
+          stageIsDesign={stage === "design"}
+          showPhotoMarkers={showPhotoMarkers}
+          onShowPhotoMarkersChange={onShowPhotoMarkersChange}
+          showCameraFootprint={showCameraFootprint}
+          onShowCameraFootprintChange={onShowCameraFootprintChange}
+          showWindVisualization={showWindVisualization}
+          onShowWindVisualizationChange={onShowWindVisualizationChange}
+          footprintOpacity={footprintOpacity}
+          onFootprintOpacityChange={onFootprintOpacityChange}
+          basemapStyle={basemapStyle}
+          onBasemapStyleChange={onBasemapStyleChange}
+        />
+      </div>
     </div>
   );
 }

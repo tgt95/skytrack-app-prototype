@@ -29,7 +29,9 @@ export function loadMissionDroneModel({
     if (!model?.ready || !pose || viewer.isDestroyed()) return;
     model.modelMatrix = Cesium.Transforms.headingPitchRollToFixedFrame(
       pose.position,
-      new Cesium.HeadingPitchRoll(pose.heading, 0, 0),
+      // Cesium maps the GLB's +Z nose to local +X; HPR heading zero points east.
+      // Offset the HPR by -90° so north-referenced route Yaw 0 points north.
+      new Cesium.HeadingPitchRoll(pose.heading - Math.PI / 2, 0, 0),
       Cesium.Ellipsoid.WGS84,
     );
     model.show = pose.show;
@@ -40,8 +42,8 @@ export function loadMissionDroneModel({
   void Cesium.Model.fromGltfAsync({
     url,
     modelMatrix: Cesium.Matrix4.clone(Cesium.Matrix4.IDENTITY),
-    scale: 4.8,
-    minimumPixelSize: 40,
+    scale: 1,
+    minimumPixelSize: 28,
     upAxis: Cesium.Axis.Y,
     forwardAxis: Cesium.Axis.Z,
     allowPicking: true,

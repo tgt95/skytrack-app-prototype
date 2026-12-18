@@ -172,6 +172,40 @@
       "status": "IN_PROGRESS",
       "task": "T-674",
       "evidence": null
+    },
+    {
+      "id": "F006",
+      "behavior": "In Simulation, users can open camera settings from the bottom of the map control rail and optionally enter a third-person chase view that tracks the active drone's simulated position and Yaw. Manual pan/orbit disables follow; the drone model is proportionate and faces along the route.",
+      "source": "APPROVED by Owner direct request, 2026-12-19; details and reversible default-off/transient-state assumptions: specs/simulation-camera-follow.md.",
+      "depends_on": [],
+      "verification": {
+        "kind": "INSPECTION",
+        "procedure": "In a desktop browser, inspect Design and Simulation map controls, open Simulation settings, start a plan with at least two different leg headings, enable Follow drone, observe third-person position and heading through a turn, pan/orbit to release follow, then inspect the drone model and switch state.",
+        "expected": "Only Simulation shows the bottom settings button; the default-size switch starts off; enabling it places the camera behind and above the drone in third-person chase view, then tracks drone position and sampled Yaw while keeping it centered; manual pan/orbit turns follow off and preserves the user's camera view; the reduced-scale drone faces the route; no mission or storage data changes."
+      },
+      "checks": {
+        "STATIC": {
+          "applicability": "REQUIRED",
+          "procedure": "Run the product-contract graph validator, focused Oxlint, and standalone npm run typecheck.",
+          "expected": "F006 links resolve, source lint is clear, and typecheck/indexed-access checks exit 0.",
+          "reason": "The new option connects a Simulation control to the Cesium scene camera runtime."
+        },
+        "RUNTIME": {
+          "applicability": "REQUIRED",
+          "procedure": "In the existing desktop browser session, inspect the Simulation camera rail and popover, then enable and disable Follow drone while a route is running.",
+          "expected": "The setting is available only in Simulation; enabling it starts a third-person chase view, tracks the drone position and Yaw while running, preserves user-adjusted pitch/range, and stops following when disabled by the switch or manual pan/orbit. The drone is proportionate and faces the route.",
+          "reason": "Popover placement and live Cesium camera interaction are not established by static checks."
+        },
+        "SYSTEM": {
+          "applicability": "REQUIRED",
+          "procedure": "Run a two-leg simulation across a heading change, enable follow, pan/orbit to release it, inspect the drone orientation, mission data, and browser storage.",
+          "expected": "Camera follows from behind in third-person until manual pan/orbit turns the switch off, retains the resulting user view, and creates no mission or storage changes; the smaller drone turns with the route heading.",
+          "reason": "The interaction crosses the map control, imperative scene handle, Cesium camera gesture controller, and Simulation clock."
+        }
+      },
+      "status": "IN_PROGRESS",
+      "task": "T-696",
+      "evidence": null
     }
   ]
 }

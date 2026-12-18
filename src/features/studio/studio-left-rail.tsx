@@ -1,32 +1,7 @@
-import { memo, useState } from "react";
-import {
-  AirplaneTakeoffIcon,
-  CaretDownIcon,
-  CheckIcon,
-  ChartPieIcon,
-  DroneIcon,
-  HandIcon,
-  ListChecksIcon,
-  PathIcon,
-} from "@phosphor-icons/react";
+import { memo } from "react";
+import { ChartPieIcon, DroneIcon, ListChecksIcon } from "@phosphor-icons/react";
 import { Tabs, TabsList, TabsTab } from "skytrack-ui/tabs";
-import { Toolbar, ToolbarButton, ToolbarGroup } from "skytrack-ui/toolbar";
-import { Toggle } from "skytrack-ui/toggle";
-import {
-  Menu,
-  MenuPortal,
-  MenuPositioner,
-  MenuPopup,
-  MenuRadioGroup,
-  MenuRadioItem,
-  MenuRadioItemIndicator,
-  MenuTrigger,
-} from "skytrack-ui/menu";
-import { AreaIcon } from "@/ui/components/icons";
-import { AirplaneLandingSplashIcon, ExclusionIcon, InclusionIcon } from "@/ui/components/custom-icons";
 import { WorkbenchLeftRail } from "@/ui/layout/workbench-chrome";
-import { ToolButton } from "@/features/design/controls/design-controls";
-import type { SceneTool, ZoneTool } from "@/domain/mission-model";
 
 export type AppTab = "plan" | "fly" | "report";
 
@@ -45,44 +20,14 @@ const APP_TAB_ICONS = {
 interface StudioLeftRailProps {
   appTab: AppTab;
   orientation: "horizontal" | "vertical";
-  stageIsDesign: boolean;
-  tool: SceneTool;
-  zoneMode: ZoneTool;
   onAppTabChange: (tab: AppTab) => void;
-  onToolChange: (tool: SceneTool) => void;
-  onZoneModeChange: (tool: ZoneTool) => void;
-  onClearPending: () => void;
-  onClearDraftCursor: () => void;
-  onClearDraftClosure: () => void;
-  onSetPolygon: () => void;
-  onAnnounce: (message: string) => void;
 }
 
-function StudioLeftRail({
-  appTab,
-  orientation,
-  stageIsDesign,
-  tool,
-  zoneMode,
-  onAppTabChange,
-  onToolChange,
-  onZoneModeChange,
-  onClearPending,
-  onClearDraftCursor,
-  onClearDraftClosure,
-  onSetPolygon,
-  onAnnounce,
-}: StudioLeftRailProps) {
-  const resetDraft = () => {
-    onClearPending();
-    onClearDraftCursor();
-    onClearDraftClosure();
-  };
-
+function StudioLeftRail({ appTab, orientation, onAppTabChange }: StudioLeftRailProps) {
   return (
     <WorkbenchLeftRail
       className="[@media_(max-width:_61.25rem)]:h-auto [@media_(max-width:_61.25rem)]:w-full [@media_(max-width:_61.25rem)]:min-w-0 [@media_(max-width:_61.25rem)]:flex-[0_0_auto] [@media_(max-width:_61.25rem)]:flex-col [@media_(max-width:_61.25rem)]:items-stretch [@media_(max-width:_61.25rem)]:gap-2 [@media_(max-width:_61.25rem)]:[border-right:none] [@media_(max-width:_61.25rem)]:border-b [@media_(max-width:_61.25rem)]:border-b-border [@media_(max-width:_61.25rem)]:py-2 [@media_(max-width:_61.25rem)]:px-2.5 [@media_(max-width:_61.25rem)]:overflow-visible grow-0 basis-14 items-center gap-3"
-      ariaLabel="Mission navigation and tools"
+      ariaLabel="Mission navigation"
     >
       <Tabs
         value={appTab}
@@ -116,155 +61,7 @@ function StudioLeftRail({
           })}
         </TabsList>
       </Tabs>
-      {appTab !== "report" ? (
-        <Toolbar
-          orientation="vertical"
-          aria-label="Mission tools"
-          className="ms-rail-bottom [@media_(max-width:_61.25rem)]:mt-0 [@media_(max-width:_61.25rem)]:flex-row [@media_(max-width:_61.25rem)]:items-center [@media_(max-width:_61.25rem)]:justify-start [@media_(max-width:_61.25rem)]:overflow-x-auto [@media_(max-width:_61.25rem)]:pb-0.5 mt-auto flex flex-col items-center gap-2.5 [.ms-rail-bottom&]:bg-transparent [.ms-rail-bottom&]:[border:0] [.ms-rail-bottom&]:rounded-none [.ms-rail-bottom&]:p-0"
-        >
-          <ToolbarGroup
-            aria-label="Draw tools"
-            className=" [@media_(max-width:_61.25rem)]:flex-row [@media_(max-width:_61.25rem)]:items-center [@media_(max-width:_61.25rem)]:flex-[0_0_auto] flex flex-col items-center gap-1"
-          >
-            <ToolButton
-              label="Cursor"
-              hint="Select · Esc"
-              active={tool === "select"}
-              testid="ms-tool-select"
-              onClick={() => {
-                resetDraft();
-                onToolChange("select");
-              }}
-              disabled={!stageIsDesign}
-            >
-              <HandIcon weight={tool === "select" ? "fill" : "regular"} aria-hidden="true" />
-            </ToolButton>
-            <ToolButton
-              label="Home point"
-              hint="H · Click map to place drone Home"
-              active={tool === "home"}
-              testid="ms-tool-home"
-              onClick={() => {
-                resetDraft();
-                onToolChange("home");
-                onAnnounce("Click the map to place the drone Home point.");
-              }}
-              disabled={!stageIsDesign}
-            >
-              <AirplaneTakeoffIcon weight={tool === "home" ? "fill" : "regular"} aria-hidden="true" />
-            </ToolButton>
-            <ToolButton
-              label="Route"
-              hint="R"
-              active={tool === "route"}
-              testid="ms-tool-route"
-              onClick={() => {
-                resetDraft();
-                onToolChange("route");
-              }}
-              disabled={!stageIsDesign}
-            >
-              <PathIcon weight={tool === "route" ? "fill" : "regular"} aria-hidden="true" />
-            </ToolButton>
-            <ToolButton
-              label="Area"
-              hint="A"
-              active={tool === "area"}
-              testid="ms-tool-area"
-              onClick={() => {
-                resetDraft();
-                onSetPolygon();
-                onToolChange("area");
-              }}
-              disabled={!stageIsDesign}
-            >
-              <AreaIcon aria-hidden="true" />
-            </ToolButton>
-            <ZoneModeMenu tool={tool} zoneMode={zoneMode} disabled={!stageIsDesign} onSelect={onZoneModeChange} />
-          </ToolbarGroup>
-        </Toolbar>
-      ) : null}
     </WorkbenchLeftRail>
-  );
-}
-
-function ZoneModeMenu({
-  tool,
-  zoneMode,
-  disabled,
-  onSelect,
-}: {
-  tool: SceneTool;
-  zoneMode: ZoneTool;
-  disabled: boolean;
-  onSelect: (mode: ZoneTool) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const active = tool === "avoid" || tool === "inclusion" || tool === "noLanding";
-  const label =
-    zoneMode === "avoid" ? "Exclusion zone" : zoneMode === "inclusion" ? "Inclusion zone" : "No landing zone";
-  const ActiveIcon =
-    zoneMode === "avoid" ? ExclusionIcon : zoneMode === "inclusion" ? InclusionIcon : AirplaneLandingSplashIcon;
-
-  const chooseMode = (value: string | null) => {
-    if (value !== "avoid" && value !== "inclusion" && value !== "noLanding") return;
-    onSelect(value);
-  };
-
-  return (
-    <Menu open={open} onOpenChange={setOpen}>
-      <MenuTrigger
-        type="button"
-        disabled={disabled}
-        aria-label={`Zone type — ${label}`}
-        data-testid="ms-tool-zone-menu"
-        onPointerEnter={() => {
-          if (disabled) return;
-          setOpen(true);
-        }}
-        render={
-          <ToolbarButton
-            type="button"
-            render={<Toggle variant="brand" pressed={active} />}
-            size="sm"
-            isActivated={active}
-            className="h-auto min-h-15 w-12 flex-col gap-1 px-1 py-1.5"
-          />
-        }
-      >
-        <ActiveIcon aria-hidden="true" weight={active ? "fill" : "regular"} />
-        <CaretDownIcon aria-hidden="true" className="size-3" />
-      </MenuTrigger>
-      <MenuPortal>
-        <MenuPositioner side="right" align="start" sideOffset={4}>
-          <MenuPopup className="w-52 p-1" aria-label="Zone type">
-            <MenuRadioGroup value={zoneMode} onValueChange={chooseMode}>
-              <MenuRadioItem value="avoid" inset closeOnClick={false} data-testid="ms-zone-option-exclusion">
-                <MenuRadioItemIndicator>
-                  <CheckIcon weight="bold" aria-hidden="true" />
-                </MenuRadioItemIndicator>
-                <ExclusionIcon aria-hidden="true" weight={zoneMode === "avoid" ? "fill" : "regular"} />
-                Exclusion zone
-              </MenuRadioItem>
-              <MenuRadioItem value="inclusion" inset closeOnClick={false} data-testid="ms-zone-option-inclusion">
-                <MenuRadioItemIndicator>
-                  <CheckIcon weight="bold" aria-hidden="true" />
-                </MenuRadioItemIndicator>
-                <InclusionIcon aria-hidden="true" weight={zoneMode === "inclusion" ? "fill" : "regular"} />
-                Inclusion zone
-              </MenuRadioItem>
-              <MenuRadioItem value="noLanding" inset closeOnClick={false} data-testid="ms-zone-option-no-landing">
-                <MenuRadioItemIndicator>
-                  <CheckIcon weight="bold" aria-hidden="true" />
-                </MenuRadioItemIndicator>
-                <AirplaneLandingSplashIcon aria-hidden="true" weight={zoneMode === "noLanding" ? "fill" : "regular"} />
-                No landing zone
-              </MenuRadioItem>
-            </MenuRadioGroup>
-          </MenuPopup>
-        </MenuPositioner>
-      </MenuPortal>
-    </Menu>
   );
 }
 

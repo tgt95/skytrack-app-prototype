@@ -14,10 +14,7 @@ import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-
 import { createMissionSceneHandle } from "./mission-scene-handle";
 import { startMissionSceneRuntime } from "./scene-viewer-runtime";
 import { fitMission } from "./scene-fit-mission";
-import {
-  DEFAULT_3D_CAMERA_HEADING_RAD,
-  DEFAULT_3D_CAMERA_PITCH_RAD,
-} from "@/shared/scene-camera";
+import { DEFAULT_3D_CAMERA_HEADING_RAD, DEFAULT_3D_CAMERA_PITCH_RAD } from "@/shared/scene-camera";
 import { useMissionSceneWorldLayers } from "./use-mission-scene-world-layers";
 import { mapRenderResolutionScale } from "./map-render-quality";
 import { zoomSceneCameraSafely } from "./scene-camera-zoom";
@@ -37,6 +34,7 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
     tool,
     selection,
     simActive,
+    simulationRunning = false,
     clockRef,
     previewPositionRef,
     previewCaptureRef,
@@ -108,6 +106,16 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
   selectionRef.current = selection;
   const simActiveRef = useRef(simActive);
   simActiveRef.current = simActive;
+  const simulationRunningRef = useRef(simulationRunning);
+  simulationRunningRef.current = simulationRunning;
+  const followDroneYawRef = useRef(false);
+  const followDroneYawStartRef = useRef(false);
+  const followDroneYawListenersRef = useRef(new Set<(enabled: boolean) => void>());
+  const handleFollowDroneYawChange = useCallback((enabled: boolean) => {
+    followDroneYawRef.current = enabled;
+    followDroneYawStartRef.current = enabled;
+    followDroneYawListenersRef.current.forEach((listener) => listener(enabled));
+  }, []);
   const planRef = useRef(plan);
   planRef.current = plan;
   const reducedRef = useRef(reducedMotion);
@@ -509,6 +517,9 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
       missionRef,
       worldTerrainTrianglesRef,
       planRef,
+      followDroneYawRef,
+      followDroneYawStartRef,
+      followDroneYawListenersRef,
       reducedRef,
       clockRef,
       topDownRef,
@@ -531,6 +542,10 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
         cesiumRef,
         missionRef,
         simActiveRef,
+        simulationRunningRef,
+        followDroneYawRef,
+        followDroneYawStartRef,
+        onManualCameraControl: () => handleFollowDroneYawChange(false),
         planRef,
         reducedRef,
         gestureModeRef,

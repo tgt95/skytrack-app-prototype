@@ -30,6 +30,7 @@ interface SceneEntityFrameLoopArgs {
   simActiveRef: MutableRef<boolean>;
   reducedRef: MutableRef<boolean>;
   clockRef: MutableRef<number>;
+  onSimulationPose: (position: import("cesium").Cartesian3, heading: number) => void;
   getDroneModel: () => {
     setPose: (position: import("cesium").Cartesian3, heading: number, visible: boolean) => void;
   } | null;
@@ -51,6 +52,7 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
     simActiveRef,
     reducedRef,
     clockRef,
+    onSimulationPose,
     getDroneModel,
     getDroneModelState,
   } = args;
@@ -228,7 +230,9 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
       const t = reducedRef.current ? Math.floor(clockRef.current) : clockRef.current;
       const sample = samplePlan(p, t);
       position = sample.pos;
-      if (sample.targetSeq !== null) heading = (sample.yawDeg * Math.PI) / 180;
+      if (sample.targetSeq !== null) {
+        heading = (sample.yawDeg * Math.PI) / 180;
+      }
     } else if (previewPosition) {
       const route = getMissionRoutes(missionRef.current)[0];
       const waypoints = route ? getMissionRouteWaypoints(missionRef.current, route.id) : [];
@@ -248,6 +252,7 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
         z: Math.max(position.z, 0.3),
       }),
     );
+    if (simActiveRef.current && p) onSimulationPose(cartesian, heading);
     const homeCartesian = homePoint?.position?.getValue(viewer.clock.currentTime);
     const vehicleCanvas = viewer.scene.cartesianToCanvasCoordinates(cartesian);
     const homeCanvas = homeCartesian ? viewer.scene.cartesianToCanvasCoordinates(homeCartesian) : undefined;
