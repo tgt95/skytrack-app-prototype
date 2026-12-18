@@ -13,6 +13,7 @@ import worldReconstructNoEntitlement from "@/features/dev-tools/scenarios/world-
 import worldReconstructSignedOut from "@/features/dev-tools/scenarios/world-reconstruct-signed-out/definition";
 import worldReconstructVideoTooLong from "@/features/dev-tools/scenarios/world-reconstruct-video-too-long/definition";
 import worldReconstructFailed from "@/features/dev-tools/scenarios/world-reconstruct-failed/definition";
+import worldReconstructEndless from "@/features/dev-tools/scenarios/world-reconstruct-endless/definition";
 import worldSyncWafBlocked from "@/features/dev-tools/scenarios/world-sync-waf-blocked/definition";
 import worldSyncStorageFull from "@/features/dev-tools/scenarios/world-sync-storage-full/definition";
 import worldSyncCommunityPlan from "@/features/dev-tools/scenarios/world-sync-community-plan/definition";
@@ -43,6 +44,7 @@ export const GLOBAL_DEV_SCENARIOS = registerScenarios([
   partnershipBrandingScenario,
   libraryEmptyStateScenario,
   libraryDefaultThumbnailScenario,
+  worldReconstructEndless,
 ]);
 
 export const ROUTE_DEV_SCENARIOS = registerScenarios([

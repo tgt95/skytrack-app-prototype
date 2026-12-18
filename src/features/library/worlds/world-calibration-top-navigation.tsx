@@ -13,6 +13,7 @@ export function WorldCalibrationTopNavigation({
   dirty,
   saving,
   readOnly = false,
+  reconstructionLocked = false,
   onBackToWorlds,
   onEditName,
   onDeleteWorld,
@@ -25,6 +26,7 @@ export function WorldCalibrationTopNavigation({
   dirty: boolean;
   saving: boolean;
   readOnly?: boolean;
+  reconstructionLocked?: boolean;
   onBackToWorlds: () => void;
   onEditName: () => void;
   onDeleteWorld: () => void;
@@ -84,8 +86,13 @@ export function WorldCalibrationTopNavigation({
       }
       actions={
         <div className="flex shrink-0 items-center gap-2">
-          <SplitButton variant="outline" size="default" aria-label="Export world">
-            <SplitButtonAction disabled={saving} onClick={onExportModel}>
+          <SplitButton
+            variant="outline"
+            size="default"
+            disabled={saving || reconstructionLocked}
+            aria-label="Export world"
+          >
+            <SplitButtonAction disabled={saving || reconstructionLocked} onClick={onExportModel}>
               Export (.GLB)
             </SplitButtonAction>
             <Menu>
@@ -111,7 +118,12 @@ export function WorldCalibrationTopNavigation({
             <PencilSimpleIcon aria-hidden="true" /> Edit
           </Button>
           {world.syncStatus !== "synced" ? (
-            <Button variant="outline" disabled={dirty || readOnly} onClick={onSync} data-testid="world-topbar-sync">
+            <Button
+              variant="outline"
+              disabled={dirty || readOnly || reconstructionLocked}
+              onClick={onSync}
+              data-testid="world-topbar-sync"
+            >
               <CloudArrowUpIcon aria-hidden="true" /> Sync to Workspace
             </Button>
           ) : null}

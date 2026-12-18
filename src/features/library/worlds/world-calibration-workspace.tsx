@@ -21,6 +21,11 @@ import { libraryToastManager } from "@/features/library/library-toast-manager";
 import type { MissionBasemapStyle } from "@/shared/map-tiles";
 import { WorldCalibrationWorkbench } from "./world-calibration-workbench";
 import { WorldCalibrationWorkspaceDialogs } from "./world-calibration-workspace-dialogs";
+import {
+  cancelWorldReconstruction,
+  isWorldReconstructionLocked,
+  retryWorldReconstruction,
+} from "./world-reconstruction-simulation";
 
 type Destination = WorldCalibrationStep | "library";
 export type { WorldMissionUse } from "./world-calibration-inspector-types";
@@ -43,9 +48,11 @@ export function WorldCalibrationWorkspace({
   readOnly = false,
 }: WorldCalibrationWorkspaceProps) {
   const world = resolveWorldDetails(input);
+  const reconstructionLocked = isWorldReconstructionLocked(world);
   const initial = useMemo(() => initialWorldCalibrationParams(world, revision), [input, revision]);
   const [history, setHistory] = useState(() => createWorldEditorHistory(initial));
   const [step, setStep] = useState<WorldCalibrationStep>(initialStep);
+  const activeStep: WorldCalibrationStep = reconstructionLocked ? "overview" : step;
   const [scalePoints, setScalePoints] = useState<WorldVec3[]>(initial.scalePointsM ?? []);
   const [scalePointTarget, setScalePointTarget] = useState<0 | 1>(0);
   const [manualScaleFactor, setManualScaleFactor] = useState(false);
@@ -111,6 +118,7 @@ export function WorldCalibrationWorkspace({
   };
 
   const requestMove = (destination: Destination) => {
+    if (reconstructionLocked && destination !== "library" && destination !== "overview") return;
     if (readOnly) {
       moveTo(destination);
       return;
@@ -246,7 +254,7 @@ export function WorldCalibrationWorkspace({
     world,
     missions,
     account,
-    step,
+    step: activeStep,
     readOnly,
     params,
     baseline: initial,
@@ -314,6 +322,12 @@ export function WorldCalibrationWorkspace({
     },
     onBasemapStyleChange: (style: MissionBasemapStyle) => {
       if (!readOnly) setBasemapStyle(style);
+    },
+    onRetryReconstruction: () => {
+      if (!readOnly) persist(retryWorldReconstruction(world));
+    },
+    onCancelReconstruction: () => {
+      if (!readOnly) persist(cancelWorldReconstruction(world));
     },
   };
   const dialogProps = {

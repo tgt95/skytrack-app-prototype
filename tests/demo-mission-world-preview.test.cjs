@@ -58,7 +58,12 @@ test("3D mission thumbnails resolve workspace IDs and legacy GLB asset IDs", () 
 
 test("all bundled World preview assets are valid transparent RGBA PNG files", () => {
   const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-  for (const fileName of ["750-railroad-ave.png", "leeville-pike.png", "55-acres-uselton-rd.png"]) {
+  for (const fileName of [
+    "750-railroad-ave.png",
+    "leeville-pike.png",
+    "55-acres-uselton-rd.png",
+    "community-clubhouse-stonebridge-lebanon-tn.png",
+  ]) {
     const file = fs.readFileSync(path.join(previewDir, fileName));
     assert.deepEqual(file.subarray(0, pngSignature.length), pngSignature);
     // PNG IHDR color type byte at offset 25 must be 6 (RGBA) so bg-muted shows behind the terrain.

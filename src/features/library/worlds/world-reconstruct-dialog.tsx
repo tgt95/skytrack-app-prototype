@@ -4,7 +4,6 @@ import { Alert, AlertDescription } from "skytrack-ui/alert";
 import {
   Dialog,
   DialogBackdrop,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogPopup,
@@ -57,11 +56,11 @@ export function WorldReconstructDialog({
   };
   const submit = () => {
     if (!file || !name.trim()) {
-      setError("Add a capture file and World name to continue.");
+      setError("Add a capture and name this World to continue.");
       return;
     }
     if (lane === "video" && tooLong) {
-      setError("This video is longer than the 10 minute reconstruction limit.");
+      setError("Video exceeds the 10-minute limit. Upload a shorter clip.");
       return;
     }
     const id = `world-reconstruction-${crypto.randomUUID()}`;
@@ -75,7 +74,7 @@ export function WorldReconstructDialog({
       status: "running" as const,
       overallProgress: 0,
       stageLabel: stages[0] ?? "",
-      etaLabel: "About 8 minutes",
+      etaLabel: "~8 min left",
       stages: stages.map((label, index) => ({
         id: `stage-${index}`,
         label,
@@ -106,7 +105,7 @@ export function WorldReconstructDialog({
       return;
     }
     onClose();
-    onNavigate(`/worlds/${encodeURIComponent(id)}/reconstruct`);
+    onNavigate(`/worlds/${encodeURIComponent(id)}`);
   };
   return (
     <Dialog
@@ -119,18 +118,18 @@ export function WorldReconstructDialog({
         <DialogBackdrop />
         <DialogPopup className="sm:max-w-xl" aria-label="Reconstruct world">
           <DialogHeader>
-            <DialogTitle>Reconstruct world</DialogTitle>
-            <DialogDescription>Build a 3D World from video or image captures.</DialogDescription>
+            <DialogTitle>Reconstruct World</DialogTitle>
+            {/* <DialogDescription>Create a 3D World from flight video or overlapping images.</DialogDescription> */}
           </DialogHeader>
           {noEntitlement ? (
             <Alert variant="destructive">
-              <AlertDescription>Reconstruction is not included in the Community plan.</AlertDescription>
+              <AlertDescription>Cloud reconstruction isn&apos;t included in the Community plan.</AlertDescription>
             </Alert>
           ) : null}
           {signedOut ? (
             <Alert>
               <AlertDescription>
-                Sign in to reconstruct worlds in SkyTrack Cloud. Importing a 3D model works offline.
+                Sign in to reconstruct Worlds in SkyTrack Cloud. You can still import GLB models offline.
               </AlertDescription>
             </Alert>
           ) : null}
@@ -154,19 +153,21 @@ export function WorldReconstructDialog({
               <FieldControl
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                placeholder="Enter world name"
+                placeholder="Name this World"
               />
             </FieldRoot>
             <Dropzone
               accept={lane === "video" ? ".mp4,.mov,video/mp4,video/quicktime" : ".jpg,.jpeg,.png,image/jpeg,image/png"}
               multiple={lane === "images"}
               onFilesSelected={choose}
-              hint={lane === "video" ? "Drop MP4 or MOV video to upload" : "Drop JPG or PNG images to upload"}
+              hint={lane === "video" ? "Drop an MP4 or MOV video (up to 10 min)" : "Drop overlapping JPG or PNG images"}
               buttonLabel="Browse files"
             />
             {file ? (
               <p className="text-sm text-muted-foreground">
-                Selected: {lane === "images" ? `${frameCount ?? 0} files · ` : ""}
+                {lane === "images"
+                  ? `${frameCount ?? 0} ${(frameCount ?? 0) === 1 ? "image" : "images"} selected · `
+                  : ""}
                 {file.name} · {formatMegabytes(file.size)}
               </p>
             ) : null}

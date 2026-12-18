@@ -45,6 +45,7 @@ export function WorldRouteDestination({
         world={activeWorld}
         onSave={update}
         readOnly={readOnly}
+        autoTick={false}
         onNavigate={(mode) => (mode === "library" ? onBackToLibrary() : onNavigate(activeWorld.id, mode))}
       />
     );

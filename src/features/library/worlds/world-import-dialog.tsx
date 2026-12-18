@@ -262,11 +262,6 @@ export function WorldImportDialog({
                     </Attachment>
                   ) : null}
                 </div>
-                {busy ? (
-                  <p role="status" className="m-0 text-sm text-muted-foreground">
-                    Inspecting GLB…
-                  </p>
-                ) : null}
                 {error ? (
                   <Alert variant="destructive">
                     <WarningCircleIcon className="size-5 shrink-0" aria-hidden="true" />

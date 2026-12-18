@@ -13,6 +13,8 @@ import { WorldCalibrationInspector } from "./world-calibration-inspector";
 import { WorldCalibrationLeftRail } from "./world-calibration-left-rail";
 import { WorldEditorViewport } from "./world-editor-viewport";
 import { WorldCalibrationTopNavigation } from "./world-calibration-top-navigation";
+import { WorldReconstructionCanvas } from "./world-reconstruction-canvas";
+import { isWorldReconstructionLocked } from "./world-reconstruction-simulation";
 
 export function WorldCalibrationWorkbench({
   world,
@@ -66,6 +68,8 @@ export function WorldCalibrationWorkbench({
   onLayerChange,
   onApplyBasemap,
   onBasemapStyleChange,
+  onRetryReconstruction,
+  onCancelReconstruction,
 }: {
   world: WorkspaceWorldRecord;
   missions: WorldCalibrationInspectorProps["missions"];
@@ -118,7 +122,10 @@ export function WorldCalibrationWorkbench({
   onLayerChange: (layer: "visual" | "collision") => void;
   onApplyBasemap: (geo: { lat: number; lon: number } | null) => void;
   onBasemapStyleChange: (style: MissionBasemapStyle) => void;
+  onRetryReconstruction?: () => void;
+  onCancelReconstruction?: () => void;
 }) {
+  const reconstructionLocked = isWorldReconstructionLocked(world);
   const centerGroundRef = useRef<(() => Pick<WorldRevisionParams, "groundOffsetX" | "groundOffsetY"> | null) | null>(
     null,
   );
@@ -164,6 +171,7 @@ export function WorldCalibrationWorkbench({
       dirty={dirty}
       saving={saving}
       readOnly={readOnly}
+      reconstructionLocked={reconstructionLocked}
       onBackToWorlds={onBackToLibrary}
       onEditName={onEditName}
       onDeleteWorld={onDeleteWorld}
@@ -179,11 +187,12 @@ export function WorldCalibrationWorkbench({
       baseline={baseline}
       canUndo={!readOnly && history.past.length > 0}
       canRedo={!readOnly && history.future.length > 0}
+      calibrationDisabled={reconstructionLocked}
       onUndo={onUndo}
       onRedo={onRedo}
     />
   );
-  const viewportToolbar = (
+  const viewportToolbar = reconstructionLocked ? undefined : (
     <div className="pointer-events-auto absolute left-2.5 top-2.5 z-10">
       <Toolbar aria-label="World display layers">
         <ToolbarGroup aria-label="World layer">
@@ -215,27 +224,38 @@ export function WorldCalibrationWorkbench({
     >
       <h1 className="sr-only">{world.name}</h1>
       <div className="relative min-h-0 flex-1">
-        <WorldEditorViewport
-          world={world}
-          params={params}
-          mode={readOnly ? "detail" : "edit"}
-          step={step}
-          fillViewport
-          collision={layer === "collision"}
-          scalePoints={scalePoints}
-          appliedBasemapGeo={appliedBasemapGeo}
-          basemapStyle={basemapStyle}
-          onBasemapStyleChange={onBasemapStyleChange}
-          onGroundTransform={onGroundTransform}
-          centerGroundRef={centerGroundRef}
-          onSpawn={onSpawn}
-          onPickPoint={onPickPoint}
-        />
-        {scalePointTarget === 1 && step === "scale" && scalePoints.length === 1 ? (
-          <div className="absolute bottom-7 right-28 rounded-(--radius) border border-primary bg-background px-3 py-2 text-xs">
-            Pick Point B
-          </div>
-        ) : null}
+        {reconstructionLocked ? (
+          <WorldReconstructionCanvas
+            world={world}
+            readOnly={readOnly}
+            onRetry={onRetryReconstruction ?? (() => {})}
+            onCancel={onCancelReconstruction ?? (() => {})}
+          />
+        ) : (
+          <>
+            <WorldEditorViewport
+              world={world}
+              params={params}
+              mode={readOnly ? "detail" : "edit"}
+              step={step}
+              fillViewport
+              collision={layer === "collision"}
+              scalePoints={scalePoints}
+              appliedBasemapGeo={appliedBasemapGeo}
+              basemapStyle={basemapStyle}
+              onBasemapStyleChange={onBasemapStyleChange}
+              onGroundTransform={onGroundTransform}
+              centerGroundRef={centerGroundRef}
+              onSpawn={onSpawn}
+              onPickPoint={onPickPoint}
+            />
+            {scalePointTarget === 1 && step === "scale" && scalePoints.length === 1 ? (
+              <div className="absolute bottom-7 right-28 rounded-(--radius) border border-primary bg-background px-3 py-2 text-xs">
+                Pick Point B
+              </div>
+            ) : null}
+          </>
+        )}
       </div>
     </section>
   );

@@ -66,7 +66,7 @@ export function WorldThumbnail({
       )}
       {status ? (
         <Badge
-          className="pointer-events-none absolute top-2 left-2 z-10"
+          className="pointer-events-none absolute top-2 left-2 z-10 rounded-(--radius)"
           count={status.label}
           status={status.severity}
           variant="subtle"

@@ -182,7 +182,6 @@ function isWorldRevision(value: unknown): value is WorldRevision {
 
 function isReconstructionJob(value: unknown): value is WorldReconstructionJob {
   if (!isRecord(value) || !Array.isArray(value.stages)) return false;
-  const stageStatuses = ["complete", "running", "pending", "failed"];
   return (
     typeof value.jobId === "string" &&
     (value.sourceType === "video" || value.sourceType === "images") &&
@@ -200,10 +199,11 @@ function isReconstructionJob(value: unknown): value is WorldReconstructionJob {
         typeof stage.id === "string" &&
         typeof stage.label === "string" &&
         typeof stage.progress === "number" &&
-        stageStatuses.includes(stage.status as string),
+        ["complete", "running", "pending", "failed"].includes(stage.status as string),
     ) &&
     (value.errorMessage === undefined || typeof value.errorMessage === "string") &&
-    (value.retryCount === undefined || typeof value.retryCount === "number")
+    (value.retryCount === undefined || typeof value.retryCount === "number") &&
+    (value.endless === undefined || typeof value.endless === "boolean")
   );
 }
 

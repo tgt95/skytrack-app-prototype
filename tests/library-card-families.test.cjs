@@ -274,4 +274,17 @@ test("WorldThumbnail renders on bg-muted surface with hover:bg-muted", () => {
   assert.match(markup, /\bbg-muted\b/);
   assert.match(markup, /\bhover:bg-muted\b/);
   assert.match(markup, /data-testid="ms-lib-world-thumbnail-bundled-world-750-railroad-ave"/);
+
+  const reconstructingMarkup = renderToStaticMarkup(
+    React.createElement(WorldThumbnail, {
+      worldName: "Stonebridge Clubhouse · Reconstructing",
+      status: { label: "Reconstructing", severity: "info", tip: "Reconstructing 3D world from media" },
+      onPreview: () => {},
+    }),
+  );
+  assert.match(reconstructingMarkup, /data-testid="ms-lib-world-status"/);
+  assert.match(reconstructingMarkup, /\bbg-info-subtle\b/);
+  assert.match(reconstructingMarkup, /\btext-info\b/);
+  assert.match(reconstructingMarkup, /\babsolute top-2 left-2\b/);
+  assert.match(reconstructingMarkup, />Reconstructing</);
 });

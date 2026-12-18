@@ -23,7 +23,26 @@ Module._load = function (request, ...args) {
     };
   }
   if (request.endsWith(".svg")) return "logo.svg";
-  if (request === "@/shared/dev-scenario-state") return { useDevRouteScenarioEnabled: () => false };
+  if (request.endsWith(".svg?raw")) return '<svg viewBox="0 0 10 10"></svg>';
+  if (request === "@/shared/dev-scenario-state") {
+    return {
+      DEV_SCENARIO_IDS: {
+        restartToUpdate: "restart-to-update",
+        restartToUpdateMajor: "restart-to-update-major",
+        cloudSimAccessNotGranted: "cloud-sim-access-not-granted",
+        partnershipBranding: "partnership-branding",
+        libraryEmptyState: "library-empty-state",
+        libraryDefaultThumbnail: "library-default-thumbnail",
+        dronesNoSearchResults: "drones-no-search-results",
+        recentNoFilterResults: "recent-no-filter-results",
+        templatesNoSearchResults: "templates-no-search-results",
+        worldsNoSearchResults: "worlds-no-search-results",
+        aiModelsNoCategoryResults: "ai-models-no-category-results",
+        worldReconstructEndless: "world-reconstruct-endless",
+      },
+      useDevRouteScenarioEnabled: () => false,
+    };
+  }
   if (request === "skytrack-ui/input") {
     return {
       Input: ({ startAdornment, endAdornment, ...props }) =>
@@ -84,9 +103,36 @@ Module._load = function (request, ...args) {
   }
   if (request === "skytrack-ui/split-button") {
     return {
-      SplitButton: Fragment,
+      SplitButton: ({ children, disabled }) =>
+        React.createElement(
+          "div",
+          { "data-slot": "split-button", "data-disabled": disabled ? "true" : undefined },
+          children,
+        ),
       SplitButtonAction: ({ children, ...props }) => React.createElement("button", props, children),
       SplitButtonTrigger: (props) => React.createElement("button", props),
+    };
+  }
+  if (request === "skytrack-ui/progress-indicator") {
+    return {
+      ProgressStepIndicator: ({ steps }) =>
+        React.createElement(
+          "ol",
+          { "data-slot": "progress-indicator" },
+          steps.map((s) => React.createElement("li", { key: s.label, "data-step-status": s.status }, s.label)),
+        ),
+    };
+  }
+  if (request === "skytrack-ui/alert-dialog") {
+    return {
+      AlertDialog: ({ open, children }) => (open ? React.createElement("div", null, children) : null),
+      AlertDialogBackdrop: () => null,
+      AlertDialogDescription: ({ children }) => React.createElement("p", null, children),
+      AlertDialogFooter: ({ children }) => React.createElement("footer", null, children),
+      AlertDialogHeader: ({ children }) => React.createElement("header", null, children),
+      AlertDialogPopup: ({ children, ...props }) => React.createElement("section", props, children),
+      AlertDialogPortal: Fragment,
+      AlertDialogTitle: ({ children }) => React.createElement("h2", null, children),
     };
   }
   if (request === "skytrack-ui/tabs") {
@@ -222,6 +268,13 @@ const {
 const { CompassDial } = require("../src/ui/components/compass-dial.tsx");
 const { WorldEditorViewportOverlays } = require("../src/features/library/worlds/world-editor-viewport-overlays.tsx");
 const { WorldSyncDialog } = require("../src/features/library/worlds/world-sync-dialog.tsx");
+const { WorldReconstructionCanvas } = require("../src/features/library/worlds/world-reconstruction-canvas.tsx");
+const {
+  advanceWorldReconstruction,
+  cancelWorldReconstruction,
+  isWorldReconstructionLocked,
+  retryWorldReconstruction,
+} = require("../src/features/library/worlds/world-reconstruction-simulation.ts");
 
 test("WorldStatusBadge renders Ready, Failed, and Reconstructing states", () => {
   const ready = renderToStaticMarkup(React.createElement(WorldStatusBadge, { status: "Registered" }));
@@ -232,7 +285,7 @@ test("WorldStatusBadge renders Ready, Failed, and Reconstructing states", () => 
     React.createElement(WorldStatusBadge, { status: "Draft", reconstructionJobStatus: "running" }),
   );
   assert.match(reconstructing, />Reconstructing</);
-  assert.match(reconstructing, /data-status="processing"/);
+  assert.match(reconstructing, /data-status="info"/);
 
   const failed = renderToStaticMarkup(
     React.createElement(WorldStatusBadge, { status: "Draft", reconstructionJobStatus: "failed" }),
@@ -774,4 +827,178 @@ test("WorldCalibrationTopNavigation and WorldSyncDialog unify workspace sync UX"
   assert.match(overlaysMarkup, /data-testid="world-compass-dial"/);
   assert.match(overlaysMarkup, /data-testid="world-viewport-scale"/);
   assert.match(overlaysMarkup, />2 m</);
+});
+
+test("World details reconstruction canvas, status locking, and simulation transitions match World statuses", () => {
+  const reconstructingWorld = {
+    id: "world-reconstruction-1",
+    workspaceId: "ws-1",
+    name: "Leeville Pike",
+    location: "",
+    status: "Draft",
+    sourceType: "none",
+    sourceMissionId: "",
+    sourceMissionLabel: "",
+    sourceFlightReference: "",
+    reconstructionReference: "Cloud reconstruction",
+    note: "",
+    lane: "video",
+    syncStatus: "syncing",
+    reconstructionJob: {
+      jobId: "world-reconstruction-1",
+      sourceType: "video",
+      fileName: "leeville_capture.mp4",
+      fileSizeBytes: 120 * 1024 * 1024,
+      durationLabel: "06:42",
+      status: "running",
+      overallProgress: 20,
+      stageLabel: "Aligning images",
+      etaLabel: "About 2 minutes",
+      stages: [
+        { id: "stage-0", label: "Preparing captures", progress: 100, status: "complete" },
+        { id: "stage-1", label: "Aligning images", progress: 0, status: "running" },
+        { id: "stage-2", label: "Building geometry", progress: 0, status: "pending" },
+        { id: "stage-3", label: "Generating textures", progress: 0, status: "pending" },
+        { id: "stage-4", label: "Packaging World", progress: 0, status: "pending" },
+      ],
+    },
+  };
+  assert.equal(isWorldReconstructionLocked(reconstructingWorld), true);
+
+  const runningCanvas = renderToStaticMarkup(
+    React.createElement(WorldReconstructionCanvas, {
+      world: reconstructingWorld,
+      onRetry: () => {},
+      onCancel: () => {},
+    }),
+  );
+  assert.match(runningCanvas, /data-testid="world-reconstruction-canvas"/);
+  assert.match(runningCanvas, /data-testid="world-reconstruction-loader"/);
+  assert.match(runningCanvas, /data-status="running"/);
+  assert.match(runningCanvas, /Reconstructing 3D World…/);
+  assert.match(runningCanvas, /20% · Aligning images/);
+  assert.match(runningCanvas, /data-testid="world-reconstruction-cancel"/);
+
+  const baseParams = {
+    groundOffsetZ: 0,
+    groundTiltDeg: 0,
+    spawnM: { x: 0, y: 0, z: 0 },
+    spawnHasCollision: false,
+    scale: 1,
+    bboxM: { x: 1, y: 1, z: 1 },
+    flatGroundCollisionOnly: false,
+  };
+  const overviewMarkup = renderToStaticMarkup(
+    React.createElement(WorldCalibrationOverviewPanel, {
+      step: "overview",
+      world: reconstructingWorld,
+      params: baseParams,
+      baseline: baseParams,
+      revisions: [],
+      missions: [],
+      collision: false,
+      scalePoints: [],
+      scalePointTarget: 0,
+      realDistance: 10,
+      manualScaleFactor: false,
+      onChange: () => {},
+      onStep: () => {},
+      onPickScalePoint: () => {},
+      onRealDistanceChange: () => {},
+      onManualScaleFactorChange: () => {},
+      onOpenRevision: () => {},
+      onCopyPath: () => {},
+      onOpenFolder: () => {},
+      onSave: () => {},
+      onResetScale: () => {},
+      dirty: false,
+      saved: false,
+      saving: false,
+      saveError: "",
+    }),
+  );
+  assert.match(overviewMarkup, />Reconstruct</);
+  assert.match(overviewMarkup, />Reconstructing</);
+  assert.match(overviewMarkup, />Not set</);
+  assert.doesNotMatch(overviewMarkup, /Shared status/);
+  assert.doesNotMatch(overviewMarkup, /data-testid="world-shared-status"/);
+  assert.doesNotMatch(overviewMarkup, /Local path/);
+  assert.doesNotMatch(overviewMarkup, /data-testid="world-open-folder"/);
+
+  const railMarkup = renderToStaticMarkup(
+    React.createElement(WorldCalibrationLeftRail, {
+      step: "overview",
+      params: baseParams,
+      baseline: baseParams,
+      canUndo: false,
+      canRedo: false,
+      calibrationDisabled: true,
+      onUndo: () => {},
+      onRedo: () => {},
+    }),
+  );
+  assert.match(railMarkup, /<button[^>]*disabled=""[^>]*data-testid="world-step-ground"/);
+  assert.match(railMarkup, /<button[^>]*disabled=""[^>]*data-testid="world-step-location"/);
+
+  const topNavMarkup = renderToStaticMarkup(
+    React.createElement(WorldCalibrationTopNavigation, {
+      world: reconstructingWorld,
+      dirty: false,
+      saving: false,
+      reconstructionLocked: true,
+      onBackToWorlds: () => {},
+      onEditName: () => {},
+      onDeleteWorld: () => {},
+      onExportModel: () => {},
+      onExportSdf: () => {},
+      onSync: () => {},
+    }),
+  );
+  assert.match(topNavMarkup, /data-slot="split-button"[^>]*data-disabled="true"/);
+  assert.match(
+    topNavMarkup,
+    /disabled=""[^>]*data-testid="world-topbar-sync"|data-testid="world-topbar-sync"[^>]*disabled/,
+  );
+
+  let progressed = reconstructingWorld;
+  for (let i = 0; i < 8; i += 1) progressed = advanceWorldReconstruction(progressed, false);
+  assert.equal(progressed.status, "Registered");
+  assert.equal(progressed.reconstructionJob.status, "ready");
+  assert.equal(isWorldReconstructionLocked(progressed), false);
+
+  const failed = advanceWorldReconstruction(
+    {
+      ...reconstructingWorld,
+      reconstructionJob: { ...reconstructingWorld.reconstructionJob, overallProgress: 50 },
+    },
+    true,
+  );
+  assert.equal(failed.reconstructionJob.status, "failed");
+  assert.equal(isWorldReconstructionLocked(failed), true);
+  const failedCanvas = renderToStaticMarkup(
+    React.createElement(WorldReconstructionCanvas, {
+      world: failed,
+      onRetry: () => {},
+      onCancel: () => {},
+    }),
+  );
+  assert.match(failedCanvas, /data-status="failed"/);
+  assert.match(failedCanvas, /data-testid="world-reconstruction-retry"/);
+
+  const retried = retryWorldReconstruction(failed);
+  assert.equal(retried.reconstructionJob.status, "running");
+  assert.equal(retried.reconstructionJob.overallProgress, 0);
+
+  const cancelled = cancelWorldReconstruction(retried);
+  assert.equal(cancelled.reconstructionJob.status, "failed");
+
+  const { GLOBAL_DEV_SCENARIOS, getRouteDevScenarios } = require("../src/features/dev-tools/scenario-registry.ts");
+  assert.ok(
+    GLOBAL_DEV_SCENARIOS.some(
+      (scenario) => scenario.id === "world-reconstruct-endless" && scenario.showInCurrentRoute === true,
+    ),
+  );
+  assert.ok(
+    getRouteDevScenarios("library.worlds.detail").some((scenario) => scenario.id === "world-reconstruct-failed"),
+  );
 });

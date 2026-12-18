@@ -22,6 +22,7 @@ import { formatWorldBytes } from "@/shared/file-size";
 import { getNameInitials } from "@/shared/name-initials";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import { WorldStatusBadge } from "./world-status-badge";
+import { isWorldReconstructionLocked } from "./world-reconstruction-simulation";
 
 const TOTAL_WEIGHT_BARS = 3;
 
@@ -97,6 +98,14 @@ export function WorldCalibrationOverviewPanel({
   };
   const sourcePath = `~/SkyTrack/worlds/${world.worldCode ?? world.id}/original/${world.glbFileName ?? "world.glb"}`;
   const sourceName = world.glbFileName ?? world.reconstructionJob?.fileName ?? "World asset";
+  const reconstructionLocked = isWorldReconstructionLocked(world);
+  const sizeBytes = world.glbFileSize ?? world.metrics?.fileSizeBytes;
+  const sourceLabel =
+    world.reconstructionJob || world.lane === "video" || world.lane === "images" || world.reconstructionReference !== ""
+      ? "Reconstruct"
+      : world.sourceType === "none"
+        ? "Import"
+        : world.sourceType;
   const isLocal = world.syncStatus !== "synced";
   const isSelfOwner =
     !world.ownerName || world.ownerName === "You" || (Boolean(currentUserName) && world.ownerName === currentUserName);
@@ -174,7 +183,10 @@ export function WorldCalibrationOverviewPanel({
               </span>
             }
           />
-          <InfoRow label="Size" value={formatWorldBytes(world.glbFileSize ?? world.metrics?.fileSizeBytes ?? 0)} />
+          <InfoRow
+            label="Size"
+            value={sizeBytes != null ? formatWorldBytes(sizeBytes) : reconstructionLocked ? "—" : formatWorldBytes(0)}
+          />
           <InfoRow label="Weight" value={<WorldWeightIndicator weight={world.weight ?? "light"} />} />
           <InfoRow label="Created" value={formatCreated(world.createdAt)} />
           <InfoRow
@@ -188,79 +200,95 @@ export function WorldCalibrationOverviewPanel({
               </span>
             }
           />
-          <InfoRow label="Source" value={world.sourceType === "none" ? "Import" : world.sourceType} />
+          <InfoRow label="Source" value={sourceLabel} />
           <InfoRow
             label="Status"
             value={<WorldStatusBadge status={world.status} reconstructionJobStatus={world.reconstructionJob?.status} />}
           />
-          <InfoRow
-            label="Shared status"
-            className="col-span-2"
-            value={
-              <span className="inline-flex min-w-0 items-center gap-2" data-testid="world-shared-status">
-                {world.sharedToWorkspace ? (
-                  <>
-                    <GlobeHemisphereWestIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-                    <span>Shared to workspace</span>
-                  </>
-                ) : (
-                  <>
-                    <LockIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-                    <span>Not shared to workspace</span>
-                  </>
-                )}
-              </span>
-            }
-          />
-          <InfoRow
-            label="Local path"
-            className="col-span-2"
-            value={
-              <span className="flex min-w-0 items-center gap-2">
-                <div className="min-w-0 flex-1 truncate">{sourcePath}</div>
-                <SkyTooltip>
-                  <Button
-                    size="icon-sm"
-                    variant="outline"
-                    onClick={onCopyPath}
-                    aria-label="Copy local path"
-                    title="Copy local path"
-                    data-testid="world-copy-path"
-                  >
-                    <CopyIcon aria-hidden="true" />
-                  </Button>
-                </SkyTooltip>
-                <SkyTooltip>
-                  <Button
-                    size="icon-sm"
-                    variant="outline"
-                    onClick={onOpenFolder}
-                    aria-label="Show in Finder"
-                    title="Show in Finder"
-                    data-testid="world-open-folder"
-                  >
-                    <FolderOpenIcon aria-hidden="true" />
-                  </Button>
-                </SkyTooltip>
-              </span>
-            }
-          />
+          {!reconstructionLocked ? (
+            <>
+              <InfoRow
+                label="Shared status"
+                className="col-span-2"
+                value={
+                  <span className="inline-flex min-w-0 items-center gap-2" data-testid="world-shared-status">
+                    {world.sharedToWorkspace ? (
+                      <>
+                        <GlobeHemisphereWestIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                        <span>Shared to workspace</span>
+                      </>
+                    ) : (
+                      <>
+                        <LockIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                        <span>Not shared to workspace</span>
+                      </>
+                    )}
+                  </span>
+                }
+              />
+              <InfoRow
+                label="Local path"
+                className="col-span-2"
+                value={
+                  <span className="flex min-w-0 items-center gap-2">
+                    <div className="min-w-0 flex-1 truncate">{sourcePath}</div>
+                    <SkyTooltip>
+                      <Button
+                        size="icon-sm"
+                        variant="outline"
+                        onClick={onCopyPath}
+                        aria-label="Copy local path"
+                        title="Copy local path"
+                        data-testid="world-copy-path"
+                      >
+                        <CopyIcon aria-hidden="true" />
+                      </Button>
+                    </SkyTooltip>
+                    <SkyTooltip>
+                      <Button
+                        size="icon-sm"
+                        variant="outline"
+                        onClick={onOpenFolder}
+                        aria-label="Show in Finder"
+                        title="Show in Finder"
+                        data-testid="world-open-folder"
+                      >
+                        <FolderOpenIcon aria-hidden="true" />
+                      </Button>
+                    </SkyTooltip>
+                  </span>
+                }
+              />
+            </>
+          ) : null}
         </dl>
       </InspectorGroup>
       <InspectorGroup title="Location" action={<Badge count="ENU · Heading 0°" variant="outline" />}>
         <div className="grid min-w-0 grid-cols-2 gap-x-6 gap-y-3">
           <InfoRow
             label="Origin"
-            value={params.geo ? `${geo.lat.toFixed(4)}, ${geo.lon.toFixed(4)} · ${geo.altM.toFixed(1)} m` : "Not set"}
+            value={
+              reconstructionLocked || !params.geo
+                ? "Not set"
+                : `${geo.lat.toFixed(4)}, ${geo.lon.toFixed(4)} · ${geo.altM.toFixed(1)} m`
+            }
           />
-          <InfoRow label="North" value={`${geo.northDeg.toFixed(0)}°`} />
+          <InfoRow label="North" value={reconstructionLocked ? "Not set" : `${geo.northDeg.toFixed(0)}°`} />
           <InfoRow
             label="Scale"
-            value={`${params.scale.toFixed(2)}× (${scaled.x.toFixed(1)} × ${scaled.y.toFixed(1)} × ${scaled.z.toFixed(1)} m)`}
+            value={
+              reconstructionLocked
+                ? "Not set"
+                : `${params.scale.toFixed(2)}× (${scaled.x.toFixed(1)} × ${scaled.y.toFixed(1)} × ${scaled.z.toFixed(1)} m)`
+            }
           />
           <InfoRow
             label="Take off"
-            value={`(${params.spawnM.x.toFixed(1)}, ${params.spawnM.y.toFixed(1)}, ${params.spawnM.z.toFixed(1)}) m`}
+            value={
+              reconstructionLocked
+                ? "Not set"
+                : `(${params.spawnM.x.toFixed(1)}, ${params.spawnM.y.toFixed(1)}, ${params.spawnM.z.toFixed(1)}) m`
+            }
           />
         </div>
       </InspectorGroup>

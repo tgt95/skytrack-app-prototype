@@ -22,6 +22,14 @@
       "location": "Shelbyville, TN",
       "fileName": "55_acres_uselton_rd_shelbyville_tn_real_estate.glb",
       "fileSize": 36325844
+    },
+    {
+      "id": "bundled-world-community-clubhouse-stonebridge-lebanon-tn",
+      "name": "Community Clubhouse Stonebridge Lebanon TN",
+      "location": "Lebanon, TN",
+      "fileName": "community_clubhouse__stonebridge_lebanon_tn.glb",
+      "fileSize": 88609608,
+      "weight": "medium"
     }
   ]
 }

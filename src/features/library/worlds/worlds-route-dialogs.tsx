@@ -13,6 +13,7 @@ import type { WorkspaceWorldRecord } from "@/features/library/database/workspace
 import type { WorldRouteView } from "@/features/library/router";
 import { WorldImportDialog } from "./world-import-dialog";
 import { WorldReconstructDialog } from "./world-reconstruct-dialog";
+import { cancelWorldReconstruction } from "./world-reconstruction-simulation";
 
 export function WorldsRouteDialogs({
   workspaceId,
@@ -50,7 +51,7 @@ export function WorldsRouteDialogs({
         workspaceId={workspaceId}
         persistWorld={persistWorld}
         onClose={() => onReconstructOpenChange(false)}
-        onNavigate={(path) => onNavigate(path.split("/")[2] ?? "", "reconstruct")}
+        onNavigate={(path) => onNavigate(path.split("/")[2] ?? "", "detail")}
       />
       <AlertDialog
         open={cancelWorld !== null}
@@ -72,15 +73,7 @@ export function WorldsRouteDialogs({
               <Button
                 variant="destructive"
                 onClick={() => {
-                  if (cancelWorld?.reconstructionJob)
-                    updateWorld({
-                      ...cancelWorld,
-                      reconstructionJob: {
-                        ...cancelWorld.reconstructionJob,
-                        status: "failed",
-                        errorMessage: "Reconstruction cancelled.",
-                      },
-                    });
+                  if (cancelWorld?.reconstructionJob) updateWorld(cancelWorldReconstruction(cancelWorld));
                   onCancelWorldChange(null);
                 }}
               >

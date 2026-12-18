@@ -12,6 +12,7 @@ export const DEV_SCENARIO_IDS = {
   templatesNoSearchResults: "templates-no-search-results",
   worldsNoSearchResults: "worlds-no-search-results",
   aiModelsNoCategoryResults: "ai-models-no-category-results",
+  worldReconstructEndless: "world-reconstruct-endless",
 } as const;
 
 export const DEV_SCENARIO_TOOL_ENABLED = import.meta.env.DEV || import.meta.env.BASE_URL !== "/";

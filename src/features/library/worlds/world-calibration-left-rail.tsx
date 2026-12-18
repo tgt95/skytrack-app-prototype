@@ -29,6 +29,7 @@ export function WorldCalibrationLeftRail({
   baseline,
   canUndo,
   canRedo,
+  calibrationDisabled = false,
   onUndo,
   onRedo,
 }: {
@@ -37,10 +38,11 @@ export function WorldCalibrationLeftRail({
   baseline: WorldRevisionParams;
   canUndo: boolean;
   canRedo: boolean;
+  calibrationDisabled?: boolean;
   onUndo: () => void;
   onRedo: () => void;
 }) {
-  const showHistory = step !== "overview" && (canUndo || canRedo);
+  const showHistory = !calibrationDisabled && step !== "overview" && (canUndo || canRedo);
 
   return (
     <WorkbenchLeftRail className="justify-between gap-3">
@@ -52,11 +54,13 @@ export function WorldCalibrationLeftRail({
           className="ms-world-steps data-[orientation=vertical]:h-auto flex w-full flex-col items-stretch gap-0.5 rounded-none border-0 bg-transparent p-0"
         >
           {RAIL.map(({ id, label, icon: Icon }) => {
-            const stepDirty = isWorldCalibrationStepDirty(id, params, baseline);
+            const stepDirty = !calibrationDisabled && isWorldCalibrationStepDirty(id, params, baseline);
+            const disabled = Boolean(calibrationDisabled && id !== "overview");
             return (
               <TabsTab
                 key={id}
                 value={id}
+                disabled={disabled}
                 aria-label={`${label}${stepDirty ? ", unsaved changes" : ""}`}
                 data-testid={`world-step-${id}`}
                 className="relative h-auto min-h-[58px] w-full flex-none flex-col gap-0.5 rounded-none px-0.5 py-1.5 text-xs"

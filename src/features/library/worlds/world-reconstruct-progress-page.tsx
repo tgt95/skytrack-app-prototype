@@ -16,93 +16,39 @@ import { Progress, ProgressIndicator, ProgressTrack } from "skytrack-ui/progress
 import { ProgressStepIndicator } from "skytrack-ui/progress-indicator";
 import { Badge } from "skytrack-ui/badge";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
-import { resolveWorldDetails } from "@/features/library/database/world-management-store";
-import { useDevRouteScenarioEnabled } from "@/shared/dev-scenario-state";
+import { DEV_SCENARIO_IDS, useDevRouteScenarioEnabled, useDevScenarioEnabled } from "@/shared/dev-scenario-state";
 import { formatMegabytes } from "@/shared/file-size";
+import {
+  advanceWorldReconstruction,
+  cancelWorldReconstruction,
+  retryWorldReconstruction,
+} from "./world-reconstruction-simulation";
 
 export function WorldReconstructProgressPage({
   world,
   onSave,
   readOnly = false,
+  autoTick = true,
   onNavigate,
 }: {
   world: WorkspaceWorldRecord;
   onSave: (world: WorkspaceWorldRecord) => boolean;
   readOnly?: boolean;
+  autoTick?: boolean;
   onNavigate: (mode: "library" | "edit" | "reconstruct") => void;
 }) {
   const [confirmCancel, setConfirmCancel] = useState(false);
   const failScenario = useDevRouteScenarioEnabled("world-reconstruct-failed");
+  const endlessScenario = useDevScenarioEnabled(DEV_SCENARIO_IDS.worldReconstructEndless);
   const job = world.reconstructionJob;
   const progress = job?.overallProgress ?? 0;
   useEffect(() => {
-    if (readOnly || !job || job.status !== "running") return;
+    if (!autoTick || endlessScenario || job?.endless || readOnly || !job || job.status !== "running") return;
     const timer = window.setInterval(() => {
-      const next = Math.min(100, (job.overallProgress ?? 0) + 10);
-      const active = Math.min(4, Math.floor(next / 20));
-      const failed = failScenario && next >= 60;
-      const status = failed ? ("failed" as const) : next >= 100 ? ("ready" as const) : ("running" as const);
-      const stages = job.stages.map((stage, index) => ({
-        ...stage,
-        progress: index < active ? 100 : index === active ? (next % 20) * 5 : 0,
-        status:
-          failed && index === active
-            ? ("failed" as const)
-            : index < active
-              ? ("complete" as const)
-              : index === active
-                ? ("running" as const)
-                : ("pending" as const),
-      }));
-      const updated = resolveWorldDetails({
-        ...world,
-        status: status === "ready" ? "Registered" : "Draft",
-        syncStatus: status === "ready" ? "local" : world.syncStatus,
-        worldCode: status === "ready" ? world.worldCode : undefined,
-        metrics: status === "ready" ? world.metrics : undefined,
-        revisions: status === "ready" ? world.revisions : undefined,
-        activeRevision: status === "ready" ? 1 : undefined,
-        reconstructionJob: {
-          ...job,
-          status,
-          overallProgress: failed ? next : next,
-          stageLabel: failed
-            ? "Reconstruction failed"
-            : next >= 100
-              ? "World ready"
-              : (job.stages[active]?.label ?? "Packaging World"),
-          etaLabel: next >= 100 || failed ? "Complete" : "About 2 minutes",
-          stages,
-          errorMessage: failed ? "The source captures could not be aligned." : undefined,
-        },
-        updatedAt: new Date().toISOString(),
-      });
-      if (status === "ready") {
-        updated.worldCode = `wld_${world.id.slice(-6).toUpperCase()}`;
-        updated.revisions = updated.revisions?.length
-          ? updated.revisions
-          : [
-              {
-                revision: 1,
-                savedAt: new Date().toISOString(),
-                savedBy: "You",
-                summary: "Initial reconstruction",
-                params: {
-                  groundOffsetZ: 0,
-                  groundTiltDeg: 0,
-                  spawnM: { x: 0, y: 0, z: 0 },
-                  spawnHasCollision: false,
-                  scale: 1,
-                  bboxM: { x: 1, y: 1, z: 1 },
-                  flatGroundCollisionOnly: false,
-                },
-              },
-            ];
-      }
-      onSave(updated);
+      onSave(advanceWorldReconstruction(world, failScenario));
     }, 1200);
     return () => window.clearInterval(timer);
-  }, [job, world, failScenario, onSave, readOnly]);
+  }, [autoTick, endlessScenario, job, world, failScenario, onSave, readOnly]);
   if (!job)
     return (
       <section className="p-6">
@@ -113,14 +59,7 @@ export function WorldReconstructProgressPage({
       </section>
     );
   const cancel = () => {
-    onSave({
-      ...world,
-      reconstructionJob: {
-        ...job,
-        status: "failed",
-        errorMessage: "Reconstruction cancelled.",
-      },
-    });
+    onSave(cancelWorldReconstruction(world));
     setConfirmCancel(false);
     onNavigate("library");
   };
@@ -136,7 +75,7 @@ export function WorldReconstructProgressPage({
             <Badge className="rounded-(--radius)" count={job.sourceType} variant="subtle" size="sm" />
             <Badge
               count={job.status}
-              status={job.status === "failed" ? "error" : job.status === "running" ? "processing" : "success"}
+              status={job.status === "failed" ? "error" : job.status === "running" ? "info" : "success"}
               size="sm"
               className="rounded-(--radius)"
             />
@@ -147,27 +86,7 @@ export function WorldReconstructProgressPage({
           {!readOnly && job.status === "ready" ? (
             <Button onClick={() => onNavigate("edit")}>Open World Editing</Button>
           ) : !readOnly && job.status === "failed" ? (
-            <Button
-              onClick={() =>
-                onSave({
-                  ...world,
-                  reconstructionJob: {
-                    ...job,
-                    status: "running",
-                    overallProgress: 0,
-                    errorMessage: undefined,
-                    retryCount: (job.retryCount ?? 0) + 1,
-                    stages: job.stages.map((stage, index) => ({
-                      ...stage,
-                      progress: 0,
-                      status: index === 0 ? "running" : "pending",
-                    })),
-                  },
-                })
-              }
-            >
-              Retry
-            </Button>
+            <Button onClick={() => onSave(retryWorldReconstruction(world))}>Retry</Button>
           ) : !readOnly ? (
             <Button variant="outline" onClick={() => setConfirmCancel(true)}>
               Cancel reconstruction

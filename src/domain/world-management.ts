@@ -95,6 +95,7 @@ export type WorldReconstructionJob = {
   stages: { id: string; label: string; progress: number; status: WorldReconstructionStageStatus }[];
   errorMessage?: string;
   retryCount?: number;
+  endless?: boolean;
 };
 export type WorldReportUsage = { id: string; title: string; revision: number };
 

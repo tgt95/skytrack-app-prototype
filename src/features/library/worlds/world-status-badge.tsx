@@ -5,7 +5,7 @@ import { SkyTooltip } from "@/ui/components/sky-tooltip";
 
 export type WorldStatusPresentation = {
   label: string;
-  severity: "processing" | "error" | "success" | "warning";
+  severity: "info" | "error" | "success" | "warning" | "processing";
   tip: string;
 };
 
@@ -14,7 +14,7 @@ export function resolveWorldStatus(
   reconstructionJobStatus?: WorldReconstructionJob["status"],
 ): WorldStatusPresentation | null {
   if (reconstructionJobStatus === "running") {
-    return { label: "Reconstructing", severity: "processing", tip: "Reconstructing 3D world from media" };
+    return { label: "Reconstructing", severity: "info", tip: "Reconstructing 3D world from media" };
   }
   if (reconstructionJobStatus === "failed") {
     return { label: "Failed", severity: "error", tip: "World reconstruction failed" };

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowCircleUpIcon, InfoIcon } from "@phosphor-icons/react";
 import { Separator } from "skytrack-ui/separator";
 import { Button } from "skytrack-ui/button";
@@ -29,6 +29,7 @@ import { resolveWorldStatus } from "./world-status-badge";
 import { WorldsEmptyState } from "./worlds-empty-state";
 import { DEV_SCENARIO_IDS, useDevRouteScenarioEnabled, useDevScenarioEnabled } from "@/shared/dev-scenario-state";
 import { loadWorldGlbAssetBlob } from "@/features/library/database/world-glb-assets";
+import { advanceWorldReconstruction, retryWorldReconstruction } from "./world-reconstruction-simulation";
 
 type Navigate = (section: "worlds", projectId: null, droneEditor?: undefined, worldView?: WorldRouteView) => void;
 export function WorldsRoutePage({
@@ -73,6 +74,8 @@ export function WorldsRoutePage({
   const libraryWorldsEmpty = libraryEmptyStateEnabled && !noSearchResultsScenario;
   const effectiveQuery = noSearchResultsScenario ? "No matching worlds" : query;
   const badSpawn = useDevRouteScenarioEnabled("world-edit-bad-spawn");
+  const failReconstruction = useDevRouteScenarioEnabled("world-reconstruct-failed");
+  const endlessReconstruction = useDevScenarioEnabled(DEV_SCENARIO_IDS.worldReconstructEndless);
   const sharedWorlds = libraryWorldsEmpty ? [] : worldsForLibraryTab(worlds, "shared");
   const activeWorld = worldView ? (worlds.find((world) => world.id === worldView.worldId) ?? null) : null;
   const missionUses = activeWorld
@@ -104,6 +107,22 @@ export function WorldsRoutePage({
     } as WorldRouteView);
   const update = (world: WorkspaceWorldRecord) =>
     persistWorld({ ...world, updatedAt: new Date().toISOString() }, "edit");
+  const running = worlds.filter((world) => world.reconstructionJob?.status === "running");
+  const ticking = running.filter((world) => !world.reconstructionJob?.endless);
+  const hasTicking = ticking.length > 0;
+  const simulationRef = useRef({ running: ticking, failReconstruction, update });
+  simulationRef.current = { running: ticking, failReconstruction, update };
+
+  useEffect(() => {
+    if (!hasTicking || endlessReconstruction) return;
+    const timer = window.setInterval(() => {
+      const { running: activeWorlds, failReconstruction: shouldFail, update: saveWorld } = simulationRef.current;
+      for (const world of activeWorlds) {
+        saveWorld(advanceWorldReconstruction(world, shouldFail));
+      }
+    }, 1200);
+    return () => window.clearInterval(timer);
+  }, [hasTicking, endlessReconstruction]);
   const exportWorld = async (world: WorkspaceWorldRecord) => {
     const assetBlob = world.glbAssetId
       ? await loadWorldGlbAssetBlob(world.glbAssetId, "model").catch(() => null)
@@ -135,7 +154,6 @@ export function WorldsRoutePage({
         readOnly={tab === "shared"}
       />
     );
-  const running = worlds.filter((world) => world.reconstructionJob?.status === "running");
   return (
     <div className="flex flex-col gap-4" aria-label={`${workspaceName} World Library`}>
       <div className="sticky top-0 z-20 flex flex-col gap-0 bg-background">
@@ -204,13 +222,10 @@ export function WorldsRoutePage({
             const processing = world.reconstructionJob?.status === "running";
             const failed = world.reconstructionJob?.status === "failed";
             const resolvedStatus = resolveWorldStatus(world.status, world.reconstructionJob?.status);
-            const thumbnailStatus =
-              resolvedStatus?.severity === "processing" || resolvedStatus?.severity === "error"
-                ? resolvedStatus
-                : undefined;
+            const thumbnailStatus = processing || failed ? (resolvedStatus ?? undefined) : undefined;
             const shared = tab === "shared";
             const onOpen = () => routeTo(world.id, "detail");
-            const onProgress = () => routeTo(world.id, "reconstruct");
+            const onProgress = () => routeTo(world.id, "detail");
             const actions = getWorldCardActions({
               world,
               processing,
@@ -218,23 +233,7 @@ export function WorldsRoutePage({
               shared,
               onOpen,
               onProgress,
-              onRetry: () =>
-                update({
-                  ...world,
-                  reconstructionJob: world.reconstructionJob
-                    ? {
-                        ...world.reconstructionJob,
-                        status: "running",
-                        overallProgress: 0,
-                        errorMessage: undefined,
-                        stages: world.reconstructionJob.stages.map((stage, index) => ({
-                          ...stage,
-                          progress: 0,
-                          status: index === 0 ? "running" : "pending",
-                        })),
-                      }
-                    : undefined,
-                }),
+              onRetry: () => update(retryWorldReconstruction(world)),
               onCancel: () => setCancelWorld(world),
               onDuplicate: () => {
                 const copy = duplicateSharedWorldRecord(
