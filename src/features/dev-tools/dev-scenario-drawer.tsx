@@ -15,7 +15,11 @@ import { Button } from "skytrack-ui/button";
 import { DrawerClose, DrawerContent, DrawerDescription, DrawerTitle } from "skytrack-ui/drawer";
 import { Input } from "skytrack-ui/input";
 import { Switch, SwitchThumb } from "skytrack-ui/switch";
-import { useDevRouteScenarioControls, useDevScenarioControls } from "@/shared/dev-scenario-state";
+import {
+  useDevRouteScenarioControls,
+  useDevScenarioControls,
+  useSimulationDebugControls,
+} from "@/shared/dev-scenario-state";
 import { GLOBAL_DEV_SCENARIOS, getRouteDevScenarios } from "./scenario-registry";
 import type { DevScenarioDefinition } from "./types";
 
@@ -35,10 +39,12 @@ function ScenarioRows({
   scenarios: readonly DevScenarioDefinition[];
   enabledScenarioIds: ReadonlySet<string>;
   setScenarioEnabled: (scenarioId: string, enabled: boolean) => void;
-  emptyMessage: string;
+  emptyMessage: string | null;
   ariaLabel: string;
 }) {
   if (scenarios.length === 0) {
+    if (!emptyMessage) return null;
+
     return (
       <p className="text-muted-foreground py-4" role="status">
         {emptyMessage}
@@ -83,6 +89,7 @@ export default function DevScenarioDrawer() {
   const [clearStorageError, setClearStorageError] = useState<string | null>(null);
   const globalControls = useDevScenarioControls();
   const routeControls = useDevRouteScenarioControls();
+  const simulationDebugControls = useSimulationDebugControls();
   const normalizedQuery = query.trim().toLowerCase();
 
   const routeDefinitions = useMemo(() => getRouteDevScenarios(routeControls.routeId), [routeControls.routeId]);
@@ -186,6 +193,24 @@ export default function DevScenarioDrawer() {
           <div id="dev-tool-route-scenarios" className="h5 mb-1">
             Current route · {routeControls.routeId ?? "Unknown route"}
           </div>
+          {routeControls.routeId === "mission.design" ? (
+            <section className="border-b border-solid border-border pb-4" aria-labelledby="dev-tool-simulation-controls">
+              <div id="dev-tool-simulation-controls" className="h5 mb-1">
+                Simulation
+              </div>
+              <div className="flex items-center justify-between gap-4 py-3.5">
+                <span className="text-foreground text-base font-medium">Show simulation debug controls</span>
+                <Switch
+                  checked={simulationDebugControls.showSimulationDebugControls}
+                  onCheckedChange={simulationDebugControls.setShowSimulationDebugControls}
+                  aria-label="Show simulation debug controls"
+                  data-testid="dev-simulation-controls-toggle"
+                >
+                  <SwitchThumb />
+                </Switch>
+              </div>
+            </section>
+          ) : null}
           <ScenarioRows
             scenarios={routeScenarios}
             enabledScenarioIds={new Set([...routeControls.enabledScenarioIds, ...globalControls.enabledScenarioIds])}
@@ -199,7 +224,7 @@ export default function DevScenarioDrawer() {
             }}
             emptyMessage={
               routeDefinitions.length === 0 && currentRouteGlobalScenarios.length === 0
-                ? "No route-specific scenarios registered for this route yet."
+                ? null
                 : "No matching scenarios for this route."
             }
             ariaLabel={`Scenarios for ${routeControls.routeId ?? "unknown route"}`}

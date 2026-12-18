@@ -16,6 +16,7 @@ import {
   stepCursorOrbit,
   WORLD_UP,
 } from "./world-editor-viewport-camera";
+import { DEFAULT_3D_CAMERA_OFFSET } from "@/shared/scene-camera";
 
 const ORBIT_DRAG_DAMPING_RATE = 26;
 const ORBIT_RELEASE_DAMPING_RATE = 14;
@@ -261,7 +262,7 @@ export function installViewportNavigation({
   const resetCamera = () => {
     clearMotion();
     camera.up.copy(WORLD_UP);
-    camera.position.set(32, -42, 34);
+    camera.position.set(DEFAULT_3D_CAMERA_OFFSET.x, DEFAULT_3D_CAMERA_OFFSET.y, DEFAULT_3D_CAMERA_OFFSET.z);
     controls.target.set(0, 0, 0);
     camera.lookAt(0, 0, 0);
     controls.update();

@@ -14,7 +14,6 @@ import {
 import { CloneProjectPicker, MissionDialog, ProjectDialog } from "./library-dialogs.tsx";
 import { ShareDialog } from "./mission-share-dialog.tsx";
 import CreateMissionWizard, { type WizardResult } from "@/features/library/create-wizard";
-import { useWorldGlbImport } from "@/features/library/use-world-glb-import";
 import type { LibProject, SharedMissionRole } from "@/features/library/database/store";
 import type { WorkspaceDroneProfile } from "@/features/library/database/drone-store";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
@@ -84,11 +83,6 @@ export function LibraryMissionSetupDialogs({
   projectDialogReturnFocusRef,
   submitProjectDlg,
 }: LibraryMissionSetupDialogsProps) {
-  const { importWorld } = useWorldGlbImport({
-    workspaceId: worldImport.workspaceId,
-    persistWorld: (world) => worldImport.persistWorldProfile(world, "create"),
-  });
-
   return (
     <>
       {/* Mission rename dialog. */}
@@ -104,7 +98,8 @@ export function LibraryMissionSetupDialogs({
         worlds={worlds}
         mapDatasets={mapDatasets}
         onImportMapData={onImportMapData}
-        onImportWorld={importWorld}
+        workspaceId={worldImport.workspaceId}
+        persistWorld={(world, mode) => worldImport.persistWorldProfile(world, mode)}
         onClose={() => setWizardOpen(false)}
         onSubmit={submitWizard}
       />

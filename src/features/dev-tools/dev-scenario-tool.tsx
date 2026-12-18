@@ -12,9 +12,9 @@ export default function DevScenarioTool() {
     <>
       {createPortal(
         <Button
-          className="fixed right-1 bottom-1 z-2147483646 max-sm:right-0.5 max-sm:bottom-0.5"
+          className="fixed right-0 bottom-0 z-2147483646 max-sm:right-0.5 max-sm:bottom-0.5"
           size="icon"
-          variant="secondary"
+          variant="ghost"
           aria-label="Open Dev Tool"
           aria-haspopup="dialog"
           aria-expanded={open}

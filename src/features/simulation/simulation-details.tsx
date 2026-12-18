@@ -58,24 +58,24 @@ export default function SimulationDetails({
         aria-label="Drone and route details"
         multiple
         defaultValue={["drone", "route"]}
-        // className='px-3'
+        // className='px-4'
       >
         <AccordionItem value="drone">
           <AccordionHeader>
-            <AccordionTrigger className="px-3">
+            <AccordionTrigger className="px-4">
               Drone telemetry{telemetry ? ` — ${telemetry.mode}` : ""}
             </AccordionTrigger>
           </AccordionHeader>
           <AccordionPanel>
             {telemetry ? (
               <div data-testid="ms-telemetry">
-                <dl className="m-0 grid grid-cols-2 gap-3 px-3 pb-3" data-testid="ms-telemetry-1">
+                <dl className="m-0 grid grid-cols-2 gap-3 px-4 pb-3" data-testid="ms-telemetry-1">
                   <Stat label="Vehicle" value={mission.vehicle} />
                   <Stat label="Mode" value={telemetry.mode} />
                   <Stat label="Signal" value={telemetry.signal} />
                   <Stat label="Battery" value={`${telemetry.batteryPct.toFixed(0)}%`} />
                 </dl>
-                <dl className="m-0 grid grid-cols-3 gap-3 px-3 pb-3" data-testid="ms-telemetry-2">
+                <dl className="m-0 grid grid-cols-3 gap-3 px-4 pb-3" data-testid="ms-telemetry-2">
                   <Stat label="Roll" value={`${telemetry.rollDeg.toFixed(1)}°`} />
                   <Stat label="Pitch" value={`${telemetry.pitchDeg.toFixed(1)}°`} />
                   <Stat label="Yaw" value={`${telemetry.yawDeg.toFixed(1)}°`} />
@@ -99,9 +99,9 @@ export default function SimulationDetails({
         </AccordionItem>
         <AccordionItem value="route">
           <AccordionHeader>
-            <AccordionTrigger className="px-3">Route — {mission.waypoints.length} waypoints</AccordionTrigger>
+            <AccordionTrigger className="px-4">Route — {mission.waypoints.length} waypoints</AccordionTrigger>
           </AccordionHeader>
-          <AccordionPanel className="px-3 pb-3">
+          <AccordionPanel className="px-4 pb-3">
             <Progress value={pct} aria-label="Route progress" className="my-3">
               <ProgressTrack>
                 <ProgressIndicator />
@@ -144,7 +144,7 @@ export default function SimulationDetails({
           </AccordionPanel>
         </AccordionItem>
       </Accordion>
-      <p className="px-3 text-xs text-muted-foreground">
+      <p className="px-4 text-xs text-muted-foreground">
         {settings.runTimes}× run · {settings.speedFactor.toFixed(2).replace(/\.?0+$/, "")}× speed ·{" "}
         {wind.enabled ? `wind ${speedToDisplay(windSpeedMS, unitSystem)} ${speedUnit(unitSystem)} · ` : "wind off · "}
         {settings.reducedMotion ? "reduced motion" : "full motion"}

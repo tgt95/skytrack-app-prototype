@@ -2,6 +2,7 @@ import type { Viewer } from "cesium";
 import { missionOrigin, type StudioMission } from "@/domain/mission-model";
 import { enuToLngLat } from "./mission-scene-helpers";
 import { missionRenderedHeight } from "./mission-ground-elevation";
+import { DEFAULT_3D_CAMERA_HEADING_RAD, DEFAULT_3D_CAMERA_PITCH_RAD } from "@/shared/scene-camera";
 
 type CesiumNS = typeof import("cesium");
 
@@ -64,12 +65,12 @@ export function fitMission(viewer: Viewer, Cesium: CesiumNS, missionSnap: Studio
         isNamedLegacyWorld ? 280 : importedTerrain ? Math.max(importedTerrain.widthM * 1.2, 120) : 120,
       ),
       orientation: {
-        heading: 0,
+        heading: isNamedLegacyWorld ? DEFAULT_3D_CAMERA_HEADING_RAD : 0,
         pitch:
           importedTerrain && missionSnap.worldType === "2D"
             ? -Math.PI / 2
             : isNamedLegacyWorld
-              ? (-55 * Math.PI) / 180
+              ? DEFAULT_3D_CAMERA_PITCH_RAD
               : -Math.PI / 3,
         roll: 0,
       },
@@ -81,9 +82,14 @@ export function fitMission(viewer: Viewer, Cesium: CesiumNS, missionSnap: Studio
   const sphere = Cesium.BoundingSphere.fromPoints(pts);
   const aspectRatio = Math.max(0.35, viewer.canvas.clientWidth / Math.max(viewer.canvas.clientHeight, 1));
   const range = Math.max(70, (sphere.radius * 3.2) / Math.min(1, aspectRatio));
+  const is2DWorld = missionSnap.worldType === "2D";
   viewer.camera.setView({
     destination: sphere.center,
-    orientation: { heading: 0.6, pitch: -0.62, roll: 0 },
+    orientation: {
+      heading: is2DWorld ? 0.6 : DEFAULT_3D_CAMERA_HEADING_RAD,
+      pitch: is2DWorld ? -0.62 : DEFAULT_3D_CAMERA_PITCH_RAD,
+      roll: 0,
+    },
   });
   viewer.camera.moveBackward(range);
   viewer.scene.requestRender();

@@ -34,7 +34,6 @@ export type { DroneChoice } from "./mission-context-cards";
 
 interface StudioMapControlsProps {
   worldType: StudioMission["worldType"];
-  worldName: string;
   sceneRef: { current: MissionSceneHandle | null };
   addressSearch: ReturnType<typeof useAddressSearch>;
   onAnnounce: (message: string) => void;
@@ -53,7 +52,6 @@ interface StudioMapControlsProps {
 
 export function StudioMapControls({
   worldType,
-  worldName,
   sceneRef,
   addressSearch,
   onAnnounce,
@@ -268,7 +266,7 @@ export function StudioMapControls({
               </PopoverPositioner>
             </PopoverPortal>
           </Popover>
-          {worldType === "2D" || worldName !== "Blank space" ? (
+          {worldType === "2D" ? (
             <Popover>
               <MapControlTooltip
                 label="Basemap settings"

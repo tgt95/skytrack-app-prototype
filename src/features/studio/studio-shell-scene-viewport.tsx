@@ -66,7 +66,10 @@ export function StudioShellSceneViewport({
     draftAreaSettings,
     draftAvoidSettings,
   } = drawing;
-  const { missionDroneValue, missionDroneChoices } = routing;
+  const { missionDroneValue, missionDroneChoices, selectableMissionWorlds } = routing;
+  const selectedWorld = selectableMissionWorlds.find((world) =>
+    mission.worldId ? world.id === mission.worldId : world.name === mission.world,
+  );
   const { plan, sim } = simulation;
   const { sceneRef, previewPositionRef, previewCaptureRef, onSceneReadinessChange } = scene;
   const drawingActive =
@@ -177,6 +180,7 @@ export function StudioShellSceneViewport({
       onAnnounce={ui.say}
       droneChoices={missionDroneChoices}
       selectedDroneValue={missionDroneValue}
+      worldAssetId={selectedWorld?.glbAssetId}
       onSelectVehicle={commands.onSelectVehicle}
       onOpenWorldPicker={() => dialogFocus.openWithFocusReturn(() => ui.setWorldPickerOpen(true))}
       addressSearch={addressSearch}

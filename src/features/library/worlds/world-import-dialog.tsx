@@ -136,6 +136,7 @@ export function WorldImportDialog({
   workspaceId,
   persistWorld,
   onClose,
+  onImported,
 }: {
   open: boolean;
   workspaceId: string;
@@ -144,6 +145,7 @@ export function WorldImportDialog({
     mode: "create" | "edit",
   ) => boolean;
   onClose: () => void;
+  onImported?: (world: import("../database/workspace-resources-store").WorkspaceWorldRecord) => void;
 }) {
   const [file, setFile] = useState<File | null>(null);
   const [name, setName] = useState("");
@@ -199,6 +201,7 @@ export function WorldImportDialog({
         reconstructionReference: "",
         note: "Imported 3D World",
       });
+      onImported?.(world);
       libraryToastManager.add({
         title: `${world.name} added to World Library`,
       });

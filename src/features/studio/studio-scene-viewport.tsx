@@ -37,6 +37,7 @@ interface StudioSceneViewportProps {
   onAnnounce: (message: string) => void;
   droneChoices: DroneChoice[];
   selectedDroneValue: string;
+  worldAssetId?: string;
   onSelectVehicle: (droneId: string, label: string) => void;
   onOpenWorldPicker: () => void;
   addressSearch: ReturnType<typeof useAddressSearch>;
@@ -75,6 +76,7 @@ export default function StudioSceneViewport({
   onAnnounce,
   droneChoices,
   selectedDroneValue,
+  worldAssetId,
   onSelectVehicle,
   onOpenWorldPicker,
   addressSearch,
@@ -110,6 +112,7 @@ export default function StudioSceneViewport({
             selectedDroneValue={selectedDroneValue}
             onSelectVehicle={onSelectVehicle}
             onOpenWorldPicker={onOpenWorldPicker}
+            worldAssetId={worldAssetId}
           />
         </div>
       ) : null}
@@ -149,7 +152,6 @@ export default function StudioSceneViewport({
       ) : null}
       <StudioMapControls
         worldType={mission.worldType}
-        worldName={mission.world}
         sceneRef={sceneRef}
         addressSearch={addressSearch}
         onAnnounce={onAnnounce}

@@ -169,9 +169,9 @@ export default function SimulationPanel(props: SimulationPanelProps) {
           <p className="ms-hint m-0 text-xs text-muted-foreground">{gateReason ?? "Add mission logic first."}</p>
         </section>
       ) : (
-        <Tabs value={activeTab} onValueChange={(v: unknown) => onTabChange(String(v))}>
+        <Tabs className="gap-0" value={activeTab} onValueChange={(v: unknown) => onTabChange(String(v))}>
           <div className="ms-pane-head sticky top-0 bg-card z-2 in-[.ms-inspector]:bg-card">
-            <div className="ms-pane-tabs flex items-center justify-between gap-2 p-3 min-h-16 border-b border-border">
+            <div className="ms-pane-tabs flex items-center justify-between gap-2 py-3 px-4 min-h-16 border-b border-border">
               <TabsList variant="filled" aria-label="Simulation views">
                 <TabsTab value="details">Mission details</TabsTab>
                 <TabsTab value="events">Events</TabsTab>
@@ -182,12 +182,12 @@ export default function SimulationPanel(props: SimulationPanelProps) {
 
           <TabsPanel value="details">
             <section
-              className="flex flex-col gap-3 p-3 border-b border-border"
+              className="flex flex-col gap-3 p-4 border-b border-border"
               aria-label="Simulation settings"
               data-testid="ms-sim-settings"
             >
               <div className="flex items-center gap-1" data-testid="ms-sim-settings-head">
-                <h3 className="h6 m-0">Simulation settings</h3>
+                <div className="h6 m-0">Simulation settings</div>
                 <Button
                   size="icon-xs"
                   variant="ghost"
@@ -216,7 +216,7 @@ export default function SimulationPanel(props: SimulationPanelProps) {
                     onChange={onSettingsChange}
                   />
                   <InspectorField label="Wind environment" labelId="ms-wind-enabled-label">
-                    <div className="flex w-full items-center justify-between gap-3">
+                    <div className="flex w-full items-center justify-end gap-3">
                       <Switch
                         checked={windEnvironment.enabled}
                         size="sm"

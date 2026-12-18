@@ -20,7 +20,7 @@ export function DesignPanelTabs({
 }) {
   return (
     <div
-      className="ms-pane-tabs flex items-center justify-between gap-2 p-3 min-h-16 border-b border-border"
+      className="ms-pane-tabs flex items-center justify-between gap-2 py-3 px-4 min-h-16 border-b border-border"
       data-testid="ms-pane-tabs"
     >
       <Tabs

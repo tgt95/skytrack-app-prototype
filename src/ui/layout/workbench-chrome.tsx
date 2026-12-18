@@ -55,7 +55,7 @@ export function WorkbenchTopBar({
   return (
     <header
       className={[
-        "flex h-14 min-h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4",
+        "flex h-14 min-h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-card pr-4 pl-5.5",
         className ?? "",
       ]
         .filter(Boolean)

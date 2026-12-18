@@ -26,6 +26,11 @@ import { type BasemapTierMeshes, createOsmBasemapPlanes, mountOsmBasemapPlane } 
 import { installViewportNavigation, type ViewportNavigationController } from "./world-editor-viewport-navigation";
 import { WorldEditorViewportOverlays } from "./world-editor-viewport-overlays";
 import { useMeasurementSystem } from "@/shared/measurement-units";
+import {
+  DEFAULT_3D_CAMERA_OFFSET,
+  DEFAULT_3D_CAMERA_ORBIT_HEADING_RAD,
+  DEFAULT_3D_CAMERA_PITCH_RAD,
+} from "@/shared/scene-camera";
 
 export function WorldEditorViewport({
   world,
@@ -49,8 +54,14 @@ export function WorldEditorViewport({
   const basemapRefs = useRef<BasemapTierMeshes | null>(null);
   const navRef = useRef<ViewportNavigationController | null>(null);
   const renderRequestRef = useRef<() => void>(() => {});
-  const lastOrientationRef = useRef({ heading: -0.65, pitch: -0.58 });
-  const [orientation, setOrientation] = useState({ heading: -0.65, pitch: -0.58 });
+  const lastOrientationRef = useRef({
+    heading: DEFAULT_3D_CAMERA_ORBIT_HEADING_RAD,
+    pitch: DEFAULT_3D_CAMERA_PITCH_RAD,
+  });
+  const [orientation, setOrientation] = useState({
+    heading: DEFAULT_3D_CAMERA_ORBIT_HEADING_RAD,
+    pitch: DEFAULT_3D_CAMERA_PITCH_RAD,
+  });
   const unitSystem = useMeasurementSystem();
   const unitSystemRef = useRef(unitSystem);
   unitSystemRef.current = unitSystem;
@@ -85,7 +96,7 @@ export function WorldEditorViewport({
     scene.background = new THREE.Color("#000000");
     const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 6000);
     camera.up.set(0, 0, 1);
-    camera.position.set(32, -42, 34);
+    camera.position.set(DEFAULT_3D_CAMERA_OFFSET.x, DEFAULT_3D_CAMERA_OFFSET.y, DEFAULT_3D_CAMERA_OFFSET.z);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.domElement.className = "block size-full";

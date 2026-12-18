@@ -25,6 +25,8 @@ type DevScenarioState = {
   setRouteScenarioEnabled: (routeId: string, scenarioId: string, enabled: boolean) => void;
   activeRouteId: string | null;
   setActiveRouteId: (routeId: string | null) => void;
+  showSimulationDebugControls: boolean;
+  setShowSimulationDebugControls: (show: boolean) => void;
 };
 
 type DevScenarioGlobalControls = Pick<DevScenarioState, "enabled" | "enabledScenarioIds" | "setScenarioEnabled">;
@@ -38,6 +40,7 @@ export function DevScenarioProvider({ enabled, children }: { enabled: boolean; c
   const [enabledRouteScenarioIds, setEnabledRouteScenarioIds] =
     useState<Readonly<Record<string, ReadonlySet<string>>>>(EMPTY_ROUTE_SCENARIO_IDS);
   const [activeRouteId, setActiveRouteIdState] = useState<string | null>(null);
+  const [showSimulationDebugControls, setShowSimulationDebugControls] = useState(false);
 
   const setScenarioEnabled = useCallback(
     (scenarioId: string, isEnabled: boolean) => {
@@ -101,6 +104,8 @@ export function DevScenarioProvider({ enabled, children }: { enabled: boolean; c
       setRouteScenarioEnabled,
       activeRouteId,
       setActiveRouteId,
+      showSimulationDebugControls,
+      setShowSimulationDebugControls,
     }),
     [
       enabled,
@@ -109,6 +114,7 @@ export function DevScenarioProvider({ enabled, children }: { enabled: boolean; c
       enabledRouteScenarioIds,
       setRouteScenarioEnabled,
       activeRouteId,
+      showSimulationDebugControls,
       setActiveRouteId,
     ],
   );
@@ -172,5 +178,14 @@ export function useDevScenarioControls(): DevScenarioGlobalControls {
     enabled: false,
     enabledScenarioIds: EMPTY_SCENARIO_IDS,
     setScenarioEnabled: () => undefined,
+  };
+}
+
+export function useSimulationDebugControls() {
+  const state = useContext(DevScenarioContext);
+  return {
+    enabled: Boolean(state?.enabled && state.showSimulationDebugControls),
+    showSimulationDebugControls: Boolean(state?.showSimulationDebugControls),
+    setShowSimulationDebugControls: state?.setShowSimulationDebugControls ?? (() => undefined),
   };
 }

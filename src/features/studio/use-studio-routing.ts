@@ -282,6 +282,10 @@ export function useStudioRouting({
     ...availableDrones.map((profile) => ({
       value: profile.id,
       label: profile.name,
+      thumbnailDataUrl: profile.appearanceGlbThumbnailDataUrl ?? profile.thumbnailDataUrl,
+      geometry: profile.geometry,
+      sensors: profile.onboarding?.sensors ?? [],
+      archetype: profile.profileCode,
     })),
     ...(!selectedManagedDrone && mission.vehicle
       ? [{ value: missionDroneValue, label: `${mission.vehicle} (legacy)` }]
@@ -384,6 +388,7 @@ export function useStudioRouting({
     onOpenSharedProject,
     persistImportedWorld,
     selectableMissionWorlds,
+    selectedManagedDrone,
     missionWorldOptions,
     availableDrones,
     missionDroneValue,

@@ -13,7 +13,7 @@ import type { MapDataFileRecord } from "@/features/map-data/map-data";
 import { inspectMapDataFile, parseMapTerrainLayer, parseMapSceneLayer } from "@/features/map-data/map-data";
 import type { MissionMapSceneLayer } from "@/domain/mission-model";
 import { ElevationSelection } from "./world-step-elevation";
-import { WorldImportDialog } from "./world-step-world-import";
+import { WorldImportDialog } from "@/features/library/worlds/world-import-dialog";
 import { MapDatasetSelection } from "./world-step-map-dataset";
 import { World3DSelection } from "./world-step-world-3d";
 
@@ -25,7 +25,9 @@ type WorldStepProps = {
   worlds: WorkspaceWorldRecord[];
   worldId: string;
   onWorldSelect: (worldId: string) => void;
-  onImportWorld: (file: File, worldName: string) => Promise<void>;
+  workspaceId: string;
+  persistWorld: (world: WorkspaceWorldRecord, mode: "create" | "edit") => boolean;
+  onWorldImported: (world: WorkspaceWorldRecord) => void;
   importingWorld: boolean;
   worldImportMessage: string | null;
   terrainLayer: MapTerrainLayer | null;
@@ -35,20 +37,15 @@ type WorldStepProps = {
   onImportMapData: (name: string, files: MapDataFileRecord[]) => Promise<WorkspaceMapDatasetRecord>;
 };
 
-function fileNameAsWorldName(fileName: string) {
-  return fileName
-    .replace(/\.glb$/iu, "")
-    .replace(/[_-]+/gu, " ")
-    .trim();
-}
-
 export function WorldStep({
   worldType,
   onWorldTypeChange,
   worlds,
   worldId,
   onWorldSelect,
-  onImportWorld,
+  workspaceId,
+  persistWorld,
+  onWorldImported,
   importingWorld,
   worldImportMessage,
   terrainLayer,
@@ -58,12 +55,6 @@ export function WorldStep({
   onImportMapData,
 }: WorldStepProps) {
   const [importOpen, setImportOpen] = useState(false);
-  const [worldName, setWorldName] = useState("");
-  const [worldFile, setWorldFile] = useState<File | null>(null);
-  const [nameError, setNameError] = useState("");
-  const [fileError, setFileError] = useState("");
-  const [importError, setImportError] = useState("");
-  const [submitting, setSubmitting] = useState(false);
   const [terrainError, setTerrainError] = useState("");
   const [terrainFileName, setTerrainFileName] = useState("");
   const [selectedDatasetTerrain, setSelectedDatasetTerrain] = useState<MapTerrainLayer | null>(null);
@@ -148,46 +139,7 @@ export function WorldStep({
   };
 
   const openImport = () => {
-    setWorldName("");
-    setWorldFile(null);
-    setNameError("");
-    setFileError("");
-    setImportError("");
     setImportOpen(true);
-  };
-
-  const selectWorldFile = (files: File[]) => {
-    const file = files[0];
-    if (!file) return;
-    setImportError("");
-    if (!file.name.toLowerCase().endsWith(".glb")) {
-      setWorldFile(null);
-      setFileError("Choose a .glb file.");
-      return;
-    }
-    setWorldFile(file);
-    setFileError("");
-    setWorldName((current) => current.trim() || fileNameAsWorldName(file.name));
-  };
-
-  const submitImport = async () => {
-    const cleanName = worldName.trim();
-    setNameError(cleanName ? "" : "Enter a World name.");
-    setFileError(worldFile ? "" : "Choose a .glb file.");
-    setImportError("");
-    if (!cleanName || !worldFile) return;
-
-    setSubmitting(true);
-    try {
-      await onImportWorld(worldFile, cleanName);
-      setImportOpen(false);
-    } catch (error) {
-      setImportError(
-        error instanceof Error ? error.message : "The World could not be imported. Check the GLB file and try again.",
-      );
-    } finally {
-      setSubmitting(false);
-    }
   };
 
   const selectElevationFiles = async (files: File[]) => {
@@ -274,24 +226,10 @@ export function WorldStep({
 
       <WorldImportDialog
         open={importOpen}
-        onOpenChange={setImportOpen}
-        submitting={submitting}
-        worldName={worldName}
-        onWorldNameChange={(value) => {
-          setWorldName(value);
-          setNameError("");
-        }}
-        nameError={nameError}
-        fileError={fileError}
-        importError={importError}
-        worldFile={worldFile}
-        onSelectWorldFile={selectWorldFile}
-        onRemoveWorldFile={() => {
-          setWorldFile(null);
-          setFileError("");
-          setImportError("");
-        }}
-        onSubmit={() => void submitImport()}
+        workspaceId={workspaceId}
+        persistWorld={persistWorld}
+        onClose={() => setImportOpen(false)}
+        onImported={onWorldImported}
       />
     </>
   );

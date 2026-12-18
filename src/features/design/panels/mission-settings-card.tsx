@@ -157,7 +157,7 @@ export default function MissionSettingsCard({
               <SelectTrigger
                 aria-labelledby="ms-takeoff-label"
                 data-testid="ms-takeoff-select"
-                className="w-100/2 max-w-50"
+                className="w-full max-w-50"
               >
                 <SelectValue />
                 <SelectIcon />
@@ -195,7 +195,7 @@ export default function MissionSettingsCard({
               <SelectTrigger
                 aria-labelledby="ms-safety-label"
                 data-testid="ms-safety-select"
-                className="w-100/2 max-w-50"
+                className="w-full max-w-50"
               >
                 <SelectValue />
                 <SelectIcon />

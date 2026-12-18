@@ -1,27 +1,37 @@
 import type { ReactNode } from "react";
-import { FieldLabel, FieldRoot } from "skytrack-ui/field";
+import {
+  FieldDescription,
+  FieldLabel,
+  FieldRoot,
+  type FieldOrientation,
+} from "skytrack-ui/field";
 
 interface InspectorFieldProps {
   label: ReactNode;
   labelId?: string;
   labelClassName?: string;
   className?: string;
+  orientation?: FieldOrientation;
+  description?: ReactNode;
   children: ReactNode;
 }
 
 export function InspectorField({
   label,
   labelId,
-  labelClassName = "w-100/2 text-muted-foreground",
-  className = "flex flex-row items-center gap-2",
+  labelClassName = "",
+  className,
+  orientation = "horizontal",
+  description,
   children,
 }: InspectorFieldProps) {
   return (
-    <FieldRoot className={className}>
+    <FieldRoot orientation={orientation} className={`grid-cols-2 ${className ?? ""}`}>
       <FieldLabel className={labelClassName} id={labelId}>
         {label}
       </FieldLabel>
       {children}
+      {description != null && <FieldDescription>{description}</FieldDescription>}
     </FieldRoot>
   );
 }

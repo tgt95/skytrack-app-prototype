@@ -14,6 +14,10 @@ import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-
 import { createMissionSceneHandle } from "./mission-scene-handle";
 import { startMissionSceneRuntime } from "./scene-viewer-runtime";
 import { fitMission } from "./scene-fit-mission";
+import {
+  DEFAULT_3D_CAMERA_HEADING_RAD,
+  DEFAULT_3D_CAMERA_PITCH_RAD,
+} from "@/shared/scene-camera";
 import { useMissionSceneWorldLayers } from "./use-mission-scene-world-layers";
 import { mapRenderResolutionScale } from "./map-render-quality";
 import { zoomSceneCameraSafely } from "./scene-camera-zoom";
@@ -484,8 +488,8 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
   }, [status, searchMarker, mission]);
   /* Compass cube orientation updates on camera change, gestures, and snaps. */
   const [orientation, setOrientation] = useState({
-    heading: 0.6,
-    pitch: -0.62,
+    heading: mission.worldType === "2D" ? 0.6 : DEFAULT_3D_CAMERA_HEADING_RAD,
+    pitch: mission.worldType === "2D" ? -0.62 : DEFAULT_3D_CAMERA_PITCH_RAD,
   });
   const snapFnRef = useRef<(snap: MissionCubeSnap) => void>(() => undefined);
   const orbitByRef = useRef<(dx: number, dy: number) => void>(() => undefined);

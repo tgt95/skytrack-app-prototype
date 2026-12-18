@@ -88,7 +88,8 @@ export default function CreateMissionWizard({
   onImportMapData,
   initialProjectId,
   initialTitle,
-  onImportWorld,
+  workspaceId,
+  persistWorld,
   onClose,
   onSubmit,
 }: {
@@ -100,7 +101,8 @@ export default function CreateMissionWizard({
   onImportMapData: (name: string, files: MapDataFileRecord[]) => Promise<WorkspaceMapDatasetRecord>;
   initialProjectId: string;
   initialTitle: string;
-  onImportWorld: (file: File, worldName?: string) => Promise<WorkspaceWorldRecord>;
+  workspaceId: string;
+  persistWorld: (world: WorkspaceWorldRecord, mode: "create" | "edit") => boolean;
   onClose: () => void;
   onSubmit: (result: WizardResult) => void;
 }) {
@@ -110,7 +112,7 @@ export default function CreateMissionWizard({
   const [worldType, setWorldType] = useState<"2D" | "3D">("2D");
   const [terrainLayer, setTerrainLayer] = useState<MapTerrainLayer | null>(null);
   const [mapSceneLayer, setMapSceneLayer] = useState<MissionMapSceneLayer | null>(null);
-  const [importingWorld, setImportingWorld] = useState(false);
+  const [importingWorld] = useState(false);
   const [worldImportMessage, setWorldImportMessage] = useState<string | null>(null);
   const [world, setWorld] = useState<string>(WORLDS[0]);
   const [worldId, setWorldId] = useState("");
@@ -149,19 +151,6 @@ export default function CreateMissionWizard({
     const selected = worldsForType.find((item) => item.id === id);
     setWorldId(id);
     if (selected) setWorld(selected.name);
-  };
-  const importWorld = async (file: File, worldName?: string) => {
-    setWorldImportMessage(null);
-    setImportingWorld(true);
-    try {
-      const imported = await onImportWorld(file, worldName);
-      setWorldType("3D");
-      setWorld(imported.name);
-      setWorldId(imported.id);
-      setWorldImportMessage(`${imported.name} imported and selected.`);
-    } finally {
-      setImportingWorld(false);
-    }
   };
   const doCreate = () => {
     if (!canNext || !selectedDrone) return;
@@ -219,7 +208,14 @@ export default function CreateMissionWizard({
               worlds={worldsForType}
               worldId={worldId}
               onWorldSelect={selectWorld}
-              onImportWorld={importWorld}
+              workspaceId={workspaceId}
+              persistWorld={persistWorld}
+              onWorldImported={(imported) => {
+                setWorldType("3D");
+                setWorld(imported.name);
+                setWorldId(imported.id);
+                setWorldImportMessage(`${imported.name} imported and selected.`);
+              }}
               importingWorld={importingWorld}
               worldImportMessage={worldImportMessage}
               terrainLayer={terrainLayer}
