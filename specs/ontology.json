@@ -280,7 +280,7 @@
     },
     {
       "id": "AC-SIM-CAMERA-FOLLOW",
-      "title": "Third-person camera tracks the drone and follows its Yaw",
+      "title": "Third-person camera tracks the drone and eases through Yaw turns",
       "authority": "APPROVED",
       "source": "specs/simulation-camera-follow.md#ac-sim-camera-follow"
     },

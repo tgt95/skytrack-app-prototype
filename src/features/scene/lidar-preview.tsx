@@ -88,8 +88,13 @@ export default function LidarPreview({
       label: `${sensor.sensorType} · ${sensor.cameraSlot}`,
     })),
   ];
-  const [selectedFeed, setSelectedFeed] = useState("lidar");
-  const activeFeed = feedOptions.some((option) => option.value === selectedFeed) ? selectedFeed : "lidar";
+  const preferredCamera = cameraSensors.find((sensor) => sensor.sensorType === "RGB camera") ?? cameraSensors[0];
+  const defaultFeed = preferredCamera
+    ? preferredCamera.id || `camera-${cameraSensors.indexOf(preferredCamera)}`
+    : "lidar";
+  const [selectedFeed, setSelectedFeed] = useState<string | null>(null);
+  const activeFeed =
+    selectedFeed && feedOptions.some((option) => option.value === selectedFeed) ? selectedFeed : defaultFeed;
 
   const toggleSize = () => {
     const next = !expanded;

@@ -10,6 +10,41 @@ import type { MissionWorldModelSource } from "./mission-scene-types";
 
 type CesiumNS = typeof import("cesium");
 
+type GimbalPose = { pitchDeg?: number; yawDeg: number; rollDeg: number };
+
+function gimbalPoseForWaypoint(mission: StudioMission, waypointId: string): GimbalPose | null {
+  const waypoint = mission.waypoints.find((item) => item.id === waypointId);
+  const action = waypoint?.actions
+    .slice()
+    .reverse()
+    .find((item) => item.kind === "gimbal-angle");
+  if (!action || action.kind !== "gimbal-angle") return null;
+  return {
+    pitchDeg: action.gimbalPitchDeg,
+    yawDeg: action.gimbalYawDeg ?? 0,
+    rollDeg: action.gimbalRollDeg ?? 0,
+  };
+}
+
+function gimbalPoseAtTime(plan: SimPlan, mission: StudioMission, timeS: number) {
+  let active: GimbalPose | null = null;
+  let upcoming: GimbalPose | null = null;
+  for (const event of plan.events) {
+    if (event.kind !== "action" || event.actionKind !== "gimbal-angle" || !event.waypointId) continue;
+    const pose = gimbalPoseForWaypoint(mission, event.waypointId);
+    if (!pose) continue;
+    if (event.t <= timeS) active = pose;
+    else if (!upcoming) upcoming = pose;
+  }
+  // Keep the initial view on the first planned angle even if a plan omits its action event.
+  const firstPlanned = mission.waypoints
+    .slice()
+    .sort((a, b) => a.seq - b.seq)
+    .map((waypoint) => gimbalPoseForWaypoint(mission, waypoint.id))
+    .find((pose): pose is GimbalPose => pose !== null);
+  return active ?? upcoming ?? firstPlanned;
+}
+
 export default function CameraPreview({
   camera,
   plan,
@@ -55,8 +90,11 @@ export default function CameraPreview({
       const sample = samplePlan(input.plan, t);
       const origin = missionOrigin(input.mission);
       const yaw = Cesium.Math.toRadians(sample.yawDeg);
-      const sensorYaw = Cesium.Math.toRadians(input.camera.yawDeg);
-      const sensorPitch = Cesium.Math.toRadians(input.camera.pitchDeg);
+      const gimbal = gimbalPoseAtTime(input.plan, input.mission, t);
+      const sensorYaw = Cesium.Math.toRadians(input.camera.yawDeg + (gimbal?.yawDeg ?? 0));
+      // Mission gimbal uses -90° for nadir; Cesium also uses negative pitch downward.
+      const sensorPitch = Cesium.Math.toRadians(gimbal?.pitchDeg ?? input.camera.pitchDeg);
+      const sensorRoll = Cesium.Math.toRadians(gimbal?.rollDeg ?? 0);
       const eastOffset = input.camera.positionX * Math.cos(yaw) + input.camera.positionY * Math.sin(yaw);
       const northOffset = -input.camera.positionX * Math.sin(yaw) + input.camera.positionY * Math.cos(yaw);
       const geo = enuToLngLat(sample.pos.x + eastOffset, sample.pos.y + northOffset, origin);
@@ -77,7 +115,7 @@ export default function CameraPreview({
         orientation: {
           heading: yaw + sensorYaw,
           pitch: Math.min(Math.PI / 2 - 0.01, Math.max(-Math.PI / 2 + 0.01, sensorPitch)),
-          roll: 0,
+          roll: sensorRoll,
         },
       });
       viewer.scene.requestRender();

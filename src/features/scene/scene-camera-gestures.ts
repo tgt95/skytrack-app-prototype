@@ -82,6 +82,7 @@ export function installCameraGestures(deps: {
   const DRONE_CHASE_HEIGHT_OFFSET_M = 1.7;
   const DRONE_CHASE_RANGE_M = Math.hypot(DRONE_CHASE_REAR_OFFSET_M, DRONE_CHASE_HEIGHT_OFFSET_M);
   const DRONE_CHASE_PITCH = -Math.atan2(DRONE_CHASE_HEIGHT_OFFSET_M, DRONE_CHASE_REAR_OFFSET_M);
+  const DRONE_CHASE_TURN_RESPONSE_SECONDS = 0.32;
   const MIN_PITCH = -89.5 * DEG;
   const MAX_PITCH = -10 * DEG;
   const cam: {
@@ -118,6 +119,7 @@ export function installCameraGestures(deps: {
     savedLook: false,
   };
   let snapRaf = 0;
+  let lastFollowHeadingAt = 0;
   let lastPushedH = Number.NaN;
   let lastPushedP = Number.NaN;
   // Native controller flags are saved/restored only around an actual
@@ -228,9 +230,20 @@ export function installCameraGestures(deps: {
       : Cesium.Cartesian3.distance(viewer.camera.positionWC, currentPivot);
     if (!Number.isFinite(range) || range <= 0) return false;
 
+    const now = performance.now();
+    const targetHeading = Cesium.Math.zeroToTwoPi(heading);
     cam.pivot = Cesium.Cartesian3.clone(position);
     cam.range = range;
-    cam.heading = Cesium.Math.zeroToTwoPi(heading);
+    if (enterChaseView || lastFollowHeadingAt === 0) {
+      cam.heading = targetHeading;
+    } else {
+      const deltaSeconds = Cesium.Math.clamp((now - lastFollowHeadingAt) / 1000, 0, 0.1);
+      const headingError = Math.atan2(Math.sin(targetHeading - cam.heading), Math.cos(targetHeading - cam.heading));
+      const blend = 1 - Math.exp(-deltaSeconds / DRONE_CHASE_TURN_RESPONSE_SECONDS);
+      cam.heading =
+        Math.abs(headingError) < 0.001 ? targetHeading : Cesium.Math.zeroToTwoPi(cam.heading + headingError * blend);
+    }
+    lastFollowHeadingAt = now;
     cam.pitch = enterChaseView ? DRONE_CHASE_PITCH : viewer.camera.pitch;
     applyLook();
     return true;
