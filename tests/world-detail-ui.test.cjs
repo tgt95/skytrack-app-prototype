@@ -269,6 +269,12 @@ const { CompassDial } = require("../src/ui/components/compass-dial.tsx");
 const { WorldEditorViewportOverlays } = require("../src/features/library/worlds/world-editor-viewport-overlays.tsx");
 const { WorldSyncDialog } = require("../src/features/library/worlds/world-sync-dialog.tsx");
 const { WorldReconstructionCanvas } = require("../src/features/library/worlds/world-reconstruction-canvas.tsx");
+const { LatitudeScanLoader } = require("../src/ui/components/latitude-scan-loader.tsx");
+const {
+  buildMorphShapePositions,
+  resolveCssColor,
+  ScrollMorphingLoader,
+} = require("../src/ui/components/scroll-morphing-loader.tsx");
 const {
   advanceWorldReconstruction,
   cancelWorldReconstruction,
@@ -1001,4 +1007,20 @@ test("World details reconstruction canvas, status locking, and simulation transi
   assert.ok(
     getRouteDevScenarios("library.worlds.detail").some((scenario) => scenario.id === "world-reconstruct-failed"),
   );
+
+  const latitudeMarkup = renderToStaticMarkup(React.createElement(LatitudeScanLoader, { size: 96 }));
+  assert.match(latitudeMarkup, /data-testid="latitude-scan-loader"/);
+
+  const morphMarkup = renderToStaticMarkup(
+    React.createElement(ScrollMorphingLoader, { size: 176, speed: 1.5, cycleDurationSec: 6, rotationSpeed: 0.6 }),
+  );
+  assert.match(morphMarkup, /data-testid="world-reconstruction-loader"/);
+
+  for (const shape of [0, 1, 2]) {
+    const positions = buildMorphShapePositions(shape, 120);
+    assert.equal(positions.length, 360);
+    assert.ok(positions.every((value) => Number.isFinite(value)));
+  }
+  assert.equal(resolveCssColor("#7357ff"), "#7357ff");
+  assert.equal(resolveCssColor("var(--primary)"), "var(--muted-foreground)");
 });
