@@ -12,6 +12,7 @@ import {
   TooltipTrigger,
 } from "skytrack-ui/tooltip";
 import { AreaIcon } from "@/ui/components/icons";
+import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 import type { SceneTool } from "@/domain/mission-model";
 import SimulationReportTable from "./report-table";
 import type { AppTab } from "./studio-left-rail";
@@ -68,11 +69,10 @@ export default function StudioMapOverlays({
   if (appTab !== "plan") {
     const title = appTab === "fly" ? "Fly" : "Report";
     const testId = "ms-fly-placeholder";
-    const description = appTab === "fly" ? "Flight monitoring" : "Mission reports";
     const isReport = appTab === "report";
     return (
       <div
-        className={`flex-[1_1_auto] flex items-start justify-center min-w-0 overflow-y-auto${
+        className={`flex-[1_1_auto] flex ${isReport ? "items-start" : "items-center"} justify-center min-w-0 overflow-y-auto${
           isReport ? " ms-body-report" : ""
         }${isReport && reportSubpageOpen ? " xl:h-full xl:min-h-0" : ""}`}
         data-testid="ms-body-placeholder"
@@ -81,7 +81,7 @@ export default function StudioMapOverlays({
           className={
             isReport
               ? "ms-report flex min-w-0 flex-col w-full max-w-none"
-              : "ms-placeholder max-w-130 border border-border rounded-(--radius) bg-card py-5 px-5.5 flex flex-col gap-2"
+              : "ms-placeholder w-full h-screen border border-border rounded-(--radius) p-6 flex flex-col gap-2"
           }
           role="region"
           aria-label={isReport ? "Report" : title}
@@ -90,12 +90,20 @@ export default function StudioMapOverlays({
           {isReport ? (
             <SimulationReportTable onSubpageChange={onReportSubpageChange} onOpenMissionDesign={onOpenMissionDesign} />
           ) : (
-            <>
-              <h2 className="h4 m-0" data-testid="ms-placeholder-title">
-                {title}
-              </h2>
-              <p className="ms-hint m-0 text-xs text-muted-foreground leading-[1.5]">{description}</p>
-            </>
+            <div
+              className="flex w-full max-w-150 flex-col mx-auto items-center gap-5 px-6 py-12 text-center"
+              data-testid="ms-fly-coming-soon"
+            >
+              <LibraryEmptyStateThumbnail kind="robot" className="max-w-90" />
+              <div className="flex flex-col items-center gap-3">
+                <div className="h3 m-0" data-testid="ms-placeholder-title">
+                  Flight monitoring is in development
+                </div>
+                <p className="m-0 max-w-110 text-base text-muted-foreground">
+                  Live flight status and telemetry will appear here.
+                </p>
+              </div>
+            </div>
           )}
         </section>
       </div>
