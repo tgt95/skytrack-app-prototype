@@ -289,6 +289,30 @@
       "title": "Disabled camera follow releases control to manual pan and orbit",
       "authority": "APPROVED",
       "source": "specs/simulation-camera-follow.md#ac-sim-camera-off"
+    },
+    {
+      "id": "DEC-SENSOR-PREVIEW-VIEWS",
+      "title": "Add and remove transient sensor preview views",
+      "authority": "APPROVED",
+      "source": "specs/sensor-preview-views.md#dec-sensor-preview-views"
+    },
+    {
+      "id": "ENT-SENSOR-PREVIEW-VIEW",
+      "title": "Transient sensor preview feed view",
+      "authority": "OBSERVED",
+      "source": "specs/sensor-preview-views.md#ent-sensor-preview-view"
+    },
+    {
+      "id": "REQ-SENSOR-PREVIEW-VIEWS",
+      "title": "Manage stacked sensor views with a one-view minimum",
+      "authority": "APPROVED",
+      "source": "specs/sensor-preview-views.md#req-sensor-preview-views"
+    },
+    {
+      "id": "AC-SIM-SENSOR-PREVIEW-VIEWS",
+      "title": "Add, independently select, and remove Simulation sensor views",
+      "authority": "APPROVED",
+      "source": "specs/sensor-preview-views.md#ac-sim-sensor-preview-views"
     }
   ],
   "links": [
@@ -360,6 +384,10 @@
     { "from": "REQ-SIM-CAMERA-YAW", "relation": "concerns", "to": "ENT-SIM-CAMERA" },
     { "from": "AC-SIM-CAMERA-SETTING", "relation": "exercises", "to": "REQ-SIM-CAMERA-YAW" },
     { "from": "AC-SIM-CAMERA-FOLLOW", "relation": "exercises", "to": "REQ-SIM-CAMERA-YAW" },
-    { "from": "AC-SIM-CAMERA-OFF", "relation": "exercises", "to": "REQ-SIM-CAMERA-YAW" }
+    { "from": "AC-SIM-CAMERA-OFF", "relation": "exercises", "to": "REQ-SIM-CAMERA-YAW" },
+    { "from": "F007", "relation": "requires", "to": "REQ-SENSOR-PREVIEW-VIEWS" },
+    { "from": "DEC-SENSOR-PREVIEW-VIEWS", "relation": "authorizes", "to": "REQ-SENSOR-PREVIEW-VIEWS" },
+    { "from": "REQ-SENSOR-PREVIEW-VIEWS", "relation": "concerns", "to": "ENT-SENSOR-PREVIEW-VIEW" },
+    { "from": "AC-SIM-SENSOR-PREVIEW-VIEWS", "relation": "exercises", "to": "REQ-SENSOR-PREVIEW-VIEWS" }
   ]
 }

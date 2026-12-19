@@ -115,10 +115,10 @@ export default function RouteDraftPanel({
         className="sticky bottom-0 flex w-full min-w-0 justify-end gap-2 border-t border-border bg-card p-3"
         data-testid="ms-route-draft-actions"
       >
-        <Button size="sm" variant="outline" onClick={onCancel}>
+        <Button size="default" variant="outline" onClick={onCancel}>
           Cancel
         </Button>
-        <Button size="sm" variant="default" onClick={onCommit} disabled={pending.length < 2}>
+        <Button size="default" variant="default" onClick={onCommit} disabled={pending.length < 2}>
           Commit route
         </Button>
       </footer>

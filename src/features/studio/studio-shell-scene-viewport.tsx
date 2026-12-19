@@ -177,7 +177,7 @@ export function StudioShellSceneViewport({
       simActive={simActive}
       simulationStatus={sim.status}
       telemetry={simulation.telemetry}
-      lidarOn={ui.lidarOn}
+      sensorPreviewOn={ui.sensorPreviewOn}
       plan={plan}
       simClockRef={sim.clockRef}
       reducedMotion={settings.reducedMotion}

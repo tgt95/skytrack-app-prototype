@@ -389,7 +389,7 @@ export default function SimulationPanel(props: SimulationPanelProps) {
       >
         {!running && !paused ? (
           <Button
-            size="sm"
+            size="default"
             variant="default"
             onClick={ended ? onRestart : onRun}
             disabled={!plan || gateReason !== null}
@@ -400,23 +400,23 @@ export default function SimulationPanel(props: SimulationPanelProps) {
         ) : null}
         {running ? (
           <>
-            <Button size="sm" variant="secondary" onClick={onPause} aria-label="Pause simulation">
+            <Button size="default" variant="secondary" onClick={onPause} aria-label="Pause simulation">
               <PauseIcon aria-hidden="true" /> Pause
             </Button>
-            <Button size="sm" variant="destructive" onClick={onAbort} aria-label="Abort simulation">
+            <Button size="default" variant="destructive" onClick={onAbort} aria-label="Abort simulation">
               <StopIcon aria-hidden="true" weight="fill" /> Abort
             </Button>
           </>
         ) : null}
         {paused ? (
           <>
-            <Button size="sm" variant="default" onClick={onResume} aria-label="Resume simulation">
+            <Button size="default" variant="default" onClick={onResume} aria-label="Resume simulation">
               <PlayIcon aria-hidden="true" /> Resume
             </Button>
-            <Button size="sm" variant="destructive" onClick={onAbort} aria-label="Abort simulation">
+            <Button size="default" variant="destructive" onClick={onAbort} aria-label="Abort simulation">
               <StopIcon aria-hidden="true" weight="fill" /> Abort
             </Button>
-            <Button size="sm" variant="ghost" onClick={onRestart} aria-label="Restart simulation">
+            <Button size="default" variant="ghost" onClick={onRestart} aria-label="Restart simulation">
               <ArrowCounterClockwiseIcon aria-hidden="true" /> Restart
             </Button>
           </>

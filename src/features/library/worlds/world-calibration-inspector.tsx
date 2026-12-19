@@ -79,6 +79,7 @@ export function WorldCalibrationInspector(props: WorldCalibrationInspectorProps)
             </span>
           ) : null}
           <Button
+            size="default"
             variant="outline"
             disabled={!stepDiffers(step, params, baseline)}
             onClick={() => {
@@ -89,7 +90,7 @@ export function WorldCalibrationInspector(props: WorldCalibrationInspectorProps)
           >
             Reset
           </Button>
-          <Button disabled={!dirty || saving} onClick={onSave} data-testid="world-inspector-save">
+          <Button size="default" disabled={!dirty || saving} onClick={onSave} data-testid="world-inspector-save">
             {saving ? "Saving…" : saved && !dirty ? "Saved" : "Save"}
           </Button>
         </div>

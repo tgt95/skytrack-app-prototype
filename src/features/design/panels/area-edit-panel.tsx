@@ -196,10 +196,10 @@ export function AreaEditPanel({ draft, cameraProfile, onDraftChange, onCancel, o
         </FieldRoot>
       </div>
       <footer className="sticky bottom-0 flex w-full min-w-0 justify-end gap-2 border-t border-border bg-card p-3">
-        <Button type="button" size="sm" variant="outline" onClick={onCancel}>
+        <Button type="button" size="default" variant="outline" onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="submit" size="sm" variant="default">
+        <Button type="submit" size="default" variant="default">
           Save changes
         </Button>
       </footer>

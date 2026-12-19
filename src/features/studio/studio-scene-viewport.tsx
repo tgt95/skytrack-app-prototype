@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode, RefObject } from "react";
 import MissionScene, { type MissionSceneHandle } from "@/features/scene/mission-scene";
-import LidarPreview from "@/features/scene/lidar-preview";
+import SensorPreview from "@/features/scene/sensor-preview";
 import { DrawingAltitudeRuler } from "@/features/design/drawing/drawing-altitude-ruler";
 import type { MissionBasemapStyle } from "@/features/scene/basemaps";
 import type { StudioMission } from "@/domain/mission-model";
@@ -32,7 +32,7 @@ interface StudioSceneViewportProps {
   simActive: boolean;
   simulationStatus: SimStatus;
   telemetry: Telemetry | null;
-  lidarOn: boolean;
+  sensorPreviewOn: boolean;
   plan: SimPlan | null;
   simClockRef: { current: number };
   reducedMotion: boolean;
@@ -73,7 +73,7 @@ export default function StudioSceneViewport({
   simActive,
   simulationStatus,
   telemetry,
-  lidarOn,
+  sensorPreviewOn,
   plan,
   simClockRef,
   reducedMotion,
@@ -152,8 +152,8 @@ export default function StudioSceneViewport({
           designMode={stage === "design"}
         />
       ) : null}
-      {simActive && lidarOn && plan ? (
-        <LidarPreview
+      {simActive && sensorPreviewOn && plan ? (
+        <SensorPreview
           plan={plan}
           clockRef={simClockRef}
           reducedMotion={reducedMotion}

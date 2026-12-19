@@ -3,7 +3,7 @@ import type { MissionBasemapStyle } from "@/features/scene/basemaps";
 import type { SceneReadiness } from "@/features/scene/mission-scene";
 
 export function useStudioSceneDisplay() {
-  const [lidarOn, setLidarOn] = useState(true);
+  const [sensorPreviewOn, setSensorPreviewOn] = useState(true);
   const [sceneReadiness, setSceneReadiness] = useState<SceneReadiness>("loading");
   const [basemapStyle, setBasemapStyle] = useState<MissionBasemapStyle>(() =>
     typeof document !== "undefined" && document.documentElement.classList.contains("dark") ? "dark" : "light",
@@ -14,8 +14,8 @@ export function useStudioSceneDisplay() {
   const [footprintOpacity, setFootprintOpacity] = useState(2);
 
   return {
-    lidarOn,
-    setLidarOn,
+    sensorPreviewOn,
+    setSensorPreviewOn,
     sceneReadiness,
     setSceneReadiness,
     basemapStyle,

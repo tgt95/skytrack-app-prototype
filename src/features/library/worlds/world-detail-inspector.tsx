@@ -214,16 +214,16 @@ export function WorldDetailInspector({
           </Menu>
         </SplitButton>
         {shared ? (
-          <Button onClick={onDuplicate}>Duplicate to My Worlds</Button>
+          <Button size="default" onClick={onDuplicate}>Duplicate to My Worlds</Button>
         ) : (
           <>
             <ShareWorldButton world={world} persist={persist} />
             {world.syncStatus !== "synced" ? (
-              <Button variant="outline" onClick={onSync}>
+              <Button size="default" variant="outline" onClick={onSync}>
                 Sync to Workspace
               </Button>
             ) : null}
-            <Button onClick={() => onNavigate("edit")}>Edit world</Button>
+            <Button size="default" onClick={() => onNavigate("edit")}>Edit world</Button>
           </>
         )}
       </div>

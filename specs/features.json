@@ -206,6 +206,40 @@
       "status": "IN_PROGRESS",
       "task": "T-696",
       "evidence": null
+    },
+    {
+      "id": "F007",
+      "behavior": "In Simulation, the original sensor preview can show a scene-depth LiDAR point cloud that follows the simulated sensor pose, plus independently selectable RGB, depth, and thermal camera views; users can add and remove stacked camera views while preserving the original view as the one-view minimum.",
+      "source": "APPROVED by Owner direct requests, 2026-12-19; details and reversible assumptions: specs/sensor-preview-views.md.",
+      "depends_on": [],
+      "verification": {
+        "kind": "INSPECTION",
+        "procedure": "In Orca's built-in browser, open Simulation, select LiDAR and advance through a heading change, then add camera views, change each view's source independently, remove all added views, and toggle expand/collapse from both the base row and an added row.",
+        "expected": "LiDAR points are derived from current scene depth, respect the sensor range and pose, and follow the simulated sensor as the clock advances. Each added camera view appears above the original with its own source selector and row-minus control; the original remains below with RowsPlusTop. Every row has exactly two icon buttons, and all corner buttons share the same expand/collapse state. The sensor preview covers the wind overlay while staying below map context cards and controls. The list stays within the map canvas and scrolls when needed. View configuration remains transient and does not alter mission data."
+      },
+      "checks": {
+        "STATIC": {
+          "applicability": "REQUIRED",
+          "procedure": "Run the product-contract graph validator, focused Oxlint, and standalone npm run typecheck.",
+          "expected": "F007 links resolve, changed source lint is clear, and typecheck/indexed-access checks exit 0.",
+          "reason": "The feature adds stateful React rows and renames the sensor preview module and consumer."
+        },
+        "RUNTIME": {
+          "applicability": "REQUIRED",
+          "procedure": "In Orca's built-in browser, open Simulation, select LiDAR and advance through a heading change, then add, configure, and remove multiple camera preview views and use expand/collapse from original and added rows.",
+          "expected": "LiDAR points match current scene geometry, respect the sensor range and pose, and move with the simulated sensor. Added views are stacked above the original with independent source selection; added rows have row-minus and shared corner controls; the original row has RowsPlusTop and the shared corner control; and the panel remains usable within the map bounds.",
+          "reason": "Depth rendering, simulation following, stacking, sizing, and accessible controls depend on browser rendering and interaction."
+        },
+        "SYSTEM": {
+          "applicability": "REQUIRED",
+          "procedure": "Use synthetic mission and drone sensor data to configure several preview views, remove all added camera views, then reload and inspect the mission and browser storage.",
+          "expected": "The original view remains when all added camera views are removed, mission data and browser storage remain unchanged, and transient preview configuration resets with the component lifecycle.",
+          "reason": "The feature must remain presentation-only and avoid persisting preview state into mission or application data."
+        }
+      },
+      "status": "IN_PROGRESS",
+      "task": "T-697",
+      "evidence": null
     }
   ]
 }

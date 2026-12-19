@@ -388,10 +388,10 @@ export function ZoneDraftPanel({
         )}
       </div>
       <footer className="sticky bottom-0 flex w-full min-w-0 justify-end gap-2 border-t border-border bg-card p-3">
-        <Button size="sm" variant="outline" onClick={onCancel}>
+        <Button size="default" variant="outline" onClick={onCancel}>
           Cancel
         </Button>
-        <Button size="sm" variant="default" onClick={onCommit} disabled={!canCommit}>
+        <Button size="default" variant="default" onClick={onCommit} disabled={!canCommit}>
           {`Commit ${kind === "area" ? "area" : kind === "avoid" ? "exclusion zone" : kind === "inclusion" ? "inclusion zone" : "no landing zone"}`}
         </Button>
       </footer>

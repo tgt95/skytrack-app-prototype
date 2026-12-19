@@ -36,7 +36,7 @@ export function SkyTooltip({ children, side = "top" }: SkyTooltipProps) {
     .replace(/^Select waypoint\b.*/i, "Select waypoint")
     .replace(/^Choose world and mission type\b.*/i, "Choose world")
     .replace(/^Add drone\b.*/i, "Add drone")
-    .replace(/^(Restore|Expand) LiDAR preview\b.*/i, "$1 preview")
+    .replace(/^(Restore|Expand) (?:LiDAR|sensor) preview\b.*/i, "$1 preview")
     .replace(/^Close\b.*/i, "Close")
     .replace(/^AI script assistance\b.*/i, "AI assistance")
     .replace(/^Dismiss toast\b.*/i, "Dismiss")

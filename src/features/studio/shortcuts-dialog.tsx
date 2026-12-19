@@ -36,7 +36,7 @@ const SHORTCUT_GROUPS: {
       { keys: "P", what: "Pause / Resume simulation" },
       { keys: "D / E", what: "Mission details / Events tab" },
       { keys: "L", what: "Go to Console tab, Code mode only" },
-      { keys: "V", what: "Toggle LiDAR preview" },
+      { keys: "V", what: "Toggle sensor preview" },
     ],
   },
   {

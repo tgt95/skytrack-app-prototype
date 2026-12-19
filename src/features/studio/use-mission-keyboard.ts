@@ -32,7 +32,7 @@ interface KeyboardState {
   codeView: boolean;
   draftCursor: EnuPoint | null;
   hasPlan: boolean;
-  lidarOn: boolean;
+  sensorPreviewOn: boolean;
   mission: StudioMission;
   pending: PendingPoint[];
   pendingShape: "polygon" | "cylinder";
@@ -56,7 +56,7 @@ interface KeyboardActions {
   say: (message: string) => void;
   setCloseDraftAtStart: (value: boolean) => void;
   setDraftCursor: (value: EnuPoint | null) => void;
-  setLidarOn: Dispatch<SetStateAction<boolean>>;
+  setSensorPreviewOn: Dispatch<SetStateAction<boolean>>;
   setPending: Dispatch<SetStateAction<PendingPoint[]>>;
   setPendingShape: (value: "polygon" | "cylinder") => void;
   setRightOpen: Dispatch<SetStateAction<boolean>>;
@@ -302,8 +302,8 @@ export function useMissionKeyboard(state: KeyboardState, actions: KeyboardAction
         case "v":
         case "V":
           if (current.stage === "simulation") {
-            commands.setLidarOn((value) => !value);
-            commands.say(current.lidarOn ? "LiDAR preview hidden." : "LiDAR preview shown.");
+            commands.setSensorPreviewOn((value) => !value);
+            commands.say(current.sensorPreviewOn ? "Sensor preview hidden." : "Sensor preview shown.");
           }
           break;
         case "+":

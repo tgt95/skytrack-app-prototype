@@ -15,6 +15,7 @@ export function ShareWorldButton({
   return (
     <SkyTooltip>
       <Button
+        size="default"
         variant="outline"
         disabled={disabled || world.syncStatus !== "synced" || world.sharedToWorkspace}
         title={world.syncStatus !== "synced" ? "Sync the world first" : undefined}

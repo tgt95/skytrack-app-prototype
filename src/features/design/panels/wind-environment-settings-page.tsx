@@ -319,10 +319,10 @@ export function WindEnvironmentSettingsPage({
         <WindDirectionPreview windFromDeg={windFromDeg} elevationDeg={value.elevationDeg} speedMS={particleSpeedMS} />
       </div>
       <footer className="sticky bottom-0 flex w-full min-w-0 justify-end gap-2 border-t border-border bg-card p-3">
-        <Button size="sm" variant="outline" onClick={onCancel}>
+        <Button size="default" variant="outline" onClick={onCancel}>
           Cancel
         </Button>
-        <Button size="sm" onClick={onApply}>
+        <Button size="default" onClick={onApply}>
           Apply
         </Button>
       </footer>
