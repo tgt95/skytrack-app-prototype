@@ -10,14 +10,11 @@ import {
   type AvoidZone,
   type CameraActionKind,
   type EnuPoint,
-  type GeoOrigin,
   type MissionArea,
   type MissionAIWorkflow,
   type MissionRouteMeta,
   type MissionSequenceItem,
-  type ReconFlightSettings,
   type StudioMission,
-  type WindEnvironmentSettings,
   type Waypoint,
   type WaypointAction,
 } from "./mission-types";
@@ -25,101 +22,10 @@ import { getMissionRoutes, getMissionSequence, normalizeMissionRoutes, renumber 
 import { isValidGeoOrigin } from "./geo-math";
 import { generateAreaCapturePath, generateAreaScan } from "./area-scan";
 import { withAvoidDetours } from "./avoid-detour";
+import { codeIdentityKey, exportMissionDroneFleet, importMissionDroneFleet } from "./mission-code-fleet";
+import type { CodeArea, CodeAvoid, CodeMission, CodeRoute, CodeSequenceItem, CodeWaypoint } from "./mission-code-types";
 
 /* ------------------------- code view (mock logic) ------------------------- */
-
-interface CodeRoute {
-  id?: string;
-  label?: string;
-  targetSpeedMS?: number;
-  reconnaissance?: ReconFlightSettings;
-}
-
-interface CodeSequenceItem {
-  type?: "route" | "area";
-  id?: string;
-}
-
-interface CodeWaypoint {
-  x: number;
-  y: number;
-  z: number;
-  actions?: string[];
-  actionCameraPitchDeg?: (number | null)[];
-  actionGimbalAnglesDeg?: Array<{ roll: number; pitch: number; yaw: number } | null>;
-  routeId?: string;
-  /** Export key of the Area that generated this waypoint (opaque, remapped on import). */
-  generatedByArea?: string;
-  /** Export key of the Avoid that generated this waypoint (opaque, remapped on import). */
-  generatedByAvoid?: string;
-  altitudeOverrideM?: number;
-}
-
-interface CodeAIWorkflow {
-  id?: string;
-  label?: string;
-  sequenceType?: "route" | "area";
-  sequenceId?: string;
-  startWaypointIndex?: number;
-  stopWaypointIndex?: number | null;
-  startAfterActionIndex?: number;
-  modelId?: string | null;
-  objectClass?: string;
-  confidenceScore?: number;
-  ifActions?: Array<{ kind?: string; mode?: string }>;
-  elseActions?: Array<{ kind?: string; mode?: string }>;
-}
-
-interface CodeArea {
-  id?: string;
-  label?: string;
-  points?: EnuPoint[];
-  shape?: "polygon" | "cylinder";
-  center?: EnuPoint;
-  radiusM?: number;
-  lineSpacingM?: number;
-  orientationDeg?: number;
-  paddingM?: number;
-  baseAltM?: number;
-  reconnaissance?: ReconFlightSettings;
-}
-
-interface CodeAvoid {
-  id?: string;
-  label?: string;
-  points?: EnuPoint[];
-  shape?: "polygon" | "cylinder";
-  center?: EnuPoint;
-  radiusM?: number;
-  heightM?: number;
-  clearanceM?: number;
-  baseAltM?: number;
-  type?: "obstacle" | "privacy";
-  zoneKind?: "exclusion" | "inclusion" | "noLanding";
-}
-
-interface CodeMission {
-  name?: string;
-  world?: string;
-  worldType?: "2D" | "3D";
-  vehicle?: string;
-  droneId?: string;
-  speed?: number;
-  takeoffAlt?: number;
-  safety?: string;
-  returnHome?: boolean;
-  /** Ground-level Home location in the mission-local ENU frame. */
-  home?: EnuPoint;
-  /** Geographic anchor of the local frame. Absent = legacy default. */
-  origin?: GeoOrigin;
-  routes?: CodeRoute[];
-  sequenceOrder?: CodeSequenceItem[];
-  aiWorkflows?: CodeAIWorkflow[];
-  waypoints?: CodeWaypoint[];
-  areas?: CodeArea[];
-  avoids?: CodeAvoid[];
-  windEnvironment?: WindEnvironmentSettings;
-}
 
 const ACTION_ALIASES: Record<string, CameraActionKind> = {
   photo: "photo",
@@ -164,6 +70,7 @@ export function missionToCode(mission: StudioMission): string {
     worldType: norm.worldType ?? "3D",
     vehicle: norm.vehicle,
     ...(norm.droneId ? { droneId: norm.droneId } : {}),
+    drones: exportMissionDroneFleet(norm.drones ?? []),
     speed: norm.targetSpeedMS,
     takeoffAlt: norm.takeoffAltM,
     safety: norm.safetyMode ?? "obstacle",
@@ -174,6 +81,7 @@ export function missionToCode(mission: StudioMission): string {
     routes: (norm.routes ?? []).map((r) => ({
       id: r.id,
       label: r.label,
+      ...(r.assignedDroneId === undefined ? {} : { assignedDroneId: r.assignedDroneId }),
       ...(typeof r.targetSpeedMS === "number" ? { targetSpeedMS: r.targetSpeedMS } : {}),
       ...(r.reconnaissance ? { reconnaissance: r.reconnaissance } : {}),
     })),
@@ -245,6 +153,7 @@ export function missionToCode(mission: StudioMission): string {
       paddingM: a.paddingM ?? 0,
       baseAltM: a.baseAltM ?? 0,
       ...(a.reconnaissance ? { reconnaissance: a.reconnaissance } : {}),
+      ...(a.assignedDroneId === undefined ? {} : { assignedDroneId: a.assignedDroneId }),
     })),
     avoids: norm.avoids.map((a) => ({
       id: a.id,
@@ -283,13 +192,19 @@ export function missionFromCode(
   const importedWorldType =
     code.worldType === "2D" || code.worldType === "3D" ? code.worldType : (base.worldType ?? "3D");
 
+  const {
+    drones: importedDrones,
+    hasFleetField,
+    resolveAssignment: resolveImportedDrone,
+  } = importMissionDroneFleet(code.drones);
+
   const routeKeyToId = new Map<string, string>();
   const seenRouteKeys = new Set<string>();
   const routes: MissionRouteMeta[] = [];
   const rawRoutes = Array.isArray(code.routes) ? code.routes : [];
   for (let i = 0; i < rawRoutes.length; i += 1) {
     const r = rawRoutes[i];
-    const rawKey = codeZoneKey((r as CodeRoute | null)?.id);
+    const rawKey = codeIdentityKey((r as CodeRoute | null)?.id);
     const internalId = uid("route");
     if (rawKey && !seenRouteKeys.has(rawKey)) {
       seenRouteKeys.add(rawKey);
@@ -299,6 +214,7 @@ export function missionFromCode(
     }
     routes.push({
       id: internalId,
+      assignedDroneId: resolveImportedDrone((r as CodeRoute | null)?.assignedDroneId),
       label:
         typeof (r as CodeRoute | null)?.label === "string" && (r as CodeRoute).label
           ? ((r as CodeRoute).label as string)
@@ -328,7 +244,7 @@ export function missionFromCode(
   const rawAreas = Array.isArray(code.areas) ? code.areas : [];
   for (let i = 0; i < rawAreas.length; i += 1) {
     const z = rawAreas[i];
-    const rawKey = codeZoneKey((z as CodeArea | null)?.id);
+    const rawKey = codeIdentityKey((z as CodeArea | null)?.id);
     const internalId = uid("area");
     if (rawKey && !seenAreaKeys.has(rawKey)) {
       seenAreaKeys.add(rawKey);
@@ -338,6 +254,7 @@ export function missionFromCode(
     }
     const area: MissionArea = {
       id: internalId,
+      assignedDroneId: resolveImportedDrone((z as CodeArea | null)?.assignedDroneId),
       label:
         typeof (z as CodeArea | null)?.label === "string" && (z as CodeArea).label
           ? ((z as CodeArea).label as string)
@@ -376,7 +293,7 @@ export function missionFromCode(
   const rawSequence = Array.isArray(code.sequenceOrder) ? code.sequenceOrder : [];
   for (const rawItem of rawSequence) {
     const item = rawItem as CodeSequenceItem | null;
-    const rawKey = codeZoneKey(item?.id);
+    const rawKey = codeIdentityKey(item?.id);
     if (!rawKey || (item?.type !== "route" && item?.type !== "area")) continue;
     const id = item.type === "route" ? routeKeyToId.get(rawKey) : areaKeyToId.get(rawKey);
     if (id && !sequenceOrder.some((entry) => entry.type === item.type && entry.id === id)) {
@@ -399,7 +316,7 @@ export function missionFromCode(
   const rawAvoids = Array.isArray(code.avoids) ? code.avoids : [];
   for (let i = 0; i < rawAvoids.length; i += 1) {
     const z = rawAvoids[i];
-    const rawKey = codeZoneKey((z as CodeAvoid | null)?.id);
+    const rawKey = codeIdentityKey((z as CodeAvoid | null)?.id);
     const internalId = uid("avoid");
     if (rawKey && !seenAvoidKeys.has(rawKey)) {
       seenAvoidKeys.add(rawKey);
@@ -486,9 +403,9 @@ export function missionFromCode(
             : {}),
       });
     }
-    const rawAreaKey = codeZoneKey((w as CodeWaypoint | null)?.generatedByArea);
-    const rawAvoidKey = codeZoneKey((w as CodeWaypoint | null)?.generatedByAvoid);
-    const rawRouteKey = codeZoneKey((w as CodeWaypoint | null)?.routeId);
+    const rawAreaKey = codeIdentityKey((w as CodeWaypoint | null)?.generatedByArea);
+    const rawAvoidKey = codeIdentityKey((w as CodeWaypoint | null)?.generatedByAvoid);
+    const rawRouteKey = codeIdentityKey((w as CodeWaypoint | null)?.routeId);
     const areaId = rawAreaKey ? (areaKeyToId.get(rawAreaKey) ?? undefined) : undefined;
     const areaCapturePath = areaId ? (areaTraversalById.get(areaId) ?? []) : [];
     if (areaId && areaCapturePath.length === 0) continue;
@@ -604,6 +521,7 @@ export function missionFromCode(
       typeof code.droneId === "string" && code.droneId.length > 0 && code.droneId.length <= 128
         ? code.droneId
         : base.droneId,
+    drones: importedDrones.length > 0 ? importedDrones : hasFleetField ? [] : base.drones,
     targetSpeedMS:
       typeof code.speed === "number" && Number.isFinite(code.speed) && code.speed > 0 ? code.speed : base.targetSpeedMS,
     takeoffAltM:
@@ -615,6 +533,10 @@ export function missionFromCode(
       code.windEnvironment === undefined ? base.windEnvironment : normalizeWindEnvironment(code.windEnvironment),
     returnHomeOnEnd: typeof code.returnHome === "boolean" ? code.returnHome : base.returnHomeOnEnd,
     spawn: finitePoint(code.home) ? { x: code.home.x, y: code.home.y } : base.spawn,
+    worldHome:
+      finitePoint(code.home) && (code.home.x !== base.spawn.x || code.home.y !== base.spawn.y)
+        ? undefined
+        : base.worldHome,
     routes: routes.length > 0 ? routes : undefined,
     sequenceOrder: sequenceOrder.length > 0 ? sequenceOrder : undefined,
     aiWorkflows,

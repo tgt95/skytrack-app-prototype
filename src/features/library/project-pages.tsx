@@ -98,10 +98,12 @@ export function ProjectsPage({
               title={project.name}
               titleSize="base"
               titleAfter={
-                <span className="text-sm text-muted-foreground">
-                  {project.missions.length} mission
-                  {project.missions.length === 1 ? "" : "s"}
-                </span>
+                <SkyTooltip content={`Mission count: ${project.missions.length}`}>
+                  <span className="text-sm text-muted-foreground">
+                    {project.missions.length} mission
+                    {project.missions.length === 1 ? "" : "s"}
+                  </span>
+                </SkyTooltip>
               }
             />
           ))}
@@ -226,7 +228,7 @@ export function ProjectDetailPage({
                 titleAside={mission.viewOnly ? <Badge className="rounded-(--radius)" count="View only" /> : null}
                 metadata={missionMetadata(mission)}
                 footerClassName="ms-lib-card-footer mt-auto flex items-center justify-between gap-2 pt-1"
-                footer={missionFooter(currentUserName, mission.updatedAt)}
+                footer={missionFooter(currentUserName, mission.updatedAt, undefined, currentUserName)}
               />
             );
           })}

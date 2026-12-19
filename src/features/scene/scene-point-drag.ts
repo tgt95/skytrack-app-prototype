@@ -127,6 +127,8 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
     wpDownRef,
   } = state;
   const { wpMetersPerPixel, wpXyFromScreen, visibleGroundHeightAt } = surface;
+  const clampToMissionRange = (value: number) =>
+    missionRef.current.worldType === "2D" ? value : Math.max(-2000, Math.min(2000, value));
   const groundElevation = (point: { x: number; y: number }) => {
     const mission = missionRef.current;
     if (mission.terrainLayer) {
@@ -227,9 +229,9 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
     } else {
       const enu = wpXyFromScreen(e.clientX, e.clientY, renderedHeight({ x: wd.startX, y: wd.startY, z: wd.startZ }));
       if (enu && Number.isFinite(enu.x) && Number.isFinite(enu.y)) {
-        // XY preview clamps to ±2000 m without rounding.
-        const cx = Math.max(-2000, Math.min(2000, enu.x));
-        const cy = Math.max(-2000, Math.min(2000, enu.y));
+        // 2D map coordinates are unbounded; preserve the ±2000 m limit in 3D.
+        const cx = clampToMissionRange(enu.x);
+        const cy = clampToMissionRange(enu.y);
         const g = enuToLngLat(cx, cy, missionOrigin(missionRef.current));
         const entity = viewer.entities.getById(`ms-wp-${wd.id}`);
         const pos = entity?.position as unknown as { setValue?: (v: Cartesian3) => void } | undefined;
@@ -288,9 +290,9 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
     } else {
       const enu = wpXyFromScreen(e.clientX, e.clientY, renderedHeight({ x: pd.startX, y: pd.startY, z: pd.startZ }));
       if (enu && Number.isFinite(enu.x) && Number.isFinite(enu.y)) {
-        // Pending XY preview clamps to ±2000 m and rounds to 0.1 m.
-        const cx = Math.max(-2000, Math.min(2000, Math.round(enu.x * 10) / 10));
-        const cy = Math.max(-2000, Math.min(2000, Math.round(enu.y * 10) / 10));
+        // Keep 0.1 m precision; apply the ±2000 m limit only in 3D.
+        const cx = clampToMissionRange(Math.round(enu.x * 10) / 10);
+        const cy = clampToMissionRange(Math.round(enu.y * 10) / 10);
         pd.currentX = cx;
         pd.currentY = cy;
         const g = enuToLngLat(cx, cy, missionOrigin(missionRef.current));
@@ -339,9 +341,9 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
     } else {
       const enu = wpXyFromScreen(clientX, clientY, renderedHeight({ x: pd.startX, y: pd.startY, z: pd.startZ }));
       if (enu && Number.isFinite(enu.x) && Number.isFinite(enu.y)) {
-        // Pending commit rounds to 0.1 m after the ±2000 m clamp.
-        const cx = Math.max(-2000, Math.min(2000, Math.round(enu.x * 10) / 10));
-        const cy = Math.max(-2000, Math.min(2000, Math.round(enu.y * 10) / 10));
+        // Pending commit rounds to 0.1 m and applies the range limit only in 3D.
+        const cx = clampToMissionRange(Math.round(enu.x * 10) / 10);
+        const cy = clampToMissionRange(Math.round(enu.y * 10) / 10);
         pickRef.current.onPendingPositionChange?.(pd.index, cx, cy);
       } else {
         viewer.scene.requestRender();

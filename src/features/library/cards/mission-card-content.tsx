@@ -7,6 +7,8 @@ import type { LibMission } from "@/features/library/database/store";
 import { missionFromSnapshot, missionOrigin } from "@/domain/mission-model";
 import type { MapTileOrigin } from "@/shared/map-tiles";
 import { AvatarLabel } from "@/ui/components/avatar-label";
+import { SkyTooltip } from "@/ui/components/sky-tooltip";
+import { DEFAULT_ACCOUNT_NAME, getAccountAttributionLabel, getAccountAvatarSrc } from "@/shared/account-identity";
 import { missionStudioRoutePath } from "@/features/library/router";
 import { getWorkspace } from "@/features/library/workspace/workspace-data";
 
@@ -40,10 +42,23 @@ export function missionThumbnail(mission: MissionThumbnailRecord, worldAssetId?:
   );
 }
 
-export function missionFooter(username: string, updatedAt: string | null) {
+export function missionFooter(
+  username: string,
+  updatedAt: string | null,
+  ownerAvatar?: string,
+  currentUserName = DEFAULT_ACCOUNT_NAME,
+) {
   return (
     <>
-      <AvatarLabel label={username} avatarTestId="ms-lib-card-owner" />
+      <SkyTooltip content={`Owner: ${getAccountAttributionLabel(username, currentUserName)}`}>
+        <span className="inline-flex min-w-0">
+          <AvatarLabel
+            label={getAccountAttributionLabel(username, currentUserName)}
+            imageSrc={ownerAvatar ?? getAccountAvatarSrc(username)}
+            avatarTestId="ms-lib-card-owner"
+          />
+        </span>
+      </SkyTooltip>
       <CompactTimestamp updatedAt={updatedAt} />
     </>
   );

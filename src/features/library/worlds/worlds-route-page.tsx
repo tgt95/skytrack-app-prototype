@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowCircleUpIcon, InfoIcon } from "@phosphor-icons/react";
+import { ArrowCircleUpIcon } from "@phosphor-icons/react";
 import { Separator } from "skytrack-ui/separator";
 import { Button } from "skytrack-ui/button";
-import { Alert, AlertDescription, AlertTitle } from "skytrack-ui/alert";
 import { Search } from "skytrack-ui/search";
 import { Tabs, TabsList, TabsTab } from "skytrack-ui/tabs";
 import { Meter, MeterIndicator, MeterLabel, MeterTrack, MeterValue } from "skytrack-ui/meter";
@@ -203,18 +202,6 @@ export function WorldsRoutePage({
           className="w-full min-w-0 md:max-w-70"
         />
       </div>
-      {running.length ? (
-        <Alert className="mx-6">
-          <InfoIcon className="size-5 shrink-0" aria-hidden="true" />
-          <div className="grid gap-1">
-            <AlertTitle>World reconstruction in progress</AlertTitle>
-            <AlertDescription>
-              {running.map((world) => world.name).join(", ")} {running.length === 1 ? "is" : "are"} processing in
-              SkyTrack Cloud.
-            </AlertDescription>
-          </div>
-        </Alert>
-      ) : null}
       {filtered.length ? (
         <div className="mx-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {filtered.map((rawWorld) => {

@@ -9,6 +9,8 @@ import {
   safeColor,
   themeColor,
   WAYPOINT_LABEL_DETAIL_DISTANCE_M,
+  missionDroneForAssignment,
+  missionDroneIdentityColor,
 } from "./mission-scene-helpers";
 import type { RouteEntityContext } from "./committed-entity-context";
 import { readMissionDesignPreferences } from "@/shared/mission-design-preferences";
@@ -45,6 +47,11 @@ export function addRouteEntities({
     const rWaypoints = getMissionRouteWaypoints(mission, r.id);
     const pts = [...rWaypoints];
     if (pts.length >= 2) {
+      const assignedDrone = missionDroneForAssignment(mission, r.assignedDroneId);
+      const isUnassigned = r.assignedDroneId === null || (r.assignedDroneId !== undefined && !assignedDrone);
+      const routeColor =
+        missionDroneIdentityColor(Cesium, mission, r.assignedDroneId, 0.95) ??
+        cssColor(isUnassigned ? "--muted-foreground" : "--primary", 0.95);
       const flat: number[] = [];
       for (const p of pts) {
         const g = enuToLngLat(p.x, p.y, origin);
@@ -55,7 +62,7 @@ export function addRouteEntities({
         polyline: {
           positions: Cesium.Cartesian3.fromDegreesArrayHeights(flat),
           width: 3,
-          material: cssColor("--primary", 0.95),
+          material: isUnassigned ? new Cesium.PolylineDashMaterialProperty({ color: routeColor }) : routeColor,
           arcType: Cesium.ArcType.NONE,
         },
       });
@@ -67,6 +74,8 @@ export function addRouteEntities({
   const transfers = computeDerivedTransfers(mission);
   for (const transfer of transfers) {
     if (transfer.points.length >= 2) {
+      const transferColor =
+        missionDroneIdentityColor(Cesium, mission, transfer.droneId, 1) ?? cssColor("--muted-foreground", 1);
       const flat: number[] = [];
       for (const p of transfer.points) {
         const g = enuToLngLat(p.x, p.y, origin);
@@ -78,7 +87,7 @@ export function addRouteEntities({
           positions: Cesium.Cartesian3.fromDegreesArrayHeights(flat),
           width: 2.5,
           material: new Cesium.PolylineDashMaterialProperty({
-            color: Cesium.Color.fromCssColorString("#a78bfa"),
+            color: transferColor,
             dashLength: 16,
           }),
           arcType: Cesium.ArcType.NONE,
@@ -102,7 +111,7 @@ export function addRouteEntities({
           ...legLabelStyle,
           text: `${formatDistance(transfer.distanceM, preferences.unitSystem)} · Transfer`,
           font: "italic 600 12px sans-serif",
-          fillColor: Cesium.Color.fromCssColorString("#c4b5fd"),
+          fillColor: transferColor.withAlpha(0.85),
           pixelOffset: new Cesium.Cartesian2(0, -20),
           distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, ROUTE_DISTANCE_LABEL_DETAIL_DISTANCE_M),
           disableDepthTestDistance: Number.POSITIVE_INFINITY,
@@ -135,6 +144,14 @@ export function addRouteEntities({
     const g = enuToLngLat(wp.x, wp.y, origin);
     const selected = selection?.kind === "waypoint" && selection.id === wp.id;
     const isDetour = !!wp.generatedByAvoid;
+    const assignedDroneId = wp.generatedByArea
+      ? mission.areas.find((area) => area.id === wp.generatedByArea)?.assignedDroneId
+      : (mission.routes ?? []).find((route) => route.id === wp.routeId)?.assignedDroneId;
+    const assignedDrone = missionDroneForAssignment(mission, assignedDroneId);
+    const isUnassigned = assignedDroneId === null || (assignedDroneId !== undefined && !assignedDrone);
+    const identityColor =
+      missionDroneIdentityColor(Cesium, mission, assignedDroneId, 1) ??
+      cssColor(isUnassigned ? "--muted-foreground" : "--primary", 1);
     const isHiddenPhotoWaypoint =
       focusedPhotoWaypointId !== null &&
       wp.id !== focusedPhotoWaypointId &&
@@ -148,12 +165,8 @@ export function addRouteEntities({
       position: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, renderedHeight(wp)),
       point: {
         pixelSize: selected ? 16 : 11,
-        color: selected ? Cesium.Color.WHITE : isDetour ? cssColor("--destructive", 1) : cssColor("--primary", 1),
-        outlineColor: selected
-          ? isDetour
-            ? cssColor("--destructive", 1)
-            : cssColor("--primary", 1)
-          : Cesium.Color.WHITE,
+        color: selected ? Cesium.Color.WHITE : isDetour ? cssColor("--destructive", 1) : identityColor,
+        outlineColor: selected ? (isDetour ? cssColor("--destructive", 1) : identityColor) : Cesium.Color.WHITE,
         outlineWidth: 2,
         disableDepthTestDistance: Number.POSITIVE_INFINITY,
       },
@@ -162,11 +175,7 @@ export function addRouteEntities({
             ...legLabelStyle,
             text: String(wp.seq),
             font: "600 12px sans-serif",
-            fillColor: selected
-              ? isDetour
-                ? cssColor("--destructive", 1)
-                : cssColor("--primary", 1)
-              : Cesium.Color.WHITE,
+            fillColor: selected ? (isDetour ? cssColor("--destructive", 1) : identityColor) : Cesium.Color.WHITE,
             pixelOffset: new Cesium.Cartesian2(0, 18),
             distanceDisplayCondition: selected
               ? undefined
@@ -241,6 +250,13 @@ export function addRouteEntities({
   // legacy spawn only when no sequence geometry exists).
   const startXy = getMissionStart(mission);
   const vg = enuToLngLat(startXy.x, startXy.y, origin);
+  const primaryDrone = mission.drones?.[0];
+  const primaryDroneColor =
+    (mission.drones?.length ?? 0) > 1 && primaryDrone
+      ? (missionDroneIdentityColor(Cesium, mission, primaryDrone.id, 1) ??
+        safeColor(Cesium, themeColor("--primary"), "--primary", 1))
+      : safeColor(Cesium, themeColor("--primary"), "--primary", 1);
+  const primaryDroneLabel = primaryDrone?.name || mission.vehicle || "Drone";
   viewer.entities.add({
     id: "ms-vehicle",
     show: simActive,
@@ -250,18 +266,19 @@ export function addRouteEntities({
       renderedHeight({ ...startXy, z: Math.max(startXy.z, 0.5) }),
     ),
     billboard: {
-      image: droneMarkerImage(safeColor(Cesium, themeColor("--primary"), "--primary", 1).toCssColorString()),
+      image: droneMarkerImage(primaryDroneColor.toCssColorString()),
       width: 38,
       height: 38,
       verticalOrigin: Cesium.VerticalOrigin.CENTER,
       disableDepthTestDistance: Number.POSITIVE_INFINITY,
     },
     label: {
-      text: "Drone",
+      text: primaryDroneLabel,
       font: "700 12px sans-serif",
       fillColor: Cesium.Color.WHITE,
       showBackground: true,
-      backgroundColor: Cesium.Color.BLACK.withAlpha(0.72),
+      backgroundColor:
+        (mission.drones?.length ?? 0) > 1 ? primaryDroneColor.withAlpha(0.9) : Cesium.Color.BLACK.withAlpha(0.72),
       backgroundPadding: new Cesium.Cartesian2(6, 4),
       pixelOffset: new Cesium.Cartesian2(0, -28),
       disableDepthTestDistance: Number.POSITIVE_INFINITY,

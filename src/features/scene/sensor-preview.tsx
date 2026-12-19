@@ -1,11 +1,13 @@
 /* Sensor preview — LiDAR and first-person camera imagery derive from the sim clock. */
 
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { CornersInIcon, CornersOutIcon, MinusIcon, RowsIcon, RowsPlusTopIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import {
   Select,
+  SelectGroup,
+  SelectGroupLabel,
   SelectItem,
   SelectItemIndicator,
   SelectItemText,
@@ -14,12 +16,18 @@ import {
   SelectPopup,
   SelectPortal,
   SelectPositioner,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "skytrack-ui/select";
 import { DEFAULT_DRONE_ONBOARDING_DATA, type DroneSensorProfile } from "@/domain/drone-onboarding";
 import type { SimPlan } from "@/features/simulation/simulation";
-import type { StudioMission } from "@/domain/mission-model";
+import {
+  MISSION_DRONE_COLOR_HEX,
+  MISSION_DRONE_COLOR_TOKENS,
+  type MissionDroneColorToken,
+  type StudioMission,
+} from "@/domain/mission-model";
 import type { MissionBasemapStyle } from "@/features/scene/basemaps";
 import type { MissionWorldModelSource } from "@/features/scene/mission-scene-types";
 import CameraPreview from "./camera-preview";
@@ -36,10 +44,28 @@ type FeedOption = {
   lidarFollowsGimbal?: boolean;
 };
 
+type PreviewDroneOption = {
+  id: string;
+  name: string;
+  colorToken: MissionDroneColorToken;
+  plan: SimPlan | null;
+};
+
 type PreviewView = {
   id: number;
   feedId: string | null;
+  droneId: string | null;
 };
+
+const FEED_KEY_SEP = "::";
+const encodeViewSelection = (droneId: string, feedId: string) => `${droneId}${FEED_KEY_SEP}${feedId}`;
+const decodeViewSelection = (value: string): { droneId: string; feedId: string } | null => {
+  const index = value.indexOf(FEED_KEY_SEP);
+  if (index <= 0) return null;
+  return { droneId: value.slice(0, index), feedId: value.slice(index + FEED_KEY_SEP.length) };
+};
+const toDroneColorToken = (token: string): MissionDroneColorToken =>
+  MISSION_DRONE_COLOR_TOKENS.includes(token as MissionDroneColorToken) ? (token as MissionDroneColorToken) : "blue";
 
 function RowsMinusIcon() {
   return (
@@ -103,8 +129,33 @@ export default function SensorPreview({
   worldModel?: MissionWorldModelSource;
 }) {
   const [expanded, setExpanded] = useState(rememberedExpanded);
-  const [views, setViews] = useState<PreviewView[]>([{ id: 0, feedId: null }]);
+  const [views, setViews] = useState<PreviewView[]>([{ id: 0, feedId: null, droneId: null }]);
   const nextViewIdRef = useRef(1);
+  const droneOptions: PreviewDroneOption[] =
+    plan?.dronePlans && plan.dronePlans.length > 0
+      ? plan.dronePlans.map((dronePlan) => ({
+          id: dronePlan.droneId,
+          name: dronePlan.droneName,
+          colorToken: toDroneColorToken(dronePlan.colorToken),
+          plan: dronePlan,
+        }))
+      : mission.drones && mission.drones.length > 0
+        ? mission.drones.map((drone) => ({
+            id: drone.id,
+            name: drone.name,
+            colorToken: drone.colorToken,
+            plan,
+          }))
+        : [
+            {
+              id: "primary",
+              name: mission.vehicle || "Drone",
+              colorToken: "blue",
+              plan,
+            },
+          ];
+  const isMultiDrone = droneOptions.length > 1;
+  const defaultDrone = droneOptions[0]!;
   const cameraSensors = sensors.filter((sensor) => sensor.enabled && sensor.sensorType !== "Rangefinder");
   const preferredCamera = cameraSensors.find((sensor) => sensor.sensorType === "RGB camera") ?? cameraSensors[0];
   const lidarRangefinder = sensors.find((sensor) => sensor.enabled && sensor.sensorType === "Rangefinder");
@@ -145,14 +196,25 @@ export default function SensorPreview({
     const id = nextViewIdRef.current;
     nextViewIdRef.current += 1;
     setViews((current) => {
-      const usedFeeds = new Set(
-        current
-          .map((view) => view.feedId ?? (view.id === 0 ? defaultFeed : null))
-          .filter((feedId): feedId is string => feedId !== null),
+      const usedKeys = new Set(
+        current.map((view) =>
+          encodeViewSelection(
+            view.droneId ?? defaultDrone.id,
+            view.feedId ?? (view.id === 0 ? defaultFeed : (cameraFeedOptions[0]?.value ?? lidarFeed.value)),
+          ),
+        ),
       );
-      const nextFeed = cameraFeedOptions.find((option) => !usedFeeds.has(option.value)) ?? cameraFeedOptions[0];
+      if (isMultiDrone) {
+        const nextDrone = droneOptions.find((drone) => !usedKeys.has(encodeViewSelection(drone.id, defaultFeed)));
+        if (nextDrone) {
+          return [{ id, droneId: nextDrone.id, feedId: defaultFeed }, ...current];
+        }
+      }
+      const nextFeed =
+        cameraFeedOptions.find((option) => !usedKeys.has(encodeViewSelection(defaultDrone.id, option.value))) ??
+        cameraFeedOptions[0];
       if (!nextFeed) return current;
-      return [{ id, feedId: nextFeed.value }, ...current];
+      return [{ id, droneId: defaultDrone.id, feedId: nextFeed.value }, ...current];
     });
   };
 
@@ -160,8 +222,12 @@ export default function SensorPreview({
     setViews((current) => (current.length > 1 ? current.filter((view) => view.id !== viewId) : current));
   };
 
-  const selectFeed = (viewId: number, feedId: string) => {
-    setViews((current) => current.map((view) => (view.id === viewId ? { ...view, feedId } : view)));
+  const selectFeed = (viewId: number, feedId: string, droneId?: string) => {
+    setViews((current) =>
+      current.map((view) =>
+        view.id === viewId ? { ...view, feedId, ...(droneId !== undefined ? { droneId } : {}) } : view,
+      ),
+    );
   };
 
   return (
@@ -179,11 +245,23 @@ export default function SensorPreview({
     >
       {views.map((view, index) => {
         const viewOptions = feedOptions;
+        const activeDrone = droneOptions.find((drone) => drone.id === view.droneId) ?? defaultDrone;
         const fallbackFeed = view.id === 0 ? defaultFeed : (cameraOptions[0]?.value ?? lidarFeed.value);
         const activeFeed =
           viewOptions.find((option) => option.value === view.feedId) ??
           viewOptions.find((option) => option.value === fallbackFeed) ??
           lidarFeed;
+        const activeSelectionValue = isMultiDrone
+          ? encodeViewSelection(activeDrone.id, activeFeed.value)
+          : activeFeed.value;
+        const selectItems = isMultiDrone
+          ? droneOptions.flatMap((drone) =>
+              viewOptions.map((option) => ({
+                value: encodeViewSelection(drone.id, option.value),
+                label: `${drone.name} — ${option.label}`,
+              })),
+            )
+          : viewOptions;
 
         return (
           <div
@@ -196,30 +274,86 @@ export default function SensorPreview({
               data-testid={view.id === 0 ? "ms-lidar-header" : undefined}
             >
               <Select<string>
-                items={viewOptions}
-                value={activeFeed.value}
+                items={selectItems}
+                value={activeSelectionValue}
                 onValueChange={(value: unknown) => {
-                  if (typeof value === "string" && viewOptions.some((option) => option.value === value))
+                  if (typeof value !== "string") return;
+                  if (isMultiDrone) {
+                    const parsed = decodeViewSelection(value);
+                    if (
+                      parsed &&
+                      droneOptions.some((drone) => drone.id === parsed.droneId) &&
+                      viewOptions.some((option) => option.value === parsed.feedId)
+                    ) {
+                      selectFeed(view.id, parsed.feedId, parsed.droneId);
+                    }
+                    return;
+                  }
+                  if (viewOptions.some((option) => option.value === value)) {
                     selectFeed(view.id, value);
+                  }
                 }}
               >
                 <SelectTrigger
-                  aria-label={`Select feed for sensor preview view ${index + 1}`}
+                  aria-label={
+                    isMultiDrone
+                      ? `Select drone and feed for sensor preview view ${index + 1}`
+                      : `Select feed for sensor preview view ${index + 1}`
+                  }
+                  title={isMultiDrone ? `${activeDrone.name} — ${activeFeed.label}` : activeFeed.label}
                   className="min-w-0 w-fit max-w-[min(13rem,calc(100%-6rem))] border-0 bg-transparent px-3 text-sm font-medium text-foreground"
                 >
-                  <SelectValue />
+                  {isMultiDrone ? (
+                    <SelectValue>
+                      <span className="flex min-w-0 items-center gap-1.5">
+                        <span
+                          className="size-2 shrink-0 rounded-full"
+                          style={{ backgroundColor: MISSION_DRONE_COLOR_HEX[activeDrone.colorToken] }}
+                          aria-hidden="true"
+                        />
+                        <span className="truncate">{activeFeed.label}</span>
+                      </span>
+                    </SelectValue>
+                  ) : (
+                    <SelectValue />
+                  )}
                   <SelectIcon />
                 </SelectTrigger>
                 <SelectPortal>
                   <SelectPositioner side="bottom" align="start" sideOffset={4}>
-                    <SelectPopup>
-                      <SelectList>
-                        {viewOptions.map((option) => (
-                          <SelectItem key={option.value} value={option.value}>
-                            <SelectItemIndicator />
-                            <SelectItemText>{option.label}</SelectItemText>
-                          </SelectItem>
-                        ))}
+                    <SelectPopup className="flex flex-col overflow-hidden">
+                      <SelectList className="min-h-0 max-h-72">
+                        {isMultiDrone
+                          ? droneOptions.map((drone, droneIndex) => (
+                              <Fragment key={drone.id}>
+                                {droneIndex > 0 ? <SelectSeparator /> : null}
+                                <SelectGroup>
+                                  <SelectGroupLabel className="flex items-center gap-1.5">
+                                    <span
+                                      className="size-2 shrink-0 rounded-full"
+                                      style={{ backgroundColor: MISSION_DRONE_COLOR_HEX[drone.colorToken] }}
+                                      aria-hidden="true"
+                                    />
+                                    <span className="truncate">{drone.name}</span>
+                                  </SelectGroupLabel>
+                                  {viewOptions.map((option) => {
+                                    const itemValue = encodeViewSelection(drone.id, option.value);
+                                    return (
+                                      <SelectItem key={itemValue} value={itemValue}>
+                                        <SelectItemIndicator />
+                                        <SelectItemText>{option.label}</SelectItemText>
+                                      </SelectItem>
+                                    );
+                                  })}
+                                </SelectGroup>
+                              </Fragment>
+                            ))
+                          : viewOptions.map((option) => (
+                              <SelectItem key={option.value} value={option.value}>
+                                <SelectItemIndicator />
+                                <SelectItemText>{option.label}</SelectItemText>
+                              </SelectItem>
+                            ))}
                       </SelectList>
                     </SelectPopup>
                   </SelectPositioner>
@@ -275,7 +409,7 @@ export default function SensorPreview({
             </div>
             <SensorPreviewFeed
               feed={activeFeed}
-              plan={plan}
+              plan={activeDrone.plan}
               clockRef={clockRef}
               reducedMotion={reducedMotion}
               mission={mission}

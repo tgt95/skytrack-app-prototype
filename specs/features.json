@@ -143,7 +143,9 @@
       "id": "F005",
       "behavior": "Users inspect and calibrate a Workspace World in a 3D workspace: review its overview, adjust ground transform, compute uniform scale from two picked points, set GPS origin and true north, place a collision-aware spawn point, and save revisions with dirty-state protection.",
       "source": "APPROVED by Owner's direct request, 2026-12-15; contract and acceptance cases: specs/world-calibration.md.",
-      "depends_on": ["F002"],
+      "depends_on": [
+        "F002"
+      ],
       "verification": {
         "kind": "INSPECTION",
         "procedure": "In a desktop browser, inspect a World Overview and each calibration step, then apply Ground, Scale, Location and Spawn edits, exercise dirty-step Save/Discard/Cancel and Reset, save, and reload.",
@@ -240,6 +242,255 @@
       "status": "IN_PROGRESS",
       "task": "T-697",
       "evidence": null
+    },
+    {
+      "id": "F008",
+      "behavior": "Mission designers manage a stable mission-local drone fleet, assign each Route or Area to one drone, inspect assignments on the Design map and sequence, and preserve compatibility with saved single-drone missions.",
+      "source": "APPROVED by Owner direct request, 2026-12-19; detailed contract: specs/mission-studio-multi-drone.md.",
+      "depends_on": [],
+      "verification": {
+        "kind": "INSPECTION",
+        "procedure": "In Orca's built-in browser, add two Workspace Drone profiles to a synthetic mission, promote and remove members, assign nonadjacent Route/Area blocks, exercise undo, save/reopen, clone, and Code JSON round-trip; inspect same-drone transfer paths and unassigned gating.",
+        "expected": "Assignments follow mission-local drone IDs; map and sequence show stable name/glyph/color identity; removing a drone makes only its assignments Unassigned; primary mirrors stay synchronized on save; invalid/unassigned blocks gate Simulation; cross-drone adjacency creates no transfer; legacy missions preserve geometry and load as one drone; fleet and assignment data round-trip."
+      },
+      "checks": {
+        "STATIC": {
+          "applicability": "REQUIRED",
+          "procedure": "Run the product-contract graph validator, focused domain/UI tests, focused Oxlint/Prettier, and standalone npm run typecheck.",
+          "expected": "F008 links resolve; assignment normalization, transfer grouping, persistence and legacy cases pass; focused lint, formatting and typecheck exit 0.",
+          "reason": "Fleet membership and block assignments change the persisted mission contract and Design editing flow."
+        },
+        "RUNTIME": {
+          "applicability": "REQUIRED",
+          "procedure": "Use Orca Browser to add/promote/remove profiles, assign blocks, inspect map/sequence identity, exercise undo and simulation gating, and check 390×844 layout.",
+          "expected": "Fleet controls and assignment selectors work by pointer and keyboard; glyph/name/color remain stable; invalid assignments identify the exact block; controls fit without horizontal overflow at 390px.",
+          "reason": "Dialog, sequence editing, map overlays and responsive layout require rendered interaction evidence."
+        },
+        "SYSTEM": {
+          "applicability": "REQUIRED",
+          "procedure": "In a local test origin, save/reopen and clone a multi-drone mission, export/import Code JSON, load a legacy mission, and inspect mission storage before/after.",
+          "expected": "Fleet, order, colors and assignments round-trip; legacy geometry remains unchanged; opening alone does not write normalized data; unrelated records remain unchanged.",
+          "reason": "Migration and serialization cross mission snapshots, library records, cloning and browser persistence."
+        }
+      },
+      "status": "COMPLETE",
+      "task": "T-698",
+      "evidence": "agents/task-work/T-698/completion-checks.md"
+    },
+    {
+      "id": "F009",
+      "behavior": "Mission Studio simulates each assigned drone's ordered work on a shared local mock clock with independent map position, telemetry, progress, landing, and failure state.",
+      "source": "APPROVED by Owner direct request, 2026-12-19; detailed contract: specs/mission-studio-multi-drone.md.",
+      "depends_on": [
+        "F008"
+      ],
+      "verification": {
+        "kind": "INSPECTION",
+        "procedure": "In Orca's built-in browser, play a valid two-drone mission with unequal workloads, inspect each drone's map marker and telemetry tab, inject a mock failure, and abort a separate run.",
+        "expected": "Sub-plans execute independently on one clock; early finishers stay LANDED; each telemetry/event is attached to its drone; mission duration is the longest plan and distance is summed; one failure leaves other drones running; abort stops all; single-drone missions still play."
+      },
+      "checks": {
+        "STATIC": {
+          "applicability": "REQUIRED",
+          "procedure": "After F008 is COMPLETE, run focused simulation tests, focused Oxlint/Prettier, and standalone npm run typecheck.",
+          "expected": "F009 links resolve; plan timing, telemetry sampling, status transitions and legacy single-drone wrapper pass; focused lint, format and typecheck exit 0.",
+          "reason": "Fleet playback changes plan, clock, event, telemetry, failure and scene contracts."
+        },
+        "RUNTIME": {
+          "applicability": "REQUIRED",
+          "procedure": "Use Orca Browser to play two unequal drone routes, inspect selected-drone telemetry and map labels, trigger a mock failure and abort, then inspect 390×844 layout.",
+          "expected": "Each drone's marker and status follow only its own plan; early completion remains landed; fault isolation and global abort match the contract; controls fit at 390px.",
+          "reason": "Shared-clock Cesium animation and responsive telemetry need live browser observation."
+        },
+        "SYSTEM": {
+          "applicability": "REQUIRED",
+          "procedure": "Run a two-drone mission through completion, save/reopen, and play a legacy single-drone mission; compare event timing, distances, mission JSON and browser storage.",
+          "expected": "Fleet plan completes when all drones are terminal with longest duration and summed distance; save/reopen preserves assignments; legacy playback remains single-drone; no external telemetry or command requests occur.",
+          "reason": "The behavior spans mission serialization, simulation lifecycle, Cesium scene state and local storage."
+        }
+      },
+      "status": "COMPLETE",
+      "task": "T-698",
+      "evidence": "agents/task-work/T-698/completion-checks.md"
+    },
+    {
+      "id": "F010",
+      "behavior": "Mission Home uses the selected World revision's calibrated Take off point through the rendered GLB transform, while retaining independent take-off altitude and manual Home overrides.",
+      "source": "APPROVED by Owner direct request, 2026-12-19; detailed contract: specs/world-spawn-mission-home.md.",
+      "depends_on": [
+        "F005"
+      ],
+      "verification": {
+        "kind": "INSPECTION",
+        "procedure": "In Orca Browser, create a mission with a World selected, compare Mission Home with that revision's transformed Take off point, preserve take-off altitude, save/reopen, manually move Home, and inspect a legacy mission.",
+        "expected": "New and explicitly selected Worlds position Home at their active revision spawn and retain the same rendered revision; Home's ground elevation is preserved; `takeoffAltM` is unchanged. Manual Home remains linked nowhere after save/reopen and is not moved by the same World. Legacy missions retain Home until the user selects a World."
+      },
+      "checks": {
+        "STATIC": {
+          "applicability": "REQUIRED",
+          "procedure": "Run the product-contract graph validator, standalone npm run typecheck, and focused Oxlint on changed source.",
+          "expected": "F010 links resolve, legacy snapshots remain valid, optional Home metadata is validated and retained, and changed source typecheck/lint pass.",
+          "reason": "World calibration coordinates cross mission selection, persisted mission metadata, and Cesium Home/GLB rendering."
+        },
+        "RUNTIME": {
+          "applicability": "REQUIRED",
+          "procedure": "Use Orca Browser to open a new or disposable mission and inspect its selected World, Home marker, take-off altitude and scene console.",
+          "expected": "Home marker aligns with the transformed World Take off point; displayed take-off altitude remains unchanged; no runtime or scene errors occur.",
+          "reason": "The exact matrix and marker alignment require rendered Cesium inspection."
+        },
+        "SYSTEM": {
+          "applicability": "REQUIRED",
+          "procedure": "In Orca Browser, create a mission with a World, save/reopen it, move Home manually and save/reopen, switch or update World selection, then inspect a legacy mission.",
+          "expected": "World Home metadata and elevation persist; take-off altitude remains unchanged; a manual Home clears the link and stays fixed; legacy Home is unchanged until explicit selection.",
+          "reason": "The behavior crosses World revision storage, mission snapshots, local Library records and the Mission Design scene."
+        }
+      },
+      "status": "COMPLETE",
+      "task": "T-699",
+      "evidence": "agents/task-work/T-699/completion-checks.md"
+    },
+    {
+      "id": "F011",
+      "behavior": "Flight Preview shows and animates each assigned drone on its own colored route from shared Mission Home on one preview clock.",
+      "source": "APPROVED by Owner direct request, 2026-12-19; detailed contract: specs/mission-studio-multi-drone.md#req-fleet-preview.",
+      "depends_on": [
+        "F008",
+        "F009",
+        "F010"
+      ],
+      "verification": {
+        "kind": "INSPECTION",
+        "procedure": "In Orca Browser, play/scrub a valid two-drone mission with distinct assignments and inspect the preview mini-map and Mission scene; then inspect a legacy single-drone and blocked-transfer case.",
+        "expected": "Each active drone has a stable name/color and follows only its assigned subsequence from the shared Home/take-off altitude on the shared clock; blocked work does not yield a partial preview; single-drone playback remains."
+      },
+      "checks": {
+        "STATIC": {
+          "applicability": "REQUIRED",
+          "procedure": "Run node scripts/check-product-contracts.cjs, the focused fleet-preview and Home-connector tests, focused Oxlint/Prettier, and npm run typecheck.",
+          "expected": "F011 contract links resolve; per-drone route/home derivation passes focused checks; formatting, lint, and typecheck exit 0.",
+          "reason": "Fleet plans, preview refs, and scene departure entities cross simulation and Cesium rendering boundaries."
+        },
+        "RUNTIME": {
+          "applicability": "REQUIRED",
+          "procedure": "Use Orca Browser at 390×844 to inspect a two-drone mission, play/scrub Flight Preview, inspect shared Home departure connectors, and check a legacy single-drone mission.",
+          "expected": "F011 shows all assigned drones with stable identity; they use shared Home/takeoff altitude, keep separate assigned paths, and fit without horizontal overflow; single-drone behavior remains.",
+          "reason": "Animated multi-drone markers and Cesium Home connectors require rendered browser interaction evidence."
+        },
+        "SYSTEM": {
+          "applicability": "NOT_APPLICABLE",
+          "procedure": "Inspect the mission model and browser storage before and after Preview playback and Home connector rendering.",
+          "expected": "Preview and connectors use existing fleet/Home fields and transient refs only; no persisted mission data changes.",
+          "reason": "This presentation slice adds no persisted field, migration, network, or external system side effect."
+        }
+      },
+      "status": "IN_PROGRESS",
+      "task": "T-700",
+      "evidence": "agents/task-work/T-700/completion-checks.md"
+    },
+    {
+      "id": "F012",
+      "behavior": "Mission Design renders one shared Home departure connector for each assigned drone, colored by fleet identity and ending at its first assigned Route or Area start.",
+      "source": "APPROVED by Owner direct request, 2026-12-19; detailed contract: specs/mission-studio-multi-drone.md#req-fleet-home-departure.",
+      "depends_on": [
+        "F008",
+        "F010"
+      ],
+      "verification": {
+        "kind": "INSPECTION",
+        "procedure": "In Orca Browser, compare Design-scene Home departure connectors with the assigned fleet and first sequence blocks; move shared Home in a disposable mission; then inspect a legacy single-drone mission.",
+        "expected": "Each active fleet member has a distinct color-coded connector from shared Home through the same take-off altitude to its own first block start; all starts follow a shared Home edit; one-drone missions keep one connector."
+      },
+      "checks": {
+        "STATIC": {
+          "applicability": "REQUIRED",
+          "procedure": "Run node scripts/check-product-contracts.cjs, the focused fleet-preview and Home-connector tests, focused Oxlint/Prettier, and npm run typecheck.",
+          "expected": "F012 contract links resolve; per-drone route/home derivation passes focused checks; formatting, lint, and typecheck exit 0.",
+          "reason": "Fleet plans, preview refs, and scene departure entities cross simulation and Cesium rendering boundaries."
+        },
+        "RUNTIME": {
+          "applicability": "REQUIRED",
+          "procedure": "Use Orca Browser at 390×844 to inspect a two-drone mission, play/scrub Flight Preview, inspect shared Home departure connectors, and check a legacy single-drone mission.",
+          "expected": "F012 shows all assigned drones with stable identity; they use shared Home/takeoff altitude, keep separate assigned paths, and fit without horizontal overflow; single-drone behavior remains.",
+          "reason": "Animated multi-drone markers and Cesium Home connectors require rendered browser interaction evidence."
+        },
+        "SYSTEM": {
+          "applicability": "NOT_APPLICABLE",
+          "procedure": "Inspect the mission model and browser storage before and after Preview playback and Home connector rendering.",
+          "expected": "Preview and connectors use existing fleet/Home fields and transient refs only; no persisted mission data changes.",
+          "reason": "This presentation slice adds no persisted field, migration, network, or external system side effect."
+        }
+      },
+      "status": "IN_PROGRESS",
+      "task": "T-700",
+      "evidence": "agents/task-work/T-700/completion-checks.md"
+    },
+    {
+      "id": "F013",
+      "behavior": "Mission designers can place Home anywhere on a Blank space 2D map, while the 3D Home limit remains in force; other map tools follow F014.",
+      "source": "APPROVED by Owner direct request, 2026-12-20; detailed contract: specs/home-placement-2d.md#req-home-2d-unbounded.",
+      "depends_on": ["F010"],
+      "verification": {
+        "kind": "INSPECTION",
+        "procedure": "In the active Mission Studio route, use a Blank space 2D mission, select Home and click a surface point more than 2 km from Mission origin; then inspect out-of-range Home in 3D and Land placement in both world types.",
+        "expected": "2D Home moves to the far picked point; 3D Home remains limited by the existing 2 km per-axis guard."
+      },
+      "checks": {
+        "STATIC": {
+          "applicability": "REQUIRED",
+          "procedure": "Run node scripts/check-product-contracts.cjs, npm run typecheck, and focused Oxlint on src/features/scene/scene-click-flow.ts.",
+          "expected": "F013 links resolve; 2D Home bypasses the distance guard; 3D Home keeps the guard; changed source typecheck and lint pass.",
+          "reason": "The shared scene click path must preserve tool and world-type scope."
+        },
+        "RUNTIME": {
+          "applicability": "REQUIRED",
+          "procedure": "Use the active Mission Studio browser route to click a 2D Home point beyond 2 km and check the 3D Home bound.",
+          "expected": "The 2D Home marker moves to the selected point; 3D Home rejects out-of-range clicks.",
+          "reason": "Surface picking and the Home marker update require a rendered scene interaction."
+        },
+        "SYSTEM": {
+          "applicability": "NOT_APPLICABLE",
+          "procedure": "No storage or external-system change is introduced.",
+          "expected": "Existing Home coordinates and persistence path remain in use.",
+          "reason": "This rule changes only the client-side distance gate."
+        }
+      },
+      "status": "BLOCKED",
+      "task": "T-709",
+      "evidence": "agents/task-work/T-709/completion-checks.md"
+    },
+    {
+      "id": "F014",
+      "behavior": "Mission designers can place and edit Land, Route, Area, Avoid and waypoint coordinates without distance limits in 2D, while 3D coordinate bounds remain unchanged.",
+      "source": "APPROVED by Owner direct request, 2026-12-20; detailed contract: specs/geometry-placement-2d.md#req-2d-geometry-unbounded.",
+      "depends_on": ["F013"],
+      "verification": {
+        "kind": "INSPECTION",
+        "procedure": "In the active Mission Studio route, use a Blank space 2D mission to draw Area/Route, place Land/Avoid, insert a pending point and move a Route waypoint beyond 2 km from Mission origin; then compare 3D bounds.",
+        "expected": "All listed 2D geometry remains at the picked finite coordinates through click, preview and commit; equivalent 3D interactions retain the existing bounds."
+      },
+      "checks": {
+        "STATIC": {
+          "applicability": "REQUIRED",
+          "procedure": "Run node scripts/check-product-contracts.cjs, npm run typecheck, focused Oxlint and focused Prettier checks on changed source and contract files.",
+          "expected": "F014 links resolve; only 2D paths bypass coordinate-distance guards; 3D paths and non-distance validation remain unchanged.",
+          "reason": "The rule spans click placement, pending geometry state, drag preview and waypoint commits."
+        },
+        "RUNTIME": {
+          "applicability": "REQUIRED",
+          "procedure": "Use the active Mission Studio route to draw 2D Area/Route past 2 km, place Land/Avoid, move a Route waypoint, and inspect the matching 3D bounds.",
+          "expected": "All finite 2D coordinates are retained through placement and editing; 3D placement and drag bounds remain unchanged.",
+          "reason": "The visible outline and drag position require a rendered scene interaction."
+        },
+        "SYSTEM": {
+          "applicability": "NOT_APPLICABLE",
+          "procedure": "No persistence schema or external system behavior is introduced.",
+          "expected": "Existing mission coordinate fields and persistence paths remain in use.",
+          "reason": "Only client-side distance clamps change."
+        }
+      },
+      "status": "BLOCKED",
+      "task": "T-709",
+      "evidence": "agents/task-work/T-709/completion-checks.md"
     }
   ]
 }

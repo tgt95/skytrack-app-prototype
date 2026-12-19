@@ -32,6 +32,7 @@ import {
   type ReconFlightSettings,
   type StudioMission
 } from '@/domain/mission-model'
+import { assignMissionBlock } from '@/domain/mission-model'
 import type { DerivedTransfer } from '@/domain/transfer-planner'
 import { ReconCaptureSummary } from '@/features/design/panels/reconnaissance-inspector'
 import { InspectorField } from '@/features/design/controls/inspector-field'
@@ -41,7 +42,8 @@ import { RouteWaypointList } from './route-waypoint-list'
 import { ACTION_OPTIONS } from './sequence-action-controls'
 import { createAIWorkflowAt } from './ai-workflow-utils'
 import type { AIModelCardModel } from '@/ui/components/ai-model-card'
-import { resolveDroneCameraProfile } from '@/shared/drone-camera'
+import { resolveMissionBlockCameraProfile } from '@/shared/drone-camera'
+import { AssignedDroneSelect } from './assigned-drone-select'
 import type { SequenceDropPosition } from './sequence-drag'
 import {
   distanceFromDisplay,
@@ -143,7 +145,7 @@ export default function AreaInspectorCard ({
   const waypoints: Waypoint[] = mission.waypoints.filter(waypoint => waypoint.generatedByArea === area.id)
   const latestAreaWaypoint = waypoints.at(-1)
   const actionCount = waypoints.reduce((sum, waypoint) => sum + waypoint.actions.length, 0)
-  const spacingM = getAreaScanSpacingM(area, resolveDroneCameraProfile(mission.droneId, mission.vehicle))
+  const spacingM = getAreaScanSpacingM(area, resolveMissionBlockCameraProfile(mission, area.assignedDroneId))
   const spacingLabel = area.reconnaissance?.enabled
     ? distanceToDisplay(spacingM, unitSystem).toFixed(1)
     : String(distanceToDisplay(spacingM, unitSystem))
@@ -305,6 +307,28 @@ export default function AreaInspectorCard ({
           </InspectorField>
         </div>
       ) : null}
+      {!editing &&
+      ((mission.drones?.length ?? 0) > 1 ||
+        (area.assignedDroneId !== undefined &&
+          !(mission.drones ?? []).some(drone => drone.id === area.assignedDroneId))) ? (
+        <div className='border-b border-b-border px-4 py-2'>
+          <AssignedDroneSelect
+            blockLabel={area.label}
+            blockId={area.id}
+            assignedDroneId={area.assignedDroneId}
+            drones={mission.drones ?? []}
+            fullWidth
+            onChange={droneId =>
+              onUpdateMission(
+                assignMissionBlock(mission, 'area', area.id, droneId),
+                `${area.label} assigned to ${
+                  mission.drones?.find(drone => drone.id === droneId)?.name ?? 'Unassigned'
+                }.`
+              )
+            }
+          />
+        </div>
+      ) : null}
       {worldType === '2D' && recon.enabled && !editing ? (
         <ReconCaptureSummary
           mission={mission}
@@ -312,6 +336,7 @@ export default function AreaInspectorCard ({
           settings={recon}
           pathLength={pathLength}
           altitudeAgl
+          cameraProfile={resolveMissionBlockCameraProfile(mission, area.assignedDroneId)}
         />
       ) : null}
       {!collapsed ? (
@@ -342,7 +367,7 @@ export default function AreaInspectorCard ({
                 <p className='m-0 text-xs text-muted-foreground leading-[1.5] p-3'>
                   Lane spacing follows Side overlap (
                   {distanceToDisplay(
-                    getAreaScanSpacingM(draft, resolveDroneCameraProfile(mission.droneId, mission.vehicle)),
+                    getAreaScanSpacingM(draft, resolveMissionBlockCameraProfile(mission, draft.assignedDroneId)),
                     unitSystem
                   ).toFixed(1)}{' '}
                   {distanceUnit(unitSystem)}) while Recon is on. Turn Recon off to edit manual line spacing.
@@ -395,12 +420,13 @@ export default function AreaInspectorCard ({
                 </Button>
               </div>
             </form>
-          ) : (
-            <div className='text-sm text-muted-foreground p-3'>
-              {area.scanLines?.length ?? 0} scan lanes · {spacingLabel} {distanceUnit(unitSystem)}
-              spacing · {area.orientationDeg ?? 0}°
-            </div>
-          )}
+          ) : // (
+          //   <div className="text-sm text-muted-foreground p-3">
+          //     {area.scanLines?.length ?? 0} scan lanes · {spacingLabel} {distanceUnit(unitSystem)}
+          //     spacing · {area.orientationDeg ?? 0}°
+          //   </div>
+          // )
+          null}
           {!editing ? (
             <>
               <RouteWaypointList

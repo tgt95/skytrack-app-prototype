@@ -13,6 +13,31 @@ export function missionGroundElevation(
   origin: { lat: number; lng: number },
   point: { x: number; y: number },
 ): number {
+  const snappedDroneHome = mission.drones?.find(
+    (drone) =>
+      drone.home &&
+      typeof drone.homeElevationM === "number" &&
+      Number.isFinite(drone.homeElevationM) &&
+      point.x === drone.home.x &&
+      point.y === drone.home.y,
+  );
+  if (snappedDroneHome?.homeElevationM !== undefined) {
+    return snappedDroneHome.homeElevationM;
+  }
+  const snappedDroneLand = mission.drones?.find(
+    (drone) =>
+      drone.land &&
+      typeof drone.landElevationM === "number" &&
+      Number.isFinite(drone.landElevationM) &&
+      point.x === drone.land.x &&
+      point.y === drone.land.y,
+  );
+  if (snappedDroneLand?.landElevationM !== undefined) {
+    return snappedDroneLand.landElevationM;
+  }
+  if (mission.worldHome && point.x === mission.spawn.x && point.y === mission.spawn.y) {
+    return mission.worldHome.groundElevationM;
+  }
   const geo = enuToLngLat(point.x, point.y, origin);
   const sampled = mission.terrainLayer
     ? sampleMissionTerrainElevation(Cesium, mission.terrainLayer, geo.lng, geo.lat)

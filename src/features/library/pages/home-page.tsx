@@ -16,6 +16,7 @@ import {
 } from "@/features/library/cards/mission-card-content";
 import { resolveMissionWorldAssetId } from "@/features/library/cards/mission-world-asset";
 import { LibraryCardThumbnail, LibraryCardThumbnailArtwork } from "@/ui/components/library-card-thumbnail";
+import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import { Badge } from "skytrack-ui/badge";
 import { getTemplateThumbnail } from "@/features/library/cards/template-thumbnails.ts";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
@@ -167,7 +168,7 @@ export function HomePage({
                   titleAside={mission.viewOnly ? <Badge className="rounded-(--radius)" count="View only" /> : null}
                   metadata={missionMetadata(mission)}
                   footerClassName="ms-lib-card-footer mt-auto flex items-center justify-between gap-2 pt-1"
-                  footer={missionFooter(currentUserName, mission.updatedAt)}
+                  footer={missionFooter(currentUserName, mission.updatedAt, undefined, currentUserName)}
                 />
               );
             })}
@@ -209,7 +210,7 @@ export function HomePage({
             {templates.slice(0, 6).map((template) => {
               const testId = `ms-lib-template-${template.id}`;
               const onOpen = () => onOpenTemplate(template.id);
-              const thumbnail = getTemplateThumbnail(template.id);
+              const thumbnail = getTemplateThumbnail(template.thumbnail);
               return (
                 <LibraryCardFrame
                   key={template.id}
@@ -247,9 +248,11 @@ export function HomePage({
                   }
                   title={template.title}
                   titleAfter={
-                    <span className="ms-lib-card-metadata text-sm text-muted-foreground leading-[1.5]">
-                      {template.desc}
-                    </span>
+                    <SkyTooltip content={`Description: ${template.desc}`}>
+                      <span className="ms-lib-card-metadata text-sm text-muted-foreground leading-[1.5]">
+                        {template.desc}
+                      </span>
+                    </SkyTooltip>
                   }
                 />
               );

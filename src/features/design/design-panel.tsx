@@ -16,6 +16,7 @@ import {
 } from "@/domain/mission-model";
 import type { DerivedTransfer } from "@/domain/transfer-planner";
 import MissionPreview from "@/features/simulation/mission-preview";
+import type { PreviewDronePose } from "@/features/simulation/mission-preview-model";
 import { ReconSettingsPage } from "@/features/design/panels/reconnaissance-inspector";
 import { DesignSequenceBlocks } from "@/features/design/sequence/design-sequence-blocks";
 import MissionSettingsCard, { MissionChecksCard } from "@/features/design/panels/mission-settings-card";
@@ -28,7 +29,7 @@ import useDesignPanelState from "./use-design-panel-state";
 import { AreaEditPanel } from "@/features/design/panels/area-edit-panel";
 import { useAreaEditActions } from "./use-area-edit-actions";
 import { FlightZoneCard } from "@/features/design/panels/flight-zone-card";
-import { resolveDroneCameraProfile } from "@/shared/drone-camera";
+import { resolveMissionBlockCameraProfile } from "@/shared/drone-camera";
 export { ZoneDraftPanel } from "@/features/design/drawing/zone-draft-panel";
 
 export interface DesignPanelMissionProps {
@@ -95,6 +96,7 @@ export interface DesignPanelHandlersProps {
   onCollapsePane: () => void;
   onAnnounce: (text: string) => void;
   previewPositionRef: { current: { x: number; y: number; z: number } | null };
+  previewFleetPositionsRef?: { current: PreviewDronePose[] };
   previewCaptureRef: { current: string | null };
 }
 
@@ -138,7 +140,8 @@ function DesignPanel({ mission: missionProps, sequence, code, aiModels, handlers
     onDeleteAction,
     onDeleteZone,
   } = sequence;
-  const { onDetailEditStateChange, onAnnounce, previewPositionRef, previewCaptureRef } = handlers;
+  const { onDetailEditStateChange, onAnnounce, previewPositionRef, previewFleetPositionsRef, previewCaptureRef } =
+    handlers;
   const openAIModelManager = () => requestAIModelManager(aiModelsOpen, onAIModelsOpenChange);
   const availableAIModels = getSelectedAIModels(modelList, selectedAIModelIds);
   const missionSettingsTooltip =
@@ -197,7 +200,17 @@ function DesignPanel({ mission: missionProps, sequence, code, aiModels, handlers
           codeView={codeView}
           target={reconTarget}
           value={reconDraft}
-          cameraProfile={resolveDroneCameraProfile(mission.droneId, mission.vehicle)}
+          cameraProfile={
+            reconTarget.kind === "area"
+              ? resolveMissionBlockCameraProfile(
+                  mission,
+                  mission.areas.find((area) => area.id === reconTarget.id)?.assignedDroneId,
+                )
+              : resolveMissionBlockCameraProfile(
+                  mission,
+                  mission.routes?.find((route) => route.id === reconTarget.id)?.assignedDroneId,
+                )
+          }
           onChange={updateReconDraft}
           onBack={cancelReconSettings}
           onCancel={cancelReconSettings}
@@ -213,7 +226,7 @@ function DesignPanel({ mission: missionProps, sequence, code, aiModels, handlers
         <MissionSettingsToastHost />
         <AreaEditPanel
           draft={areaDraft}
-          cameraProfile={resolveDroneCameraProfile(mission.droneId, mission.vehicle)}
+          cameraProfile={resolveMissionBlockCameraProfile(mission, areaDraft.assignedDroneId)}
           onDraftChange={(nextDraft) => previewAreaDraft(areaDraft.id, nextDraft)}
           onCancel={cancelAreaEdit}
           onCommit={() => commitAreaEdit(areaDraft.id, areaDraft)}
@@ -273,6 +286,7 @@ function DesignPanel({ mission: missionProps, sequence, code, aiModels, handlers
                 mission={mission}
                 onSelectWaypoint={(id) => onSelect({ kind: "waypoint", id })}
                 previewPositionRef={previewPositionRef}
+                previewFleetPositionsRef={previewFleetPositionsRef}
                 previewCaptureRef={previewCaptureRef}
               />
             ) : (

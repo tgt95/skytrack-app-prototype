@@ -87,7 +87,7 @@ export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
     setSceneReadiness,
     setWorldPickerOpen,
   } = uiState;
-  const drawingSession = useDrawingSession({ say });
+  const drawingSession = useDrawingSession({ say, worldType: mission.worldType });
   const {
     tool,
     setTool,
@@ -234,6 +234,8 @@ export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
     stage,
     tool,
     setTool,
+    homeTargetDroneId: drawingSession.homeTargetDroneId,
+    landTargetDroneId: drawingSession.landTargetDroneId,
     selection,
     setSelection,
     pending,
@@ -277,6 +279,7 @@ export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
     libraryEntry,
     setLibraryEntry,
     missionWorldOptions,
+    selectableMissionWorlds,
     codeLang,
     jsonDraft,
     setCodeDraft,

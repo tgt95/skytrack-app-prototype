@@ -3,12 +3,15 @@
 import type { EnuVec } from "@/domain/mission-model";
 
 export type SimStatus = "idle" | "running" | "paused" | "completed" | "aborted" | "failed";
+export type SimDroneStatus = "idle" | "running" | "paused" | "landed" | "aborted" | "failed";
 
 export interface SimSettings {
   runTimes: number;
   speedFactor: number;
   reducedMotion: boolean;
   mockFailureAtSeq: number;
+  /** Mission-local drone selected for the optional mock failure. Null uses the primary drone. */
+  mockFailureDroneId?: string | null;
 }
 
 export const DEFAULT_SIM_SETTINGS: SimSettings = {
@@ -16,6 +19,7 @@ export const DEFAULT_SIM_SETTINGS: SimSettings = {
   speedFactor: 1,
   reducedMotion: false,
   mockFailureAtSeq: 0,
+  mockFailureDroneId: null,
 };
 
 export const SIM_RUN_TIMES_MIN = 1;
@@ -33,6 +37,8 @@ export interface SimEventItem {
   t: number;
   kind: SimEventKind;
   label: string;
+  droneId?: string;
+  droneName?: string;
   seq?: number;
   waypointId?: string;
   actionKind?: string;
@@ -42,6 +48,8 @@ export interface SimLogLine {
   t: number;
   kind: SimEventKind | "system";
   text: string;
+  droneId?: string;
+  droneName?: string;
 }
 
 export interface Telemetry {
@@ -80,4 +88,29 @@ export interface SimPlan {
   duration: number;
   totalDist: number;
   failedAtSeq: number;
+  /** Present only on the Mission Studio aggregate plan; legacy callers keep the single-plan shape. */
+  dronePlans?: SimDronePlan[];
+}
+
+export interface SimDronePlan {
+  droneId: string;
+  droneName: string;
+  profileId?: string;
+  colorToken: string;
+  legs: SimLeg[];
+  events: SimEventItem[];
+  duration: number;
+  /** Duration before an injected failure truncates this drone's playback. */
+  plannedDuration: number;
+  totalDist: number;
+  failedAtSeq: number;
+}
+
+export interface SimDroneTelemetry extends Telemetry {
+  droneId: string;
+  droneName: string;
+  colorToken: string;
+  status: SimDroneStatus;
+  progressPct: number;
+  totalDist: number;
 }

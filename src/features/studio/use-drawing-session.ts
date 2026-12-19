@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import type { EnuPoint, SceneTool, ZoneTool } from "@/domain/mission-model";
+import type { EnuPoint, SceneTool, StudioMission, ZoneTool } from "@/domain/mission-model";
 import { isValidRing } from "@/domain/mission-model";
 import { readMissionDesignPreferences } from "@/shared/mission-design-preferences";
 
@@ -26,10 +26,17 @@ export interface DraftAvoidSettings {
 
 interface UseDrawingSessionArgs {
   say: (message: string) => void;
+  worldType: StudioMission["worldType"];
 }
 
-export function useDrawingSession({ say }: UseDrawingSessionArgs) {
+function clampPendingCoordinate(value: number, worldType: StudioMission["worldType"]): number {
+  return worldType === "2D" ? value : Math.max(-2000, Math.min(2000, value));
+}
+
+export function useDrawingSession({ say, worldType }: UseDrawingSessionArgs) {
   const [tool, setTool] = useState<SceneTool>("select");
+  const [homeTargetDroneId, setHomeTargetDroneId] = useState<string | null>(null);
+  const [landTargetDroneId, setLandTargetDroneId] = useState<string | null>(null);
   const [zoneMode, setZoneMode] = useState<ZoneTool>("avoid");
   const [pending, setPending] = useState<PendingMissionPoint[]>([]);
   const [pendingShape, setPendingShape] = useState<PendingMissionShape>("polygon");
@@ -60,20 +67,23 @@ export function useDrawingSession({ say }: UseDrawingSessionArgs) {
     [pending],
   );
 
-  const onPendingPositionChange = useCallback((index: number, x: number, y: number) => {
-    setPending((prev) => {
-      if (index < 0 || index >= prev.length) return prev;
-      const next = [...prev];
-      const cur = next[index];
-      if (!cur) return prev;
-      next[index] = {
-        ...cur,
-        x: Math.round(Math.max(-2000, Math.min(2000, x)) * 10) / 10,
-        y: Math.round(Math.max(-2000, Math.min(2000, y)) * 10) / 10,
-      };
-      return next;
-    });
-  }, []);
+  const onPendingPositionChange = useCallback(
+    (index: number, x: number, y: number) => {
+      setPending((prev) => {
+        if (index < 0 || index >= prev.length) return prev;
+        const next = [...prev];
+        const cur = next[index];
+        if (!cur) return prev;
+        next[index] = {
+          ...cur,
+          x: Math.round(clampPendingCoordinate(x, worldType) * 10) / 10,
+          y: Math.round(clampPendingCoordinate(y, worldType) * 10) / 10,
+        };
+        return next;
+      });
+    },
+    [worldType],
+  );
 
   const onPendingAltitudeChange = useCallback((index: number, z: number) => {
     setPending((prev) => {
@@ -97,16 +107,19 @@ export function useDrawingSession({ say }: UseDrawingSessionArgs) {
     [say],
   );
 
-  const onInsertPendingPoint = useCallback((index: number, point: EnuPoint & { z: number }) => {
-    setPending((prev) => {
-      const clampedPoint = {
-        x: Math.round(Math.max(-2000, Math.min(2000, point.x)) * 10) / 10,
-        y: Math.round(Math.max(-2000, Math.min(2000, point.y)) * 10) / 10,
-        z: Math.round(Math.max(0, point.z) * 100) / 100,
-      };
-      return [...prev.slice(0, index), clampedPoint, ...prev.slice(index)];
-    });
-  }, []);
+  const onInsertPendingPoint = useCallback(
+    (index: number, point: EnuPoint & { z: number }) => {
+      setPending((prev) => {
+        const placedPoint = {
+          x: Math.round(clampPendingCoordinate(point.x, worldType) * 10) / 10,
+          y: Math.round(clampPendingCoordinate(point.y, worldType) * 10) / 10,
+          z: Math.round(Math.max(0, point.z) * 100) / 100,
+        };
+        return [...prev.slice(0, index), placedPoint, ...prev.slice(index)];
+      });
+    },
+    [worldType],
+  );
 
   const cancelPending = useCallback(() => {
     setPending([]);
@@ -135,6 +148,10 @@ export function useDrawingSession({ say }: UseDrawingSessionArgs) {
   return {
     tool,
     setTool,
+    homeTargetDroneId,
+    setHomeTargetDroneId,
+    landTargetDroneId,
+    setLandTargetDroneId,
     zoneMode,
     selectZoneMode,
     pending,

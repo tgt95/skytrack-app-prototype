@@ -8,6 +8,19 @@ import {
 } from "skytrack-ui/number-field";
 import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "skytrack-ui/slider";
 import { Switch, SwitchThumb } from "skytrack-ui/switch";
+import {
+  Select,
+  SelectIcon,
+  SelectItem,
+  SelectItemIndicator,
+  SelectItemText,
+  SelectList,
+  SelectPopup,
+  SelectPortal,
+  SelectPositioner,
+  SelectTrigger,
+  SelectValue,
+} from "skytrack-ui/select";
 import type { SimSettings } from "./simulation-types";
 import { InspectorField } from "@/features/design/controls/inspector-field";
 import { useSimulationDebugControls } from "@/shared/dev-scenario-state";
@@ -18,10 +31,21 @@ export interface SimulationSettingsFormProps {
   onClose?: () => void;
   /** Waypoint count used to bound the mock-failure field. Defaults when rendered without mission context. */
   maxSeq?: number;
+  droneChoices?: { id: string; name: string }[];
 }
 
-export function SimulationSettingsForm({ settings, onChange, onClose, maxSeq = 99 }: SimulationSettingsFormProps) {
+export function SimulationSettingsForm({
+  settings,
+  onChange,
+  onClose,
+  maxSeq = 99,
+  droneChoices = [],
+}: SimulationSettingsFormProps) {
   const { enabled: showDebugControls } = useSimulationDebugControls();
+  const selectedFailureDroneIndex = Math.max(
+    0,
+    droneChoices.findIndex((drone) => drone.id === settings.mockFailureDroneId),
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -118,6 +142,40 @@ export function SimulationSettingsForm({ settings, onChange, onClose, maxSeq = 9
             </NumberFieldGroup> */}
             </NumberField>
           </div>
+        </InspectorField>
+      ) : null}
+      {showDebugControls && droneChoices.length > 1 ? (
+        <InspectorField label="Failure drone" labelId="ms-sim-failure-drone-label">
+          <Select<string>
+            items={droneChoices.map((drone, index) => ({ value: `drone-${index}`, label: drone.name }))}
+            value={`drone-${selectedFailureDroneIndex}`}
+            onValueChange={(value: unknown) => {
+              const index = Number(String(value).replace("drone-", ""));
+              onChange({
+                ...settings,
+                mockFailureDroneId: index > 0 ? (droneChoices[index]?.id ?? null) : null,
+              });
+            }}
+          >
+            <SelectTrigger size="sm" className="w-full" aria-label="Failure drone" data-testid="ms-sim-failure-drone">
+              <SelectValue />
+              <SelectIcon />
+            </SelectTrigger>
+            <SelectPortal>
+              <SelectPositioner side="bottom" align="start" sideOffset={4}>
+                <SelectPopup>
+                  <SelectList>
+                    {droneChoices.map((drone, index) => (
+                      <SelectItem key={drone.id} value={`drone-${index}`}>
+                        <SelectItemIndicator />
+                        <SelectItemText>{drone.name}</SelectItemText>
+                      </SelectItem>
+                    ))}
+                  </SelectList>
+                </SelectPopup>
+              </SelectPositioner>
+            </SelectPortal>
+          </Select>
         </InspectorField>
       ) : null}
       {onClose ? (

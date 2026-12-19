@@ -11,10 +11,12 @@ import {
 import { recomputeGeneratedMission } from "@/domain/mission-generation";
 import { seedMission } from "@/domain/mission-data";
 import { createBlankMissionWithDefaults } from "./mission-defaults";
+import { missionWithWorldHome } from "./world-home-link";
 import { saveMissionSnapshot } from "@/features/library/database/store";
 import { resolveDroneCameraProfile } from "@/shared/drone-camera";
 import type { LibraryEntry } from "@/features/library/library-types";
 import type { MissionWorldOption } from "./studio-dialogs";
+import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 import type { StudioMissionDocumentAction } from "./mission-document";
 import type { PendingMissionPoint } from "./use-drawing-session";
 import type { Stage } from "./studio-map-overlays";
@@ -27,6 +29,7 @@ interface UseStudioActionsArgs {
   libraryEntry: LibraryEntry | null;
   setLibraryEntry: Dispatch<SetStateAction<LibraryEntry | null>>;
   missionWorldOptions: MissionWorldOption[];
+  selectableMissionWorlds: WorkspaceWorldRecord[];
   codeLang: "python" | "json";
   jsonDraft: string;
   setCodeDraft: Dispatch<SetStateAction<string>>;
@@ -54,6 +57,7 @@ export function useStudioActions({
   libraryEntry,
   setLibraryEntry,
   missionWorldOptions,
+  selectableMissionWorlds,
   codeLang,
   jsonDraft,
   setCodeDraft,
@@ -234,20 +238,41 @@ export function useStudioActions({
         worldType: draft.worldType,
         world: draft.worldType === "2D" ? WORLDS[0] : (selectedWorld?.name ?? draft.world),
         worldId: nextWorldId,
+        worldHome:
+          draft.worldType === "2D" || nextWorldId !== mission.worldId || draft.worldType !== (mission.worldType ?? "3D")
+            ? undefined
+            : mission.worldHome,
         vehicle: draft.vehicle,
         ...(draft.droneId ? { droneId: draft.droneId } : { droneId: undefined }),
       };
       const droneChanged = updatedMission.droneId !== mission.droneId || updatedMission.vehicle !== mission.vehicle;
-      const nextMission =
-        draft.worldType !== (mission.worldType ?? "3D") ||
-        (updatedMission.worldType === "2D" && droneChanged && updatedMission.areas.length > 0)
-          ? recomputeGeneratedMission(updatedMission, mission, {
-              cameraProfile: resolveDroneCameraProfile(updatedMission.droneId, updatedMission.vehicle),
-            })
-          : updatedMission;
-      commit(nextMission, "Mission properties saved locally.");
+      const syncWorldHome =
+        draft.worldType !== "2D" &&
+        nextWorldId !== undefined &&
+        (nextWorldId !== mission.worldId || draft.worldType !== (mission.worldType ?? "3D"));
+      const worldRecord = syncWorldHome ? selectableMissionWorlds.find((world) => world.id === nextWorldId) : undefined;
+      const finishSave = (next: StudioMission) => {
+        const nextMission =
+          draft.worldType !== (mission.worldType ?? "3D") ||
+          (updatedMission.worldType === "2D" && droneChanged && updatedMission.areas.length > 0)
+            ? recomputeGeneratedMission(next, mission, {
+                cameraProfile: resolveDroneCameraProfile(updatedMission.droneId, updatedMission.vehicle),
+              })
+            : next;
+        commit(nextMission, "Mission properties saved locally.");
+      };
+      if (worldRecord) {
+        void missionWithWorldHome(updatedMission, worldRecord)
+          .then(finishSave)
+          .catch(() => {
+            say("World changed, but its Take off point could not be read. Mission Home stayed in place.");
+            finishSave(updatedMission);
+          });
+      } else {
+        finishSave(updatedMission);
+      }
     },
-    [commit, mission, missionWorldOptions],
+    [commit, mission, missionWorldOptions, say, selectableMissionWorlds],
   );
 
   return {

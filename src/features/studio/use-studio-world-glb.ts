@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { StudioMission } from "@/domain/mission-model";
 import type { MissionWorldOption } from "./studio-dialogs";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
@@ -13,13 +13,17 @@ export function useStudioWorldGlb({
   workspaceId,
   persistWorld,
   onSelectImportedWorld,
+  onSelectWorld,
+  shouldInitializeWorldHome,
   announce,
 }: {
   mission: StudioMission;
   worldOptions: MissionWorldOption[];
   workspaceId: string;
   persistWorld: (world: WorkspaceWorldRecord) => boolean;
-  onSelectImportedWorld: (world: Pick<WorkspaceWorldRecord, "id" | "name">) => void;
+  onSelectImportedWorld: (world: WorkspaceWorldRecord) => void;
+  onSelectWorld: (worldId: string, forceHomeSync?: boolean) => void;
+  shouldInitializeWorldHome: boolean;
   announce: (message: string) => void;
 }) {
   const selectedAssetId = (
@@ -30,8 +34,12 @@ export function useStudioWorldGlb({
     worldOptions.find((world) => world.id === mission.worldId) ??
     worldOptions.find((world) => world.name === mission.world);
   const selectedRevision = selectedWorld
-    ? worldRevisionFor({ ...selectedWorld, status: selectedWorld.status === "Legacy" ? "Draft" : selectedWorld.status })
+    ? worldRevisionFor(
+        { ...selectedWorld, status: selectedWorld.status === "Legacy" ? "Draft" : selectedWorld.status },
+        mission.worldHome?.worldId === selectedWorld.id ? mission.worldHome.revision : undefined,
+      )
     : null;
+  const initializedMissionRef = useRef<string | null>(null);
   const worldAsset = useWorldGlbAsset(selectedAssetId);
   const importer = useWorldGlbImport({ workspaceId, persistWorld });
   const onImportWorld = useCallback(
@@ -42,6 +50,22 @@ export function useStudioWorldGlb({
     },
     [announce, importer.importWorld, onSelectImportedWorld],
   );
+
+  useEffect(() => {
+    if (!shouldInitializeWorldHome) {
+      initializedMissionRef.current = null;
+      return;
+    }
+    if (
+      mission.worldType === "2D" ||
+      !mission.worldId ||
+      mission.worldHome ||
+      initializedMissionRef.current === mission.id
+    )
+      return;
+    initializedMissionRef.current = mission.id;
+    onSelectWorld(mission.worldId, true);
+  }, [mission.id, mission.worldHome, mission.worldId, mission.worldType, onSelectWorld, shouldInitializeWorldHome]);
 
   const sceneWorld = useMemo(
     () => ({

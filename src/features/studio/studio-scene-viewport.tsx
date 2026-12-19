@@ -8,7 +8,7 @@ import type { WindEnvironmentSettings } from "@/domain/mission-model";
 import type { WindVisualizationMode } from "@/features/simulation/wind-visualization";
 import type { SimPlan } from "@/features/simulation/simulation";
 import type { SimStatus } from "@/features/simulation/simulation";
-import type { Telemetry } from "@/features/simulation/simulation";
+import type { SimDroneTelemetry } from "@/features/simulation/simulation";
 import { WindParticleOverlay } from "@/features/simulation/wind-particle-overlay";
 import { TelemetryOverlay } from "@/features/simulation/telemetry-overlay";
 import type { useAddressSearch } from "@/features/search/use-address-search";
@@ -31,7 +31,7 @@ interface StudioSceneViewportProps {
   toolIsArea: boolean;
   simActive: boolean;
   simulationStatus: SimStatus;
-  telemetry: Telemetry | null;
+  telemetry: SimDroneTelemetry[];
   sensorPreviewOn: boolean;
   plan: SimPlan | null;
   simClockRef: { current: number };
@@ -42,7 +42,8 @@ interface StudioSceneViewportProps {
   droneChoices: DroneChoice[];
   selectedDroneValue: string;
   worldAssetId?: string;
-  onSelectVehicle: (droneId: string, label: string) => void;
+  onSelectVehicle: (droneId: string, label: string, airframe?: string) => void;
+  onUpdateMission: (next: StudioMission, label?: string) => void;
   onOpenWorldPicker: () => void;
   addressSearch: ReturnType<typeof useAddressSearch>;
   stage: "design" | "simulation";
@@ -84,6 +85,7 @@ export default function StudioSceneViewport({
   selectedDroneValue,
   worldAssetId,
   onSelectVehicle,
+  onUpdateMission,
   onOpenWorldPicker,
   addressSearch,
   stage,
@@ -118,6 +120,7 @@ export default function StudioSceneViewport({
               droneChoices={droneChoices}
               selectedDroneValue={selectedDroneValue}
               onSelectVehicle={onSelectVehicle}
+              onUpdateMission={onUpdateMission}
               onOpenWorldPicker={onOpenWorldPicker}
               worldAssetId={worldAssetId}
             />
@@ -178,9 +181,10 @@ export default function StudioSceneViewport({
         className="absolute bottom-3 right-3 z-5 pointer-events-none flex flex-row justify-end gap-3"
         data-testid="ms-map-hud-layer"
       >
-        {simActive ? <TelemetryOverlay mission={mission} telemetry={telemetry} /> : null}
+        {simActive ? <TelemetryOverlay telemetry={telemetry} /> : null}
         <StudioMapControls
           worldType={mission.worldType}
+          drones={mission.drones ?? []}
           sceneRef={sceneRef}
           addressSearch={addressSearch}
           onAnnounce={onAnnounce}

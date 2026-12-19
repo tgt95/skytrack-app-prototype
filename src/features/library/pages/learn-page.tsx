@@ -3,6 +3,7 @@ import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/emp
 import { PageHeader } from "skytrack-ui/page-header";
 import { ContentPageLayout } from "@/ui/layout/content-page-layout";
 import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
+import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 import { LibraryCardThumbnail } from "@/ui/components/library-card-thumbnail";
 import { DEV_SCENARIO_IDS, useDevScenarioEnabled } from "@/shared/dev-scenario-state";
@@ -78,7 +79,11 @@ export default function LearnPage() {
                 {LEARN_FEATURED.title} <ArrowSquareOutIcon aria-hidden="true" className="w-3 h-3 align-[-1px]" />
               </a>
             }
-            metadata={LEARN_FEATURED.desc}
+            metadata={
+              <SkyTooltip content={`Description: ${LEARN_FEATURED.desc}`}>
+                <span>{LEARN_FEATURED.desc}</span>
+              </SkyTooltip>
+            }
             metadataClassName="ms-lib-card-metadata text-xs text-muted-foreground leading-[1.5]"
           />
           <LibraryCardFrame
@@ -106,7 +111,11 @@ export default function LearnPage() {
                 SkyTrack help center <ArrowSquareOutIcon aria-hidden="true" className="w-3 h-3 align-[-1px]" />
               </a>
             }
-            metadata="Browse guides for planning and flying missions."
+            metadata={
+              <SkyTooltip content="Description: Browse guides for planning and flying missions.">
+                <span>Browse guides for planning and flying missions.</span>
+              </SkyTooltip>
+            }
             metadataClassName="ms-lib-card-metadata text-xs text-muted-foreground leading-[1.5]"
           />
         </div>

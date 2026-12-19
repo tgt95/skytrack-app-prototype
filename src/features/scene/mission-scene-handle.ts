@@ -24,6 +24,7 @@ interface MissionSceneHandleArgs {
   planRef: MutableRef<SimPlan | null>;
   followDroneYawRef: MutableRef<boolean>;
   followDroneYawStartRef: MutableRef<boolean>;
+  followDroneIdRef: MutableRef<string | null>;
   followDroneYawListenersRef: MutableRef<Set<(enabled: boolean) => void>>;
   reducedRef: MutableRef<boolean>;
   clockRef: { current: number };
@@ -46,6 +47,7 @@ export function createMissionSceneHandle({
   planRef,
   followDroneYawRef,
   followDroneYawStartRef,
+  followDroneIdRef,
   followDroneYawListenersRef,
   reducedRef,
   clockRef,
@@ -184,6 +186,12 @@ export function createMissionSceneHandle({
       followDroneYawRef.current = enabled;
       followDroneYawStartRef.current = enabled;
       followDroneYawListenersRef.current.forEach((listener) => listener(enabled));
+    },
+    setFollowDroneId: (droneId) => {
+      followDroneIdRef.current = droneId;
+      if (followDroneYawRef.current) {
+        followDroneYawStartRef.current = true;
+      }
     },
     focusVehicle: () => {
       const viewer = viewerRef.current;

@@ -228,6 +228,23 @@ export function useMissionKeyboard(state: KeyboardState, actions: KeyboardAction
             commands.say("Home tool — click the scene to place the drone Home point.");
           }
           break;
+        case "l":
+        case "L":
+          if (current.stage === "design") {
+            commands.setTool("land");
+            commands.setPending([]);
+            commands.setDraftCursor(null);
+            commands.setCloseDraftAtStart(false);
+            commands.say("Land tool — click the scene to place a custom Land point, or leave unset to return Home.");
+          } else if (current.stage === "simulation") {
+            if (current.codeView) {
+              commands.setSimTab("console");
+              commands.say("Console tab.");
+            } else {
+              commands.say("Console needs Code mode — enable Code view in Design first.");
+            }
+          }
+          break;
         case "r":
         case "R":
           if (current.stage === "design") {
@@ -287,17 +304,6 @@ export function useMissionKeyboard(state: KeyboardState, actions: KeyboardAction
         case "e":
         case "E":
           if (current.stage === "simulation") commands.setSimTab("events");
-          break;
-        case "l":
-        case "L":
-          if (current.stage === "simulation") {
-            if (current.codeView) {
-              commands.setSimTab("console");
-              commands.say("Console tab.");
-            } else {
-              commands.say("Console needs Code mode — enable Code view in Design first.");
-            }
-          }
           break;
         case "v":
         case "V":

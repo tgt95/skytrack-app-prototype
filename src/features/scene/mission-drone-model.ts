@@ -55,6 +55,7 @@ export function loadMissionDroneModel({
         if (!loaded.isDestroyed()) loaded.destroy();
         return;
       }
+      Object.assign(loaded, { _msSurfaceRole: "drone" });
       const activeModel = viewer.scene.primitives.add(loaded);
       model = activeModel;
       const ready = () => {

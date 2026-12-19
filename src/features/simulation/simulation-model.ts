@@ -4,6 +4,9 @@
 
 export { DEFAULT_SIM_SETTINGS, SIM_RUN_TIMES_MAX, SIM_RUN_TIMES_MIN, clampRunTimes } from "./simulation-types";
 export type {
+  SimDronePlan,
+  SimDroneStatus,
+  SimDroneTelemetry,
   SimEventItem,
   SimEventKind,
   SimLogLine,
@@ -12,5 +15,5 @@ export type {
   SimStatus,
   Telemetry,
 } from "./simulation-types";
-export { applyMockFailure, buildSimPlan } from "./simulation-plan";
+export { applyMockFailure, applyMockFleetFailure, buildFleetSimPlan, buildSimPlan } from "./simulation-plan";
 export { samplePlan, telemetryAt } from "./simulation-sampling";

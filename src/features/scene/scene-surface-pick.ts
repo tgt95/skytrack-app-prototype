@@ -26,6 +26,7 @@ export interface SurfacePickDeps {
 export interface SurfacePick {
   pickWorldTerrainSurface(position: Cartesian2): Cartesian3 | undefined;
   pickVisibleSurface(position: Cartesian2): Cartesian3 | undefined;
+  pickHomeSurface(position: Cartesian2): Cartesian3 | undefined;
   drawingPlaneAltitude(activeTool: SceneTool): number;
   pickAtDrawingAltitude(position: Cartesian2, activeTool: SceneTool): Cartesian3 | undefined;
   visibleGroundHeightAt(point: Cartesian3): number;
@@ -97,6 +98,48 @@ export function createSurfacePick(deps: SurfacePickDeps): SurfacePick {
       return globeSurface;
     const ellipsoidSurface = viewer.camera.pickEllipsoid(position, viewer.scene.globe.ellipsoid);
     return ellipsoidSurface && Number.isFinite(ellipsoidSurface.x) ? ellipsoidSurface : undefined;
+  };
+  const pickHomeSurface = (position: Cartesian2): Cartesian3 | undefined => {
+    const ray = viewer.camera.getPickRay(position);
+    if (ray && viewer.scene.mode === Cesium.SceneMode.SCENE3D) {
+      const overlayExclusions: unknown[] = Array.from(viewer.entities.values).filter(
+        (entity) =>
+          typeof entity.id === "string" && entity.id.startsWith("ms-") && !entity.id.startsWith("ms-world-terrain-"),
+      );
+      const primitives = viewer.scene.primitives as unknown as {
+        length?: number;
+        get?: (index: number) => unknown;
+      };
+      const primitiveCount = typeof primitives?.length === "number" ? primitives.length : 0;
+      for (let i = 0; i < primitiveCount; i += 1) {
+        const primitive = primitives.get?.(i);
+        if (primitive && (primitive as { _msSurfaceRole?: string })._msSurfaceRole !== "world") {
+          overlayExclusions.push(primitive);
+        }
+      }
+      try {
+        const sceneWithRayPick = viewer.scene as unknown as {
+          pickFromRay?: (
+            ray: import("cesium").Ray,
+            objectsToExclude?: unknown[],
+          ) => { position?: Cartesian3 } | undefined;
+        };
+        const hit = sceneWithRayPick.pickFromRay?.(ray, overlayExclusions);
+        if (
+          hit?.position &&
+          Number.isFinite(hit.position.x) &&
+          Number.isFinite(hit.position.y) &&
+          Number.isFinite(hit.position.z)
+        ) {
+          return hit.position;
+        }
+      } catch {
+        /* fallback to pickVisibleSurface */
+      }
+    }
+    const terrainHit = pickWorldTerrainSurface(position);
+    if (terrainHit) return terrainHit;
+    return pickVisibleSurface(position);
   };
   const drawingPlaneAltitude = (activeTool: SceneTool): number => {
     const currentMission = missionRef.current;
@@ -206,6 +249,7 @@ export function createSurfacePick(deps: SurfacePickDeps): SurfacePick {
   return {
     pickWorldTerrainSurface,
     pickVisibleSurface,
+    pickHomeSurface,
     drawingPlaneAltitude,
     pickAtDrawingAltitude,
     visibleGroundHeightAt,

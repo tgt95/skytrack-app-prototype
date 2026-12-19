@@ -105,6 +105,7 @@ export function StudioShellInspectorHost({
       }}
       scene={{
         previewPositionRef: scene.previewPositionRef,
+        previewFleetPositionsRef: scene.previewFleetPositionsRef,
         previewCaptureRef: scene.previewCaptureRef,
       }}
       commands={{

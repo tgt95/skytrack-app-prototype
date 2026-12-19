@@ -2,6 +2,7 @@ import type { Viewer } from "cesium";
 import { installSceneEntityFrameLoop } from "./scene-viewer-entities";
 import type { StudioMission } from "@/domain/mission-model";
 import type { SimPlan } from "@/features/simulation/simulation";
+import type { PreviewDronePose } from "@/features/simulation/mission-preview-model";
 import { resolveMissionSnap, type MissionCubeSnap } from "./mission-compass-model";
 import { readMissionDesignPreferences } from "@/shared/mission-design-preferences";
 import { mapRenderResolutionScale } from "./map-render-quality";
@@ -26,6 +27,7 @@ interface SceneRuntimeArgs {
   simulationRunningRef: MutableRef<boolean>;
   followDroneYawRef: MutableRef<boolean>;
   followDroneYawStartRef: MutableRef<boolean>;
+  followDroneIdRef: MutableRef<string | null>;
   onManualCameraControl: () => void;
   planRef: MutableRef<SimPlan | null>;
   reducedRef: MutableRef<boolean>;
@@ -39,6 +41,7 @@ interface SceneRuntimeArgs {
   settleRef: MutableRef<number>;
   previewCaptureRef: { current: string | null };
   previewPositionRef: { current: { x: number; y: number; z: number } | null };
+  previewFleetPositionsRef?: { current: PreviewDronePose[] };
   clockRef: { current: number };
   editState: SceneEditState;
   editControlsRef: MutableRef<SceneEditControls | null>;
@@ -63,6 +66,7 @@ export function startMissionSceneRuntime(args: SceneRuntimeArgs): (() => void) |
     simulationRunningRef,
     followDroneYawRef,
     followDroneYawStartRef,
+    followDroneIdRef,
     onManualCameraControl,
     planRef,
     reducedRef,
@@ -76,6 +80,7 @@ export function startMissionSceneRuntime(args: SceneRuntimeArgs): (() => void) |
     settleRef,
     previewCaptureRef,
     previewPositionRef,
+    previewFleetPositionsRef,
     clockRef,
     editState,
     editControlsRef,
@@ -301,6 +306,8 @@ export function startMissionSceneRuntime(args: SceneRuntimeArgs): (() => void) |
         renderedPreviewCaptureRef,
         renderedPreviewMissionRef,
         previewPositionRef,
+        previewFleetPositionsRef,
+        followDroneIdRef,
         simActiveRef,
         reducedRef,
         clockRef,

@@ -6,13 +6,14 @@ import {
   MouseScrollIcon,
   SidebarIcon,
 } from "@phosphor-icons/react";
-import { Avatar, AvatarFallback } from "skytrack-ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "skytrack-ui/avatar";
 import { Button } from "skytrack-ui/button";
 import { Breadcrumb, BreadcrumbList } from "skytrack-ui/breadcrumb";
 import { Separator } from "skytrack-ui/separator";
 import { AccountMenu, type AccountMenuPanel, type AccountMenuProfile } from "@/ui/components/account-menu";
 import { getNameInitials } from "@/shared/name-initials";
 import { STORAGE_KEYS } from "@/shared/storage-keys";
+import { DEFAULT_ACCOUNT_AVATAR, DEFAULT_ACCOUNT_NAME, getAccountAvatarSrc } from "@/shared/account-identity";
 import type { ThemePreference } from "@/shared/theme-preference";
 
 export interface WorkbenchTopBarAccount {
@@ -24,13 +25,13 @@ export interface WorkbenchTopBarAccount {
 
 function readStoredAccountName(): string {
   try {
-    if (typeof window === "undefined") return "Tuan Trinh";
+    if (typeof window === "undefined") return DEFAULT_ACCOUNT_NAME;
     const raw = window.localStorage.getItem(STORAGE_KEYS.accountProfile);
-    if (!raw) return "Tuan Trinh";
+    if (!raw) return DEFAULT_ACCOUNT_NAME;
     const parsed = JSON.parse(raw) as { name?: unknown };
-    return typeof parsed?.name === "string" && parsed.name.trim() ? parsed.name.trim() : "Tuan Trinh";
+    return typeof parsed?.name === "string" && parsed.name.trim() ? parsed.name.trim() : DEFAULT_ACCOUNT_NAME;
   } catch {
-    return "Tuan Trinh";
+    return DEFAULT_ACCOUNT_NAME;
   }
 }
 
@@ -79,6 +80,9 @@ export function WorkbenchTopBar({
           />
         ) : (
           <Avatar size="sm" aria-label={`${fallbackName} account`} data-testid="workbench-topbar-avatar">
+            {getAccountAvatarSrc(fallbackName) ? (
+              <AvatarImage src={getAccountAvatarSrc(fallbackName) ?? DEFAULT_ACCOUNT_AVATAR} alt="" />
+            ) : null}
             <AvatarFallback>{getNameInitials(fallbackName)}</AvatarFallback>
           </Avatar>
         )}

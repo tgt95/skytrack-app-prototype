@@ -69,6 +69,7 @@ export interface WorkspaceDroneProfile {
   id: string;
   workspaceId: string;
   ownerName?: string;
+  ownerAvatar?: string;
   name: string;
   manufacturer: string;
   model: string;

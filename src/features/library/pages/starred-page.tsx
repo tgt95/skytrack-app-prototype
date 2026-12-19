@@ -161,7 +161,7 @@ export default function StarredPage({
                   titleAside={mission.viewOnly ? <Badge className="rounded-(--radius)" count="View only" /> : null}
                   metadata={missionMetadata(mission)}
                   footerClassName="ms-lib-card-footer mt-auto flex items-center justify-between gap-2 pt-1"
-                  footer={missionFooter(currentUserName, mission.updatedAt)}
+                  footer={missionFooter(currentUserName, mission.updatedAt, undefined, currentUserName)}
                 />
               </div>
             );

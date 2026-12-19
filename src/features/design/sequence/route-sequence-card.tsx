@@ -8,6 +8,7 @@ import { ReconCaptureSummary } from "@/features/design/panels/reconnaissance-ins
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import {
   getMissionRoutes,
+  assignMissionBlock,
   dist3,
   type ReconFlightSettings,
   type SceneSelection,
@@ -20,7 +21,9 @@ import { EndMissionControl } from "./sequence-transfer";
 import { RouteWaypointList } from "./route-waypoint-list";
 import { InspectorField } from "@/features/design/controls/inspector-field";
 import { RouteSequenceCardHeader } from "./route-sequence-card-header";
+import { AssignedDroneSelect } from "./assigned-drone-select";
 import { speedFromDisplay, speedToDisplay, speedUnit, useMeasurementSystem } from "@/shared/measurement-units";
+import { resolveMissionBlockCameraProfile } from "@/shared/drone-camera";
 
 type Waypoint = StudioMission["waypoints"][number];
 
@@ -226,8 +229,37 @@ export default function RouteSequenceCard({
           {!collapsed ? speedRow : null}
         </div>
       ) : null}
+      {(mission.drones?.length ?? 0) > 1 ||
+      (route.assignedDroneId !== undefined &&
+        !(mission.drones ?? []).some((drone) => drone.id === route.assignedDroneId)) ? (
+        <div
+          className={
+            collapsed && !(worldType === "2D" && recon.enabled) ? "px-3 py-2" : "border-b border-b-border px-3 py-2"
+          }
+        >
+          <AssignedDroneSelect
+            blockLabel={route.label}
+            blockId={route.id}
+            assignedDroneId={route.assignedDroneId}
+            drones={mission.drones ?? []}
+            fullWidth
+            onChange={(droneId) =>
+              onUpdateMission(
+                assignMissionBlock(mission, "route", route.id, droneId),
+                `${route.label} assigned to ${mission.drones?.find((drone) => drone.id === droneId)?.name ?? "Unassigned"}.`,
+              )
+            }
+          />
+        </div>
+      ) : null}
       {worldType === "2D" && recon.enabled ? (
-        <ReconCaptureSummary mission={mission} waypoints={routeWaypoints} settings={recon} pathLength={routeLength} />
+        <ReconCaptureSummary
+          mission={mission}
+          waypoints={routeWaypoints}
+          settings={recon}
+          pathLength={routeLength}
+          cameraProfile={resolveMissionBlockCameraProfile(mission, route.assignedDroneId)}
+        />
       ) : null}
       {!collapsed ? (
         <>

@@ -169,6 +169,8 @@ export function MissionWorkbench({
     workspaceId: libraryEntry?.workspaceId ?? "tuan-workspace",
     persistWorld: routing.persistImportedWorld,
     onSelectImportedWorld: commands.onSelectImportedWorld,
+    onSelectWorld: commands.onSelectWorld,
+    shouldInitializeWorldHome: routing.shouldInitializeWorldHome,
     announce: say,
   });
   const { gate } = simulation;
@@ -217,11 +219,29 @@ export function MissionWorkbench({
   const onDesignClearDraftClosure = useCallback(() => draftActions.clearClosure(), [draftActions.clearClosure]);
   const onDesignSetPolygon = useCallback(() => draftActions.selectPolygon(), [draftActions.selectPolygon]);
   const onDesignAnnounce = useCallback((message: string) => say(message), [say]);
+  const onHomeTargetDroneChange = useCallback(
+    (droneId: string) => drawing.setHomeTargetDroneId(droneId),
+    [drawing.setHomeTargetDroneId],
+  );
+  const onLandTargetDroneChange = useCallback(
+    (droneId: string) => drawing.setLandTargetDroneId(droneId),
+    [drawing.setLandTargetDroneId],
+  );
+  const onClearDroneLand = useCallback(
+    (droneId: string) => commands.onClearDroneLand(droneId),
+    [commands.onClearDroneLand],
+  );
   const designToolbar =
     appTab !== "report" ? (
       <StudioDesignToolbar
         tool={tool}
         zoneMode={drawing.zoneMode}
+        drones={mission.drones ?? []}
+        homeTargetDroneId={drawing.homeTargetDroneId}
+        onHomeTargetDroneChange={onHomeTargetDroneChange}
+        landTargetDroneId={drawing.landTargetDroneId}
+        onLandTargetDroneChange={onLandTargetDroneChange}
+        onClearDroneLand={onClearDroneLand}
         onToolChange={onDesignToolChange}
         onZoneModeChange={onDesignZoneModeChange}
         onClearPending={onDesignClearPending}

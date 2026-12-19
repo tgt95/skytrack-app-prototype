@@ -188,6 +188,7 @@ export function useLibraryProjects({
       world: result.world,
       worldType: result.worldType,
       ...(result.worldId ? { worldId: result.worldId } : {}),
+      ...(result.worldId ? { worldHomePending: true } : {}),
       ...(result.terrainLayer ? { terrainLayer: result.terrainLayer } : {}),
       ...(result.mapSceneLayer ? { mapSceneLayer: result.mapSceneLayer } : {}),
       vehicle: result.vehicle,

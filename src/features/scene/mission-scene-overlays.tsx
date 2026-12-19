@@ -1,5 +1,6 @@
 import type { MutableRefObject, ReactNode } from "react";
 import { AirplaneTakeoffIcon } from "@phosphor-icons/react";
+import { ArrowFatDownAreaIcon } from "@/ui/components/custom-icons";
 import type { MissionCubeSnap } from "./mission-compass-model";
 import type { MissionBasemapStyle } from "./basemaps";
 import type { MissionSceneProps } from "./mission-scene-types";
@@ -67,7 +68,7 @@ export function MissionSceneOverlays({
           Loading map imagery…
         </div>
       ) : null}
-      {tool === "home" && status === "ready" ? (
+      {(tool === "home" || tool === "land") && status === "ready" ? (
         <div
           ref={homeCursorRef}
           aria-hidden="true"
@@ -75,10 +76,26 @@ export function MissionSceneOverlays({
           style={{ visibility: "hidden", pointerEvents: "none" }}
         >
           <div className="relative flex flex-col items-center">
-            <div className="relative z-10 grid size-9 place-items-center rounded-full border-2 border-background bg-primary text-primary-foreground shadow-lg ring-2 ring-primary/30">
-              <AirplaneTakeoffIcon size={18} weight="fill" />
+            <div
+              className={
+                tool === "land"
+                  ? "relative z-10 grid size-9 place-items-center rounded-full border-2 border-background bg-success text-white dark:text-background shadow-lg ring-2 ring-success/30"
+                  : "relative z-10 grid size-9 place-items-center rounded-full border-2 border-background bg-primary text-primary-foreground shadow-lg ring-2 ring-primary/30"
+              }
+            >
+              {tool === "land" ? (
+                <ArrowFatDownAreaIcon size={18} weight="fill" aria-hidden="true" />
+              ) : (
+                <AirplaneTakeoffIcon size={18} weight="fill" />
+              )}
             </div>
-            <div className="-mt-1.5 size-3 rotate-45 rounded-br-sm border-r-2 border-b-2 border-background bg-primary" />
+            <div
+              className={
+                tool === "land"
+                  ? "-mt-1.5 size-3 rotate-45 rounded-br-sm border-r-2 border-b-2 border-background bg-success"
+                  : "-mt-1.5 size-3 rotate-45 rounded-br-sm border-r-2 border-b-2 border-background bg-primary"
+              }
+            />
           </div>
         </div>
       ) : null}

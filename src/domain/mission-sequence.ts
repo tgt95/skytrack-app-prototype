@@ -3,11 +3,141 @@
 
 import {
   canonicalizeReconSettings,
+  MISSION_DRONE_COLOR_TOKENS,
+  type MissionDroneEntry,
+  type MissionDroneColorToken,
   type MissionRouteMeta,
   type MissionSequenceItem,
   type StudioMission,
   type Waypoint,
 } from "./mission-types";
+
+function safeMissionDroneKey(value: unknown, fallback: string): string {
+  if (typeof value !== "string") return fallback;
+  const key = value
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 96);
+  return key || fallback;
+}
+
+function normalizeMissionFleet(mission: StudioMission): StudioMission {
+  const legacyId = `legacy-${safeMissionDroneKey(mission.id, "mission")}`;
+  const rawEntries = Array.isArray(mission.drones) ? mission.drones : [];
+  const entries =
+    rawEntries.length > 0
+      ? rawEntries.filter((entry): entry is MissionDroneEntry => Boolean(entry && typeof entry === "object"))
+      : [
+          {
+            id: legacyId,
+            profileId: mission.droneId,
+            name: mission.vehicle || "Drone",
+            airframe: "Unknown airframe",
+            colorToken: MISSION_DRONE_COLOR_TOKENS[0],
+          } satisfies MissionDroneEntry,
+        ];
+  const seen = new Set<string>();
+  const seenProfileIds = new Set<string>();
+  const seenColorTokens = new Set<MissionDroneColorToken>();
+  const drones = entries.map((entry, index) => {
+    const baseId = safeMissionDroneKey(entry.id, `drone-${index + 1}`);
+    let id = baseId;
+    let copy = 2;
+    while (seen.has(id)) id = `${baseId}-copy-${copy++}`;
+    seen.add(id);
+    const rawToken = entry.colorToken;
+    const requestedColor = MISSION_DRONE_COLOR_TOKENS.includes(rawToken as MissionDroneColorToken)
+      ? (rawToken as MissionDroneColorToken)
+      : undefined;
+    const fallbackColor = MISSION_DRONE_COLOR_TOKENS.find((token) => !seenColorTokens.has(token));
+    const colorToken =
+      requestedColor && !seenColorTokens.has(requestedColor)
+        ? requestedColor
+        : (fallbackColor ?? MISSION_DRONE_COLOR_TOKENS[index % MISSION_DRONE_COLOR_TOKENS.length] ?? "blue");
+    seenColorTokens.add(colorToken);
+    const candidateProfileId =
+      typeof entry.profileId === "string" && entry.profileId.trim().length > 0
+        ? entry.profileId.trim().slice(0, 128)
+        : undefined;
+    const profileId = candidateProfileId && !seenProfileIds.has(candidateProfileId) ? candidateProfileId : undefined;
+    if (profileId) seenProfileIds.add(profileId);
+    const rawHome = entry.home;
+    const home =
+      rawHome &&
+      typeof rawHome === "object" &&
+      typeof rawHome.x === "number" &&
+      Number.isFinite(rawHome.x) &&
+      typeof rawHome.y === "number" &&
+      Number.isFinite(rawHome.y)
+        ? { x: rawHome.x, y: rawHome.y }
+        : undefined;
+    const homeElevationM =
+      home && typeof entry.homeElevationM === "number" && Number.isFinite(entry.homeElevationM)
+        ? entry.homeElevationM
+        : undefined;
+    const rawLand = entry.land;
+    const land =
+      rawLand &&
+      typeof rawLand === "object" &&
+      typeof rawLand.x === "number" &&
+      Number.isFinite(rawLand.x) &&
+      typeof rawLand.y === "number" &&
+      Number.isFinite(rawLand.y)
+        ? { x: rawLand.x, y: rawLand.y }
+        : undefined;
+    const landElevationM =
+      land && typeof entry.landElevationM === "number" && Number.isFinite(entry.landElevationM)
+        ? entry.landElevationM
+        : undefined;
+    return {
+      id,
+      ...(profileId ? { profileId } : {}),
+      name:
+        typeof entry.name === "string" && entry.name.trim() ? entry.name.trim().slice(0, 120) : `Drone ${index + 1}`,
+      airframe:
+        typeof entry.airframe === "string" && entry.airframe.trim()
+          ? entry.airframe.trim().slice(0, 120)
+          : "Unknown airframe",
+      colorToken,
+      ...(home ? { home } : {}),
+      ...(homeElevationM !== undefined ? { homeElevationM } : {}),
+      ...(land ? { land } : {}),
+      ...(landElevationM !== undefined ? { landElevationM } : {}),
+    } satisfies MissionDroneEntry;
+  });
+  const safeDrones =
+    drones.length > 0
+      ? drones
+      : [
+          {
+            id: legacyId,
+            ...(mission.droneId ? { profileId: mission.droneId } : {}),
+            name: mission.vehicle || "Drone",
+            airframe: "Unknown airframe",
+            colorToken: MISSION_DRONE_COLOR_TOKENS[0],
+          } satisfies MissionDroneEntry,
+        ];
+  const primary = safeDrones[0]!;
+  const validIds = new Set(safeDrones.map((entry) => entry.id));
+  const assignedDroneId = (value: unknown): string | null => {
+    if (value === undefined) return primary.id;
+    if (typeof value !== "string") return null;
+    const id = safeMissionDroneKey(value, "");
+    return validIds.has(id) ? id : null;
+  };
+  return {
+    ...mission,
+    drones: safeDrones,
+    vehicle: primary.name,
+    droneId: primary.profileId,
+    routes: (mission.routes ?? []).map((route) => ({
+      ...route,
+      assignedDroneId: assignedDroneId(route.assignedDroneId),
+    })),
+    areas: (mission.areas ?? []).map((area) => ({ ...area, assignedDroneId: assignedDroneId(area.assignedDroneId) })),
+  };
+}
 
 export function renumber(waypoints: Waypoint[]): Waypoint[] {
   return waypoints.map((w, i) => ({ ...w, seq: i + 1 }));
@@ -68,7 +198,7 @@ export function normalizeMissionRoutes(mission: StudioMission): StudioMission {
       )
     : mission.sequenceOrder;
   const areas = (mission.areas ?? []).map(canonicalizeReconSettings);
-  const normalizedMission = { ...mission, routes, areas, waypoints, sequenceOrder };
+  const normalizedMission = normalizeMissionFleet({ ...mission, routes, areas, waypoints, sequenceOrder });
   return normalizeMissionAIWorkflows(normalizedMission);
 }
 

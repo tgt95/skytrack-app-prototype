@@ -346,6 +346,8 @@
     {
       "id": "mavic-3-enterprise",
       "workspaceId": "survey-operations",
+      "ownerName": "Alex Chen",
+      "ownerAvatar": "/avatars/Male/1.jpg",
       "displayName": "Mavic 3 Enterprise",
       "manufacturer": "DJI",
       "model": "Mavic 3 Enterprise",

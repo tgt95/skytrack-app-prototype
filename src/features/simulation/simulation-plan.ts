@@ -17,7 +17,7 @@ import {
 } from "@/domain/mission-model";
 import { computeDerivedTransfers } from "@/domain/transfer-planner";
 import { resolveDroneCameraProfile } from "@/shared/drone-camera";
-import type { SimEventItem, SimLeg, SimPlan } from "./simulation-types";
+import type { SimDronePlan, SimEventItem, SimLeg, SimPlan } from "./simulation-types";
 
 const DWELL_S: Record<string, number> = {
   photo: 1.5,
@@ -260,6 +260,85 @@ export function buildSimPlan(
   return { legs, events, duration: clock.t, totalDist, failedAtSeq };
 }
 
+function aggregateDronePlans(dronePlans: SimDronePlan[]): SimPlan {
+  const events = dronePlans.flatMap((dronePlan) => dronePlan.events).sort((a, b) => a.t - b.t);
+  return {
+    legs: dronePlans[0]?.legs ?? [],
+    events,
+    duration: dronePlans.reduce((longest, dronePlan) => Math.max(longest, dronePlan.duration), 0),
+    totalDist: dronePlans.reduce((distance, dronePlan) => distance + dronePlan.totalDist, 0),
+    failedAtSeq: 0,
+    dronePlans,
+  };
+}
+
+/** Build independent Home-to-Home plans in each drone's ordered mission subsequence. */
+export function buildFleetSimPlan(
+  mission: StudioMission,
+  options: { includePhotoCaptureDwell?: boolean } = {},
+): SimPlan | null {
+  const normalized = normalizeMissionRoutes(mission);
+  if (computeDerivedTransfers(normalized).some((transfer) => transfer.blockedByAvoidId || transfer.errorMessage)) {
+    return null;
+  }
+  const sequence = getMissionSequence(normalized);
+  const dronePlans = (normalized.drones ?? []).flatMap((drone) => {
+    const assignedSequence = sequence.filter((item) => {
+      if (item.type === "route")
+        return normalized.routes?.find((route) => route.id === item.id)?.assignedDroneId === drone.id;
+      return normalized.areas.find((area) => area.id === item.id)?.assignedDroneId === drone.id;
+    });
+    if (assignedSequence.length === 0) return [];
+
+    const assignedRouteIds = new Set(assignedSequence.filter((item) => item.type === "route").map((item) => item.id));
+    const assignedAreaIds = new Set(assignedSequence.filter((item) => item.type === "area").map((item) => item.id));
+    const firstRouteId = normalized.routes?.[0]?.id;
+    const selectedWaypoints = normalized.waypoints.filter((waypoint) => {
+      if (waypoint.generatedByArea) return assignedAreaIds.has(waypoint.generatedByArea);
+      if (waypoint.generatedByAvoid) return false;
+      const routeId = waypoint.routeId ?? firstRouteId;
+      return routeId ? assignedRouteIds.has(routeId) : false;
+    });
+    const droneSpawn = drone.home ?? normalized.spawn;
+    const subMission: StudioMission = {
+      ...normalized,
+      spawn: droneSpawn,
+      drones: [drone],
+      vehicle: drone.name,
+      droneId: drone.profileId,
+      routes: (normalized.routes ?? []).filter((route) => assignedRouteIds.has(route.id)),
+      areas: normalized.areas.filter((area) => assignedAreaIds.has(area.id)),
+      waypoints: selectedWaypoints,
+      sequenceOrder: assignedSequence,
+      aiWorkflows: (normalized.aiWorkflows ?? []).filter((workflow) =>
+        workflow.sequenceType === "route"
+          ? assignedRouteIds.has(workflow.sequenceId)
+          : assignedAreaIds.has(workflow.sequenceId),
+      ),
+    };
+    const plan = buildSimPlan(subMission, options);
+    if (!plan) return [];
+    const identifiedEvents = plan.events.map((event) => ({
+      ...event,
+      droneId: drone.id,
+      droneName: drone.name,
+      label: `${drone.name} — ${event.label}`,
+    }));
+    return [
+      {
+        droneId: drone.id,
+        droneName: drone.name,
+        ...(drone.profileId ? { profileId: drone.profileId } : {}),
+        colorToken: drone.colorToken,
+        ...plan,
+        events: identifiedEvents,
+        plannedDuration: plan.duration,
+      },
+    ];
+  });
+  return dronePlans.length > 0 ? aggregateDronePlans(dronePlans) : null;
+}
+
 /** Apply the injected mock failure to a base plan (pure; keeps design intact). */
 export function applyMockFailure(plan: SimPlan, seq: number): SimPlan {
   if (!(seq >= 1)) return plan;
@@ -275,4 +354,28 @@ export function applyMockFailure(plan: SimPlan, seq: number): SimPlan {
   });
   events.sort((a, b) => a.t - b.t);
   return { ...plan, events, duration: failT, failedAtSeq: seq };
+}
+
+/** Inject one failure into one drone; every other sub-plan keeps its own clock and events. */
+export function applyMockFleetFailure(plan: SimPlan, droneId: string | null | undefined, seq: number): SimPlan {
+  const dronePlans = plan.dronePlans;
+  if (!dronePlans?.length) return applyMockFailure(plan, seq);
+  if (!(seq >= 1)) return plan;
+  const target = dronePlans.find((dronePlan) => dronePlan.droneId === droneId) ?? dronePlans[0];
+  if (!target) return plan;
+  const failed = applyMockFailure(target, seq);
+  const updatedTarget: SimDronePlan = {
+    ...target,
+    ...failed,
+    plannedDuration: target.plannedDuration,
+    events: failed.events.map((event) => ({
+      ...event,
+      droneId: event.droneId ?? target.droneId,
+      droneName: event.droneName ?? target.droneName,
+      label: event.droneId ? event.label : `${target.droneName} — ${event.label}`,
+    })),
+  };
+  return aggregateDronePlans(
+    dronePlans.map((dronePlan) => (dronePlan.droneId === target.droneId ? updatedTarget : dronePlan)),
+  );
 }

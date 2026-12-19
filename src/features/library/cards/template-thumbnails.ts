@@ -1,22 +1,31 @@
-import industrialFacility from "@/assets/images/mission-templates/01KVXDNW99F9GVHZS9V2NAD2C0.jpg";
-import heritageSite from "@/assets/images/mission-templates/01KVXDP7Y462HK17QF1H1B1RP3.jpg";
-import heritageFlight from "@/assets/images/mission-templates/01KVXDPJTGF257Q8RZZF5X3SD5.jpg";
-import canyonTerrain from "@/assets/images/mission-templates/01KVXDPZ9ZWVHQR016FF8AZ20T.jpg";
-import lidarSurvey from "@/assets/images/mission-templates/01KVXDQJVRXBFNX6WC4P44GKQN.jpg";
+import buildingFacade from "@/assets/images/mission-templates/building-facade.jpg";
+import constructionProgress from "@/assets/images/mission-templates/construction-progress.jpg";
+import craneInspection from "@/assets/images/mission-templates/crane-inspection.jpg";
+import heritage3d from "@/assets/images/mission-templates/heritage-3d.jpg";
+import heritageVisual from "@/assets/images/mission-templates/heritage-visual.jpg";
+import industrialFacility from "@/assets/images/mission-templates/industrial-facility.jpg";
+import perimeterPatrol from "@/assets/images/mission-templates/perimeter-patrol.jpg";
+import plantInspection from "@/assets/images/mission-templates/plant-inspection.jpg";
+import searchRescue from "@/assets/images/mission-templates/search-rescue.jpg";
+import terrainErosion from "@/assets/images/mission-templates/terrain-erosion.jpg";
+import warehouseFire from "@/assets/images/mission-templates/warehouse-fire.jpg";
+import warehouseInventory from "@/assets/images/mission-templates/warehouse-inventory.jpg";
 
 const TEMPLATE_THUMBNAILS: Record<string, string> = {
-  t1: lidarSurvey,
-  t2: canyonTerrain,
-  t3: heritageFlight,
-  t4: heritageSite,
-  t5: industrialFacility,
-  t6: industrialFacility,
-  t7: industrialFacility,
-  t8: industrialFacility,
-  t9: lidarSurvey,
-  t10: heritageFlight,
+  "building-facade": buildingFacade,
+  "construction-progress": constructionProgress,
+  "crane-inspection": craneInspection,
+  "heritage-3d": heritage3d,
+  "heritage-visual": heritageVisual,
+  "industrial-facility": industrialFacility,
+  "perimeter-patrol": perimeterPatrol,
+  "plant-inspection": plantInspection,
+  "search-rescue": searchRescue,
+  "terrain-erosion": terrainErosion,
+  "warehouse-fire": warehouseFire,
+  "warehouse-inventory": warehouseInventory,
 };
 
-export function getTemplateThumbnail(templateId: string): string | undefined {
-  return TEMPLATE_THUMBNAILS[templateId];
+export function getTemplateThumbnail(thumbnailKey: string): string | undefined {
+  return TEMPLATE_THUMBNAILS[thumbnailKey];
 }

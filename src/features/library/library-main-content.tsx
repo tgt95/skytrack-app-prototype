@@ -4,7 +4,6 @@ import {
   Dialog,
   DialogBackdrop,
   DialogClose,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogPopup,
@@ -339,24 +338,119 @@ export default function LibraryMainContent({
           <DialogBackdrop />
           <DialogPopup
             aria-label="Mission template preview"
-            className="max-h-[min(90dvh,100%)] overflow-y-auto sm:max-w-3xl"
+            className="max-h-[90dvh] gap-0 overflow-hidden p-0 sm:max-w-[min(96vw,96rem)]"
             data-testid="ms-lib-template-preview-dialog"
           >
             {previewTemplate ? (
               <>
-                <DialogHeader>
+                <DialogHeader className="shrink-0 border-b border-border px-6 py-4">
                   <DialogTitle>{previewTemplate.title}</DialogTitle>
-                  <DialogDescription>{previewTemplate.desc}</DialogDescription>
                 </DialogHeader>
-                <div className="relative aspect-video overflow-hidden rounded-(--radius) border border-border bg-muted">
-                  <img
-                    src={getTemplateThumbnail(previewTemplate.id)}
-                    alt=""
-                    className="absolute inset-0 size-full object-cover"
-                  />
+                <div
+                  className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:overflow-hidden"
+                  data-testid="ms-lib-template-details"
+                >
+                  <div className="flex min-w-0 flex-col gap-4 border-b border-border p-6 md:min-h-0 md:overflow-y-auto md:border-b-0 md:border-r">
+                    <div className="relative aspect-video shrink-0 overflow-hidden rounded-(--radius) border border-border bg-muted">
+                      <img
+                        src={getTemplateThumbnail(previewTemplate.thumbnail)}
+                        alt=""
+                        className="absolute inset-0 size-full object-cover"
+                      />
+                    </div>
+                    {previewTemplate.details ? (
+                      <dl className="grid grid-cols-2 gap-3">
+                        <div className="rounded-(--radius) border border-border bg-card p-3">
+                          <dt className="text-sm text-muted-foreground">Clone count</dt>
+                          <dd className="m-0 mt-1 text-base font-medium">{previewTemplate.details.cloneCount}</dd>
+                        </div>
+                        <div className="rounded-(--radius) border border-border bg-card p-3">
+                          <dt className="text-sm text-muted-foreground">World</dt>
+                          <dd className="m-0 mt-1 text-base font-medium">{previewTemplate.details.world}</dd>
+                        </div>
+                        <div className="rounded-(--radius) border border-border bg-card p-3">
+                          <dt className="text-sm text-muted-foreground">Vehicle</dt>
+                          <dd className="m-0 mt-1 text-base font-medium">{previewTemplate.details.vehicle}</dd>
+                          <dd className="m-0 mt-1 text-sm text-muted-foreground">{previewTemplate.details.payload}</dd>
+                        </div>
+                        <div className="rounded-(--radius) border border-border bg-card p-3">
+                          <dt className="text-sm text-muted-foreground">Waypoint count</dt>
+                          <dd className="m-0 mt-1 text-base font-medium">{previewTemplate.details.waypointCount}</dd>
+                        </div>
+                        <div className="rounded-(--radius) border border-border bg-card p-3">
+                          <dt className="text-sm text-muted-foreground">Last updated</dt>
+                          <dd className="m-0 mt-1 text-base font-medium">{previewTemplate.details.lastUpdated}</dd>
+                        </div>
+                        <div className="rounded-(--radius) border border-border bg-card p-3">
+                          <dt className="text-sm text-muted-foreground">Author</dt>
+                          <dd className="m-0 mt-1">
+                            <TemplateAttribution
+                              byline={previewTemplate.details.author}
+                              className="inline-flex min-w-0 items-center gap-2 text-base font-medium text-foreground"
+                            />
+                          </dd>
+                        </div>
+                      </dl>
+                    ) : null}
+                  </div>
+                  <div className="min-w-0 space-y-5 p-6 md:min-h-0 md:overflow-y-auto">
+                    <p className="m-0 text-base leading-relaxed text-muted-foreground">{previewTemplate.desc}</p>
+                    {previewTemplate.details ? (
+                      <>
+                        <section className="space-y-2" aria-labelledby="ms-lib-template-version-summary">
+                          <h3
+                            id="ms-lib-template-version-summary"
+                            className="m-0 text-sm font-medium text-muted-foreground"
+                          >
+                            Version update summary
+                          </h3>
+                          <p className="m-0 leading-relaxed">{previewTemplate.details.versionUpdateSummary}</p>
+                        </section>
+                        <section className="space-y-2" aria-labelledby="ms-lib-template-highlights">
+                          <h3 id="ms-lib-template-highlights" className="m-0 text-sm font-medium text-muted-foreground">
+                            Highlights
+                          </h3>
+                          <ul className="m-0 list-disc space-y-1 pl-5">
+                            {previewTemplate.details.highlights.map((highlight) => (
+                              <li key={highlight} className="leading-relaxed">
+                                {highlight}
+                              </li>
+                            ))}
+                          </ul>
+                        </section>
+                        <section className="space-y-2" aria-labelledby="ms-lib-template-parameters">
+                          <h3 id="ms-lib-template-parameters" className="m-0 text-sm font-medium text-muted-foreground">
+                            Mission Parameters
+                          </h3>
+                          <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-(--radius) border border-border bg-card p-3">
+                            {previewTemplate.details.missionParameters.map((parameter) => (
+                              <div key={parameter.label}>
+                                <dt className="text-sm text-muted-foreground">{parameter.label}</dt>
+                                <dd className="m-0 mt-0.5 text-sm font-medium">{parameter.value}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                        </section>
+                        <section className="space-y-2" aria-labelledby="ms-lib-template-critical-notes">
+                          <h3
+                            id="ms-lib-template-critical-notes"
+                            className="m-0 text-sm font-medium text-muted-foreground"
+                          >
+                            Critical Notes
+                          </h3>
+                          <ul className="m-0 list-disc space-y-1 rounded-(--radius) border border-border bg-card p-4 pl-8">
+                            {previewTemplate.details.criticalNotes.map((note) => (
+                              <li key={note} className="leading-relaxed">
+                                {note}
+                              </li>
+                            ))}
+                          </ul>
+                        </section>
+                      </>
+                    ) : null}
+                  </div>
                 </div>
-                <TemplateAttribution byline={previewTemplate.byline} />
-                <DialogFooter>
+                <DialogFooter className="shrink-0 flex-row flex-wrap items-center justify-end border-t border-border px-6 py-4">
                   <DialogClose size="default">Close</DialogClose>
                   <Button
                     size="default"

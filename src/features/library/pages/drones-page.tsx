@@ -18,23 +18,20 @@ import {
   SelectValue,
 } from "skytrack-ui/select";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "skytrack-ui/tabs";
-import { DEFAULT_DRONE_GEOMETRY, type DroneGeometry, getDronePayloads } from "@/domain/drone-geometry";
+import { DEFAULT_DRONE_GEOMETRY, getDronePayloads } from "@/domain/drone-geometry";
 import type { WorkspaceDroneProfile } from "@/features/library/database/drone-store";
 import skytrackLogo from "@/assets/skytrack-logo.svg";
 import jensenHuynhAvatar from "@/assets/jensen-huynh-avatar.png";
-import djiAir2sSeedThumbnail from "@/assets/drones/dji-air-2s-card.png";
-import djiMatriceT300SeedThumbnail from "@/assets/drones/dji-matrice-t300-card.png";
-import { DroneArchetypeContext, DronePreview } from "@/features/library/drone-profile/preview/drone-preview";
-import { resolveQuadArchetypeShape } from "@/features/library/drone-profile/quad-drone-archetypes";
+import { DroneThumbnail } from "@/features/library/cards/drone-thumbnail";
 import { AvatarLabel } from "@/ui/components/avatar-label";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
-import { LibraryCardThumbnail } from "@/ui/components/library-card-thumbnail";
 import { canManageDroneProfile } from "@/features/library/workspace/use-drone-profile-access";
 import { ContentPageLayout } from "@/ui/layout/content-page-layout";
 import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 import { DEV_SCENARIO_IDS, useDevRouteScenarioEnabled, useDevScenarioEnabled } from "@/shared/dev-scenario-state";
 import { seedDroneProfiles } from "@/features/library/database/drone-store-fixtures";
+import { getAccountAttributionLabel, getAccountAvatarSrc } from "@/shared/account-identity";
 
 type DroneListCategory = "all" | "members" | "me";
 type DroneSourceFilter = "all" | "skytrack" | "members" | "me";
@@ -48,9 +45,26 @@ const SOURCE_ITEMS: { value: DroneSourceFilter; label: string }[] = [
 const EMPTY_SEARCH_SCENARIO_DRONES = seedDroneProfiles();
 const EMPTY_SEARCH_SCENARIO_QUERY = "No matching drones";
 
-function DroneCardOwner({ name }: { name: string }) {
-  const imageSrc = name === "SkyTrack" ? skytrackLogo : name === "Jensen Huynh" ? jensenHuynhAvatar : undefined;
-  return <AvatarLabel label={name} imageSrc={imageSrc} />;
+function DroneCardOwner({
+  name,
+  imageSrc: ownerAvatar,
+  currentUserName,
+}: {
+  name: string;
+  imageSrc?: string;
+  currentUserName: string;
+}) {
+  const imageSrc =
+    ownerAvatar ??
+    (name === "SkyTrack" ? skytrackLogo : name === "Jensen Huynh" ? jensenHuynhAvatar : getAccountAvatarSrc(name));
+  const ownerLabel = getAccountAttributionLabel(name, currentUserName);
+  return (
+    <SkyTooltip content={`Owner: ${ownerLabel}`}>
+      <span className="inline-flex">
+        <AvatarLabel label={ownerLabel} imageSrc={imageSrc} />
+      </span>
+    </SkyTooltip>
+  );
 }
 
 function isSkyTrackDroneProfile(drone: WorkspaceDroneProfile) {
@@ -76,41 +90,6 @@ function matchesOwnerFilter(drone: WorkspaceDroneProfile, ownerFilter: DroneSour
   return ownerName !== "SkyTrack" && ownerName !== currentUserName;
 }
 
-function DroneCardThumbnail({ drone }: { drone: WorkspaceDroneProfile }) {
-  const thumbnailDataUrl = drone.appearanceGlbThumbnailDataUrl ?? drone.thumbnailDataUrl;
-  const seedThumbnail =
-    drone.id === "dji-matrice-t300" || drone.name === "DJI Matrice T300"
-      ? djiMatriceT300SeedThumbnail
-      : drone.id === "dji-air-2s" || drone.name === "DJI Air 2S"
-        ? djiAir2sSeedThumbnail
-        : null;
-  const shape = resolveQuadArchetypeShape(drone.profileCode) ?? "blank-legacy";
-  const geometry: DroneGeometry = drone.geometry ?? DEFAULT_DRONE_GEOMETRY;
-
-  return (
-    <LibraryCardThumbnail className="ms-lib-resource-icon w-full" fallbackArtworkKind="drone">
-      {thumbnailDataUrl || seedThumbnail ? (
-        <img
-          src={thumbnailDataUrl ?? seedThumbnail ?? undefined}
-          alt={`${drone.name} thumbnail`}
-          className={`absolute inset-0 size-full object-cover ${seedThumbnail && !thumbnailDataUrl ? "scale-105 object-top" : ""}`}
-        />
-      ) : (
-        <DroneArchetypeContext.Provider value={shape}>
-          <DronePreview
-            profile={geometry}
-            sensors={drone.onboarding?.sensors ?? []}
-            viewMode="isometric"
-            resetKey={0}
-            compact
-            interactive={false}
-          />
-        </DroneArchetypeContext.Provider>
-      )}
-    </LibraryCardThumbnail>
-  );
-}
-
 function droneMeta(drone: WorkspaceDroneProfile) {
   const payloads = getDronePayloads(drone.geometry ?? DEFAULT_DRONE_GEOMETRY);
   const payloadMassKg = payloads.reduce((total, payload) => {
@@ -127,11 +106,10 @@ function droneMeta(drone: WorkspaceDroneProfile) {
       data-testid={`ms-drone-card-summary-${drone.id}`}
       aria-label="Payload mass"
     >
-      <SkyTooltip>
+      <SkyTooltip content={payload === "Not specified" ? "Payload mass not specified" : `Payload mass: ${payload}`}>
         <span
           className="inline-flex items-center gap-1"
           aria-label={payload === "Not specified" ? "Payload not specified" : `Payload mass: ${payload}`}
-          title="Payload mass"
         >
           <ArchiveIcon aria-hidden="true" className="size-4" />
           {payload}
@@ -324,11 +302,13 @@ export function DronesPage({
                     }
                     onOpen={canEdit ? () => onEdit(drone) : undefined}
                     testId={`ms-lib-drone-profile-card-${drone.id}`}
-                    thumbnail={<DroneCardThumbnail drone={drone} />}
+                    thumbnail={<DroneThumbnail drone={drone} />}
                     title={<span className="truncate">{drone.name}</span>}
                     metadata={droneMeta(drone)}
                     footerClassName="ms-lib-card-footer mt-auto pt-1"
-                    footer={<DroneCardOwner name={ownerName} />}
+                    footer={
+                      <DroneCardOwner name={ownerName} imageSrc={drone.ownerAvatar} currentUserName={currentUserName} />
+                    }
                   />
                 );
               })}

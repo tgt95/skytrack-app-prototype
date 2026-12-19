@@ -74,7 +74,7 @@ export function StudioShellSceneViewport({
     mission.worldId ? world.id === mission.worldId : world.name === mission.world,
   );
   const { plan, sim } = simulation;
-  const { sceneRef, previewPositionRef, previewCaptureRef, onSceneReadinessChange } = scene;
+  const { sceneRef, previewPositionRef, previewFleetPositionsRef, previewCaptureRef, onSceneReadinessChange } = scene;
   const drawingActive =
     tool === "route" || tool === "area" || tool === "avoid" || tool === "inclusion" || tool === "noLanding";
   const editModeActive = stage === "design" && (drawingActive || ui.detailEditActive);
@@ -135,6 +135,7 @@ export function StudioShellSceneViewport({
         simulationRunning: sim.status === "running",
         clockRef: sim.clockRef,
         previewPositionRef,
+        previewFleetPositionsRef,
         previewCaptureRef,
         plan,
         reducedMotion: settings.reducedMotion,
@@ -188,6 +189,7 @@ export function StudioShellSceneViewport({
       selectedDroneValue={missionDroneValue}
       worldAssetId={selectedWorld?.glbAssetId}
       onSelectVehicle={commands.onSelectVehicle}
+      onUpdateMission={commands.updateMissionFromPanel}
       onOpenWorldPicker={() => dialogFocus.openWithFocusReturn(() => ui.setWorldPickerOpen(true))}
       addressSearch={addressSearch}
       stage={stage}

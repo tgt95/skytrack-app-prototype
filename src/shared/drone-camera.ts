@@ -1,6 +1,7 @@
 import { DEFAULT_BEAM_CAMERA_PROFILE, normalizeCameraProfiles, type DroneCameraProfile } from "@/domain/drone-camera";
 import { STORAGE_KEYS, STORAGE_VERSIONS } from "@/shared/storage-keys";
 import catalog from "./data/drones.json";
+import type { StudioMission } from "@/domain/mission-model";
 
 interface SeedDroneCameraEntry {
   id: string;
@@ -56,4 +57,13 @@ export function resolveDroneCameraProfile(droneId?: string, vehicleName?: string
     if (seedProfile) return seedProfile;
   }
   return DEFAULT_BEAM_CAMERA_PROFILE;
+}
+
+/** Resolve the saved camera payload for a Route or Area's assigned drone. */
+export function resolveMissionBlockCameraProfile(
+  mission: Pick<StudioMission, "drones" | "droneId" | "vehicle">,
+  assignedDroneId?: string | null,
+): DroneCameraProfile {
+  const drone = mission.drones?.find((entry) => entry.id === assignedDroneId) ?? mission.drones?.[0];
+  return resolveDroneCameraProfile(drone?.profileId ?? mission.droneId, drone?.name ?? mission.vehicle);
 }

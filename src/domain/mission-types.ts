@@ -193,6 +193,8 @@ export interface PolyZone {
 }
 
 export interface MissionArea extends PolyZone {
+  /** Mission-local drone assignment; null means draft/unassigned. */
+  assignedDroneId?: string | null;
   lineSpacingM?: number;
   orientationDeg?: number;
   paddingM?: number;
@@ -231,6 +233,8 @@ export interface AvoidZone extends PolyZone {
 export interface MissionRouteMeta {
   id: string;
   label: string;
+  /** Mission-local drone assignment; null means draft/unassigned. */
+  assignedDroneId?: string | null;
   targetSpeedMS?: number;
   reconnaissance?: ReconFlightSettings;
 }
@@ -238,6 +242,61 @@ export interface MissionRouteMeta {
 export interface MissionSequenceItem {
   type: "route" | "area";
   id: string;
+}
+
+export interface WorldMissionHomeLink {
+  worldId: string;
+  revision: number;
+  groundElevationM: number;
+}
+
+export const MISSION_DRONE_COLOR_TOKENS = [
+  "blue",
+  "orange",
+  "green",
+  "magenta",
+  "cyan",
+  "purple",
+  "yellow",
+  "red",
+  "teal",
+  "pink",
+  "lime",
+  "indigo",
+] as const;
+
+export type MissionDroneColorToken = (typeof MISSION_DRONE_COLOR_TOKENS)[number];
+
+export const MISSION_DRONE_COLOR_HEX: Record<MissionDroneColorToken, string> = {
+  blue: "#2563eb",
+  orange: "#ea580c",
+  green: "#16a34a",
+  magenta: "#c026d3",
+  cyan: "#0891b2",
+  purple: "#7c3aed",
+  yellow: "#ca8a04",
+  red: "#dc2626",
+  teal: "#0f766e",
+  pink: "#db2777",
+  lime: "#4d7c0f",
+  indigo: "#4338ca",
+};
+
+export interface MissionDroneEntry {
+  /** Stable ID scoped to this mission; never use Workspace profile ID here. */
+  id: string;
+  profileId?: string;
+  name: string;
+  airframe: string;
+  colorToken: MissionDroneColorToken;
+  /** Optional per-drone launch/return point in mission ENU. Absent falls back to mission.spawn. */
+  home?: EnuPoint;
+  /** Optional surface elevation (m) snapped from the 3D World when placing Home. */
+  homeElevationM?: number;
+  /** Optional per-drone landing point in mission ENU. Absent automatically returns to Home. */
+  land?: EnuPoint;
+  /** Optional surface elevation (m) snapped from the 3D World when placing Land. */
+  landElevationM?: number;
 }
 
 export interface StudioMission {
@@ -248,9 +307,13 @@ export interface StudioMission {
   worldType?: "2D" | "3D";
   /** Stable link to a workspace 3D World; legacy missions keep only the label. */
   worldId?: string;
+  /** Calibration revision that positioned Home; absent for manual and legacy Home points. */
+  worldHome?: WorldMissionHomeLink;
   vehicle: string;
   /** Stable link to a workspace Drone profile; absent on legacy snapshots. */
   droneId?: string;
+  /** Mission-local fleet; index 0 is the primary drone. */
+  drones?: MissionDroneEntry[];
   spawn: EnuPoint;
   takeoffAltM: number;
   targetSpeedMS: number;
@@ -381,7 +444,7 @@ export function vehicleSpecOf(label: string): VehicleSpec | undefined {
   return VEHICLES.find((v) => v.label === label);
 }
 
-export type SceneTool = "select" | "home" | "area" | "route" | ZoneTool;
+export type SceneTool = "select" | "home" | "land" | "area" | "route" | ZoneTool;
 
 export interface SceneSelection {
   kind: "waypoint" | "area" | "avoid" | "spawn";

@@ -9,6 +9,12 @@ import {
 import { avoidBaseM, avoidTopM, isAuthoredWaypoint } from "./avoid-detour";
 import { getMissionLandingPoint } from "./mission-landing";
 import {
+  getMissionRouteWaypoints,
+  getMissionRoutes,
+  getMissionSequence,
+  normalizeMissionRoutes,
+} from "./mission-sequence";
+import {
   getAreaFlightAltitudeM,
   zoneKindOf,
   type AvoidZone,
@@ -68,10 +74,21 @@ function segmentInInclusionVolumes(a: EnuVec, b: EnuVec, zones: AvoidZone[]): bo
 
 export function validateZoneRules(mission: StudioMission): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
-  const routeLine = [...mission.waypoints];
+  const normalized = normalizeMissionRoutes(mission);
+  const routes = getMissionRoutes(normalized);
+  const blocks = getMissionSequence(normalized);
+  const blockWaypoints = blocks.map((block) => {
+    if (block.type === "route") return getMissionRouteWaypoints(normalized, block.id);
+    return normalized.waypoints
+      .filter((waypoint) => waypoint.generatedByArea === block.id)
+      .sort((a, b) => a.seq - b.seq);
+  });
+  const activeBlockWaypoints = blockWaypoints.map((waypoints) =>
+    waypoints.filter((waypoint) => !waypoint.generatedByAvoid),
+  );
   const inclusions: AvoidZone[] = [];
   const noLandings: AvoidZone[] = [];
-  for (const zone of mission.avoids) {
+  for (const zone of normalized.avoids) {
     const kind = zoneKindOf(zone);
     const label = kind === "inclusion" ? "Inclusion zone" : kind === "noLanding" ? "No landing zone" : "Exclusion zone";
     if (!isValidRing(zone.points)) {
@@ -95,7 +112,7 @@ export function validateZoneRules(mission: StudioMission): ValidationIssue[] {
     if (top <= 0) continue;
     const base = avoidBaseM(zone);
     let insideBlocked = false;
-    for (const wp of mission.waypoints) {
+    for (const wp of normalized.waypoints) {
       if (!isAuthoredWaypoint(wp) || wp.z > top || wp.z < base || !pointInRing({ x: wp.x, y: wp.y }, zone.points))
         continue;
       issues.push({
@@ -107,22 +124,28 @@ export function validateZoneRules(mission: StudioMission): ValidationIssue[] {
       insideBlocked = true;
     }
     const crossesVolume =
-      routeLine.some((point) => point.z <= top && point.z >= base && pointInRing(point, zone.points)) ||
-      routeLine.slice(1).some((point, index) => {
-        const previous = routeLine[index];
-        if (!previous) return false;
-        return (
-          Math.min(previous.z, point.z) <= top &&
-          Math.max(previous.z, point.z) >= base &&
-          polylineIntersectsRing(
-            [
-              { x: previous.x, y: previous.y },
-              { x: point.x, y: point.y },
-            ],
-            zone.points,
-          )
-        );
-      });
+      activeBlockWaypoints.some((waypoints) =>
+        waypoints.some(
+          (point) => point.z <= top && point.z >= base && pointInRing({ x: point.x, y: point.y }, zone.points),
+        ),
+      ) ||
+      activeBlockWaypoints.some((waypoints) =>
+        waypoints.slice(1).some((point, index) => {
+          const previous = waypoints[index];
+          if (!previous) return false;
+          return (
+            Math.min(previous.z, point.z) <= top &&
+            Math.max(previous.z, point.z) >= base &&
+            polylineIntersectsRing(
+              [
+                { x: previous.x, y: previous.y },
+                { x: point.x, y: point.y },
+              ],
+              zone.points,
+            )
+          );
+        }),
+      );
     if (crossesVolume && !insideBlocked)
       issues.push({
         id: `avoid-x-${zone.id}`,
@@ -132,17 +155,31 @@ export function validateZoneRules(mission: StudioMission): ValidationIssue[] {
       });
   }
   if (inclusions.length) {
-    const landing = getMissionLandingPoint(mission);
-    const routePoints: EnuVec[] = [{ ...mission.spawn, z: 0 }, ...mission.waypoints];
-    if (mission.returnHomeOnEnd && mission.waypoints.length && landing) routePoints.push({ ...landing, z: 0 });
-    let invalid = routePoints.some((point) => !pointInInclusionVolume(point, inclusions));
-    for (let index = 1; !invalid && index < routePoints.length; index += 1) {
-      const previous = routePoints[index - 1];
-      const current = routePoints[index];
-      invalid = !previous || !current || !segmentInInclusionVolumes(previous, current, inclusions);
+    const landing = getMissionLandingPoint(normalized);
+    const pathsByDrone = new Map((normalized.drones ?? []).map((drone) => [drone.id, [{ ...normalized.spawn, z: 0 }]]));
+    blocks.forEach((block, index) => {
+      const assignedDroneId =
+        block.type === "route"
+          ? routes.find((route) => route.id === block.id)?.assignedDroneId
+          : normalized.areas.find((area) => area.id === block.id)?.assignedDroneId;
+      if (!assignedDroneId) return;
+      const path = pathsByDrone.get(assignedDroneId);
+      if (path) path.push(...(activeBlockWaypoints[index] ?? []));
+    });
+    const paths = [...pathsByDrone.values()];
+    if (normalized.returnHomeOnEnd && landing) {
+      for (const path of paths) if (path.length > 1) path.push({ ...landing, z: 0 });
     }
-    for (const area of mission.areas) {
-      const altitudeM = getAreaFlightAltitudeM(area, mission.takeoffAltM, mission.worldType ?? "3D");
+    let invalid = paths.some((routePoints) => routePoints.some((point) => !pointInInclusionVolume(point, inclusions)));
+    for (const routePoints of paths) {
+      for (let index = 1; !invalid && index < routePoints.length; index += 1) {
+        const previous = routePoints[index - 1];
+        const current = routePoints[index];
+        invalid = !previous || !current || !segmentInInclusionVolumes(previous, current, inclusions);
+      }
+    }
+    for (const area of normalized.areas) {
+      const altitudeM = getAreaFlightAltitudeM(area, normalized.takeoffAltM, normalized.worldType ?? "3D");
       const points = area.points.map((point) => ({ ...point, z: altitudeM }));
       if (
         points.some((point) => !pointInInclusionVolume(point, inclusions)) ||
@@ -158,8 +195,8 @@ export function validateZoneRules(mission: StudioMission): ValidationIssue[] {
         target: inclusions[0] ? { kind: "avoid", id: inclusions[0].id } : undefined,
       });
   }
-  const noLandingTarget = mission.avoids.find((zone) => zoneKindOf(zone) === "noLanding");
-  if (mission.returnHomeOnEnd && mission.waypoints.length && !getMissionLandingPoint(mission))
+  const noLandingTarget = normalized.avoids.find((zone) => zoneKindOf(zone) === "noLanding");
+  if (normalized.returnHomeOnEnd && normalized.waypoints.length && !getMissionLandingPoint(normalized))
     issues.push({
       id: "no-safe-return-landing",
       level: "error",

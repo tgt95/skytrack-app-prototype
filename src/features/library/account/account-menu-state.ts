@@ -1,8 +1,10 @@
 import { STORAGE_KEYS } from "@/shared/storage-keys";
+import { DEFAULT_ACCOUNT_AVATAR, DEFAULT_ACCOUNT_NAME } from "@/shared/account-identity";
 
 export type AccountProfile = {
   name: string;
   email: string;
+  avatarSrc?: string;
 };
 
 export type NotificationPreferences = {
@@ -12,8 +14,9 @@ export type NotificationPreferences = {
 };
 
 export const DEFAULT_ACCOUNT_PROFILE: AccountProfile = {
-  name: "Tuan Trinh",
+  name: DEFAULT_ACCOUNT_NAME,
   email: "tuan.tg@qualgo.net",
+  avatarSrc: DEFAULT_ACCOUNT_AVATAR,
 };
 
 export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
@@ -35,6 +38,7 @@ export function readAccountProfile(): AccountProfile {
       name:
         typeof profile.name === "string" && profile.name.trim() ? profile.name.trim() : DEFAULT_ACCOUNT_PROFILE.name,
       email: DEFAULT_ACCOUNT_PROFILE.email,
+      avatarSrc: DEFAULT_ACCOUNT_PROFILE.avatarSrc,
     };
   } catch {
     return DEFAULT_ACCOUNT_PROFILE;

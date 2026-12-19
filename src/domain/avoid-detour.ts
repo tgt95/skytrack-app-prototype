@@ -7,6 +7,7 @@ import {
   type StudioMission,
   type Waypoint,
 } from "./mission-types";
+import { normalizeMissionRoutes } from "./mission-sequence";
 import { zoneKindOf } from "./mission-types";
 import { renumber } from "./mission-sequence";
 import { isValidRing, pointInRing, polylineIntersectsRing } from "./area-scan";
@@ -115,6 +116,7 @@ export function detourAroundAvoid(a: EnuVec, b: EnuVec, avoid: AvoidZone, others
     is rerouted in a later pass; residual crossings stay blocking validation
     issues. Deterministic for fixed inputs. */
 export function withAvoidDetours(mission: StudioMission, priorDetours: Waypoint[] = []): StudioMission {
+  const normalized = normalizeMissionRoutes(mission);
   const priorByAvoid = new Map<string, Waypoint[]>();
   for (const d of priorDetours) {
     if (!d.generatedByAvoid) continue;
@@ -123,23 +125,30 @@ export function withAvoidDetours(mission: StudioMission, priorDetours: Waypoint[
     priorByAvoid.set(d.generatedByAvoid, list);
   }
   const usedByAvoid = new Map<string, number>();
-  let wps = mission.waypoints.filter((wp) => !wp.generatedByAvoid);
+  let wps = normalized.waypoints.filter((wp) => !wp.generatedByAvoid);
+  const blockKey = (waypoint: Waypoint): string | null => {
+    if (waypoint.generatedByArea) return `area:${waypoint.generatedByArea}`;
+    if (waypoint.routeId) return `route:${waypoint.routeId}`;
+    return null;
+  };
   for (let pass = 0; pass < 4; pass += 1) {
     let insertedAny = false;
-    for (const avoid of mission.avoids) {
+    for (const avoid of normalized.avoids) {
       if (zoneKindOf(avoid) !== "exclusion") continue;
       if (!isValidRing(avoid.points)) continue;
       const top = avoidTopM(avoid);
       if (top <= 0) continue;
       const base = avoidBaseM(avoid);
-      const pts: EnuVec[] = [...wps];
+      const pts: Waypoint[] = [...wps];
       if (pts.some((p) => p.z <= top && p.z >= base && pointInRing({ x: p.x, y: p.y }, avoid.points))) continue;
-      const others = mission.avoids.filter((o) => o.id !== avoid.id);
+      const others = normalized.avoids.filter((o) => o.id !== avoid.id);
       let offset = 0;
       for (let k = 0; k < pts.length - 1; k += 1) {
         const a = pts[k];
         const c = pts[k + 1];
         if (!a || !c) continue;
+        const fromBlock = blockKey(a);
+        if (!fromBlock || fromBlock !== blockKey(c)) continue;
         if (Math.min(a.z, c.z) > top) continue;
         if (Math.max(a.z, c.z) < base) continue;
         if (
@@ -172,6 +181,11 @@ export function withAvoidDetours(mission: StudioMission, priorDetours: Waypoint[
             ...(Number.isFinite(altitudeOverrideM) ? { altitudeOverrideM } : {}),
             actions: [],
             generatedByAvoid: avoid.id,
+            ...(a.generatedByArea
+              ? { generatedByArea: a.generatedByArea }
+              : c.generatedByArea
+                ? { generatedByArea: c.generatedByArea }
+                : { routeId: a.routeId ?? c.routeId }),
           };
         });
         wps = [...wps.slice(0, at), ...made, ...wps.slice(at)];
@@ -182,5 +196,5 @@ export function withAvoidDetours(mission: StudioMission, priorDetours: Waypoint[
     }
     if (!insertedAny) break;
   }
-  return { ...mission, waypoints: renumber(wps) };
+  return { ...normalized, waypoints: renumber(wps) };
 }

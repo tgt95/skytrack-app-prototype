@@ -63,7 +63,10 @@ type InspectorSimulationState = Pick<
   "issues" | "derivedTransfers" | "gate" | "plan" | "sim" | "totalT" | "telemetry"
 >;
 
-type InspectorSceneState = Pick<ReturnType<typeof useStudioSceneSession>, "previewPositionRef" | "previewCaptureRef">;
+type InspectorSceneState = Pick<
+  ReturnType<typeof useStudioSceneSession>,
+  "previewPositionRef" | "previewFleetPositionsRef" | "previewCaptureRef"
+>;
 
 type InspectorCommands = Pick<
   StudioCommandsModel,
@@ -237,6 +240,7 @@ export default function StudioInspectorContainer({
           onCollapsePane: collapseInspectorPane,
           onAnnounce: ui.say,
           previewPositionRef: scene.previewPositionRef,
+          previewFleetPositionsRef: scene.previewFleetPositionsRef,
           previewCaptureRef: scene.previewCaptureRef,
         },
       }}

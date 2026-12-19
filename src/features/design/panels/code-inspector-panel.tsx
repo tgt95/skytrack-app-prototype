@@ -13,15 +13,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "skytrack-ui/select";
-import {
-  Tooltip,
-  TooltipArrow,
-  TooltipPopup,
-  TooltipPortal,
-  TooltipPositioner,
-  TooltipProvider,
-  TooltipTrigger,
-} from "skytrack-ui/tooltip";
 import { PythonEditor } from "./python-editor";
 
 export interface CodeInspectorPanelProps {
@@ -63,7 +54,7 @@ export default function CodeInspectorPanel({
               ]}
               value={codeLang}
               onValueChange={(next: unknown) => {
-                if (next === "python") onCodeLangChange(next);
+                if (next === "python" || next === "json") onCodeLangChange(next);
               }}
             >
               <SelectTrigger aria-label="Code language" className="w-32">
@@ -78,30 +69,10 @@ export default function CodeInspectorPanel({
                         <SelectItemIndicator />
                         <SelectItemText>Python</SelectItemText>
                       </SelectItem>
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger
-                            render={
-                              <SelectItem
-                                value="json"
-                                disabled
-                                className="data-[disabled]:pointer-events-auto cursor-help"
-                              />
-                            }
-                          >
-                            <SelectItemIndicator />
-                            <SelectItemText>JSON</SelectItemText>
-                          </TooltipTrigger>
-                          <TooltipPortal>
-                            <TooltipPositioner side="right" sideOffset={6}>
-                              <TooltipPopup>
-                                <TooltipArrow />
-                                Coming soon
-                              </TooltipPopup>
-                            </TooltipPositioner>
-                          </TooltipPortal>
-                        </Tooltip>
-                      </TooltipProvider>
+                      <SelectItem value="json">
+                        <SelectItemIndicator />
+                        <SelectItemText>JSON</SelectItemText>
+                      </SelectItem>
                     </SelectList>
                   </SelectPopup>
                 </SelectPositioner>

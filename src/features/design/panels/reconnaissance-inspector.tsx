@@ -90,12 +90,14 @@ export function ReconCaptureSummary({
   settings,
   pathLength,
   altitudeAgl = false,
+  cameraProfile,
 }: {
   mission: StudioMission;
   waypoints: Waypoint[];
   settings: ReconFlightSettings;
   pathLength: number;
   altitudeAgl?: boolean;
+  cameraProfile?: ReconCameraProfile;
 }) {
   const unitSystem = useMeasurementSystem();
   const captureCount = waypoints.reduce(
@@ -103,7 +105,9 @@ export function ReconCaptureSummary({
     0,
   );
   const minutes = Math.max(0, (pathLength / Math.max(0.5, settings.flightSpeedMS) + captureCount) / 60);
-  const resolvedCamera = resolveReconCameraSpec(resolveDroneCameraProfile(mission.droneId, mission.vehicle));
+  const resolvedCamera = resolveReconCameraSpec(
+    cameraProfile ?? resolveDroneCameraProfile(mission.droneId, mission.vehicle),
+  );
   const batteryPct = Math.min(99, Math.round((minutes / 27) * 100));
   const gsd = getMockReconGsdCmPerPx(settings.altitudeM, resolvedCamera);
   const gimbalAnglesByAction = getEffectiveGimbalAnglesByAction(mission);

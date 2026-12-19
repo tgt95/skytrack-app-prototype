@@ -118,7 +118,7 @@ export default function RouteDraftPanel({
         <Button size="default" variant="outline" onClick={onCancel}>
           Cancel
         </Button>
-        <Button size="default" variant="default" onClick={onCommit} disabled={pending.length < 2}>
+        <Button size="default" variant="default" onClick={() => onCommit()} disabled={pending.length < 2}>
           Commit route
         </Button>
       </footer>

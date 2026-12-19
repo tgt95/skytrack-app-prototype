@@ -321,7 +321,7 @@ export function installCameraGestures(deps: {
     if (!e.isPrimary || (e.button !== 0 && e.button !== 2)) return false;
     if (cam.pointerId !== null) return false;
     if (edit.isZPressActive()) return false;
-    if (toolRef.current === "home" && e.button !== 2) {
+    if ((toolRef.current === "home" || toolRef.current === "land") && e.button !== 2) {
       cancelSnap();
       cam.pointerId = e.pointerId;
       cam.mode = "edit";

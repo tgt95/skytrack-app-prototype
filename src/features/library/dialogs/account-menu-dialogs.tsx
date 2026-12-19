@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { CheckIcon, WarningCircleIcon, XIcon } from "@phosphor-icons/react";
 import { Badge } from "skytrack-ui/badge";
-import { Avatar } from "skytrack-ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "skytrack-ui/avatar";
 import { getNameInitials } from "@/shared/name-initials";
 import { Button } from "skytrack-ui/button";
 import {
@@ -147,8 +147,9 @@ export function AccountMenuDialogs({
 
             {panel === "profile" ? (
               <div className="flex flex-col gap-4 min-w-0" data-testid="ms-lib-account-form">
-                <Avatar aria-hidden="true" size="lg">
-                  {getNameInitials(name)}
+                <Avatar aria-hidden="true" size="lg" data-testid="ms-lib-account-profile-form-avatar">
+                  {profile.avatarSrc ? <AvatarImage src={profile.avatarSrc} alt="" /> : null}
+                  <AvatarFallback>{getNameInitials(name)}</AvatarFallback>
                 </Avatar>
                 <FieldRoot name="account-display-name">
                   <FieldLabel>Display name</FieldLabel>
@@ -242,13 +243,15 @@ export function AccountMenuDialogs({
                   className=" flex items-center gap-3 min-w-0 p-3 border border-(--primary) rounded-(--radius) bg-card"
                   data-testid="ms-lib-account-current"
                 >
-                  <span
-                    className=" inline-flex items-center justify-center w-13 h-13 flex-[0_0_auto] rounded-full bg-(--sidebar-primary) text-(--sidebar-primary-foreground) text-[1.3125rem] font-[650] w-10.5 h-10.5 text-[1.0625rem]"
+                  <Avatar
                     aria-hidden="true"
+                    size="lg"
                     data-testid="ms-lib-account-current-avatar"
+                    className="flex-[0_0_auto]"
                   >
-                    {getNameInitials(profile.name)}
-                  </span>
+                    {profile.avatarSrc ? <AvatarImage src={profile.avatarSrc} alt="" /> : null}
+                    <AvatarFallback>{getNameInitials(profile.name)}</AvatarFallback>
+                  </Avatar>
                   <span
                     className=" flex flex-[1_1_auto] flex-col gap-0.75 min-w-0"
                     data-testid="ms-lib-account-current-identity"

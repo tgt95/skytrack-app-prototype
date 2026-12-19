@@ -26,6 +26,7 @@ import { type BasemapTierMeshes, createOsmBasemapPlanes, mountOsmBasemapPlane } 
 import { installViewportNavigation, type ViewportNavigationController } from "./world-editor-viewport-navigation";
 import { WorldEditorViewportOverlays } from "./world-editor-viewport-overlays";
 import { useMeasurementSystem } from "@/shared/measurement-units";
+import { enuEulerRadToWorldGroundRotationDeg } from "@/shared/world-model-transform";
 import {
   DEFAULT_3D_CAMERA_OFFSET,
   DEFAULT_3D_CAMERA_ORBIT_HEADING_RAD,
@@ -127,14 +128,13 @@ export function WorldEditorViewport({
     transform.addEventListener("mouseUp", () => {
       const current = state.current;
       if (current.mode !== "edit" || current.step !== "ground") return;
-      const rotation = view.loaded.rotation;
+      const euler = new THREE.Euler().setFromQuaternion(view.worldNorthGroup.quaternion, "ZYX");
+      const groundRotation = enuEulerRadToWorldGroundRotationDeg(euler, current.params.geo?.northDeg ?? 0);
       current.onGroundTransform?.({
-        groundOffsetX: view.loaded.position.x,
-        groundOffsetY: view.loaded.position.y,
-        groundOffsetZ: view.loaded.position.z,
-        groundRollDeg: THREE.MathUtils.radToDeg(rotation.y),
-        groundTiltDeg: THREE.MathUtils.radToDeg(rotation.x - Math.PI / 2),
-        groundYawDeg: THREE.MathUtils.radToDeg(rotation.z),
+        groundOffsetX: view.worldNorthGroup.position.x,
+        groundOffsetY: view.worldNorthGroup.position.y,
+        groundOffsetZ: view.worldNorthGroup.position.z,
+        ...groundRotation,
       });
     });
 
@@ -152,11 +152,14 @@ export function WorldEditorViewport({
     scene.add(axesHelper);
 
     const worldNorthGroup = new THREE.Group();
+    const gltfAxisFix = new THREE.Group();
+    gltfAxisFix.rotation.set(Math.PI / 2, 0, 0);
     const fallback = new THREE.Mesh(
       new THREE.BoxGeometry(1, 1, 1),
       new THREE.MeshStandardMaterial({ color: 0x718b9b }),
     );
-    worldNorthGroup.add(fallback);
+    gltfAxisFix.add(fallback);
+    worldNorthGroup.add(gltfAxisFix);
     const overlays = new THREE.Group();
     scene.add(worldNorthGroup, overlays);
     const view: ViewRuntime = {
@@ -168,6 +171,7 @@ export function WorldEditorViewport({
       loaded: fallback,
       fallback,
       worldNorthGroup,
+      gltfAxisFix,
       axesHelper,
       overlays,
       materials: new Map(),

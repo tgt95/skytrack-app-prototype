@@ -32,6 +32,7 @@ import { getMissionRoutes, getMissionSequence, normalizeMissionRoutes, renumber 
 import { generateAreaCapturePath, generateAreaScan, type ReconCameraProfile } from "./area-scan";
 import { createGimbalAngleAction } from "./mission-gimbal";
 import { withAvoidDetours } from "./avoid-detour";
+import type { MissionArea } from "./mission-types";
 
 /** Mints identifiers for generated waypoints and camera actions. */
 export type MissionIdFactory = (prefix: string) => string;
@@ -41,6 +42,8 @@ export interface MissionGenerationOptions {
   idFactory?: MissionIdFactory;
   /** Active drone payload camera specs used for Area scan spacing & capture interval. */
   cameraProfile?: ReconCameraProfile;
+  /** Resolve camera specs for each Area's assigned mission drone. */
+  cameraProfileForArea?: (area: MissionArea) => ReconCameraProfile;
 }
 
 /** Cells are 0.1 m wide; a prior waypoint matches a capture point when both
@@ -102,17 +105,18 @@ function findPriorAt(
 export function regenerateAreaWaypoints(next: StudioMission, options?: MissionGenerationOptions): StudioMission {
   const idFactory = resolveIdFactory(options);
   const cameraProfile = options?.cameraProfile;
-  const areas = next.areas.map((area) => ({
-    ...area,
-    scanLines: generateAreaScan(area, cameraProfile),
-  }));
+  const cameraProfileForArea = options?.cameraProfileForArea ?? (() => cameraProfile);
+  const areas = next.areas.map((area) => {
+    const areaCameraProfile = cameraProfileForArea(area);
+    return { ...area, scanLines: generateAreaScan(area, areaCameraProfile) };
+  });
   const routeBase = normalizeMissionRoutes({ ...next, areas });
   const authored = routeBase.waypoints.filter((wp) => !wp.generatedByArea && !wp.generatedByAvoid);
   const generatedByArea = new Map<string, Waypoint[]>(
     areas.map((area) => {
       const lines = area.scanLines ?? [];
       const prior = next.waypoints.filter((wp) => wp.generatedByArea === area.id);
-      const points = generateAreaCapturePath(area, lines, cameraProfile);
+      const points = generateAreaCapturePath(area, lines, cameraProfileForArea(area));
       const autoAddPhotoCapture = routeBase.worldType === "2D" && area.reconnaissance?.enabled === true;
       const reusedPriorIds = new Set<string>();
       const priorByCell = indexPriorByCell(prior);

@@ -1,7 +1,8 @@
-import { useCallback, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
+import { useCallback, useRef, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
 import {
   WORLDS,
   countDetours,
+  selectMissionPrimaryDrone,
   removeMissionSequenceItem,
   type EnuPoint,
   type SceneSelection,
@@ -10,6 +11,7 @@ import {
 } from "@/domain/mission-model";
 import { recomputeGeneratedMission, refreshAvoidDetours } from "@/domain/mission-generation";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
+import { worldRevisionFor } from "@/features/library/database/world-management-store";
 import type { MissionWorldOption } from "./studio-dialogs";
 import type {
   DraftAreaSettings,
@@ -22,12 +24,15 @@ import { useMissionPanelEdits } from "./use-mission-panel-edits";
 import { useMissionWaypointCommands } from "./use-mission-waypoint-commands";
 import { useMissionDrawingCommands } from "./use-mission-drawing-commands";
 import type { StudioMissionDocumentAction } from "./mission-document";
+import { missionWithWorldHome } from "./world-home-link";
 
 interface UseMissionCommandsArgs {
   mission: StudioMission;
   stage: "design" | "simulation";
   tool: SceneTool;
   setTool: Dispatch<SetStateAction<SceneTool>>;
+  homeTargetDroneId?: string | null;
+  landTargetDroneId?: string | null;
   selection: SceneSelection | null;
   setSelection: Dispatch<SetStateAction<SceneSelection | null>>;
   pending: PendingMissionPoint[];
@@ -55,6 +60,8 @@ export function useMissionCommands({
   stage,
   tool,
   setTool,
+  homeTargetDroneId = null,
+  landTargetDroneId = null,
   selection,
   setSelection,
   pending,
@@ -76,6 +83,10 @@ export function useMissionCommands({
   selectableMissionWorlds,
   setWorldPickerOpen,
 }: UseMissionCommandsArgs) {
+  const worldHomeSyncRequestRef = useRef(0);
+  const cancelPendingWorldHomeSync = useCallback(() => {
+    worldHomeSyncRequestRef.current += 1;
+  }, []);
   const detourNote = useCallback((out: StudioMission): string => {
     const count = countDetours(out);
     return count > 0 ? ` Includes ${count} generated avoid-detour waypoint${count === 1 ? "" : "s"}.` : "";
@@ -117,6 +128,8 @@ export function useMissionCommands({
     stage,
     tool,
     setTool,
+    homeTargetDroneId,
+    landTargetDroneId,
     drawingAltM,
     pending,
     pendingShape,
@@ -129,11 +142,12 @@ export function useMissionCommands({
     setCloseDraftAtStart,
     setSelection,
     finishPendingRef,
+    cancelPendingWorldHomeSync,
     commit,
     say,
     detourNote,
   });
-  const { onScenePoint, onAvoidHeightChange, finishPending, closePendingShape } = drawingCommands;
+  const { onScenePoint, onAvoidHeightChange, onClearDroneLand, finishPending, closePendingShape } = drawingCommands;
 
   const deleteSelection = useCallback(() => {
     if (!selection) return;
@@ -174,45 +188,78 @@ export function useMissionCommands({
   }, [commit, mission, removeWaypointById, selection, say]);
 
   const onSelectVehicle = useCallback(
-    (droneId: string, label: string) => {
-      if (droneId === mission.droneId && label === mission.vehicle) return;
-      updateMissionFromPanel(
-        { ...mission, vehicle: label, droneId },
-        `Drone set to ${label}. Compatibility checks updated.`,
-      );
+    (droneId: string, label: string, airframe?: string) => {
+      if (droneId.startsWith("legacy:")) return;
+      const next = selectMissionPrimaryDrone(mission, {
+        profileId: droneId,
+        name: label,
+        airframe: airframe ?? "Unknown airframe",
+      });
+      if (next === mission) return;
+      updateMissionFromPanel(next, `${label} is now the primary drone. Compatibility checks updated.`);
     },
     [mission, updateMissionFromPanel],
   );
 
   const onSelectWorld = useCallback(
-    (worldId: string) => {
+    async (worldId: string, forceHomeSync = false) => {
       const selected = missionWorldOptions.find((world) => world.id === worldId);
       if (!selected) return;
+      const selectedRecord = selectableMissionWorlds.find((world) => world.id === worldId);
       const nextWorldId =
         selected.status === "Legacy" ? (mission.worldId === selected.id ? mission.worldId : undefined) : selected.id;
-      if (selected.name === mission.world && nextWorldId === mission.worldId) return;
-      updateMissionFromPanel(
-        { ...mission, world: selected.name, worldId: nextWorldId },
-        `World set to ${selected.name}.`,
-      );
+      const worldChanged = selected.name !== mission.world || nextWorldId !== mission.worldId;
+      const selectedRevision = selectedRecord ? worldRevisionFor(selectedRecord).revision : undefined;
+      const refreshLinkedHome =
+        selectedRecord &&
+        mission.worldHome?.worldId === selectedRecord.id &&
+        mission.worldHome.revision !== selectedRevision;
+      if (!worldChanged && !forceHomeSync && !refreshLinkedHome) return;
       setWorldPickerOpen(false);
+      const request = ++worldHomeSyncRequestRef.current;
+      const nextBase = { ...mission, world: selected.name, worldId: nextWorldId, worldHome: undefined };
+      if (selectedRecord && nextWorldId) {
+        try {
+          const aligned = await missionWithWorldHome(nextBase, selectedRecord);
+          if (request !== worldHomeSyncRequestRef.current) return;
+          updateMissionFromPanel(
+            aligned,
+            `World set to ${selected.name}; Mission Home aligned to its calibrated Take off point.`,
+          );
+          return;
+        } catch {
+          if (request !== worldHomeSyncRequestRef.current) return;
+          updateMissionFromPanel(nextBase, `World set to ${selected.name}. Mission Home stayed in place.`);
+          return;
+        }
+      }
+      updateMissionFromPanel(nextBase, `World set to ${selected.name}.`);
     },
-    [mission, missionWorldOptions, setWorldPickerOpen, updateMissionFromPanel],
+    [mission, missionWorldOptions, selectableMissionWorlds, setWorldPickerOpen, updateMissionFromPanel],
   );
 
   const onSelectImportedWorld = useCallback(
-    (world: Pick<WorkspaceWorldRecord, "id" | "name">) => {
-      const nextMission = recomputeGeneratedMission(
-        {
-          ...mission,
-          worldType: "3D",
-          world: world.name,
-          worldId: world.id,
-        },
-        mission,
-      );
-      updateMissionFromPanel(nextMission, `World set to ${world.name}.`);
+    async (world: WorkspaceWorldRecord) => {
+      const request = ++worldHomeSyncRequestRef.current;
       setWorldPickerOpen(false);
+      try {
+        const aligned = await missionWithWorldHome(
+          { ...mission, worldType: "3D", world: world.name, worldId: world.id, worldHome: undefined },
+          world,
+        );
+        if (request !== worldHomeSyncRequestRef.current) return;
+        const nextMission = recomputeGeneratedMission(aligned, mission);
+        updateMissionFromPanel(
+          nextMission,
+          `World set to ${world.name}; Mission Home aligned to its calibrated Take off point.`,
+        );
+      } catch {
+        if (request !== worldHomeSyncRequestRef.current) return;
+        updateMissionFromPanel(
+          { ...mission, worldType: "3D", world: world.name, worldId: world.id, worldHome: undefined },
+          `World set to ${world.name}. Mission Home stayed in place.`,
+        );
+      }
     },
     [mission, setWorldPickerOpen, updateMissionFromPanel],
   );
@@ -220,9 +267,11 @@ export function useMissionCommands({
   const onSelectWorldType = useCallback(
     (worldType: "2D" | "3D") => {
       if (worldType === (mission.worldType ?? "3D")) return;
+      const request = ++worldHomeSyncRequestRef.current;
       const nextMissionBase = {
         ...mission,
         worldType,
+        worldHome: undefined,
         ...(worldType === "2D"
           ? { world: WORLDS[0], worldId: undefined }
           : {
@@ -230,8 +279,27 @@ export function useMissionCommands({
               worldId: selectableMissionWorlds[0]?.id,
             }),
       };
-      const nextMission = recomputeGeneratedMission(nextMissionBase, mission);
-      updateMissionFromPanel(nextMission, `Mission type set to ${worldType}.`);
+      const nextWorld =
+        worldType === "3D" ? selectableMissionWorlds.find((world) => world.id === nextMissionBase.worldId) : undefined;
+      if (nextWorld) {
+        void missionWithWorldHome(nextMissionBase, nextWorld)
+          .then((aligned) => {
+            if (request !== worldHomeSyncRequestRef.current) return;
+            updateMissionFromPanel(
+              recomputeGeneratedMission(aligned, mission),
+              `Mission type set to ${worldType}; Home aligned to ${nextWorld.name}.`,
+            );
+          })
+          .catch(() => {
+            if (request !== worldHomeSyncRequestRef.current) return;
+            updateMissionFromPanel(
+              recomputeGeneratedMission(nextMissionBase, mission),
+              `Mission type set to ${worldType}.`,
+            );
+          });
+        return;
+      }
+      updateMissionFromPanel(recomputeGeneratedMission(nextMissionBase, mission), `Mission type set to ${worldType}.`);
     },
     [mission, selectableMissionWorlds, updateMissionFromPanel],
   );
@@ -324,6 +392,7 @@ export function useMissionCommands({
     commitPanelPreview,
     cancelPanelPreview,
     onAvoidHeightChange,
+    onClearDroneLand,
     finishPending,
     closePendingShape,
     deleteSelection,

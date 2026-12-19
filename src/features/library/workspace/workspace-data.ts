@@ -36,6 +36,7 @@ export interface SharedProjectFixture {
   name: string;
   owner: string;
   ownerInitials: string;
+  ownerAvatar?: string;
   workspace: string;
   sharedAgo: string;
   sharedAt: string;

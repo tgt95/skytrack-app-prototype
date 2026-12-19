@@ -4,8 +4,8 @@ import { computeDerivedTransfers, validateTransfers } from "@/domain/transfer-pl
 import type { SceneReadiness } from "@/features/scene/mission-scene";
 import type { StudioMission } from "@/domain/mission-model";
 import {
-  applyMockFailure,
-  buildSimPlan,
+  applyMockFleetFailure,
+  buildFleetSimPlan,
   telemetryAt,
   useSimulation,
   type SimSettings,
@@ -45,10 +45,17 @@ export function useStudioSimulationModel(
       reason: [missionGate.reason, sceneGateReason(sceneReadiness)].filter(Boolean).join(" ") || null,
     };
   }, [issues, sceneReadiness]);
-  const basePlan = useMemo(() => buildSimPlan(mission), [mission]);
+  const basePlan = useMemo(() => buildFleetSimPlan(mission), [mission]);
   const plan = useMemo(
-    () => (basePlan ? applyMockFailure(basePlan, settings.mockFailureAtSeq) : null),
-    [basePlan, settings.mockFailureAtSeq],
+    () =>
+      basePlan
+        ? applyMockFleetFailure(
+            basePlan,
+            settings.mockFailureDroneId ?? basePlan.dronePlans?.[0]?.droneId,
+            settings.mockFailureAtSeq,
+          )
+        : null,
+    [basePlan, settings.mockFailureAtSeq, settings.mockFailureDroneId],
   );
   const sim = useSimulation(plan, settings);
   const totalT = useMemo(
@@ -61,9 +68,24 @@ export function useStudioSimulationModel(
     return Math.max(0, Math.min(sim.simT - sim.runIndex * runLength, runLength));
   }, [plan, sim.simT, sim.runIndex]);
   const telemetry = useMemo(
-    () => (plan ? telemetryAt(plan, { x: mission.spawn.x, y: mission.spawn.y }, runT, sim.status) : null),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [plan, mission.waypoints, mission.areas, mission.spawn, mission.takeoffAltM, runT, sim.status],
+    () =>
+      (plan?.dronePlans ?? []).map((dronePlan) => {
+        const status =
+          sim.droneStatuses[dronePlan.droneId] ??
+          (sim.status === "running" ? "running" : sim.status === "paused" ? "paused" : "idle");
+        const droneTime = Math.min(runT, dronePlan.duration);
+        const progressDuration = dronePlan.plannedDuration || dronePlan.duration;
+        return {
+          ...telemetryAt(dronePlan, { x: mission.spawn.x, y: mission.spawn.y }, droneTime, status),
+          droneId: dronePlan.droneId,
+          droneName: dronePlan.droneName,
+          colorToken: dronePlan.colorToken,
+          status,
+          progressPct: progressDuration > 0 ? Math.min((droneTime / progressDuration) * 100, 100) : 0,
+          totalDist: dronePlan.totalDist,
+        };
+      }),
+    [plan, mission.spawn.x, mission.spawn.y, runT, sim.droneStatuses, sim.status],
   );
 
   return { issues, derivedTransfers, gate, plan, sim, totalT, telemetry };

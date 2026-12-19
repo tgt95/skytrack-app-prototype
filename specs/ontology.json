@@ -313,81 +313,793 @@
       "title": "Add, independently select, and remove Simulation sensor views",
       "authority": "APPROVED",
       "source": "specs/sensor-preview-views.md#ac-sim-sensor-preview-views"
+    },
+    {
+      "id": "DEC-MULTI-DRONE",
+      "title": "Integrate local multi-drone mission assignments and playback",
+      "authority": "APPROVED",
+      "source": "specs/mission-studio-multi-drone.md#dec-multi-drone"
+    },
+    {
+      "id": "ENT-MISSION-DRONE",
+      "title": "Mission-local fleet member and primary compatibility mirror",
+      "authority": "OBSERVED",
+      "source": "specs/mission-studio-multi-drone.md#ent-mission-drone"
+    },
+    {
+      "id": "ENT-BLOCK-ASSIGNMENT",
+      "title": "Optional mission-local Route or Area drone assignment",
+      "authority": "OBSERVED",
+      "source": "specs/mission-studio-multi-drone.md#ent-block-assignment"
+    },
+    {
+      "id": "ENT-FLEET-SIMULATION",
+      "title": "Per-drone sub-plan and telemetry on a shared clock",
+      "authority": "OBSERVED",
+      "source": "specs/mission-studio-multi-drone.md#ent-fleet-simulation"
+    },
+    {
+      "id": "REQ-FLEET-ASSIGNMENT",
+      "title": "Manage mission fleet and Route/Area assignment",
+      "authority": "APPROVED",
+      "source": "specs/mission-studio-multi-drone.md#req-fleet-assignment"
+    },
+    {
+      "id": "REQ-FLEET-PERSISTENCE",
+      "title": "Preserve assignments and legacy mission compatibility",
+      "authority": "APPROVED",
+      "source": "specs/mission-studio-multi-drone.md#req-fleet-persistence"
+    },
+    {
+      "id": "REQ-FLEET-TRANSFER",
+      "title": "Calculate transfers and validation per drone subsequence",
+      "authority": "APPROVED",
+      "source": "specs/mission-studio-multi-drone.md#req-fleet-transfer"
+    },
+    {
+      "id": "REQ-FLEET-SIMULATION",
+      "title": "Run deterministic per-drone plans on a shared mock clock",
+      "authority": "APPROVED",
+      "source": "specs/mission-studio-multi-drone.md#req-fleet-simulation"
+    },
+    {
+      "id": "AC-FLEET-EDIT",
+      "title": "Add, promote, assign, and remove fleet members",
+      "authority": "APPROVED",
+      "source": "specs/mission-studio-multi-drone.md#ac-fleet-edit"
+    },
+    {
+      "id": "AC-FLEET-PERSIST",
+      "title": "Round-trip fleet data and retain legacy missions",
+      "authority": "APPROVED",
+      "source": "specs/mission-studio-multi-drone.md#ac-fleet-persist"
+    },
+    {
+      "id": "AC-FLEET-TRANSFER",
+      "title": "Skip cross-drone transfers and Avoid checks",
+      "authority": "APPROVED",
+      "source": "specs/mission-studio-multi-drone.md#ac-fleet-transfer"
+    },
+    {
+      "id": "AC-FLEET-SIMULATION",
+      "title": "Simulate two drone sub-plans on one clock",
+      "authority": "APPROVED",
+      "source": "specs/mission-studio-multi-drone.md#ac-fleet-simulation"
+    },
+    {
+      "id": "AC-FLEET-FAILURE",
+      "title": "Isolate mock failure to one fleet member",
+      "authority": "APPROVED",
+      "source": "specs/mission-studio-multi-drone.md#ac-fleet-failure"
+    },
+    {
+      "id": "DEC-WORLD-MISSION-HOME",
+      "title": "Use calibrated World Take off point for Mission Home",
+      "authority": "APPROVED",
+      "source": "specs/world-spawn-mission-home.md#dec-world-mission-home"
+    },
+    {
+      "id": "ENT-WORLD-MISSION-HOME",
+      "title": "World revision linked to mission Home point",
+      "authority": "OBSERVED",
+      "source": "specs/world-spawn-mission-home.md#ent-world-mission-home"
+    },
+    {
+      "id": "REQ-WORLD-HOME-ALIGN",
+      "title": "Align Mission Home to calibrated World spawn",
+      "authority": "APPROVED",
+      "source": "specs/world-spawn-mission-home.md#req-world-home-align"
+    },
+    {
+      "id": "AC-WORLD-HOME-SELECTION",
+      "title": "Select World and persist its Home point",
+      "authority": "APPROVED",
+      "source": "specs/world-spawn-mission-home.md#ac-world-home-selection"
+    },
+    {
+      "id": "AC-WORLD-HOME-MANUAL-OVERRIDE",
+      "title": "Keep a manually placed Home independent",
+      "authority": "APPROVED",
+      "source": "specs/world-spawn-mission-home.md#ac-world-home-manual-override"
+    },
+    {
+      "id": "AC-WORLD-HOME-LEGACY",
+      "title": "Preserve legacy mission Home points",
+      "authority": "APPROVED",
+      "source": "specs/world-spawn-mission-home.md#ac-world-home-legacy"
+    },
+    {
+      "id": "DEC-HOME-2D-UNBOUNDED",
+      "title": "Remove the Home distance limit for 2D missions",
+      "authority": "APPROVED",
+      "source": "specs/home-placement-2d.md#dec-home-2d-unbounded"
+    },
+    {
+      "id": "REQ-HOME-2D-UNBOUNDED",
+      "title": "Allow unbounded finite Home placement in 2D",
+      "authority": "APPROVED",
+      "source": "specs/home-placement-2d.md#req-home-2d-unbounded"
+    },
+    {
+      "id": "AC-HOME-2D-UNBOUNDED",
+      "title": "Place 2D Home beyond the previous range limit",
+      "authority": "APPROVED",
+      "source": "specs/home-placement-2d.md#ac-home-2d-unbounded"
+    },
+    {
+      "id": "DEC-2D-GEOMETRY-UNBOUNDED",
+      "title": "Remove coordinate-distance bounds from 2D map tools",
+      "authority": "APPROVED",
+      "source": "specs/geometry-placement-2d.md#dec-2d-geometry-unbounded"
+    },
+    {
+      "id": "REQ-2D-GEOMETRY-UNBOUNDED",
+      "title": "Allow unbounded finite coordinates for 2D map geometry",
+      "authority": "APPROVED",
+      "source": "specs/geometry-placement-2d.md#req-2d-geometry-unbounded"
+    },
+    {
+      "id": "AC-2D-GEOMETRY-UNBOUNDED",
+      "title": "Place and edit 2D map geometry beyond 2 km",
+      "authority": "APPROVED",
+      "source": "specs/geometry-placement-2d.md#ac-2d-geometry-unbounded"
+    },
+    {
+      "id": "DEC-MULTI-DRONE-PREVIEW",
+      "title": "Show local multi-drone Home departures and Flight Preview",
+      "authority": "APPROVED",
+      "source": "specs/mission-studio-multi-drone.md#dec-multi-drone-preview"
+    },
+    {
+      "id": "REQ-FLEET-PREVIEW",
+      "title": "Render every assigned drone in Flight Preview on its own route",
+      "authority": "APPROVED",
+      "source": "specs/mission-studio-multi-drone.md#req-fleet-preview"
+    },
+    {
+      "id": "REQ-FLEET-HOME-DEPARTURE",
+      "title": "Render shared Home departure paths for each assigned drone",
+      "authority": "APPROVED",
+      "source": "specs/mission-studio-multi-drone.md#req-fleet-home-departure"
+    },
+    {
+      "id": "AC-FLEET-PREVIEW",
+      "title": "Play each assigned drone from shared Home in Flight Preview",
+      "authority": "APPROVED",
+      "source": "specs/mission-studio-multi-drone.md#ac-fleet-preview"
+    },
+    {
+      "id": "AC-FLEET-HOME-DEPARTURE",
+      "title": "Show color-coded Home departure to each drone first block",
+      "authority": "APPROVED",
+      "source": "specs/mission-studio-multi-drone.md#ac-fleet-home-departure"
     }
   ],
   "links": [
-    { "from": "ENT-WORKSPACE", "relation": "contains", "to": "ENT-PROJECT" },
-    { "from": "ENT-WORKSPACE", "relation": "contains", "to": "ENT-DRONE" },
-    { "from": "ENT-PROJECT", "relation": "contains", "to": "ENT-MISSION" },
-    { "from": "ENT-MISSION", "relation": "references", "to": "ENT-DRONE" },
-    { "from": "F004", "relation": "requires", "to": "REQ-ACCESS" },
-    { "from": "F004", "relation": "requires", "to": "REQ-SCOPE" },
-    { "from": "F004", "relation": "requires", "to": "REQ-MATCH" },
-    { "from": "F004", "relation": "requires", "to": "REQ-DELETE" },
-    { "from": "DEC-ACCESS", "relation": "authorizes", "to": "REQ-ACCESS" },
-    { "from": "REQ-ACCESS", "relation": "concerns", "to": "ENT-DRONE" },
-    { "from": "REQ-SCOPE", "relation": "concerns", "to": "ENT-WORKSPACE" },
-    { "from": "REQ-SCOPE", "relation": "concerns", "to": "ENT-PROJECT" },
-    { "from": "REQ-SCOPE", "relation": "concerns", "to": "ENT-MISSION" },
-    { "from": "REQ-SCOPE", "relation": "concerns", "to": "ENT-DRONE" },
-    { "from": "REQ-MATCH", "relation": "concerns", "to": "ENT-MISSION" },
-    { "from": "REQ-MATCH", "relation": "concerns", "to": "ENT-DRONE" },
-    { "from": "REQ-DELETE", "relation": "concerns", "to": "ENT-WORKSPACE" },
-    { "from": "REQ-DELETE", "relation": "concerns", "to": "ENT-PROJECT" },
-    { "from": "REQ-DELETE", "relation": "concerns", "to": "ENT-MISSION" },
-    { "from": "REQ-DELETE", "relation": "concerns", "to": "ENT-DRONE" },
-    { "from": "DEBT-ID", "relation": "affects", "to": "REQ-DELETE" },
-    { "from": "AC-ACCESS", "relation": "exercises", "to": "REQ-ACCESS" },
-    { "from": "AC-SCOPE", "relation": "exercises", "to": "REQ-SCOPE" },
-    { "from": "AC-ID", "relation": "exercises", "to": "REQ-MATCH" },
-    { "from": "AC-ALIAS", "relation": "exercises", "to": "REQ-MATCH" },
-    { "from": "AC-BLOCK", "relation": "exercises", "to": "REQ-DELETE" },
-    { "from": "AC-CONFIRM", "relation": "exercises", "to": "REQ-DELETE" },
-    { "from": "AC-REJECT", "relation": "exercises", "to": "REQ-DELETE" },
-    { "from": "AC-DIALOG", "relation": "exercises", "to": "REQ-DELETE" },
-    { "from": "AC-COLLISION", "relation": "exercises", "to": "REQ-DELETE" },
-    { "from": "TEST-ACCESS", "relation": "verifies", "to": "AC-ACCESS" },
-    { "from": "TEST-SCOPE", "relation": "verifies", "to": "AC-SCOPE" },
-    { "from": "TEST-ID", "relation": "verifies", "to": "AC-ID" },
-    { "from": "TEST-ALIAS", "relation": "verifies", "to": "AC-ALIAS" },
-    { "from": "TEST-REJECT", "relation": "verifies", "to": "AC-REJECT" },
-    { "from": "TEST-BLOCK", "relation": "verifies", "to": "AC-BLOCK" },
-    { "from": "TEST-CONFIRM", "relation": "verifies", "to": "AC-CONFIRM" },
-    { "from": "ENT-WORKSPACE", "relation": "contains", "to": "ENT-WORLD-CALIBRATION" },
-    { "from": "ENT-WORLD-CALIBRATION", "relation": "contains", "to": "ENT-WORLD-REVISION" },
-    { "from": "F005", "relation": "requires", "to": "REQ-WORLD-WORKSPACE" },
-    { "from": "F005", "relation": "requires", "to": "REQ-WORLD-GROUND" },
-    { "from": "F005", "relation": "requires", "to": "REQ-WORLD-SCALE" },
-    { "from": "F005", "relation": "requires", "to": "REQ-WORLD-LOCATION" },
-    { "from": "F005", "relation": "requires", "to": "REQ-WORLD-SPAWN" },
-    { "from": "F005", "relation": "requires", "to": "REQ-WORLD-REVISION" },
-    { "from": "DEC-WORLD-CALIBRATION", "relation": "authorizes", "to": "REQ-WORLD-WORKSPACE" },
-    { "from": "DEC-WORLD-CALIBRATION", "relation": "authorizes", "to": "REQ-WORLD-GROUND" },
-    { "from": "DEC-WORLD-CALIBRATION", "relation": "authorizes", "to": "REQ-WORLD-SCALE" },
-    { "from": "DEC-WORLD-CALIBRATION", "relation": "authorizes", "to": "REQ-WORLD-LOCATION" },
-    { "from": "DEC-WORLD-CALIBRATION", "relation": "authorizes", "to": "REQ-WORLD-SPAWN" },
-    { "from": "DEC-WORLD-CALIBRATION", "relation": "authorizes", "to": "REQ-WORLD-REVISION" },
-    { "from": "REQ-WORLD-WORKSPACE", "relation": "concerns", "to": "ENT-WORLD-CALIBRATION" },
-    { "from": "REQ-WORLD-GROUND", "relation": "concerns", "to": "ENT-WORLD-REVISION" },
-    { "from": "REQ-WORLD-SCALE", "relation": "concerns", "to": "ENT-WORLD-REVISION" },
-    { "from": "REQ-WORLD-LOCATION", "relation": "concerns", "to": "ENT-WORLD-REVISION" },
-    { "from": "REQ-WORLD-SPAWN", "relation": "concerns", "to": "ENT-WORLD-REVISION" },
-    { "from": "REQ-WORLD-REVISION", "relation": "concerns", "to": "ENT-WORLD-REVISION" },
-    { "from": "AC-WORLD-OVERVIEW", "relation": "exercises", "to": "REQ-WORLD-WORKSPACE" },
-    { "from": "AC-WORLD-GROUND", "relation": "exercises", "to": "REQ-WORLD-GROUND" },
-    { "from": "AC-WORLD-SCALE", "relation": "exercises", "to": "REQ-WORLD-SCALE" },
-    { "from": "AC-WORLD-LOCATION", "relation": "exercises", "to": "REQ-WORLD-LOCATION" },
-    { "from": "AC-WORLD-SPAWN", "relation": "exercises", "to": "REQ-WORLD-SPAWN" },
-    { "from": "AC-WORLD-REVISION", "relation": "exercises", "to": "REQ-WORLD-REVISION" },
-    { "from": "F006", "relation": "requires", "to": "REQ-SIM-CAMERA-YAW" },
-    { "from": "DEC-SIM-CAMERA-FOLLOW", "relation": "authorizes", "to": "REQ-SIM-CAMERA-YAW" },
-    { "from": "REQ-SIM-CAMERA-YAW", "relation": "concerns", "to": "ENT-SIM-CAMERA" },
-    { "from": "AC-SIM-CAMERA-SETTING", "relation": "exercises", "to": "REQ-SIM-CAMERA-YAW" },
-    { "from": "AC-SIM-CAMERA-FOLLOW", "relation": "exercises", "to": "REQ-SIM-CAMERA-YAW" },
-    { "from": "AC-SIM-CAMERA-OFF", "relation": "exercises", "to": "REQ-SIM-CAMERA-YAW" },
-    { "from": "F007", "relation": "requires", "to": "REQ-SENSOR-PREVIEW-VIEWS" },
-    { "from": "DEC-SENSOR-PREVIEW-VIEWS", "relation": "authorizes", "to": "REQ-SENSOR-PREVIEW-VIEWS" },
-    { "from": "REQ-SENSOR-PREVIEW-VIEWS", "relation": "concerns", "to": "ENT-SENSOR-PREVIEW-VIEW" },
-    { "from": "AC-SIM-SENSOR-PREVIEW-VIEWS", "relation": "exercises", "to": "REQ-SENSOR-PREVIEW-VIEWS" }
+    {
+      "from": "ENT-WORKSPACE",
+      "relation": "contains",
+      "to": "ENT-PROJECT"
+    },
+    {
+      "from": "ENT-WORKSPACE",
+      "relation": "contains",
+      "to": "ENT-DRONE"
+    },
+    {
+      "from": "ENT-PROJECT",
+      "relation": "contains",
+      "to": "ENT-MISSION"
+    },
+    {
+      "from": "ENT-MISSION",
+      "relation": "references",
+      "to": "ENT-DRONE"
+    },
+    {
+      "from": "F004",
+      "relation": "requires",
+      "to": "REQ-ACCESS"
+    },
+    {
+      "from": "F004",
+      "relation": "requires",
+      "to": "REQ-SCOPE"
+    },
+    {
+      "from": "F004",
+      "relation": "requires",
+      "to": "REQ-MATCH"
+    },
+    {
+      "from": "F004",
+      "relation": "requires",
+      "to": "REQ-DELETE"
+    },
+    {
+      "from": "DEC-ACCESS",
+      "relation": "authorizes",
+      "to": "REQ-ACCESS"
+    },
+    {
+      "from": "REQ-ACCESS",
+      "relation": "concerns",
+      "to": "ENT-DRONE"
+    },
+    {
+      "from": "REQ-SCOPE",
+      "relation": "concerns",
+      "to": "ENT-WORKSPACE"
+    },
+    {
+      "from": "REQ-SCOPE",
+      "relation": "concerns",
+      "to": "ENT-PROJECT"
+    },
+    {
+      "from": "REQ-SCOPE",
+      "relation": "concerns",
+      "to": "ENT-MISSION"
+    },
+    {
+      "from": "REQ-SCOPE",
+      "relation": "concerns",
+      "to": "ENT-DRONE"
+    },
+    {
+      "from": "REQ-MATCH",
+      "relation": "concerns",
+      "to": "ENT-MISSION"
+    },
+    {
+      "from": "REQ-MATCH",
+      "relation": "concerns",
+      "to": "ENT-DRONE"
+    },
+    {
+      "from": "REQ-DELETE",
+      "relation": "concerns",
+      "to": "ENT-WORKSPACE"
+    },
+    {
+      "from": "REQ-DELETE",
+      "relation": "concerns",
+      "to": "ENT-PROJECT"
+    },
+    {
+      "from": "REQ-DELETE",
+      "relation": "concerns",
+      "to": "ENT-MISSION"
+    },
+    {
+      "from": "REQ-DELETE",
+      "relation": "concerns",
+      "to": "ENT-DRONE"
+    },
+    {
+      "from": "DEBT-ID",
+      "relation": "affects",
+      "to": "REQ-DELETE"
+    },
+    {
+      "from": "AC-ACCESS",
+      "relation": "exercises",
+      "to": "REQ-ACCESS"
+    },
+    {
+      "from": "AC-SCOPE",
+      "relation": "exercises",
+      "to": "REQ-SCOPE"
+    },
+    {
+      "from": "AC-ID",
+      "relation": "exercises",
+      "to": "REQ-MATCH"
+    },
+    {
+      "from": "AC-ALIAS",
+      "relation": "exercises",
+      "to": "REQ-MATCH"
+    },
+    {
+      "from": "AC-BLOCK",
+      "relation": "exercises",
+      "to": "REQ-DELETE"
+    },
+    {
+      "from": "AC-CONFIRM",
+      "relation": "exercises",
+      "to": "REQ-DELETE"
+    },
+    {
+      "from": "AC-REJECT",
+      "relation": "exercises",
+      "to": "REQ-DELETE"
+    },
+    {
+      "from": "AC-DIALOG",
+      "relation": "exercises",
+      "to": "REQ-DELETE"
+    },
+    {
+      "from": "AC-COLLISION",
+      "relation": "exercises",
+      "to": "REQ-DELETE"
+    },
+    {
+      "from": "TEST-ACCESS",
+      "relation": "verifies",
+      "to": "AC-ACCESS"
+    },
+    {
+      "from": "TEST-SCOPE",
+      "relation": "verifies",
+      "to": "AC-SCOPE"
+    },
+    {
+      "from": "TEST-ID",
+      "relation": "verifies",
+      "to": "AC-ID"
+    },
+    {
+      "from": "TEST-ALIAS",
+      "relation": "verifies",
+      "to": "AC-ALIAS"
+    },
+    {
+      "from": "TEST-REJECT",
+      "relation": "verifies",
+      "to": "AC-REJECT"
+    },
+    {
+      "from": "TEST-BLOCK",
+      "relation": "verifies",
+      "to": "AC-BLOCK"
+    },
+    {
+      "from": "TEST-CONFIRM",
+      "relation": "verifies",
+      "to": "AC-CONFIRM"
+    },
+    {
+      "from": "ENT-WORKSPACE",
+      "relation": "contains",
+      "to": "ENT-WORLD-CALIBRATION"
+    },
+    {
+      "from": "ENT-WORLD-CALIBRATION",
+      "relation": "contains",
+      "to": "ENT-WORLD-REVISION"
+    },
+    {
+      "from": "F005",
+      "relation": "requires",
+      "to": "REQ-WORLD-WORKSPACE"
+    },
+    {
+      "from": "F005",
+      "relation": "requires",
+      "to": "REQ-WORLD-GROUND"
+    },
+    {
+      "from": "F005",
+      "relation": "requires",
+      "to": "REQ-WORLD-SCALE"
+    },
+    {
+      "from": "F005",
+      "relation": "requires",
+      "to": "REQ-WORLD-LOCATION"
+    },
+    {
+      "from": "F005",
+      "relation": "requires",
+      "to": "REQ-WORLD-SPAWN"
+    },
+    {
+      "from": "F005",
+      "relation": "requires",
+      "to": "REQ-WORLD-REVISION"
+    },
+    {
+      "from": "DEC-WORLD-CALIBRATION",
+      "relation": "authorizes",
+      "to": "REQ-WORLD-WORKSPACE"
+    },
+    {
+      "from": "DEC-WORLD-CALIBRATION",
+      "relation": "authorizes",
+      "to": "REQ-WORLD-GROUND"
+    },
+    {
+      "from": "DEC-WORLD-CALIBRATION",
+      "relation": "authorizes",
+      "to": "REQ-WORLD-SCALE"
+    },
+    {
+      "from": "DEC-WORLD-CALIBRATION",
+      "relation": "authorizes",
+      "to": "REQ-WORLD-LOCATION"
+    },
+    {
+      "from": "DEC-WORLD-CALIBRATION",
+      "relation": "authorizes",
+      "to": "REQ-WORLD-SPAWN"
+    },
+    {
+      "from": "DEC-WORLD-CALIBRATION",
+      "relation": "authorizes",
+      "to": "REQ-WORLD-REVISION"
+    },
+    {
+      "from": "REQ-WORLD-WORKSPACE",
+      "relation": "concerns",
+      "to": "ENT-WORLD-CALIBRATION"
+    },
+    {
+      "from": "REQ-WORLD-GROUND",
+      "relation": "concerns",
+      "to": "ENT-WORLD-REVISION"
+    },
+    {
+      "from": "REQ-WORLD-SCALE",
+      "relation": "concerns",
+      "to": "ENT-WORLD-REVISION"
+    },
+    {
+      "from": "REQ-WORLD-LOCATION",
+      "relation": "concerns",
+      "to": "ENT-WORLD-REVISION"
+    },
+    {
+      "from": "REQ-WORLD-SPAWN",
+      "relation": "concerns",
+      "to": "ENT-WORLD-REVISION"
+    },
+    {
+      "from": "REQ-WORLD-REVISION",
+      "relation": "concerns",
+      "to": "ENT-WORLD-REVISION"
+    },
+    {
+      "from": "AC-WORLD-OVERVIEW",
+      "relation": "exercises",
+      "to": "REQ-WORLD-WORKSPACE"
+    },
+    {
+      "from": "AC-WORLD-GROUND",
+      "relation": "exercises",
+      "to": "REQ-WORLD-GROUND"
+    },
+    {
+      "from": "AC-WORLD-SCALE",
+      "relation": "exercises",
+      "to": "REQ-WORLD-SCALE"
+    },
+    {
+      "from": "AC-WORLD-LOCATION",
+      "relation": "exercises",
+      "to": "REQ-WORLD-LOCATION"
+    },
+    {
+      "from": "AC-WORLD-SPAWN",
+      "relation": "exercises",
+      "to": "REQ-WORLD-SPAWN"
+    },
+    {
+      "from": "AC-WORLD-REVISION",
+      "relation": "exercises",
+      "to": "REQ-WORLD-REVISION"
+    },
+    {
+      "from": "F006",
+      "relation": "requires",
+      "to": "REQ-SIM-CAMERA-YAW"
+    },
+    {
+      "from": "DEC-SIM-CAMERA-FOLLOW",
+      "relation": "authorizes",
+      "to": "REQ-SIM-CAMERA-YAW"
+    },
+    {
+      "from": "REQ-SIM-CAMERA-YAW",
+      "relation": "concerns",
+      "to": "ENT-SIM-CAMERA"
+    },
+    {
+      "from": "AC-SIM-CAMERA-SETTING",
+      "relation": "exercises",
+      "to": "REQ-SIM-CAMERA-YAW"
+    },
+    {
+      "from": "AC-SIM-CAMERA-FOLLOW",
+      "relation": "exercises",
+      "to": "REQ-SIM-CAMERA-YAW"
+    },
+    {
+      "from": "AC-SIM-CAMERA-OFF",
+      "relation": "exercises",
+      "to": "REQ-SIM-CAMERA-YAW"
+    },
+    {
+      "from": "F007",
+      "relation": "requires",
+      "to": "REQ-SENSOR-PREVIEW-VIEWS"
+    },
+    {
+      "from": "DEC-SENSOR-PREVIEW-VIEWS",
+      "relation": "authorizes",
+      "to": "REQ-SENSOR-PREVIEW-VIEWS"
+    },
+    {
+      "from": "REQ-SENSOR-PREVIEW-VIEWS",
+      "relation": "concerns",
+      "to": "ENT-SENSOR-PREVIEW-VIEW"
+    },
+    {
+      "from": "AC-SIM-SENSOR-PREVIEW-VIEWS",
+      "relation": "exercises",
+      "to": "REQ-SENSOR-PREVIEW-VIEWS"
+    },
+    {
+      "from": "F008",
+      "relation": "requires",
+      "to": "REQ-FLEET-ASSIGNMENT"
+    },
+    {
+      "from": "F008",
+      "relation": "requires",
+      "to": "REQ-FLEET-PERSISTENCE"
+    },
+    {
+      "from": "F008",
+      "relation": "requires",
+      "to": "REQ-FLEET-TRANSFER"
+    },
+    {
+      "from": "F009",
+      "relation": "requires",
+      "to": "REQ-FLEET-SIMULATION"
+    },
+    {
+      "from": "DEC-MULTI-DRONE",
+      "relation": "authorizes",
+      "to": "REQ-FLEET-ASSIGNMENT"
+    },
+    {
+      "from": "DEC-MULTI-DRONE",
+      "relation": "authorizes",
+      "to": "REQ-FLEET-PERSISTENCE"
+    },
+    {
+      "from": "DEC-MULTI-DRONE",
+      "relation": "authorizes",
+      "to": "REQ-FLEET-TRANSFER"
+    },
+    {
+      "from": "DEC-MULTI-DRONE",
+      "relation": "authorizes",
+      "to": "REQ-FLEET-SIMULATION"
+    },
+    {
+      "from": "ENT-MISSION",
+      "relation": "contains",
+      "to": "ENT-MISSION-DRONE"
+    },
+    {
+      "from": "ENT-MISSION-DRONE",
+      "relation": "references",
+      "to": "ENT-DRONE"
+    },
+    {
+      "from": "ENT-BLOCK-ASSIGNMENT",
+      "relation": "references",
+      "to": "ENT-MISSION-DRONE"
+    },
+    {
+      "from": "REQ-FLEET-ASSIGNMENT",
+      "relation": "concerns",
+      "to": "ENT-MISSION-DRONE"
+    },
+    {
+      "from": "REQ-FLEET-ASSIGNMENT",
+      "relation": "concerns",
+      "to": "ENT-BLOCK-ASSIGNMENT"
+    },
+    {
+      "from": "REQ-FLEET-PERSISTENCE",
+      "relation": "concerns",
+      "to": "ENT-MISSION-DRONE"
+    },
+    {
+      "from": "REQ-FLEET-PERSISTENCE",
+      "relation": "concerns",
+      "to": "ENT-BLOCK-ASSIGNMENT"
+    },
+    {
+      "from": "REQ-FLEET-TRANSFER",
+      "relation": "concerns",
+      "to": "ENT-BLOCK-ASSIGNMENT"
+    },
+    {
+      "from": "REQ-FLEET-SIMULATION",
+      "relation": "concerns",
+      "to": "ENT-FLEET-SIMULATION"
+    },
+    {
+      "from": "AC-FLEET-EDIT",
+      "relation": "exercises",
+      "to": "REQ-FLEET-ASSIGNMENT"
+    },
+    {
+      "from": "AC-FLEET-PERSIST",
+      "relation": "exercises",
+      "to": "REQ-FLEET-PERSISTENCE"
+    },
+    {
+      "from": "AC-FLEET-TRANSFER",
+      "relation": "exercises",
+      "to": "REQ-FLEET-TRANSFER"
+    },
+    {
+      "from": "AC-FLEET-SIMULATION",
+      "relation": "exercises",
+      "to": "REQ-FLEET-SIMULATION"
+    },
+    {
+      "from": "AC-FLEET-FAILURE",
+      "relation": "exercises",
+      "to": "REQ-FLEET-SIMULATION"
+    },
+    {
+      "from": "F010",
+      "relation": "requires",
+      "to": "REQ-WORLD-HOME-ALIGN"
+    },
+    {
+      "from": "DEC-WORLD-MISSION-HOME",
+      "relation": "authorizes",
+      "to": "REQ-WORLD-HOME-ALIGN"
+    },
+    {
+      "from": "REQ-WORLD-HOME-ALIGN",
+      "relation": "concerns",
+      "to": "ENT-WORLD-MISSION-HOME"
+    },
+    {
+      "from": "REQ-WORLD-HOME-ALIGN",
+      "relation": "concerns",
+      "to": "ENT-MISSION"
+    },
+    {
+      "from": "REQ-WORLD-HOME-ALIGN",
+      "relation": "concerns",
+      "to": "ENT-WORLD-REVISION"
+    },
+    {
+      "from": "AC-WORLD-HOME-SELECTION",
+      "relation": "exercises",
+      "to": "REQ-WORLD-HOME-ALIGN"
+    },
+    {
+      "from": "AC-WORLD-HOME-MANUAL-OVERRIDE",
+      "relation": "exercises",
+      "to": "REQ-WORLD-HOME-ALIGN"
+    },
+    {
+      "from": "AC-WORLD-HOME-LEGACY",
+      "relation": "exercises",
+      "to": "REQ-WORLD-HOME-ALIGN"
+    },
+    {
+      "from": "F013",
+      "relation": "requires",
+      "to": "REQ-HOME-2D-UNBOUNDED"
+    },
+    {
+      "from": "DEC-HOME-2D-UNBOUNDED",
+      "relation": "authorizes",
+      "to": "REQ-HOME-2D-UNBOUNDED"
+    },
+    {
+      "from": "REQ-HOME-2D-UNBOUNDED",
+      "relation": "concerns",
+      "to": "ENT-MISSION"
+    },
+    {
+      "from": "AC-HOME-2D-UNBOUNDED",
+      "relation": "exercises",
+      "to": "REQ-HOME-2D-UNBOUNDED"
+    },
+    {
+      "from": "F014",
+      "relation": "requires",
+      "to": "REQ-2D-GEOMETRY-UNBOUNDED"
+    },
+    {
+      "from": "DEC-2D-GEOMETRY-UNBOUNDED",
+      "relation": "authorizes",
+      "to": "REQ-2D-GEOMETRY-UNBOUNDED"
+    },
+    {
+      "from": "REQ-2D-GEOMETRY-UNBOUNDED",
+      "relation": "concerns",
+      "to": "ENT-MISSION"
+    },
+    {
+      "from": "AC-2D-GEOMETRY-UNBOUNDED",
+      "relation": "exercises",
+      "to": "REQ-2D-GEOMETRY-UNBOUNDED"
+    },
+    {
+      "from": "F011",
+      "relation": "requires",
+      "to": "REQ-FLEET-PREVIEW"
+    },
+    {
+      "from": "F012",
+      "relation": "requires",
+      "to": "REQ-FLEET-HOME-DEPARTURE"
+    },
+    {
+      "from": "DEC-MULTI-DRONE-PREVIEW",
+      "relation": "authorizes",
+      "to": "REQ-FLEET-PREVIEW"
+    },
+    {
+      "from": "DEC-MULTI-DRONE-PREVIEW",
+      "relation": "authorizes",
+      "to": "REQ-FLEET-HOME-DEPARTURE"
+    },
+    {
+      "from": "REQ-FLEET-PREVIEW",
+      "relation": "concerns",
+      "to": "ENT-FLEET-SIMULATION"
+    },
+    {
+      "from": "REQ-FLEET-PREVIEW",
+      "relation": "concerns",
+      "to": "ENT-MISSION-DRONE"
+    },
+    {
+      "from": "REQ-FLEET-HOME-DEPARTURE",
+      "relation": "concerns",
+      "to": "ENT-MISSION"
+    },
+    {
+      "from": "REQ-FLEET-HOME-DEPARTURE",
+      "relation": "concerns",
+      "to": "ENT-MISSION-DRONE"
+    },
+    {
+      "from": "AC-FLEET-PREVIEW",
+      "relation": "exercises",
+      "to": "REQ-FLEET-PREVIEW"
+    },
+    {
+      "from": "AC-FLEET-HOME-DEPARTURE",
+      "relation": "exercises",
+      "to": "REQ-FLEET-HOME-DEPARTURE"
+    }
   ]
 }

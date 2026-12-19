@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { formatCompactTimestamp } from "@/shared/date-time";
+import { SkyTooltip } from "@/ui/components/sky-tooltip";
 
 export function CompactTimestamp({ updatedAt }: { updatedAt: string | null }) {
   const [now, setNow] = useState(() => Date.now());
@@ -16,13 +17,15 @@ export function CompactTimestamp({ updatedAt }: { updatedAt: string | null }) {
     : "Edit time unavailable";
 
   return (
-    <time
-      dateTime={Number.isFinite(timestamp) ? (updatedAt ?? undefined) : undefined}
-      aria-label={fullDate}
-      title={fullDate}
-      className="whitespace-nowrap text-right text-sm text-muted-foreground"
-    >
-      {formatCompactTimestamp(updatedAt, now)}
-    </time>
+    <SkyTooltip content={Number.isFinite(timestamp) ? `Last edited: ${fullDate}` : fullDate}>
+      <time
+        dateTime={Number.isFinite(timestamp) ? (updatedAt ?? undefined) : undefined}
+        aria-label={fullDate}
+        title={fullDate}
+        className="whitespace-nowrap text-right text-sm text-muted-foreground"
+      >
+        {formatCompactTimestamp(updatedAt, now)}
+      </time>
+    </SkyTooltip>
   );
 }

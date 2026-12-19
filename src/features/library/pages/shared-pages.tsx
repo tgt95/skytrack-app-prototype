@@ -11,6 +11,8 @@ import { CompactTimestamp } from "@/features/library/cards/compact-timestamp.tsx
 import { AvatarLabel } from "@/ui/components/avatar-label";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import { getNameInitials } from "@/shared/name-initials";
+import { DEFAULT_ACCOUNT_AVATAR, DEFAULT_ACCOUNT_NAME, getAccountAttributionLabel } from "@/shared/account-identity";
+import { Avatar, AvatarFallback, AvatarImage } from "skytrack-ui/avatar";
 import type { LibraryCardActionHandlers } from "@/features/library/cards/library-card-actions";
 import type { SharedProjectFixture } from "@/features/library/workspace/workspace-data";
 
@@ -58,14 +60,14 @@ export function SharedAccountsPage({
           className=" flex items-center gap-2.5 border border-border rounded-(--radius) bg-card py-2.5 px-3"
           data-testid="ms-lib-share-row"
         >
-          <span
-            className="flex-[0_0_auto] inline-flex items-center justify-center w-5.5 h-5.5 rounded-full bg-(--accent) text-(--primary) text-[0.6875rem] font-bold"
-            aria-hidden="true"
-          >
-            GT
-          </span>
+          <Avatar size="xs" aria-hidden="true">
+            <AvatarImage src={DEFAULT_ACCOUNT_AVATAR} alt="" />
+            <AvatarFallback>TT</AvatarFallback>
+          </Avatar>
           <span className="flex flex-col gap-0.5">
-            <span className="text-sm font-medium leading-[1.4]">Gia Tuấn Trinh&apos;s … (you)</span>
+            <span className="text-sm font-medium leading-[1.4]">
+              {getAccountAttributionLabel(DEFAULT_ACCOUNT_NAME)}
+            </span>
             <span className="text-sm text-muted-foreground">Workspace owner</span>
           </span>
         </li>
@@ -98,7 +100,7 @@ export function SharedProjectPage({ project }: { project: SharedProjectFixture }
           />
           <div className="px-6 pb-4" data-testid="ms-lib-page-header-description">
             <p className="ms-lib-sub mt-1 mx-0 mb-0 text-sm text-muted-foreground">
-              Owned by {project.owner} · {project.workspace} · {project.sharedAgo}
+              Owned by {getAccountAttributionLabel(project.owner)} · {project.workspace} · {project.sharedAgo}
             </p>
           </div>
         </div>
@@ -130,7 +132,7 @@ export function SharedProjectPage({ project }: { project: SharedProjectFixture }
             title={mission.name}
             titleAside={<Badge className="rounded-(--radius)" count="View only" />}
             footerClassName="ms-lib-card-footer mt-auto flex items-center justify-between gap-2 pt-1"
-            footer={missionFooter(project.owner, mission.updatedAt)}
+            footer={missionFooter(project.owner, mission.updatedAt, project.ownerAvatar)}
           />
         ))}
       </div>
@@ -205,21 +207,27 @@ export function SharedWithMePage({
                 }
                 title={project.name}
                 titleAside={<Badge className="rounded-(--radius)" count="View only" />}
-                metadata={`${project.missions.length} mission${project.missions.length === 1 ? "" : "s"}`}
+                metadata={
+                  <SkyTooltip content={`Mission count: ${project.missions.length}`}>
+                    <span>
+                      {project.missions.length} mission{project.missions.length === 1 ? "" : "s"}
+                    </span>
+                  </SkyTooltip>
+                }
                 footerClassName="ms-lib-card-footer mt-auto flex items-center justify-between gap-2 pt-1"
                 footer={
                   <>
                     <AvatarLabel
-                      label={project.owner}
+                      label={getAccountAttributionLabel(project.owner)}
+                      imageSrc={project.ownerAvatar}
                       initials={project.ownerInitials?.slice(0, 1) || getNameInitials(project.owner, 1)}
                       testId="ms-lib-shared-owner"
                       avatarClassName="size-6 shrink-0"
                       avatarWrapper={(avatar) => (
-                        <SkyTooltip>
+                        <SkyTooltip content={`${getAccountAttributionLabel(project.owner)} from ${project.workspace}`}>
                           <span
                             role="img"
-                            aria-label={`${project.owner} from ${project.workspace}`}
-                            title={`${project.owner} from ${project.workspace}`}
+                            aria-label={`${getAccountAttributionLabel(project.owner)} from ${project.workspace}`}
                             tabIndex={0}
                             className="inline-flex shrink-0"
                           >

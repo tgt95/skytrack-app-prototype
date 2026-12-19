@@ -6,6 +6,7 @@ import { PageHeader } from "skytrack-ui/page-header";
 import { ContentPageLayout } from "@/ui/layout/content-page-layout";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 import { LibraryCardThumbnail, LibraryCardThumbnailArtwork } from "@/ui/components/library-card-thumbnail";
+import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import { getTemplateThumbnail } from "@/features/library/cards/template-thumbnails.ts";
 import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
 import { TemplateAttribution } from "@/features/library/cards/template-attribution";
@@ -61,9 +62,7 @@ export default function TemplatesPage({
               }
             />
             <div className="px-6 pb-4" data-testid="ms-lib-page-header-description">
-              <p className="ms-lib-sub mt-1 mx-0 mb-0 text-sm text-muted-foreground">
-                {activeTemplate.byline} · full template content arrives with backend templates
-              </p>
+              <p className="ms-lib-sub mt-1 mx-0 mb-0 text-sm text-muted-foreground">{activeTemplate.byline}</p>
             </div>
           </div>
         }
@@ -78,7 +77,7 @@ export default function TemplatesPage({
             aria-hidden="true"
           >
             <img
-              src={getTemplateThumbnail(activeTemplate.id)}
+              src={getTemplateThumbnail(activeTemplate.thumbnail)}
               alt=""
               className="absolute inset-0 block size-full object-cover rounded-(--radius)"
             />
@@ -168,7 +167,7 @@ export default function TemplatesPage({
           {visibleTemplates.map((template) => {
             const testId = `ms-lib-template-${template.id}`;
             const onOpen = () => onOpenTemplate(template.id);
-            const thumbnail = getTemplateThumbnail(template.id);
+            const thumbnail = getTemplateThumbnail(template.thumbnail);
             return (
               <LibraryCardFrame
                 key={template.id}
@@ -205,7 +204,11 @@ export default function TemplatesPage({
                   </LibraryCardThumbnail>
                 }
                 title={template.title}
-                titleAfter={<span className="text-muted-foreground">{template.desc}</span>}
+                titleAfter={
+                  <SkyTooltip content={`Description: ${template.desc}`}>
+                    <span className="text-muted-foreground">{template.desc}</span>
+                  </SkyTooltip>
+                }
                 metadataClassName="ms-lib-card-metadata text-sm text-muted-foreground leading-[1.5]"
                 footer={<TemplateAttribution byline={template.byline} />}
               />

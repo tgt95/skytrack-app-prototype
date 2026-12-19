@@ -2,15 +2,23 @@ import { useEffect, useMemo, useState } from "react";
 import { Badge } from "skytrack-ui/badge";
 import MissionPreviewControls from "./mission-preview-controls";
 import MissionPreviewMap from "./mission-preview-map";
-import type { StudioMission } from "@/domain/mission-model";
+import { MISSION_DRONE_COLOR_HEX, type StudioMission } from "@/domain/mission-model";
 import { formatDurationClock } from "@/shared/date-time";
-import { buildPreview, previewPhotoCaptureAt, previewPositionAt } from "./mission-preview-model";
-export { previewPhotoCaptureAt, previewPositionAt } from "./mission-preview-model";
+import {
+  buildPreview,
+  previewDronePosesFromPlan,
+  previewPhotoCaptureAt,
+  previewPhotoCaptureFromPlan,
+  previewPositionAt,
+  type PreviewDronePose,
+} from "./mission-preview-model";
+export { previewPhotoCaptureAt, previewPositionAt, previewPositionsAt } from "./mission-preview-model";
 
 export interface MissionPreviewProps {
   mission: StudioMission;
   onSelectWaypoint: (id: string) => void;
   previewPositionRef: { current: { x: number; y: number; z: number } | null };
+  previewFleetPositionsRef?: { current: PreviewDronePose[] };
   previewCaptureRef: { current: string | null };
 }
 
@@ -18,6 +26,7 @@ export default function MissionPreview({
   mission,
   onSelectWaypoint,
   previewPositionRef,
+  previewFleetPositionsRef,
   previewCaptureRef,
 }: MissionPreviewProps) {
   const [showPhotoScanDemo, setShowPhotoScanDemo] = useState(true);
@@ -45,26 +54,43 @@ export default function MissionPreview({
     return () => window.clearInterval(timer);
   }, [playing, preview.duration, speed]);
 
-  const dronePosition = useMemo(
-    () => (preview.transferBlocked ? null : previewPositionAt(mission, time, showPhotoScanDemo)),
-    [mission, preview.transferBlocked, time, showPhotoScanDemo],
-  );
-  const activePhotoCaptureId = useMemo(
-    () => (preview.transferBlocked ? null : previewPhotoCaptureAt(mission, time, showPhotoScanDemo)),
-    [mission, preview.transferBlocked, time, showPhotoScanDemo],
-  );
+  const dronePositions = useMemo<PreviewDronePose[]>(() => {
+    if (preview.transferBlocked) return [];
+    if (preview.plan) return previewDronePosesFromPlan(preview.plan, time);
+    const single = previewPositionAt(mission, time, showPhotoScanDemo);
+    if (!single) return [];
+    const primary = mission.drones?.[0];
+    return [
+      {
+        droneId: primary?.id ?? "primary",
+        droneName: primary?.name ?? mission.vehicle ?? "Drone",
+        colorToken: primary?.colorToken ?? "blue",
+        position: single,
+        heading: 0,
+      },
+    ];
+  }, [mission, preview.plan, preview.transferBlocked, showPhotoScanDemo, time]);
+  const dronePosition = dronePositions[0]?.position ?? null;
+  const activePhotoCaptureId = useMemo(() => {
+    if (preview.transferBlocked) return null;
+    if (preview.plan) return previewPhotoCaptureFromPlan(preview.plan, time, showPhotoScanDemo);
+    return previewPhotoCaptureAt(mission, time, showPhotoScanDemo);
+  }, [mission, preview.plan, preview.transferBlocked, showPhotoScanDemo, time]);
+
   useEffect(() => {
     previewPositionRef.current = dronePosition;
-  }, [dronePosition, previewPositionRef]);
+    if (previewFleetPositionsRef) previewFleetPositionsRef.current = dronePositions;
+  }, [dronePosition, dronePositions, previewFleetPositionsRef, previewPositionRef]);
   useEffect(() => {
     previewCaptureRef.current = activePhotoCaptureId;
   }, [activePhotoCaptureId, previewCaptureRef]);
   useEffect(
     () => () => {
       previewPositionRef.current = null;
+      if (previewFleetPositionsRef) previewFleetPositionsRef.current = [];
       previewCaptureRef.current = null;
     },
-    [previewPositionRef, previewCaptureRef],
+    [previewCaptureRef, previewFleetPositionsRef, previewPositionRef],
   );
 
   const togglePlayback = () => {
@@ -81,6 +107,7 @@ export default function MissionPreview({
   const activeEvent = [...preview.events].reverse().find((event) => event.time <= time);
   const scrub = preview.duration > 0 ? Math.round((time / preview.duration) * 1000) : 0;
   const activeWaypointId = activeEvent?.waypoint.id ?? null;
+  const isMultiDrone = preview.droneRoutes.length > 1;
 
   return (
     <section
@@ -88,17 +115,13 @@ export default function MissionPreview({
       aria-label="Mission route preview"
       data-testid="ms-preview"
     >
-      {/* <header className='ms-preview-header'>
-        <div>
-          <h2 className='sub-heading ms-preview-title'>Flight preview</h2>
-          <p className='ms-preview-note'>Approximate route playback · no drone control</p>
-        </div>
-        <span className='ms-preview-duration' aria-label={`Estimated duration ${formatDurationClock(preview.duration, { padMinutes: true })}`}>
-          {formatDurationClock(time, { padMinutes: true })} / {formatDurationClock(preview.duration, { padMinutes: true })}
-        </span>
-      </header> */}
-
-      <MissionPreviewMap mission={mission} rows={preview.rows} dronePosition={dronePosition} />
+      <MissionPreviewMap
+        mission={mission}
+        rows={preview.rows}
+        dronePosition={dronePosition}
+        droneRoutes={preview.droneRoutes}
+        dronePositions={dronePositions}
+      />
 
       <MissionPreviewControls
         showPhotoScanDemo={showPhotoScanDemo}
@@ -117,7 +140,7 @@ export default function MissionPreview({
       />
 
       <p
-        className=" m-0 p-3 border border-border rounded-(--radius) bg-card text-sm"
+        className="m-0 p-3 border border-border rounded-(--radius) bg-card text-sm"
         aria-live="polite"
         data-testid="ms-preview-current-event"
       >
@@ -127,18 +150,12 @@ export default function MissionPreview({
             (preview.rows.length ? "Take-off at Home" : "Add waypoints to preview this mission."))}
       </p>
 
-      {/* <p className="mt-1 mx-0 mb-0 text-muted-foreground text-sm" data-testid="ms-preview-estimate">
-        For runnable missions, estimate follows the flight path from Home, including transfers, Area traversal and
-        landing. {showPhotoScanDemo ? "Photo adds 1.5 s" : "Photo dwell is skipped"}; LiDAR adds 2 s per action. Other
-        actions add no dwell time.
-      </p> */}
-
       <div className="flex flex-col gap-2">
         <div className="flex justify-between gap-2">
           <div className="font-medium">Waypoints in flight order</div>
           <Badge count={`${preview.rows.length} waypoint${preview.rows.length === 1 ? "" : "s"}`} variant="outline" />
         </div>
-        <div className=" overflow-x-auto border border-border rounded-(--radius)" data-testid="ms-preview-tablewrap">
+        <div className="overflow-x-auto border border-border rounded-(--radius)" data-testid="ms-preview-tablewrap">
           <table className="w-full border-collapse text-xs" aria-label="Waypoints in flight order">
             <thead>
               <tr>
@@ -148,6 +165,14 @@ export default function MissionPreview({
                 >
                   #
                 </th>
+                {isMultiDrone ? (
+                  <th
+                    className="py-1.5 px-2.5 text-left border-b border-b-border whitespace-nowrap text-[0.6875rem] text-muted-foreground bg-muted"
+                    scope="col"
+                  >
+                    Drone
+                  </th>
+                ) : null}
                 <th
                   className="py-1.5 px-2.5 text-left border-b border-b-border whitespace-nowrap text-[0.6875rem] text-muted-foreground bg-muted"
                   scope="col"
@@ -181,7 +206,7 @@ export default function MissionPreview({
               </tr>
             </thead>
             <tbody>
-              {preview.rows.map(({ waypoint, time: arrivalTime }, index) => {
+              {preview.rows.map(({ waypoint, time: arrivalTime, droneName, colorToken }, index) => {
                 const isActive = activeWaypointId === waypoint.id;
                 const isLast = index === preview.rows.length - 1;
                 const cellClassName = [
@@ -217,6 +242,20 @@ export default function MissionPreview({
                     }}
                   >
                     <td className={cellClassName}>{waypoint.seq}</td>
+                    {isMultiDrone ? (
+                      <td className={cellClassName}>
+                        <span className="inline-flex items-center gap-1.5">
+                          <span
+                            className="size-2 shrink-0 rounded-full"
+                            style={{
+                              backgroundColor: colorToken ? MISSION_DRONE_COLOR_HEX[colorToken] : undefined,
+                            }}
+                            aria-hidden="true"
+                          />
+                          <span>{droneName ?? "—"}</span>
+                        </span>
+                      </td>
+                    ) : null}
                     <td className={cellClassName}>{Math.round(waypoint.x * 10) / 10}</td>
                     <td className={cellClassName}>{Math.round(waypoint.y * 10) / 10}</td>
                     <td className={cellClassName}>{Math.round(waypoint.z * 10) / 10}</td>

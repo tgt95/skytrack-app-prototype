@@ -1,7 +1,7 @@
 /* simulation-sampling.ts — deterministic plan sampling and telemetry. */
 
 import type { EnuVec } from "@/domain/mission-model";
-import type { SimPlan, SimStatus, Telemetry } from "./simulation-types";
+import type { SimDroneStatus, SimPlan, SimStatus, Telemetry } from "./simulation-types";
 
 export function samplePlan(
   plan: SimPlan,
@@ -13,6 +13,8 @@ export function samplePlan(
   targetSeq: number | null;
   speedMS: number;
 } {
+  const primaryDronePlan = plan.dronePlans?.[0];
+  if (primaryDronePlan) return samplePlan(primaryDronePlan, t);
   const clamped = Math.max(0, Math.min(t, plan.duration));
   for (const leg of plan.legs) {
     if (clamped <= leg.t1) {
@@ -47,7 +49,12 @@ export function samplePlan(
   };
 }
 
-export function telemetryAt(plan: SimPlan, home: { x: number; y: number }, t: number, status: SimStatus): Telemetry {
+export function telemetryAt(
+  plan: SimPlan,
+  home: { x: number; y: number },
+  t: number,
+  status: SimStatus | SimDroneStatus,
+): Telemetry {
   const s = samplePlan(plan, t);
   const frac = plan.duration > 0 ? Math.min(t / plan.duration, 1) : 0;
   return {
@@ -62,12 +69,17 @@ export function telemetryAt(plan: SimPlan, home: { x: number; y: number }, t: nu
     homeDistM: Math.round(Math.hypot(s.pos.x - home.x, s.pos.y - home.y) * 10) / 10,
     mode:
       status === "running"
-        ? "AUTO · MISSION"
+        // ? "AUTO · MISSION"
+        ? "Running"
         : status === "paused"
           ? "HOLD"
-          : status === "completed"
+          : status === "completed" || status === "landed"
             ? "LANDED"
-            : "STANDBY",
+            : status === "failed"
+              ? "FAILED"
+              : status === "aborted"
+                ? "ABORTED"
+                : "STANDBY",
     signal: "RTK Fixed",
     moving: s.moving,
     targetSeq: s.targetSeq,

@@ -2,6 +2,8 @@
 export {
   DEFAULT_AREA_RECON_FLIGHT_SETTINGS,
   DEFAULT_MISSION_ORIGIN,
+  MISSION_DRONE_COLOR_TOKENS,
+  MISSION_DRONE_COLOR_HEX,
   DEFAULT_RECON_FLIGHT_SETTINGS,
   DEFAULT_WIND_ENVIRONMENT,
   WIND_AIR_DENSITY_KG_M3,
@@ -54,6 +56,8 @@ export type {
   GeoAttribution,
   GeoOrigin,
   MissionArea,
+  MissionDroneColorToken,
+  MissionDroneEntry,
   MissionZoneKind,
   MissionAIWorkflow,
   MissionRouteMeta,
@@ -76,16 +80,37 @@ export type {
   WaypointAction,
   WindControlMode,
   WindEnvironmentSettings,
+  WorldMissionHomeLink,
   ZoneTool,
 } from "./mission-types";
+export {
+  addMissionDroneProfile,
+  assignMissionBlock,
+  getMissionDroneHome,
+  getMissionDroneLand,
+  groupMissionDroneHomes,
+  groupMissionDroneLands,
+  promoteMissionDrone,
+  removeMissionDrone,
+  selectMissionPrimaryDrone,
+  setMissionDroneHome,
+  setMissionDroneLand,
+  clearMissionDroneLand,
+} from "./mission-fleet";
+export type { MissionHomeGroup } from "./mission-fleet";
+export type { MissionDroneProfileSnapshot } from "./mission-fleet";
 
 export {
   actionCount,
   dist3,
   enuToLngLat,
   getMissionEnd,
+  getMissionEndForDrone,
   getMissionHome,
+  getMissionHomeDepartures,
+  getMissionHomeReturns,
   getMissionStart,
+  getMissionStartForDrone,
   isValidGeoOrigin,
   lngLatToEnu,
   missionOrigin,
@@ -93,6 +118,7 @@ export {
   routeLengthM,
   withMissionOrigin,
 } from "./geo-math";
+export type { MissionHomeDeparture } from "./geo-math";
 export {
   circleFootprint,
   generateAreaCapturePath,
@@ -126,7 +152,7 @@ export {
   validateMission,
 } from "./mission-validation";
 export { missionFromCode, missionToCode } from "./mission-serialization";
-export { getMissionLandingPoint } from "./mission-landing";
+export { getMissionDroneLandingPoint, getMissionLandingPoint } from "./mission-landing";
 export type { MissionLandingPoint } from "./mission-landing";
 export { translateMissionGroup } from "./mission-group-transform";
 export type { MissionGroupRef } from "./mission-group-transform";

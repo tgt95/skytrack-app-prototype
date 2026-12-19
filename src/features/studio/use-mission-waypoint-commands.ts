@@ -183,8 +183,12 @@ export function useMissionWaypointCommands({
     (id: string, x: number, y: number) => {
       const wp = mission.waypoints.find((w) => w.id === id);
       if (!wp || wp.generatedByArea || wp.generatedByAvoid) return;
-      const nx = Math.round(Math.max(-2000, Math.min(2000, Number.isFinite(x) ? x : wp.x)) * 10) / 10;
-      const ny = Math.round(Math.max(-2000, Math.min(2000, Number.isFinite(y) ? y : wp.y)) * 10) / 10;
+      const nextX = Number.isFinite(x) ? x : wp.x;
+      const nextY = Number.isFinite(y) ? y : wp.y;
+      const boundedX = mission.worldType === "2D" ? nextX : Math.max(-2000, Math.min(2000, nextX));
+      const boundedY = mission.worldType === "2D" ? nextY : Math.max(-2000, Math.min(2000, nextY));
+      const nx = Math.round(boundedX * 10) / 10;
+      const ny = Math.round(boundedY * 10) / 10;
       // No-op drag (released where it started): keep selection, no history.
       if (nx === wp.x && ny === wp.y) {
         setSelection({ kind: "waypoint", id });

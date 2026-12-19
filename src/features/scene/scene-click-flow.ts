@@ -62,7 +62,7 @@ export interface ClickFlowDeps {
     hoveredWaypointRef: MutableRef<string | null>;
   };
   canvasPosition: (position: Cartesian2) => Cartesian2;
-  surface: Pick<SurfacePick, "pickVisibleSurface" | "pickAtDrawingAltitude">;
+  surface: Pick<SurfacePick, "pickVisibleSurface" | "pickAtDrawingAltitude" | "pickHomeSurface">;
 }
 
 export function createClickFlow(deps: ClickFlowDeps): (movement: { position: Cartesian2 }) => void {
@@ -91,8 +91,8 @@ export function createClickFlow(deps: ClickFlowDeps): (movement: { position: Car
       dragState.dragged = false;
       return;
     }
-    if (toolRef.current === "home") {
-      const cartesian = surface.pickVisibleSurface(canvasPosition(movement.position));
+    if (toolRef.current === "home" || toolRef.current === "land") {
+      const cartesian = surface.pickHomeSurface(canvasPosition(movement.position));
       if (!cartesian) return;
       const carto = Cesium.Cartographic.fromCartesian(cartesian);
       const enu = lngLatToEnu(
@@ -100,7 +100,15 @@ export function createClickFlow(deps: ClickFlowDeps): (movement: { position: Car
         (carto.latitude * 180) / Math.PI,
         missionOrigin(missionRef.current),
       );
-      if (Math.abs(enu.x) < 2000 && Math.abs(enu.y) < 2000) pickRef.current.onScenePoint(enu);
+      const isUnbounded2dPlacement = missionRef.current.worldType === "2D";
+      const isWithinPlacementRange = Math.abs(enu.x) < 2000 && Math.abs(enu.y) < 2000;
+      if (Number.isFinite(enu.x) && Number.isFinite(enu.y) && (isUnbounded2dPlacement || isWithinPlacementRange)) {
+        const snappedZ =
+          Number.isFinite(carto.height) && Math.abs(carto.height) < 10000
+            ? Math.round(carto.height * 100) / 100
+            : undefined;
+        pickRef.current.onScenePoint(snappedZ !== undefined ? { ...enu, z: snappedZ } : enu);
+      }
       return;
     }
     const screenPosition = canvasPosition(movement.position);
@@ -280,6 +288,13 @@ export function createClickFlow(deps: ClickFlowDeps): (movement: { position: Car
       (carto.latitude * 180) / Math.PI,
       missionOrigin(missionRef.current),
     );
-    if (Math.abs(enu.x) < 2000 && Math.abs(enu.y) < 2000) pickRef.current.onScenePoint(enu);
+    const isWithinPlacementRange = Math.abs(enu.x) < 2000 && Math.abs(enu.y) < 2000;
+    if (
+      Number.isFinite(enu.x) &&
+      Number.isFinite(enu.y) &&
+      (missionRef.current.worldType === "2D" || isWithinPlacementRange)
+    ) {
+      pickRef.current.onScenePoint(enu);
+    }
   };
 }

@@ -8,6 +8,13 @@ import { getNameInitials } from "@/shared/name-initials";
 import { formatMegabytes } from "@/shared/file-size";
 import { AvatarLabel } from "@/ui/components/avatar-label";
 import { LibraryCardThumbnail, LibraryCardThumbnailArtwork } from "@/ui/components/library-card-thumbnail";
+import {
+  DEFAULT_ACCOUNT_AVATAR,
+  DEFAULT_ACCOUNT_NAME,
+  getAccountAttributionLabel,
+  getAccountAvatarSrc,
+} from "@/shared/account-identity";
+import { SkyTooltip } from "@/ui/components/sky-tooltip";
 
 const sampleModelImages: Record<string, string> = {
   "Common Objects Detection": cocoCommonObjectsImage,
@@ -43,10 +50,15 @@ function getAIModelCardParts(model: AIModelCardModel) {
     model.origin === "skytrack"
       ? "SkyTrack"
       : isUploadedByMe
-        ? "Uploaded by you"
+        ? getAccountAttributionLabel(DEFAULT_ACCOUNT_NAME)
         : model.uploadedBy || "Workspace member";
-  const initials = isUploadedByMe ? "Y" : getNameInitials(attribution, 1);
+  const initials = getNameInitials(attribution, 1);
   const isSkyTrack = attribution === "SkyTrack";
+  const attributionAvatar = isSkyTrack
+    ? skytrackLogo
+    : isUploadedByMe
+      ? DEFAULT_ACCOUNT_AVATAR
+      : getAccountAvatarSrc(attribution);
   const thumbnail = model.thumbnailDataUrl || sampleModelImages[model.name];
   const description = model.description ?? (isUploadedByMe ? model.task : "");
   const thumbnailContent = thumbnail ? (
@@ -54,9 +66,7 @@ function getAIModelCardParts(model: AIModelCardModel) {
   ) : (
     <LibraryCardThumbnailArtwork kind="ai-model-card" className="h-full aspect-auto" />
   );
-  const attributionContent = (
-    <AvatarLabel label={attribution} initials={initials} imageSrc={isSkyTrack ? skytrackLogo : undefined} />
-  );
+  const attributionContent = <AvatarLabel label={attribution} initials={initials} imageSrc={attributionAvatar} />;
   const hasMetadata = Boolean(description) || (isUploadedByMe && model.status !== "Sample");
   const metadata = hasMetadata ? (
     <>
@@ -72,6 +82,7 @@ function getAIModelCardParts(model: AIModelCardModel) {
   ) : null;
 
   return {
+    attribution,
     attributionContent,
     description,
     metadata,
@@ -80,7 +91,17 @@ function getAIModelCardParts(model: AIModelCardModel) {
 }
 
 export function getAIModelLibraryCardContent(model: AIModelCardModel) {
-  const { attributionContent, metadata, thumbnailContent } = getAIModelCardParts(model);
+  const { attribution, attributionContent, description, thumbnailContent } = getAIModelCardParts(model);
+  const uploadedByMe = model.origin === "user-upload";
+  const showPackageStatus = uploadedByMe && model.status !== "Sample";
+  const packageStatus =
+    model.packageFileSize === undefined ? model.status : `${formatMegabytes(model.packageFileSize)} · ${model.status}`;
+  const titleAfter = description || null;
+  const metadata = showPackageStatus ? (
+    <SkyTooltip content={`Package size and status: ${packageStatus}`}>
+      <span className="text-sm text-muted-foreground">{packageStatus}</span>
+    </SkyTooltip>
+  ) : null;
 
   return {
     thumbnail: (
@@ -89,8 +110,13 @@ export function getAIModelLibraryCardContent(model: AIModelCardModel) {
       </LibraryCardThumbnail>
     ),
     title: model.name,
+    titleAfter,
     metadata,
-    footer: attributionContent,
+    footer: (
+      <SkyTooltip content={`Attribution: ${attribution}`}>
+        <span className="inline-flex">{attributionContent}</span>
+      </SkyTooltip>
+    ),
   };
 }
 

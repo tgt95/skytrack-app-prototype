@@ -81,7 +81,7 @@ export default function StudioMapOverlays({
           className={
             isReport
               ? "ms-report flex min-w-0 flex-col w-full max-w-none"
-              : "ms-placeholder w-full h-screen border border-border rounded-(--radius) p-6 flex flex-col gap-2"
+              : "ms-placeholder w-full h-screen p-6 flex flex-col gap-2"
           }
           role="region"
           aria-label={isReport ? "Report" : title}
@@ -94,7 +94,7 @@ export default function StudioMapOverlays({
               className="flex w-full max-w-150 flex-col mx-auto items-center gap-5 px-6 py-12 text-center"
               data-testid="ms-fly-coming-soon"
             >
-              <LibraryEmptyStateThumbnail kind="robot" className="max-w-90" />
+              <LibraryEmptyStateThumbnail kind="robot" className="text-muted-foreground max-w-90" />
               <div className="flex flex-col items-center gap-3">
                 <div className="h3 m-0" data-testid="ms-placeholder-title">
                   Flight monitoring is in development

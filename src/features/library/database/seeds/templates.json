@@ -3,60 +3,162 @@
     "id": "t1",
     "title": "Terrain & Erosion LiDAR Survey",
     "desc": "Terrain-following LiDAR pass over cliffs for erosion / terrain survey.",
-    "byline": "By SkyTrack Team"
+    "byline": "By SkyTrack Team",
+    "thumbnail": "terrain-erosion",
+    "details": {
+      "cloneCount": 111,
+      "world": "Desert Cliff Terrains",
+      "vehicle": "Drone x500 Livox Mid 360",
+      "payload": "LiDAR",
+      "waypointCount": 98,
+      "lastUpdated": "5 months ago",
+      "author": "SkyTrack",
+      "versionUpdateSummary": "This template flies a LiDAR pass over the desert cliffs, capturing dense terrain point clouds for erosion monitoring and terrain survey.",
+      "highlights": [
+        "Terrain LiDAR: Livox Mid 360 captures the cliff and canyon surface in detail.",
+        "Following Profile: Lanes are spaced for complete terrain coverage and overlap.",
+        "Automated Recovery: Safely executes a Return-to-Home (RTH) and landing sequence upon mission completion."
+      ],
+      "missionParameters": [
+        { "label": "Map Environment", "value": "Desert Cliff Terrains" },
+        { "label": "Vehicle Configuration", "value": "Drone x500 Livox Mid 360" },
+        { "label": "Flight Altitude", "value": "40 meters" },
+        { "label": "Flight Speed", "value": "5.0 m/s" },
+        { "label": "Sensor", "value": "Livox Mid 360 LiDAR" },
+        { "label": "Point Density", "value": "High" }
+      ],
+      "criticalNotes": [
+        "Immediate Execution: This template contains fully defined logic blocks and is configured to be instantly executable within the Digital Twin Simulator without requiring any manual setup."
+      ]
+    }
   },
   {
     "id": "t2",
     "title": "Search & Rescue Sweep",
     "desc": "Video sweep of canyon/cliff terrain to search for missing persons.",
-    "byline": "By SkyTrack Team"
+    "byline": "By SkyTrack Team",
+    "thumbnail": "search-rescue",
+    "details": {
+      "cloneCount": 34,
+      "world": "Desert Cliff Terrains",
+      "vehicle": "Drone x500 Mono Cam",
+      "payload": "Camera",
+      "waypointCount": 7,
+      "lastUpdated": "5 months ago",
+      "author": "SkyTrack",
+      "versionUpdateSummary": "This template flies a systematic video sweep across the desert canyon and cliff terrain, supporting search-and-rescue operations to locate missing persons.",
+      "highlights": [
+        "Area Sweep: Wide lanes cover large terrain quickly for rapid search.",
+        "Continuous Video: Records one clip across the full sweep for operator review.",
+        "Automated Recovery: Safely executes a Return-to-Home (RTH) and landing sequence upon mission completion."
+      ],
+      "missionParameters": [
+        { "label": "Map Environment", "value": "Desert Cliff Terrains" },
+        { "label": "Vehicle Configuration", "value": "Drone x500 Mono Cam" },
+        { "label": "Flight Altitude", "value": "40 meters" },
+        { "label": "Flight Speed", "value": "7.0 m/s" },
+        { "label": "Video Resolution", "value": "1080p30" },
+        { "label": "Recording", "value": "Continuous" }
+      ],
+      "criticalNotes": [
+        "Immediate Execution: This template contains fully defined logic blocks and is configured to be instantly executable within the Digital Twin Simulator without requiring any manual setup."
+      ]
+    }
   },
   {
     "id": "t3",
     "title": "Heritage Visual Photo Survey",
     "desc": "Orbit stills of castle walls/courtyard for a visual video survey.",
-    "byline": "By SkyTrack Team"
+    "byline": "By SkyTrack Team",
+    "thumbnail": "heritage-visual",
+    "details": {
+      "cloneCount": 17,
+      "world": "Rabati Castle Georgia",
+      "vehicle": "Drone x500 Mono Cam",
+      "payload": "Camera",
+      "waypointCount": 16,
+      "lastUpdated": "5 months ago",
+      "author": "SkyTrack",
+      "versionUpdateSummary": "This template flies an orbit of stills around the castle walls and courtyard, producing a visual photo survey to complement the LiDAR record.",
+      "highlights": [
+        "Orbit Survey: A full orbit captures every wall face at a consistent standoff.",
+        "Detail Stills: Per-waypoint snapshots support facade and condition review.",
+        "Automated Recovery: Safely executes a Return-to-Home (RTH) and landing sequence upon mission completion."
+      ],
+      "missionParameters": [
+        { "label": "Map Environment", "value": "Rabati Castle Georgia" },
+        { "label": "Vehicle Configuration", "value": "Drone x500 Mono Cam" },
+        { "label": "Flight Altitude", "value": "40 meters" },
+        { "label": "Flight Speed", "value": "3.0 m/s" },
+        { "label": "Image Overlap", "value": "75%" },
+        { "label": "Ground Sample Distance (GSD)", "value": "1.2 cm/px" }
+      ],
+      "criticalNotes": [
+        "Immediate Execution: This template contains fully defined logic blocks and is configured to be instantly executable within the Digital Twin Simulator without requiring any manual setup."
+      ]
+    }
   },
   {
     "id": "t4",
     "title": "Heritage Site 3D Documentation",
     "desc": "Dense LiDAR capture of the castle for heritage 3D documentation.",
-    "byline": "By SkyTrack Team"
+    "byline": "By SkyTrack Team",
+    "thumbnail": "heritage-3d"
   },
   {
     "id": "t5",
     "title": "Industrial Facility 3D LiDAR Mapping",
     "desc": "LiDAR lawnmower over material stockpiles for volumetric measurement.",
-    "byline": "By SkyTrack Team"
+    "byline": "By SkyTrack Team",
+    "thumbnail": "industrial-facility"
   },
   {
     "id": "t6",
     "title": "Plant Equipment Visual Inspection",
-    "desc": "Stills around pipes/stacks/equipment for industrial plant visual inspection.",
-    "byline": "By SkyTrack Team"
+    "desc": "Stills around pipes/stacks/equipment for industrial-plant visual inspection.",
+    "byline": "By SkyTrack Team",
+    "thumbnail": "plant-inspection"
   },
   {
     "id": "t7",
     "title": "Warehouse Fire Suppression Drop",
     "desc": "Drop firefighting balls on a rack fire inside the warehouse.",
-    "byline": "By SkyTrack Team"
+    "byline": "By SkyTrack Team",
+    "thumbnail": "warehouse-fire"
   },
   {
     "id": "t8",
     "title": "Warehouse Inventory Aisle Scan",
     "desc": "Low-altitude aisle-by-aisle stills for inventory / rack condition checks.",
-    "byline": "By SkyTrack Team"
+    "byline": "By SkyTrack Team",
+    "thumbnail": "warehouse-inventory"
   },
   {
     "id": "t9",
     "title": "Crane & Structure LiDAR Inspection",
     "desc": "Close LiDAR pass around the tower crane & structure for structural inspection.",
-    "byline": "By SkyTrack Team"
+    "byline": "By SkyTrack Team",
+    "thumbnail": "crane-inspection"
   },
   {
     "id": "t10",
     "title": "Construction Progress Documentation",
     "desc": "Orbit/grid stills of the construction site for weekly progress documentation.",
-    "byline": "By SkyTrack Team"
+    "byline": "By SkyTrack Team",
+    "thumbnail": "construction-progress"
+  },
+  {
+    "id": "t11",
+    "title": "Building Facade Inspection",
+    "desc": "Vertical-lane stills along campus building facades for defect inspection.",
+    "byline": "By SkyTrack Team",
+    "thumbnail": "building-facade"
+  },
+  {
+    "id": "t12",
+    "title": "Perimeter Security Patrol",
+    "desc": "Fly a closed security patrol loop to validate the route (no sensor payload).",
+    "byline": "By SkyTrack Team",
+    "thumbnail": "perimeter-patrol"
   }
 ]

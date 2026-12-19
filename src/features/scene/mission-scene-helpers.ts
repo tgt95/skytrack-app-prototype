@@ -1,7 +1,7 @@
 /* Pure/local helpers for Cesium overlays and coordinate conversion. Viewer lifecycle stays in mission-scene.tsx. */
 
 import type { Viewer } from "cesium";
-import type { SceneSelection, StudioMission } from "@/domain/mission-model";
+import { MISSION_DRONE_COLOR_HEX, type SceneSelection, type StudioMission } from "@/domain/mission-model";
 
 type CesiumNS = typeof import("cesium");
 
@@ -64,6 +64,23 @@ export function safeColor(Cesium: CesiumNS, raw: string, varName: SceneToken, al
     /* fall through to hex fallback */
   }
   return Cesium.Color.fromCssColorString(SCENE_FALLBACKS[varName]).withAlpha(alpha);
+}
+
+export function missionDroneForAssignment(mission: Pick<StudioMission, "drones">, assignedDroneId?: string | null) {
+  if (assignedDroneId === undefined) return mission.drones?.[0];
+  if (assignedDroneId === null) return undefined;
+  return mission.drones?.find((drone) => drone.id === assignedDroneId);
+}
+
+export function missionDroneIdentityColor(
+  Cesium: CesiumNS,
+  mission: Pick<StudioMission, "drones">,
+  assignedDroneId?: string | null,
+  alpha = 1,
+): import("cesium").Color | undefined {
+  const drone = missionDroneForAssignment(mission, assignedDroneId);
+  if (!drone) return undefined;
+  return safeColor(Cesium, MISSION_DRONE_COLOR_HEX[drone.colorToken], "--primary", alpha);
 }
 
 export function getSelectedPhotoId(

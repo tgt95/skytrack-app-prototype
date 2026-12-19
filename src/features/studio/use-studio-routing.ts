@@ -92,6 +92,7 @@ export function useStudioRouting({
 }: UseStudioRoutingArgs) {
   const [route, setRoute] = useState<MissionStudioRoute>(() => initialStudioRoute());
   const [libraryEntry, setLibraryEntry] = useState<LibraryEntry | null>(null);
+  const [shouldInitializeWorldHome, setShouldInitializeWorldHome] = useState(false);
   const [workspaceDroneProfiles, setWorkspaceDroneProfiles] = useState<WorkspaceDroneProfile[]>(loadDroneProfiles);
   const section: "studio" | "library" = route.kind === "mission" ? "studio" : "library";
   const libNav = libraryRouteState(route);
@@ -147,14 +148,20 @@ export function useStudioRouting({
   }, [route]);
 
   useEffect(() => {
-    if (route.kind !== "mission") return;
+    if (route.kind !== "mission") {
+      setShouldInitializeWorldHome(false);
+      return;
+    }
     const record = findMissionRecord(loadProjects(), route.missionId);
     if (!record) {
       setLibraryEntry(null);
+      setShouldInitializeWorldHome(false);
       say(`Mission ${route.missionId} was not found. Returned to Library Home.`);
       navigateRoute({ kind: "library", section: "home" }, true);
       return;
     }
+
+    setShouldInitializeWorldHome(record.mission.worldHomePending === true && Boolean(record.mission.worldId));
 
     const entry: LibraryEntry = {
       missionId: record.mission.id,
@@ -286,6 +293,7 @@ export function useStudioRouting({
       geometry: profile.geometry,
       sensors: profile.onboarding?.sensors ?? [],
       archetype: profile.profileCode,
+      airframe: profile.airframe,
     })),
     ...(!selectedManagedDrone && mission.vehicle
       ? [{ value: missionDroneValue, label: `${mission.vehicle} (legacy)` }]
@@ -379,6 +387,7 @@ export function useStudioRouting({
     section,
     libNav,
     libraryEntry,
+    shouldInitializeWorldHome,
     setLibraryEntry,
     navigateRoute,
     openLibraryMission,

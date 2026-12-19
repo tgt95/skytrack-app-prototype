@@ -13,12 +13,14 @@ import {
   type Waypoint,
 } from "./mission-types";
 import { getMissionRouteWaypoints, getMissionSequence } from "./mission-sequence";
+import { normalizeMissionRoutes } from "./mission-sequence";
 import { dist3 } from "./geo-math";
 import { generateAreaScan, generateAreaTraversal, isValidRing, ringEdges } from "./area-scan";
 import { avoidBaseM, avoidTopM, detourAroundAvoid } from "./avoid-detour";
 
 export interface DerivedTransfer {
   id: string;
+  droneId: string;
   fromType: "route" | "area";
   fromId: string;
   fromLabel: string;
@@ -194,39 +196,40 @@ export function planTransferLeg(a: EnuVec, b: EnuVec, avoids: AvoidZone[]): Plan
 /** Compute transfer paths between adjacent Route/Area blocks in mission
     sequence order. Legacy missions without order metadata stay Route-first. */
 export function computeDerivedTransfers(mission: StudioMission): DerivedTransfer[] {
-  const avoids = mission.avoids ?? [];
+  const normalized = normalizeMissionRoutes(mission);
+  const avoids = normalized.avoids ?? [];
 
   // Group authored waypoints by route
   const routes: { meta: MissionRouteMeta; waypoints: Waypoint[] }[] = [];
   const routeMetas =
-    mission.routes && mission.routes.length > 0
-      ? mission.routes
+    normalized.routes && normalized.routes.length > 0
+      ? normalized.routes
       : [
           {
             id: "route-1",
             label: "Route",
-            targetSpeedMS: mission.targetSpeedMS,
+            targetSpeedMS: normalized.targetSpeedMS,
           },
         ];
 
   for (const meta of routeMetas) {
-    const wps = getMissionRouteWaypoints(mission, meta.id);
+    const wps = getMissionRouteWaypoints(normalized, meta.id);
     if (wps.length > 0) routes.push({ meta, waypoints: wps });
   }
 
-  const areas = (mission.areas ?? [])
+  const areas = (normalized.areas ?? [])
     .filter((a) => isValidRing(a.points))
     .map((area) => ({
       area,
       scanPoints: generateAreaTraversal(area, area.scanLines ?? generateAreaScan(area)),
-      generatedWaypoints: mission.waypoints
+      generatedWaypoints: normalized.waypoints
         .filter((waypoint) => waypoint.generatedByArea === area.id)
         .sort((a, b) => a.seq - b.seq),
     }))
     .filter(({ scanPoints }) => scanPoints.length > 0);
   const routeById = new Map(routes.map((route) => [route.meta.id, route]));
   const areaById = new Map(areas.map((entry) => [entry.area.id, entry]));
-  const activeSequence = getMissionSequence(mission).filter((item) =>
+  const activeSequence = getMissionSequence(normalized).filter((item) =>
     item.type === "route" ? routeById.has(item.id) : areaById.has(item.id),
   );
 
@@ -246,7 +249,7 @@ export function computeDerivedTransfers(mission: StudioMission): DerivedTransfer
     return {
       x: waypoint?.x ?? point.x,
       y: waypoint?.y ?? point.y,
-      z: waypoint?.z ?? getAreaFlightAltitudeM(entry.area, mission.takeoffAltM, mission.worldType ?? "3D"),
+      z: waypoint?.z ?? getAreaFlightAltitudeM(entry.area, normalized.takeoffAltM, normalized.worldType ?? "3D"),
     } satisfies EnuVec;
   };
 
@@ -255,53 +258,68 @@ export function computeDerivedTransfers(mission: StudioMission): DerivedTransfer
       ? (routeById.get(item.id)?.meta.label ?? "Route")
       : (areaById.get(item.id)?.area.label ?? "Area");
 
-  const transfers: DerivedTransfer[] = [];
-  for (let i = 0; i < activeSequence.length - 1; i += 1) {
-    const from = activeSequence[i];
-    const to = activeSequence[i + 1];
-    if (!from || !to) continue;
-    const fromPt = endpoint(from, "end");
-    const toPt = endpoint(to, "start");
-    if (!fromPt || !toPt) continue;
+  const sequenceByDrone = new Map<string, typeof activeSequence>();
+  for (const item of activeSequence) {
+    const assignedDroneId =
+      item.type === "route"
+        ? routeById.get(item.id)?.meta.assignedDroneId
+        : areaById.get(item.id)?.area.assignedDroneId;
+    if (!assignedDroneId) continue;
+    const droneSequence = sequenceByDrone.get(assignedDroneId) ?? [];
+    droneSequence.push(item);
+    sequenceByDrone.set(assignedDroneId, droneSequence);
+  }
 
-    const leg = planTransferLeg(fromPt, toPt, avoids);
-    const dist =
-      leg.points.length >= 2
-        ? leg.points.slice(1).reduce((acc, point, index) => {
-            const previous = leg.points[index];
-            return previous ? acc + dist3(previous, point) : acc;
-          }, 0)
-        : dist3(fromPt, toPt);
-    const fromLabel = labelFor(from);
-    const toLabel = labelFor(to);
-    const id =
-      from.type === "route" && to.type === "route"
-        ? `transfer-route-${from.id}-${to.id}`
-        : from.type === "route"
-          ? `transfer-route-area-${from.id}-${to.id}`
-          : to.type === "route"
-            ? `transfer-area-route-${from.id}-${to.id}`
-            : `transfer-area-${from.id}-${to.id}`;
-    const transfer: DerivedTransfer = {
-      id,
-      fromType: from.type,
-      fromId: from.id,
-      fromLabel,
-      toType: to.type,
-      toId: to.id,
-      toLabel,
-      fromPoint: fromPt,
-      toPoint: toPt,
-      points: leg.points,
-      distanceM: Math.round(dist * 10) / 10,
-      hasDetour: leg.hasDetour,
-      blockedByAvoidId: leg.blockedByAvoidId,
-      blockedAvoidLabel: leg.blockedAvoidLabel,
-    };
-    if (leg.blockedByAvoidId) {
-      transfer.errorMessage = `Transfer between ${fromLabel} and ${toLabel} enters Avoid volume “${leg.blockedAvoidLabel ?? "Avoid"}” and cannot be detoured.`;
+  const transfers: DerivedTransfer[] = [];
+  for (const [droneId, droneSequence] of sequenceByDrone) {
+    for (let i = 0; i < droneSequence.length - 1; i += 1) {
+      const from = droneSequence[i];
+      const to = droneSequence[i + 1];
+      if (!from || !to) continue;
+      const fromPt = endpoint(from, "end");
+      const toPt = endpoint(to, "start");
+      if (!fromPt || !toPt) continue;
+
+      const leg = planTransferLeg(fromPt, toPt, avoids);
+      const dist =
+        leg.points.length >= 2
+          ? leg.points.slice(1).reduce((acc, point, index) => {
+              const previous = leg.points[index];
+              return previous ? acc + dist3(previous, point) : acc;
+            }, 0)
+          : dist3(fromPt, toPt);
+      const fromLabel = labelFor(from);
+      const toLabel = labelFor(to);
+      const id =
+        from.type === "route" && to.type === "route"
+          ? `transfer-route-${from.id}-${to.id}`
+          : from.type === "route"
+            ? `transfer-route-area-${from.id}-${to.id}`
+            : to.type === "route"
+              ? `transfer-area-route-${from.id}-${to.id}`
+              : `transfer-area-${from.id}-${to.id}`;
+      const transfer: DerivedTransfer = {
+        id,
+        droneId,
+        fromType: from.type,
+        fromId: from.id,
+        fromLabel,
+        toType: to.type,
+        toId: to.id,
+        toLabel,
+        fromPoint: fromPt,
+        toPoint: toPt,
+        points: leg.points,
+        distanceM: Math.round(dist * 10) / 10,
+        hasDetour: leg.hasDetour,
+        blockedByAvoidId: leg.blockedByAvoidId,
+        blockedAvoidLabel: leg.blockedAvoidLabel,
+      };
+      if (leg.blockedByAvoidId) {
+        transfer.errorMessage = `Transfer between ${fromLabel} and ${toLabel} enters Avoid volume “${leg.blockedAvoidLabel ?? "Avoid"}” and cannot be detoured.`;
+      }
+      transfers.push(transfer);
     }
-    transfers.push(transfer);
   }
   return transfers;
 }

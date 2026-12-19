@@ -275,7 +275,7 @@ export function createHoverFlow(deps: HoverFlowDeps): (movement: { endPosition: 
     }
     hoverRef.current = { insert: hoverInsert, pendingInsert: hoverPendingInsert };
     viewer.canvas.style.cursor =
-      drawTool === "home"
+      drawTool === "home" || drawTool === "land"
         ? "none"
         : hoveredId
           ? "ns-resize"

@@ -66,7 +66,7 @@ export function RouteSequenceCardHeader({
         <PathIcon aria-hidden="true" className="w-4 h-4 text-foreground shrink-0" />
         <span className="text-sm font-semibold flex-[0_0_auto] min-w-0 whitespace-nowrap">{route.label}</span>
       </div>
-      <span className='inline-flex flex-row gap-1 flex-[1_1_0] justify-end min-w-0 text-ellipsis whitespace-nowrap text-xs text-muted-foreground max-sm:ml-0 max-sm:text-left'>
+      <span className="inline-flex flex-row gap-1 flex-[1_1_0] justify-end min-w-0 text-ellipsis whitespace-nowrap text-xs text-muted-foreground max-sm:ml-0 max-sm:text-left">
         <SkyTooltip>
           <span
             className="inline-flex items-center gap-1 text-sm text-muted-foreground [font-variant-numeric:tabular-nums] whitespace-nowrap"

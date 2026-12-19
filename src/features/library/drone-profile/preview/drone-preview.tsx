@@ -38,7 +38,7 @@ type PointerState = {
 
 const DEFAULT_CAMERA_RADIUS = 1.5;
 const EDITOR_FIT_PADDING = 1.4;
-const THUMBNAIL_FIT_PADDING = 1.25;
+export const THUMBNAIL_FIT_PADDING = 1.25;
 export const THUMBNAIL_ISOMETRIC_THETA = 0.6;
 export const THUMBNAIL_ISOMETRIC_PHI = 1.2;
 /** Align imported GLB model forward axes with the generated drone preview. */
@@ -53,7 +53,7 @@ function usesFpvBuilderModel(archetype: QuadArchetypeShape | null): boolean {
   return archetype === null;
 }
 
-function fitCameraRadius(
+export function fitCameraRadius(
   profile: DroneGeometry,
   archetype: QuadArchetypeShape | null,
   sensors: readonly DroneSensorProfile[],
@@ -163,9 +163,10 @@ export function DronePreview({ profile, sensors, viewMode, resetKey, compact = f
       host.addEventListener("wheel", handleWheel, { passive: false });
     }
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#33373a");
+    scene.background = compact ? null : new THREE.Color("#33373a");
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 100);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: compact });
+    if (compact) renderer.setClearColor(0x000000, 0);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;

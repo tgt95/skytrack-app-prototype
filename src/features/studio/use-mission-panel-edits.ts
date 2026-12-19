@@ -3,7 +3,7 @@ import type { SceneSelection, StudioMission } from "@/domain/mission-model";
 import { regenerateAreaWaypoints, refreshAvoidDetours } from "@/domain/mission-generation";
 import { snapshotOf } from "@/domain/mission-model";
 import type { StudioMissionDocumentAction } from "./mission-document";
-import { resolveDroneCameraProfile } from "@/shared/drone-camera";
+import { resolveMissionBlockCameraProfile } from "@/shared/drone-camera";
 
 interface UseMissionPanelEditsArgs {
   mission: StudioMission;
@@ -44,7 +44,7 @@ export function useMissionPanelEdits({
       let out = next;
       if (areasChanged) {
         out = regenerateAreaWaypoints(out, {
-          cameraProfile: resolveDroneCameraProfile(next.droneId, next.vehicle),
+          cameraProfileForArea: (area) => resolveMissionBlockCameraProfile(next, area.assignedDroneId),
         });
       }
       if (shiftGeneratedAlt && priorGeneratedIds) {
@@ -79,7 +79,7 @@ export function useMissionPanelEdits({
       base.takeoffAltM !== next.takeoffAltM;
     let out = areasChanged
       ? regenerateAreaWaypoints(next, {
-          cameraProfile: resolveDroneCameraProfile(next.droneId, next.vehicle),
+          cameraProfileForArea: (area) => resolveMissionBlockCameraProfile(next, area.assignedDroneId),
         })
       : next;
     if (routingChanged) out = refreshAvoidDetours(out, base);

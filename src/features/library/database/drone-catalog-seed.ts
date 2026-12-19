@@ -10,6 +10,7 @@ interface CatalogDrone {
   id: string;
   workspaceId?: string;
   ownerName?: string;
+  ownerAvatar?: string;
   displayName: string;
   thumbnailAsset?: string;
   manufacturer: string | null;
@@ -81,6 +82,7 @@ function toProfile(drone: CatalogDrone): WorkspaceDroneProfile {
     id: drone.id,
     workspaceId: drone.workspaceId ?? DEFAULT_WORKSPACE_ID,
     ...(drone.ownerName ? { ownerName: drone.ownerName } : {}),
+    ...(drone.ownerAvatar ? { ownerAvatar: drone.ownerAvatar } : {}),
     name: drone.displayName,
     ...(drone.thumbnailAsset === "dji-matrice-4e" ? { thumbnailDataUrl: matrice4eThumbnail } : {}),
     manufacturer: drone.manufacturer ?? "",

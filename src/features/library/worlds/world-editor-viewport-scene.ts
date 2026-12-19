@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { WorldRevisionParams, WorldVec3 } from "@/domain/world-management";
+import { worldTransformFromRevision } from "@/domain/world-management";
 import { loadWorldGlbModel } from "@/features/library/database/world-glb-asset-access";
+import { worldTransformToEnuEulerRad } from "@/shared/world-model-transform";
 import { collectObjectRayHits, warmObjectPickingCache } from "./world-editor-viewport-bvh";
 
 export type Mode = "detail" | "edit";
@@ -30,6 +32,7 @@ export type ViewRuntime = {
   loaded: THREE.Object3D;
   fallback: THREE.Object3D;
   worldNorthGroup: THREE.Group;
+  gltfAxisFix: THREE.Group;
   axesHelper: THREE.AxesHelper;
   overlays: THREE.Group;
   materials: Map<THREE.Material, boolean>;
@@ -46,22 +49,19 @@ export function syncView(view: ViewRuntime, current: ViewState) {
       Math.max(1, params.bboxM.z),
     );
   }
-  view.worldNorthGroup.rotation.z = THREE.MathUtils.degToRad(-(params.geo?.northDeg ?? 0));
   if (!view.transform.dragging) {
-    view.loaded.rotation.set(
-      THREE.MathUtils.degToRad(90 + params.groundTiltDeg),
-      THREE.MathUtils.degToRad(params.groundRollDeg ?? 0),
-      THREE.MathUtils.degToRad(params.groundYawDeg ?? 0),
-    );
-    view.loaded.position.set(params.groundOffsetX ?? 0, params.groundOffsetY ?? 0, params.groundOffsetZ);
-    view.loaded.scale.setScalar(params.scale);
+    const euler = worldTransformToEnuEulerRad(worldTransformFromRevision(params));
+    view.worldNorthGroup.rotation.set(euler.x, euler.y, euler.z, euler.order);
+    view.worldNorthGroup.position.set(params.groundOffsetX ?? 0, params.groundOffsetY ?? 0, params.groundOffsetZ);
+    view.worldNorthGroup.scale.setScalar(Math.max(0.000001, params.scale));
   }
+  view.gltfAxisFix.rotation.set(Math.PI / 2, 0, 0);
   view.worldNorthGroup.updateMatrixWorld(true);
   const showTransformGizmo = current.mode === "edit" && step === "ground";
   view.axesHelper.visible = !showTransformGizmo;
   if (showTransformGizmo) {
     view.transform.setSpace("local");
-    if (view.transform.object !== view.loaded) view.transform.attach(view.loaded);
+    if (view.transform.object !== view.worldNorthGroup) view.transform.attach(view.worldNorthGroup);
   } else {
     view.transform.detach();
   }
@@ -117,12 +117,13 @@ function addScaleOverlay(group: THREE.Group, points: WorldVec3[]) {
   const material = new THREE.MeshStandardMaterial({ color: 0xf2c14e });
   for (const point of points) {
     const marker = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 12), material.clone());
-    marker.position.set(point.x, point.y, point.z + 0.35);
+    // glTF local space is Y-up; +0.35 on Y lifts markers above the surface.
+    marker.position.set(point.x, point.y + 0.35, point.z);
     group.add(marker);
   }
   if (points.length > 1) {
     const geometry = new THREE.BufferGeometry().setFromPoints(
-      points.slice(0, 2).map((point) => new THREE.Vector3(point.x, point.y, point.z + 0.35)),
+      points.slice(0, 2).map((point) => new THREE.Vector3(point.x, point.y + 0.35, point.z)),
     );
     group.add(new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: 0xf2c14e, linewidth: 2 })));
   }
@@ -205,22 +206,20 @@ export function computeGroundCenterOffset(view: ViewRuntime): { x: number; y: nu
   const box = new THREE.Box3().setFromObject(view.loaded);
   if (box.isEmpty()) return { x: 0, y: 0 };
   const center = box.getCenter(new THREE.Vector3());
-  const localCenter = view.worldNorthGroup.worldToLocal(center);
   return {
-    x: Number((view.loaded.position.x - localCenter.x).toFixed(2)),
-    y: Number((view.loaded.position.y - localCenter.y).toFixed(2)),
+    x: Number((view.worldNorthGroup.position.x - center.x).toFixed(2)),
+    y: Number((view.worldNorthGroup.position.y - center.y).toFixed(2)),
   };
 }
 
 export function collisionAtLocalPoint(view: ViewRuntime, point: WorldVec3) {
   view.loaded.updateMatrixWorld(true);
-  const from = view.loaded.localToWorld(new THREE.Vector3(point.x, point.y, point.z + 1000));
-  const to = view.loaded.localToWorld(new THREE.Vector3(point.x, point.y, point.z - 1000));
-  const direction = to.sub(from).normalize();
+  const worldPoint = view.loaded.localToWorld(new THREE.Vector3(point.x, point.y, point.z));
+  const from = new THREE.Vector3(worldPoint.x, worldPoint.y, worldPoint.z + 1000);
+  const direction = new THREE.Vector3(0, 0, -1);
   const hits = collectObjectRayHits(view.loaded, new THREE.Ray(from, direction));
   const clearance = hits.reduce((nearest, hit) => {
-    const localHit = view.loaded.worldToLocal(hit.clone());
-    const distance = point.z - localHit.z;
+    const distance = worldPoint.z - hit.z;
     return distance >= -0.02 ? Math.min(nearest, distance) : nearest;
   }, Number.POSITIVE_INFINITY);
   return clearance <= 0.15;
@@ -247,12 +246,12 @@ export function mountWorldAssetLoader({
       return;
     }
     if (view.loaded !== view.fallback) {
-      view.worldNorthGroup.remove(view.loaded);
+      view.gltfAxisFix.remove(view.loaded);
       disposeTree(view.loaded);
     }
     view.fallback.visible = next === view.fallback;
     view.loaded = next;
-    if (next !== view.fallback) view.worldNorthGroup.add(next);
+    if (next !== view.fallback) view.gltfAxisFix.add(next);
     warmObjectPickingCache(next);
     view.materials.clear();
     captureMaterials(view);

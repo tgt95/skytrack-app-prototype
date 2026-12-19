@@ -1,5 +1,6 @@
 import type { Viewer } from "cesium";
 import type { StudioMission } from "@/domain/mission-model";
+import { MISSION_DRONE_COLOR_HEX } from "@/domain/mission-model";
 import {
   getMissionRouteWaypoints,
   getMissionRoutes,
@@ -7,12 +8,13 @@ import {
   projectMockReconFootprintToGround,
 } from "@/domain/mission-model";
 import { samplePlan, type SimPlan } from "@/features/simulation/simulation";
+import type { PreviewDronePose } from "@/features/simulation/mission-preview-model";
 import { resolveFirstCaptureGimbalAngles } from "./resolve-capture-gimbal-angles";
 import { resolveDroneCameraProfile } from "@/shared/drone-camera";
-import { MOCK_FOOTPRINT_RENDER_LIFT_M, enuToLngLat } from "./mission-scene-helpers";
+import { MOCK_FOOTPRINT_RENDER_LIFT_M, droneMarkerImage, enuToLngLat } from "./mission-scene-helpers";
 import { missionRenderedHeight } from "./mission-ground-elevation";
 import { removeSceneEntitiesInLayer } from "./scene-entity-ownership";
-import type { MissionDroneModelState } from "./mission-drone-model";
+import { loadMissionDroneModel, type MissionDroneModelState } from "./mission-drone-model";
 
 type CesiumNS = typeof import("cesium");
 type MutableRef<T> = { current: T };
@@ -27,6 +29,8 @@ interface SceneEntityFrameLoopArgs {
   renderedPreviewCaptureRef: MutableRef<string | null>;
   renderedPreviewMissionRef: MutableRef<StudioMission | null>;
   previewPositionRef: MutableRef<{ x: number; y: number; z: number } | null>;
+  previewFleetPositionsRef?: MutableRef<PreviewDronePose[]>;
+  followDroneIdRef?: MutableRef<string | null>;
   simActiveRef: MutableRef<boolean>;
   reducedRef: MutableRef<boolean>;
   clockRef: MutableRef<number>;
@@ -49,6 +53,8 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
     renderedPreviewCaptureRef,
     renderedPreviewMissionRef,
     previewPositionRef,
+    previewFleetPositionsRef,
+    followDroneIdRef,
     simActiveRef,
     reducedRef,
     clockRef,
@@ -64,12 +70,161 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
   let lastVehicleHeading: number | null = null;
   let lastVehicleVisible = false;
   let lastDroneModelState: MissionDroneModelState = droneModelState;
+  const fleetMarkerIds = new Set<string>();
+  const fleetDroneModels = new Map<
+    string,
+    {
+      model: ReturnType<typeof loadMissionDroneModel> | null;
+      state: MissionDroneModelState;
+      lastCartesian: import("cesium").Cartesian3 | null;
+      lastHeading: number | null;
+      lastVisible: boolean;
+    }
+  >();
+  const fleetDroneMarkerImages = new Map<string, string>();
   const tick = () => {
     raf = requestAnimationFrame(tick);
     if (viewer.isDestroyed()) return;
     droneModel = getDroneModel();
     droneModelState = getDroneModelState();
     const p = planRef.current;
+    const previewFleetPoses = !simActiveRef.current ? (previewFleetPositionsRef?.current ?? []) : [];
+    const fleetMarkers = simActiveRef.current
+      ? (p?.dronePlans ?? []).slice(1).map((dronePlan) => {
+          const t = Math.min(clockRef.current, dronePlan.duration);
+          const sample = samplePlan(dronePlan, t);
+          return {
+            droneId: dronePlan.droneId,
+            droneName: dronePlan.droneName,
+            colorToken: dronePlan.colorToken,
+            position: sample.pos,
+            heading: (sample.yawDeg * Math.PI) / 180,
+          };
+        })
+      : previewFleetPoses.slice(1);
+    const nextFleetMarkerIds = new Set<string>();
+    const activeFleetDroneIds = new Set<string>();
+    const targetFollowDroneId = followDroneIdRef?.current ?? null;
+    const followedSecondary: { pose: { cartesian: import("cesium").Cartesian3; heading: number } | null } = {
+      pose: null,
+    };
+    fleetMarkers.forEach((fleetDrone) => {
+      activeFleetDroneIds.add(fleetDrone.droneId);
+      const markerId = `ms-fleet-drone-${fleetDrone.droneId}`;
+      nextFleetMarkerIds.add(markerId);
+      const geo = enuToLngLat(fleetDrone.position.x, fleetDrone.position.y, missionOrigin(missionRef.current));
+      const cartesian = Cesium.Cartesian3.fromDegrees(
+        geo.lng,
+        geo.lat,
+        missionRenderedHeight(viewer, Cesium, missionRef.current, missionOrigin(missionRef.current), {
+          ...fleetDrone.position,
+          z: Math.max(fleetDrone.position.z, 0.3),
+        }),
+      );
+      if (simActiveRef.current && targetFollowDroneId && fleetDrone.droneId === targetFollowDroneId) {
+        followedSecondary.pose = { cartesian, heading: fleetDrone.heading };
+      }
+      const hex = MISSION_DRONE_COLOR_HEX[fleetDrone.colorToken as keyof typeof MISSION_DRONE_COLOR_HEX] ?? "#4285f4";
+      const color = Cesium.Color.fromCssColorString(hex);
+      let droneModelEntry = fleetDroneModels.get(fleetDrone.droneId);
+      if (!droneModelEntry) {
+        const entry: {
+          state: MissionDroneModelState;
+          model: ReturnType<typeof loadMissionDroneModel> | null;
+          lastCartesian: import("cesium").Cartesian3 | null;
+          lastHeading: number | null;
+          lastVisible: boolean;
+        } = {
+          state: "loading",
+          model: null,
+          lastCartesian: null,
+          lastHeading: null,
+          lastVisible: false,
+        };
+        // Register entry before calling loadMissionDroneModel because onState("loading") fires synchronously.
+        fleetDroneModels.set(fleetDrone.droneId, entry);
+        entry.model = loadMissionDroneModel({
+          viewer,
+          Cesium,
+          onState: (nextState) => {
+            entry.state = nextState;
+          },
+        });
+        droneModelEntry = entry;
+      }
+      const modelVisible = droneModelEntry.state === "ready";
+      const modelMoved =
+        !droneModelEntry.lastCartesian || Cesium.Cartesian3.distance(cartesian, droneModelEntry.lastCartesian) > 0.01;
+      const modelTurned =
+        droneModelEntry.lastHeading === null || Math.abs(fleetDrone.heading - droneModelEntry.lastHeading) > 0.001;
+      if (modelMoved || modelTurned || modelVisible !== droneModelEntry.lastVisible) {
+        droneModelEntry.model?.setPose(cartesian, fleetDrone.heading, modelVisible);
+        droneModelEntry.lastCartesian = Cesium.Cartesian3.clone(cartesian);
+        droneModelEntry.lastHeading = fleetDrone.heading;
+        droneModelEntry.lastVisible = modelVisible;
+      }
+      const fallbackVisible = !modelVisible;
+      let markerImage = fleetDroneMarkerImages.get(hex);
+      if (!markerImage) {
+        markerImage = droneMarkerImage(hex);
+        fleetDroneMarkerImages.set(hex, markerImage);
+      }
+      let marker = viewer.entities.getById(markerId);
+      if (!marker) {
+        marker = viewer.entities.add({
+          id: markerId,
+          position: cartesian,
+          billboard: {
+            image: markerImage,
+            width: 38,
+            height: 38,
+            verticalOrigin: Cesium.VerticalOrigin.CENTER,
+            disableDepthTestDistance: Number.POSITIVE_INFINITY,
+            show: fallbackVisible,
+          },
+          label: {
+            text: fleetDrone.droneName,
+            font: "700 12px sans-serif",
+            fillColor: Cesium.Color.WHITE,
+            showBackground: true,
+            backgroundColor: color.withAlpha(0.9),
+            backgroundPadding: new Cesium.Cartesian2(6, 4),
+            pixelOffset: new Cesium.Cartesian2(0, -28),
+            disableDepthTestDistance: Number.POSITIVE_INFINITY,
+          },
+        });
+      } else {
+        const positionProperty = marker.position as unknown as {
+          setValue?: (value: import("cesium").Cartesian3) => void;
+        };
+        if (positionProperty && typeof positionProperty.setValue === "function") positionProperty.setValue(cartesian);
+        else marker.position = new Cesium.ConstantPositionProperty(cartesian);
+        if (marker.billboard) {
+          const currentFallbackVisible = marker.billboard.show?.getValue(viewer.clock.currentTime) ?? true;
+          if (currentFallbackVisible !== fallbackVisible) {
+            marker.billboard.show = new Cesium.ConstantProperty(fallbackVisible);
+          }
+        }
+        if (marker.label) {
+          const currentText = marker.label.text?.getValue(viewer.clock.currentTime);
+          if (currentText !== fleetDrone.droneName) {
+            marker.label.text = new Cesium.ConstantProperty(fleetDrone.droneName);
+          }
+        }
+      }
+      if (marker.show !== true) marker.show = true;
+    });
+    fleetMarkerIds.forEach((markerId) => {
+      if (!nextFleetMarkerIds.has(markerId)) viewer.entities.removeById(markerId);
+    });
+    fleetDroneModels.forEach((entry, droneId) => {
+      if (!activeFleetDroneIds.has(droneId)) {
+        entry.model?.destroy();
+        fleetDroneModels.delete(droneId);
+      }
+    });
+    fleetMarkerIds.clear();
+    nextFleetMarkerIds.forEach((markerId) => fleetMarkerIds.add(markerId));
     const entity = viewer.entities.getById("ms-vehicle");
     const homePoint = viewer.entities.getById("ms-home-point");
     const setHomePointVisible = (visible: boolean) => {
@@ -234,12 +389,17 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
         heading = (sample.yawDeg * Math.PI) / 180;
       }
     } else if (previewPosition) {
-      const route = getMissionRoutes(missionRef.current)[0];
-      const waypoints = route ? getMissionRouteWaypoints(missionRef.current, route.id) : [];
-      if (waypoints.length > 1) {
-        const first = waypoints[0];
-        const second = waypoints[1];
-        if (first && second) heading = Math.atan2(second.x - first.x, second.y - first.y);
+      const primaryPreviewHeading = previewFleetPoses[0]?.heading;
+      if (typeof primaryPreviewHeading === "number" && Number.isFinite(primaryPreviewHeading)) {
+        heading = primaryPreviewHeading;
+      } else {
+        const route = getMissionRoutes(missionRef.current)[0];
+        const waypoints = route ? getMissionRouteWaypoints(missionRef.current, route.id) : [];
+        if (waypoints.length > 1) {
+          const first = waypoints[0];
+          const second = waypoints[1];
+          if (first && second) heading = Math.atan2(second.x - first.x, second.y - first.y);
+        }
       }
     }
     if (!position) return;
@@ -252,7 +412,13 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
         z: Math.max(position.z, 0.3),
       }),
     );
-    if (simActiveRef.current && p) onSimulationPose(cartesian, heading);
+    if (simActiveRef.current && p) {
+      if (followedSecondary.pose) {
+        onSimulationPose(followedSecondary.pose.cartesian, followedSecondary.pose.heading);
+      } else {
+        onSimulationPose(cartesian, heading);
+      }
+    }
     const homeCartesian = homePoint?.position?.getValue(viewer.clock.currentTime);
     const vehicleCanvas = viewer.scene.cartesianToCanvasCoordinates(cartesian);
     const homeCanvas = homeCartesian ? viewer.scene.cartesianToCanvasCoordinates(homeCartesian) : undefined;
@@ -289,5 +455,9 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
   raf = requestAnimationFrame(tick);
   return () => {
     if (raf) cancelAnimationFrame(raf);
+    fleetMarkerIds.forEach((markerId) => viewer.entities.removeById(markerId));
+    fleetMarkerIds.clear();
+    fleetDroneModels.forEach((entry) => entry.model?.destroy());
+    fleetDroneModels.clear();
   };
 }

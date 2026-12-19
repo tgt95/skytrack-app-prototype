@@ -13,14 +13,13 @@ function closestPoint(point: EnuPoint, a: EnuPoint, b: EnuPoint): EnuPoint {
   return { x: a.x + t * dx, y: a.y + t * dy };
 }
 
-/** Use Home when it's landable; otherwise find the nearest ground point outside all No landing zones. */
-export function getMissionLandingPoint(mission: StudioMission): EnuPoint | null {
+function resolveLandingPointFromAnchor(mission: StudioMission, anchor: EnuPoint): EnuPoint | null {
   const noLandings = mission.avoids.filter((zone) => zoneKindOf(zone) === "noLanding");
   if (
     !noLandings.length ||
-    noLandings.every((zone) => isValidRing(zone.points) && !pointOnOrInsideRing(mission.spawn, zone.points))
+    noLandings.every((zone) => isValidRing(zone.points) && !pointOnOrInsideRing(anchor, zone.points))
   )
-    return mission.spawn;
+    return anchor;
   if (noLandings.some((zone) => !isValidRing(zone.points))) return null;
 
   const inclusions = mission.avoids.filter((zone) => zoneKindOf(zone) === "inclusion" && isValidRing(zone.points));
@@ -36,7 +35,7 @@ export function getMissionLandingPoint(mission: StudioMission): EnuPoint | null 
   let nearest: { point: EnuPoint; distance: number } | null = null;
   for (const zone of noLandings) {
     for (const { current: a, next: b } of ringEdges(zone.points)) {
-      const edge = closestPoint(mission.spawn, a, b);
+      const edge = closestPoint(anchor, a, b);
       const dx = b.x - a.x;
       const dy = b.y - a.y;
       const length = Math.hypot(dx, dy);
@@ -47,10 +46,23 @@ export function getMissionLandingPoint(mission: StudioMission): EnuPoint | null 
           y: edge.y + sign * (dx / length) * LANDING_CLEARANCE_M,
         };
         if (!allowedAtGround(candidate)) continue;
-        const distance = Math.hypot(candidate.x - mission.spawn.x, candidate.y - mission.spawn.y);
+        const distance = Math.hypot(candidate.x - anchor.x, candidate.y - anchor.y);
         if (!nearest || distance < nearest.distance) nearest = { point: candidate, distance };
       }
     }
   }
   return nearest?.point ?? null;
+}
+
+/** Use the designated Land point (or Home) when landable; otherwise find the nearest point outside No landing zones. */
+export function getMissionLandingPoint(mission: StudioMission): EnuPoint | null {
+  const anchor = mission.drones?.[0]?.land ?? mission.spawn;
+  return resolveLandingPointFromAnchor(mission, anchor);
+}
+
+/** Resolve the landing point for one mission drone (explicit Land -> Home -> mission.spawn), respecting No landing zones. */
+export function getMissionDroneLandingPoint(mission: StudioMission, droneId?: string | null): EnuPoint | null {
+  const drone = droneId ? mission.drones?.find((entry) => entry.id === droneId) : mission.drones?.[0];
+  const anchor = drone?.land ?? drone?.home ?? mission.spawn;
+  return resolveLandingPointFromAnchor(mission, anchor);
 }

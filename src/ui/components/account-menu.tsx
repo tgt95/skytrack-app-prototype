@@ -11,7 +11,7 @@ import {
   UserIcon,
   UsersIcon,
 } from "@phosphor-icons/react";
-import { Avatar, AvatarFallback } from "skytrack-ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "skytrack-ui/avatar";
 import {
   Menu,
   MenuItem,
@@ -31,6 +31,7 @@ export type AccountMenuPanel = "profile" | "settings" | "preferences" | "notific
 export interface AccountMenuProfile {
   name: string;
   email: string;
+  avatarSrc?: string;
 }
 
 interface AccountMenuProps {
@@ -66,6 +67,7 @@ export function AccountMenu({
         data-testid={`${testPrefix}-trigger`}
       >
         <Avatar aria-hidden="true" data-testid={`${testPrefix}-profile-avatar`}>
+          {profile.avatarSrc ? <AvatarImage src={profile.avatarSrc} alt="" /> : null}
           <AvatarFallback>{getNameInitials(profile.name)}</AvatarFallback>
         </Avatar>
         {compact ? null : (
@@ -86,6 +88,7 @@ export function AccountMenu({
               data-testid={`${testPrefix}-summary`}
             >
               <Avatar aria-hidden="true" data-testid={`${testPrefix}-avatar`}>
+                {profile.avatarSrc ? <AvatarImage src={profile.avatarSrc} alt="" /> : null}
                 <AvatarFallback>{getNameInitials(profile.name)}</AvatarFallback>
               </Avatar>
               <span className="flex min-w-0 flex-col gap-0.5" data-testid={`${testPrefix}-identity`}>

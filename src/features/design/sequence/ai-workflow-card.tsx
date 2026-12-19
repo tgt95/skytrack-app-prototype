@@ -30,6 +30,7 @@ import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "skytrack-ui/c
 import type { AIWorkflowDroneAction, MissionAIWorkflow, StudioMission } from "@/domain/mission-model";
 import { uid } from "@/domain/mission-model";
 import type { AIModelCardModel } from "@/ui/components/ai-model-card";
+import { DEFAULT_ACCOUNT_NAME, getAccountAttributionLabel } from "@/shared/account-identity";
 import { AIWorkflowModelSelection } from "./ai-workflow-model-selection";
 import {
   hasSequenceDrag,
@@ -405,7 +406,7 @@ export function AIWorkflowCard({
                     </>
                   ) : (
                     <>
-                      <span>Uploaded by you</span>
+                      <span>{getAccountAttributionLabel(DEFAULT_ACCOUNT_NAME)}</span>
                       <Button size="sm" variant="ghost" onClick={() => setConfirmModelDeleteId(selectedModel.id)}>
                         <TrashIcon aria-hidden="true" /> Remove model
                       </Button>

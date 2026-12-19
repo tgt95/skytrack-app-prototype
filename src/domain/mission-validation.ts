@@ -1,7 +1,6 @@
 import {
   canonicalizeReconSettings,
   normalizeWindEnvironment,
-  vehicleSpecOf,
   type AvoidZone,
   type CameraActionKind,
   type MissionArea,
@@ -16,10 +15,11 @@ import { normalizeMissionRoutes } from "./mission-sequence";
 import { actionCount, isValidGeoOrigin } from "./geo-math";
 import { generateAreaScan, isValidRing } from "./area-scan";
 import { validateZoneRules } from "./mission-zone-validation";
+import { validateMissionDroneAssignments } from "./mission-drone-validation";
 
 export function validateMission(mission: StudioMission): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
-  const spec = vehicleSpecOf(mission.vehicle);
+  const normalized = normalizeMissionRoutes(mission);
   if (mission.waypoints.length === 0) {
     issues.push({
       id: "empty",
@@ -60,33 +60,7 @@ export function validateMission(mission: StudioMission): ValidationIssue[] {
       message: "Route has no camera / LiDAR action. Add a Photo or scan action to a waypoint.",
     });
   }
-  for (const wp of mission.waypoints) {
-    for (const action of wp.actions) {
-      if (spec && (action.kind === "video-start" || action.kind === "video-stop") && !spec.supportsVideo) {
-        issues.push({
-          id: `compat-${action.id}`,
-          level: "warning",
-          message: `“${action.label}” (waypoint ${wp.seq}) may not run on ${spec.label}: no video support.`,
-          target: { kind: "waypoint", id: wp.id },
-        });
-      }
-      if (spec && action.kind === "lidar-scan" && !spec.supportsLidar) {
-        issues.push({
-          id: `compat-${action.id}`,
-          level: "warning",
-          message: `“${action.label}” (waypoint ${wp.seq}) may not run on ${spec.label}: no LiDAR.`,
-          target: { kind: "waypoint", id: wp.id },
-        });
-      }
-    }
-  }
-  if (!spec && mission.droneId && actionCount(mission) > 0) {
-    issues.push({
-      id: "managed-drone-compat-unverified",
-      level: "warning",
-      message: `Hardware compatibility for ${mission.vehicle} has not been verified; the stored component list is descriptive only.`,
-    });
-  }
+  issues.push(...validateMissionDroneAssignments(normalized));
   return issues;
 }
 
@@ -292,6 +266,17 @@ function isSnapshotMission(value: unknown): value is StudioMission {
   if (value.windEnvironment !== undefined && !isWindEnvironment(value.windEnvironment)) return false;
   if (value.droneId !== undefined && (typeof value.droneId !== "string" || value.droneId.length > 128)) return false;
   if (value.worldId !== undefined && (typeof value.worldId !== "string" || value.worldId.length > 128)) return false;
+  if (
+    value.worldHome !== undefined &&
+    (!isRecord(value.worldHome) ||
+      typeof value.worldHome.worldId !== "string" ||
+      value.worldHome.worldId.trim().length === 0 ||
+      value.worldHome.worldId.length > 128 ||
+      !Number.isInteger(value.worldHome.revision) ||
+      (value.worldHome.revision as number) < 1 ||
+      !isFiniteNumber(value.worldHome.groundElevationM))
+  )
+    return false;
   if (value.routes !== undefined && (!Array.isArray(value.routes) || !value.routes.every(isRoute))) return false;
   if (
     value.sequenceOrder !== undefined &&

@@ -69,6 +69,7 @@ const LAYER_RULES: readonly LayerRule[] = [
     exact: ["ms-vehicle"],
     prefix: [
       "ms-home-",
+      "ms-land-",
       "ms-grid-",
       "ms-world-terrain-",
       "ms-world-map-building-",

@@ -67,7 +67,7 @@ export interface ScenePickCallbacks {
   onPickWaypoint: (id: string) => void;
   onPickZone: (kind: "area" | "avoid", id: string) => void;
   onClearSelection: () => void;
-  onScenePoint: (p: { x: number; y: number }) => void;
+  onScenePoint: (p: { x: number; y: number; z?: number }) => void;
   onDraftHover: (p: { x: number; y: number } | null, nearStart: boolean) => void;
   onClosePending: () => void;
   onInsertWaypoint: (beforeIndex: number, point: { x: number; y: number }, z: number) => void;

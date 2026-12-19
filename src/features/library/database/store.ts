@@ -36,6 +36,8 @@ export interface LibMission {
   world?: string;
   worldType?: "2D" | "3D";
   worldId?: string;
+  /** New wizard missions with a selected 3D World need their first Home sync. */
+  worldHomePending?: boolean;
   vehicle?: string;
   droneId?: string;
   /** Saved with the mission so reopening restores its map presentation. */
@@ -62,6 +64,22 @@ export interface LibTemplate {
   title: string;
   desc: string;
   byline: string;
+  thumbnail: string;
+  details?: LibTemplateDetails;
+}
+
+export interface LibTemplateDetails {
+  cloneCount: number;
+  world: string;
+  vehicle: string;
+  payload: string;
+  waypointCount: number;
+  lastUpdated: string;
+  author: string;
+  versionUpdateSummary: string;
+  highlights: string[];
+  missionParameters: Array<{ label: string; value: string }>;
+  criticalNotes: string[];
 }
 
 export const DB_KEY = STORAGE_KEYS.libraryDatabase;
@@ -99,6 +117,7 @@ function isMissionFields(value: unknown): value is Record<string, unknown> {
         Object.values(m.sharedRoles).every((role) => role === "view-only" || role === "editor"))) &&
     (m.world === undefined || typeof m.world === "string") &&
     (m.worldType === undefined || m.worldType === "2D" || m.worldType === "3D") &&
+    (m.worldHomePending === undefined || typeof m.worldHomePending === "boolean") &&
     (m.vehicle === undefined || typeof m.vehicle === "string") &&
     (m.droneId === undefined || (typeof m.droneId === "string" && m.droneId.length <= 128)) &&
     (m.worldId === undefined || (typeof m.worldId === "string" && m.worldId.length <= 128)) &&
@@ -203,6 +222,16 @@ function normalizeProjects(projects: LibProject[]): LibProject[] {
       const snapshotWorldId = typeof snapshot?.worldId === "string" ? snapshot.worldId : undefined;
       const snapshotVehicle = typeof snapshot?.vehicle === "string" ? snapshot.vehicle : undefined;
       const snapshotDroneId = typeof snapshot?.droneId === "string" ? snapshot.droneId : undefined;
+      const snapshotFleet = Array.isArray(snapshot?.drones) ? snapshot.drones : null;
+      const snapshotPrimary = snapshotFleet?.[0];
+      const primaryName =
+        snapshotPrimary && typeof snapshotPrimary === "object" && typeof (snapshotPrimary as Record<string, unknown>).name === "string"
+          ? ((snapshotPrimary as Record<string, unknown>).name as string)
+          : undefined;
+      const primaryProfileId =
+        snapshotPrimary && typeof snapshotPrimary === "object" && typeof (snapshotPrimary as Record<string, unknown>).profileId === "string"
+          ? ((snapshotPrimary as Record<string, unknown>).profileId as string)
+          : undefined;
       const sharedWith = (mission.sharedWith ?? (seeded ? SAMPLE_SHARED_USERS : [])).reduce<string[]>(
         (emails, email) => {
           const normalized = email.trim().toLocaleLowerCase();
@@ -230,8 +259,8 @@ function normalizeProjects(projects: LibProject[]): LibProject[] {
         worldType: mission.worldType ?? snapshotWorldType ?? seeded?.worldType,
         world: mission.world ?? snapshotWorld ?? seeded?.world,
         worldId: mission.worldId ?? snapshotWorldId,
-        vehicle: mission.vehicle ?? snapshotVehicle ?? seeded?.vehicle,
-        droneId: mission.droneId ?? snapshotDroneId,
+        vehicle: primaryName ?? mission.vehicle ?? snapshotVehicle ?? seeded?.vehicle,
+        droneId: snapshotFleet ? primaryProfileId : (mission.droneId ?? snapshotDroneId),
       };
     }),
   }));
@@ -318,6 +347,7 @@ export function saveMissionSnapshot(
       return {
         ...mission,
         ...metadata,
+        worldHomePending: undefined,
         missionData,
         updatedAt: new Date().toISOString(),
       };

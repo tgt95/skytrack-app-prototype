@@ -118,6 +118,7 @@ function isProfile(value: unknown): value is WorkspaceDroneProfile {
     typeof profile.id === "string" &&
     typeof profile.workspaceId === "string" &&
     (profile.ownerName === undefined || typeof profile.ownerName === "string") &&
+    (profile.ownerAvatar === undefined || typeof profile.ownerAvatar === "string") &&
     typeof profile.name === "string" &&
     (profile.appearanceMode === undefined ||
       (DRONE_APPEARANCE_MODES as readonly string[]).includes(profile.appearanceMode)) &&
@@ -276,6 +277,7 @@ function mergeSeedDroneSeeds(profiles: WorkspaceDroneProfile[]): WorkspaceDroneP
     return {
       ...profile,
       ...(seed.ownerName && !profile.ownerName ? { ownerName: seed.ownerName } : {}),
+      ...(seed.ownerAvatar && !profile.ownerAvatar ? { ownerAvatar: seed.ownerAvatar } : {}),
       ...(seed.thumbnailDataUrl && !profile.thumbnailDataUrl ? { thumbnailDataUrl: seed.thumbnailDataUrl } : {}),
       ...(seed.cameraProfiles?.length &&
       (normalizeCameraProfiles(profile.cameraProfiles).length === 0 ||

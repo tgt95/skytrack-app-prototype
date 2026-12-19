@@ -265,7 +265,7 @@ export function useWorkspaceResources({
       })
     )
       return false;
-    onAnnounce("AI model added to Uploaded by you.");
+    onAnnounce("AI model imported.");
     return true;
   };
 

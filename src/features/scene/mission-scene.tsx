@@ -37,6 +37,7 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
     simulationRunning = false,
     clockRef,
     previewPositionRef,
+    previewFleetPositionsRef,
     previewCaptureRef,
     plan,
     reducedMotion,
@@ -89,7 +90,7 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
   toolRef.current = tool;
   const handleHomeCursorMove = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
     const marker = homeCursorRef.current;
-    if (!marker || toolRef.current !== "home") return;
+    if (!marker || (toolRef.current !== "home" && toolRef.current !== "land")) return;
     const bounds = event.currentTarget.getBoundingClientRect();
     marker.style.left = `${event.clientX - bounds.left}px`;
     marker.style.top = `${event.clientY - bounds.top}px`;
@@ -110,6 +111,7 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
   simulationRunningRef.current = simulationRunning;
   const followDroneYawRef = useRef(false);
   const followDroneYawStartRef = useRef(false);
+  const followDroneIdRef = useRef<string | null>(null);
   const followDroneYawListenersRef = useRef(new Set<(enabled: boolean) => void>());
   const handleFollowDroneYawChange = useCallback((enabled: boolean) => {
     followDroneYawRef.current = enabled;
@@ -394,7 +396,7 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
 
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   useEffect(() => {
-    if (tool === "home" && status === "ready") {
+    if ((tool === "home" || tool === "land") && status === "ready") {
       if (viewerRef.current && !viewerRef.current.isDestroyed()) {
         viewerRef.current.canvas.style.cursor = "none";
       }
@@ -448,6 +450,12 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
     if (!viewer || !Cesium || viewer.isDestroyed() || status !== "ready") return;
     viewer.resolutionScale = mapRenderResolutionScale(readMissionDesignPreferences().mapRenderQuality);
     viewer.scene.requestRender();
+    const syncResolutionScale = () => {
+      if (viewer.isDestroyed()) return;
+      viewer.resolutionScale = mapRenderResolutionScale(readMissionDesignPreferences().mapRenderQuality);
+      viewer.scene.requestRender();
+    };
+    window.addEventListener("resize", syncResolutionScale);
     const controller = viewer.scene.screenSpaceCameraController;
     const priorZoomEnabled = controller.enableZoom;
     controller.enableZoom = false;
@@ -478,6 +486,7 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
       passive: false,
     });
     return () => {
+      window.removeEventListener("resize", syncResolutionScale);
       viewer.canvas.removeEventListener("wheel", handleWheel, true);
       if (!viewer.isDestroyed()) controller.enableZoom = priorZoomEnabled;
     };
@@ -519,6 +528,7 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
       planRef,
       followDroneYawRef,
       followDroneYawStartRef,
+      followDroneIdRef,
       followDroneYawListenersRef,
       reducedRef,
       clockRef,
@@ -545,6 +555,7 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
         simulationRunningRef,
         followDroneYawRef,
         followDroneYawStartRef,
+        followDroneIdRef,
         onManualCameraControl: () => handleFollowDroneYawChange(false),
         planRef,
         reducedRef,
@@ -558,6 +569,7 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
         settleRef,
         previewCaptureRef,
         previewPositionRef,
+        previewFleetPositionsRef,
         clockRef,
         editControlsRef,
         editState: {
@@ -613,6 +625,7 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
             navigationInstructionsInitiallyVisible: false,
             requestRenderMode: true,
             maximumRenderTimeChange: Number.POSITIVE_INFINITY,
+            useBrowserRecommendedResolution: false,
             msaaSamples: 4,
             contextOptions: { webgl: { alpha: true } },
             showRenderLoopErrors: false,
@@ -646,7 +659,16 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
     settleRef.current = 90;
     if (hostRef.current) hostRef.current.dataset.entities = String(viewer.entities.values.length);
     revalidateWaypointGroundGuideRef.current(mission);
-  }, [mission, selection, simActive, status, showAreaSurface, worldModelScene.active, preferencesRevision]);
+  }, [
+    mission,
+    selection,
+    simActive,
+    status,
+    showAreaSurface,
+    worldModelScene.active,
+    worldModelScene.loading,
+    preferencesRevision,
+  ]);
 
   /* Draft cursor/ruler changes refresh only draft-owned entities. */
   useEffect(() => {

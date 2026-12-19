@@ -1,67 +1,217 @@
-import { getMissionEnd, getMissionLandingPoint, getMissionStart } from "@/domain/mission-model";
-import { enuToLngLat } from "./mission-scene-helpers";
+import {
+  getMissionEnd,
+  getMissionHomeDepartures,
+  getMissionHomeReturns,
+  getMissionLandingPoint,
+  getMissionStart,
+  groupMissionDroneHomes,
+  groupMissionDroneLands,
+} from "@/domain/mission-model";
+import { enuToLngLat, missionDroneIdentityColor } from "./mission-scene-helpers";
 import type { CommittedEntityContext } from "./committed-entity-context";
 import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-elevation";
 
-/** Add the Home point and its departure/return connectors. */
+/** Add Home point(s) and departure/return connectors. */
 export function addHomeConnectorEntities({ viewer, Cesium, mission, origin, cssColor }: CommittedEntityContext): void {
   const home = mission.spawn;
   const landing = getMissionLandingPoint(mission) ?? home;
-  const homeGeo = enuToLngLat(home.x, home.y, origin);
-  const homeElevation = missionGroundElevation(viewer, Cesium, mission, origin, home);
+  const drones = mission.drones ?? [];
+  const isMultiDrone = drones.length > 1;
   const landingGeo = enuToLngLat(landing.x, landing.y, origin);
   const renderedHeight = (point: { x: number; y: number; z: number }) =>
     missionRenderedHeight(viewer, Cesium, mission, origin, point);
-  viewer.entities.add({
-    id: "ms-home-point",
-    name: "Drone Home point",
-    position: Cesium.Cartesian3.fromDegrees(homeGeo.lng, homeGeo.lat, homeElevation + 0.8),
-    point: {
-      pixelSize: 18,
-      color: cssColor("--primary", 1),
-      outlineColor: Cesium.Color.WHITE,
-      outlineWidth: 3,
-      disableDepthTestDistance: Number.POSITIVE_INFINITY,
-    },
-    label: {
-      text: "HOME",
-      font: "700 11px sans-serif",
-      fillColor: Cesium.Color.WHITE,
-      showBackground: true,
-      backgroundColor: cssColor("--primary", 0.9),
-      backgroundPadding: new Cesium.Cartesian2(7, 4),
-      pixelOffset: new Cesium.Cartesian2(0, -25),
-      disableDepthTestDistance: Number.POSITIVE_INFINITY,
-    },
-  });
-  const homeGround = { x: home.x, y: home.y, z: 0.8 };
-  const landingGround = { x: landing.x, y: landing.y, z: 0.8 };
-  const homeLaunch = {
-    x: home.x,
-    y: home.y,
-    z: Math.max(0.8, mission.takeoffAltM),
-  };
-  const missionStart = getMissionStart(mission);
-  const departurePoints = [homeGround, homeLaunch, missionStart].flatMap((point) => {
+
+  const addHomeMarker = (
+    id: string,
+    point: { x: number; y: number },
+    labelText: string,
+    color: import("cesium").Color,
+    entityName = labelText,
+  ) => {
     const geo = enuToLngLat(point.x, point.y, origin);
-    return [geo.lng, geo.lat, renderedHeight(point)];
-  });
-  viewer.entities.add({
-    id: "ms-home-departure",
-    name: "Home to mission start",
-    polyline: {
-      positions: Cesium.Cartesian3.fromDegreesArrayHeights(departurePoints),
-      width: 2.5,
-      material: new Cesium.PolylineDashMaterialProperty({
-        color: cssColor("--primary", 0.72),
-        dashLength: 12,
-      }),
-      arcType: Cesium.ArcType.NONE,
-    },
-  });
+    const elevation = missionGroundElevation(viewer, Cesium, mission, origin, point);
+    viewer.entities.add({
+      id,
+      name: entityName,
+      position: Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, elevation),
+      point: {
+        pixelSize: isMultiDrone ? 15 : 18,
+        color,
+        outlineColor: Cesium.Color.WHITE,
+        outlineWidth: 3,
+        disableDepthTestDistance: Number.POSITIVE_INFINITY,
+      },
+      label: {
+        text: labelText,
+        font: "700 11px sans-serif",
+        fillColor: Cesium.Color.WHITE,
+        showBackground: true,
+        backgroundColor: color.withAlpha(0.92),
+        backgroundPadding: new Cesium.Cartesian2(7, 4),
+        pixelOffset: new Cesium.Cartesian2(0, -25),
+        disableDepthTestDistance: Number.POSITIVE_INFINITY,
+      },
+    });
+  };
+
+  const homeGroups = groupMissionDroneHomes(mission);
+  if (isMultiDrone) {
+    homeGroups.forEach((group) => {
+      const firstDrone = group.drones[0];
+      const usePrimaryColor = group.drones.length === drones.length || group.includesPrimary;
+      const color =
+        group.drones.length > 1 && group.drones.length === drones.length
+          ? cssColor("--primary", 1)
+          : (firstDrone && missionDroneIdentityColor(Cesium, mission, firstDrone.id, 1)) ||
+            (usePrimaryColor ? cssColor("--primary", 1) : cssColor("--primary", 1));
+      const markerId = group.includesPrimary ? "ms-home-point" : `ms-home-point-${firstDrone?.id ?? group.key}`;
+      addHomeMarker(markerId, group.point, group.label, color, group.description);
+    });
+  } else {
+    addHomeMarker("ms-home-point", home, "HOME", cssColor("--primary", 1), "Drone Home point");
+  }
+
+  const departures = getMissionHomeDepartures(mission);
+  if (departures.length > 1 || (isMultiDrone && departures.length > 0)) {
+    departures.forEach((departure) => {
+      const depGround = { x: departure.home.x, y: departure.home.y, z: 0 };
+      const depLaunch = {
+        x: departure.home.x,
+        y: departure.home.y,
+        z: Math.max(0.8, mission.takeoffAltM),
+      };
+      const departurePoints = [depGround, depLaunch, departure.start].flatMap((point) => {
+        const geo = enuToLngLat(point.x, point.y, origin);
+        return [geo.lng, geo.lat, renderedHeight(point)];
+      });
+      const departureColor =
+        missionDroneIdentityColor(Cesium, mission, departure.droneId, 0.88) ?? cssColor("--primary", 0.72);
+      viewer.entities.add({
+        id: `ms-home-departure-${departure.droneId}`,
+        name: `${departure.droneName} Home to mission start`,
+        polyline: {
+          positions: Cesium.Cartesian3.fromDegreesArrayHeights(departurePoints),
+          width: 2.5,
+          material: new Cesium.PolylineDashMaterialProperty({
+            color: departureColor,
+            dashLength: 12,
+          }),
+          arcType: Cesium.ArcType.NONE,
+        },
+      });
+    });
+  } else {
+    const singleDeparture = departures[0];
+    const depHome = singleDeparture?.home ?? home;
+    const homeGround = { x: depHome.x, y: depHome.y, z: 0 };
+    const homeLaunch = {
+      x: depHome.x,
+      y: depHome.y,
+      z: Math.max(0.8, mission.takeoffAltM),
+    };
+    const missionStart = singleDeparture?.start ?? getMissionStart(mission);
+    const departurePoints = [homeGround, homeLaunch, missionStart].flatMap((point) => {
+      const geo = enuToLngLat(point.x, point.y, origin);
+      return [geo.lng, geo.lat, renderedHeight(point)];
+    });
+    const departureColor =
+      (singleDeparture && missionDroneIdentityColor(Cesium, mission, singleDeparture.droneId, 0.82)) ||
+      cssColor("--primary", 0.72);
+    viewer.entities.add({
+      id: "ms-home-departure",
+      name: "Home to mission start",
+      polyline: {
+        positions: Cesium.Cartesian3.fromDegreesArrayHeights(departurePoints),
+        width: 2.5,
+        material: new Cesium.PolylineDashMaterialProperty({
+          color: departureColor,
+          dashLength: 12,
+        }),
+        arcType: Cesium.ArcType.NONE,
+      },
+    });
+  }
+  const addLandMarker = (
+    id: string,
+    point: { x: number; y: number },
+    labelText: string,
+    color: import("cesium").Color,
+    entityName = labelText,
+  ) => {
+    const geo = enuToLngLat(point.x, point.y, origin);
+    const elevation = missionGroundElevation(viewer, Cesium, mission, origin, point);
+    viewer.entities.add({
+      id,
+      name: entityName,
+      position: Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, elevation),
+      point: {
+        pixelSize: isMultiDrone ? 14 : 16,
+        color,
+        outlineColor: Cesium.Color.WHITE,
+        outlineWidth: 3,
+        disableDepthTestDistance: Number.POSITIVE_INFINITY,
+      },
+      label: {
+        text: labelText,
+        font: "700 10px sans-serif",
+        fillColor: Cesium.Color.WHITE,
+        showBackground: true,
+        backgroundColor: color.withAlpha(0.92),
+        backgroundPadding: new Cesium.Cartesian2(6, 3),
+        pixelOffset: new Cesium.Cartesian2(0, -23),
+        disableDepthTestDistance: Number.POSITIVE_INFINITY,
+      },
+    });
+  };
+
+  const landGroups = groupMissionDroneLands(mission);
+  if (landGroups.length > 0) {
+    landGroups.forEach((group) => {
+      const firstDrone = group.drones[0];
+      const color =
+        group.drones.length > 1 && group.drones.length === drones.length
+          ? cssColor("--success", 1)
+          : !isMultiDrone
+            ? cssColor("--success", 1)
+            : (firstDrone && missionDroneIdentityColor(Cesium, mission, firstDrone.id, 1)) || cssColor("--success", 1);
+      const markerId = group.includesPrimary ? "ms-home-safe-landing" : `ms-land-point-${firstDrone?.id ?? group.key}`;
+      addLandMarker(markerId, group.point, group.label, color, group.description);
+    });
+  }
+
   const lastMissionPoint = getMissionEnd(mission);
-  if (mission.returnHomeOnEnd && lastMissionPoint) {
-    if (landing.x !== home.x || landing.y !== home.y) {
+  const returns = getMissionHomeReturns(mission);
+  const shouldRenderReturn = (hasCustomLand: boolean) => mission.returnHomeOnEnd || hasCustomLand;
+  if (returns.length > 1 || (isMultiDrone && returns.length > 0)) {
+    returns.forEach((ret) => {
+      if (!shouldRenderReturn(ret.hasCustomLand)) return;
+      const returnPoints = [
+        ret.end,
+        { x: ret.landing.x, y: ret.landing.y, z: ret.end.z },
+        { x: ret.landing.x, y: ret.landing.y, z: 0 },
+      ].flatMap((point) => {
+        const geo = enuToLngLat(point.x, point.y, origin);
+        return [geo.lng, geo.lat, renderedHeight(point)];
+      });
+      const returnColor =
+        missionDroneIdentityColor(Cesium, mission, ret.droneId, 0.78) ??
+        cssColor(ret.hasCustomLand ? "--success" : "--primary", 0.72);
+      viewer.entities.add({
+        id: `ms-home-return-${ret.droneId}`,
+        name: ret.hasCustomLand ? `${ret.droneName} return to Land point` : `${ret.droneName} return to Home`,
+        polyline: {
+          positions: Cesium.Cartesian3.fromDegreesArrayHeights(returnPoints),
+          width: 2.5,
+          material: new Cesium.PolylineDashMaterialProperty({
+            color: returnColor,
+            dashLength: 12,
+          }),
+          arcType: Cesium.ArcType.NONE,
+        },
+      });
+    });
+  } else if (lastMissionPoint && (mission.returnHomeOnEnd || landGroups.length > 0)) {
+    if (landGroups.length === 0 && (landing.x !== home.x || landing.y !== home.y)) {
       viewer.entities.add({
         id: "ms-home-safe-landing",
         name: "Safe return landing point",
@@ -89,22 +239,26 @@ export function addHomeConnectorEntities({ viewer, Cesium, mission, origin, cssC
         },
       });
     }
+    const returnLanding = returns[0]?.landing ?? landing;
     const homeReturn = [
       { x: lastMissionPoint.x, y: lastMissionPoint.y, z: lastMissionPoint.z },
-      { x: landing.x, y: landing.y, z: lastMissionPoint.z },
-      landingGround,
+      { x: returnLanding.x, y: returnLanding.y, z: lastMissionPoint.z },
+      { x: returnLanding.x, y: returnLanding.y, z: 0 },
     ].flatMap((point) => {
       const geo = enuToLngLat(point.x, point.y, origin);
       return [geo.lng, geo.lat, renderedHeight(point)];
     });
     viewer.entities.add({
       id: "ms-home-return",
-      name: landing.x !== home.x || landing.y !== home.y ? "Mission end to safe landing point" : "Mission end to Home",
+      name:
+        returnLanding.x !== home.x || returnLanding.y !== home.y
+          ? "Mission end to landing point"
+          : "Mission end to Home",
       polyline: {
         positions: Cesium.Cartesian3.fromDegreesArrayHeights(homeReturn),
         width: 2.5,
         material: new Cesium.PolylineDashMaterialProperty({
-          color: cssColor("--primary", 0.72),
+          color: cssColor(returns[0]?.hasCustomLand ? "--success" : "--primary", 0.72),
           dashLength: 12,
         }),
         arcType: Cesium.ArcType.NONE,

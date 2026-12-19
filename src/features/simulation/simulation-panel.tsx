@@ -6,13 +6,18 @@ import {
   ArrowCounterClockwiseIcon,
   CaretDownIcon,
   CaretUpIcon,
+  CheckCircleIcon,
   GearIcon,
+  InfoIcon,
   PauseIcon,
   PlayIcon,
   QuestionIcon,
   StopIcon,
+  WarningCircleIcon,
+  WarningIcon,
 } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "skytrack-ui/alert";
 import { Empty, EmptyDescription, EmptyTitle } from "skytrack-ui/empty";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "skytrack-ui/tabs";
 import { Switch, SwitchThumb } from "skytrack-ui/switch";
@@ -28,9 +33,9 @@ import {
   type SimEventItem,
   type SimLogLine,
   type SimPlan,
+  type SimDroneTelemetry,
   type SimSettings,
   type SimStatus,
-  type Telemetry,
 } from "./simulation";
 
 export interface SimulationPanelProps {
@@ -41,7 +46,7 @@ export interface SimulationPanelProps {
   onWindVisualizationChange: (mode: WindVisualizationMode) => void;
   plan: SimPlan | null;
   gateReason: string | null;
-  telemetry: Telemetry | null;
+  telemetry: SimDroneTelemetry[];
   status: SimStatus;
   simT: number;
   totalT: number;
@@ -104,6 +109,8 @@ export default function SimulationPanel(props: SimulationPanelProps) {
   const [windSettingsOpen, setWindSettingsOpen] = useState(false);
   const activeTab = showConsole ? tab : tab === "console" ? "details" : tab;
   const windEnvironment = windEnvironmentOf(mission);
+  const failedDroneNames = telemetry.filter((drone) => drone.status === "failed").map((drone) => drone.droneName);
+  const hasDroneFailures = failedDroneNames.length > 0;
 
   // Source parity: completed/failed runs auto-restart after a short
   // countdown unless the operator cancels. The countdown text lives inside
@@ -161,15 +168,19 @@ export default function SimulationPanel(props: SimulationPanelProps) {
   return (
     <div className="ms-inspector flex h-full min-h-0 flex-col gap-0 overflow-hidden" data-testid="ms-sim-panel">
       {!plan ? (
-        <section
-          className="ms-card border border-border rounded-(--radius) bg-background p-3 flex flex-col gap-2"
-          role="status"
-        >
-          <div className="text-sm font-semibold">Simulation locked</div>
-          <p className="ms-hint m-0 text-xs text-muted-foreground">{gateReason ?? "Add mission logic first."}</p>
-        </section>
+        <Alert variant="info" role="status">
+          <InfoIcon className="size-5 shrink-0" aria-hidden="true" />
+          <div className="grid min-w-0 flex-1 gap-1">
+            <AlertTitle>Simulation locked</AlertTitle>
+            <AlertDescription>{gateReason ?? "Add mission logic first."}</AlertDescription>
+          </div>
+        </Alert>
       ) : (
-        <Tabs className="flex min-h-0 flex-1 flex-col gap-0" value={activeTab} onValueChange={(v: unknown) => onTabChange(String(v))}>
+        <Tabs
+          className="flex min-h-0 flex-1 flex-col gap-0"
+          value={activeTab}
+          onValueChange={(v: unknown) => onTabChange(String(v))}
+        >
           <div className="ms-pane-head sticky top-0 bg-card z-2 in-[.ms-inspector]:bg-card">
             <div className="ms-pane-tabs flex items-center justify-between gap-2 py-3 px-4 min-h-16 border-b border-border">
               <TabsList variant="filled" aria-label="Simulation views">
@@ -213,6 +224,10 @@ export default function SimulationPanel(props: SimulationPanelProps) {
                   <SimulationSettingsForm
                     settings={settings}
                     maxSeq={mission.waypoints.length}
+                    droneChoices={(plan.dronePlans ?? []).map((dronePlan) => ({
+                      id: dronePlan.droneId,
+                      name: dronePlan.droneName,
+                    }))}
                     onChange={onSettingsChange}
                   />
                   <InspectorField label="Wind environment" labelId="ms-wind-enabled-label">
@@ -279,19 +294,22 @@ export default function SimulationPanel(props: SimulationPanelProps) {
                 </Empty>
               </div>
             ) : (
-              <ol className=" [list-style:none] m-0 p-3 flex flex-col gap-1" aria-label="Simulation events">
+              <ol
+                className="[list-style:none] m-4 flex flex-col gap-0 overflow-y-auto border border-border rounded-(--radius) bg-card-nested"
+                aria-label="Simulation events"
+              >
                 {fired.map((ev, i) => (
                   <li key={`${ev.t}-${i}`}>
                     <button
                       type="button"
-                      className=" w-full flex gap-2 items-baseline text-left text-sm bg-background text-foreground border border-border rounded-(--radius) py-1.5 px-2 cursor-pointer [&:hover]:bg-(--accent) focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-1"
+                      className=" w-full flex gap-2 items-baseline text-left px-3 py-2 border-b border-border cursor-pointer [&:hover]:bg-accent focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-1"
                       onClick={() => onSelectEvent(ev)}
                       aria-label={`Focus ${formatMeasurementText(ev.label, unitSystem)}`}
                     >
-                      <span className="ms-event-t flex-[0_0_auto] [font-variant-numeric:tabular-nums] text-muted-foreground">
+                      <span className="flex-[0.30_0.70] [font-variant-numeric:tabular-nums] text-muted-foreground">
                         {ev.t.toFixed(1)}s
                       </span>
-                      <span>{formatMeasurementText(ev.label, unitSystem)}</span>
+                      <span className="flex-1">{formatMeasurementText(ev.label, unitSystem)}</span>
                     </button>
                   </li>
                 ))}
@@ -327,60 +345,78 @@ export default function SimulationPanel(props: SimulationPanelProps) {
       )}
 
       {plan && gateReason ? (
-        <p className="ms-hint m-0 text-xs text-muted-foreground leading-[1.5]" role="status">
-          {gateReason}
-        </p>
+        <Alert variant="info" role="status">
+          <InfoIcon className="size-5 shrink-0" aria-hidden="true" />
+          <div className="grid min-w-0 flex-1 gap-1">
+            <AlertDescription>{gateReason}</AlertDescription>
+          </div>
+        </Alert>
       ) : null}
 
       {status === "completed" ? (
-        <p
-          className="ms-issue m-0 text-xs leading-[1.5] border border-border rounded-(--radius) py-1.5 px-2 bg-card [&.is-error]:border-(--destructive) [&.is-error]:text-(--destructive) [&.is-warning]:border-(--border) [&.is-warning]:text-muted-foreground [&.is-ok]:border-(--primary) is-ok"
-          role="status"
-        >
-          Mission run completed. Restart to replay.{" "}
-          {autoRestartIn !== null ? (
-            <>
-              Restart simulation in {autoRestartIn} seconds.{" "}
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => setAutoRestartIn(null)}
-                aria-label="Cancel automatic restart"
-              >
-                Cancel
-              </Button>
-            </>
-          ) : null}
-        </p>
+        <Alert variant={hasDroneFailures ? "warning" : "success"} role="status">
+          {hasDroneFailures ? (
+            <WarningIcon className="size-5 shrink-0" aria-hidden="true" />
+          ) : (
+            <CheckCircleIcon className="size-5 shrink-0" aria-hidden="true" />
+          )}
+          <div className="grid min-w-0 flex-1 gap-1">
+            <AlertTitle>
+              {hasDroneFailures
+                ? `Mission run completed with failures on ${failedDroneNames.join(", ")}`
+                : "Mission run completed"}
+            </AlertTitle>
+            <AlertDescription>
+              Restart to replay.
+              {autoRestartIn !== null ? ` Restart simulation in ${autoRestartIn} seconds.` : null}
+            </AlertDescription>
+            {autoRestartIn !== null ? (
+              <AlertAction className="ml-0 mt-2 self-start">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setAutoRestartIn(null)}
+                  aria-label="Cancel automatic restart"
+                >
+                  Cancel
+                </Button>
+              </AlertAction>
+            ) : null}
+          </div>
+        </Alert>
       ) : null}
       {status === "failed" ? (
-        <p
-          className="ms-issue m-0 text-xs leading-[1.5] border border-border rounded-(--radius) py-1.5 px-2 bg-card [&.is-error]:border-(--destructive) [&.is-error]:text-(--destructive) [&.is-warning]:border-(--border) [&.is-warning]:text-muted-foreground [&.is-ok]:border-(--primary) is-error"
-          role="alert"
-        >
-          Run failed — design preserved. Adjust settings or Restart.{" "}
-          {autoRestartIn !== null ? (
-            <>
-              Restart simulation in {autoRestartIn} seconds.{" "}
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => setAutoRestartIn(null)}
-                aria-label="Cancel automatic restart"
-              >
-                Cancel
-              </Button>
-            </>
-          ) : null}
-        </p>
+        <Alert variant="destructive" role="alert">
+          <WarningCircleIcon className="size-5 shrink-0" aria-hidden="true" />
+          <div className="grid min-w-0 flex-1 gap-1">
+            <AlertTitle>Run failed</AlertTitle>
+            <AlertDescription>
+              Design preserved. Adjust settings or Restart.
+              {autoRestartIn !== null ? ` Restart simulation in ${autoRestartIn} seconds.` : null}
+            </AlertDescription>
+            {autoRestartIn !== null ? (
+              <AlertAction className="ml-0 mt-2 self-start">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setAutoRestartIn(null)}
+                  aria-label="Cancel automatic restart"
+                >
+                  Cancel
+                </Button>
+              </AlertAction>
+            ) : null}
+          </div>
+        </Alert>
       ) : null}
       {status === "aborted" ? (
-        <p
-          className="ms-issue m-0 text-xs leading-[1.5] border border-border rounded-(--radius) py-1.5 px-2 bg-card [&.is-error]:border-(--destructive) [&.is-error]:text-(--destructive) [&.is-warning]:border-(--border) [&.is-warning]:text-muted-foreground [&.is-ok]:border-(--primary) is-warning"
-          role="status"
-        >
-          Run aborted by operator — not completed. Restart to replay.
-        </p>
+        <Alert variant="warning" role="status">
+          <WarningIcon className="size-5 shrink-0" aria-hidden="true" />
+          <div className="grid min-w-0 flex-1 gap-1">
+            <AlertTitle>Run aborted by operator</AlertTitle>
+            <AlertDescription>Not completed. Restart to replay.</AlertDescription>
+          </div>
+        </Alert>
       ) : null}
 
       <div

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, type Dispatch, type SetStateAction } fr
 import { missionOrigin, type StudioMission } from "@/domain/mission-model";
 import type { MissionSceneHandle, SceneReadiness } from "@/features/scene/mission-scene";
 import type { SimApi } from "@/features/simulation/simulation";
+import type { PreviewDronePose } from "@/features/simulation/mission-preview-model";
 import type { Stage } from "./studio-map-overlays";
 
 interface UseStudioSceneSessionArgs {
@@ -30,6 +31,7 @@ export function useStudioSceneSession({
   const fittedMissionIdRef = useRef(mission.id);
   const fittedTerrainSourceRef = useRef<string | null>(null);
   const previewPositionRef = useRef<{ x: number; y: number; z: number } | null>(null);
+  const previewFleetPositionsRef = useRef<PreviewDronePose[]>([]);
   const previewCaptureRef = useRef<string | null>(null);
   const sceneReadinessRef = useRef<SceneReadiness>("loading");
   const onSceneReadinessChange = useCallback(
@@ -84,6 +86,7 @@ export function useStudioSceneSession({
   return {
     sceneRef,
     previewPositionRef,
+    previewFleetPositionsRef,
     previewCaptureRef,
     sceneReadinessRef,
     onSceneReadinessChange,

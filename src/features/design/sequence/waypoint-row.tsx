@@ -121,9 +121,9 @@ export function WaypointRow(props: {
   return (
     <li
       className={[
-        `${SEQUENCE_LIST_ITEM_CLASS} flex flex-wrap items-center gap-2 bg-card min-w-0 border-b border-border`,
-        selected ? "z-1 border-(--primary) bg-(--accent)" : "",
-        grabbed ? "border-(--primary) border-dashed" : "",
+        `${SEQUENCE_LIST_ITEM_CLASS} flex flex-wrap items-center gap-2 bg-card min-w-0 border-b border-border py-0.5`,
+        selected ? "z-1 border-primary bg-accent" : "",
+        grabbed ? "border-primary border-dashed" : "",
         dropPosition === "before" ? "[box-shadow:inset_0_0.125rem_0_var(--primary)]" : "",
         dropPosition === "after" ? "[box-shadow:inset_0_-0.125rem_0_var(--primary)]" : "",
         isLastSequenceRow ? "border-b-0" : "",
@@ -164,7 +164,7 @@ export function WaypointRow(props: {
           type="button"
           variant="ghost"
           size="icon-xs"
-          className={`flex-[0_0_auto] self-center inline-flex items-center justify-center w-5.5 h-8.5 text-sm border border-transparent rounded-(--radius) bg-transparent text-muted-foreground cursor-grab touch-none hover:bg-(--accent) hover:text-foreground focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-1${grabbed ? " text-(--primary) cursor-grabbing" : ""}`}
+          className={`flex-[0_0_auto] self-center inline-flex items-center justify-center w-5.5 h-8.5 text-sm border border-transparent rounded-(--radius) bg-transparent text-muted-foreground cursor-grab touch-none hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-1${grabbed ? " text-(--primary) cursor-grabbing" : ""}`}
           disabled={generated}
           draggable={!generated}
           aria-label={
@@ -192,7 +192,7 @@ export function WaypointRow(props: {
       </SkyTooltip>
       <button
         type="button"
-        className="flex-[0_0_auto] min-w-7.5 p-0 inline-flex items-center justify-center bg-transparent cursor-pointer focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-1"
+        className="flex-[0_0_auto] min-w-7.5 p-0 inline-flex items-center justify-center bg-transparent cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-1"
         aria-pressed={selected}
         aria-label={`Select waypoint ${wp.seq}`}
         onClick={() => onSelect(selected ? null : { kind: "waypoint", id: wp.id })}
@@ -200,7 +200,7 @@ export function WaypointRow(props: {
         <Badge
           count={wp.seq}
           status="default"
-          className="w-full"
+          className="w-full rounded-(--radius)"
           // className="h-7 min-w-7.5 rounded-(--radius) px-1 text-xs font-semibold normal-case tracking-normal text-muted-foreground"
         />
       </button>

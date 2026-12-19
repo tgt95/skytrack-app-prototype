@@ -3,8 +3,10 @@ import {
   enuToLngLat,
   MAX_AREA_DISTANCE_LABELS_PER_AREA,
   ROUTE_DISTANCE_LABEL_DETAIL_DISTANCE_M,
+  missionDroneForAssignment,
+  missionDroneIdentityColor,
 } from "./mission-scene-helpers";
-import { resolveDroneCameraProfile } from "@/shared/drone-camera";
+import { resolveMissionBlockCameraProfile } from "@/shared/drone-camera";
 import type { AreaEntityContext } from "./committed-entity-context";
 import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-elevation";
 import { readMissionDesignPreferences } from "@/shared/mission-design-preferences";
@@ -19,6 +21,7 @@ export function addAreaAndAvoidEntities({
   cssColor,
   selection,
   showAreaSurface,
+  worldModelActive = false,
 }: AreaEntityContext): void {
   const preferences = readMissionDesignPreferences();
   const renderedHeight = (point: { x: number; y: number; z: number }) =>
@@ -52,6 +55,11 @@ export function addAreaAndAvoidEntities({
             ? "--warning"
             : "--destructive";
     const selected = selection?.kind === kind && selection.id === id;
+    const assignedDroneId = kind === "area" ? mission.areas.find((area) => area.id === id)?.assignedDroneId : undefined;
+    const assignedDrone = kind === "area" ? missionDroneForAssignment(mission, assignedDroneId) : undefined;
+    const areaUnassigned =
+      kind === "area" && (assignedDroneId === null || (assignedDroneId !== undefined && !assignedDrone));
+    const identityColor = kind === "area" ? missionDroneIdentityColor(Cesium, mission, assignedDroneId, 1) : undefined;
     const height = Math.max(0, extrudeM ?? 0);
     // Footprints render at their saved base altitude (legacy 0 keeps the
     // previous 0.15 m mock-floor look). Avoid prisms extrude upward from
@@ -61,8 +69,66 @@ export function addAreaAndAvoidEntities({
     // when a polygon is committed, so mission surfaces use per-position heights.
     const followsGround = kind === "avoid" && zoneKind === "noLanding";
     const followsTerrain = followsGround || kind === "area";
-    const groundElevation = (point: { x: number; y: number }) =>
-      missionGroundElevation(viewer, Cesium, mission, origin, point);
+    const sampleWorldBatch = (points: { x: number; y: number }[]): (number | null)[] => {
+      if (!worldModelActive || !followsTerrain || !viewer.scene.sampleHeightSupported || points.length === 0) {
+        return points.map(() => null);
+      }
+      const primitives = viewer.scene.primitives as unknown as {
+        length?: number;
+        get?: (index: number) => { _msSurfaceRole?: string; show?: boolean; ready?: boolean } | undefined;
+      };
+      const primitiveCount = typeof primitives?.length === "number" ? primitives.length : 0;
+      let hasReadyWorldModel = false;
+      const hiddenPrimitives: Array<{ primitive: { show?: boolean }; prevShow: boolean }> = [];
+      for (let i = 0; i < primitiveCount; i += 1) {
+        const primitive = primitives.get?.(i);
+        if (!primitive) continue;
+        if (primitive._msSurfaceRole === "world") {
+          if (primitive.ready !== false) hasReadyWorldModel = true;
+        } else if (primitive.show !== false) {
+          hiddenPrimitives.push({ primitive, prevShow: primitive.show ?? true });
+        }
+      }
+      if (!hasReadyWorldModel) return points.map(() => null);
+      const prevGlobeShow = viewer.scene.globe?.show;
+      try {
+        // Temporarily hide all non-world primitives (Entity overlays, waypoints, scan lanes,
+        // drones) and the globe so sampleHeight can only intersect the 3D World GLB surface.
+        for (const entry of hiddenPrimitives) entry.primitive.show = false;
+        if (viewer.scene.globe) viewer.scene.globe.show = false;
+        return points.map((point) => {
+          const geo = enuToLngLat(point.x, point.y, origin);
+          try {
+            const sampled = viewer.scene.sampleHeight(Cesium.Cartographic.fromDegrees(geo.lng, geo.lat));
+            if (typeof sampled === "number" && Number.isFinite(sampled) && Math.abs(sampled) < 10000) {
+              return sampled;
+            }
+          } catch {
+            /* fallback to interpolation / missionGroundElevation */
+          }
+          return null;
+        });
+      } finally {
+        for (const entry of hiddenPrimitives) entry.primitive.show = entry.prevShow;
+        if (viewer.scene.globe && typeof prevGlobeShow === "boolean") viewer.scene.globe.show = prevGlobeShow;
+      }
+    };
+    const subdividedRing = (source: { x: number; y: number }[]) => {
+      if (!worldModelActive || !followsTerrain) return source;
+      const points: { x: number; y: number }[] = [];
+      for (let i = 0; i < source.length; i += 1) {
+        const a = source[i];
+        const b = source[(i + 1) % source.length];
+        if (!a || !b) continue;
+        const dist = Math.hypot(b.x - a.x, b.y - a.y);
+        const steps = Math.max(1, Math.min(12, Math.ceil(dist / 2)));
+        for (let s = 0; s < steps; s += 1) {
+          const t = s / steps;
+          points.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+        }
+      }
+      return points;
+    };
     const terrainCenter = ring.reduce(
       (center, point) => ({
         x: center.x + point.x / ring.length,
@@ -70,19 +136,70 @@ export function addAreaAndAvoidEntities({
       }),
       { x: 0, y: 0 },
     );
-    const terrainBase = groundElevation(terrainCenter);
+    const activeTerrainRing = followsTerrain ? subdividedRing(ring) : ring;
+    const batchSamples = followsTerrain
+      ? sampleWorldBatch([terrainCenter, ...activeTerrainRing])
+      : [sampleWorldBatch([terrainCenter])[0] ?? null];
+    const terrainBase = batchSamples[0] ?? missionGroundElevation(viewer, Cesium, mission, origin, terrainCenter);
     const volumeBase = terrainBase + base;
-    const surfaceOffset = followsGround ? 0.02 : base > 0 ? base : 0.15;
+    // In a 3D World GLB, draped Area/noLanding footprints always hug the surface below
+    // (small lift avoids z-fighting) instead of floating at flight/base altitude.
+    const surfaceOffset =
+      worldModelActive && followsTerrain
+        ? followsGround
+          ? 0.04
+          : 0.08
+        : followsGround
+          ? 0.02
+          : base > 0
+            ? base
+            : 0.15;
+    const sampledHeights = followsTerrain ? batchSamples.slice(1) : [];
+    const resolvedHeights = sampledHeights.map((value, index) => {
+      if (value !== null) return value;
+      if (worldModelActive && followsTerrain) {
+        const count = sampledHeights.length;
+        let prevIdx = -1;
+        let prevVal: number | null = null;
+        for (let step = 1; step < count; step += 1) {
+          const idx = (index - step + count) % count;
+          const candidate = sampledHeights[idx];
+          if (typeof candidate === "number") {
+            prevIdx = step;
+            prevVal = candidate;
+            break;
+          }
+        }
+        let nextIdx = -1;
+        let nextVal: number | null = null;
+        for (let step = 1; step < count; step += 1) {
+          const idx = (index + step) % count;
+          const candidate = sampledHeights[idx];
+          if (typeof candidate === "number") {
+            nextIdx = step;
+            nextVal = candidate;
+            break;
+          }
+        }
+        if (prevVal !== null && nextVal !== null && prevIdx > 0 && nextIdx > 0) {
+          return (prevVal * nextIdx + nextVal * prevIdx) / (prevIdx + nextIdx);
+        }
+        if (prevVal !== null) return prevVal;
+        if (nextVal !== null) return nextVal;
+      }
+      const point = activeTerrainRing[index];
+      return point ? missionGroundElevation(viewer, Cesium, mission, origin, point) : terrainBase;
+    });
     const terrainRingHeights = (offset: number, close = false) => {
-      const flat = ring.flatMap((point) => {
+      const flat = activeTerrainRing.flatMap((point, index) => {
         const geo = enuToLngLat(point.x, point.y, origin);
-        return [geo.lng, geo.lat, groundElevation(point) + offset];
+        return [geo.lng, geo.lat, (resolvedHeights[index] ?? terrainBase) + offset];
       });
       if (close) {
-        const first = ring[0];
+        const first = activeTerrainRing[0];
         if (first) {
           const firstGeo = enuToLngLat(first.x, first.y, origin);
-          flat.push(firstGeo.lng, firstGeo.lat, groundElevation(first) + offset);
+          flat.push(firstGeo.lng, firstGeo.lat, (resolvedHeights[0] ?? terrainBase) + offset);
         }
       }
       return Cesium.Cartesian3.fromDegreesArrayHeights(flat);
@@ -99,7 +216,9 @@ export function addAreaAndAvoidEntities({
         // Height 0 means zero height: render a flat footprint, never a
         // positive-volume prism. Saved height stays clamped >= 0.
         extrudedHeight: hasVerticalVolume && height > 0 ? volumeBase + height : undefined,
-        material: cssColor(colorToken, selected ? 0.4 : 0.18),
+        material: identityColor
+          ? identityColor.withAlpha(selected ? 0.4 : 0.18)
+          : cssColor(areaUnassigned ? "--muted-foreground" : colorToken, selected ? 0.4 : 0.18),
         outline: false,
       },
     });
@@ -115,13 +234,16 @@ export function addAreaAndAvoidEntities({
       }
       return Cesium.Cartesian3.fromDegreesArrayHeights(flat);
     };
-    const outlineColor = cssColor(colorToken, 1);
+    const outlineColor = identityColor ?? cssColor(areaUnassigned ? "--muted-foreground" : colorToken, 1);
+    const outlineMaterial = areaUnassigned
+      ? new Cesium.PolylineDashMaterialProperty({ color: outlineColor })
+      : outlineColor;
     viewer.entities.add({
       id: `ms-${kind}-outline-${id}`,
       polyline: {
         positions: followsTerrain ? terrainRingHeights(surfaceOffset, true) : ringHeights(volumeBase),
         width: selected ? 3 : 1.5,
-        material: outlineColor,
+        material: outlineMaterial,
         depthFailMaterial: new Cesium.PolylineDashMaterialProperty({
           color: outlineColor,
         }),
@@ -134,7 +256,7 @@ export function addAreaAndAvoidEntities({
         polyline: {
           positions: ringHeights(volumeBase + height),
           width: selected ? 3 : 1.5,
-          material: outlineColor,
+          material: outlineMaterial,
           depthFailMaterial: new Cesium.PolylineDashMaterialProperty({
             color: outlineColor,
           }),
@@ -166,10 +288,16 @@ export function addAreaAndAvoidEntities({
 
   // Area scan lanes: straight serpentine segments clipped inside the polygon.
   // Photogrammetry lanes share reconnaissance altitude with generated points.
-  const cameraProfile = resolveDroneCameraProfile(mission.droneId, mission.vehicle);
   for (const area of mission.areas) {
+    const cameraProfile = resolveMissionBlockCameraProfile(mission, area.assignedDroneId);
     const stored = area.scanLines;
     const lanes = stored && stored.length > 0 ? stored : generateAreaScan(area, cameraProfile);
+    const assignedDrone = missionDroneForAssignment(mission, area.assignedDroneId);
+    const areaUnassigned = area.assignedDroneId === null || (area.assignedDroneId !== undefined && !assignedDrone);
+    const laneColor =
+      missionDroneIdentityColor(Cesium, mission, area.assignedDroneId, 0.7) ??
+      cssColor(areaUnassigned ? "--muted-foreground" : "--primary", 0.7);
+    const laneMaterial = areaUnassigned ? new Cesium.PolylineDashMaterialProperty({ color: laneColor }) : laneColor;
     const areaWaypoints = mission.waypoints
       .filter((waypoint) => waypoint.generatedByArea === area.id)
       .sort((a, b) => a.seq - b.seq);
@@ -196,9 +324,9 @@ export function addAreaAndAvoidEntities({
         polyline: {
           positions: Cesium.Cartesian3.fromDegreesArrayHeights(flat),
           width: 2,
-          material: cssColor("--primary", 0.7),
+          material: laneMaterial,
           depthFailMaterial: new Cesium.PolylineDashMaterialProperty({
-            color: cssColor("--primary", 0.7),
+            color: laneColor,
           }),
           arcType: Cesium.ArcType.NONE,
         },

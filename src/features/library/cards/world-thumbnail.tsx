@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
+import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import type { WorldStatusPresentation } from "@/features/library/worlds/world-status-badge";
 import { LibraryCardThumbnail, LibraryCardThumbnailArtwork } from "@/ui/components/library-card-thumbnail";
 
@@ -65,15 +66,17 @@ export function WorldThumbnail({
         <LibraryCardThumbnailArtwork kind="world" className="h-full aspect-auto" />
       )}
       {status ? (
-        <Badge
-          className="pointer-events-none absolute top-2 left-2 z-10 rounded-(--radius)"
-          count={status.label}
-          status={status.severity}
-          variant="subtle"
-          aria-label={status.tip}
-          title={status.tip}
-          data-testid="ms-lib-world-status"
-        />
+        <SkyTooltip content={status.tip}>
+          <Badge
+            className="absolute top-2 left-2 z-10 rounded-(--radius)"
+            count={status.label}
+            status={status.severity}
+            variant="subtle"
+            aria-label={status.tip}
+            title={status.tip}
+            data-testid="ms-lib-world-status"
+          />
+        </SkyTooltip>
       ) : null}
       <span className="ms-world-thumb-action absolute right-2 bottom-2 rounded-(--radius) border border-border bg-background px-2 py-1 text-xs text-foreground opacity-0 [transition:opacity_120ms_ease] [@media(hover:none)]:opacity-100 [.ms-world-thumb:hover_&]:opacity-100 [.ms-world-thumb:focus-visible_&]:opacity-100">
         Open 3D preview

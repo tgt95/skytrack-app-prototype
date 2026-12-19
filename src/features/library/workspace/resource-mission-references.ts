@@ -32,13 +32,23 @@ export function findDroneMissionReferences(
   if (!drone) return [];
   return missionsInWorkspace(projects, drone.workspaceId).flatMap(({ project, mission }) => {
     const snapshot = missionSnapshot(mission.missionData);
-    const referencedId = mission.droneId ?? (typeof snapshot?.droneId === "string" ? snapshot.droneId : undefined);
+    const fleet = Array.isArray(snapshot?.drones) ? snapshot.drones : null;
+    const fleetProfileIds = fleet?.flatMap((entry) =>
+      entry && typeof entry === "object" && typeof (entry as Record<string, unknown>).profileId === "string"
+        ? [(entry as Record<string, unknown>).profileId as string]
+        : [],
+    ) ?? [];
+    const referencedId = fleet
+      ? undefined
+      : mission.droneId ?? (typeof snapshot?.droneId === "string" ? snapshot.droneId : undefined);
     const referencedName = mission.vehicle ?? (typeof snapshot?.vehicle === "string" ? snapshot.vehicle : undefined);
     const matches =
-      referencedId === drone.id ||
-      (!referencedId &&
-        Boolean(referencedName) &&
-        [drone.name, ...drone.legacyLabels].includes(referencedName as string));
+      fleetProfileIds.includes(drone.id) ||
+      (!fleet &&
+        (referencedId === drone.id ||
+          (!referencedId &&
+            Boolean(referencedName) &&
+            [drone.name, ...drone.legacyLabels].includes(referencedName as string))));
     return matches ? [{ project: project.name, mission: mission.name }] : [];
   });
 }

@@ -6,7 +6,10 @@ import {
   generateAreaScan,
   isZoneTool,
   isValidRing,
+  clearMissionDroneLand,
   renumber,
+  setMissionDroneHome,
+  setMissionDroneLand,
   uid,
   type EnuPoint,
   type MissionArea,
@@ -33,6 +36,8 @@ interface UseMissionDrawingCommandsArgs {
   stage: "design" | "simulation";
   tool: SceneTool;
   setTool: Dispatch<SetStateAction<SceneTool>>;
+  homeTargetDroneId?: string | null;
+  landTargetDroneId?: string | null;
   drawingAltM: number;
   pending: PendingMissionPoint[];
   pendingShape: PendingMissionShape;
@@ -45,6 +50,7 @@ interface UseMissionDrawingCommandsArgs {
   setCloseDraftAtStart: Dispatch<SetStateAction<boolean>>;
   setSelection: Dispatch<SetStateAction<SceneSelection | null>>;
   finishPendingRef: MutableRefObject<FinishPending>;
+  cancelPendingWorldHomeSync: () => void;
   commit: (next: StudioMission, label?: string) => void;
   say: (message: string) => void;
   detourNote: (mission: StudioMission) => string;
@@ -55,6 +61,8 @@ export function useMissionDrawingCommands({
   stage,
   tool,
   setTool,
+  homeTargetDroneId = null,
+  landTargetDroneId = null,
   drawingAltM,
   pending,
   pendingShape,
@@ -67,22 +75,52 @@ export function useMissionDrawingCommands({
   setCloseDraftAtStart,
   setSelection,
   finishPendingRef,
+  cancelPendingWorldHomeSync,
   commit,
   say,
   detourNote,
 }: UseMissionDrawingCommandsArgs) {
   const onScenePoint = useCallback(
-    (p: EnuPoint) => {
+    (p: EnuPoint & { z?: number }) => {
       if (stage !== "design") return;
       if (tool === "home") {
-        const x = Math.round(p.x * 10) / 10;
-        const y = Math.round(p.y * 10) / 10;
+        // Keep centimeter precision so the Home pin tip stays locked to the picked 3D mesh point.
+        const x = Math.round(p.x * 100) / 100;
+        const y = Math.round(p.y * 100) / 100;
+        const drones = mission.drones ?? [];
+        const targetDrone = (homeTargetDroneId && drones.find((drone) => drone.id === homeTargetDroneId)) || drones[0];
+        const isPrimary = !targetDrone || targetDrone.id === drones[0]?.id;
+        if (isPrimary) cancelPendingWorldHomeSync();
+        const nextMission = setMissionDroneHome(mission, targetDrone?.id, { x, y }, p.z);
+        const unitSystem = readMissionDesignPreferences().unitSystem;
+        const coords = `${distanceToDisplay(x, unitSystem).toFixed(1)}, ${distanceToDisplay(y, unitSystem).toFixed(1)} ${distanceUnit(unitSystem)}`;
         commit(
-          { ...mission, spawn: { x, y } },
-          `Home point set at ${distanceToDisplay(x, readMissionDesignPreferences().unitSystem).toFixed(1)}, ${distanceToDisplay(y, readMissionDesignPreferences().unitSystem).toFixed(1)} ${distanceUnit(readMissionDesignPreferences().unitSystem)}.`,
+          nextMission,
+          drones.length > 1 && targetDrone
+            ? `${targetDrone.name} Home point set at ${coords}.`
+            : `Home point set at ${coords}.`,
         );
         setSelection(null);
-        setTool("select");
+        if (drones.length <= 1) setTool("select");
+        return;
+      }
+      if (tool === "land") {
+        // Keep centimeter precision so the Land pin tip stays locked to the picked 3D mesh point.
+        const x = Math.round(p.x * 100) / 100;
+        const y = Math.round(p.y * 100) / 100;
+        const drones = mission.drones ?? [];
+        const targetDrone = (landTargetDroneId && drones.find((drone) => drone.id === landTargetDroneId)) || drones[0];
+        const nextMission = setMissionDroneLand(mission, targetDrone?.id, { x, y }, p.z);
+        const unitSystem = readMissionDesignPreferences().unitSystem;
+        const coords = `${distanceToDisplay(x, unitSystem).toFixed(1)}, ${distanceToDisplay(y, unitSystem).toFixed(1)} ${distanceUnit(unitSystem)}`;
+        commit(
+          nextMission,
+          drones.length > 1 && targetDrone
+            ? `${targetDrone.name} Land point set at ${coords}.`
+            : `Land point set at ${coords}.`,
+        );
+        setSelection(null);
+        if (drones.length <= 1) setTool("select");
         return;
       }
       if (tool === "route") {
@@ -124,7 +162,24 @@ export function useMissionDrawingCommands({
         setPending((prev) => [...prev, point]);
       }
     },
-    [commit, drawingAltM, mission, pending, pendingShape, say, stage, tool],
+    [
+      cancelPendingWorldHomeSync,
+      commit,
+      drawingAltM,
+      homeTargetDroneId,
+      landTargetDroneId,
+      mission,
+      pending,
+      pendingShape,
+      say,
+      setCloseDraftAtStart,
+      setDraftCursor,
+      setPending,
+      setSelection,
+      setTool,
+      stage,
+      tool,
+    ],
   );
 
   const onAvoidHeightChange = useCallback(
@@ -305,9 +360,23 @@ export function useMissionDrawingCommands({
     }
     finishPending();
   }, [draftCursor, finishPending, pending, pendingShape, tool]);
+  const onClearDroneLand = useCallback(
+    (droneId: string) => {
+      const targetDrone = mission.drones?.find((drone) => drone.id === droneId);
+      const nextMission = clearMissionDroneLand(mission, droneId);
+      if (nextMission === mission) return;
+      commit(
+        nextMission,
+        targetDrone ? `${targetDrone.name} will return to its Home point.` : "Land point cleared — returning to Home.",
+      );
+    },
+    [commit, mission],
+  );
+
   return {
     onScenePoint,
     onAvoidHeightChange,
+    onClearDroneLand,
     finishPending,
     closePendingShape,
   };

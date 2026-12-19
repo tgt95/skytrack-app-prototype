@@ -4,6 +4,7 @@ import type { MapTileOrigin } from "@/shared/map-tiles";
 import { missionOrigin, type StudioMission } from "@/domain/mission-model";
 import { enuToLngLat } from "./mission-scene-helpers";
 import { DEFAULT_3D_CAMERA_HEADING_RAD, DEFAULT_3D_CAMERA_PITCH_RAD } from "@/shared/scene-camera";
+import { createWorldModelFrame } from "@/shared/world-model-transform";
 
 type CesiumNS = typeof import("cesium");
 export type WorldGlbSceneState = "loading" | "ready" | "error";
@@ -49,22 +50,7 @@ export function loadWorldGlbModel({
   let removeReadyListener: (() => void) | null = null;
   let urlRevoked = false;
   const url = URL.createObjectURL(blob);
-  const anchor = Cesium.Cartesian3.fromDegrees(origin.lng, origin.lat, worldTransform?.groundOffsetZ ?? 0);
-  let modelMatrix = Cesium.Transforms.eastNorthUpToFixedFrame(anchor);
-  if (worldTransform) {
-    const localOffset = new Cesium.Cartesian3(worldTransform.groundOffsetX, worldTransform.groundOffsetY, 0);
-    const offsetAnchor = Cesium.Matrix4.multiplyByPoint(modelMatrix, localOffset, new Cesium.Cartesian3());
-    modelMatrix = Cesium.Transforms.headingPitchRollToFixedFrame(
-      offsetAnchor,
-      new Cesium.HeadingPitchRoll(
-        Cesium.Math.toRadians(worldTransform.northDeg + worldTransform.groundYawDeg),
-        Cesium.Math.toRadians(worldTransform.groundTiltDeg),
-        Cesium.Math.toRadians(worldTransform.groundRollDeg),
-      ),
-    );
-  }
-  if (worldTransform)
-    Cesium.Matrix4.multiplyByUniformScale(modelMatrix, Math.max(0.000001, worldTransform.scale), modelMatrix);
+  const { anchor, modelMatrix } = createWorldModelFrame(Cesium, origin, worldTransform);
   const revokeUrl = () => {
     if (urlRevoked) return;
     URL.revokeObjectURL(url);
@@ -102,6 +88,9 @@ export function loadWorldGlbModel({
   void Cesium.Model.fromGltfAsync({
     url,
     modelMatrix,
+    // Keep only Y-up -> Z-up (Rx(+90°)) so Cesium matches World Editor and worldSpawnToMissionHome.
+    upAxis: Cesium.Axis.Y,
+    forwardAxis: Cesium.Axis.X,
     lightColor: new Cesium.Cartesian3(
       WORLD_MODEL_LIGHT_INTENSITY,
       WORLD_MODEL_LIGHT_INTENSITY,
@@ -133,6 +122,7 @@ export function loadWorldGlbModel({
       });
       viewer.scene.light = worldDirectionalLight;
       model.imageBasedLighting.luminanceAtZenith = WORLD_MODEL_ENVIRONMENT_LUMINANCE;
+      Object.assign(model, { _msSurfaceRole: "world" });
       primitive = viewer.scene.primitives.add(model);
       const fitLoadedModel = () => {
         removeReadyListener?.();

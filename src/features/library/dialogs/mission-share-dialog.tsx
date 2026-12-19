@@ -148,9 +148,10 @@ export function ShareDialog({
               <ul className="m-0 flex list-none flex-col gap-1 p-0">
                 <li className="flex items-center gap-3 rounded-(--radius) py-2">
                   <Avatar aria-hidden="true">
+                    {profile.avatarSrc ? <AvatarImage src={profile.avatarSrc} alt="" /> : null}
                     <AvatarFallback>{ownerInitials}</AvatarFallback>
                   </Avatar>
-                  <span className="min-w-0 flex-1 truncate">{profile.name} (you)</span>
+                  <span className="min-w-0 flex-1 truncate">{profile.name} (Me)</span>
                   <span className="text-sm shrink-0 text-muted-foreground">Owner</span>
                 </li>
                 {sharedWith.map((sharedEmail) => {
