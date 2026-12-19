@@ -209,13 +209,13 @@
     },
     {
       "id": "F007",
-      "behavior": "In Simulation, the original sensor preview can show a scene-depth LiDAR point cloud that follows the simulated sensor pose, plus independently selectable RGB, depth, and thermal camera views; users can add and remove stacked camera views while preserving the original view as the one-view minimum.",
+      "behavior": "In Simulation, every sensor preview row can independently select LiDAR or an enabled RGB, depth, or thermal camera feed; users can add and remove stacked camera views while preserving the original view as the one-view minimum.",
       "source": "APPROVED by Owner direct requests, 2026-12-19; details and reversible assumptions: specs/sensor-preview-views.md.",
       "depends_on": [],
       "verification": {
         "kind": "INSPECTION",
         "procedure": "In Orca's built-in browser, open Simulation, select LiDAR and advance through a heading change, then add camera views, change each view's source independently, remove all added views, and toggle expand/collapse from both the base row and an added row.",
-        "expected": "LiDAR points are derived from current scene depth, respect the sensor range and pose, and follow the simulated sensor as the clock advances. Each added camera view appears above the original with its own source selector and row-minus control; the original remains below with RowsPlusTop. Every row has exactly two icon buttons, and all corner buttons share the same expand/collapse state. The sensor preview covers the wind overlay while staying below map context cards and controls. The list stays within the map canvas and scrolls when needed. View configuration remains transient and does not alter mission data."
+        "expected": "LiDAR points are derived from current scene depth, respect the sensor range and pose, and follow the simulated sensor as the clock advances, whether selected on the original or an added row. Each added camera view appears above the original with its own selector for LiDAR and camera/thermal feeds and a row-minus control; the original remains below with RowsPlusTop. Every row has exactly two icon buttons, and all corner buttons share the same expand/collapse state. The sensor preview covers the wind overlay while staying below map context cards and controls. The list stays within the map canvas and scrolls when needed. View configuration remains transient and does not alter mission data."
       },
       "checks": {
         "STATIC": {

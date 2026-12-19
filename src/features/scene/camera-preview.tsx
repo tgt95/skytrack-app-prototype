@@ -9,6 +9,7 @@ import { sampleMissionTerrainElevation, syncMapSpaceTerrainProvider } from "./ma
 import type { MissionWorldModelSource } from "./mission-scene-types";
 
 type CesiumNS = typeof import("cesium");
+const DEFAULT_LIDAR_PREVIEW_FAR_M = 1000;
 
 const THERMAL_FRAGMENT_SHADER = `
 uniform sampler2D colorTexture;
@@ -72,9 +73,12 @@ void main() {
   out_FragColor = vec4(pointColor * intensity, 1.0);
 }`;
 
-function sensorRange(camera: DroneSensorProfile) {
+function sensorRange(camera: DroneSensorProfile, cameraBackedLidar = false) {
   const near = Number.isFinite(camera.nearM) ? Math.max(0.1, camera.nearM) : 0.1;
-  const far = Number.isFinite(camera.farM) ? Math.max(near + 0.1, camera.farM) : 100;
+  const profileFar = Number.isFinite(camera.farM) ? Math.max(near + 0.1, camera.farM) : 100;
+  // A camera-backed LiDAR fallback cannot reuse the RGB camera's short clipping
+  // distance; otherwise elevated or forward-facing previews have no scene returns.
+  const far = cameraBackedLidar ? Math.max(profileFar, DEFAULT_LIDAR_PREVIEW_FAR_M) : profileFar;
   return { near, far };
 }
 
@@ -117,6 +121,7 @@ export default function CameraPreview({
   camera,
   thermal,
   lidar,
+  lidarFollowsGimbal,
   plan,
   clockRef,
   reducedMotion,
@@ -127,6 +132,7 @@ export default function CameraPreview({
   camera: DroneSensorProfile;
   thermal: boolean;
   lidar: boolean;
+  lidarFollowsGimbal: boolean;
   plan: SimPlan | null;
   clockRef: { current: number };
   reducedMotion: boolean;
@@ -135,8 +141,8 @@ export default function CameraPreview({
   worldModel?: MissionWorldModelSource;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef({ camera, thermal, lidar, plan, reducedMotion, mission, worldModel });
-  inputRef.current = { camera, thermal, lidar, plan, reducedMotion, mission, worldModel };
+  const inputRef = useRef({ camera, thermal, lidar, lidarFollowsGimbal, plan, reducedMotion, mission, worldModel });
+  inputRef.current = { camera, thermal, lidar, lidarFollowsGimbal, plan, reducedMotion, mission, worldModel };
   const missionRef = useRef(mission);
   missionRef.current = mission;
   const origin = missionOrigin(mission);
@@ -167,7 +173,7 @@ export default function CameraPreview({
       const sample = samplePlan(input.plan, t);
       const origin = missionOrigin(input.mission);
       const yaw = Cesium.Math.toRadians(sample.yawDeg);
-      const gimbal = input.lidar ? null : gimbalPoseAtTime(input.plan, input.mission, t);
+      const gimbal = input.lidar && !input.lidarFollowsGimbal ? null : gimbalPoseAtTime(input.plan, input.mission, t);
       const sensorYaw = Cesium.Math.toRadians(input.camera.yawDeg + (gimbal?.yawDeg ?? 0));
       // Mission gimbal uses -90° for nadir; Cesium also uses negative pitch downward.
       const sensorPitch = Cesium.Math.toRadians(gimbal?.pitchDeg ?? input.camera.pitchDeg);
@@ -187,7 +193,7 @@ export default function CameraPreview({
       if (frustum instanceof Cesium.PerspectiveFrustum) {
         defaultFrustumRange ??= { near: frustum.near, far: frustum.far };
         frustum.fov = Cesium.Math.toRadians(Math.min(170, Math.max(10, input.camera.fovDeg)));
-        const range = sensorRange(input.camera);
+        const range = sensorRange(input.camera, input.lidar && input.lidarFollowsGimbal);
         frustum.near = input.lidar ? range.near : defaultFrustumRange.near;
         frustum.far = input.lidar ? range.far : defaultFrustumRange.far;
       }
@@ -242,8 +248,10 @@ export default function CameraPreview({
           name: "mission-lidar-point-cloud",
           fragmentShader: LIDAR_FRAGMENT_SHADER,
           uniforms: {
-            sensorNear: () => sensorRange(inputRef.current.camera).near,
-            sensorFar: () => sensorRange(inputRef.current.camera).far,
+            sensorNear: () =>
+              sensorRange(inputRef.current.camera, inputRef.current.lidar && inputRef.current.lidarFollowsGimbal).near,
+            sensorFar: () =>
+              sensorRange(inputRef.current.camera, inputRef.current.lidar && inputRef.current.lidarFollowsGimbal).far,
             pointColor: scopeGreen,
           },
         });

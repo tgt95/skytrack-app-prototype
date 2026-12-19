@@ -33,6 +33,7 @@ type FeedOption = {
   camera?: DroneSensorProfile;
   thermal?: boolean;
   lidar?: boolean;
+  lidarFollowsGimbal?: boolean;
 };
 
 type PreviewView = {
@@ -73,6 +74,7 @@ function SensorPreviewFeed({
       camera={feed.camera}
       thermal={feed.thermal ?? false}
       lidar={feed.lidar ?? false}
+      lidarFollowsGimbal={feed.lidarFollowsGimbal ?? false}
       plan={plan}
       clockRef={clockRef}
       reducedMotion={reducedMotion}
@@ -105,12 +107,19 @@ export default function SensorPreview({
   const nextViewIdRef = useRef(1);
   const cameraSensors = sensors.filter((sensor) => sensor.enabled && sensor.sensorType !== "Rangefinder");
   const preferredCamera = cameraSensors.find((sensor) => sensor.sensorType === "RGB camera") ?? cameraSensors[0];
+  const lidarRangefinder = sensors.find((sensor) => sensor.enabled && sensor.sensorType === "Rangefinder");
   const lidarSensor =
-    sensors.find((sensor) => sensor.enabled && sensor.sensorType === "Rangefinder") ??
+    lidarRangefinder ??
     preferredCamera ??
     sensors.find((sensor) => sensor.enabled) ??
     DEFAULT_DRONE_ONBOARDING_DATA.sensors[0];
-  const lidarFeed: FeedOption = { value: "lidar", label: "LiDAR", camera: lidarSensor, lidar: true };
+  const lidarFeed: FeedOption = {
+    value: "lidar",
+    label: "LiDAR",
+    camera: lidarSensor,
+    lidar: true,
+    lidarFollowsGimbal: !lidarRangefinder,
+  };
   const cameraFeedOptions: FeedOption[] = cameraSensors.map((sensor, index) => ({
     value: sensor.id || `camera-${index}`,
     label: `${sensor.sensorType} · ${sensor.cameraSlot}`,
@@ -169,7 +178,7 @@ export default function SensorPreview({
       data-testid="ms-sensor-preview"
     >
       {views.map((view, index) => {
-        const viewOptions = view.id === 0 ? feedOptions : cameraOptions.length > 0 ? cameraOptions : [lidarFeed];
+        const viewOptions = feedOptions;
         const fallbackFeed = view.id === 0 ? defaultFeed : (cameraOptions[0]?.value ?? lidarFeed.value);
         const activeFeed =
           viewOptions.find((option) => option.value === view.feedId) ??
