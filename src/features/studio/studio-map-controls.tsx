@@ -214,7 +214,8 @@ export function StudioMapControls({
                       </Switch>
                     </FieldLabel>
                     <FieldDescription>
-                      Third-person camera follows from behind, tracking the drone's position and Yaw (drone heading).
+                      Third-person camera follows from behind, tracking the drone's position.
+                      {/* Third-person camera follows from behind, tracking the drone's position and Yaw (drone heading). */}
                     </FieldDescription>
                   </FieldRoot>
                   {drones.length > 1 && activeFollowDrone ? (

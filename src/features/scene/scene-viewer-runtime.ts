@@ -309,6 +309,7 @@ export function startMissionSceneRuntime(args: SceneRuntimeArgs): (() => void) |
         previewFleetPositionsRef,
         followDroneIdRef,
         simActiveRef,
+        simulationRunningRef,
         reducedRef,
         clockRef,
         onSimulationPose: (position, heading) => {

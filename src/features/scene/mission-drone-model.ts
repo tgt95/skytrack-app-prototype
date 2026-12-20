@@ -9,7 +9,16 @@ interface DronePose {
   show: boolean;
 }
 
-/** Load the local procedural quadrotor and keep its Cesium model matrix in sync with the mission pose. */
+const PROP_SPIN_REVOLUTIONS_PER_SECOND = 25.1;
+// The source GLB's rotDir extras alternate across adjacent motor positions; all shafts are local Y.
+const PROPELLER_ROTATION_DIRECTIONS = [
+  { name: "prop1", direction: 1 },
+  { name: "prop2", direction: -1 },
+  { name: "prop3", direction: 1 },
+  { name: "prop4", direction: -1 },
+] as const;
+
+/** Load the local FPV quadrotor and keep its Cesium model matrix in sync with the mission pose. */
 export function loadMissionDroneModel({
   viewer,
   Cesium,
@@ -23,15 +32,25 @@ export function loadMissionDroneModel({
   let model: Model | null = null;
   let removeReadyListener: (() => void) | null = null;
   let pose: DronePose | null = null;
-  const url = new URL("../../assets/mission-drone.glb", import.meta.url).href;
+  let propellerNodes: Array<{
+    node: ReturnType<Model["getNode"]>;
+    originalMatrix: import("cesium").Matrix4;
+    rotation: import("cesium").Matrix3;
+    localMatrix: import("cesium").Matrix4;
+    animatedMatrix: import("cesium").Matrix4;
+    direction: number;
+  }> = [];
+  let propellersSpinning = false;
+  let lastPropellerPhase = Number.NaN;
+  const url = new URL("../../assets/mission-fpv-drone.glb", import.meta.url).href;
 
   const applyPose = () => {
     if (!model?.ready || !pose || viewer.isDestroyed()) return;
     model.modelMatrix = Cesium.Transforms.headingPitchRollToFixedFrame(
       pose.position,
-      // Cesium maps the GLB's +Z nose to local +X; HPR heading zero points east.
-      // Offset the HPR by -90° so north-referenced route Yaw 0 points north.
-      new Cesium.HeadingPitchRoll(pose.heading - Math.PI / 2, 0, 0),
+      // The source front motor pair is local -Z. Cesium treats +Z as model forward,
+      // so offset north-clockwise route yaw into the ENU frame by +PI/2.
+      new Cesium.HeadingPitchRoll(pose.heading + Math.PI / 2, 0, 0),
       Cesium.Ellipsoid.WGS84,
     );
     model.show = pose.show;
@@ -42,8 +61,9 @@ export function loadMissionDroneModel({
   void Cesium.Model.fromGltfAsync({
     url,
     modelMatrix: Cesium.Matrix4.clone(Cesium.Matrix4.IDENTITY),
-    scale: 1,
-    minimumPixelSize: 28,
+    // Source GLB coordinates are centimeters; Mission Studio positions are meters.
+    scale: 0.01,
+    minimumPixelSize: 0,
     upAxis: Cesium.Axis.Y,
     forwardAxis: Cesium.Axis.Z,
     allowPicking: true,
@@ -62,6 +82,18 @@ export function loadMissionDroneModel({
         removeReadyListener?.();
         removeReadyListener = null;
         if (cancelled || !activeModel.ready || viewer.isDestroyed()) return;
+        propellerNodes = PROPELLER_ROTATION_DIRECTIONS.map(({ name, direction }) => {
+          const node = activeModel.getNode(name);
+          const originalMatrix = Cesium.Matrix4.clone(node.originalMatrix);
+          return {
+            node,
+            originalMatrix,
+            rotation: new Cesium.Matrix3(),
+            localMatrix: new Cesium.Matrix4(),
+            animatedMatrix: Cesium.Matrix4.clone(originalMatrix),
+            direction,
+          };
+        });
         applyPose();
         onState("ready");
       };
@@ -76,6 +108,32 @@ export function loadMissionDroneModel({
     setPose(position: Cartesian3, heading: number, show: boolean) {
       pose = { position, heading, show };
       applyPose();
+    },
+    setPropellersRunning(running: boolean, simulationTimeSeconds: number, holdPosition: boolean) {
+      if (!model?.ready || propellerNodes.length === 0 || viewer.isDestroyed()) return;
+      if (!running) {
+        if (!propellersSpinning) return;
+        if (!holdPosition) {
+          propellerNodes.forEach(({ node, originalMatrix }) => {
+            node.matrix = originalMatrix;
+          });
+          lastPropellerPhase = Number.NaN;
+        }
+        propellersSpinning = false;
+        viewer.scene.requestRender();
+        return;
+      }
+
+      const phase = ((simulationTimeSeconds * PROP_SPIN_REVOLUTIONS_PER_SECOND) % 1) * Math.PI * 2;
+      if (propellersSpinning && Math.abs(phase - lastPropellerPhase) < 0.001) return;
+      propellerNodes.forEach(({ node, originalMatrix, rotation, localMatrix, animatedMatrix, direction }) => {
+        Cesium.Matrix3.fromRotationY(phase * direction, rotation);
+        Cesium.Matrix4.fromRotationTranslation(rotation, Cesium.Cartesian3.ZERO, localMatrix);
+        node.matrix = Cesium.Matrix4.multiply(originalMatrix, localMatrix, animatedMatrix);
+      });
+      propellersSpinning = true;
+      lastPropellerPhase = phase;
+      viewer.scene.requestRender();
     },
     destroy() {
       cancelled = true;

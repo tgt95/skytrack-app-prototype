@@ -32,11 +32,13 @@ interface SceneEntityFrameLoopArgs {
   previewFleetPositionsRef?: MutableRef<PreviewDronePose[]>;
   followDroneIdRef?: MutableRef<string | null>;
   simActiveRef: MutableRef<boolean>;
+  simulationRunningRef: MutableRef<boolean>;
   reducedRef: MutableRef<boolean>;
   clockRef: MutableRef<number>;
   onSimulationPose: (position: import("cesium").Cartesian3, heading: number) => void;
   getDroneModel: () => {
     setPose: (position: import("cesium").Cartesian3, heading: number, visible: boolean) => void;
+    setPropellersRunning: (running: boolean, simulationTimeSeconds: number, holdPosition: boolean) => void;
   } | null;
   getDroneModelState: () => MissionDroneModelState;
 }
@@ -56,6 +58,7 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
     previewFleetPositionsRef,
     followDroneIdRef,
     simActiveRef,
+    simulationRunningRef,
     reducedRef,
     clockRef,
     onSimulationPose,
@@ -87,6 +90,12 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
     if (viewer.isDestroyed()) return;
     droneModel = getDroneModel();
     droneModelState = getDroneModelState();
+    const simulationRunning = simulationRunningRef.current;
+    const holdRotorPosition = simActiveRef.current;
+    droneModel?.setPropellersRunning(simulationRunning, clockRef.current, holdRotorPosition);
+    fleetDroneModels.forEach((entry) => {
+      entry.model?.setPropellersRunning(simulationRunning, clockRef.current, holdRotorPosition);
+    });
     const p = planRef.current;
     const previewFleetPoses = !simActiveRef.current ? (previewFleetPositionsRef?.current ?? []) : [];
     const fleetMarkers = simActiveRef.current
