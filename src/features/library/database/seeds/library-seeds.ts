@@ -1,5 +1,7 @@
 import projectsSeed from "./projects.json";
 import leevilleMissionSeed from "./missions/leeville-pike-flight.json";
+import constructionInspectionMissionSeed from "./missions/construction-inspection.json";
+import riceFieldMissionSeed from "./missions/rice-field.json";
 import satoriniMissionSeed from "./missions/satorini-island-reconnaissance.json";
 import bitexcoMissionSeed from "./missions/bitexco-reconnaissance.json";
 import thanhAnMissionSeed from "./missions/thanh-an-dau-tieng.json";
@@ -32,26 +34,36 @@ export function seedProjects(isProject: ProjectValidator): LibProject[] {
             mapSceneLayer: thanhAnMapSceneSeed as unknown as MissionMapSceneLayer,
             terrainLayer: thanhAnTerrainSeed as MissionTerrainLayer,
           }
-        : mission.id === "m-local-mwgqzezc-101"
+        : mission.id === "m-local-mxvjnpdu-101"
           ? {
               ...mission,
-              missionData: JSON.stringify(leevilleMissionSeed),
+              missionData: JSON.stringify(constructionInspectionMissionSeed),
             }
-          : mission.id === SATORINI_SAMPLE_MISSION_ID
+          : mission.id === "m-local-mxvb5j3w-101"
             ? {
                 ...mission,
-                missionData: JSON.stringify(satoriniMissionSeed),
-                mapSceneLayer: santoriniMapSceneSeed as unknown as MissionMapSceneLayer,
-                terrainLayer: santoriniTerrainSeed as MissionTerrainLayer,
+                missionData: JSON.stringify(riceFieldMissionSeed),
               }
-            : mission.id === BITEXCO_SAMPLE_MISSION_ID
+            : mission.id === "m-local-mwgqzezc-101"
               ? {
                   ...mission,
-                  missionData: JSON.stringify(bitexcoMissionSeed),
-                  mapSceneLayer: bitexcoMapSceneSeed as unknown as MissionMapSceneLayer,
-                  terrainLayer: bitexcoTerrainSeed as MissionTerrainLayer,
+                  missionData: JSON.stringify(leevilleMissionSeed),
                 }
-              : mission,
+              : mission.id === SATORINI_SAMPLE_MISSION_ID
+                ? {
+                    ...mission,
+                    missionData: JSON.stringify(satoriniMissionSeed),
+                    mapSceneLayer: santoriniMapSceneSeed as unknown as MissionMapSceneLayer,
+                    terrainLayer: santoriniTerrainSeed as MissionTerrainLayer,
+                  }
+                : mission.id === BITEXCO_SAMPLE_MISSION_ID
+                  ? {
+                      ...mission,
+                      missionData: JSON.stringify(bitexcoMissionSeed),
+                      mapSceneLayer: bitexcoMapSceneSeed as unknown as MissionMapSceneLayer,
+                      terrainLayer: bitexcoTerrainSeed as MissionTerrainLayer,
+                    }
+                  : mission,
     ),
   }));
 }

@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import {
-  CloudArrowUpIcon,
   CloudCheckIcon,
   CloudSlashIcon,
   CopyIcon,
@@ -24,6 +23,7 @@ import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import { WorldStatusBadge } from "./world-status-badge";
 import { isWorldReconstructionLocked } from "./world-reconstruction-simulation";
 import { DEFAULT_ACCOUNT_AVATAR, getAccountAttributionLabel, getAccountAvatarSrc } from "@/shared/account-identity";
+import { WorldSyncIcon } from "./world-sync-icon";
 
 const TOTAL_WEIGHT_BARS = 3;
 
@@ -52,7 +52,7 @@ function SourceSyncIcon({ syncStatus }: { syncStatus?: WorldSyncStatus }) {
     syncStatus === "synced"
       ? { Icon: CloudCheckIcon, tip: "Synced to SkyTrack Cloud", tone: "text-success" }
       : syncStatus === "syncing"
-        ? { Icon: CloudArrowUpIcon, tip: "Syncing to SkyTrack Cloud", tone: "text-info" }
+        ? { Icon: null, tip: "Syncing to SkyTrack Cloud", tone: "text-info" }
         : syncStatus === "failed"
           ? { Icon: CloudSlashIcon, tip: "Cloud sync failed", tone: "text-destructive" }
           : { Icon: HardDrivesIcon, tip: "Stored locally on this device", tone: "text-muted-foreground" };
@@ -65,7 +65,7 @@ function SourceSyncIcon({ syncStatus }: { syncStatus?: WorldSyncStatus }) {
         aria-label={tip}
         data-testid="world-source-sync-icon"
       >
-        <Icon aria-hidden="true" className="size-4" />
+        {Icon ? <Icon aria-hidden="true" className="size-4" /> : <WorldSyncIcon />}
       </span>
     </SkyTooltip>
   );

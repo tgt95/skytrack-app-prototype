@@ -143,9 +143,7 @@
       "id": "F005",
       "behavior": "Users inspect and calibrate a Workspace World in a 3D workspace: review its overview, adjust ground transform, compute uniform scale from two picked points, set GPS origin and true north, place a collision-aware spawn point, and save revisions with dirty-state protection.",
       "source": "APPROVED by Owner's direct request, 2026-12-15; contract and acceptance cases: specs/world-calibration.md.",
-      "depends_on": [
-        "F002"
-      ],
+      "depends_on": ["F002"],
       "verification": {
         "kind": "INSPECTION",
         "procedure": "In a desktop browser, inspect a World Overview and each calibration step, then apply Ground, Scale, Location and Spawn edits, exercise dirty-step Save/Discard/Cancel and Reset, save, and reload.",
@@ -281,9 +279,7 @@
       "id": "F009",
       "behavior": "Mission Studio simulates each assigned drone's ordered work on a shared local mock clock with independent map position, telemetry, progress, landing, and failure state.",
       "source": "APPROVED by Owner direct request, 2026-12-19; detailed contract: specs/mission-studio-multi-drone.md.",
-      "depends_on": [
-        "F008"
-      ],
+      "depends_on": ["F008"],
       "verification": {
         "kind": "INSPECTION",
         "procedure": "In Orca's built-in browser, play a valid two-drone mission with unequal workloads, inspect each drone's map marker and telemetry tab, inject a mock failure, and abort a separate run.",
@@ -317,9 +313,7 @@
       "id": "F010",
       "behavior": "Mission Home uses the selected World revision's calibrated Take off point through the rendered GLB transform, while retaining independent take-off altitude and manual Home overrides.",
       "source": "APPROVED by Owner direct request, 2026-12-19; detailed contract: specs/world-spawn-mission-home.md.",
-      "depends_on": [
-        "F005"
-      ],
+      "depends_on": ["F005"],
       "verification": {
         "kind": "INSPECTION",
         "procedure": "In Orca Browser, create a mission with a World selected, compare Mission Home with that revision's transformed Take off point, preserve take-off altitude, save/reopen, manually move Home, and inspect a legacy mission.",
@@ -353,11 +347,7 @@
       "id": "F011",
       "behavior": "Flight Preview shows and animates each assigned drone on its own colored route from shared Mission Home on one preview clock.",
       "source": "APPROVED by Owner direct request, 2026-12-19; detailed contract: specs/mission-studio-multi-drone.md#req-fleet-preview.",
-      "depends_on": [
-        "F008",
-        "F009",
-        "F010"
-      ],
+      "depends_on": ["F008", "F009", "F010"],
       "verification": {
         "kind": "INSPECTION",
         "procedure": "In Orca Browser, play/scrub a valid two-drone mission with distinct assignments and inspect the preview mini-map and Mission scene; then inspect a legacy single-drone and blocked-transfer case.",
@@ -391,10 +381,7 @@
       "id": "F012",
       "behavior": "Mission Design renders one shared Home departure connector for each assigned drone, colored by fleet identity and ending at its first assigned Route or Area start.",
       "source": "APPROVED by Owner direct request, 2026-12-19; detailed contract: specs/mission-studio-multi-drone.md#req-fleet-home-departure.",
-      "depends_on": [
-        "F008",
-        "F010"
-      ],
+      "depends_on": ["F008", "F010"],
       "verification": {
         "kind": "INSPECTION",
         "procedure": "In Orca Browser, compare Design-scene Home departure connectors with the assigned fleet and first sequence blocks; move shared Home in a disposable mission; then inspect a legacy single-drone mission.",

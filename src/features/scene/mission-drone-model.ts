@@ -48,9 +48,9 @@ export function loadMissionDroneModel({
     if (!model?.ready || !pose || viewer.isDestroyed()) return;
     model.modelMatrix = Cesium.Transforms.headingPitchRollToFixedFrame(
       pose.position,
-      // The source front motor pair is local -Z. Cesium treats +Z as model forward,
-      // so offset north-clockwise route yaw into the ENU frame by +PI/2.
-      new Cesium.HeadingPitchRoll(pose.heading + Math.PI / 2, 0, 0),
+      // The source camera boresight is local +X. Cesium ENU starts +X at East,
+      // so route heading - PI/2 maps the camera nose to North at yaw 0.
+      new Cesium.HeadingPitchRoll(pose.heading - Math.PI / 2, 0, 0),
       Cesium.Ellipsoid.WGS84,
     );
     model.show = pose.show;
@@ -65,7 +65,7 @@ export function loadMissionDroneModel({
     scale: 0.01,
     minimumPixelSize: 0,
     upAxis: Cesium.Axis.Y,
-    forwardAxis: Cesium.Axis.Z,
+    forwardAxis: Cesium.Axis.X,
     allowPicking: true,
     scene: viewer.scene,
     show: false,

@@ -37,7 +37,7 @@ test("wizard step views preserve the labels, empty states, and test hooks", () =
   const world = read("create-wizard/world-step.tsx");
   const elevation = read("create-wizard/world-step-elevation.tsx");
   const world3d = read("create-wizard/world-step-world-3d.tsx");
-  const worldImport = read("create-wizard/world-step-world-import.tsx");
+  const worldImport = fs.readFileSync(path.join(libraryDirectory, "worlds/world-import-dialog.tsx"), "utf8");
   const drone = read("create-wizard/drone-step.tsx");
 
   assert.match(general, /Mission name/);
@@ -61,7 +61,7 @@ test("wizard step views preserve the labels, empty states, and test hooks", () =
 test("terrain Dropzone remains separate from the 3D World GLB picker", () => {
   const world = read("create-wizard/world-step.tsx");
   const elevation = read("create-wizard/world-step-elevation.tsx");
-  const worldImport = read("create-wizard/world-step-world-import.tsx");
+  const worldImport = fs.readFileSync(path.join(libraryDirectory, "worlds/world-import-dialog.tsx"), "utf8");
   const importDrawer = read("dialogs/map-data-import-drawer.tsx");
 
   assert.match(elevation, /import\s*\{\s*Dropzone\s*\}\s*from\s*["']skytrack-ui\/dropzone["']/);
@@ -74,9 +74,9 @@ test("terrain Dropzone remains separate from the 3D World GLB picker", () => {
   );
   assert.ok(world.includes("resolveMapDataDatasetSelection"));
   assert.doesNotMatch(elevation, /terrainInputRef/);
-  assert.match(worldImport, /data-testid=["']ms-wizard-world-file-dropzone["']/);
   assert.match(worldImport, /accept=["']\.glb,model\/gltf-binary["']/);
-  assert.match(world, /await onImportWorld\(worldFile, cleanName\)/);
+  assert.match(world, /<WorldImportDialog[\s\S]*?persistWorld=\{persistWorld\}/);
+  assert.match(worldImport, /importWorld\(file, name\.trim\(\),/);
   assert.match(importDrawer, /accept=["'][^"']*\.geojson[^"']*\.gpkg[^"']*\.tif[^"']*\.tiff/);
   assert.match(importDrawer, /Include at least one map feature file/);
 });

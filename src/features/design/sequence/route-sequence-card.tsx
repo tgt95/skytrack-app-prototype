@@ -200,6 +200,25 @@ export default function RouteSequenceCard({
         onDeleteRoute={onDeleteRoute}
         onInsertActionAt={onInsertActionAt}
       />
+      {(mission.drones?.length ?? 0) > 1 ||
+      (route.assignedDroneId !== undefined &&
+        !(mission.drones ?? []).some((drone) => drone.id === route.assignedDroneId)) ? (
+        <div className="border-b border-b-border px-3 py-2">
+          <AssignedDroneSelect
+            blockLabel={route.label}
+            blockId={route.id}
+            assignedDroneId={route.assignedDroneId}
+            drones={mission.drones ?? []}
+            fullWidth
+            onChange={(droneId) =>
+              onUpdateMission(
+                assignMissionBlock(mission, "route", route.id, droneId),
+                `${route.label} assigned to ${mission.drones?.find((drone) => drone.id === droneId)?.name ?? "Unassigned"}.`,
+              )
+            }
+          />
+        </div>
+      ) : null}
       {worldType === "2D" ? (
         <div className="border-b border-b-border">
           <InspectorField
@@ -227,29 +246,6 @@ export default function RouteSequenceCard({
             </SkyTooltip>
           </InspectorField>
           {!collapsed ? speedRow : null}
-        </div>
-      ) : null}
-      {(mission.drones?.length ?? 0) > 1 ||
-      (route.assignedDroneId !== undefined &&
-        !(mission.drones ?? []).some((drone) => drone.id === route.assignedDroneId)) ? (
-        <div
-          className={
-            collapsed && !(worldType === "2D" && recon.enabled) ? "px-3 py-2" : "border-b border-b-border px-3 py-2"
-          }
-        >
-          <AssignedDroneSelect
-            blockLabel={route.label}
-            blockId={route.id}
-            assignedDroneId={route.assignedDroneId}
-            drones={mission.drones ?? []}
-            fullWidth
-            onChange={(droneId) =>
-              onUpdateMission(
-                assignMissionBlock(mission, "route", route.id, droneId),
-                `${route.label} assigned to ${mission.drones?.find((drone) => drone.id === droneId)?.name ?? "Unassigned"}.`,
-              )
-            }
-          />
         </div>
       ) : null}
       {worldType === "2D" && recon.enabled ? (

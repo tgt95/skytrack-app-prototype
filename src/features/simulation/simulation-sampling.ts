@@ -69,8 +69,8 @@ export function telemetryAt(
     homeDistM: Math.round(Math.hypot(s.pos.x - home.x, s.pos.y - home.y) * 10) / 10,
     mode:
       status === "running"
-        // ? "AUTO · MISSION"
-        ? "Running"
+        ? // ? "AUTO · MISSION"
+          "Running"
         : status === "paused"
           ? "HOLD"
           : status === "completed" || status === "landed"

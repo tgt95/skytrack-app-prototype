@@ -30,6 +30,26 @@
       "fileName": "community_clubhouse__stonebridge_lebanon_tn.glb",
       "fileSize": 88609608,
       "weight": "medium"
+    },
+    {
+      "id": "bundled-world-village-country-road-country-house-and-farm",
+      "name": "Village country road country house and farm",
+      "location": "",
+      "fileName": "village_country_road_country_house_and_farm.glb",
+      "fileSize": 46406464,
+      "weight": "medium",
+      "syncStatus": "synced",
+      "sharedToWorkspace": true
+    },
+    {
+      "id": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+      "name": "Hartmann construction progress Lebanon TN 3 25",
+      "location": "",
+      "fileName": "hartmann_construction_progress_lebanon_tn_3-25.glb",
+      "fileSize": 43562432,
+      "weight": "medium",
+      "syncStatus": "synced",
+      "sharedToWorkspace": true
     }
   ]
 }

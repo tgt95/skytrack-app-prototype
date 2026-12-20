@@ -1,10 +1,5 @@
 import type { ReactNode } from "react";
-import {
-  FieldDescription,
-  FieldLabel,
-  FieldRoot,
-  type FieldOrientation,
-} from "skytrack-ui/field";
+import { FieldDescription, FieldLabel, FieldRoot, type FieldOrientation } from "skytrack-ui/field";
 
 interface InspectorFieldProps {
   label: ReactNode;

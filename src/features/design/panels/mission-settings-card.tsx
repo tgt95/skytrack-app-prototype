@@ -1,6 +1,8 @@
+import { useEffect, useState } from "react";
 import { CaretDownIcon, CaretUpIcon, QuestionIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import { Alert, AlertDescription } from "skytrack-ui/alert";
+import { NumberField, NumberFieldGroup, NumberFieldInput } from "skytrack-ui/number-field";
 import {
   Select,
   SelectIcon,
@@ -88,8 +90,32 @@ export default function MissionSettingsCard({
   onAnnounce,
 }: MissionSettingsCardProps) {
   const unitSystem = useMeasurementSystem();
-  const takeoffChoices = Array.from(new Set([mission.takeoffAltM, 2, 5, 10, 12, 15, 20, 30])).sort((a, b) => a - b);
-  const takeoffChoicesDisplay = takeoffChoices.map((value) => distanceToDisplay(value, unitSystem));
+  const takeoffDisplayValue = distanceToDisplay(mission.takeoffAltM, unitSystem);
+  const [takeoffDraft, setTakeoffDraft] = useState<number | null>(takeoffDisplayValue);
+
+  useEffect(() => {
+    setTakeoffDraft(takeoffDisplayValue);
+  }, [takeoffDisplayValue]);
+
+  const commitTakeoffDraft = () => {
+    if (takeoffDraft === null || !Number.isFinite(takeoffDraft) || takeoffDraft < 0) {
+      setTakeoffDraft(takeoffDisplayValue);
+      return;
+    }
+    if (takeoffDraft === takeoffDisplayValue) return;
+
+    const next = distanceFromDisplay(takeoffDraft, unitSystem);
+    if (!Number.isFinite(next) || next < 0) {
+      setTakeoffDraft(takeoffDisplayValue);
+      return;
+    }
+    if (next === mission.takeoffAltM) return;
+
+    onUpdateMission(
+      { ...mission, takeoffAltM: next },
+      `Take-off altitude set to ${takeoffDraft.toFixed(2)} ${distanceUnit(unitSystem)}.`,
+    );
+  };
   return (
     <section
       // className="ms-card  in-[.ms-pane-head]:m-0 in-[.ms-pane-head]:[border:0] in-[.ms-pane-head]:rounded-none in-[.ms-pane-head]:bg-transparent"
@@ -139,44 +165,22 @@ export default function MissionSettingsCard({
       {open ? (
         <div className="flex flex-col gap-3">
           <InspectorField label={`Take-off altitude (${distanceUnit(unitSystem)})`} labelId="ms-takeoff-label">
-            <Select<string>
-              items={takeoffChoicesDisplay.map((value) => ({
-                value: String(value),
-                label: value.toFixed(2),
-              }))}
-              value={String(distanceToDisplay(mission.takeoffAltM, unitSystem))}
-              onValueChange={(value: unknown) => {
-                const next = distanceFromDisplay(Number(value), unitSystem);
-                if (!Number.isFinite(next) || next < 0 || next === mission.takeoffAltM) return;
-                onUpdateMission(
-                  { ...mission, takeoffAltM: Math.round(next * 100) / 100 },
-                  `Take-off altitude set to ${next.toFixed(2)} ${distanceUnit(unitSystem)}.`,
-                );
-              }}
+            <NumberField
+              value={takeoffDraft}
+              onValueChange={setTakeoffDraft}
+              min={0}
+              step={0.01}
+              format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}
             >
-              <SelectTrigger
-                aria-labelledby="ms-takeoff-label"
-                data-testid="ms-takeoff-select"
-                className="w-full max-w-50"
-              >
-                <SelectValue />
-                <SelectIcon />
-              </SelectTrigger>
-              <SelectPortal>
-                <SelectPositioner side="bottom" align="end" sideOffset={4}>
-                  <SelectPopup>
-                    <SelectList>
-                      {takeoffChoicesDisplay.map((value) => (
-                        <SelectItem key={value} value={String(value)}>
-                          <SelectItemIndicator />
-                          <SelectItemText>{value.toFixed(2)}</SelectItemText>
-                        </SelectItem>
-                      ))}
-                    </SelectList>
-                  </SelectPopup>
-                </SelectPositioner>
-              </SelectPortal>
-            </Select>
+              <NumberFieldGroup showSteppers={false} className="w-full max-w-50">
+                <NumberFieldInput
+                  aria-labelledby="ms-takeoff-label"
+                  data-testid="ms-takeoff-input"
+                  inputMode="decimal"
+                  onBlur={commitTakeoffDraft}
+                />
+              </NumberFieldGroup>
+            </NumberField>
           </InspectorField>
           <InspectorField label="Safety options" labelId="ms-safety-label">
             <Select<string>

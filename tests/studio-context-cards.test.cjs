@@ -20,5 +20,5 @@ test("drone and world cards preserve selection callbacks and accessible contract
   assert.match(cards, /data-testid="ms-drone-select"/);
   assert.match(cards, /data-testid="ms-world-select"/);
   assert.match(cards, /onClick=\{onOpenWorldPicker\}/);
-  assert.match(cards, /aria-label=\{`Vehicle: \$\{mission\.vehicle\}`\}/);
+  assert.match(cards, /aria-label=\{`Primary drone: \$\{mission\.vehicle\}`\}/);
 });

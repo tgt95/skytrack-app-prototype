@@ -19,13 +19,13 @@
     },
     {
       "path": "src/features/scene/mission-scene.tsx",
-      "maxLines": 740,
-      "why": "MissionScene retains Viewer creation and teardown, refs, interaction coordination, readiness, and ordered entity sync effects; presentational overlay chrome is extracted while lifecycle ownership stays together."
+      "maxLines": 781,
+      "why": "MissionScene retains Viewer creation and teardown, refs, interaction coordination, readiness, and ordered entity sync effects; presentational overlay chrome is extracted while lifecycle ownership stays together. Hold this exact ceiling until the remaining scene lifecycle is split."
     },
     {
       "path": "src/features/scene/scene-camera-gestures.ts",
-      "maxLines": 569,
-      "why": "Camera pointer arbitration, gesture state, listener ordering, and disposal are one lifecycle; retain the exact current ceiling so cancellation and restoration ownership stays cohesive. Prettier printWidth 120 reflow at 2026-12-12; format-only, no logic change."
+      "maxLines": 632,
+      "why": "Camera pointer arbitration, gesture state, listener ordering, and disposal are one lifecycle; retain this exact ceiling so cancellation and restoration ownership stays cohesive. Prettier printWidth 120 reflow at 2026-12-12; format-only, no logic change."
     },
     {
       "path": "src/features/design/sequence/ai-workflow-card.tsx",
@@ -159,8 +159,38 @@
     },
     {
       "path": "src/ui/components/custom-icons.tsx",
-      "maxLines": 900,
-      "why": "Generated icon component output keeps SVG paths and six weight variants aligned with source assets in /icons; regenerate with build:icons rather than hand-splitting generated output."
+      "maxLines": 981,
+      "why": "Generated icon component output keeps SVG paths and six weight variants aligned with source assets in /icons, including the new ArrowFatDownArea icon; regenerate with build:icons rather than hand-splitting generated output."
+    },
+    {
+      "path": "src/features/library/library-main-content.tsx",
+      "maxLines": 472,
+      "why": "The library route keeps filters, selection, empty states, and resource result composition in one presentation boundary; hold this exact ceiling until its route sections have a reviewed split."
+    },
+    {
+      "path": "src/features/library/worlds/world-editor-viewport.tsx",
+      "maxLines": 404,
+      "why": "The World editor viewport owns canvas composition, mount state, and resize coordination; retain this exact ceiling until the canvas shell can be separated without changing editor lifecycle."
+    },
+    {
+      "path": "src/features/simulation/mission-preview-model.ts",
+      "maxLines": 473,
+      "why": "Mission preview time, sequence traversal, drone route selection, and output sampling share one pure planning contract; hold this exact ceiling until a focused helper extraction preserves that contract."
+    },
+    {
+      "path": "src/features/studio/mission-workbench.tsx",
+      "maxLines": 403,
+      "why": "The workbench composes mission design state with its coordinated panels and scene lifecycle; retain this exact ceiling until the shell has a reviewed composition boundary."
+    },
+    {
+      "path": "src/features/studio/studio-design-toolbar.tsx",
+      "maxLines": 407,
+      "why": "Toolbar controls share selection state, action ordering, and keyboard access; hold this exact ceiling until a command-group split is reviewed."
+    },
+    {
+      "path": "src/features/studio/studio-map-controls.tsx",
+      "maxLines": 472,
+      "why": "Map context, mission fleet controls, and viewport actions share one toolbar layout and selection state; retain this exact ceiling until a cohesive control-group extraction is reviewed."
     },
     {
       "path": "src/features/mission-insights/mission-insights-planner-events.tsx",

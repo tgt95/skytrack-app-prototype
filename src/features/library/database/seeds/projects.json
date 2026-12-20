@@ -5,17 +5,55 @@
     "workspaceId": "tuan-workspace",
     "missions": [
       {
-        "id": "m-local-mwgqzezc-101",
-        "name": "Leeville Pike Flight",
-        "updatedAt": "2026-11-25T15:02:00.000Z",
+        "id": "m-local-mxvjnpdu-101",
+        "name": "Construction inspection",
+        "updatedAt": "2026-12-20T07:51:07.333Z",
         "starred": false,
         "shared": false,
+        "viewOnly": false,
+        "world": "Hartmann construction progress Lebanon TN 3 25",
+        "worldType": "3D",
+        "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+        "vehicle": "Drone x500 Livox Mid 360",
+        "droneId": "x500-livox",
+        "sharedWith": [],
+        "sharedRoles": {},
+        "basemapStyle": "dark"
+      },
+      {
+        "id": "m-local-mxvb5j3w-101",
+        "name": "Rice Field",
+        "updatedAt": "2026-12-20T08:34:13.321Z",
+        "starred": false,
+        "shared": false,
+        "viewOnly": false,
+        "world": "Village country road country house and farm",
+        "worldType": "3D",
+        "worldId": "sample-world-tuan-workspace-village-country-road-country-house-and-farm",
+        "vehicle": "DJI Air 2S",
+        "droneId": "dji-air-2s",
+        "sharedWith": [],
+        "sharedRoles": {},
+        "basemapStyle": "dark"
+      },
+      {
+        "id": "m-local-mwgqzezc-101",
+        "name": "Leeville Pike Flight",
+        "updatedAt": "2026-12-20T08:31:29.827Z",
+        "starred": false,
+        "shared": true,
         "viewOnly": false,
         "world": "Leeville Pike roof assessment",
         "worldType": "3D",
         "worldId": "sample-world-tuan-workspace-leeville-pike-roof-assessment",
         "vehicle": "Mini-Pro",
-        "droneId": "mini-pro-v6"
+        "droneId": "mini-pro-v6",
+        "sharedWith": ["alex.chen@example.com", "sam.rivera@example.com"],
+        "sharedRoles": {
+          "alex.chen@example.com": "view-only",
+          "sam.rivera@example.com": "view-only"
+        },
+        "basemapStyle": "dark"
       },
       {
         "id": "m-local-mww4lv4v-101",

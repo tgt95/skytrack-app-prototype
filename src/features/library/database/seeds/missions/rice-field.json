@@ -1,0 +1,399 @@
+{
+  "id": "m-local-mxvb5j3w-101",
+  "name": "Rice Field",
+  "world": "Village country road country house and farm",
+  "worldType": "3D",
+  "vehicle": "DJI Air 2S",
+  "spawn": {
+    "x": -52.99,
+    "y": 54
+  },
+  "takeoffAltM": 12,
+  "targetSpeedMS": 2,
+  "returnHomeOnEnd": true,
+  "cameraSafetyCheck": true,
+  "windEnvironment": {
+    "enabled": false,
+    "controlBy": "equivalent-speed",
+    "forceN": 0.5,
+    "speedMS": 6,
+    "azimuthDeg": 270,
+    "elevationDeg": 0
+  },
+  "routes": [],
+  "waypoints": [
+    {
+      "id": "wp-mxvla788-5",
+      "seq": 1,
+      "x": 27.51,
+      "y": -25.4,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-6",
+      "seq": 2,
+      "x": 111.48,
+      "y": -25.4,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-7",
+      "seq": 3,
+      "x": 111.44,
+      "y": -19.4,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-8",
+      "seq": 4,
+      "x": 27.58,
+      "y": -19.4,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-9",
+      "seq": 5,
+      "x": 27.64,
+      "y": -13.4,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-10",
+      "seq": 6,
+      "x": 111.39,
+      "y": -13.4,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-11",
+      "seq": 7,
+      "x": 111.35,
+      "y": -7.4,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-12",
+      "seq": 8,
+      "x": 27.7,
+      "y": -7.4,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-13",
+      "seq": 9,
+      "x": 27.76,
+      "y": -1.4,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-14",
+      "seq": 10,
+      "x": 111.31,
+      "y": -1.4,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-15",
+      "seq": 11,
+      "x": 111.27,
+      "y": 4.6,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-16",
+      "seq": 12,
+      "x": 27.83,
+      "y": 4.6,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-17",
+      "seq": 13,
+      "x": 27.89,
+      "y": 10.6,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-18",
+      "seq": 14,
+      "x": 111.22,
+      "y": 10.6,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-19",
+      "seq": 15,
+      "x": 111.18,
+      "y": 16.6,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-20",
+      "seq": 16,
+      "x": 27.95,
+      "y": 16.6,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-21",
+      "seq": 17,
+      "x": 28.01,
+      "y": 22.6,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-22",
+      "seq": 18,
+      "x": 111.14,
+      "y": 22.6,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-23",
+      "seq": 19,
+      "x": 111.1,
+      "y": 28.6,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-24",
+      "seq": 20,
+      "x": 28.08,
+      "y": 28.6,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-25",
+      "seq": 21,
+      "x": 28.1,
+      "y": 30.8,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-26",
+      "seq": 22,
+      "x": -11.17,
+      "y": 34.6,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-27",
+      "seq": 23,
+      "x": 111.05,
+      "y": 34.6,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-28",
+      "seq": 24,
+      "x": 111.01,
+      "y": 40.6,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-29",
+      "seq": 25,
+      "x": -14.94,
+      "y": 40.6,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-30",
+      "seq": 26,
+      "x": -14.56,
+      "y": 46.6,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-31",
+      "seq": 27,
+      "x": 110.97,
+      "y": 46.6,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-32",
+      "seq": 28,
+      "x": 110.93,
+      "y": 52.6,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-33",
+      "seq": 29,
+      "x": -14.17,
+      "y": 52.6,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-34",
+      "seq": 30,
+      "x": -13.78,
+      "y": 58.6,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-35",
+      "seq": 31,
+      "x": 110.88,
+      "y": 58.6,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-36",
+      "seq": 32,
+      "x": 110.84,
+      "y": 64.6,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-37",
+      "seq": 33,
+      "x": -13.4,
+      "y": 64.6,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-38",
+      "seq": 34,
+      "x": -13.01,
+      "y": 70.6,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    },
+    {
+      "id": "wp-mxvla788-39",
+      "seq": 35,
+      "x": 108.33,
+      "y": 70.6,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvla787-4"
+    }
+  ],
+  "areas": [
+    {
+      "id": "area-mxvla787-4",
+      "label": "Area 1",
+      "points": [
+        {
+          "x": 111.5,
+          "y": -28.4
+        },
+        {
+          "x": 27.5,
+          "y": -26.8
+        },
+        {
+          "x": 28.1,
+          "y": 30.8
+        },
+        {
+          "x": -15.3,
+          "y": 35
+        },
+        {
+          "x": -12.7,
+          "y": 75.5
+        },
+        {
+          "x": 110.8,
+          "y": 70.5
+        }
+      ],
+      "shape": "polygon",
+      "baseAltM": 2,
+      "assignedDroneId": "legacy-m-local-mxvb5j3w-101"
+    }
+  ],
+  "avoids": [],
+  "worldId": "sample-world-tuan-workspace-village-country-road-country-house-and-farm",
+  "droneId": "dji-air-2s",
+  "sequenceOrder": [
+    {
+      "type": "area",
+      "id": "area-mxvla787-4"
+    }
+  ],
+  "drones": [
+    {
+      "id": "legacy-m-local-mxvb5j3w-101",
+      "profileId": "dji-air-2s",
+      "name": "DJI Air 2S",
+      "airframe": "Unknown airframe",
+      "colorToken": "blue",
+      "home": {
+        "x": -52.99,
+        "y": 54
+      },
+      "homeElevationM": 26.49
+    }
+  ]
+}

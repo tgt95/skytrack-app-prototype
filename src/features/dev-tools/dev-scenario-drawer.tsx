@@ -194,7 +194,10 @@ export default function DevScenarioDrawer() {
             Current route · {routeControls.routeId ?? "Unknown route"}
           </div>
           {routeControls.routeId === "mission.design" ? (
-            <section className="border-b border-solid border-border pb-4" aria-labelledby="dev-tool-simulation-controls">
+            <section
+              className="border-b border-solid border-border pb-4"
+              aria-labelledby="dev-tool-simulation-controls"
+            >
               <div id="dev-tool-simulation-controls" className="h5 mb-1">
                 Simulation
               </div>

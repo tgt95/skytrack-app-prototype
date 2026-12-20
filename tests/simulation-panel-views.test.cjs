@@ -5,6 +5,7 @@ const fs = require("node:fs");
 const read = (path) => fs.readFileSync(path, "utf8");
 const panel = read("src/features/simulation/simulation-panel.tsx");
 const details = read("src/features/simulation/simulation-details.tsx");
+const telemetry = read("src/features/simulation/telemetry-overlay.tsx");
 const settings = read("src/features/simulation/simulation-settings-form.tsx");
 
 test("simulation panel keeps tab selection, countdown, and run controls", () => {
@@ -20,7 +21,7 @@ test("simulation panel keeps tab selection, countdown, and run controls", () => 
 
 test("simulation detail view owns telemetry and route rendering without state", () => {
   assert.match(panel, /<SimulationDetails/);
-  assert.match(details, /data-testid=["']ms-telemetry["']/);
+  assert.match(telemetry, /data-testid=["']ms-telemetry["']/);
   assert.match(details, /data-testid=["']ms-route-progress["']/);
   assert.match(details, /data-testid=["']ms-route-list["']/);
   assert.doesNotMatch(details, /useEffect|useState/);

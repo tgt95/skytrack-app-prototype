@@ -29,6 +29,8 @@ function makeBundledSampleWorld(
     glbFileName: asset.fileName,
     glbFileSize: asset.fileSize,
     ...(asset.weight ? { weight: asset.weight } : {}),
+    ...(asset.syncStatus ? { syncStatus: asset.syncStatus } : {}),
+    ...(asset.sharedToWorkspace ? { sharedToWorkspace: true } : {}),
   };
 }
 

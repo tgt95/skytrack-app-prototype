@@ -160,6 +160,7 @@ Module._load = function (request, ...args) {
   if (request === "skytrack-ui/avatar") {
     return {
       Avatar: ({ children, ...props }) => React.createElement("span", { "data-slot": "avatar", ...props }, children),
+      AvatarImage: ({ src, alt, ...props }) => React.createElement("img", { src, alt, ...props }),
       AvatarFallback: ({ children }) => React.createElement("span", { "data-slot": "avatar-fallback" }, children),
     };
   }

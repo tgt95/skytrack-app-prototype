@@ -28,7 +28,6 @@ import {
   useMeasurementSystem,
 } from "@/shared/measurement-units";
 import type { SimDroneTelemetry } from "./simulation-types";
-import { droneStatusTextClass } from "./simulation-status-appearance";
 
 interface TelemetryOverlayProps {
   telemetry: SimDroneTelemetry[];

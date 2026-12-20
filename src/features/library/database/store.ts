@@ -225,11 +225,15 @@ function normalizeProjects(projects: LibProject[]): LibProject[] {
       const snapshotFleet = Array.isArray(snapshot?.drones) ? snapshot.drones : null;
       const snapshotPrimary = snapshotFleet?.[0];
       const primaryName =
-        snapshotPrimary && typeof snapshotPrimary === "object" && typeof (snapshotPrimary as Record<string, unknown>).name === "string"
+        snapshotPrimary &&
+        typeof snapshotPrimary === "object" &&
+        typeof (snapshotPrimary as Record<string, unknown>).name === "string"
           ? ((snapshotPrimary as Record<string, unknown>).name as string)
           : undefined;
       const primaryProfileId =
-        snapshotPrimary && typeof snapshotPrimary === "object" && typeof (snapshotPrimary as Record<string, unknown>).profileId === "string"
+        snapshotPrimary &&
+        typeof snapshotPrimary === "object" &&
+        typeof (snapshotPrimary as Record<string, unknown>).profileId === "string"
           ? ((snapshotPrimary as Record<string, unknown>).profileId as string)
           : undefined;
       const sharedWith = (mission.sharedWith ?? (seeded ? SAMPLE_SHARED_USERS : [])).reduce<string[]>(

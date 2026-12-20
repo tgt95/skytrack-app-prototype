@@ -214,7 +214,9 @@ export function WorldDetailInspector({
           </Menu>
         </SplitButton>
         {shared ? (
-          <Button size="default" onClick={onDuplicate}>Duplicate to My Worlds</Button>
+          <Button size="default" onClick={onDuplicate}>
+            Duplicate to My Worlds
+          </Button>
         ) : (
           <>
             <ShareWorldButton world={world} persist={persist} />
@@ -223,7 +225,9 @@ export function WorldDetailInspector({
                 Sync to Workspace
               </Button>
             ) : null}
-            <Button size="default" onClick={() => onNavigate("edit")}>Edit world</Button>
+            <Button size="default" onClick={() => onNavigate("edit")}>
+              Edit world
+            </Button>
           </>
         )}
       </div>

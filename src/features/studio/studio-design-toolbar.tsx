@@ -4,7 +4,7 @@ import {
   ArrowCounterClockwiseIcon,
   CaretDownIcon,
   CheckIcon,
-  HandIcon,
+  CursorIcon,
   PathIcon,
 } from "@phosphor-icons/react";
 import { Toolbar, ToolbarButton, ToolbarGroup } from "skytrack-ui/toolbar";
@@ -105,7 +105,7 @@ export function StudioDesignToolbar({
               onToolChange("select");
             }}
           >
-            <HandIcon weight={tool === "select" ? "fill" : "regular"} aria-hidden="true" />
+            <CursorIcon weight={tool === "select" ? "fill" : "regular"} aria-hidden="true" />
           </ToolButton>
           <ToolButton
             label="Home point"

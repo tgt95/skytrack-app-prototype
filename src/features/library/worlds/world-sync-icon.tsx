@@ -1,0 +1,15 @@
+// Phosphor's regular CloudArrowUp geometry, split at its existing subpath boundary
+// so the arrow can animate independently without changing the icon shape.
+const CLOUD_ARROW_UP_ARROW_PATH =
+  "M178.34,165.66,160,147.31V208a8,8,0,0,1-16,0V147.31l-18.34,18.35a8,8,0,0,1-11.32-11.32l32-32a8,8,0,0,1,11.32,0l32,32a8,8,0,0,1-11.32,11.32Z";
+const CLOUD_ARROW_UP_CLOUD_PATH =
+  "M160,40A88.08,88.08,0,0,0,81.29,88.68,64,64,0,1,0,72,216h40a8,8,0,0,0,0-16H72a48,48,0,0,1,0-96c1.1,0,2.2,0,3.29.12A88,88,0,0,0,72,128a8,8,0,0,0,16,0,72,72,0,1,1,100.8,66,8,8,0,0,0,3.2,15.34,7.9,7.9,0,0,0,3.2-.68A88,88,0,0,0,160,40Z";
+
+export function WorldSyncIcon() {
+  return (
+    <svg className="size-4 text-info" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+      <path className="animate-ms-world-sync-arrow motion-reduce:animate-none" d={CLOUD_ARROW_UP_ARROW_PATH} />
+      <path d={CLOUD_ARROW_UP_CLOUD_PATH} />
+    </svg>
+  );
+}

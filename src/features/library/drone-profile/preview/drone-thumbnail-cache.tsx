@@ -14,7 +14,7 @@ import {
   THUMBNAIL_ISOMETRIC_THETA,
   fitCameraRadius,
 } from "./drone-preview";
-import * as preview from "./fpvbuilder/preview-environment";
+import * as preview from "@/features/library/drone-profile/preview/fpvbuilder/preview-environment.ts";
 
 const THUMBNAIL_SIZE_PX = 128;
 const IDLE_RELEASE_MS = 1500;

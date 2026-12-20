@@ -75,7 +75,8 @@ export function snapshotOf(mission: StudioMission): string {
   // Scan lines are deterministic output from the Area geometry/settings. They
   // are hydrated by missionFromSnapshot, so omitting them here keeps history
   // snapshots canonical and makes undo-to-seed compare equal to saved state.
-  const areas = mission.areas.map((area) => {
+  const normalized = normalizeMissionRoutes(mission);
+  const areas = normalized.areas.map((area) => {
     const snapshotArea = canonicalizeReconSettings(area);
     delete snapshotArea.scanLines;
     if (snapshotArea.lineSpacingM === 6) delete snapshotArea.lineSpacingM;
@@ -84,15 +85,15 @@ export function snapshotOf(mission: StudioMission): string {
     if (snapshotArea.baseAltM === 0) delete snapshotArea.baseAltM;
     return snapshotArea;
   });
-  const avoids = mission.avoids.map((avoid) => {
+  const avoids = normalized.avoids.map((avoid) => {
     const snapshotAvoid = { ...avoid };
     if (snapshotAvoid.heightM === 15) delete snapshotAvoid.heightM;
     if (snapshotAvoid.clearanceM === 2) delete snapshotAvoid.clearanceM;
     if (snapshotAvoid.baseAltM === 0) delete snapshotAvoid.baseAltM;
     return snapshotAvoid;
   });
-  const routes = mission.routes?.map(canonicalizeReconSettings);
-  const snapshot = { ...mission, routes, areas, avoids };
+  const routes = normalized.routes?.map(canonicalizeReconSettings);
+  const snapshot = { ...normalized, routes, areas, avoids };
   if (!snapshot.aiWorkflows?.length) delete snapshot.aiWorkflows;
   return JSON.stringify(snapshot);
 }

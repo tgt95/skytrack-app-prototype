@@ -37,7 +37,12 @@ test("legacy empty-route missions default authored points to Route 1", () => {
   };
   const normalized = normalizeMissionRoutes(mission);
   assert.deepEqual(getMissionRoutes(normalized), [
-    { id: "route-1", label: "Route", targetSpeedMS: mission.targetSpeedMS },
+    {
+      id: "route-1",
+      label: "Route",
+      targetSpeedMS: mission.targetSpeedMS,
+      assignedDroneId: normalized.drones[0].id,
+    },
   ]);
   assert.deepEqual(
     normalized.waypoints.map((item) => item.routeId),

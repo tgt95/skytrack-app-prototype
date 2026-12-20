@@ -1,0 +1,1533 @@
+{
+  "id": "m-local-mxvjnpdu-101",
+  "name": "Construction inspection",
+  "world": "Hartmann construction progress Lebanon TN 3 25",
+  "worldType": "3D",
+  "vehicle": "Drone x500 Livox Mid 360",
+  "spawn": {
+    "x": 77,
+    "y": 171.72
+  },
+  "takeoffAltM": 12,
+  "targetSpeedMS": 2,
+  "returnHomeOnEnd": true,
+  "cameraSafetyCheck": true,
+  "windEnvironment": {
+    "enabled": false,
+    "controlBy": "equivalent-speed",
+    "forceN": 0.5,
+    "speedMS": 6,
+    "azimuthDeg": 270,
+    "elevationDeg": 0
+  },
+  "routes": [],
+  "waypoints": [
+    {
+      "id": "wp-mxvjp4h5-7",
+      "seq": 1,
+      "x": 23.23,
+      "y": -97.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-8",
+      "seq": 2,
+      "x": 64.86,
+      "y": -97.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-9",
+      "seq": 3,
+      "x": 65.04,
+      "y": -91.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-10",
+      "seq": 4,
+      "x": 23.09,
+      "y": -91.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-11",
+      "seq": 5,
+      "x": 22.95,
+      "y": -85.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-12",
+      "seq": 6,
+      "x": 65.22,
+      "y": -85.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-13",
+      "seq": 7,
+      "x": 65.39,
+      "y": -79.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-14",
+      "seq": 8,
+      "x": 22.8,
+      "y": -79.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-15",
+      "seq": 9,
+      "x": 22.66,
+      "y": -73.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-16",
+      "seq": 10,
+      "x": 65.57,
+      "y": -73.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-17",
+      "seq": 11,
+      "x": 65.75,
+      "y": -67.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-18",
+      "seq": 12,
+      "x": 22.52,
+      "y": -67.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-19",
+      "seq": 13,
+      "x": 22.38,
+      "y": -61.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-20",
+      "seq": 14,
+      "x": 65.93,
+      "y": -61.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-21",
+      "seq": 15,
+      "x": 66.11,
+      "y": -55.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-22",
+      "seq": 16,
+      "x": 22.24,
+      "y": -55.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-23",
+      "seq": 17,
+      "x": 22.09,
+      "y": -49.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-24",
+      "seq": 18,
+      "x": 66.29,
+      "y": -49.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-25",
+      "seq": 19,
+      "x": 65.71,
+      "y": -43.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-26",
+      "seq": 20,
+      "x": 21.95,
+      "y": -43.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-27",
+      "seq": 21,
+      "x": 21.81,
+      "y": -37.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-28",
+      "seq": 22,
+      "x": 65.08,
+      "y": -37.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-29",
+      "seq": 23,
+      "x": 64.45,
+      "y": -31.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-30",
+      "seq": 24,
+      "x": 21.67,
+      "y": -31.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-31",
+      "seq": 25,
+      "x": 21.53,
+      "y": -25.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-32",
+      "seq": 26,
+      "x": 63.83,
+      "y": -25.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-33",
+      "seq": 27,
+      "x": 63.2,
+      "y": -19.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-34",
+      "seq": 28,
+      "x": 21.38,
+      "y": -19.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-35",
+      "seq": 29,
+      "x": 21.24,
+      "y": -13.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-36",
+      "seq": 30,
+      "x": 62.58,
+      "y": -13.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-37",
+      "seq": 31,
+      "x": 61.95,
+      "y": -7.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-38",
+      "seq": 32,
+      "x": 21.1,
+      "y": -7.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-39",
+      "seq": 33,
+      "x": 20.96,
+      "y": -1.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-40",
+      "seq": 34,
+      "x": 61.33,
+      "y": -1.1,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-41",
+      "seq": 35,
+      "x": 60.7,
+      "y": 4.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-42",
+      "seq": 36,
+      "x": 19.68,
+      "y": 4.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-43",
+      "seq": 37,
+      "x": 17.59,
+      "y": 10.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h5-44",
+      "seq": 38,
+      "x": 60.08,
+      "y": 10.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-45",
+      "seq": 39,
+      "x": 59.45,
+      "y": 16.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-46",
+      "seq": 40,
+      "x": 15.5,
+      "y": 16.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-47",
+      "seq": 41,
+      "x": 13.4,
+      "y": 22.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-48",
+      "seq": 42,
+      "x": 58.83,
+      "y": 22.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-49",
+      "seq": 43,
+      "x": 58.2,
+      "y": 28.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-50",
+      "seq": 44,
+      "x": 11.31,
+      "y": 28.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-51",
+      "seq": 45,
+      "x": 9.22,
+      "y": 34.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-52",
+      "seq": 46,
+      "x": 56.19,
+      "y": 34.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-53",
+      "seq": 47,
+      "x": 54.19,
+      "y": 40.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-54",
+      "seq": 48,
+      "x": 7.13,
+      "y": 40.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-55",
+      "seq": 49,
+      "x": 5.03,
+      "y": 46.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-56",
+      "seq": 50,
+      "x": 52.18,
+      "y": 46.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-57",
+      "seq": 51,
+      "x": 50.18,
+      "y": 52.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-58",
+      "seq": 52,
+      "x": 2.94,
+      "y": 52.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-59",
+      "seq": 53,
+      "x": 0.85,
+      "y": 58.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-60",
+      "seq": 54,
+      "x": 48.17,
+      "y": 58.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-61",
+      "seq": 55,
+      "x": 46.16,
+      "y": 64.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-62",
+      "seq": 56,
+      "x": -1.24,
+      "y": 64.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-63",
+      "seq": 57,
+      "x": -3.33,
+      "y": 70.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-64",
+      "seq": 58,
+      "x": 44.16,
+      "y": 70.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-65",
+      "seq": 59,
+      "x": 42.15,
+      "y": 76.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-66",
+      "seq": 60,
+      "x": -5.43,
+      "y": 76.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-67",
+      "seq": 61,
+      "x": -7.1,
+      "y": 81.7,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-68",
+      "seq": 62,
+      "x": -7.89,
+      "y": 82.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-69",
+      "seq": 63,
+      "x": 40.15,
+      "y": 82.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-70",
+      "seq": 64,
+      "x": 38.14,
+      "y": 88.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-71",
+      "seq": 65,
+      "x": -11.83,
+      "y": 88.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-72",
+      "seq": 66,
+      "x": -15.77,
+      "y": 94.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-73",
+      "seq": 67,
+      "x": 36.13,
+      "y": 94.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-74",
+      "seq": 68,
+      "x": 32.57,
+      "y": 100.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-75",
+      "seq": 69,
+      "x": -19.71,
+      "y": 100.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-76",
+      "seq": 70,
+      "x": -23.65,
+      "y": 106.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-77",
+      "seq": 71,
+      "x": 28.45,
+      "y": 106.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-78",
+      "seq": 72,
+      "x": 24.32,
+      "y": 112.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-79",
+      "seq": 73,
+      "x": -27.59,
+      "y": 112.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-80",
+      "seq": 74,
+      "x": -31.53,
+      "y": 118.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-81",
+      "seq": 75,
+      "x": 20.2,
+      "y": 118.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-82",
+      "seq": 76,
+      "x": 16.07,
+      "y": 124.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-83",
+      "seq": 77,
+      "x": -35.47,
+      "y": 124.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-84",
+      "seq": 78,
+      "x": -39.4,
+      "y": 130.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-85",
+      "seq": 79,
+      "x": 11.95,
+      "y": 130.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-86",
+      "seq": 80,
+      "x": 7.82,
+      "y": 136.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-87",
+      "seq": 81,
+      "x": -36.32,
+      "y": 136.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-88",
+      "seq": 82,
+      "x": -21.12,
+      "y": 142.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-89",
+      "seq": 83,
+      "x": 3.69,
+      "y": 142.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-90",
+      "seq": 84,
+      "x": -0.43,
+      "y": 148.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjp4h6-91",
+      "seq": 85,
+      "x": -5.91,
+      "y": 148.9,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjp4h2-6"
+    },
+    {
+      "id": "wp-mxvjpvgh-93",
+      "seq": 86,
+      "x": -17.83,
+      "y": 196.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-94",
+      "seq": 87,
+      "x": 23.23,
+      "y": 196.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-95",
+      "seq": 88,
+      "x": 37.81,
+      "y": 202.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-96",
+      "seq": 89,
+      "x": -32.41,
+      "y": 202.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-97",
+      "seq": 90,
+      "x": -41.86,
+      "y": 208.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-98",
+      "seq": 91,
+      "x": 47.26,
+      "y": 208.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-99",
+      "seq": 92,
+      "x": 54.19,
+      "y": 214.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-100",
+      "seq": 93,
+      "x": -48.79,
+      "y": 214.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-101",
+      "seq": 94,
+      "x": -54.22,
+      "y": 220.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-102",
+      "seq": 95,
+      "x": 59.62,
+      "y": 220.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-103",
+      "seq": 96,
+      "x": 64.02,
+      "y": 226.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-104",
+      "seq": 97,
+      "x": -58.62,
+      "y": 226.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-105",
+      "seq": 98,
+      "x": -62.26,
+      "y": 232.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-106",
+      "seq": 99,
+      "x": 67.66,
+      "y": 232.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-107",
+      "seq": 100,
+      "x": 70.62,
+      "y": 238.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-108",
+      "seq": 101,
+      "x": -65.22,
+      "y": 238.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-109",
+      "seq": 102,
+      "x": -67.35,
+      "y": 244.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-110",
+      "seq": 103,
+      "x": 72.75,
+      "y": 244.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-111",
+      "seq": 104,
+      "x": 74.46,
+      "y": 250.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-112",
+      "seq": 105,
+      "x": -69.06,
+      "y": 250.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-113",
+      "seq": 106,
+      "x": -70.26,
+      "y": 256.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-114",
+      "seq": 107,
+      "x": 75.66,
+      "y": 256.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-115",
+      "seq": 108,
+      "x": 76.21,
+      "y": 262.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-116",
+      "seq": 109,
+      "x": -70.81,
+      "y": 262.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-117",
+      "seq": 110,
+      "x": -71.05,
+      "y": 268.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-118",
+      "seq": 111,
+      "x": 76.45,
+      "y": 268.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-119",
+      "seq": 112,
+      "x": 76.06,
+      "y": 274.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-120",
+      "seq": 113,
+      "x": -70.66,
+      "y": 274.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-121",
+      "seq": 114,
+      "x": -69.79,
+      "y": 280.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-122",
+      "seq": 115,
+      "x": 75.19,
+      "y": 280.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-123",
+      "seq": 116,
+      "x": 73.99,
+      "y": 286.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-124",
+      "seq": 117,
+      "x": -68.59,
+      "y": 286.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-125",
+      "seq": 118,
+      "x": -66.55,
+      "y": 292.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-126",
+      "seq": 119,
+      "x": 71.95,
+      "y": 292.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-127",
+      "seq": 120,
+      "x": 69.47,
+      "y": 298.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-128",
+      "seq": 121,
+      "x": -64.07,
+      "y": 298.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-129",
+      "seq": 122,
+      "x": -61.06,
+      "y": 304.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-130",
+      "seq": 123,
+      "x": 66.46,
+      "y": 304.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-131",
+      "seq": 124,
+      "x": 62.45,
+      "y": 310.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-132",
+      "seq": 125,
+      "x": -57.05,
+      "y": 310.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-133",
+      "seq": 126,
+      "x": -52.16,
+      "y": 316.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-134",
+      "seq": 127,
+      "x": 57.56,
+      "y": 316.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-135",
+      "seq": 128,
+      "x": 51.51,
+      "y": 322.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-136",
+      "seq": 129,
+      "x": -46.11,
+      "y": 322.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-137",
+      "seq": 130,
+      "x": -38.34,
+      "y": 328.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-138",
+      "seq": 131,
+      "x": 43.74,
+      "y": 328.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-139",
+      "seq": 132,
+      "x": 33.04,
+      "y": 334.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-140",
+      "seq": 133,
+      "x": -27.64,
+      "y": 334.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-141",
+      "seq": 134,
+      "x": -7.04,
+      "y": 340.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    },
+    {
+      "id": "wp-mxvjpvgh-142",
+      "seq": 135,
+      "x": 12.44,
+      "y": 340.97,
+      "z": 12,
+      "actions": [],
+      "generatedByArea": "area-mxvjpvgf-92"
+    }
+  ],
+  "areas": [
+    {
+      "id": "area-mxvjp4h2-6",
+      "label": "Area 1",
+      "points": [
+        {
+          "x": -41.9,
+          "y": 134.7
+        },
+        {
+          "x": -1.6,
+          "y": 150.6
+        },
+        {
+          "x": 35.6,
+          "y": 96.5
+        },
+        {
+          "x": 58.2,
+          "y": 28.9
+        },
+        {
+          "x": 66.3,
+          "y": -48.8
+        },
+        {
+          "x": 64.8,
+          "y": -99
+        },
+        {
+          "x": 23.3,
+          "y": -100.1
+        },
+        {
+          "x": 20.9,
+          "y": 1.4
+        },
+        {
+          "x": -7.1,
+          "y": 81.7
+        }
+      ],
+      "shape": "polygon",
+      "baseAltM": 2,
+      "assignedDroneId": "legacy-m-local-mxvjnpdu-101"
+    },
+    {
+      "id": "area-mxvjpvgf-92",
+      "label": "Area 2",
+      "points": [
+        {
+          "x": 76.526,
+          "y": 267.8
+        },
+        {
+          "x": 75.894,
+          "y": 277.436
+        },
+        {
+          "x": 74.01,
+          "y": 286.908
+        },
+        {
+          "x": 70.906,
+          "y": 296.052
+        },
+        {
+          "x": 66.635,
+          "y": 304.713
+        },
+        {
+          "x": 61.27,
+          "y": 312.742
+        },
+        {
+          "x": 54.903,
+          "y": 320.003
+        },
+        {
+          "x": 47.642,
+          "y": 326.37
+        },
+        {
+          "x": 39.613,
+          "y": 331.735
+        },
+        {
+          "x": 30.952,
+          "y": 336.006
+        },
+        {
+          "x": 21.808,
+          "y": 339.11
+        },
+        {
+          "x": 12.336,
+          "y": 340.994
+        },
+        {
+          "x": 2.7,
+          "y": 341.626
+        },
+        {
+          "x": -6.936,
+          "y": 340.994
+        },
+        {
+          "x": -16.408,
+          "y": 339.11
+        },
+        {
+          "x": -25.552,
+          "y": 336.006
+        },
+        {
+          "x": -34.213,
+          "y": 331.735
+        },
+        {
+          "x": -42.242,
+          "y": 326.37
+        },
+        {
+          "x": -49.503,
+          "y": 320.003
+        },
+        {
+          "x": -55.87,
+          "y": 312.742
+        },
+        {
+          "x": -61.235,
+          "y": 304.713
+        },
+        {
+          "x": -65.506,
+          "y": 296.052
+        },
+        {
+          "x": -68.61,
+          "y": 286.908
+        },
+        {
+          "x": -70.494,
+          "y": 277.436
+        },
+        {
+          "x": -71.126,
+          "y": 267.8
+        },
+        {
+          "x": -70.494,
+          "y": 258.164
+        },
+        {
+          "x": -68.61,
+          "y": 248.692
+        },
+        {
+          "x": -65.506,
+          "y": 239.548
+        },
+        {
+          "x": -61.235,
+          "y": 230.887
+        },
+        {
+          "x": -55.87,
+          "y": 222.858
+        },
+        {
+          "x": -49.503,
+          "y": 215.597
+        },
+        {
+          "x": -42.242,
+          "y": 209.23
+        },
+        {
+          "x": -34.213,
+          "y": 203.865
+        },
+        {
+          "x": -25.552,
+          "y": 199.594
+        },
+        {
+          "x": -16.408,
+          "y": 196.49
+        },
+        {
+          "x": -6.936,
+          "y": 194.606
+        },
+        {
+          "x": 2.7,
+          "y": 193.974
+        },
+        {
+          "x": 12.336,
+          "y": 194.606
+        },
+        {
+          "x": 21.808,
+          "y": 196.49
+        },
+        {
+          "x": 30.952,
+          "y": 199.594
+        },
+        {
+          "x": 39.613,
+          "y": 203.865
+        },
+        {
+          "x": 47.642,
+          "y": 209.23
+        },
+        {
+          "x": 54.903,
+          "y": 215.597
+        },
+        {
+          "x": 61.27,
+          "y": 222.858
+        },
+        {
+          "x": 66.635,
+          "y": 230.887
+        },
+        {
+          "x": 70.906,
+          "y": 239.548
+        },
+        {
+          "x": 74.01,
+          "y": 248.692
+        },
+        {
+          "x": 75.894,
+          "y": 258.164
+        }
+      ],
+      "shape": "cylinder",
+      "center": {
+        "x": 2.7,
+        "y": 267.8
+      },
+      "radiusM": 73.82587622236527,
+      "baseAltM": 2,
+      "assignedDroneId": "drone-mxvjqc0c-143"
+    }
+  ],
+  "avoids": [],
+  "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+  "droneId": "x500-livox",
+  "drones": [
+    {
+      "id": "legacy-m-local-mxvjnpdu-101",
+      "profileId": "x500-livox",
+      "name": "Drone x500 Livox Mid 360",
+      "airframe": "multirotor",
+      "colorToken": "blue",
+      "home": {
+        "x": 77,
+        "y": 171.72
+      },
+      "homeElevationM": -1.59,
+      "land": {
+        "x": 97.84,
+        "y": 189.16
+      },
+      "landElevationM": -1.01
+    },
+    {
+      "id": "drone-mxvjqc0c-143",
+      "profileId": "mini-pro-v6",
+      "name": "Mini-Pro",
+      "airframe": "F450 or X450 frame",
+      "colorToken": "orange"
+    }
+  ],
+  "sequenceOrder": [
+    {
+      "type": "area",
+      "id": "area-mxvjp4h2-6"
+    },
+    {
+      "type": "area",
+      "id": "area-mxvjpvgf-92"
+    }
+  ]
+}
