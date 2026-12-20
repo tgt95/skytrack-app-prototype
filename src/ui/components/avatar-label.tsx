@@ -30,7 +30,7 @@ export function AvatarLabel({
 }) {
   const avatar = (
     <Avatar aria-hidden="true" className={avatarClassName} data-testid={avatarTestId}>
-      {imageSrc ? <AvatarImage src={resolvePublicAssetUrl(imageSrc, import.meta.env.BASE_URL)} alt="" /> : null}
+      {imageSrc ? <AvatarImage src={resolvePublicAssetUrl(imageSrc)} alt="" /> : null}
       <AvatarFallback className={fallbackClassName}>{initials ?? getNameInitials(label)}</AvatarFallback>
     </Avatar>
   );

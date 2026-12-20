@@ -149,9 +149,7 @@ export function AccountMenuDialogs({
             {panel === "profile" ? (
               <div className="flex flex-col gap-4 min-w-0" data-testid="ms-lib-account-form">
                 <Avatar aria-hidden="true" size="lg" data-testid="ms-lib-account-profile-form-avatar">
-                  {profile.avatarSrc ? (
-                    <AvatarImage src={resolvePublicAssetUrl(profile.avatarSrc, import.meta.env.BASE_URL)} alt="" />
-                  ) : null}
+                  {profile.avatarSrc ? <AvatarImage src={resolvePublicAssetUrl(profile.avatarSrc)} alt="" /> : null}
                   <AvatarFallback>{getNameInitials(name)}</AvatarFallback>
                 </Avatar>
                 <FieldRoot name="account-display-name">
@@ -252,9 +250,7 @@ export function AccountMenuDialogs({
                     data-testid="ms-lib-account-current-avatar"
                     className="flex-[0_0_auto]"
                   >
-                    {profile.avatarSrc ? (
-                      <AvatarImage src={resolvePublicAssetUrl(profile.avatarSrc, import.meta.env.BASE_URL)} alt="" />
-                    ) : null}
+                    {profile.avatarSrc ? <AvatarImage src={resolvePublicAssetUrl(profile.avatarSrc)} alt="" /> : null}
                     <AvatarFallback>{getNameInitials(profile.name)}</AvatarFallback>
                   </Avatar>
                   <span

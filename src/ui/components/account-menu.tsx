@@ -68,9 +68,7 @@ export function AccountMenu({
         data-testid={`${testPrefix}-trigger`}
       >
         <Avatar aria-hidden="true" data-testid={`${testPrefix}-profile-avatar`}>
-          {profile.avatarSrc ? (
-            <AvatarImage src={resolvePublicAssetUrl(profile.avatarSrc, import.meta.env.BASE_URL)} alt="" />
-          ) : null}
+          {profile.avatarSrc ? <AvatarImage src={resolvePublicAssetUrl(profile.avatarSrc)} alt="" /> : null}
           <AvatarFallback>{getNameInitials(profile.name)}</AvatarFallback>
         </Avatar>
         {compact ? null : (
@@ -91,9 +89,7 @@ export function AccountMenu({
               data-testid={`${testPrefix}-summary`}
             >
               <Avatar aria-hidden="true" data-testid={`${testPrefix}-avatar`}>
-                {profile.avatarSrc ? (
-                  <AvatarImage src={resolvePublicAssetUrl(profile.avatarSrc, import.meta.env.BASE_URL)} alt="" />
-                ) : null}
+                {profile.avatarSrc ? <AvatarImage src={resolvePublicAssetUrl(profile.avatarSrc)} alt="" /> : null}
                 <AvatarFallback>{getNameInitials(profile.name)}</AvatarFallback>
               </Avatar>
               <span className="flex min-w-0 flex-col gap-0.5" data-testid={`${testPrefix}-identity`}>

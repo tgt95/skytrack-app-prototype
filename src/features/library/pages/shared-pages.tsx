@@ -62,7 +62,7 @@ export function SharedAccountsPage({
           data-testid="ms-lib-share-row"
         >
           <Avatar size="xs" aria-hidden="true">
-            <AvatarImage src={resolvePublicAssetUrl(DEFAULT_ACCOUNT_AVATAR, import.meta.env.BASE_URL)} alt="" />
+            <AvatarImage src={resolvePublicAssetUrl(DEFAULT_ACCOUNT_AVATAR)} alt="" />
             <AvatarFallback>TT</AvatarFallback>
           </Avatar>
           <span className="flex flex-col gap-0.5">

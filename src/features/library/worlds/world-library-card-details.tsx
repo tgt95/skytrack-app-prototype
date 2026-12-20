@@ -83,9 +83,7 @@ export function WorldLibraryCardDetails({
       <SkyTooltip content={`Owner: ${ownerDisplay}`}>
         <span className="inline-flex min-w-0 items-center gap-2">
           <Avatar size="xs" aria-hidden="true">
-            {ownerAvatar ? (
-              <AvatarImage src={resolvePublicAssetUrl(ownerAvatar, import.meta.env.BASE_URL)} alt="" />
-            ) : null}
+            {ownerAvatar ? <AvatarImage src={resolvePublicAssetUrl(ownerAvatar)} alt="" /> : null}
             <AvatarFallback>{getNameInitials(ownerName)}</AvatarFallback>
           </Avatar>
           <span className="truncate">{ownerDisplay}</span>

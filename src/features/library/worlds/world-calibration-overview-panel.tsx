@@ -197,9 +197,7 @@ export function WorldCalibrationOverviewPanel({
             value={
               <span className="inline-flex min-w-0 items-center gap-2">
                 <Avatar size="xs" aria-hidden="true">
-                  {ownerAvatar ? (
-                    <AvatarImage src={resolvePublicAssetUrl(ownerAvatar, import.meta.env.BASE_URL)} alt="" />
-                  ) : null}
+                  {ownerAvatar ? <AvatarImage src={resolvePublicAssetUrl(ownerAvatar)} alt="" /> : null}
                   <AvatarFallback>{getNameInitials(resolvedOwnerName)}</AvatarFallback>
                 </Avatar>
                 <span>{ownerDisplay}</span>

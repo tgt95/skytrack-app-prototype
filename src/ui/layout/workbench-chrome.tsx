@@ -83,10 +83,7 @@ export function WorkbenchTopBar({
           <Avatar size="sm" aria-label={`${fallbackName} account`} data-testid="workbench-topbar-avatar">
             {getAccountAvatarSrc(fallbackName) ? (
               <AvatarImage
-                src={resolvePublicAssetUrl(
-                  getAccountAvatarSrc(fallbackName) ?? DEFAULT_ACCOUNT_AVATAR,
-                  import.meta.env.BASE_URL,
-                )}
+                src={resolvePublicAssetUrl(getAccountAvatarSrc(fallbackName) ?? DEFAULT_ACCOUNT_AVATAR)}
                 alt=""
               />
             ) : null}
