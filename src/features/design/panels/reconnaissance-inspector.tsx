@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, CaretRightIcon, InfoIcon } from "@phosphor-icons/react";
+import { CaretRightIcon, InfoIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "skytrack-ui/collapsible";
 import {
@@ -11,7 +11,6 @@ import {
   getMockReconGsdCmPerPx,
 } from "@/domain/mission-model";
 import { resolveDroneCameraProfile } from "@/shared/drone-camera";
-import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import {
   distanceToDisplay,
   distanceUnit,
@@ -29,7 +28,7 @@ export function ReconSettingsPage({
   value,
   cameraProfile,
   onChange,
-  onBack,
+  onBack: _onBack,
   onCancel,
   onSave,
 }: {

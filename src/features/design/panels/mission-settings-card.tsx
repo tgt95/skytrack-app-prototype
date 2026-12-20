@@ -196,10 +196,7 @@ export default function MissionSettingsCard({
                 onUpdateMission({ ...mission, safetyMode: mode }, "Safety options updated.");
               }}
             >
-              <SelectTrigger
-                aria-labelledby="ms-safety-label"
-                data-testid="ms-safety-select"
-              >
+              <SelectTrigger aria-labelledby="ms-safety-label" data-testid="ms-safety-select">
                 <SelectValue />
                 <SelectIcon />
               </SelectTrigger>

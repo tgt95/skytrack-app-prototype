@@ -48,6 +48,9 @@ const primitive =
     return React.createElement(tag, safeProps, children);
   };
 Module._load = function (request, parentModule, isMain) {
+  if (request === "@phosphor-icons/react") {
+    return { AirplaneTakeoffIcon: primitive("svg") };
+  }
   if (request === "skytrack-ui/button") return { Button: primitive("button") };
   if (request === "skytrack-ui/badge") return { Badge: primitive("span") };
   if (request === "skytrack-ui/slider") {

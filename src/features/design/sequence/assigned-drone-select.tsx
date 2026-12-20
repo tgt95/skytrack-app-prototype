@@ -66,7 +66,7 @@ export function AssignedDroneSelect({
         }}
       >
         <SelectTrigger
-        size='sm'
+          size="sm"
           className={fullWidth ? "w-full max-w-full" : "w-36 max-w-full"}
           aria-label={`Assigned drone for ${blockLabel}`}
           data-testid={`ms-assigned-drone-${blockId.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}

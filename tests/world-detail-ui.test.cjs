@@ -1002,7 +1002,7 @@ test("World details reconstruction canvas, status locking, and simulation transi
   const { GLOBAL_DEV_SCENARIOS, getRouteDevScenarios } = require("../src/features/dev-tools/scenario-registry.ts");
   assert.ok(
     GLOBAL_DEV_SCENARIOS.some(
-      (scenario) => scenario.id === "world-reconstruct-endless" && scenario.showInCurrentRoute === true,
+      (scenario) => scenario.id === "world-reconstruct-endless" && scenario.currentRouteScope === "worlds",
     ),
   );
   assert.ok(

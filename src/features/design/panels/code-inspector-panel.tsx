@@ -100,18 +100,10 @@ export default function CodeInspectorPanel({
                 </p>
               ) : null}
               <div className="sticky bottom-0 flex w-full min-w-0 justify-end gap-2 border-t border-border bg-card p-3 shrink-0 flex-row">
-                <Button
-                  variant="outline"
-                  onClick={onExportJson}
-                  aria-label="Refresh Mission JSON from current mission"
-                >
+                <Button variant="outline" onClick={onExportJson} aria-label="Refresh Mission JSON from current mission">
                   Refresh from mission
                 </Button>
-                <Button
-                  variant="default"
-                  onClick={onApplyJson}
-                  aria-label="Apply Mission JSON to visual mission"
-                >
+                <Button variant="default" onClick={onApplyJson} aria-label="Apply Mission JSON to visual mission">
                   Apply JSON
                 </Button>
               </div>

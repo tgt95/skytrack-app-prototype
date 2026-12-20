@@ -136,9 +136,7 @@ export function SequenceActionBadge({ kind }: { kind: CameraActionKind }) {
   return (
     <TooltipProvider>
       <Tooltip>
-        <TooltipTrigger
-          render={<span className={`${SEQUENCE_ROW_LEADING_SLOT_CLASS} inline-flex`} tabIndex={0} />}
-        >
+        <TooltipTrigger render={<span className={`${SEQUENCE_ROW_LEADING_SLOT_CLASS} inline-flex`} tabIndex={0} />}>
           <Badge
             className={SEQUENCE_ROW_LEADING_BADGE_CLASS}
             count={<CameraActionIcon kind={kind} />}

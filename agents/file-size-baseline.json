@@ -158,11 +158,6 @@
       "why": "Scene edit gesture arbitration and cancellation handling form one cohesive interaction lifecycle boundary. Prettier printWidth 120 reflow at 2026-12-12; format-only, no logic change. Follow-up: split or reduce."
     },
     {
-      "path": "src/ui/components/custom-icons.tsx",
-      "maxLines": 981,
-      "why": "Generated icon component output keeps SVG paths and six weight variants aligned with source assets in /icons, including the new ArrowFatDownArea icon; regenerate with build:icons rather than hand-splitting generated output."
-    },
-    {
       "path": "src/features/library/library-main-content.tsx",
       "maxLines": 472,
       "why": "The library route keeps filters, selection, empty states, and resource result composition in one presentation boundary; hold this exact ceiling until its route sections have a reviewed split."
@@ -179,8 +174,8 @@
     },
     {
       "path": "src/features/studio/mission-workbench.tsx",
-      "maxLines": 403,
-      "why": "The workbench composes mission design state with its coordinated panels and scene lifecycle; retain this exact ceiling until the shell has a reviewed composition boundary."
+      "maxLines": 404,
+      "why": "The workbench composes mission design state with its coordinated panels and scene lifecycle; one line was added to move model-picker visibility before inspector composition. Keep this exact ceiling until the shell has a reviewed composition boundary."
     },
     {
       "path": "src/features/studio/studio-design-toolbar.tsx",

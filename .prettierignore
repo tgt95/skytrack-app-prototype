@@ -10,3 +10,4 @@ designs/
 src/features/library/drone-profile/preview/fpvbuilder/
 package-lock.json
 *.md
+src/ui/components/custom-icons.tsx

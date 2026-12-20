@@ -23,6 +23,7 @@ export function RouteWaypointList({
   routeWaypoints,
   orderedWaypoints,
   mission,
+  worldType,
   grabbedWaypointId,
   selected,
   transfer,
@@ -50,6 +51,7 @@ export function RouteWaypointList({
   routeWaypoints: Waypoint[];
   orderedWaypoints: Waypoint[];
   mission: StudioMission;
+  worldType: "2D" | "3D";
   grabbedWaypointId: string | null;
   selected: SceneSelection | null;
   transfer?: DerivedTransfer;
@@ -243,6 +245,7 @@ export function RouteWaypointList({
               grabbed={grabbedWaypointId === waypoint.id}
               isLastSequenceRow={!transfer && waypoint.id === lastRouteWaypoint?.id && waypoint.actions.length === 0}
               mission={mission}
+              worldType={worldType}
               selected={selected?.kind === "waypoint" && selected.id === waypoint.id}
               onSelect={onSelect}
               onUpdateMission={onUpdateMission}

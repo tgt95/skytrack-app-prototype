@@ -8,6 +8,9 @@ const originalLoad = Module._load;
 const originalTsxLoader = require.extensions[".tsx"];
 Module._load = function (request, parent, isMain) {
   if (request.startsWith("skytrack-ui/")) return new Proxy({}, { get: () => function Stub() {} });
+  if (request === "@phosphor-icons/react") {
+    return { AirplaneTakeoffIcon: function StubIcon() {} };
+  }
   return originalLoad.call(this, request, parent, isMain);
 };
 require.extensions[".tsx"] = (module, filename) => {

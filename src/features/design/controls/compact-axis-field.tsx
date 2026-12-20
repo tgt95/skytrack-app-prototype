@@ -45,10 +45,10 @@ export function CompactAxisField({
     if (Number.isFinite(v)) onChange(Math.min(max, Math.max(min, v)));
   };
   return (
-    <label className={["ms-axis-compact flex items-center gap-0 min-w-0", className].filter(Boolean).join(" ")}>
+    <label className={["ms-axis-compact flex items-center gap-1 min-w-0", className].filter(Boolean).join(" ")}>
       <span
         className={[
-          "ms-axis grow-0 shrink-0 basis-3 whitespace-nowrap text-[0.6875rem] sub-heading flex-[0_0_auto]",
+          "ms-axis grow-0 shrink-0 basis-3 whitespace-nowrap text-[0.6875rem] tracking-wider text-muted-foreground/75 flex-[0_0_auto]",
           axisClassName,
         ]
           .filter(Boolean)

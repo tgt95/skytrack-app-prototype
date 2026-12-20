@@ -283,27 +283,6 @@ export default function AreaInspectorCard({
       </div>
       {worldType === "2D" && !editing ? (
         <div>
-          {((mission.drones?.length ?? 0) > 1 ||
-            (area.assignedDroneId !== undefined &&
-              !(mission.drones ?? []).some((drone) => drone.id === area.assignedDroneId))) ? (
-            <div className="px-3 py-2 first:pt-0">
-              <AssignedDroneSelect
-                blockLabel={area.label}
-                blockId={area.id}
-                assignedDroneId={area.assignedDroneId}
-                drones={mission.drones ?? []}
-                fullWidth
-                onChange={(droneId) =>
-                  onUpdateMission(
-                    assignMissionBlock(mission, "area", area.id, droneId),
-                    `${area.label} assigned to ${
-                      mission.drones?.find((drone) => drone.id === droneId)?.name ?? "Unassigned"
-                    }.`,
-                  )
-                }
-              />
-            </div>
-          ) : null}
           <div className="px-3 py-2">
             <InspectorField label="Reconnaissance flight">
               <div className="flex w-full items-center justify-end gap-3">
@@ -329,6 +308,27 @@ export default function AreaInspectorCard({
               </div>
             </InspectorField>
           </div>
+          {(mission.drones?.length ?? 0) > 1 ||
+          (area.assignedDroneId !== undefined &&
+            !(mission.drones ?? []).some((drone) => drone.id === area.assignedDroneId)) ? (
+            <div className="px-3 py-2 first:pt-0">
+              <AssignedDroneSelect
+                blockLabel={area.label}
+                blockId={area.id}
+                assignedDroneId={area.assignedDroneId}
+                drones={mission.drones ?? []}
+                fullWidth
+                onChange={(droneId) =>
+                  onUpdateMission(
+                    assignMissionBlock(mission, "area", area.id, droneId),
+                    `${area.label} assigned to ${
+                      mission.drones?.find((drone) => drone.id === droneId)?.name ?? "Unassigned"
+                    }.`,
+                  )
+                }
+              />
+            </div>
+          ) : null}
         </div>
       ) : !editing &&
         ((mission.drones?.length ?? 0) > 1 ||
@@ -457,6 +457,7 @@ export default function AreaInspectorCard({
                 routeWaypoints={waypoints}
                 orderedWaypoints={orderedWaypoints}
                 mission={mission}
+                worldType={worldType}
                 grabbedWaypointId={grabbedWaypointId}
                 selected={selected}
                 transfer={transfer}

@@ -117,13 +117,10 @@ export default function RouteSequenceCard({
   const latestWaypoint = routeWaypoints.at(-1);
   const speed = route.targetSpeedMS ?? mission.targetSpeedMS;
   const speedRow = (
-    <InspectorField
-      label={`Target speed (${speedUnit(unitSystem)})`}
-      labelId={`ms-speed-label-${route.id}`}
-    >
+    <InspectorField label={`Target speed (${speedUnit(unitSystem)})`} labelId={`ms-speed-label-${route.id}`}>
       <div className="flex w-full min-w-0 items-center gap-1.5">
         <NumberField
-        size='sm'
+          size="sm"
           className="min-w-0 flex-1"
           value={speedToDisplay(speed, unitSystem)}
           min={speedToDisplay(0.5, unitSystem)}
@@ -145,10 +142,7 @@ export default function RouteSequenceCard({
           }
         >
           <NumberFieldGroup showSteppers={false} className="w-full">
-            <NumberFieldInput
-              inputMode="decimal"
-              aria-labelledby={`ms-speed-label-${route.id}`}
-            />
+            <NumberFieldInput inputMode="decimal" aria-labelledby={`ms-speed-label-${route.id}`} />
           </NumberFieldGroup>
         </NumberField>
         <SkyTooltip>
@@ -198,9 +192,9 @@ export default function RouteSequenceCard({
       />
       {worldType === "2D" ? (
         <div>
-          {((mission.drones?.length ?? 0) > 1 ||
-            (route.assignedDroneId !== undefined &&
-              !(mission.drones ?? []).some((drone) => drone.id === route.assignedDroneId))) ? (
+          {(mission.drones?.length ?? 0) > 1 ||
+          (route.assignedDroneId !== undefined &&
+            !(mission.drones ?? []).some((drone) => drone.id === route.assignedDroneId)) ? (
             <div className="px-3 py-2 first:pt-0">
               <AssignedDroneSelect
                 blockLabel={route.label}
@@ -281,6 +275,7 @@ export default function RouteSequenceCard({
             routeWaypoints={routeWaypoints}
             orderedWaypoints={orderedWaypoints}
             mission={mission}
+            worldType={worldType}
             grabbedWaypointId={grabbedWaypointId}
             selected={selected}
             transfer={transfer}
