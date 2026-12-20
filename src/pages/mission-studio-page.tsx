@@ -367,7 +367,7 @@ export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
     resetToSeed,
   });
 
-  const devScenarioTool = DEV_SCENARIO_TOOL_ENABLED && <DevScenarioTool />;
+  const devScenarioTool = DEV_SCENARIO_TOOL_ENABLED && <DevScenarioTool mission={mission} />;
   const saveDirty = dirty || basemapDirty;
 
   if (route.kind === "not-found") {

@@ -6,6 +6,7 @@ import {
   GitMergeIcon,
   HandIcon,
   RulerIcon,
+  SparkleIcon,
 } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import { Switch, SwitchThumb } from "skytrack-ui/switch";
@@ -39,7 +40,7 @@ import { InspectorField } from "@/features/design/controls/inspector-field";
 import SliderField from "@/features/design/controls/slider-field";
 import { EndMissionControl } from "./sequence-transfer";
 import { RouteWaypointList } from "./route-waypoint-list";
-import { ACTION_OPTIONS } from "./sequence-action-controls";
+import { ACTION_OPTIONS, CameraActionIcon } from "./sequence-action-controls";
 import { createAIWorkflowAt } from "./ai-workflow-utils";
 import type { AIModelCardModel } from "@/ui/components/ai-model-card";
 import { resolveMissionBlockCameraProfile } from "@/shared/drone-camera";
@@ -243,11 +244,15 @@ export default function AreaInspectorCard({
                                   )
                                 }
                               >
+                                <CameraActionIcon kind={option.value} className="w-4 h-4" />
                                 {option.label}
                               </MenuItem>
                             ))}
                             <MenuSeparator />
-                            <MenuItem onClick={addAIWorkflow}>AI workflow</MenuItem>
+                            <MenuItem onClick={addAIWorkflow}>
+                              <SparkleIcon aria-hidden="true" className="w-4 h-4" />
+                              AI workflow
+                            </MenuItem>
                           </MenuPopup>
                         </MenuPositioner>
                       </MenuPortal>
@@ -277,46 +282,58 @@ export default function AreaInspectorCard({
         </div>
       </div>
       {worldType === "2D" && !editing ? (
-        <div className="border-b border-b-border px-4 pb-2">
-          <InspectorField label="Reconnaissance flight">
-            <div className="flex w-full items-center justify-end gap-3">
-              <Switch
-                className="flex-[0_0_auto]"
-                checked={recon.enabled}
-                size="sm"
-                aria-label={`${area.label} reconnaissance flight`}
-                onCheckedChange={onToggleRecon}
-              >
-                <SwitchThumb />
-              </Switch>
-              <SkyTooltip>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={`Reconnaissance settings for ${area.label}`}
-                  onClick={onOpenRecon}
-                >
-                  <GearIcon aria-hidden="true" />
-                </Button>
-              </SkyTooltip>
+        <div>
+          {((mission.drones?.length ?? 0) > 1 ||
+            (area.assignedDroneId !== undefined &&
+              !(mission.drones ?? []).some((drone) => drone.id === area.assignedDroneId))) ? (
+            <div className="px-3 py-2 first:pt-0">
+              <AssignedDroneSelect
+                blockLabel={area.label}
+                blockId={area.id}
+                assignedDroneId={area.assignedDroneId}
+                drones={mission.drones ?? []}
+                fullWidth
+                onChange={(droneId) =>
+                  onUpdateMission(
+                    assignMissionBlock(mission, "area", area.id, droneId),
+                    `${area.label} assigned to ${
+                      mission.drones?.find((drone) => drone.id === droneId)?.name ?? "Unassigned"
+                    }.`,
+                  )
+                }
+              />
             </div>
-          </InspectorField>
+          ) : null}
+          <div className="px-3 py-2">
+            <InspectorField label="Reconnaissance flight">
+              <div className="flex w-full items-center justify-end gap-3">
+                <Switch
+                  className="flex-[0_0_auto]"
+                  checked={recon.enabled}
+                  size="sm"
+                  aria-label={`${area.label} reconnaissance flight`}
+                  onCheckedChange={onToggleRecon}
+                >
+                  <SwitchThumb />
+                </Switch>
+                <SkyTooltip>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={`Reconnaissance settings for ${area.label}`}
+                    onClick={onOpenRecon}
+                  >
+                    <GearIcon aria-hidden="true" />
+                  </Button>
+                </SkyTooltip>
+              </div>
+            </InspectorField>
+          </div>
         </div>
-      ) : null}
-      {worldType === "2D" && recon.enabled && !editing ? (
-        <ReconCaptureSummary
-          mission={mission}
-          waypoints={waypoints}
-          settings={recon}
-          pathLength={pathLength}
-          altitudeAgl
-          cameraProfile={resolveMissionBlockCameraProfile(mission, area.assignedDroneId)}
-        />
-      ) : null}
-      {!editing &&
-      ((mission.drones?.length ?? 0) > 1 ||
-        (area.assignedDroneId !== undefined &&
-          !(mission.drones ?? []).some((drone) => drone.id === area.assignedDroneId))) ? (
+      ) : !editing &&
+        ((mission.drones?.length ?? 0) > 1 ||
+          (area.assignedDroneId !== undefined &&
+            !(mission.drones ?? []).some((drone) => drone.id === area.assignedDroneId))) ? (
         <div className="border-b border-b-border px-4 py-2">
           <AssignedDroneSelect
             blockLabel={area.label}
@@ -334,6 +351,16 @@ export default function AreaInspectorCard({
             }
           />
         </div>
+      ) : null}
+      {worldType === "2D" && recon.enabled && !editing ? (
+        <ReconCaptureSummary
+          mission={mission}
+          waypoints={waypoints}
+          settings={recon}
+          pathLength={pathLength}
+          altitudeAgl
+          cameraProfile={resolveMissionBlockCameraProfile(mission, area.assignedDroneId)}
+        />
       ) : null}
       {!collapsed ? (
         <>

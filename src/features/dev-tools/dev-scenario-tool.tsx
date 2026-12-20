@@ -4,8 +4,9 @@ import { Button } from "skytrack-ui/button";
 import { Drawer, DrawerBackdrop, DrawerPopup, DrawerPortal, DrawerViewport } from "skytrack-ui/drawer";
 import DevScenarioDrawer from "./dev-scenario-drawer";
 import skyTrackUiLogo from "@/assets/skytrack-logo-outline.svg?raw";
+import type { StudioMission } from "@/domain/mission-model";
 
-export default function DevScenarioTool() {
+export default function DevScenarioTool({ mission }: { mission: StudioMission }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -38,7 +39,7 @@ export default function DevScenarioTool() {
               side="right"
               className="pointer-events-auto w-[min(36rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)]"
             >
-              <DevScenarioDrawer />
+              <DevScenarioDrawer mission={mission} />
             </DrawerPopup>
           </DrawerViewport>
         </DrawerPortal>

@@ -50,14 +50,14 @@ export function ReconSettingsPage({
     >
       <header className="sticky top-0 z-2 w-full min-w-0 border-b border-border bg-card p-4">
         <div className="flex min-w-0 items-center gap-2">
-          <SkyTooltip>
+          {/* <SkyTooltip>
             <Button size="icon-sm" variant="ghost" aria-label="Back to design" onClick={onBack}>
               <ArrowLeftIcon aria-hidden="true" />
             </Button>
-          </SkyTooltip>
-          <h2 className="m-0 min-w-0 text-lg font-semibold">
+          </SkyTooltip> */}
+          <div className="m-0 min-w-0 text-lg font-semibold">
             {target.kind === "area" ? "Area reconnaissance settings" : "Route reconnaissance settings"}
-          </h2>
+          </div>
         </div>
       </header>
       <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto p-4">

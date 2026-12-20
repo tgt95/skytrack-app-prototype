@@ -300,9 +300,15 @@ export function MissionWorkbench({
       />
     </StudioMapOverlays>
   );
+  const routeDraftActive = appTab === "plan" && stage === "design" && tool === "route";
+  const zoneDraftActive =
+    appTab === "plan" && stage === "design" && ["area", "avoid", "inclusion", "noLanding"].includes(tool);
+  const modelPickerVisible =
+    stage === "design" && !ui.previewView && !routeDraftActive && !zoneDraftActive && ui.aiModelsOpen;
   const inspector = (
     <WorkbenchInspectorFrame
       header={null}
+      bodyClassName={modelPickerVisible ? "overflow-hidden" : undefined}
       body={
         <StudioShellInspectorHost
           mission={mission}
@@ -332,17 +338,12 @@ export function MissionWorkbench({
         onToggleInspector={() => setRightOpen((value) => !value)}
       />
     ) : null;
-  const routeDraftActive = appTab === "plan" && stage === "design" && tool === "route";
-  const zoneDraftActive =
-    appTab === "plan" && stage === "design" && ["area", "avoid", "inclusion", "noLanding"].includes(tool);
   const codeWidth =
     !window.matchMedia("(max-width: 61.25rem)").matches && stage === "design" && ui.codeView && !routeDraftActive
       ? window.innerWidth <= 1180
         ? Math.min(window.innerWidth * 0.45, 620)
         : Math.min(720, Math.max(460, window.innerWidth * 0.38))
       : 400;
-  const modelPickerVisible =
-    stage === "design" && !ui.previewView && !routeDraftActive && !zoneDraftActive && ui.aiModelsOpen;
   const modelPickerWidth = modelPickerVisible ? getMissionInspectorExtraPanelWidth() : 0;
   const inspectorWidth = (ui.inspectorWidth ?? codeWidth) + modelPickerWidth;
   const shellClassName = reportSubpageOpen

@@ -128,6 +128,7 @@ function renderNode(node) {
   if ("text" in node) return `{${JSON.stringify(node.text)}}`;
   const props = node.attributes.map(([name, value]) => {
     if (name === "style") return `style={${styleObject(value)}}`;
+    if (name === "fill" && value.toLowerCase() !== "none") return `fill="currentColor"`;
     return `${attributeName(name)}=${jsxValue(value)}`;
   });
   const open = `<${node.tag}${props.length ? ` ${props.join(" ")}` : ""}`;

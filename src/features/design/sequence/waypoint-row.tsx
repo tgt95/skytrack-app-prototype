@@ -13,6 +13,8 @@ import { distanceFromDisplay, distanceToDisplay, distanceUnit, useMeasurementSys
 import {
   hasSequenceDrag,
   readSequenceDragItem,
+  SEQUENCE_ROW_LEADING_BADGE_CLASS,
+  SEQUENCE_ROW_LEADING_SLOT_CLASS,
   SEQUENCE_LIST_ITEM_CLASS,
   sequenceDropPosition,
   writeSequenceDragItem,
@@ -192,7 +194,7 @@ export function WaypointRow(props: {
       </SkyTooltip>
       <button
         type="button"
-        className="flex-[0_0_auto] min-w-7.5 p-0 inline-flex items-center justify-center bg-transparent cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-1"
+        className={`${SEQUENCE_ROW_LEADING_SLOT_CLASS} p-0 inline-flex items-center justify-center bg-transparent cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-1`}
         aria-pressed={selected}
         aria-label={`Select waypoint ${wp.seq}`}
         onClick={() => onSelect(selected ? null : { kind: "waypoint", id: wp.id })}
@@ -200,7 +202,7 @@ export function WaypointRow(props: {
         <Badge
           count={wp.seq}
           status="default"
-          className="w-full rounded-(--radius)"
+          className={SEQUENCE_ROW_LEADING_BADGE_CLASS}
           // className="h-7 min-w-7.5 rounded-(--radius) px-1 text-xs font-semibold normal-case tracking-normal text-muted-foreground"
         />
       </button>

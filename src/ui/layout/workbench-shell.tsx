@@ -37,14 +37,21 @@ export interface WorkbenchInspectorFrameProps {
   header: ReactNode;
   body: ReactNode;
   footer?: ReactNode;
+  bodyClassName?: string;
   className?: string;
 }
 
-export function WorkbenchInspectorFrame({ header, body, footer, className }: WorkbenchInspectorFrameProps) {
+export function WorkbenchInspectorFrame({
+  header,
+  body,
+  footer,
+  bodyClassName,
+  className,
+}: WorkbenchInspectorFrameProps) {
   return (
     <section className={["flex h-full min-h-0 flex-col overflow-hidden", className ?? ""].filter(Boolean).join(" ")}>
       <div className="shrink-0">{header}</div>
-      <div className="min-h-0 flex-1 overflow-y-auto">{body}</div>
+      <div className={["min-h-0 flex-1", bodyClassName ?? "overflow-y-auto"].join(" ")}>{body}</div>
       {footer != null ? <div className="shrink-0">{footer}</div> : null}
     </section>
   );

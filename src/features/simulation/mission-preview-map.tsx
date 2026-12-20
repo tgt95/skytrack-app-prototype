@@ -291,7 +291,7 @@ export default function MissionPreviewMap({
                 <text
                   x="14"
                   y="4"
-                  className="fill-(--foreground) [font:700_0.625rem/1_system-ui,sans-serif] [paint-order:stroke] stroke-(--background) stroke-[3px]"
+                  className="fill-foreground [font:700_0.625rem/1_system-ui,sans-serif] [paint-order:stroke] stroke-background stroke-[3px]"
                 >
                   {marker.droneName}
                 </text>
@@ -300,12 +300,6 @@ export default function MissionPreviewMap({
           );
         })}
       </svg>
-      <span
-        className="absolute left-2.5 bottom-2 py-1 px-1.75 rounded-(--radius) bg-[color-mix(in_srgb,var(--card)_92%,transparent)] text-muted-foreground text-[0.625rem]"
-        data-testid="ms-preview-map-caption"
-      >
-        {isMultiDrone ? `Fleet overview · ${droneRoutes.length} drones` : "Route overview · photo points highlighted"}
-      </span>
     </div>
   );
 }

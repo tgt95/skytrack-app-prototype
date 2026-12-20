@@ -239,7 +239,7 @@ function DesignPanel({ mission: missionProps, sequence, code, aiModels, handlers
     <>
       <MissionSettingsToastHost />
       <div
-        className={`ms-inspector flex flex-col gap-3${codeView ? " ms-inspector-code h-full min-h-0 box-border" : ""}`}
+        className={`ms-inspector flex flex-col ${codeView ? "gap-0 ms-inspector-code h-full min-h-0 box-border" : "gap-3"}`}
         data-testid="ms-design-panel"
       >
         <div className="ms-inspector-main flex min-h-0 flex-1 flex-col">
@@ -267,7 +267,7 @@ function DesignPanel({ mission: missionProps, sequence, code, aiModels, handlers
           </div>
 
           <div
-            className={`${!codeView ? "p-3" : ""} ${!codeView && !previewView && "flex flex-col gap-3"} min-h-0 h-full bg-background`}
+            className={`${!codeView ? "p-3 h-full" : "flex flex-1 flex-col"} ${!codeView && !previewView ? "flex flex-col gap-3" : ""} min-h-0 bg-background`}
           >
             {codeView ? (
               <CodeInspectorPanel

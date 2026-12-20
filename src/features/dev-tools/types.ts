@@ -14,7 +14,7 @@ export interface DevScenarioDefinition {
   description: string;
   scope: DevScenarioScope;
   requiresGlobalScenarioId?: string;
-  showInCurrentRoute?: boolean;
+  currentRouteScope?: "library" | "worlds";
   keywords?: readonly string[];
   slot?: DevScenarioSlotId;
   action?: ComponentType<DevScenarioActionProps>;

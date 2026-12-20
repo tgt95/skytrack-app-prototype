@@ -35,6 +35,8 @@ import { AIWorkflowModelSelection } from "./ai-workflow-model-selection";
 import {
   hasSequenceDrag,
   readSequenceDragItem,
+  SEQUENCE_ROW_LEADING_BADGE_CLASS,
+  SEQUENCE_ROW_LEADING_SLOT_CLASS,
   sequenceDropPosition,
   SEQUENCE_LIST_ITEM_CLASS,
   writeSequenceDragItem,
@@ -151,9 +153,15 @@ export function AIWorkflowStopRow({
       >
         <DotsSixVerticalIcon aria-hidden="true" />
       </Button>
-      <Badge className="rounded-(--radius)" count={<SparkleIcon aria-hidden="true" />} variant="outline" />
+      <span className={`${SEQUENCE_ROW_LEADING_SLOT_CLASS} inline-flex`}>
+        <Badge
+          className={SEQUENCE_ROW_LEADING_BADGE_CLASS}
+          count={<SparkleIcon aria-hidden="true" className="w-3.5 h-3.5" />}
+          variant="outline"
+        />
+      </span>
       <span className="flex-[1_1_auto] min-w-0 truncate font-medium text-foreground">{workflow.label}</span>
-      <Badge className="rounded-(--radius)" count="STOP" variant="outline" />
+      <Badge count="STOP" variant="outline" />
       <span className="sr-only">Drop a drone action here to add it to waypoint {currentWaypoint?.seq}.</span>
     </li>
   );
@@ -200,7 +208,7 @@ export function AIWorkflowCard({
         aria-label={`${branch.toUpperCase()} drone actions`}
       >
         <div className="flex items-center gap-2 px-3 py-2">
-          <Badge className="rounded-(--radius)" count={branch.toUpperCase()} variant="outline" />
+          <Badge count={branch.toUpperCase()} variant="outline" />
           <span className="text-sm text-muted-foreground">
             {branch === "if" ? "Target detected" : "Target not detected"}
           </span>
@@ -326,12 +334,14 @@ export function AIWorkflowCard({
             <DotsSixVerticalIcon aria-hidden="true" className="size-4 shrink-0" />
           </Button>
           <SkyTooltip side="left">
-            <Badge
-              className="rounded-(--radius)"
-              aria-label="AI workflow"
-              count={<SparkleIcon aria-hidden="true" />}
-              variant="outline"
-            />
+            <span className={`${SEQUENCE_ROW_LEADING_SLOT_CLASS} inline-flex`}>
+              <Badge
+                className={SEQUENCE_ROW_LEADING_BADGE_CLASS}
+                aria-label="AI workflow"
+                count={<SparkleIcon aria-hidden="true" className="w-3.5 h-3.5" />}
+                variant="outline"
+              />
+            </span>
           </SkyTooltip>
           <CollapsibleTrigger
             className="group flex min-w-0 flex-[1_1_auto] cursor-pointer items-center gap-2 rounded-none border-0 bg-transparent text-left text-xs text-foreground hover:bg-transparent focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-1"
@@ -345,7 +355,7 @@ export function AIWorkflowCard({
                 className="shrink-0 transition-transform duration-150 group-data-panel-open:rotate-180"
               />
             </div>
-            <Badge className="rounded-(--radius)" count="START" variant="outline" />
+            <Badge count="START" variant="outline" />
           </CollapsibleTrigger>
           <Button
             type="button"

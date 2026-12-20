@@ -105,67 +105,75 @@ export function AIModelPickerPanel({
 
   return (
     <aside
-      className="flex min-h-0 min-w-0 grow-0 shrink-0 basis-100 flex-col overflow-hidden border-r border-border bg-card max-md:[border-left:none] max-md:border-b max-md:border-b-border"
+      className="flex h-full min-h-0 min-w-0 grow-0 shrink-0 basis-100 flex-col border-r border-border bg-card max-md:[border-left:none] max-md:border-b max-md:border-b-border"
       style={{ flexBasis: panelWidth, width: panelWidth }}
       aria-label="AI models"
       data-testid="ms-code-ai-models"
     >
-      <header className="flex shrink-0 items-center justify-between gap-3 px-3 min-h-16 bg-card border-b border-border">
-        <h2 className="h6">AI models</h2>
-        <div className="flex items-center gap-1.5">
-          <Button size="sm" variant="outline" onClick={onImport}>
-            <PlusIcon aria-hidden="true" /> Import
-          </Button>
-          <Button size="icon-sm" variant="ghost" aria-label="Close AI models" title="Close AI models" onClick={onClose}>
-            <XIcon aria-hidden="true" />
-          </Button>
-        </div>
-      </header>
-      <div className="flex shrink-0 items-center gap-2 p-3">
-        <Input
-          startAdornment={<MagnifyingGlassIcon />}
-          endAdornment={
-            query !== "" && (
-              <Button size="icon-xs" variant="ghost" aria-label="Clear filter" onClick={() => setQuery("")}>
-                <XIcon />
-              </Button>
-            )
-          }
-          value={query}
-          onChange={(event) => setQuery(event.currentTarget.value)}
-          placeholder="Search model name"
-          aria-label="Search model name"
-          className="min-w-0 flex-1"
-        />
-
-        <Select<SourceFilter>
-          items={[...SOURCE_ITEMS]}
-          value={source}
-          onValueChange={(value: unknown) => {
-            if (SOURCE_ITEMS.some((item) => item.value === value)) {
-              setSource(value as SourceFilter);
+      <div className="shrink-0 bg-card">
+        <header className="flex h-16 min-h-16 shrink-0 items-center justify-between gap-3 px-3 bg-card border-b border-border">
+          <h2 className="h6">AI models</h2>
+          <div className="flex items-center gap-1.5">
+            <Button size="sm" variant="outline" onClick={onImport}>
+              <PlusIcon aria-hidden="true" /> Import
+            </Button>
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              aria-label="Close AI models"
+              title="Close AI models"
+              onClick={onClose}
+            >
+              <XIcon aria-hidden="true" />
+            </Button>
+          </div>
+        </header>
+        <div className="flex shrink-0 items-center gap-2 p-3">
+          <Input
+            startAdornment={<MagnifyingGlassIcon />}
+            endAdornment={
+              query !== "" && (
+                <Button size="icon-xs" variant="ghost" aria-label="Clear filter" onClick={() => setQuery("")}>
+                  <XIcon />
+                </Button>
+              )
             }
-          }}
-        >
-          <SelectTrigger aria-label="Filter AI models by source" className="w-auto">
-            <SelectValue />
-            <SelectIcon />
-          </SelectTrigger>
-          <SelectPortal>
-            <SelectPositioner side="bottom" align="end" sideOffset={4}>
-              <SelectPopup>
-                <SelectList>
-                  {SOURCE_ITEMS.map((item) => (
-                    <SelectItem key={item.value} value={item.value}>
-                      <SelectItemIndicator />
-                      <SelectItemText>{item.label}</SelectItemText>
-                    </SelectItem>
-                  ))}
-                </SelectList>
-              </SelectPopup>
-            </SelectPositioner>
-          </SelectPortal>
-        </Select>
+            value={query}
+            onChange={(event) => setQuery(event.currentTarget.value)}
+            placeholder="Search model name"
+            aria-label="Search model name"
+            className="min-w-0 flex-1"
+          />
+
+          <Select<SourceFilter>
+            items={[...SOURCE_ITEMS]}
+            value={source}
+            onValueChange={(value: unknown) => {
+              if (SOURCE_ITEMS.some((item) => item.value === value)) {
+                setSource(value as SourceFilter);
+              }
+            }}
+          >
+            <SelectTrigger aria-label="Filter AI models by source" className="w-auto">
+              <SelectValue />
+              <SelectIcon />
+            </SelectTrigger>
+            <SelectPortal>
+              <SelectPositioner side="bottom" align="end" sideOffset={4}>
+                <SelectPopup>
+                  <SelectList>
+                    {SOURCE_ITEMS.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        <SelectItemIndicator />
+                        <SelectItemText>{item.label}</SelectItemText>
+                      </SelectItem>
+                    ))}
+                  </SelectList>
+                </SelectPopup>
+              </SelectPositioner>
+            </SelectPortal>
+          </Select>
+        </div>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto p-3 pt-0">
         {visibleModels.length === 0 ? (

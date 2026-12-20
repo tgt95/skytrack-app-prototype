@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "skytrack-ui/select";
-import { PythonEditor } from "./python-editor";
+import { MissionCodeEditor, PythonEditor } from "./python-editor";
 
 export interface CodeInspectorPanelProps {
   codeLang: "python" | "json";
@@ -40,11 +40,11 @@ export default function CodeInspectorPanel({
 }: CodeInspectorPanelProps) {
   return (
     <section
-      className="ms-code-inspector flex flex-[1_1_auto] min-h-0 h-full min-w-0 overflow-hidden bg-card"
+      className="ms-code-inspector flex flex-1 min-h-0 min-w-0 overflow-hidden bg-card"
       aria-label="Mission script"
     >
-      <CodeBlock className="flex-[1_1_auto] min-h-0 min-w-0 border-0 rounded-none">
-        <CodeBlockHeader className="bg-card gap-3 py-3" data-testid="ms-python-head">
+      <CodeBlock className="flex flex-1 min-h-0 min-w-0 border-0 rounded-none">
+        <CodeBlockHeader className="shrink-0 bg-card gap-3 py-3" data-testid="ms-python-head">
           <CodeBlockTitle className="h6">{codeLang === "json" ? "Mission JSON" : "Mission script"}</CodeBlockTitle>
           <CodeBlockActions className="gap-2" role="group" aria-label="Mission script actions">
             <Select<"python" | "json">
@@ -83,16 +83,12 @@ export default function CodeInspectorPanel({
         <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
           {codeLang === "json" ? (
             <>
-              <textarea
-                id="ms-json-editor"
-                className="w-full box-border font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-base text-foreground bg-card border border-border rounded-(--radius) p-2 resize-y outline-none"
-                aria-label="Mission JSON draft"
-                aria-describedby="ms-json-hint"
-                aria-invalid={jsonError ? true : undefined}
+              <MissionCodeEditor
+                language="json"
                 value={jsonDraft}
-                onChange={(event) => onJsonDraftChange(event.target.value)}
-                spellCheck={false}
-                rows={18}
+                onChange={onJsonDraftChange}
+                ariaDescribedBy={jsonError ? "ms-json-error" : undefined}
+                ariaInvalid={Boolean(jsonError)}
               />
               {jsonError ? (
                 <p
@@ -103,9 +99,8 @@ export default function CodeInspectorPanel({
                   {jsonError}
                 </p>
               ) : null}
-              <div className="ms-btnrow flex justify-end flex-row gap-1.5">
+              <div className="sticky bottom-0 flex w-full min-w-0 justify-end gap-2 border-t border-border bg-card p-3 shrink-0 flex-row">
                 <Button
-                  size="sm"
                   variant="outline"
                   onClick={onExportJson}
                   aria-label="Refresh Mission JSON from current mission"
@@ -113,7 +108,6 @@ export default function CodeInspectorPanel({
                   Refresh from mission
                 </Button>
                 <Button
-                  size="sm"
                   variant="default"
                   onClick={onApplyJson}
                   aria-label="Apply Mission JSON to visual mission"
@@ -121,13 +115,6 @@ export default function CodeInspectorPanel({
                   Apply JSON
                 </Button>
               </div>
-              <p
-                className="ms-python-limit m-0 py-1.75 px-2.5 border-t border-t-border text-muted-foreground text-[0.6875rem] leading-[1.4]"
-                id="ms-json-hint"
-              >
-                Mission JSON round-trips the visual mission, including generated Area/Avoid provenance. Applying valid
-                JSON updates the visual route and can be undone. Invalid JSON leaves the mission unchanged.
-              </p>
             </>
           ) : (
             <>

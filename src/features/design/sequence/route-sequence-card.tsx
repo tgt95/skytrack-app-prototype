@@ -1,7 +1,7 @@
 import { ArrowCounterClockwiseIcon, GearIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
+import { NumberField, NumberFieldGroup, NumberFieldInput } from "skytrack-ui/number-field";
 import { Switch, SwitchThumb } from "skytrack-ui/switch";
-import { CompactAxisField } from "@/features/design/controls/compact-axis-field";
 import type { SequenceDropPosition } from "./sequence-drag";
 import type { AIModelCardModel } from "@/ui/components/ai-model-card";
 import { ReconCaptureSummary } from "@/features/design/panels/reconnaissance-inspector";
@@ -118,27 +118,19 @@ export default function RouteSequenceCard({
   const speed = route.targetSpeedMS ?? mission.targetSpeedMS;
   const speedRow = (
     <InspectorField
-      label="Target speed"
+      label={`Target speed (${speedUnit(unitSystem)})`}
       labelId={`ms-speed-label-${route.id}`}
-      // labelClassName={
-      //   worldType === "2D"
-      //     ? "flex-1 min-w-0 text-xs leading-normal font-semibold text-muted-foreground"
-      //     : "min-w-0 text-xs leading-normal font-medium"
-      // }
-      className="flex-row items-center justify-between gap-3 min-h-10.5 py-2 px-3 text-muted-foreground text-xs font-semibold"
     >
-      <span className="flex shrink-0 items-center gap-1.5">
-        <CompactAxisField
-          label={`${route.label} target speed in ${speedUnit(unitSystem)}`}
-          short=""
+      <div className="flex w-full min-w-0 items-center gap-1.5">
+        <NumberField
+        size='sm'
+          className="min-w-0 flex-1"
           value={speedToDisplay(speed, unitSystem)}
           min={speedToDisplay(0.5, unitSystem)}
           max={speedToDisplay(15, unitSystem)}
-          step={unitSystem === "imperial" ? 0.5 : 0.5}
-          inputSize="xs"
-          inputWidth="fixed"
-          axisClassName="hidden"
-          onChange={(value) =>
+          step={0.5}
+          onValueChange={(value) =>
+            typeof value === "number" &&
             onUpdateMission({
               ...mission,
               routes: getMissionRoutes(mission).map((item) =>
@@ -151,13 +143,17 @@ export default function RouteSequenceCard({
               ),
             })
           }
-        />
-        <span className=" text-xs text-muted-foreground" aria-hidden="true" data-testid="ms-unit">
-          {speedUnit(unitSystem)}
-        </span>
+        >
+          <NumberFieldGroup showSteppers={false} className="w-full">
+            <NumberFieldInput
+              inputMode="decimal"
+              aria-labelledby={`ms-speed-label-${route.id}`}
+            />
+          </NumberFieldGroup>
+        </NumberField>
         <SkyTooltip>
           <Button
-            size="icon-xs"
+            size="icon-sm"
             variant="ghost"
             aria-label={`Reset ${route.label} target speed to mission default`}
             title="Reset to mission default speed"
@@ -179,7 +175,7 @@ export default function RouteSequenceCard({
             <ArrowCounterClockwiseIcon aria-hidden="true" />
           </Button>
         </SkyTooltip>
-      </span>
+      </div>
     </InspectorField>
   );
 
@@ -200,9 +196,57 @@ export default function RouteSequenceCard({
         onDeleteRoute={onDeleteRoute}
         onInsertActionAt={onInsertActionAt}
       />
-      {(mission.drones?.length ?? 0) > 1 ||
-      (route.assignedDroneId !== undefined &&
-        !(mission.drones ?? []).some((drone) => drone.id === route.assignedDroneId)) ? (
+      {worldType === "2D" ? (
+        <div>
+          {((mission.drones?.length ?? 0) > 1 ||
+            (route.assignedDroneId !== undefined &&
+              !(mission.drones ?? []).some((drone) => drone.id === route.assignedDroneId))) ? (
+            <div className="px-3 py-2 first:pt-0">
+              <AssignedDroneSelect
+                blockLabel={route.label}
+                blockId={route.id}
+                assignedDroneId={route.assignedDroneId}
+                drones={mission.drones ?? []}
+                fullWidth
+                onChange={(droneId) =>
+                  onUpdateMission(
+                    assignMissionBlock(mission, "route", route.id, droneId),
+                    `${route.label} assigned to ${mission.drones?.find((drone) => drone.id === droneId)?.name ?? "Unassigned"}.`,
+                  )
+                }
+              />
+            </div>
+          ) : null}
+          <div className="px-3 py-2">
+            <InspectorField label="Reconnaissance flight">
+              <div className="flex w-full items-center justify-end gap-3">
+                <Switch
+                  className="flex-[0_0_auto]"
+                  checked={recon.enabled}
+                  size="sm"
+                  aria-label={`${route.label} reconnaissance flight`}
+                  onCheckedChange={onToggleRecon}
+                >
+                  <SwitchThumb size="sm" />
+                </Switch>
+                <SkyTooltip>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={`Reconnaissance settings for ${route.label}`}
+                    onClick={onOpenRecon}
+                  >
+                    <GearIcon aria-hidden="true" />
+                  </Button>
+                </SkyTooltip>
+              </div>
+            </InspectorField>
+          </div>
+          {!collapsed ? <div className="px-3 py-2">{speedRow}</div> : null}
+        </div>
+      ) : (mission.drones?.length ?? 0) > 1 ||
+        (route.assignedDroneId !== undefined &&
+          !(mission.drones ?? []).some((drone) => drone.id === route.assignedDroneId)) ? (
         <div className="border-b border-b-border px-3 py-2">
           <AssignedDroneSelect
             blockLabel={route.label}
@@ -217,35 +261,6 @@ export default function RouteSequenceCard({
               )
             }
           />
-        </div>
-      ) : null}
-      {worldType === "2D" ? (
-        <div className="border-b border-b-border">
-          <InspectorField
-            label="Reconnaissance flight"
-            className="flex-row items-center gap-3 min-h-10.5 pb-2 px-3 text-muted-foreground text-xs font-semibold"
-          >
-            <Switch
-              className="flex-[0_0_auto]"
-              checked={recon.enabled}
-              size="sm"
-              aria-label={`${route.label} reconnaissance flight`}
-              onCheckedChange={onToggleRecon}
-            >
-              <SwitchThumb size="sm" />
-            </Switch>
-            <SkyTooltip>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={`Reconnaissance settings for ${route.label}`}
-                onClick={onOpenRecon}
-              >
-                <GearIcon aria-hidden="true" />
-              </Button>
-            </SkyTooltip>
-          </InspectorField>
-          {!collapsed ? speedRow : null}
         </div>
       ) : null}
       {worldType === "2D" && recon.enabled ? (

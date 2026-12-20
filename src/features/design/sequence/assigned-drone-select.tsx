@@ -4,7 +4,6 @@ import {
   SelectItem,
   SelectItemIndicator,
   SelectItemText,
-  SelectLabel,
   SelectList,
   SelectPopup,
   SelectPortal,
@@ -13,6 +12,7 @@ import {
   SelectValue,
 } from "skytrack-ui/select";
 import { MISSION_DRONE_COLOR_HEX, type MissionDroneEntry } from "@/domain/mission-model";
+import { InspectorField } from "@/features/design/controls/inspector-field";
 
 const UNASSIGNED_VALUE = "unassigned";
 
@@ -51,26 +51,23 @@ export function AssignedDroneSelect({
     );
 
   return (
-    <Select<string>
-      items={items}
-      value={selectedValue}
-      onValueChange={(value: unknown) => {
-        const selected = String(value);
-        if (selected === UNASSIGNED_VALUE) {
-          onChange(null);
-          return;
-        }
-        const index = Number(selected.slice("member-".length));
-        onChange(Number.isInteger(index) ? (drones[index]?.id ?? null) : null);
-      }}
-    >
-      <div
-        className={fullWidth ? "flex w-full items-center justify-between gap-2" : "flex shrink-0 items-center gap-2"}
+    <InspectorField label="Assigned drone" className={fullWidth ? "w-full" : ""}>
+      <Select<string>
+        items={items}
+        value={selectedValue}
+        onValueChange={(value: unknown) => {
+          const selected = String(value);
+          if (selected === UNASSIGNED_VALUE) {
+            onChange(null);
+            return;
+          }
+          const index = Number(selected.slice("member-".length));
+          onChange(Number.isInteger(index) ? (drones[index]?.id ?? null) : null);
+        }}
       >
-        <SelectLabel className="text-sm text-muted-foreground">Assigned drone</SelectLabel>
         <SelectTrigger
-          size="sm"
-          className="w-36 max-w-full"
+        size='sm'
+          className={fullWidth ? "w-full max-w-full" : "w-36 max-w-full"}
           aria-label={`Assigned drone for ${blockLabel}`}
           data-testid={`ms-assigned-drone-${blockId.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
         >
@@ -82,35 +79,35 @@ export function AssignedDroneSelect({
           </SelectValue>
           <SelectIcon />
         </SelectTrigger>
-      </div>
-      <SelectPortal>
-        <SelectPositioner side="bottom" align="end" sideOffset={4}>
-          <SelectPopup>
-            <SelectList>
-              <SelectItem value={UNASSIGNED_VALUE}>
-                <SelectItemIndicator />
-                <SelectItemText>
-                  <span className="flex min-w-0 items-center gap-2">
-                    {dotFor(undefined)}
-                    <span className="truncate">Unassigned</span>
-                  </span>
-                </SelectItemText>
-              </SelectItem>
-              {drones.map((drone, index) => (
-                <SelectItem key={drone.id} value={`member-${index}`}>
+        <SelectPortal>
+          <SelectPositioner side="bottom" align="end" sideOffset={4}>
+            <SelectPopup>
+              <SelectList>
+                <SelectItem value={UNASSIGNED_VALUE}>
                   <SelectItemIndicator />
                   <SelectItemText>
                     <span className="flex min-w-0 items-center gap-2">
-                      {dotFor(drone)}
-                      <span className="truncate">{drone.name}</span>
+                      {dotFor(undefined)}
+                      <span className="truncate">Unassigned</span>
                     </span>
                   </SelectItemText>
                 </SelectItem>
-              ))}
-            </SelectList>
-          </SelectPopup>
-        </SelectPositioner>
-      </SelectPortal>
-    </Select>
+                {drones.map((drone, index) => (
+                  <SelectItem key={drone.id} value={`member-${index}`}>
+                    <SelectItemIndicator />
+                    <SelectItemText>
+                      <span className="flex min-w-0 items-center gap-2">
+                        {dotFor(drone)}
+                        <span className="truncate">{drone.name}</span>
+                      </span>
+                    </SelectItemText>
+                  </SelectItem>
+                ))}
+              </SelectList>
+            </SelectPopup>
+          </SelectPositioner>
+        </SelectPortal>
+      </Select>
+    </InspectorField>
   );
 }

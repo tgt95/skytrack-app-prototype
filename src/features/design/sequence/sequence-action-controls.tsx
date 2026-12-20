@@ -4,13 +4,14 @@
 import {
   CaretDownIcon,
   CaretUpIcon,
-  CameraRotateIcon,
   CameraIcon,
   DotsSixVerticalIcon,
   PlusIcon,
   ScanIcon,
   SparkleIcon,
   TrashIcon,
+  VideoCameraIcon,
+  VideoCameraSlashIcon,
 } from "@phosphor-icons/react";
 import { useState, type DragEvent } from "react";
 import { Badge } from "skytrack-ui/badge";
@@ -18,6 +19,7 @@ import { Button } from "skytrack-ui/button";
 import { Menu, MenuItem, MenuPopup, MenuPortal, MenuPositioner, MenuTrigger } from "skytrack-ui/menu";
 import type { GimbalAngles } from "@/domain/mission-model";
 import { GimbalAngleCard } from "@/features/design/components/gimbal/gimbal-angle-card";
+import { GimbalIcon } from "@/ui/components/custom-icons";
 import {
   Tooltip,
   TooltipArrow,
@@ -32,6 +34,8 @@ import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import {
   hasSequenceDrag,
   readSequenceDragItem,
+  SEQUENCE_ROW_LEADING_BADGE_CLASS,
+  SEQUENCE_ROW_LEADING_SLOT_CLASS,
   SEQUENCE_LIST_ITEM_BASE_CLASS,
   SEQUENCE_LIST_ITEM_CLASS,
   sequenceDropPosition,
@@ -46,6 +50,27 @@ export const ACTION_OPTIONS: { value: CameraActionKind; label: string }[] = [
   { value: "lidar-scan", label: "LiDAR scan" },
   { value: "gimbal-angle", label: "Gimbal angle" },
 ];
+
+export function CameraActionIcon({
+  kind,
+  className = "size-4 [vertical-align:-2px]",
+}: {
+  kind: CameraActionKind;
+  className?: string;
+}) {
+  switch (kind) {
+    case "video-start":
+      return <VideoCameraIcon aria-hidden="true" className={className} />;
+    case "video-stop":
+      return <VideoCameraSlashIcon aria-hidden="true" className={className} />;
+    case "lidar-scan":
+      return <ScanIcon aria-hidden="true" className={className} />;
+    case "gimbal-angle":
+      return <GimbalIcon aria-hidden="true" className={className} />;
+    case "photo":
+      return <CameraIcon aria-hidden="true" className={className} />;
+  }
+}
 
 export function ActionInsertAffordance(props: {
   wpId: string;
@@ -80,20 +105,14 @@ export function ActionInsertAffordance(props: {
               {ACTION_OPTIONS.map((option) => (
                 <MenuItem key={option.value} onClick={() => onInsertAction(wpId, actionIndex, option.value)}>
                   <span className=" mr-1.5 text-[0.8125rem]" data-testid="ms-action-tag-mini">
-                    {option.value === "lidar-scan" ? (
-                      <ScanIcon aria-hidden="true" className="w-3.5 h-3.5 [vertical-align:-2px]" />
-                    ) : option.value === "gimbal-angle" ? (
-                      <CameraRotateIcon aria-hidden="true" className="w-3.5 h-3.5 [vertical-align:-2px]" />
-                    ) : (
-                      <CameraIcon aria-hidden="true" className="w-3.5 h-3.5 [vertical-align:-2px]" />
-                    )}
+                    <CameraActionIcon kind={option.value} />
                   </span>
                   <span>{option.label}</span>
                 </MenuItem>
               ))}
               {onInsertAIWorkflow ? (
                 <MenuItem onClick={() => onInsertAIWorkflow(wpId, actionIndex)}>
-                  <SparkleIcon aria-hidden="true" className="mr-1.5" />
+                  <SparkleIcon aria-hidden="true" className="size-4 mr-1.5" />
                   <span>AI Workflow</span>
                 </MenuItem>
               ) : null}
@@ -106,8 +125,6 @@ export function ActionInsertAffordance(props: {
 }
 
 export function SequenceActionBadge({ kind }: { kind: CameraActionKind }) {
-  const isLidar = kind === "lidar-scan";
-  const isGimbal = kind === "gimbal-angle";
   const description = {
     photo: "Captures a photo.",
     "video-start": "Starts camera recording.",
@@ -119,18 +136,12 @@ export function SequenceActionBadge({ kind }: { kind: CameraActionKind }) {
   return (
     <TooltipProvider>
       <Tooltip>
-        <TooltipTrigger render={<span className="inline-flex" tabIndex={0} />}>
+        <TooltipTrigger
+          render={<span className={`${SEQUENCE_ROW_LEADING_SLOT_CLASS} inline-flex`} tabIndex={0} />}
+        >
           <Badge
-            className="rounded-(--radius)"
-            count={
-              isLidar ? (
-                <ScanIcon aria-hidden="true" />
-              ) : isGimbal ? (
-                <CameraRotateIcon aria-hidden="true" />
-              ) : (
-                <CameraIcon aria-hidden="true" />
-              )
-            }
+            className={SEQUENCE_ROW_LEADING_BADGE_CLASS}
+            count={<CameraActionIcon kind={kind} />}
             variant="outline"
           />
         </TooltipTrigger>

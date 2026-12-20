@@ -12,7 +12,7 @@ export function CompactAxisField({
   min,
   max,
   step,
-  inputSize = "compact",
+  inputSize = "xs",
   inputWidth = "flex",
   className,
   axisClassName,
@@ -45,10 +45,10 @@ export function CompactAxisField({
     if (Number.isFinite(v)) onChange(Math.min(max, Math.max(min, v)));
   };
   return (
-    <label className={["ms-axis-compact flex items-center gap-1 min-w-0", className].filter(Boolean).join(" ")}>
+    <label className={["ms-axis-compact flex items-center gap-0 min-w-0", className].filter(Boolean).join(" ")}>
       <span
         className={[
-          "ms-axis grow-0 shrink-0 basis-3 whitespace-nowrap text-[0.6875rem] font-semibold text-muted-foreground flex-[0_0_auto]",
+          "ms-axis grow-0 shrink-0 basis-3 whitespace-nowrap text-[0.6875rem] sub-heading flex-[0_0_auto]",
           axisClassName,
         ]
           .filter(Boolean)
@@ -74,7 +74,7 @@ export function CompactAxisField({
       >
         <NumberFieldInput
           disabled={disabled}
-          className="w-full min-w-0 px-2"
+          className="w-full min-w-0 px-0 border-0 not-[focus-visible]:bg-transparent focus-visible:px-2 transition-all"
           size={inputSize}
           aria-label={label}
           value={display}

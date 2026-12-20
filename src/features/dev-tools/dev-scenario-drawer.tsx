@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { MagnifyingGlassIcon, TrashIcon, XIcon } from "@phosphor-icons/react";
+import { DownloadSimpleIcon, MagnifyingGlassIcon, TrashIcon, XIcon } from "@phosphor-icons/react";
 import {
   AlertDialog,
   AlertDialogBackdrop,
@@ -15,6 +15,7 @@ import { Button } from "skytrack-ui/button";
 import { DrawerClose, DrawerContent, DrawerDescription, DrawerTitle } from "skytrack-ui/drawer";
 import { Input } from "skytrack-ui/input";
 import { Switch, SwitchThumb } from "skytrack-ui/switch";
+import type { StudioMission } from "@/domain/mission-model";
 import {
   useDevRouteScenarioControls,
   useDevScenarioControls,
@@ -22,6 +23,23 @@ import {
 } from "@/shared/dev-scenario-state";
 import { GLOBAL_DEV_SCENARIOS, getRouteDevScenarios } from "./scenario-registry";
 import type { DevScenarioDefinition } from "./types";
+
+function downloadMissionJson(mission: StudioMission) {
+  const blob = new Blob([JSON.stringify(mission, null, 2)], { type: "application/json;charset=utf-8" });
+  const objectUrl = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  const safeName = Array.from(mission.name, (character) => ('<>:"/\\|?*'.includes(character) ? "-" : character))
+    .join("")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  link.href = objectUrl;
+  link.download = `mission-${safeName || mission.id}.json`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+}
 
 function scenarioMatchesSearch(scenario: DevScenarioDefinition, query: string) {
   const searchableText = [scenario.name, scenario.description, ...(scenario.keywords ?? [])].join(" ").toLowerCase();
@@ -83,7 +101,7 @@ function ScenarioRows({
   );
 }
 
-export default function DevScenarioDrawer() {
+export default function DevScenarioDrawer({ mission }: { mission: StudioMission }) {
   const [query, setQuery] = useState("");
   const [clearStorageOpen, setClearStorageOpen] = useState(false);
   const [clearStorageError, setClearStorageError] = useState<string | null>(null);
@@ -95,15 +113,19 @@ export default function DevScenarioDrawer() {
   const routeDefinitions = useMemo(() => getRouteDevScenarios(routeControls.routeId), [routeControls.routeId]);
   const currentRouteGlobalScenarios = useMemo(
     () =>
-      GLOBAL_DEV_SCENARIOS.filter(
-        (scenario) => scenario.showInCurrentRoute && routeControls.routeId?.startsWith("library."),
-      ),
+      GLOBAL_DEV_SCENARIOS.filter((scenario) => {
+        if (scenario.currentRouteScope === "library") return routeControls.routeId?.startsWith("library.");
+        if (scenario.currentRouteScope === "worlds") {
+          return routeControls.routeId === "library.worlds" || routeControls.routeId?.startsWith("library.worlds.");
+        }
+        return false;
+      }),
     [routeControls.routeId],
   );
   const globalScenarios = useMemo(
     () =>
       GLOBAL_DEV_SCENARIOS.filter(
-        (scenario) => !scenario.showInCurrentRoute && scenarioMatchesSearch(scenario, normalizedQuery),
+        (scenario) => !scenario.currentRouteScope && scenarioMatchesSearch(scenario, normalizedQuery),
       ),
     [normalizedQuery],
   );
@@ -194,25 +216,40 @@ export default function DevScenarioDrawer() {
             Current route · {routeControls.routeId ?? "Unknown route"}
           </div>
           {routeControls.routeId === "mission.design" ? (
-            <section
-              className="border-b border-solid border-border pb-4"
-              aria-labelledby="dev-tool-simulation-controls"
-            >
-              <div id="dev-tool-simulation-controls" className="h5 mb-1">
-                Simulation
-              </div>
-              <div className="flex items-center justify-between gap-4 py-3.5">
-                <span className="text-foreground text-base font-medium">Show simulation debug controls</span>
-                <Switch
-                  checked={simulationDebugControls.showSimulationDebugControls}
-                  onCheckedChange={simulationDebugControls.setShowSimulationDebugControls}
-                  aria-label="Show simulation debug controls"
-                  data-testid="dev-simulation-controls-toggle"
-                >
-                  <SwitchThumb />
-                </Switch>
-              </div>
-            </section>
+            <div className="border-b border-solid border-border pb-4">
+              <section aria-labelledby="dev-tool-mission-data">
+                <div id="dev-tool-mission-data" className="h5 mb-1">
+                  Mission data
+                </div>
+                <div className="flex items-center justify-between gap-4 py-3.5">
+                  <span className="text-foreground text-base font-medium">Export current mission as JSON</span>
+                  <Button
+                    variant="outline"
+                    onClick={() => downloadMissionJson(mission)}
+                    data-testid="dev-export-mission-json"
+                  >
+                    <DownloadSimpleIcon aria-hidden="true" />
+                    Export JSON
+                  </Button>
+                </div>
+              </section>
+              <section aria-labelledby="dev-tool-simulation-controls">
+                <div id="dev-tool-simulation-controls" className="h5 mb-1">
+                  Simulation
+                </div>
+                <div className="flex items-center justify-between gap-4 py-3.5">
+                  <span className="text-foreground text-base font-medium">Show simulation debug controls</span>
+                  <Switch
+                    checked={simulationDebugControls.showSimulationDebugControls}
+                    onCheckedChange={simulationDebugControls.setShowSimulationDebugControls}
+                    aria-label="Show simulation debug controls"
+                    data-testid="dev-simulation-controls-toggle"
+                  >
+                    <SwitchThumb />
+                  </Switch>
+                </div>
+              </section>
+            </div>
           ) : null}
           <ScenarioRows
             scenarios={routeScenarios}

@@ -6,8 +6,10 @@ import type { DragEvent } from "react";
 
 const SEQUENCE_DRAG_MIME = "application/x-skytrack-sequence-item";
 export const SEQUENCE_LIST_ITEM_BASE_CLASS =
-  "relative rounded-none first:[border-top-left-radius:var(--radius)] first:[border-top-right-radius:var(--radius)] last:[border-bottom-left-radius:var(--radius)] last:[border-bottom-right-radius:var(--radius)]";
+  "relative rounded-none first:[border-top-left-radius:var(--radius)] first:[border-top-right-radius:var(--radius)]";
 export const SEQUENCE_LIST_ITEM_CLASS = SEQUENCE_LIST_ITEM_BASE_CLASS;
+export const SEQUENCE_ROW_LEADING_SLOT_CLASS = "flex-[0_0_auto] min-w-7.5";
+export const SEQUENCE_ROW_LEADING_BADGE_CLASS = "w-full rounded-(--radius)";
 
 export type SequenceDragItem =
   | { kind: "waypoint"; id: string; routeId: string }
