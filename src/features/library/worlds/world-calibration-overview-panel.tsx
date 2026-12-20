@@ -23,6 +23,7 @@ import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import { WorldStatusBadge } from "./world-status-badge";
 import { isWorldReconstructionLocked } from "./world-reconstruction-simulation";
 import { DEFAULT_ACCOUNT_AVATAR, getAccountAttributionLabel, getAccountAvatarSrc } from "@/shared/account-identity";
+import { resolvePublicAssetUrl } from "@/shared/public-asset-url";
 import { WorldSyncIcon } from "./world-sync-icon";
 
 const TOTAL_WEIGHT_BARS = 3;
@@ -196,7 +197,9 @@ export function WorldCalibrationOverviewPanel({
             value={
               <span className="inline-flex min-w-0 items-center gap-2">
                 <Avatar size="xs" aria-hidden="true">
-                  {ownerAvatar ? <AvatarImage src={ownerAvatar} alt="" /> : null}
+                  {ownerAvatar ? (
+                    <AvatarImage src={resolvePublicAssetUrl(ownerAvatar, import.meta.env.BASE_URL)} alt="" />
+                  ) : null}
                   <AvatarFallback>{getNameInitials(resolvedOwnerName)}</AvatarFallback>
                 </Avatar>
                 <span>{ownerDisplay}</span>

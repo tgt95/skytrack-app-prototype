@@ -3,6 +3,7 @@ import { CheckIcon, WarningCircleIcon, XIcon } from "@phosphor-icons/react";
 import { Badge } from "skytrack-ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "skytrack-ui/avatar";
 import { getNameInitials } from "@/shared/name-initials";
+import { resolvePublicAssetUrl } from "@/shared/public-asset-url";
 import { Button } from "skytrack-ui/button";
 import {
   Dialog,
@@ -148,7 +149,9 @@ export function AccountMenuDialogs({
             {panel === "profile" ? (
               <div className="flex flex-col gap-4 min-w-0" data-testid="ms-lib-account-form">
                 <Avatar aria-hidden="true" size="lg" data-testid="ms-lib-account-profile-form-avatar">
-                  {profile.avatarSrc ? <AvatarImage src={profile.avatarSrc} alt="" /> : null}
+                  {profile.avatarSrc ? (
+                    <AvatarImage src={resolvePublicAssetUrl(profile.avatarSrc, import.meta.env.BASE_URL)} alt="" />
+                  ) : null}
                   <AvatarFallback>{getNameInitials(name)}</AvatarFallback>
                 </Avatar>
                 <FieldRoot name="account-display-name">
@@ -249,7 +252,9 @@ export function AccountMenuDialogs({
                     data-testid="ms-lib-account-current-avatar"
                     className="flex-[0_0_auto]"
                   >
-                    {profile.avatarSrc ? <AvatarImage src={profile.avatarSrc} alt="" /> : null}
+                    {profile.avatarSrc ? (
+                      <AvatarImage src={resolvePublicAssetUrl(profile.avatarSrc, import.meta.env.BASE_URL)} alt="" />
+                    ) : null}
                     <AvatarFallback>{getNameInitials(profile.name)}</AvatarFallback>
                   </Avatar>
                   <span

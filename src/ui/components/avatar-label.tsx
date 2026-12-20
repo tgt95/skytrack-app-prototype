@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "skytrack-ui/avatar";
 import { getNameInitials } from "@/shared/name-initials";
+import { resolvePublicAssetUrl } from "@/shared/public-asset-url";
 
 export function AvatarLabel({
   label,
@@ -29,7 +30,7 @@ export function AvatarLabel({
 }) {
   const avatar = (
     <Avatar aria-hidden="true" className={avatarClassName} data-testid={avatarTestId}>
-      {imageSrc ? <AvatarImage src={imageSrc} alt="" /> : null}
+      {imageSrc ? <AvatarImage src={resolvePublicAssetUrl(imageSrc, import.meta.env.BASE_URL)} alt="" /> : null}
       <AvatarFallback className={fallbackClassName}>{initials ?? getNameInitials(label)}</AvatarFallback>
     </Avatar>
   );

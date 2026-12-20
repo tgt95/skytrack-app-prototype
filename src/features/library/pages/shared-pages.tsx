@@ -12,6 +12,7 @@ import { AvatarLabel } from "@/ui/components/avatar-label";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import { getNameInitials } from "@/shared/name-initials";
 import { DEFAULT_ACCOUNT_AVATAR, DEFAULT_ACCOUNT_NAME, getAccountAttributionLabel } from "@/shared/account-identity";
+import { resolvePublicAssetUrl } from "@/shared/public-asset-url";
 import { Avatar, AvatarFallback, AvatarImage } from "skytrack-ui/avatar";
 import type { LibraryCardActionHandlers } from "@/features/library/cards/library-card-actions";
 import type { SharedProjectFixture } from "@/features/library/workspace/workspace-data";
@@ -61,7 +62,7 @@ export function SharedAccountsPage({
           data-testid="ms-lib-share-row"
         >
           <Avatar size="xs" aria-hidden="true">
-            <AvatarImage src={DEFAULT_ACCOUNT_AVATAR} alt="" />
+            <AvatarImage src={resolvePublicAssetUrl(DEFAULT_ACCOUNT_AVATAR, import.meta.env.BASE_URL)} alt="" />
             <AvatarFallback>TT</AvatarFallback>
           </Avatar>
           <span className="flex flex-col gap-0.5">

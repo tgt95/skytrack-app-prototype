@@ -25,6 +25,7 @@ import {
 } from "skytrack-ui/menu";
 import type { ThemePreference } from "@/shared/theme-preference";
 import { getNameInitials } from "@/shared/name-initials";
+import { resolvePublicAssetUrl } from "@/shared/public-asset-url";
 
 export type AccountMenuPanel = "profile" | "settings" | "preferences" | "notifications" | "switch" | "logout";
 
@@ -67,7 +68,9 @@ export function AccountMenu({
         data-testid={`${testPrefix}-trigger`}
       >
         <Avatar aria-hidden="true" data-testid={`${testPrefix}-profile-avatar`}>
-          {profile.avatarSrc ? <AvatarImage src={profile.avatarSrc} alt="" /> : null}
+          {profile.avatarSrc ? (
+            <AvatarImage src={resolvePublicAssetUrl(profile.avatarSrc, import.meta.env.BASE_URL)} alt="" />
+          ) : null}
           <AvatarFallback>{getNameInitials(profile.name)}</AvatarFallback>
         </Avatar>
         {compact ? null : (
@@ -88,7 +91,9 @@ export function AccountMenu({
               data-testid={`${testPrefix}-summary`}
             >
               <Avatar aria-hidden="true" data-testid={`${testPrefix}-avatar`}>
-                {profile.avatarSrc ? <AvatarImage src={profile.avatarSrc} alt="" /> : null}
+                {profile.avatarSrc ? (
+                  <AvatarImage src={resolvePublicAssetUrl(profile.avatarSrc, import.meta.env.BASE_URL)} alt="" />
+                ) : null}
                 <AvatarFallback>{getNameInitials(profile.name)}</AvatarFallback>
               </Avatar>
               <span className="flex min-w-0 flex-col gap-0.5" data-testid={`${testPrefix}-identity`}>

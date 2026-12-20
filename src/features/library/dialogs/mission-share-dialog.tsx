@@ -15,6 +15,7 @@ import {
 } from "skytrack-ui/dialog";
 import { FieldControl, FieldError, FieldRoot } from "skytrack-ui/field";
 import { getNameInitials } from "@/shared/name-initials";
+import { resolvePublicAssetUrl } from "@/shared/public-asset-url";
 import {
   Menu,
   MenuItem,
@@ -148,7 +149,9 @@ export function ShareDialog({
               <ul className="m-0 flex list-none flex-col gap-1 p-0">
                 <li className="flex items-center gap-3 rounded-(--radius) py-2">
                   <Avatar aria-hidden="true">
-                    {profile.avatarSrc ? <AvatarImage src={profile.avatarSrc} alt="" /> : null}
+                    {profile.avatarSrc ? (
+                      <AvatarImage src={resolvePublicAssetUrl(profile.avatarSrc, import.meta.env.BASE_URL)} alt="" />
+                    ) : null}
                     <AvatarFallback>{ownerInitials}</AvatarFallback>
                   </Avatar>
                   <span className="min-w-0 flex-1 truncate">{profile.name} (Me)</span>
@@ -160,7 +163,10 @@ export function ShareDialog({
                     <li key={sharedEmail} className="flex items-center gap-3 rounded-(--radius) py-2">
                       <Avatar aria-hidden="true">
                         {SAMPLE_USER_AVATARS[sharedEmail] ? (
-                          <AvatarImage src={SAMPLE_USER_AVATARS[sharedEmail]} alt="" />
+                          <AvatarImage
+                            src={resolvePublicAssetUrl(SAMPLE_USER_AVATARS[sharedEmail], import.meta.env.BASE_URL)}
+                            alt=""
+                          />
                         ) : null}
                         <AvatarFallback>{sharedEmail.slice(0, 1).toLocaleUpperCase()}</AvatarFallback>
                       </Avatar>

@@ -14,6 +14,7 @@ import { AccountMenu, type AccountMenuPanel, type AccountMenuProfile } from "@/u
 import { getNameInitials } from "@/shared/name-initials";
 import { STORAGE_KEYS } from "@/shared/storage-keys";
 import { DEFAULT_ACCOUNT_AVATAR, DEFAULT_ACCOUNT_NAME, getAccountAvatarSrc } from "@/shared/account-identity";
+import { resolvePublicAssetUrl } from "@/shared/public-asset-url";
 import type { ThemePreference } from "@/shared/theme-preference";
 
 export interface WorkbenchTopBarAccount {
@@ -81,7 +82,13 @@ export function WorkbenchTopBar({
         ) : (
           <Avatar size="sm" aria-label={`${fallbackName} account`} data-testid="workbench-topbar-avatar">
             {getAccountAvatarSrc(fallbackName) ? (
-              <AvatarImage src={getAccountAvatarSrc(fallbackName) ?? DEFAULT_ACCOUNT_AVATAR} alt="" />
+              <AvatarImage
+                src={resolvePublicAssetUrl(
+                  getAccountAvatarSrc(fallbackName) ?? DEFAULT_ACCOUNT_AVATAR,
+                  import.meta.env.BASE_URL,
+                )}
+                alt=""
+              />
             ) : null}
             <AvatarFallback>{getNameInitials(fallbackName)}</AvatarFallback>
           </Avatar>
