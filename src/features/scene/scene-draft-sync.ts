@@ -32,6 +32,7 @@ import {
 } from "./mission-scene-helpers";
 import { missionRenderedHeight } from "./mission-ground-elevation";
 import { resolveDroneCameraProfile } from "@/shared/drone-camera";
+import { clearZoneContactSurfaces, ensureZoneContactSurface } from "./zone-contact-surface";
 
 type CesiumNS = typeof import("cesium");
 
@@ -48,7 +49,10 @@ export function syncDraftOverlay(
   avoidSettings: Pick<AvoidZone, "type" | "heightM" | "clearanceM">,
   rulerAlt: number,
   showPlane: boolean,
+  worldModelActive = false,
+  worldModelSurfaceKey = "",
 ) {
+  let hasPendingContactSurface = false;
   const origin = missionOrigin(missionSnap);
   const renderedHeight = (point: { x: number; y: number; z: number }) =>
     missionRenderedHeight(viewer, Cesium, missionSnap, origin, point);
@@ -288,25 +292,151 @@ export function syncDraftOverlay(
         }),
         { x: 0, y: 0 },
       );
+      const activeTerrainRing = worldModelActive
+        ? ring.flatMap((point, index) => {
+            const next = ring[(index + 1) % ring.length];
+            if (!next) return [];
+            const distance = Math.hypot(next.x - point.x, next.y - point.y);
+            const steps = Math.max(1, Math.min(96, Math.ceil(distance / 0.75)));
+            return Array.from({ length: steps }, (_, step) => {
+              const t = step / steps;
+              return { x: point.x + (next.x - point.x) * t, y: point.y + (next.y - point.y) * t };
+            });
+          })
+        : ring;
+      const sampleDraftWorld = (points: { x: number; y: number }[]): (number | null)[] => {
+        if (!worldModelActive || !viewer.scene.sampleHeightSupported || points.length === 0) {
+          return points.map(() => null);
+        }
+        const primitives = viewer.scene.primitives as unknown as {
+          length?: number;
+          get?: (index: number) => { _msSurfaceRole?: string; show?: boolean; ready?: boolean } | undefined;
+        };
+        const hiddenPrimitives: Array<{ primitive: { show?: boolean }; prevShow: boolean }> = [];
+        let hasReadyWorldModel = false;
+        for (let i = 0; i < (primitives.length ?? 0); i += 1) {
+          const primitive = primitives.get?.(i);
+          if (!primitive) continue;
+          if (primitive._msSurfaceRole === "world") {
+            if (primitive.ready !== false) hasReadyWorldModel = true;
+          } else if (primitive.show !== false) {
+            hiddenPrimitives.push({ primitive, prevShow: primitive.show ?? true });
+          }
+        }
+        if (!hasReadyWorldModel) return points.map(() => null);
+        const prevGlobeShow = viewer.scene.globe?.show;
+        try {
+          for (const entry of hiddenPrimitives) entry.primitive.show = false;
+          if (viewer.scene.globe) viewer.scene.globe.show = false;
+          return points.map((point) => {
+            const geo = enuToLngLat(point.x, point.y, origin);
+            try {
+              const sampled = viewer.scene.sampleHeight(Cesium.Cartographic.fromDegrees(geo.lng, geo.lat));
+              return typeof sampled === "number" && Number.isFinite(sampled) && Math.abs(sampled) < 10000
+                ? sampled
+                : null;
+            } catch {
+              return null;
+            }
+          });
+        } finally {
+          for (const entry of hiddenPrimitives) entry.primitive.show = entry.prevShow;
+          if (viewer.scene.globe && typeof prevGlobeShow === "boolean") viewer.scene.globe.show = prevGlobeShow;
+        }
+      };
+      const worldHeights = sampleDraftWorld([ringCenter, ...activeTerrainRing]);
+      const groundHeights = activeTerrainRing.map((point, index) => {
+        const sampled = worldHeights[index + 1];
+        return sampled ?? missionRenderedHeight(viewer, Cesium, missionSnap, origin, { ...point, z: 0 });
+      });
+      const centerGround =
+        worldHeights[0] ?? missionRenderedHeight(viewer, Cesium, missionSnap, origin, { ...ringCenter, z: 0 });
+      const draftSurfaceOffset = worldModelActive ? 0.04 : 0.15;
+      const draftVolume = draftTool === "avoid" || draftTool === "inclusion";
+      const draftHeight = Math.max(1, draftTool === "inclusion" ? 120 : (avoidSettings.heightM ?? 15));
+      const draftTopHeight = centerGround + draftSurfaceOffset + draftHeight;
+      const drapedWall =
+        worldModelActive && draftVolume
+          ? (() => {
+              const positions: number[] = [];
+              const minimumHeights: number[] = [];
+              const maximumHeights: number[] = [];
+              for (let index = 0; index <= activeTerrainRing.length; index += 1) {
+                const ringIndex = index % activeTerrainRing.length;
+                const point = activeTerrainRing[ringIndex];
+                if (!point) continue;
+                const geo = enuToLngLat(point.x, point.y, origin);
+                positions.push(geo.lng, geo.lat);
+                minimumHeights.push((groundHeights[ringIndex] ?? centerGround) + draftSurfaceOffset - 0.25);
+                maximumHeights.push(draftTopHeight);
+              }
+              return {
+                positions: Cesium.Cartesian3.fromDegreesArray(positions),
+                minimumHeights,
+                maximumHeights,
+              };
+            })()
+          : null;
+      const draftZoneAlpha = drapedWall ? 0.18 : 0.1;
+      const draftContactZone = draftTool === "avoid" || draftTool === "inclusion" || draftTool === "noLanding";
+      hasPendingContactSurface =
+        worldModelActive &&
+        draftContactZone &&
+        ensureZoneContactSurface({
+          viewer,
+          Cesium,
+          role: "zone-contact-draft",
+          surfaceId: "pending-zone",
+          worldModelKey: worldModelSurfaceKey,
+          ring,
+          origin,
+          color: cssColor(zoneColor, draftZoneAlpha),
+          sampleWorldBatch: sampleDraftWorld,
+        });
       viewer.entities.add({
         id: "ms-pending-zone-fill",
         polygon: {
           hierarchy: Cesium.Cartesian3.fromDegreesArrayHeights(
-            ring.flatMap((point) => {
+            activeTerrainRing.flatMap((point, index) => {
               const g = enuToLngLat(point.x, point.y, origin);
-              return [g.lng, g.lat, renderedHeight({ ...point, z: draftOutlineAlt })];
+              return [g.lng, g.lat, (groundHeights[index] ?? renderedHeight({ ...point, z: 0 })) + draftSurfaceOffset];
             }),
           ),
           perPositionHeight: true,
-          extrudedHeight:
-            draftTool === "avoid" || draftTool === "inclusion"
-              ? renderedHeight({ ...ringCenter, z: draftOutlineAlt }) +
-                Math.max(1, draftTool === "inclusion" ? 120 : (avoidSettings.heightM ?? 15))
-              : undefined,
-          material: cssColor(zoneColor, 0.1),
+          extrudedHeight: draftVolume && !drapedWall ? draftTopHeight : undefined,
+          // The sampled primitive owns the full contact surface. Keep this
+          // polygon only as the fallback when the World cannot be sampled.
+          material: hasPendingContactSurface ? Cesium.Color.TRANSPARENT : cssColor(zoneColor, draftZoneAlpha),
           outline: false,
         },
+        ...(drapedWall
+          ? {
+              wall: {
+                positions: drapedWall.positions,
+                minimumHeights: drapedWall.minimumHeights,
+                maximumHeights: drapedWall.maximumHeights,
+                material: cssColor(zoneColor, draftZoneAlpha),
+                outline: false,
+              },
+            }
+          : {}),
       });
+      if (drapedWall) {
+        viewer.entities.add({
+          id: "ms-pending-zone-cap",
+          polygon: {
+            hierarchy: Cesium.Cartesian3.fromDegreesArray(
+              ring.flatMap((point) => {
+                const geo = enuToLngLat(point.x, point.y, origin);
+                return [geo.lng, geo.lat];
+              }),
+            ),
+            height: draftTopHeight,
+            material: cssColor(zoneColor, draftZoneAlpha),
+            outline: false,
+          },
+        });
+      }
       if (draftTool === "area") {
         const previewArea = { points: ring, ...areaSettings };
         const lanes = generateAreaScan(
@@ -333,4 +463,5 @@ export function syncDraftOverlay(
       }
     }
   }
+  if (!hasPendingContactSurface) clearZoneContactSurfaces(viewer, "zone-contact-draft");
 }

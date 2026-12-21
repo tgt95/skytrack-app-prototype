@@ -125,6 +125,8 @@ export function photoWaypointId(raw: unknown): string | null {
 
 export function zoneId(raw: unknown): { kind: "area" | "avoid"; id: string } | null {
   if (typeof raw !== "string") return null;
+  const avoidCap = /^ms-avoid-cap-(.+)$/.exec(raw);
+  if (avoidCap?.[1]) return { kind: "avoid", id: avoidCap[1] };
   const m = /^ms-(area|avoid)-(.+)$/.exec(raw);
   const [, kind, id] = m ?? [];
   if (!id || (kind !== "area" && kind !== "avoid")) return null;

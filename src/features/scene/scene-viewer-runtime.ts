@@ -114,6 +114,8 @@ export function startMissionSceneRuntime(args: SceneRuntimeArgs): (() => void) |
     avoidId: string | null;
     avoidStartY: number;
     avoidStartHeight: number;
+    avoidPreviewHeight: number;
+    avoidBaseWorldHeight: number | null;
     avoidPosition: import("cesium").Cartesian3 | null;
     cameraInputs: boolean;
   } = {
@@ -124,6 +126,8 @@ export function startMissionSceneRuntime(args: SceneRuntimeArgs): (() => void) |
     avoidId: null,
     avoidStartY: 0,
     avoidStartHeight: 0,
+    avoidPreviewHeight: 0,
+    avoidBaseWorldHeight: null,
     avoidPosition: null,
     cameraInputs: true,
   };

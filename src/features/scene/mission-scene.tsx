@@ -444,6 +444,17 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
       [basemap, mission.worldType],
     ),
   });
+  const worldModelSurfaceKey = [
+    worldModel?.assetId ?? "no-world-asset",
+    worldModel?.worldTransform?.groundOffsetX ?? 0,
+    worldModel?.worldTransform?.groundOffsetY ?? 0,
+    worldModel?.worldTransform?.groundOffsetZ ?? 0,
+    worldModel?.worldTransform?.groundRollDeg ?? 0,
+    worldModel?.worldTransform?.groundTiltDeg ?? 0,
+    worldModel?.worldTransform?.groundYawDeg ?? 0,
+    worldModel?.worldTransform?.scale ?? 1,
+    worldModel?.worldTransform?.northDeg ?? 0,
+  ].join(":");
   useEffect(() => {
     const viewer = viewerRef.current;
     const Cesium = cesiumRef.current;
@@ -654,6 +665,7 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
       showAreaSurface,
       focusedPhotoWaypointId,
       worldModelActive: worldModelScene.active,
+      worldModelSurfaceKey,
     });
     viewer.scene.requestRender();
     settleRef.current = 90;
@@ -667,6 +679,7 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
     showAreaSurface,
     worldModelScene.active,
     worldModelScene.loading,
+    worldModelSurfaceKey,
     preferencesRevision,
   ]);
 
@@ -690,6 +703,8 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
       draftAvoidSettings,
       drawingAltM,
       planeVisible,
+      worldModelScene.active,
+      worldModelSurfaceKey,
     );
     viewer.scene.requestRender();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -704,6 +719,9 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
     closeDraftAtStart,
     draftAreaSettings,
     draftAvoidSettings,
+    worldModelScene.active,
+    worldModelScene.loading,
+    worldModelSurfaceKey,
     status,
   ]);
 

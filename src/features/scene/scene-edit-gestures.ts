@@ -57,6 +57,8 @@ export interface SceneDragPressRecord {
   avoidId: string | null;
   avoidStartY: number;
   avoidStartHeight: number;
+  avoidPreviewHeight: number;
+  avoidBaseWorldHeight: number | null;
   avoidPosition: import("cesium").Cartesian3 | null;
   cameraInputs: boolean;
 }
@@ -287,7 +289,7 @@ export function createEditGestures(deps: {
     if (raw.startsWith("ms-area-len-")) return null;
     const area = /^ms-area-(?:outline-|scan-)?(.+)$/.exec(raw);
     if (area?.[1] && !["scan", "len"].includes(area[1])) return { kind: "area", id: area[1] };
-    const avoid = /^ms-avoid-(?:top-outline-|outline-)?(.+)$/.exec(raw);
+    const avoid = /^ms-avoid-(?:cap-|top-outline-|outline-)?(.+)$/.exec(raw);
     if (avoid?.[1] && !avoid[1].startsWith("height-")) return { kind: "avoid", id: avoid[1] };
     return null;
   };

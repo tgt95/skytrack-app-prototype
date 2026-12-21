@@ -116,6 +116,10 @@ export default function RouteSequenceCard({
   const routeActions = routeWaypoints.reduce((sum, waypoint) => sum + waypoint.actions.length, 0);
   const latestWaypoint = routeWaypoints.at(-1);
   const speed = route.targetSpeedMS ?? mission.targetSpeedMS;
+  const showAssignedDrone =
+    (mission.drones?.length ?? 0) > 1 ||
+    (route.assignedDroneId !== undefined &&
+      !(mission.drones ?? []).some((drone) => drone.id === route.assignedDroneId));
   const speedRow = (
     <InspectorField label={`Target speed (${speedUnit(unitSystem)})`} labelId={`ms-speed-label-${route.id}`}>
       <div className="flex w-full min-w-0 items-center gap-1.5">
@@ -192,9 +196,7 @@ export default function RouteSequenceCard({
       />
       {worldType === "2D" ? (
         <div>
-          {(mission.drones?.length ?? 0) > 1 ||
-          (route.assignedDroneId !== undefined &&
-            !(mission.drones ?? []).some((drone) => drone.id === route.assignedDroneId)) ? (
+          {showAssignedDrone ? (
             <div className="px-3 py-2 first:pt-0">
               <AssignedDroneSelect
                 blockLabel={route.label}
@@ -238,23 +240,26 @@ export default function RouteSequenceCard({
           </div>
           {!collapsed ? <div className="px-3 py-2">{speedRow}</div> : null}
         </div>
-      ) : (mission.drones?.length ?? 0) > 1 ||
-        (route.assignedDroneId !== undefined &&
-          !(mission.drones ?? []).some((drone) => drone.id === route.assignedDroneId)) ? (
-        <div className="border-b border-b-border px-3 py-2">
-          <AssignedDroneSelect
-            blockLabel={route.label}
-            blockId={route.id}
-            assignedDroneId={route.assignedDroneId}
-            drones={mission.drones ?? []}
-            fullWidth
-            onChange={(droneId) =>
-              onUpdateMission(
-                assignMissionBlock(mission, "route", route.id, droneId),
-                `${route.label} assigned to ${mission.drones?.find((drone) => drone.id === droneId)?.name ?? "Unassigned"}.`,
-              )
-            }
-          />
+      ) : showAssignedDrone || !collapsed ? (
+        <div>
+          {showAssignedDrone ? (
+            <div className="px-3 py-2 first:pt-0">
+              <AssignedDroneSelect
+                blockLabel={route.label}
+                blockId={route.id}
+                assignedDroneId={route.assignedDroneId}
+                drones={mission.drones ?? []}
+                fullWidth
+                onChange={(droneId) =>
+                  onUpdateMission(
+                    assignMissionBlock(mission, "route", route.id, droneId),
+                    `${route.label} assigned to ${mission.drones?.find((drone) => drone.id === droneId)?.name ?? "Unassigned"}.`,
+                  )
+                }
+              />
+            </div>
+          ) : null}
+          {!collapsed ? <div className="px-3 py-2">{speedRow}</div> : null}
         </div>
       ) : null}
       {worldType === "2D" && recon.enabled ? (
@@ -268,7 +273,6 @@ export default function RouteSequenceCard({
       ) : null}
       {!collapsed ? (
         <>
-          {worldType === "2D" ? null : speedRow}
           <RouteWaypointList
             sequenceId={route.id}
             sequenceLabel={route.label}

@@ -16,6 +16,7 @@ export interface AreaEntityContext extends CommittedEntityContext {
   selection: SceneSelection | null;
   showAreaSurface: boolean;
   worldModelActive?: boolean;
+  worldModelSurfaceKey?: string;
 }
 
 export interface RouteEntityContext extends CommittedEntityContext {

@@ -60,6 +60,11 @@ export function createAvoidHeightDrag(deps: AvoidHeightDragDeps): AvoidHeightDra
     dragState.avoidId = handle;
     dragState.avoidStartY = screenPosition.y;
     dragState.avoidStartHeight = zone.heightM ?? (zoneKindOf(zone) === "inclusion" ? 120 : 15);
+    dragState.avoidPreviewHeight = dragState.avoidStartHeight;
+    const capHeight = viewer.entities
+      .getById(`ms-avoid-cap-${handle}`)
+      ?.polygon?.height?.getValue(viewer.clock.currentTime);
+    dragState.avoidBaseWorldHeight = typeof capHeight === "number" ? capHeight - dragState.avoidStartHeight : null;
     dragState.avoidPosition = position;
     dragState.dragged = true;
     dragState.cameraInputs = viewer.scene.screenSpaceCameraController.enableInputs;
@@ -83,13 +88,33 @@ export function createAvoidHeightDrag(deps: AvoidHeightDragDeps): AvoidHeightDra
     const zone = missionRef.current.avoids.find((item) => item.id === dragState.avoidId);
     const base = zone ? Math.max(0, zone.baseAltM ?? 0) : 0;
     const groundBase = zone ? terrainBaseAt(zone) : 0;
-    const extruded = groundBase + base + nextHeight;
+    dragState.avoidPreviewHeight = nextHeight;
+    const absoluteBase = dragState.avoidBaseWorldHeight ?? groundBase + base;
+    const extruded = absoluteBase + nextHeight;
     const zoneEntity = viewer.entities.getById(`ms-avoid-${dragState.avoidId}`);
     const polygon = zoneEntity?.polygon;
-    if (polygon?.extrudedHeight && "setValue" in polygon.extrudedHeight) {
+    if (zoneEntity?.wall) {
+      const positions = zoneEntity.wall.positions?.getValue(viewer.clock.currentTime) as
+        import("cesium").Cartesian3[] | undefined;
+      const heights = Array.from({ length: positions?.length ?? 0 }, () => extruded);
+      const maximumHeights = zoneEntity.wall.maximumHeights;
+      if (maximumHeights && "setValue" in maximumHeights) {
+        (maximumHeights as unknown as { setValue: (value: number[]) => void }).setValue(heights);
+      } else {
+        zoneEntity.wall.maximumHeights = new Cesium.ConstantProperty(heights);
+      }
+      const cap = viewer.entities.getById(`ms-avoid-cap-${dragState.avoidId}`);
+      const capHeight = cap?.polygon?.height;
+      if (capHeight && "setValue" in capHeight) {
+        (capHeight as unknown as { setValue: (value: number) => void }).setValue(extruded);
+      } else if (cap?.polygon) {
+        cap.polygon.height = new Cesium.ConstantProperty(extruded);
+      }
+      if (cap) cap.show = nextHeight > 0;
+    } else if (polygon?.extrudedHeight && "setValue" in polygon.extrudedHeight) {
       (polygon.extrudedHeight as unknown as { setValue: (value: number) => void }).setValue(extruded);
     } else if (polygon) {
-      polygon.extrudedHeight = extruded as unknown as import("cesium").Property;
+      polygon.extrudedHeight = new Cesium.ConstantProperty(extruded);
     }
     const handle = viewer.entities.getById(`ms-avoid-height-${dragState.avoidId}`);
     if (handle?.position && "setValue" in handle.position) {
@@ -102,10 +127,12 @@ export function createAvoidHeightDrag(deps: AvoidHeightDragDeps): AvoidHeightDra
           Cesium.Cartesian3.fromDegrees(
             g.lng,
             g.lat,
-            missionRenderedHeight(viewer, Cesium, mission, origin, {
-              ...center,
-              z: base + Math.max(nextHeight, 0.4),
-            }),
+            dragState.avoidBaseWorldHeight !== null
+              ? dragState.avoidBaseWorldHeight + Math.max(nextHeight, 0.4)
+              : missionRenderedHeight(viewer, Cesium, mission, origin, {
+                  ...center,
+                  z: base + Math.max(nextHeight, 0.4),
+                }),
           ),
         );
       }
@@ -116,16 +143,10 @@ export function createAvoidHeightDrag(deps: AvoidHeightDragDeps): AvoidHeightDra
   const commit = () => {
     const id = dragState.avoidId;
     if (!id) return;
-    const entity = viewer.entities.getById(`ms-avoid-${id}`);
-    const value = entity?.polygon?.extrudedHeight?.getValue(viewer.clock.currentTime);
-    if (typeof value === "number") {
-      // Extruded height is stored base-relative: subtract the saved base.
-      const zone = missionRef.current.avoids.find((item) => item.id === id);
-      const base = zone ? Math.max(0, zone.baseAltM ?? 0) : 0;
-      pickRef.current.onAvoidHeightChange(id, Math.max(0, value - (zone ? terrainBaseAt(zone) : 0) - base));
-    }
+    pickRef.current.onAvoidHeightChange(id, dragState.avoidPreviewHeight);
     viewer.scene.screenSpaceCameraController.enableInputs = dragState.cameraInputs;
     dragState.avoidId = null;
+    dragState.avoidBaseWorldHeight = null;
     dragState.avoidPosition = null;
     dragState.dragged = true;
     viewer.scene.requestRender();
@@ -136,12 +157,32 @@ export function createAvoidHeightDrag(deps: AvoidHeightDragDeps): AvoidHeightDra
     if (!id) return;
     const zone = missionRef.current.avoids.find((item) => item.id === id);
     const base = zone ? Math.max(0, zone.baseAltM ?? 0) : 0;
-    const polygon = viewer.entities.getById(`ms-avoid-${id}`)?.polygon;
-    const originalExtrusion = (zone ? terrainBaseAt(zone) : 0) + base + dragState.avoidStartHeight;
-    if (polygon?.extrudedHeight && "setValue" in polygon.extrudedHeight) {
+    const zoneEntity = viewer.entities.getById(`ms-avoid-${id}`);
+    const polygon = zoneEntity?.polygon;
+    const originalExtrusion =
+      (dragState.avoidBaseWorldHeight ?? (zone ? terrainBaseAt(zone) : 0) + base) + dragState.avoidStartHeight;
+    if (zoneEntity?.wall) {
+      const positions = zoneEntity.wall.positions?.getValue(viewer.clock.currentTime) as
+        import("cesium").Cartesian3[] | undefined;
+      const heights = Array.from({ length: positions?.length ?? 0 }, () => originalExtrusion);
+      const maximumHeights = zoneEntity.wall.maximumHeights;
+      if (maximumHeights && "setValue" in maximumHeights) {
+        (maximumHeights as unknown as { setValue: (value: number[]) => void }).setValue(heights);
+      } else {
+        zoneEntity.wall.maximumHeights = new Cesium.ConstantProperty(heights);
+      }
+      const cap = viewer.entities.getById(`ms-avoid-cap-${id}`);
+      const capHeight = cap?.polygon?.height;
+      if (capHeight && "setValue" in capHeight) {
+        (capHeight as unknown as { setValue: (value: number) => void }).setValue(originalExtrusion);
+      } else if (cap?.polygon) {
+        cap.polygon.height = new Cesium.ConstantProperty(originalExtrusion);
+      }
+      if (cap) cap.show = dragState.avoidStartHeight > 0;
+    } else if (polygon?.extrudedHeight && "setValue" in polygon.extrudedHeight) {
       (polygon.extrudedHeight as unknown as { setValue: (value: number) => void }).setValue(originalExtrusion);
     } else if (polygon) {
-      polygon.extrudedHeight = originalExtrusion as unknown as import("cesium").Property;
+      polygon.extrudedHeight = new Cesium.ConstantProperty(originalExtrusion);
     }
     const handle = viewer.entities.getById(`ms-avoid-height-${id}`);
     if (handle?.position && "setValue" in handle.position && dragState.avoidPosition) {
@@ -151,6 +192,7 @@ export function createAvoidHeightDrag(deps: AvoidHeightDragDeps): AvoidHeightDra
     }
     viewer.scene.screenSpaceCameraController.enableInputs = dragState.cameraInputs;
     dragState.avoidId = null;
+    dragState.avoidBaseWorldHeight = null;
     dragState.avoidPosition = null;
     dragState.dragged = true;
     viewer.scene.requestRender();

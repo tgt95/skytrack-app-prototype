@@ -9,6 +9,7 @@ import {
 import { resolveMissionBlockCameraProfile } from "@/shared/drone-camera";
 import type { AreaEntityContext } from "./committed-entity-context";
 import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-elevation";
+import { ensureZoneContactSurface, pruneZoneContactSurfaces } from "./zone-contact-surface";
 import { readMissionDesignPreferences } from "@/shared/mission-design-preferences";
 import { distanceToDisplay, distanceUnit, formatDistance } from "@/shared/measurement-units";
 
@@ -22,8 +23,10 @@ export function addAreaAndAvoidEntities({
   selection,
   showAreaSurface,
   worldModelActive = false,
+  worldModelSurfaceKey = "",
 }: AreaEntityContext): void {
   const preferences = readMissionDesignPreferences();
+  const activeContactSurfaceIds = new Set<string>();
   const renderedHeight = (point: { x: number; y: number; z: number }) =>
     missionRenderedHeight(viewer, Cesium, mission, origin, point);
   const areaLabelStyle = {
@@ -68,7 +71,12 @@ export function addAreaAndAvoidEntities({
     // Sample terrain directly. Ground-clamped entities can blank the scene
     // when a polygon is committed, so mission surfaces use per-position heights.
     const followsGround = kind === "avoid" && zoneKind === "noLanding";
-    const followsTerrain = followsGround || kind === "area";
+    // Every zone drawn over a 3D World follows its mesh at the footprint.
+    // Keep Area terrain rendering and the No landing special case, while
+    // extending terrain sampling to Exclusion and Inclusion volumes.
+    const followsTerrain =
+      kind === "area" || followsGround || (kind === "avoid" && hasVerticalVolume && worldModelActive);
+    const drapedVolume = kind === "avoid" && hasVerticalVolume && worldModelActive;
     const sampleWorldBatch = (points: { x: number; y: number }[]): (number | null)[] => {
       if (!worldModelActive || !followsTerrain || !viewer.scene.sampleHeightSupported || points.length === 0) {
         return points.map(() => null);
@@ -121,7 +129,10 @@ export function addAreaAndAvoidEntities({
         const b = source[(i + 1) % source.length];
         if (!a || !b) continue;
         const dist = Math.hypot(b.x - a.x, b.y - a.y);
-        const steps = Math.max(1, Math.min(12, Math.ceil(dist / 2)));
+        // Per-position polygons are triangulated without Cesium subdividing
+        // their heights. Keep the sampled edge dense enough to follow small
+        // GLB ridges instead of bridging them with long straight segments.
+        const steps = Math.max(1, Math.min(96, Math.ceil(dist / 0.75)));
         for (let s = 0; s < steps; s += 1) {
           const t = s / steps;
           points.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
@@ -142,18 +153,9 @@ export function addAreaAndAvoidEntities({
       : [sampleWorldBatch([terrainCenter])[0] ?? null];
     const terrainBase = batchSamples[0] ?? missionGroundElevation(viewer, Cesium, mission, origin, terrainCenter);
     const volumeBase = terrainBase + base;
-    // In a 3D World GLB, draped Area/noLanding footprints always hug the surface below
-    // (small lift avoids z-fighting) instead of floating at flight/base altitude.
-    const surfaceOffset =
-      worldModelActive && followsTerrain
-        ? followsGround
-          ? 0.04
-          : 0.08
-        : followsGround
-          ? 0.02
-          : base > 0
-            ? base
-            : 0.15;
+    // In a 3D World GLB, Area and zone footprints follow the sampled surface
+    // (small lift avoids z-fighting); volume tops keep their saved base altitude.
+    const surfaceOffset = worldModelActive && followsTerrain ? 0.04 : followsGround ? 0.02 : base > 0 ? base : 0.15;
     const sampledHeights = followsTerrain ? batchSamples.slice(1) : [];
     const resolvedHeights = sampledHeights.map((value, index) => {
       if (value !== null) return value;
@@ -190,23 +192,65 @@ export function addAreaAndAvoidEntities({
       const point = activeTerrainRing[index];
       return point ? missionGroundElevation(viewer, Cesium, mission, origin, point) : terrainBase;
     });
+    const terrainBaseOffset = drapedVolume ? 0 : hasVerticalVolume ? base : 0;
     const terrainRingHeights = (offset: number, close = false) => {
       const flat = activeTerrainRing.flatMap((point, index) => {
         const geo = enuToLngLat(point.x, point.y, origin);
-        return [geo.lng, geo.lat, (resolvedHeights[index] ?? terrainBase) + offset];
+        return [geo.lng, geo.lat, (resolvedHeights[index] ?? terrainBase) + terrainBaseOffset + offset];
       });
       if (close) {
         const first = activeTerrainRing[0];
         if (first) {
           const firstGeo = enuToLngLat(first.x, first.y, origin);
-          flat.push(firstGeo.lng, firstGeo.lat, (resolvedHeights[0] ?? terrainBase) + offset);
+          flat.push(firstGeo.lng, firstGeo.lat, (resolvedHeights[0] ?? terrainBase) + terrainBaseOffset + offset);
         }
       }
       return Cesium.Cartesian3.fromDegreesArrayHeights(flat);
     };
+    const drapedWall = drapedVolume
+      ? (() => {
+          const positions: number[] = [];
+          const minimumHeights: number[] = [];
+          const maximumHeights: number[] = [];
+          for (let index = 0; index <= activeTerrainRing.length; index += 1) {
+            const ringIndex = index % activeTerrainRing.length;
+            const point = activeTerrainRing[ringIndex];
+            if (!point) continue;
+            const geo = enuToLngLat(point.x, point.y, origin);
+            positions.push(geo.lng, geo.lat);
+            // Let the wall overlap the mesh slightly so sampling precision cannot leave a visible seam.
+            minimumHeights.push((resolvedHeights[ringIndex] ?? terrainBase) + surfaceOffset - 0.25);
+            maximumHeights.push(volumeBase + height);
+          }
+          return {
+            positions: Cesium.Cartesian3.fromDegreesArray(positions),
+            minimumHeights,
+            maximumHeights,
+          };
+        })()
+      : null;
     const polygonHierarchy = followsTerrain
       ? terrainRingHeights(surfaceOffset)
       : Cesium.Cartesian3.fromDegreesArray(deg);
+    const zoneMaterial = identityColor
+      ? identityColor.withAlpha(selected ? 0.4 : 0.18)
+      : cssColor(areaUnassigned ? "--muted-foreground" : colorToken, selected ? 0.4 : 0.18);
+    const hasContactSurface =
+      kind === "avoid" &&
+      worldModelActive &&
+      (hasVerticalVolume || followsGround) &&
+      ensureZoneContactSurface({
+        viewer,
+        Cesium,
+        role: "zone-contact-committed",
+        surfaceId: id,
+        worldModelKey: worldModelSurfaceKey,
+        ring,
+        origin,
+        color: zoneMaterial,
+        sampleWorldBatch,
+      });
+    if (hasContactSurface) activeContactSurfaceIds.add(id);
     viewer.entities.add({
       id: `ms-${kind}-${id}`,
       name: label,
@@ -215,13 +259,37 @@ export function addAreaAndAvoidEntities({
         ...(followsTerrain ? { perPositionHeight: true } : { height: volumeBase }),
         // Height 0 means zero height: render a flat footprint, never a
         // positive-volume prism. Saved height stays clamped >= 0.
-        extrudedHeight: hasVerticalVolume && height > 0 ? volumeBase + height : undefined,
-        material: identityColor
-          ? identityColor.withAlpha(selected ? 0.4 : 0.18)
-          : cssColor(areaUnassigned ? "--muted-foreground" : colorToken, selected ? 0.4 : 0.18),
+        extrudedHeight: hasVerticalVolume && height > 0 && !drapedVolume ? volumeBase + height : undefined,
+        // The sampled primitive owns the full World contact surface; keep the
+        // entity polygon for its existing boundary and use it as a fallback.
+        material: hasContactSurface ? Cesium.Color.TRANSPARENT : zoneMaterial,
         outline: false,
       },
+      ...(drapedWall
+        ? {
+            wall: {
+              positions: drapedWall.positions,
+              minimumHeights: drapedWall.minimumHeights,
+              maximumHeights: drapedWall.maximumHeights,
+              material: zoneMaterial,
+              outline: false,
+            },
+          }
+        : {}),
     });
+    if (drapedWall) {
+      viewer.entities.add({
+        id: `ms-avoid-cap-${id}`,
+        name: label,
+        show: height > 0,
+        polygon: {
+          hierarchy: Cesium.Cartesian3.fromDegreesArray(deg),
+          height: volumeBase + height,
+          material: zoneMaterial,
+          outline: false,
+        },
+      });
+    }
     const ringHeights = (heightM: number) => {
       const flat = ring.flatMap((p) => {
         const g = enuToLngLat(p.x, p.y, origin);
@@ -285,6 +353,7 @@ export function addAreaAndAvoidEntities({
       avoid.baseAltM ?? 0,
       zoneKindOf(avoid),
     );
+  pruneZoneContactSurfaces(viewer, "zone-contact-committed", activeContactSurfaceIds);
 
   // Area scan lanes: straight serpentine segments clipped inside the polygon.
   // Photogrammetry lanes share reconnaissance altitude with generated points.

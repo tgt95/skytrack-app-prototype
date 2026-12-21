@@ -18,6 +18,7 @@ interface SyncCommittedMissionEntitiesParams {
   showAreaSurface: boolean;
   focusedPhotoWaypointId: string | null;
   worldModelActive: boolean;
+  worldModelSurfaceKey: string;
 }
 
 /** Rebuilds committed entities once while preserving every other scene layer. */
@@ -30,6 +31,7 @@ export function syncCommittedMissionEntities({
   showAreaSurface,
   focusedPhotoWaypointId,
   worldModelActive,
+  worldModelSurfaceKey,
 }: SyncCommittedMissionEntitiesParams): WorldTerrainTriangle[] {
   removeSceneEntitiesInLayer(viewer.entities, "committed");
   const origin = missionOrigin(mission);
@@ -48,7 +50,7 @@ export function syncCommittedMissionEntities({
   syncMapSceneLayer(viewer, Cesium, mission);
   // Sample Facade context block removed (F007): grid, route, Areas,
   // Avoid zones and markers below are the only scene objects.
-  addAreaAndAvoidEntities({ ...context, selection, showAreaSurface, worldModelActive });
+  addAreaAndAvoidEntities({ ...context, selection, showAreaSurface, worldModelActive, worldModelSurfaceKey });
   addRouteEntities({
     ...context,
     selection,

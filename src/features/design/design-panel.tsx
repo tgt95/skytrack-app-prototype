@@ -10,6 +10,7 @@ import { DesignPanelTabs } from "@/features/design/panels/design-panel-tabs";
 import {
   zoneKindOf,
   type CameraActionKind,
+  type AvoidZone,
   type SceneSelection,
   type StudioMission,
   type ValidationIssue,
@@ -24,6 +25,7 @@ import { MissionSettingsToastHost } from "@/features/design/panels/mission-setti
 import CodeInspectorPanel from "@/features/design/panels/code-inspector-panel";
 import type { AIModelCardModel } from "@/ui/components/ai-model-card";
 import AvoidInspectorCard from "@/features/design/panels/avoid-inspector-card";
+import { AvoidEditPanel } from "@/features/design/panels/avoid-edit-panel";
 import type { SequenceDropPosition } from "@/features/design/sequence/sequence-drag";
 import useDesignPanelState from "./use-design-panel-state";
 import { AreaEditPanel } from "@/features/design/panels/area-edit-panel";
@@ -192,6 +194,45 @@ function DesignPanel({ mission: missionProps, sequence, code, aiModels, handlers
     setAvoidDraft,
   });
 
+  const startAvoidEdit = (zone: AvoidZone) => {
+    if (editingAreaId !== null) onCancelPreview();
+    setEditingAreaId(null);
+    setAreaDraft(null);
+    onDetailEditStateChange(true);
+    setEditingAvoidId(zone.id);
+    setAvoidDraft({
+      ...zone,
+      type: zone.type ?? "obstacle",
+      heightM: zone.heightM ?? 15,
+      clearanceM: zone.clearanceM ?? 2,
+    });
+  };
+  const previewAvoidDraft = (nextDraft: AvoidZone) => {
+    setAvoidDraft(nextDraft);
+    onPreviewMission({
+      ...mission,
+      avoids: mission.avoids.map((zone) => (zone.id === nextDraft.id ? nextDraft : zone)),
+    });
+  };
+  const cancelAvoidEdit = () => {
+    onCancelPreview();
+    setEditingAvoidId(null);
+    setAvoidDraft(null);
+    onDetailEditStateChange(false);
+  };
+  const commitAvoidEdit = (nextDraft: AvoidZone) => {
+    onCommitPreview(
+      {
+        ...mission,
+        avoids: mission.avoids.map((zone) => (zone.id === nextDraft.id ? nextDraft : zone)),
+      },
+      "Exclusion zone updated.",
+    );
+    setEditingAvoidId(null);
+    setAvoidDraft(null);
+    onDetailEditStateChange(false);
+  };
+
   if (reconTarget !== null) {
     return (
       <>
@@ -230,6 +271,20 @@ function DesignPanel({ mission: missionProps, sequence, code, aiModels, handlers
           onDraftChange={(nextDraft) => previewAreaDraft(areaDraft.id, nextDraft)}
           onCancel={cancelAreaEdit}
           onCommit={() => commitAreaEdit(areaDraft.id, areaDraft)}
+        />
+      </>
+    );
+  }
+
+  if (editingAvoidId !== null && avoidDraft !== null) {
+    return (
+      <>
+        <MissionSettingsToastHost />
+        <AvoidEditPanel
+          draft={avoidDraft}
+          onDraftChange={previewAvoidDraft}
+          onCancel={cancelAvoidEdit}
+          onCommit={() => commitAvoidEdit(avoidDraft)}
         />
       </>
     );
@@ -343,47 +398,8 @@ function DesignPanel({ mission: missionProps, sequence, code, aiModels, handlers
                       <AvoidInspectorCard
                         key={zone.id}
                         zone={zone}
-                        draft={avoidDraft?.id === zone.id ? avoidDraft : zone}
-                        editing={editingAvoidId === zone.id}
-                        onEdit={() => {
-                          if (editingAreaId) onCancelPreview();
-                          setEditingAreaId(null);
-                          setAreaDraft(null);
-                          onDetailEditStateChange(true);
-                          setEditingAvoidId(zone.id);
-                          setAvoidDraft({
-                            ...zone,
-                            type: zone.type ?? "obstacle",
-                            heightM: zone.heightM ?? 15,
-                            clearanceM: zone.clearanceM ?? 2,
-                          });
-                        }}
+                        onEdit={() => startAvoidEdit(zone)}
                         onDelete={() => onDeleteZone("avoid", zone.id)}
-                        onPreviewDraft={(nextDraft) => {
-                          setAvoidDraft(nextDraft);
-                          onPreviewMission({
-                            ...mission,
-                            avoids: mission.avoids.map((item) => (item.id === zone.id ? nextDraft : item)),
-                          });
-                        }}
-                        onCancelEdit={() => {
-                          onCancelPreview();
-                          setEditingAvoidId(null);
-                          setAvoidDraft(null);
-                          onDetailEditStateChange(false);
-                        }}
-                        onCommitEdit={(nextDraft) => {
-                          onCommitPreview(
-                            {
-                              ...mission,
-                              avoids: mission.avoids.map((item) => (item.id === zone.id ? nextDraft : item)),
-                            },
-                            "Exclusion zone updated.",
-                          );
-                          setEditingAvoidId(null);
-                          setAvoidDraft(null);
-                          onDetailEditStateChange(false);
-                        }}
                       />
                     ),
                   )}
