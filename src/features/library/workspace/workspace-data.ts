@@ -15,12 +15,15 @@ export interface WorkspaceDefinition {
   slug: string;
   name: string;
   role: "Admin" | "Member";
+  owner?: { name: string; email: string };
   plan: WorkspacePlan;
+  activated: boolean;
   worlds: WorkspaceWorld[];
 }
 
-type WorkspaceRegistryRecord = Omit<WorkspaceDefinition, "plan"> & {
+type WorkspaceRegistryRecord = Omit<WorkspaceDefinition, "plan" | "activated"> & {
   plan?: WorkspacePlan;
+  activated?: boolean;
 };
 
 export interface SharedMissionFixture {
@@ -54,6 +57,7 @@ const DEFAULT_WORKSPACES: WorkspaceDefinition[] = [
     name: "Tuan’s workspace",
     role: "Admin",
     plan: "Pro",
+    activated: true,
     worlds: [
       {
         id: "blank-space",
@@ -68,7 +72,43 @@ const DEFAULT_WORKSPACES: WorkspaceDefinition[] = [
     slug: "survey-operations",
     name: "Survey operations",
     role: "Member",
+    owner: { name: "David Mercer", email: "david.mercer@gmail.com" },
     plan: "Free",
+    activated: true,
+    worlds: [
+      {
+        id: "blank-space",
+        name: "Blank space",
+        type: "2D",
+        location: "No terrain source",
+      },
+    ],
+  },
+  {
+    id: "pilot-team",
+    slug: "pilot-team",
+    name: "Pilot team",
+    role: "Admin",
+    owner: { name: "David Mercer", email: "david.mercer@gmail.com" },
+    plan: "Pro",
+    activated: false,
+    worlds: [
+      {
+        id: "blank-space",
+        name: "Blank space",
+        type: "2D",
+        location: "No terrain source",
+      },
+    ],
+  },
+  {
+    id: "planning-team",
+    slug: "planning-team",
+    name: "Planning team",
+    role: "Admin",
+    owner: { name: "Ezra Sullivan", email: "ezra.sullivan@gmail.com" },
+    plan: "Pro",
+    activated: true,
     worlds: [
       {
         id: "blank-space",
@@ -95,6 +135,9 @@ function isWorkspaceDefinition(value: unknown): value is WorkspaceRegistryRecord
     typeof value.name === "string" &&
     (value.role === "Admin" || value.role === "Member") &&
     (value.plan === undefined || value.plan === "Free" || value.plan === "Pro") &&
+    (value.activated === undefined || typeof value.activated === "boolean") &&
+    (value.owner === undefined ||
+      (isRecord(value.owner) && typeof value.owner.name === "string" && typeof value.owner.email === "string")) &&
     Array.isArray(value.worlds) &&
     value.worlds.every(
       (world) =>
@@ -111,6 +154,7 @@ function withWorkspacePlan(workspace: WorkspaceRegistryRecord): WorkspaceDefinit
   return {
     ...workspace,
     plan: workspace.plan ?? DEFAULT_WORKSPACE_BY_ID.get(workspace.id)?.plan ?? "Free",
+    activated: workspace.activated ?? true,
   };
 }
 
@@ -240,6 +284,7 @@ export function createWorkspace(name: string): WorkspaceDefinition {
     name: trimmedName,
     role: "Admin",
     plan: "Free",
+    activated: true,
     worlds: [
       {
         id: "blank-space",
@@ -253,12 +298,33 @@ export function createWorkspace(name: string): WorkspaceDefinition {
   return workspace;
 }
 
-export function updateWorkspaceName(id: string, name: string): WorkspaceDefinition {
+export function updateWorkspaceName(
+  id: string,
+  name: string,
+  actorRole: WorkspaceDefinition["role"],
+): WorkspaceDefinition {
   const trimmedName = name.trim();
   if (!trimmedName) throw new Error("Enter a workspace name.");
   const existing = WORKSPACES.find((workspace) => workspace.id === id);
   if (!existing) throw new Error("This workspace is no longer available.");
+  if (actorRole !== "Admin" || existing.role !== "Admin")
+    throw new Error("Only workspace admins can rename workspaces.");
   const updated = { ...existing, name: trimmedName };
+  commitWorkspaceRegistry(WORKSPACES.map((workspace) => (workspace.id === id ? updated : workspace)));
+  return updated;
+}
+
+export function updateWorkspaceActivation(
+  id: string,
+  activated: boolean,
+  actorRole: WorkspaceDefinition["role"],
+): WorkspaceDefinition {
+  const existing = WORKSPACES.find((workspace) => workspace.id === id);
+  if (!existing) throw new Error("This workspace is no longer available.");
+  if (actorRole !== "Admin" || existing.role !== "Admin") {
+    throw new Error("Only workspace admins can change workspace activation.");
+  }
+  const updated = { ...existing, activated };
   commitWorkspaceRegistry(WORKSPACES.map((workspace) => (workspace.id === id ? updated : workspace)));
   return updated;
 }

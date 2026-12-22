@@ -127,7 +127,7 @@ export function AccountMenuDialogs({
       </Drawer>
 
       <Dialog
-        open={panel !== null && panel !== "preferences"}
+        open={panel !== null && panel !== "preferences" && panel !== "profile"}
         onOpenChange={(open: boolean) => {
           if (!open) onClose();
         }}

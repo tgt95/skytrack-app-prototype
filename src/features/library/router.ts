@@ -11,7 +11,11 @@ export type WorldRouteView =
     }
   | { mode: "reconstruct"; worldId: string };
 
+export type SettingsPage = "profile" | "workspaces" | "members";
+
 export type MissionStudioRoute =
+  | { kind: "profile" }
+  | { kind: "settings"; page: Exclude<SettingsPage, "profile"> }
   | {
       kind: "library";
       section: LibrarySection;
@@ -32,11 +36,15 @@ export function isWorkspaceScopedSection(section: LibrarySection): boolean {
   return WORKSPACE_SCOPED_SECTIONS.has(section);
 }
 
-function isWorkspaceScopedRoute(route: MissionStudioRoute): boolean {
+function isWorkspaceScopedRoute(
+  route: MissionStudioRoute,
+): route is Extract<MissionStudioRoute, { kind: "mission" | "library" }> {
   return route.kind === "mission" || (route.kind === "library" && isWorkspaceScopedSection(route.section));
 }
 
 export function missionStudioRouteKey(route: MissionStudioRoute): string {
+  if (route.kind === "profile") return "settings.profile";
+  if (route.kind === "settings") return `settings.${route.page}`;
   if (route.kind === "not-found") return "not-found";
   if (route.kind === "mission") return "mission.design";
   if (route.sharedMissionId) return "library.shared-mission";
@@ -83,6 +91,12 @@ function parseRouteWithoutWorkspace(pathname: string, basePath = "/"): MissionSt
   if (segments.some((segment) => segment === null)) return { kind: "not-found", pathname: appPathname };
   const [first, second, third] = segments as string[];
 
+  if (first === "settings" && second === "profile" && !third && segments.length === 2) {
+    return { kind: "profile" };
+  }
+  if (first === "settings" && (second === "workspaces" || second === "members") && !third && segments.length === 2) {
+    return { kind: "settings", page: second };
+  }
   if (!first || (first === "home" && !second)) return { kind: "library", section: "home" };
   if (first === "projects" && !second) return { kind: "library", section: "projects" };
   if (first === "projects" && second && !third) {
@@ -167,6 +181,8 @@ export function parseMissionStudioRoute(pathname: string, basePath = "/"): Missi
 
 function routePathWithoutWorkspace(route: MissionStudioRoute, basePath = "/"): string {
   if (route.kind === "not-found") return addBasePath(route.pathname, basePath);
+  if (route.kind === "profile") return addBasePath("/settings/profile", basePath);
+  if (route.kind === "settings") return addBasePath(`/settings/${route.page}`, basePath);
   if (route.kind === "mission") return addBasePath(`/mission/${encodeURIComponent(route.missionId)}`, basePath);
   if (route.sharedMissionId)
     return addBasePath(`/shared-accounts/${encodeURIComponent(route.sharedMissionId)}`, basePath);

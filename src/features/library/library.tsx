@@ -72,6 +72,10 @@ import LibraryAnnounceRegion from "./library-announce-region";
 import LibrarySidebar from "./library-sidebar";
 import LibraryTopbar, { droneEditorBreadcrumbName } from "./library-topbar";
 import LibraryMainContent from "./library-main-content";
+import ProfileSettingsPage from "@/features/library/account/profile-settings-page";
+import ProfileSettingsSidebar from "@/features/library/account/profile-settings-sidebar";
+import WorkspacesSettingsPage from "@/features/library/account/workspaces-settings-page";
+import MembersSettingsPage from "@/features/library/account/members-settings-page";
 import { useWorkspaceResources } from "@/features/library/workspace/use-workspace-resources.ts";
 import { useMapDataImport } from "./use-map-data-import";
 import {
@@ -89,7 +93,8 @@ import { createLibraryCardActionHandlers } from "@/features/library/cards/librar
 import { DEV_SCENARIO_IDS, useDevRouteScenarioEnabled, useDevScenarioEnabled } from "@/shared/dev-scenario-state";
 import { templateSearchAnnouncement, useTemplateSearch } from "./use-template-search";
 import type { AIModelCategory, LibraryEntry, LibrarySection } from "./library-types";
-import type { DroneProfileEditorRoute, WorldRouteView } from "./router";
+import type { DroneProfileEditorRoute, SettingsPage, WorldRouteView } from "./router";
+import type { AccountMenuPanel } from "@/ui/components/account-menu";
 
 /* Seeds live in `modules/library/database/*.json` (see `modules/library/database/store.ts`); the
    pixel-observed notes moved there with the data. */
@@ -110,12 +115,15 @@ export default function StudioLibrary({
   sharedProjectId,
   droneEditorRoute,
   worldView,
+  settingsPage,
   onNavigate,
   onOpenTemplate,
   onOpenSharedAccounts,
   onOpenSharedProject,
   onOpenMission,
   onAnnounce,
+  onOpenProfile,
+  onNavigateSettings,
   onLogout,
 }: {
   announce: string;
@@ -127,14 +135,26 @@ export default function StudioLibrary({
   sharedProjectId: string | null;
   droneEditorRoute: DroneProfileEditorRoute | null;
   worldView?: WorldRouteView | null;
+  settingsPage: SettingsPage | null;
   onNavigate: LibraryNavigate;
   onOpenTemplate: (templateId: string | null) => void;
   onOpenSharedAccounts: (missionId: string | null) => void;
   onOpenSharedProject: (projectId: string | null) => void;
   onOpenMission: (entry: LibraryEntry) => void;
   onAnnounce: (text: string) => void;
+  onOpenProfile: () => void;
+  onNavigateSettings: (page: SettingsPage) => void;
   onLogout: () => void;
 }) {
+  const isSettingsRoute = settingsPage !== null;
+  const settingsPageName =
+    settingsPage === "profile"
+      ? "Profile"
+      : settingsPage === "workspaces"
+        ? "Workspaces"
+        : settingsPage === "members"
+          ? "Members"
+          : null;
   const [aiModelCategory, setAIModelCategory] = useState<AIModelCategory>("all");
   const [runEnvironment, setRunEnvironment] = useState<"local" | "cloud">("local");
   const {
@@ -145,6 +165,7 @@ export default function StudioLibrary({
     themePreference,
     missionDesignPreferences,
     updateAccountProfile,
+    updateAccountAvatar,
     updateNotificationPreferences,
     updateThemePreference,
     updateMissionDesignPreferences,
@@ -159,6 +180,13 @@ export default function StudioLibrary({
     saveActiveWorkspaceId(workspace.id);
   }, [activeWorkspaceId, workspaceSlug]);
   const activeWorkspace = getWorkspace(getWorkspaceBySlug(workspaceSlug)?.id ?? activeWorkspaceId);
+  const openAccountPanel = (panel: AccountMenuPanel) => {
+    if (panel === "profile") {
+      onOpenProfile();
+      return;
+    }
+    setAccountPanel(panel);
+  };
   const cloudSIMAccessNotGranted = useDevScenarioEnabled(DEV_SCENARIO_IDS.cloudSimAccessNotGranted);
   const libraryEmptyStateEnabled = useDevScenarioEnabled(DEV_SCENARIO_IDS.libraryEmptyState);
   const recentNoFilterResults = useDevRouteScenarioEnabled(DEV_SCENARIO_IDS.recentNoFilterResults);
@@ -302,6 +330,13 @@ export default function StudioLibrary({
     openCreateWizard,
     onOpenTemplate,
   });
+  const selectProfileSettingsWorkspace = (workspaceId: string) => {
+    const nextWorkspace = getWorkspace(workspaceId);
+    if (nextWorkspace.id === activeWorkspace.id) return;
+    setActiveWorkspaceId(nextWorkspace.id);
+    saveActiveWorkspaceId(nextWorkspace.id);
+    onAnnounce(`${nextWorkspace.name} selected.`);
+  };
 
   const createDroneId = useCallback(() => nextId("drone"), []);
   useDroneProfileRoute({
@@ -368,7 +403,7 @@ export default function StudioLibrary({
       <LibraryAnnounceRegion announce={announce} />
       <SidebarProvider
         className="min-h-0 w-full flex-[1_1_auto] flex flex-col overflow-hidden"
-        style={{ "--sidebar-width": "18rem" } as CSSProperties}
+        style={{ "--sidebar-width": isSettingsRoute ? "14rem" : "18rem" } as CSSProperties}
       >
         {!immersiveWorldWorkspace ? (
           <LibraryTopbar
@@ -381,6 +416,7 @@ export default function StudioLibrary({
             templateName={libraryEmptyStateEnabled ? null : (activeTemplate?.title ?? null)}
             sharedProjectName={libraryEmptyStateEnabled ? null : (activeSharedProject?.name ?? null)}
             droneEditorName={libraryEmptyStateEnabled ? null : droneEditorBreadcrumbName(droneEditor)}
+            settingsPageName={settingsPageName}
             worldView={libraryEmptyStateEnabled ? null : worldView}
             worldName={
               !libraryEmptyStateEnabled && worldView
@@ -392,102 +428,130 @@ export default function StudioLibrary({
         ) : null}
 
         <div className="min-h-0 flex-[1_1_auto] flex overflow-hidden bg-(--canvas)" data-testid="ms-lib-body">
-          <LibrarySidebar
-            hidden={immersiveWorldWorkspace || (Boolean(droneEditor) && !libraryEmptyStateEnabled)}
-            section={section}
-            hasStarredItems={!libraryEmptyStateEnabled && starredMissions.length > 0}
-            isSharedAccountsDetail={sharedView !== null}
-            activeWorkspace={activeWorkspace}
-            accountProfile={accountProfile}
-            themePreference={themePreference}
-            onNavigateSection={goto}
-            onSwitchWorkspace={switchWorkspace}
-            onAnnounce={onAnnounce}
-            onOpenAccountPanel={setAccountPanel}
-            onUpdateThemePreference={updateThemePreference}
-          />
+          {isSettingsRoute ? (
+            <ProfileSettingsSidebar
+              activeWorkspace={activeWorkspace}
+              onSelectWorkspace={selectProfileSettingsWorkspace}
+              activePage={settingsPage ?? "profile"}
+              onNavigate={onNavigateSettings}
+            />
+          ) : (
+            <LibrarySidebar
+              hidden={immersiveWorldWorkspace || (Boolean(droneEditor) && !libraryEmptyStateEnabled)}
+              section={section}
+              hasStarredItems={!libraryEmptyStateEnabled && starredMissions.length > 0}
+              isSharedAccountsDetail={sharedView !== null}
+              activeWorkspace={activeWorkspace}
+              accountProfile={accountProfile}
+              themePreference={themePreference}
+              onNavigateSection={goto}
+              onSwitchWorkspace={switchWorkspace}
+              onAnnounce={onAnnounce}
+              onOpenAccountPanel={openAccountPanel}
+              onUpdateThemePreference={updateThemePreference}
+            />
+          )}
 
-          <LibraryMainContent
-            section={section}
-            worldView={libraryEmptyStateEnabled ? null : worldView}
-            sharedView={libraryEmptyStateEnabled ? null : sharedView}
-            activeSharedProject={libraryEmptyStateEnabled ? null : activeSharedProject}
-            activeProject={libraryEmptyStateEnabled ? null : activeProject}
-            workspaceName={activeWorkspace.name}
-            workspaceId={activeWorkspace.id}
-            canEditSharedModels={activeWorkspace.role === "Admin"}
-            currentUserName={accountProfile.name}
-            workspaceProjects={libraryDataEmpty ? [] : workspaceProjects}
-            workspaceWorlds={libraryDataEmpty ? [] : workspaceWorlds}
-            workspaceDrones={libraryDataEmpty ? [] : workspaceDrones}
-            droneProfileEditor={{
-              editor: libraryDataEmpty ? null : droneEditor,
-              onCancel: closeDroneEditor,
-              onSave: saveDroneProfile,
-            }}
-            skytrackAIModels={libraryDataEmpty ? [] : skytrackAIModels}
-            workspaceAIModels={libraryDataEmpty ? [] : workspaceAIModels}
-            uploadedAIModels={libraryDataEmpty ? [] : uploadedAIModels}
-            sharedProjects={libraryDataEmpty ? [] : SHARED_PROJECTS}
-            category={aiModelCategory}
-            onCategoryChange={setAIModelCategory}
-            homeMissions={libraryDataEmpty ? [] : homeMissions}
-            recentMissions={
-              libraryDataEmpty
-                ? []
-                : libraryEmptyStateEnabled && recentNoFilterResults && recentMissions.length === 0
-                  ? homeMissions.map((entry) => ({
-                      ...entry,
-                      workspaceId: entry.workspaceId ?? activeWorkspace.id,
-                      workspaceName: entry.workspaceName ?? activeWorkspace.name,
-                    }))
-                  : recentMissions
-            }
-            starredMissions={libraryDataEmpty ? [] : starredMissions}
-            templates={libraryDataEmpty ? [] : TEMPLATES}
-            activeTemplate={libraryEmptyStateEnabled ? null : activeTemplate}
-            filteredTemplates={libraryDataEmpty ? [] : filteredTemplates}
-            query={query}
-            debouncedQuery={debouncedQuery}
-            onQueryChange={setQuery}
-            cardHandlers={cardHandlers}
-            onNavigate={onNavigate}
-            onCreateMission={openCreateWizard}
-            onCreateProject={() => setProjectDlg({ mode: "create" })}
-            onRenameProject={(project) =>
-              setProjectDlg({
-                mode: "rename",
-                projectId: project.id,
-                initialName: project.name,
-              })
-            }
-            onDeleteProject={(project) =>
-              setDeleteProject({
-                projectId: project.id,
-                name: project.name,
-                missionCount: project.missions.length,
-              })
-            }
-            onOpenSharedAccounts={onOpenSharedAccounts}
-            onUseTemplate={useTemplate}
-            onDeleteWorld={setDeleteWorldId}
-            onDeleteWorldDirect={deleteWorldProfile}
-            account={{
-              profile: accountProfile,
-              themePreference,
-              onOpenPanel: setAccountPanel,
-              onUpdateThemePreference: updateThemePreference,
-            }}
-            onPersistWorld={persistWorldProfile}
-            onAnnounce={onAnnounce}
-            onCreateDrone={() => onNavigate("drones", null, { mode: "create" })}
-            onEditDrone={(drone) => onNavigate("drones", null, { mode: "edit", droneId: drone.id })}
-            onDeleteDrone={setDeleteDroneId}
-            onImportAIModel={() => setImportModelOpen(true)}
-            onDeleteAIModel={setDeleteModelId}
-            onSaveAIModel={saveAIModelDetails}
-            onGoHome={() => goto("home")}
-          />
+          {settingsPage === "profile" ? (
+            <ProfileSettingsPage
+              profile={accountProfile}
+              notifications={notificationPreferences}
+              missionDesignPreferences={missionDesignPreferences}
+              themePreference={themePreference}
+              onSaveProfile={updateAccountProfile}
+              onSaveAvatar={updateAccountAvatar}
+              onChangeNotifications={updateNotificationPreferences}
+              onChangeMissionDesignPreferences={updateMissionDesignPreferences}
+              onUpdateThemePreference={updateThemePreference}
+              onAnnounce={onAnnounce}
+            />
+          ) : settingsPage === "workspaces" ? (
+            <WorkspacesSettingsPage profile={accountProfile} onAnnounce={onAnnounce} />
+          ) : settingsPage === "members" ? (
+            <MembersSettingsPage profile={accountProfile} activeWorkspace={activeWorkspace} onAnnounce={onAnnounce} />
+          ) : (
+            <LibraryMainContent
+              section={section}
+              worldView={libraryEmptyStateEnabled ? null : worldView}
+              sharedView={libraryEmptyStateEnabled ? null : sharedView}
+              activeSharedProject={libraryEmptyStateEnabled ? null : activeSharedProject}
+              activeProject={libraryEmptyStateEnabled ? null : activeProject}
+              workspaceName={activeWorkspace.name}
+              workspaceId={activeWorkspace.id}
+              canEditSharedModels={activeWorkspace.role === "Admin"}
+              currentUserName={accountProfile.name}
+              workspaceProjects={libraryDataEmpty ? [] : workspaceProjects}
+              workspaceWorlds={libraryDataEmpty ? [] : workspaceWorlds}
+              workspaceDrones={libraryDataEmpty ? [] : workspaceDrones}
+              droneProfileEditor={{
+                editor: libraryDataEmpty ? null : droneEditor,
+                onCancel: closeDroneEditor,
+                onSave: saveDroneProfile,
+              }}
+              skytrackAIModels={libraryDataEmpty ? [] : skytrackAIModels}
+              workspaceAIModels={libraryDataEmpty ? [] : workspaceAIModels}
+              uploadedAIModels={libraryDataEmpty ? [] : uploadedAIModels}
+              sharedProjects={libraryDataEmpty ? [] : SHARED_PROJECTS}
+              category={aiModelCategory}
+              onCategoryChange={setAIModelCategory}
+              homeMissions={libraryDataEmpty ? [] : homeMissions}
+              recentMissions={
+                libraryDataEmpty
+                  ? []
+                  : libraryEmptyStateEnabled && recentNoFilterResults && recentMissions.length === 0
+                    ? homeMissions.map((entry) => ({
+                        ...entry,
+                        workspaceId: entry.workspaceId ?? activeWorkspace.id,
+                        workspaceName: entry.workspaceName ?? activeWorkspace.name,
+                      }))
+                    : recentMissions
+              }
+              starredMissions={libraryDataEmpty ? [] : starredMissions}
+              templates={libraryDataEmpty ? [] : TEMPLATES}
+              activeTemplate={libraryEmptyStateEnabled ? null : activeTemplate}
+              filteredTemplates={libraryDataEmpty ? [] : filteredTemplates}
+              query={query}
+              debouncedQuery={debouncedQuery}
+              onQueryChange={setQuery}
+              cardHandlers={cardHandlers}
+              onNavigate={onNavigate}
+              onCreateMission={openCreateWizard}
+              onCreateProject={() => setProjectDlg({ mode: "create" })}
+              onRenameProject={(project) =>
+                setProjectDlg({
+                  mode: "rename",
+                  projectId: project.id,
+                  initialName: project.name,
+                })
+              }
+              onDeleteProject={(project) =>
+                setDeleteProject({
+                  projectId: project.id,
+                  name: project.name,
+                  missionCount: project.missions.length,
+                })
+              }
+              onOpenSharedAccounts={onOpenSharedAccounts}
+              onUseTemplate={useTemplate}
+              onDeleteWorld={setDeleteWorldId}
+              onDeleteWorldDirect={deleteWorldProfile}
+              account={{
+                profile: accountProfile,
+                themePreference,
+                onOpenPanel: setAccountPanel,
+                onUpdateThemePreference: updateThemePreference,
+              }}
+              onPersistWorld={persistWorldProfile}
+              onAnnounce={onAnnounce}
+              onCreateDrone={() => onNavigate("drones", null, { mode: "create" })}
+              onEditDrone={(drone) => onNavigate("drones", null, { mode: "edit", droneId: drone.id })}
+              onDeleteDrone={setDeleteDroneId}
+              onImportAIModel={() => setImportModelOpen(true)}
+              onDeleteAIModel={setDeleteModelId}
+              onSaveAIModel={saveAIModelDetails}
+              onGoHome={() => goto("home")}
+            />
+          )}
         </div>
       </SidebarProvider>
 

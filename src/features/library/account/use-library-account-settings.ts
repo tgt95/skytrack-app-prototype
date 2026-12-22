@@ -41,44 +41,60 @@ export function useLibraryAccountSettings(onAnnounce: (text: string) => void) {
     return () => window.removeEventListener(THEME_PREFERENCE_CHANGE_EVENT, syncThemePreference);
   }, []);
 
-  const updateAccountProfile = (name: string): boolean => {
-    const next = { ...accountProfile, name: name.trim() };
-    if (!next.name) return false;
+  const updateAccountProfile = (name: string, userName = accountProfile.userName): boolean => {
+    const next = { ...accountProfile, name: name.trim(), userName: userName.trim() };
+    if (!next.name || !next.userName) return false;
     if (!saveAccountProfile(next)) {
       onAnnounce("Display name could not be saved in this browser.");
       return false;
     }
     setAccountProfile(next);
-    onAnnounce("Display name saved on this browser.");
+    onAnnounce("Personal information saved on this browser.");
     return true;
   };
 
-  const updateNotificationPreferences = (next: NotificationPreferences) => {
+  const updateAccountAvatar = (avatarSrc: string): boolean => {
+    const next = { ...accountProfile, avatarSrc };
+    if (!saveAccountProfile(next)) {
+      onAnnounce("Profile photo could not be saved in this browser.");
+      return false;
+    }
+    setAccountProfile(next);
+    onAnnounce("Profile photo saved on this browser.");
+    return true;
+  };
+
+  const updateNotificationPreferences = (next: NotificationPreferences): boolean => {
     setNotificationPreferences(next);
     if (!saveNotificationPreferences(next)) {
       onAnnounce("Notification preferences could not be saved in this browser.");
+      return false;
     }
+    onAnnounce("Notification preferences saved on this browser.");
+    return true;
   };
 
-  const updateThemePreference = (next: ThemePreference) => {
+  const updateThemePreference = (next: ThemePreference): boolean => {
     setThemePreference(next);
     window.dispatchEvent(new CustomEvent(THEME_PREFERENCE_CHANGE_EVENT, { detail: next }));
     applyThemePreference(next);
     if (!saveThemePreference(next)) {
       onAnnounce("Theme changed, but the preference could not be saved in this browser.");
+      return false;
     } else {
       onAnnounce(`${next === "system" ? "System" : next === "dark" ? "Dark" : "Light"} theme selected.`);
+      return true;
     }
   };
 
-  const updateMissionDesignPreferences = (next: MissionDesignPreferences) => {
+  const updateMissionDesignPreferences = (next: MissionDesignPreferences): boolean => {
     if (
       next.mapRenderQuality !== "performance" &&
       next.mapRenderQuality !== "balanced" &&
       next.mapRenderQuality !== "high"
     ) {
       onAnnounce("Map render quality setting is unsupported.");
-      return;
+      return false;
     }
     if (
       !Number.isFinite(next.targetSpeedMS) ||
@@ -92,14 +108,15 @@ export function useLibraryAccountSettings(onAnnounce: (text: string) => void) {
       next.areaLineSpacingM > 100
     ) {
       onAnnounce("Mission Design values are outside their supported ranges.");
-      return;
+      return false;
     }
     setMissionDesignPreferences(next);
     if (!saveMissionDesignPreferences(next)) {
       onAnnounce("Mission Design preferences could not be saved in this browser.");
-      return;
+      return false;
     }
     onAnnounce("Mission Design preferences saved in this browser.");
+    return true;
   };
 
   return {
@@ -110,6 +127,7 @@ export function useLibraryAccountSettings(onAnnounce: (text: string) => void) {
     themePreference,
     missionDesignPreferences,
     updateAccountProfile,
+    updateAccountAvatar,
     updateNotificationPreferences,
     updateThemePreference,
     updateMissionDesignPreferences,

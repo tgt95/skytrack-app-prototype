@@ -3,6 +3,7 @@ import { DEFAULT_ACCOUNT_AVATAR, DEFAULT_ACCOUNT_NAME } from "@/shared/account-i
 
 export type AccountProfile = {
   name: string;
+  userName: string;
   email: string;
   avatarSrc?: string;
 };
@@ -15,7 +16,8 @@ export type NotificationPreferences = {
 
 export const DEFAULT_ACCOUNT_PROFILE: AccountProfile = {
   name: DEFAULT_ACCOUNT_NAME,
-  email: "tuan.tg@qualgo.net",
+  userName: "tuan.tg",
+  email: "tuan.trinh@skytrack.com",
   avatarSrc: DEFAULT_ACCOUNT_AVATAR,
 };
 
@@ -37,8 +39,15 @@ export function readAccountProfile(): AccountProfile {
     return {
       name:
         typeof profile.name === "string" && profile.name.trim() ? profile.name.trim() : DEFAULT_ACCOUNT_PROFILE.name,
+      userName:
+        typeof profile.userName === "string" && profile.userName.trim()
+          ? profile.userName.trim()
+          : DEFAULT_ACCOUNT_PROFILE.userName,
       email: DEFAULT_ACCOUNT_PROFILE.email,
-      avatarSrc: DEFAULT_ACCOUNT_PROFILE.avatarSrc,
+      avatarSrc:
+        typeof profile.avatarSrc === "string" && isUploadedAvatar(profile.avatarSrc)
+          ? profile.avatarSrc
+          : DEFAULT_ACCOUNT_PROFILE.avatarSrc,
     };
   } catch {
     return DEFAULT_ACCOUNT_PROFILE;
@@ -47,11 +56,20 @@ export function readAccountProfile(): AccountProfile {
 
 export function saveAccountProfile(profile: AccountProfile): boolean {
   try {
-    window.localStorage.setItem(STORAGE_KEYS.accountProfile, JSON.stringify({ name: profile.name.trim() }));
+    const savedProfile: Pick<AccountProfile, "name" | "userName"> & { avatarSrc?: string } = {
+      name: profile.name.trim(),
+      userName: profile.userName.trim(),
+    };
+    if (profile.avatarSrc && isUploadedAvatar(profile.avatarSrc)) savedProfile.avatarSrc = profile.avatarSrc;
+    window.localStorage.setItem(STORAGE_KEYS.accountProfile, JSON.stringify(savedProfile));
     return true;
   } catch {
     return false;
   }
+}
+
+export function isUploadedAvatar(value: string): boolean {
+  return /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+=*$/.test(value) && value.length <= 1_500_000;
 }
 
 export function readNotificationPreferences(): NotificationPreferences {

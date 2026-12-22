@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import {
   ArrowSquareOutIcon,
   BookOpenIcon,
@@ -21,6 +22,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "skytrack-ui/sidebar";
 import { Separator } from "skytrack-ui/separator";
 import { LibraryAccountFooter } from "@/features/library/account/library-account-footer.tsx";
@@ -54,7 +56,7 @@ export default function LibrarySidebar({
   onUpdateThemePreference,
 }: {
   hidden?: boolean;
-  section: LibrarySection;
+  section: LibrarySection | null;
   hasStarredItems: boolean;
   isSharedAccountsDetail: boolean;
   activeWorkspace: WorkspaceDefinition;
@@ -66,8 +68,17 @@ export default function LibrarySidebar({
   onOpenAccountPanel: (panel: AccountMenuPanel) => void;
   onUpdateThemePreference: (preference: "light" | "dark" | "system") => void;
 }) {
+  const { isMobile, setOpenMobile } = useSidebar();
   const libraryEmptyStateEnabled = useDevScenarioEnabled(DEV_SCENARIO_IDS.libraryEmptyState);
+  useEffect(() => {
+    if (section === null) setOpenMobile(false);
+  }, [section, setOpenMobile]);
   if (hidden) return null;
+
+  const openAccountPanel = (panel: AccountMenuPanel) => {
+    if (panel === "profile" && isMobile) setOpenMobile(false);
+    onOpenAccountPanel(panel);
+  };
 
   const renderNavItem = (item: NavItem) => {
     const Icon = item.icon;
@@ -189,7 +200,7 @@ export default function LibrarySidebar({
         <LibraryAccountFooter
           accountProfile={accountProfile}
           themePreference={themePreference}
-          onOpenAccountPanel={onOpenAccountPanel}
+          onOpenAccountPanel={openAccountPanel}
           onUpdateThemePreference={onUpdateThemePreference}
         />
       </SidebarFooter>

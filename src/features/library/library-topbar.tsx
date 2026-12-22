@@ -73,6 +73,7 @@ export default function LibraryTopbar({
   templateName,
   sharedProjectName,
   droneEditorName,
+  settingsPageName,
   worldView,
   worldName,
   onOpenTemplates,
@@ -86,6 +87,7 @@ export default function LibraryTopbar({
   templateName: string | null;
   sharedProjectName: string | null;
   droneEditorName: string | null;
+  settingsPageName?: string | null;
   worldView?: WorldRouteView | null;
   worldName?: string | null;
   onOpenTemplates: () => void;
@@ -99,16 +101,21 @@ export default function LibraryTopbar({
         reconstruct: "Reconstruct world",
       }[worldView.mode]
     : null;
-  const detailName = projectName ?? templateName ?? sharedProjectName ?? droneEditorName ?? worldViewName;
-  const breadcrumbTestId = sharedProjectName
-    ? "ms-lib-shared-project-breadcrumb"
-    : droneEditorName
-      ? "ms-lib-drone-editor-breadcrumb"
-      : undefined;
+  const detailName =
+    settingsPageName ?? projectName ?? templateName ?? sharedProjectName ?? droneEditorName ?? worldViewName;
+  const breadcrumbTestId = settingsPageName
+    ? "ms-lib-settings-breadcrumb"
+    : sharedProjectName
+      ? "ms-lib-shared-project-breadcrumb"
+      : droneEditorName
+        ? "ms-lib-drone-editor-breadcrumb"
+        : undefined;
   let parentLabel = "Shared with me";
   let parentTestId = "ms-lib-shared-project-breadcrumb-link";
   let onNavigateParent = () => onNavigate("shared");
-  if (projectName) {
+  if (settingsPageName) {
+    parentLabel = "Settings";
+  } else if (projectName) {
     parentLabel = "Projects";
     parentTestId = "ms-lib-project-breadcrumb-link";
     onNavigateParent = () => onNavigate("projects");
@@ -178,14 +185,18 @@ export default function LibraryTopbar({
               </BreadcrumbItem>
               <BreadcrumbSeparator className="text-muted-foreground" />
               <BreadcrumbItem className="shrink-0">
-                <BreadcrumbLink
-                  render={<button type="button" />}
-                  className="rounded-(--radius) p-0.5 text-muted-foreground hover:text-(--foreground) focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-1 cursor-pointer"
-                  data-testid={parentTestId}
-                  onClick={onNavigateParent}
-                >
-                  {parentLabel}
-                </BreadcrumbLink>
+                {settingsPageName ? (
+                  <span className="rounded-(--radius) p-0.5 text-muted-foreground">{parentLabel}</span>
+                ) : (
+                  <BreadcrumbLink
+                    render={<button type="button" />}
+                    className="rounded-(--radius) p-0.5 text-muted-foreground hover:text-(--foreground) focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-1 cursor-pointer"
+                    data-testid={parentTestId}
+                    onClick={onNavigateParent}
+                  >
+                    {parentLabel}
+                  </BreadcrumbLink>
+                )}
               </BreadcrumbItem>
               <BreadcrumbSeparator className="text-muted-foreground" />
               <BreadcrumbItem className="min-w-0">

@@ -133,7 +133,7 @@ export function LibraryWorkspaceSwitcher({
     if (!editingWorkspace || !editingWorkspaceName.trim()) return;
 
     try {
-      const updated = updateWorkspaceName(editingWorkspace.id, editingWorkspaceName);
+      const updated = updateWorkspaceName(editingWorkspace.id, editingWorkspaceName, editingWorkspace.role);
       setWorkspaceRevision((revision) => revision + 1);
       setEditingWorkspace(null);
       setEditWorkspaceError(null);

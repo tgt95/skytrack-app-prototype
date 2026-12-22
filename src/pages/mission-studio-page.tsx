@@ -30,6 +30,7 @@ import { useAIModelAccess } from "@/features/library/workspace/use-ai-model-acce
 import { getWorkspace, readActiveWorkspaceId } from "@/features/library/workspace/workspace-data.ts";
 import { useMissionViewUrlSync } from "@/features/studio/use-mission-view-url-sync";
 import { useStudioSimulationEventFocus } from "@/features/studio/use-studio-simulation-event-focus";
+import type { AccountMenuPanel } from "@/ui/components/account-menu";
 
 export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
   const [importAIModelOpen, setImportAIModelOpen] = useState(false);
@@ -145,6 +146,16 @@ export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
     missionWorldOptions,
   } = routing;
   const route: MissionStudioRoute = routing.route;
+  const openAccountPanel = useCallback(
+    (panel: AccountMenuPanel) => {
+      if (panel === "profile") {
+        navigateRoute({ kind: "profile" });
+        return;
+      }
+      accountSettings.setAccountPanel(panel);
+    },
+    [accountSettings.setAccountPanel, navigateRoute],
+  );
   useDevScenarioRouteScope(missionStudioRouteKey(route));
 
   const basemapDirty = useStudioBasemapState({
@@ -385,12 +396,17 @@ export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
           templateId={route.kind === "library" ? (route.templateId ?? null) : null}
           sharedMissionId={route.kind === "library" ? (route.sharedMissionId ?? null) : null}
           sharedProjectId={route.kind === "library" ? (route.sharedProjectId ?? null) : null}
+          settingsPage={route.kind === "profile" ? "profile" : route.kind === "settings" ? route.page : null}
           onNavigate={routing.onLibraryNavigate}
           onOpenTemplate={routing.onOpenTemplate}
           onOpenSharedAccounts={routing.onOpenSharedAccounts}
           onOpenSharedProject={routing.onOpenSharedProject}
           onOpenMission={openLibraryMission}
           onAnnounce={say}
+          onOpenProfile={() => navigateRoute({ kind: "profile" })}
+          onNavigateSettings={(page) =>
+            navigateRoute(page === "profile" ? { kind: "profile" } : { kind: "settings", page })
+          }
           onLogout={onLogout}
         />
         {devScenarioTool}
@@ -408,7 +424,7 @@ export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
         account={{
           profile: accountSettings.accountProfile,
           themePreference: accountSettings.themePreference,
-          onOpenPanel: accountSettings.setAccountPanel,
+          onOpenPanel: openAccountPanel,
           onUpdateThemePreference: accountSettings.updateThemePreference,
         }}
         mission={mission}

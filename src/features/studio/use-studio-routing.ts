@@ -302,6 +302,11 @@ export function useStudioRouting({
   const documentTitle = useMemo(() => {
     const appName = "SkyTrack Mission Studio";
     if (route.kind === "not-found") return `Page not found · ${appName}`;
+    if (route.kind === "profile") return `Profile · ${appName}`;
+    if (route.kind === "settings") {
+      const title = route.page === "workspaces" ? "Workspaces" : "Members";
+      return `${title} · ${appName}`;
+    }
     if (route.kind === "mission") {
       const missionName = libraryEntry?.missionId === route.missionId ? libraryEntry.mission : "Mission";
       return `${missionName} · ${appName}`;

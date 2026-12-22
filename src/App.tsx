@@ -44,7 +44,7 @@ export default function MissionStudioApp() {
   }
 
   return (
-    <main className="mission-studio-host [&_.sample-header]:hidden [&_.ms-root]:h-dvh!">
+    <div className="mission-studio-host [&_.sample-header]:hidden [&_.ms-root]:h-dvh!">
       {demoEntered ? (
         <DevScenarioProvider enabled={DEV_SCENARIO_TOOL_ENABLED}>
           <div className="min-h-dvh animate-ms-route-fade-in motion-reduce:animate-none">
@@ -84,6 +84,6 @@ export default function MissionStudioApp() {
           </div>
         </section>
       )}
-    </main>
+    </div>
   );
 }

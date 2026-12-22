@@ -40,7 +40,7 @@ export function createLibraryNavigate(
   ) => {
     const targetWorkspaceSlug = isWorkspaceScopedSection(section)
       ? (workspaceSlug ??
-        (route.kind !== "not-found" ? route.workspaceSlug : undefined) ??
+        (route.kind === "library" || route.kind === "mission" ? route.workspaceSlug : undefined) ??
         getWorkspace(readActiveWorkspaceId()).slug)
       : undefined;
     navigateRoute(

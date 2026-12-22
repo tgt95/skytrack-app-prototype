@@ -1,6 +1,6 @@
 import StudioLibrary from "@/features/library/library";
 import type { LibraryEntry, LibrarySection } from "@/features/library/library-types";
-import type { WorldRouteView } from "@/features/library/router";
+import type { SettingsPage, WorldRouteView } from "@/features/library/router";
 
 export interface StudioLibraryRouteProps {
   announce: string;
@@ -12,6 +12,7 @@ export interface StudioLibraryRouteProps {
   sharedMissionId: string | null;
   sharedProjectId: string | null;
   worldView: WorldRouteView | null;
+  settingsPage: SettingsPage | null;
   onNavigate: (
     section: LibrarySection,
     projectId: string | null,
@@ -22,6 +23,8 @@ export interface StudioLibraryRouteProps {
   onOpenSharedProject: (projectId: string | null) => void;
   onOpenMission: (entry: LibraryEntry) => void;
   onAnnounce: (message: string) => void;
+  onOpenProfile: () => void;
+  onNavigateSettings: (page: SettingsPage) => void;
   onLogout: () => void;
 }
 
@@ -35,12 +38,15 @@ export default function StudioLibraryRoute({
   sharedMissionId,
   sharedProjectId,
   worldView,
+  settingsPage,
   onNavigate,
   onOpenTemplate,
   onOpenSharedAccounts,
   onOpenSharedProject,
   onOpenMission,
   onAnnounce,
+  onOpenProfile,
+  onNavigateSettings,
   onLogout,
 }: StudioLibraryRouteProps) {
   return (
@@ -58,12 +64,15 @@ export default function StudioLibraryRoute({
         sharedMissionId={sharedMissionId}
         sharedProjectId={sharedProjectId}
         worldView={worldView}
+        settingsPage={settingsPage}
         onNavigate={onNavigate}
         onOpenTemplate={onOpenTemplate}
         onOpenSharedAccounts={onOpenSharedAccounts}
         onOpenSharedProject={onOpenSharedProject}
         onOpenMission={onOpenMission}
         onAnnounce={onAnnounce}
+        onOpenProfile={onOpenProfile}
+        onNavigateSettings={onNavigateSettings}
         onLogout={onLogout}
       />
     </div>
