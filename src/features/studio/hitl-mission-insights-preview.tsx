@@ -1,8 +1,9 @@
 // Dormant: no importer as of 2026-12-12; kept for prototype parity. Reconnect or remove in T-633 Phase 3.
-import { useId, type ReactNode } from "react";
 import { Badge } from "skytrack-ui/badge";
 import { PageHeader } from "skytrack-ui/page-header";
 import { Toolbar, ToolbarButton, ToolbarGroup } from "skytrack-ui/toolbar";
+import { DetailSection } from "@/features/mission-insights/mission-insights-page-sections";
+import { KeyValueList } from "@/features/mission-insights/mission-insights-report-shared";
 
 const readinessChecks = [
   {
@@ -48,48 +49,6 @@ const evidenceDetails = [
   ["Files", "manifest.json · readiness.json · observation/telemetry.sqlite · checksums.sha256"],
 ] as const;
 
-function DetailSection({
-  title,
-  toolbar,
-  children,
-  className = "",
-}: {
-  title: string;
-  toolbar?: ReactNode;
-  children: ReactNode;
-  className?: string;
-}) {
-  const headingId = useId();
-
-  return (
-    <section
-      className={`flex min-w-0 flex-col gap-4 rounded-(--radius) border border-border bg-card p-6 ${className}`}
-      aria-labelledby={headingId}
-    >
-      <header className="flex min-w-0 flex-wrap items-center justify-between gap-3">
-        <h2 id={headingId} className="h4 m-0">
-          {title}
-        </h2>
-        {toolbar ? <div className="flex min-w-0 items-center gap-2">{toolbar}</div> : null}
-      </header>
-      {children}
-    </section>
-  );
-}
-
-function KeyValueList({ values, mono = false }: { values: ReadonlyArray<readonly [string, string]>; mono?: boolean }) {
-  return (
-    <dl className="m-0 grid min-w-0 grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-      {values.map(([label, value]) => (
-        <div key={label} className="min-w-0">
-          <dt className="text-muted-foreground">{label}</dt>
-          <dd className={`m-0 mt-1 break-words ${mono ? "font-mono" : ""}`}>{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 export function HitlMissionInsightsPreview() {
   const comparisonRows = [
     ["Result", "Succeeded", "PASS"],
@@ -127,11 +86,12 @@ export function HitlMissionInsightsPreview() {
           <div className="grid min-w-0 grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)]">
             <p className="m-0 text-lg font-medium">Physical HIL smoke validation</p>
             <KeyValueList
-              values={[
+              rows={[
                 ["Readiness checks", "All five passed"],
                 ["Scenario assertions", "Passed"],
                 ["Duration", "38.1 s"],
               ]}
+              columns="sm:grid-cols-2"
             />
           </div>
         </DetailSection>
@@ -204,7 +164,18 @@ export function HitlMissionInsightsPreview() {
               </div>
             }
           >
-            <KeyValueList values={evidenceDetails} mono />
+            <KeyValueList
+              rows={evidenceDetails.map(
+                ([label, value]) =>
+                  [
+                    label,
+                    <span key={label} className="font-mono">
+                      {value}
+                    </span>,
+                  ] as const,
+              )}
+              columns="sm:grid-cols-2"
+            />
           </DetailSection>
 
           <DetailSection title="Comparison with simulation" className="sm:col-span-2">
@@ -246,7 +217,7 @@ export function HitlMissionInsightsPreview() {
           </DetailSection>
 
           <DetailSection title="Versions">
-            <KeyValueList values={versionDetails} />
+            <KeyValueList rows={versionDetails} columns="sm:grid-cols-2" />
           </DetailSection>
         </div>
       </div>

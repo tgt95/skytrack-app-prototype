@@ -1,17 +1,5 @@
 import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
-import {
-  Select,
-  SelectIcon,
-  SelectItem,
-  SelectItemIndicator,
-  SelectItemText,
-  SelectList,
-  SelectPopup,
-  SelectPortal,
-  SelectPositioner,
-  SelectTrigger,
-  SelectValue,
-} from "skytrack-ui/select";
+import { AppSelect } from "@/ui/components/app-select";
 import { TabsPanel } from "skytrack-ui/tabs";
 
 type GeneralStepProps = {
@@ -46,28 +34,13 @@ export function GeneralStep({ title, onTitleChange, onNext, projects, projectId,
         </FieldRoot>
         <FieldRoot name="wizard-project">
           <FieldLabel id="ms-wizard-project-label">Project</FieldLabel>
-          <Select value={projectId} onValueChange={(value) => onProjectChange(String(value))}>
-            <SelectTrigger aria-labelledby="ms-wizard-project-label">
-              <SelectValue placeholder="Select a project">
-                {projects.find((project) => project.id === projectId)?.name ?? ""}
-              </SelectValue>
-              <SelectIcon />
-            </SelectTrigger>
-            <SelectPortal>
-              <SelectPositioner>
-                <SelectPopup>
-                  <SelectList>
-                    {projects.map((project) => (
-                      <SelectItem key={project.id} value={project.id}>
-                        <SelectItemIndicator />
-                        <SelectItemText>{project.name}</SelectItemText>
-                      </SelectItem>
-                    ))}
-                  </SelectList>
-                </SelectPopup>
-              </SelectPositioner>
-            </SelectPortal>
-          </Select>
+          <AppSelect
+            items={projects.map((project) => ({ value: project.id, label: project.name }))}
+            value={projectId}
+            onValueChange={onProjectChange}
+            ariaLabel="Project"
+            placeholder="Select a project"
+          />
         </FieldRoot>
       </div>
     </TabsPanel>

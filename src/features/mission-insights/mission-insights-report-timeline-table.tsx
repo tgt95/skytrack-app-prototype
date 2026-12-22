@@ -3,7 +3,7 @@ import { statusVariant } from "./mission-insights-report-shared.tsx";
 import { type MissionInsightSample } from "./mission-insights-data";
 import { type ActionRow } from "./mission-insights-report-timeline-data";
 import { Badge } from "skytrack-ui/badge";
-import { DataTable, type DataTableColumnDef } from "skytrack-ui/data-table";
+import { StaticDataTable, type DataTableColumnDef } from "@/ui/components/static-data-table";
 import {
   Tooltip,
   TooltipArrow,
@@ -203,17 +203,16 @@ export function ActionsTable({
 
   return (
     <TooltipProvider>
-      <DataTable
+      <StaticDataTable
         columns={columns}
         data={actions}
         getRowId={(row) => row.id}
         getRowCanExpand={() => true}
-        pageSize={Math.max(actions.length, 1)}
         size="lg"
-        renderSearch={() => null}
-        renderColumnVisibility={() => null}
-        renderPagination={() => null}
-        tableContainerClassName="overflow-x-auto [&>table]:!w-full [&>table]:table-fixed [&>table>thead>tr>th]:!whitespace-normal [&>table>tbody>tr>td]:!whitespace-normal [&>table>thead>tr>th:nth-child(1)]:!w-12 [&>table>tbody>tr>td:first-child:not([colspan])]:!w-12 [&>table>thead>tr>th:nth-child(2)]:w-[8%] [&>table>thead>tr>th:nth-child(3)]:w-[37%] [&>table>thead>tr>th:nth-child(4)]:w-[13%] [&>table>thead>tr>th:nth-child(5)]:w-[34%] [&>table>thead>tr>th:nth-child(6)]:w-[8%]"
+        fixedLayout
+        wrapCells
+        columnWidths={["8%", "37%", "13%", "34%", "8%"]}
+        tableContainerClassName="overflow-x-auto"
         className="min-w-0"
         emptyMessage="No actions are recorded for this run."
         renderExpandedRow={({ row }) => (

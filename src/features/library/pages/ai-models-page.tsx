@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { UploadSimpleIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
-import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
-import { PageHeader } from "skytrack-ui/page-header";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "skytrack-ui/tabs";
 import {
   Dialog,
@@ -18,7 +16,12 @@ import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
 import type { WorkspaceAIModelRecord } from "@/features/library/database/workspace-resources-store";
 import { getAIModelLibraryCardContent } from "@/ui/components/ai-model-card";
 import { canManageAIModel } from "@/features/library/workspace/use-ai-model-access";
-import { ContentPageLayout } from "@/ui/layout/content-page-layout";
+import {
+  ContentCardGrid,
+  ContentEmptyState,
+  ContentPageHeader,
+  ContentPageLayout,
+} from "@/ui/layout/content-page-layout";
 import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 import type { AIModelCategory } from "@/features/library/library-types";
@@ -124,19 +127,12 @@ export function AIModelsPage({
       <ContentPageLayout
         titleId="ms-lib-aimodels-title"
         header={
-          <PageHeader
-            className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 px-6 pb-0 pt-5 has-tabs border-b"
-            data-testid="ms-lib-page-header-row"
-            title={
-              <span id="ms-lib-aimodels-title" data-testid="ms-lib-page-header-copy">
-                AI models
-              </span>
-            }
-            toolbar={
-              <div
-                className="inline-flex items-center justify-end gap-2 shrink-0"
-                data-testid="ms-lib-page-header-actions"
-              >
+          <ContentPageHeader
+            variant="tabs"
+            title="AI models"
+            titleId="ms-lib-aimodels-title"
+            actions={
+              <div className="inline-flex items-center justify-end gap-2 shrink-0">
                 <div className="inline-flex items-center gap-2" data-testid="ms-ai-model-header-actions">
                   <Button size="default" variant="default" onClick={onImport}>
                     <UploadSimpleIcon aria-hidden="true" /> Import model
@@ -150,7 +146,7 @@ export function AIModelsPage({
               <TabsTab value="members">Shared ({effectiveWorkspaceModels.length})</TabsTab>
               <TabsTab value="me">My models ({uploadedModels.length})</TabsTab>
             </TabsList>
-          </PageHeader>
+          </ContentPageHeader>
         }
       >
         <TabsPanel
@@ -158,20 +154,13 @@ export function AIModelsPage({
           value={effectiveCategory}
         >
           {visibleModels.length === 0 ? (
-            <Empty>
-              <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
-                <LibraryEmptyStateThumbnail kind="ai-model-empty-state" />
-              </EmptyMedia>
-              <EmptyTitle data-testid="ms-lib-empty-title" role="heading" aria-level={2}>
-                {emptyState.title}
-              </EmptyTitle>
-              <EmptyDescription>{emptyState.description}</EmptyDescription>
-            </Empty>
+            <ContentEmptyState
+              media={<LibraryEmptyStateThumbnail kind="ai-model-empty-state" />}
+              title={emptyState.title}
+              description={emptyState.description}
+            />
           ) : (
-            <div
-              className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5"
-              aria-label={`${workspaceName} AI models ${effectiveCategory}`}
-            >
+            <ContentCardGrid ariaLabel={`${workspaceName} AI models ${effectiveCategory}`}>
               {visibleModels.map((model) => {
                 const canEdit = canManageAIModel(model, canEditSharedModels, currentUserName);
                 const modelContent = getAIModelLibraryCardContent(model);
@@ -207,7 +196,7 @@ export function AIModelsPage({
                   />
                 );
               })}
-            </div>
+            </ContentCardGrid>
           )}
         </TabsPanel>
       </ContentPageLayout>

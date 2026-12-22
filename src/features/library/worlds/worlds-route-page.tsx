@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowCircleUpIcon } from "@phosphor-icons/react";
 import { Separator } from "skytrack-ui/separator";
 import { Button } from "skytrack-ui/button";
-import { Search } from "skytrack-ui/search";
 import { Tabs, TabsList, TabsTab } from "skytrack-ui/tabs";
 import { Meter, MeterIndicator, MeterLabel, MeterTrack, MeterValue } from "skytrack-ui/meter";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
@@ -20,6 +19,8 @@ import { formatWorldBytes } from "@/shared/file-size";
 import { WorldsRouteDialogs } from "./worlds-route-dialogs";
 import { WorldRouteDestination } from "./world-route-destination";
 import { WorldLibraryPageHeader } from "./world-library-page-header";
+import { LibraryResourceToolbar } from "@/features/library/cards/library-resource-toolbar";
+import { ContentCardGrid } from "@/ui/layout/content-page-layout";
 import { WorldThumbnail } from "@/features/library/cards/world-thumbnail";
 import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
 import { getWorldCardActions } from "./world-card-actions";
@@ -192,18 +193,19 @@ export function WorldsRoutePage({
           </section>
         ) : null}
       </div>
-      <div className="mx-6">
-        <Search
-          value={effectiveQuery}
-          onValueChange={setQuery}
-          readOnly={noSearchResultsScenario}
-          placeholder="Search worlds"
-          aria-label="Search worlds"
-          className="w-full min-w-0 md:max-w-70"
-        />
-      </div>
+      <LibraryResourceToolbar
+        className="mx-6"
+        search={{
+          value: effectiveQuery,
+          onValueChange: setQuery,
+          readOnly: noSearchResultsScenario,
+          placeholder: "Search worlds",
+          "aria-label": "Search worlds",
+          className: "w-full min-w-0 md:max-w-70",
+        }}
+      />
       {filtered.length ? (
-        <div className="mx-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+        <ContentCardGrid className="mx-6">
           {filtered.map((rawWorld) => {
             const world = resolveWorldDetails(rawWorld);
             const processing = world.reconstructionJob?.status === "running";
@@ -275,7 +277,7 @@ export function WorldsRoutePage({
               />
             );
           })}
-        </div>
+        </ContentCardGrid>
       ) : (
         <WorldsEmptyState query={effectiveQuery} tab={tab} />
       )}

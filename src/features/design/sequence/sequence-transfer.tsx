@@ -1,17 +1,5 @@
 import { Badge } from "skytrack-ui/badge";
-import {
-  Select,
-  SelectIcon,
-  SelectItem,
-  SelectItemIndicator,
-  SelectItemText,
-  SelectList,
-  SelectPopup,
-  SelectPortal,
-  SelectPositioner,
-  SelectTrigger,
-  SelectValue,
-} from "skytrack-ui/select";
+import { AppSelect } from "@/ui/components/app-select";
 import type { DerivedTransfer } from "@/domain/transfer-planner";
 import type { StudioMission } from "@/domain/mission-model";
 import { SEQUENCE_LIST_ITEM_CLASS } from "./sequence-drag";
@@ -62,7 +50,7 @@ export function EndMissionControl({
       className={`flex flex-row items-center gap-2 min-w-0 py-2 px-3 flex-nowrap bg-(--accent) ${as === "li" ? SEQUENCE_LIST_ITEM_CLASS : "rounded-(--radius)"}`}
     >
       <Badge className="rounded-(--radius)" count="END" variant="outline" />
-      <Select<string>
+      <AppSelect<string>
         items={[
           { value: "home", label: "Drone - Return to home" },
           { value: "stay", label: "Stay at last waypoint" },
@@ -76,32 +64,11 @@ export function EndMissionControl({
             home ? "Drone returns home on end." : "Drone stays at last waypoint on end.",
           );
         }}
-      >
-        <SelectTrigger
-          aria-label="End of mission behavior"
-          data-testid="ms-end-select"
-          className="flex-[1_1_auto] min-w-0 text-xs"
-        >
-          <SelectValue />
-          <SelectIcon />
-        </SelectTrigger>
-        <SelectPortal>
-          <SelectPositioner side="bottom" align="end" sideOffset={4}>
-            <SelectPopup>
-              <SelectList>
-                <SelectItem value="home">
-                  <SelectItemIndicator />
-                  <SelectItemText>Drone - Return to home</SelectItemText>
-                </SelectItem>
-                <SelectItem value="stay">
-                  <SelectItemIndicator />
-                  <SelectItemText>Stay at last waypoint</SelectItemText>
-                </SelectItem>
-              </SelectList>
-            </SelectPopup>
-          </SelectPositioner>
-        </SelectPortal>
-      </Select>
+        ariaLabel="End of mission behavior"
+        triggerTestId="ms-end-select"
+        triggerClassName="flex-[1_1_auto] min-w-0 text-xs"
+        align="end"
+      />
     </Tag>
   );
 }

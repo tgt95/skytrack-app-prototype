@@ -1,9 +1,12 @@
 import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { Badge } from "skytrack-ui/badge";
-import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
-import { PageHeader } from "skytrack-ui/page-header";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
-import { ContentPageLayout } from "@/ui/layout/content-page-layout";
+import {
+  ContentCardGrid,
+  ContentEmptyState,
+  ContentPageHeader,
+  ContentPageLayout,
+} from "@/ui/layout/content-page-layout";
 import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
 import { LibraryCardThumbnail, LibraryCardThumbnailArtwork } from "@/ui/components/library-card-thumbnail";
 import { missionFooter, missionThumbnail } from "@/features/library/cards/mission-card-content";
@@ -30,30 +33,26 @@ export function SharedAccountsPage({
     <ContentPageLayout
       titleId="ms-lib-shared-title"
       header={
-        <div className="sticky top-0 z-20 border-b border-border bg-card" data-testid="ms-lib-page-header-row">
-          <div className="min-w-0 bg-card px-6 pt-5" data-testid="ms-lib-page-header-context">
-            <button
-              type="button"
-              className="ms-lib-back inline-flex items-center gap-1.5 mb-0 py-1 px-0 [border:0] bg-transparent text-muted-foreground text-[0.8125rem] cursor-pointer hover:text-(--primary) focus-visible:outline-2 focus-visible:outline-(--sidebar-ring) focus-visible:outline-offset-1"
-              onClick={onBack}
-            >
-              <ArrowLeftIcon aria-hidden="true" /> Back
-            </button>
-          </div>
-          <PageHeader
-            className="ms-lib-page-header flex flex-col gap-2 px-6 pb-0 pt-0 border-b-0"
-            title={
-              <span id="ms-lib-shared-title" data-testid="ms-lib-page-header-copy">
-                Shared accounts
-              </span>
-            }
-          />
-          <div className="px-6 pb-4" data-testid="ms-lib-page-header-description">
+        <ContentPageHeader
+          title="Shared accounts"
+          titleId="ms-lib-shared-title"
+          context={
+            <div className="min-w-0 bg-card px-6 pt-5" data-testid="ms-lib-page-header-context">
+              <button
+                type="button"
+                className="ms-lib-back inline-flex items-center gap-1.5 mb-0 py-1 px-0 [border:0] bg-transparent text-muted-foreground text-[0.8125rem] cursor-pointer hover:text-(--primary) focus-visible:outline-2 focus-visible:outline-(--sidebar-ring) focus-visible:outline-offset-1"
+                onClick={onBack}
+              >
+                <ArrowLeftIcon aria-hidden="true" /> Back
+              </button>
+            </div>
+          }
+          description={
             <p className="ms-lib-sub mt-1 mx-0 mb-0 text-sm text-muted-foreground">
               {missionName} · {projectName}
             </p>
-          </div>
-        </div>
+          }
+        />
       }
     >
       <ul className=" [list-style:none] m-0 p-0 flex flex-col gap-2 max-w-130" data-testid="ms-lib-sharelist">
@@ -82,35 +81,23 @@ export function SharedProjectPage({ project }: { project: SharedProjectFixture }
     <ContentPageLayout
       titleId="ms-lib-shared-project-title"
       header={
-        <div className="sticky top-0 z-20 border-b border-border bg-card" data-testid="ms-lib-page-header-row">
-          <PageHeader
-            className="ms-lib-page-header flex flex-col gap-2 px-6 pb-0 pt-5 border-b-0"
-            title={
-              <span id="ms-lib-shared-project-title" data-testid="ms-lib-page-header-copy">
-                {project.name}
-              </span>
-            }
-            toolbar={
-              <div
-                className="inline-flex items-center justify-end gap-2 shrink-0"
-                data-testid="ms-lib-page-header-actions"
-              >
-                <Badge className="rounded-(--radius)" count="View only" />
-              </div>
-            }
-          />
-          <div className="px-6 pb-4" data-testid="ms-lib-page-header-description">
+        <ContentPageHeader
+          title={project.name}
+          titleId="ms-lib-shared-project-title"
+          description={
             <p className="ms-lib-sub mt-1 mx-0 mb-0 text-sm text-muted-foreground">
               Owned by {getAccountAttributionLabel(project.owner)} · {project.workspace} · {project.sharedAgo}
             </p>
-          </div>
-        </div>
+          }
+          actions={
+            <div className="inline-flex items-center justify-end gap-2 shrink-0">
+              <Badge className="rounded-(--radius)" count="View only" />
+            </div>
+          }
+        />
       }
     >
-      <div
-        className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5"
-        aria-label={`Missions in ${project.name}`}
-      >
+      <ContentCardGrid ariaLabel={`Missions in ${project.name}`}>
         {project.missions.map((mission) => (
           <LibraryCardFrame
             key={mission.id}
@@ -136,7 +123,7 @@ export function SharedProjectPage({ project }: { project: SharedProjectFixture }
             footer={missionFooter(project.owner, mission.updatedAt, project.ownerAvatar)}
           />
         ))}
-      </div>
+      </ContentCardGrid>
     </ContentPageLayout>
   );
 }
@@ -151,33 +138,16 @@ export function SharedWithMePage({
   return (
     <ContentPageLayout
       titleId="ms-lib-sharedme-title"
-      header={
-        <PageHeader
-          className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 p-6"
-          data-testid="ms-lib-page-header-row"
-          title={
-            <span id="ms-lib-sharedme-title" data-testid="ms-lib-page-header-copy">
-              Shared with me
-            </span>
-          }
-        />
-      }
+      header={<ContentPageHeader title="Shared with me" titleId="ms-lib-sharedme-title" />}
     >
       {projects.length === 0 ? (
-        <Empty>
-          <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
-            <LibraryEmptyStateThumbnail kind="folder" />
-          </EmptyMedia>
-          <EmptyTitle data-testid="ms-lib-empty-title" role="heading" aria-level={2}>
-            No projects shared with you yet
-          </EmptyTitle>
-          <EmptyDescription>Projects shared with you will appear here.</EmptyDescription>
-        </Empty>
+        <ContentEmptyState
+          media={<LibraryEmptyStateThumbnail kind="folder" />}
+          title="No projects shared with you yet"
+          description="Projects shared with you will appear here."
+        />
       ) : (
-        <div
-          className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5"
-          aria-label="Projects shared with me"
-        >
+        <ContentCardGrid ariaLabel="Projects shared with me">
           {projects.map((project) => {
             const onOpen = () => cardHandlers.openSharedProject(project.id);
             return (
@@ -243,7 +213,7 @@ export function SharedWithMePage({
               />
             );
           })}
-        </div>
+        </ContentCardGrid>
       )}
     </ContentPageLayout>
   );

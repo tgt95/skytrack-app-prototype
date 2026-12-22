@@ -1,19 +1,8 @@
 import { Button } from "skytrack-ui/button";
 import { CodeBlock, CodeBlockActions, CodeBlockHeader, CodeBlockTitle } from "skytrack-ui/code-block";
-import {
-  Select,
-  SelectIcon,
-  SelectItem,
-  SelectItemIndicator,
-  SelectItemText,
-  SelectList,
-  SelectPopup,
-  SelectPortal,
-  SelectPositioner,
-  SelectTrigger,
-  SelectValue,
-} from "skytrack-ui/select";
+import { AppSelect } from "@/ui/components/app-select";
 import { MissionCodeEditor, PythonEditor } from "./python-editor";
+import { InspectorSubpageFooter } from "@/ui/layout/inspector-subpage-layout";
 
 export interface CodeInspectorPanelProps {
   codeLang: "python" | "json";
@@ -47,37 +36,17 @@ export default function CodeInspectorPanel({
         <CodeBlockHeader className="shrink-0 bg-card gap-3 py-3" data-testid="ms-python-head">
           <CodeBlockTitle className="h6">{codeLang === "json" ? "Mission JSON" : "Mission script"}</CodeBlockTitle>
           <CodeBlockActions className="gap-2" role="group" aria-label="Mission script actions">
-            <Select<"python" | "json">
+            <AppSelect<"python" | "json">
               items={[
                 { value: "python", label: "Python" },
                 { value: "json", label: "JSON" },
               ]}
               value={codeLang}
-              onValueChange={(next: unknown) => {
-                if (next === "python" || next === "json") onCodeLangChange(next);
-              }}
-            >
-              <SelectTrigger aria-label="Code language" className="w-32">
-                <SelectValue />
-                <SelectIcon />
-              </SelectTrigger>
-              <SelectPortal>
-                <SelectPositioner side="bottom" align="end" sideOffset={4}>
-                  <SelectPopup>
-                    <SelectList>
-                      <SelectItem value="python">
-                        <SelectItemIndicator />
-                        <SelectItemText>Python</SelectItemText>
-                      </SelectItem>
-                      <SelectItem value="json">
-                        <SelectItemIndicator />
-                        <SelectItemText>JSON</SelectItemText>
-                      </SelectItem>
-                    </SelectList>
-                  </SelectPopup>
-                </SelectPositioner>
-              </SelectPortal>
-            </Select>
+              onValueChange={onCodeLangChange}
+              ariaLabel="Code language"
+              triggerClassName="w-32"
+              align="end"
+            />
           </CodeBlockActions>
         </CodeBlockHeader>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
@@ -99,14 +68,14 @@ export default function CodeInspectorPanel({
                   {jsonError}
                 </p>
               ) : null}
-              <div className="sticky bottom-0 flex w-full min-w-0 justify-end gap-2 border-t border-border bg-card p-3 shrink-0 flex-row">
+              <InspectorSubpageFooter className="shrink-0 flex-row">
                 <Button variant="outline" onClick={onExportJson} aria-label="Refresh Mission JSON from current mission">
                   Refresh from mission
                 </Button>
                 <Button variant="default" onClick={onApplyJson} aria-label="Apply Mission JSON to visual mission">
                   Apply JSON
                 </Button>
-              </div>
+              </InspectorSubpageFooter>
             </>
           ) : (
             <>

@@ -15,19 +15,7 @@ import {
   DialogTitle,
 } from "skytrack-ui/dialog";
 import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
-import {
-  Select,
-  SelectIcon,
-  SelectItem,
-  SelectItemIndicator,
-  SelectItemText,
-  SelectList,
-  SelectPopup,
-  SelectPortal,
-  SelectPositioner,
-  SelectTrigger,
-  SelectValue,
-} from "skytrack-ui/select";
+import { AppSelect } from "@/ui/components/app-select";
 import type { LibProject } from "@/features/library/database/store";
 
 export function MissionDialog({
@@ -220,26 +208,13 @@ export function CloneProjectPicker({
     <div className="flex flex-col gap-3">
       <FieldRoot name="clone-project">
         <FieldLabel id="ms-lib-clone-project-label">Project</FieldLabel>
-        <Select value={pid} onValueChange={(v) => setPid(typeof v === "string" ? v : String(v))}>
-          <SelectTrigger aria-labelledby="ms-lib-clone-project-label">
-            <SelectValue placeholder="Select a project">{projects.find((p) => p.id === pid)?.name ?? ""}</SelectValue>
-            <SelectIcon />
-          </SelectTrigger>
-          <SelectPortal>
-            <SelectPositioner>
-              <SelectPopup>
-                <SelectList>
-                  {projects.map((p) => (
-                    <SelectItem key={p.id} value={p.id}>
-                      <SelectItemIndicator />
-                      <SelectItemText>{p.name}</SelectItemText>
-                    </SelectItem>
-                  ))}
-                </SelectList>
-              </SelectPopup>
-            </SelectPositioner>
-          </SelectPortal>
-        </Select>
+        <AppSelect
+          items={projects.map((project) => ({ value: project.id, label: project.name }))}
+          value={pid}
+          onValueChange={setPid}
+          ariaLabel="Project"
+          placeholder="Select a project"
+        />
       </FieldRoot>
       <div className="ms-btnrow flex justify-end flex-row gap-1.5">
         <Button size="sm" variant="default" disabled={pid === ""} onClick={() => onPick(pid)}>

@@ -1,20 +1,7 @@
-import { CaretDownIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import { InputAdornment } from "skytrack-ui/input";
 import { NumberField, NumberFieldGroup, NumberFieldInput } from "skytrack-ui/number-field";
-import {
-  Select,
-  SelectIcon,
-  SelectItem,
-  SelectItemIndicator,
-  SelectItemText,
-  SelectList,
-  SelectPopup,
-  SelectPortal,
-  SelectPositioner,
-  SelectTrigger,
-  SelectValue,
-} from "skytrack-ui/select";
+import { AppSelect } from "@/ui/components/app-select";
 import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "skytrack-ui/slider";
 import { InspectorField } from "@/features/design/controls/inspector-field";
 import {
@@ -28,6 +15,7 @@ import {
 } from "@/domain/mission-model";
 import { WindDirectionPreview } from "./wind-direction-preview";
 import { WIND_VISUALIZATION_MODES, type WindVisualizationMode } from "@/features/simulation/wind-visualization";
+import { InspectorSubpageFooter, InspectorSubpageLayout } from "@/ui/layout/inspector-subpage-layout";
 
 interface WindEnvironmentSettingsPageProps {
   value: WindEnvironmentSettings;
@@ -144,188 +132,136 @@ export function WindEnvironmentSettingsPage({
   const windFromDeg = enuPushToAzimuthToMeteorologicalFrom(value.azimuthDeg);
 
   return (
-    <section
-      className="ms-inspector box-border flex h-full min-h-0 w-full min-w-0 flex-col gap-0 overflow-x-hidden"
+    <InspectorSubpageLayout
       aria-label="Wind environment settings"
       data-testid="ms-wind-settings-page"
+      title={<h2 className="m-0 text-lg font-semibold">Wind environment settings</h2>}
+      onCancel={onCancel}
+      footer={
+        <InspectorSubpageFooter>
+          <Button size="default" variant="outline" onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button size="default" onClick={onApply}>
+            Apply
+          </Button>
+        </InspectorSubpageFooter>
+      }
     >
-      <header className="sticky top-0 z-2 w-full min-w-0 border-b border-border bg-card p-4">
-        <h2 className="m-0 text-lg font-semibold">Wind environment settings</h2>
-      </header>
-      <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto p-4">
-        <InspectorField
-          label="Wind visualization"
-          labelId="ms-wind-visualization-label"
-          className="flex w-full min-w-0 flex-col items-stretch gap-2"
-          labelClassName="w-full"
-        >
-          <Select<WindVisualizationMode>
-            items={WIND_VISUALIZATION_MODES}
-            value={visualizationMode}
-            onValueChange={(next: unknown) => {
-              if (next === "particle-stream" || next === "flow-field") {
-                onVisualizationModeChange(next);
-              }
-            }}
-          >
-            <SelectTrigger
-              className="w-full"
-              aria-labelledby="ms-wind-visualization-label"
-              data-testid="ms-wind-visualization-select"
-            >
-              <SelectValue />
-              <SelectIcon>
-                <CaretDownIcon aria-hidden="true" />
-              </SelectIcon>
-            </SelectTrigger>
-            <SelectPortal>
-              <SelectPositioner side="bottom" align="end" sideOffset={4}>
-                <SelectPopup>
-                  <SelectList>
-                    {WIND_VISUALIZATION_MODES.map((mode) => (
-                      <SelectItem key={mode.value} value={mode.value}>
-                        <SelectItemIndicator />
-                        <SelectItemText>{mode.label}</SelectItemText>
-                      </SelectItem>
-                    ))}
-                  </SelectList>
-                </SelectPopup>
-              </SelectPositioner>
-            </SelectPortal>
-          </Select>
-        </InspectorField>
+      <InspectorField
+        label="Wind visualization"
+        labelId="ms-wind-visualization-label"
+        className="flex w-full min-w-0 flex-col items-stretch gap-2"
+        labelClassName="w-full"
+      >
+        <AppSelect<WindVisualizationMode>
+          items={WIND_VISUALIZATION_MODES}
+          value={visualizationMode}
+          onValueChange={onVisualizationModeChange}
+          ariaLabel="Wind visualization"
+          triggerClassName="w-full"
+          triggerTestId="ms-wind-visualization-select"
+          align="end"
+        />
+      </InspectorField>
 
-        <InspectorField
-          label="Control by"
-          labelId="ms-wind-control-label"
-          className="flex w-full min-w-0 flex-col items-stretch gap-2"
-          labelClassName="w-full"
-        >
-          <Select<WindControlMode>
-            items={CONTROL_MODES}
-            value={value.controlBy}
-            onValueChange={(next: unknown) => {
-              if (next === "force" || next === "equivalent-speed") {
-                onChange({ ...value, controlBy: next });
-              }
-            }}
-          >
-            <SelectTrigger
-              className="w-full"
-              aria-labelledby="ms-wind-control-label"
-              data-testid="ms-wind-control-select"
-            >
-              <SelectValue />
-              <SelectIcon>
-                <CaretDownIcon aria-hidden="true" />
-              </SelectIcon>
-            </SelectTrigger>
-            <SelectPortal>
-              <SelectPositioner side="bottom" align="end" sideOffset={4}>
-                <SelectPopup>
-                  <SelectList>
-                    {CONTROL_MODES.map((mode) => (
-                      <SelectItem key={mode.value} value={mode.value}>
-                        <SelectItemIndicator />
-                        <SelectItemText>{mode.label}</SelectItemText>
-                      </SelectItem>
-                    ))}
-                  </SelectList>
-                </SelectPopup>
-              </SelectPositioner>
-            </SelectPortal>
-          </Select>
-        </InspectorField>
+      <InspectorField
+        label="Control by"
+        labelId="ms-wind-control-label"
+        className="flex w-full min-w-0 flex-col items-stretch gap-2"
+        labelClassName="w-full"
+      >
+        <AppSelect<WindControlMode>
+          items={CONTROL_MODES}
+          value={value.controlBy}
+          onValueChange={(controlBy) => onChange({ ...value, controlBy })}
+          ariaLabel="Control by"
+          triggerClassName="w-full"
+          triggerTestId="ms-wind-control-select"
+          align="end"
+        />
+      </InspectorField>
 
-        <InspectorField
+      <InspectorField
+        label={forceMode ? "Force" : "Equivalent speed"}
+        labelId="ms-wind-magnitude-label"
+        className="flex w-full min-w-0 flex-col items-stretch gap-2"
+        labelClassName="w-full"
+      >
+        <RangeControl
+          value={forceMode ? value.forceN : value.speedMS}
+          min={0}
+          max={20}
+          step={forceMode ? 0.05 : 0.1}
           label={forceMode ? "Force" : "Equivalent speed"}
-          labelId="ms-wind-magnitude-label"
-          className="flex w-full min-w-0 flex-col items-stretch gap-2"
-          labelClassName="w-full"
+          unit={forceMode ? "N" : "m/s"}
+          onChange={(next) =>
+            onChange({
+              ...value,
+              ...(forceMode ? { forceN: next } : { speedMS: next }),
+            })
+          }
+        />
+      </InspectorField>
+
+      {forceMode ? (
+        <section
+          className="box-border flex w-full min-w-0 flex-col gap-1 rounded-(--radius) border border-border bg-muted p-3"
+          aria-label="Derived particle speed"
         >
-          <RangeControl
-            value={forceMode ? value.forceN : value.speedMS}
-            min={0}
-            max={20}
-            step={forceMode ? 0.05 : 0.1}
-            label={forceMode ? "Force" : "Equivalent speed"}
-            unit={forceMode ? "N" : "m/s"}
-            onChange={(next) =>
-              onChange({
-                ...value,
-                ...(forceMode ? { forceN: next } : { speedMS: next }),
-              })
-            }
-          />
-        </InspectorField>
+          <div className="m-0 text-sm font-medium">Equivalent particle speed</div>
+          <p className="m-0 text-base font-semibold" data-testid="ms-wind-derived-speed">
+            {particleSpeedMS.toFixed(1)} m/s
+            <span className="ml-2 text-sm font-normal text-muted-foreground">Calculated</span>
+          </p>
+          <p className="m-0 text-sm text-muted-foreground">
+            Uses air density {WIND_AIR_DENSITY_KG_M3} kg/m³ and CdA {WIND_CD_AREA_M2} m².
+          </p>
+        </section>
+      ) : null}
 
-        {forceMode ? (
-          <section
-            className="box-border flex w-full min-w-0 flex-col gap-1 rounded-(--radius) border border-border bg-muted p-3"
-            aria-label="Derived particle speed"
-          >
-            <div className="m-0 text-sm font-medium">Equivalent particle speed</div>
-            <p className="m-0 text-base font-semibold" data-testid="ms-wind-derived-speed">
-              {particleSpeedMS.toFixed(1)} m/s
-              <span className="ml-2 text-sm font-normal text-muted-foreground">Calculated</span>
-            </p>
-            <p className="m-0 text-sm text-muted-foreground">
-              Uses air density {WIND_AIR_DENSITY_KG_M3} kg/m³ and CdA {WIND_CD_AREA_M2} m².
-            </p>
-          </section>
-        ) : null}
+      <InspectorField
+        label="Wind direction (FROM true North)"
+        labelId="ms-wind-azimuth-label"
+        className="flex w-full min-w-0 flex-col items-stretch gap-2"
+        labelClassName="w-full"
+      >
+        <RangeControl
+          value={windFromDeg}
+          min={0}
+          max={360}
+          step={5}
+          label="Wind direction from true North, clockwise"
+          unit="°"
+          marks={[0, 90, 180, 270, 360]}
+          onChange={(next) =>
+            onChange({
+              ...value,
+              azimuthDeg: meteorologicalFromAzimuthToEnuPushTo(next),
+            })
+          }
+        />
+      </InspectorField>
 
-        <InspectorField
-          label="Wind direction (FROM true North)"
-          labelId="ms-wind-azimuth-label"
-          className="flex w-full min-w-0 flex-col items-stretch gap-2"
-          labelClassName="w-full"
-        >
-          <RangeControl
-            value={windFromDeg}
-            min={0}
-            max={360}
-            step={5}
-            label="Wind direction from true North, clockwise"
-            unit="°"
-            marks={[0, 90, 180, 270, 360]}
-            onChange={(next) =>
-              onChange({
-                ...value,
-                azimuthDeg: meteorologicalFromAzimuthToEnuPushTo(next),
-              })
-            }
-          />
-        </InspectorField>
-
-        <InspectorField
+      <InspectorField
+        label="Flow elevation"
+        labelId="ms-wind-elevation-label"
+        className="flex w-full min-w-0 flex-col items-stretch gap-2"
+        labelClassName="w-full"
+      >
+        <RangeControl
+          value={value.elevationDeg}
+          min={-90}
+          max={90}
+          step={1}
           label="Flow elevation"
-          labelId="ms-wind-elevation-label"
-          className="flex w-full min-w-0 flex-col items-stretch gap-2"
-          labelClassName="w-full"
-        >
-          <RangeControl
-            value={value.elevationDeg}
-            min={-90}
-            max={90}
-            step={1}
-            label="Flow elevation"
-            unit="°"
-            marks={[-90, -45, 0, 45, 90]}
-            onChange={(next) => onChange({ ...value, elevationDeg: next })}
-          />
-        </InspectorField>
+          unit="°"
+          marks={[-90, -45, 0, 45, 90]}
+          onChange={(next) => onChange({ ...value, elevationDeg: next })}
+        />
+      </InspectorField>
 
-        <WindDirectionPreview windFromDeg={windFromDeg} elevationDeg={value.elevationDeg} speedMS={particleSpeedMS} />
-      </div>
-      <footer className="sticky bottom-0 flex w-full min-w-0 justify-end gap-2 border-t border-border bg-card p-3">
-        <Button size="default" variant="outline" onClick={onCancel}>
-          Cancel
-        </Button>
-        <Button size="default" onClick={onApply}>
-          Apply
-        </Button>
-      </footer>
-    </section>
+      <WindDirectionPreview windFromDeg={windFromDeg} elevationDeg={value.elevationDeg} speedMS={particleSpeedMS} />
+    </InspectorSubpageLayout>
   );
 }

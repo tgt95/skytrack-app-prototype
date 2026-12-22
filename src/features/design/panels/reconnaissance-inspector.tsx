@@ -19,6 +19,7 @@ import {
   useMeasurementSystem,
 } from "@/shared/measurement-units";
 import { ReconnaissanceSettingsForm } from "./reconnaissance-settings-form";
+import { InspectorSubpageFooter, InspectorSubpageLayout } from "@/ui/layout/inspector-subpage-layout";
 
 type ReconTarget = { kind: "route" | "area"; id: string };
 
@@ -42,44 +43,34 @@ export function ReconSettingsPage({
   onSave: () => void;
 }) {
   return (
-    <section
-      className={`ms-inspector box-border flex h-full min-h-0 w-full min-w-0 flex-col gap-0 overflow-hidden${codeView ? " ms-inspector-code" : ""}`}
+    <InspectorSubpageLayout
+      className={codeView ? "ms-inspector-code" : ""}
       aria-label="Reconnaissance flight settings"
       data-testid="ms-design-panel"
+      title={target.kind === "area" ? "Area reconnaissance settings" : "Route reconnaissance settings"}
+      onCancel={onCancel}
+      footer={
+        <InspectorSubpageFooter>
+          <Button size="default" variant="outline" onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button size="default" variant="default" onClick={onSave}>
+            Save settings
+          </Button>
+        </InspectorSubpageFooter>
+      }
     >
-      <header className="sticky top-0 z-2 w-full min-w-0 border-b border-border bg-card p-4">
-        <div className="flex min-w-0 items-center gap-2">
-          {/* <SkyTooltip>
-            <Button size="icon-sm" variant="ghost" aria-label="Back to design" onClick={onBack}>
-              <ArrowLeftIcon aria-hidden="true" />
-            </Button>
-          </SkyTooltip> */}
-          <div className="m-0 min-w-0 text-lg font-semibold">
-            {target.kind === "area" ? "Area reconnaissance settings" : "Route reconnaissance settings"}
-          </div>
-        </div>
-      </header>
-      <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto p-4">
-        <p className="ms-hint m-0 text-sm text-muted-foreground leading-[1.5]">
-          Configure capture settings for this mission.
-        </p>
-        <ReconnaissanceSettingsForm
-          value={value}
-          cameraProfile={cameraProfile}
-          onChange={onChange}
-          showFlightPattern={target.kind === "area"}
-          altitudeReference={target.kind === "area" ? "AGL" : undefined}
-        />
-      </div>
-      <footer className="sticky bottom-0 flex w-full min-w-0 justify-end gap-2 border-t border-border bg-card p-3">
-        <Button size="default" variant="outline" onClick={onCancel}>
-          Cancel
-        </Button>
-        <Button size="default" variant="default" onClick={onSave}>
-          Save settings
-        </Button>
-      </footer>
-    </section>
+      <p className="ms-hint m-0 text-sm text-muted-foreground leading-[1.5]">
+        Configure capture settings for this mission.
+      </p>
+      <ReconnaissanceSettingsForm
+        value={value}
+        cameraProfile={cameraProfile}
+        onChange={onChange}
+        showFlightPattern={target.kind === "area"}
+        altitudeReference={target.kind === "area" ? "AGL" : undefined}
+      />
+    </InspectorSubpageLayout>
   );
 }
 

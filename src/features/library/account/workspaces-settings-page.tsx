@@ -1,8 +1,8 @@
 import { useMemo, useState, type FormEvent } from "react";
-import { CaretLeftIcon, CaretRightIcon, PencilSimpleIcon, PlusIcon } from "@phosphor-icons/react";
+import { PencilSimpleIcon, PlusIcon } from "@phosphor-icons/react";
 import { Avatar, AvatarFallback, AvatarImage } from "skytrack-ui/avatar";
 import { Button } from "skytrack-ui/button";
-import { DataTable, type DataTableColumnDef, type DataTableRenderProps } from "skytrack-ui/data-table";
+import { DataTable, type DataTableColumnDef } from "skytrack-ui/data-table";
 import {
   Dialog,
   DialogBackdrop,
@@ -13,7 +13,7 @@ import {
   DialogTitle,
 } from "skytrack-ui/dialog";
 import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
-import { Search } from "skytrack-ui/search";
+import { SettingsDataTablePagination, SettingsDataTableToolbar } from "./settings-data-table-controls";
 import { Switch } from "skytrack-ui/switch";
 import {
   createWorkspace,
@@ -27,8 +27,7 @@ import type { AccountProfile } from "@/features/library/account/account-menu-sta
 import { DEFAULT_ACCOUNT_AVATAR } from "@/shared/account-identity";
 import { getNameInitials } from "@/shared/name-initials";
 import { resolvePublicAssetUrl } from "@/shared/public-asset-url";
-import { ContentPageLayout } from "@/ui/layout/content-page-layout";
-import { PageHeader } from "skytrack-ui/page-header";
+import { ContentPageHeader, ContentPageLayout } from "@/ui/layout/content-page-layout";
 
 type WorkspaceRow = {
   id: string;
@@ -42,66 +41,6 @@ type WorkspaceRow = {
 };
 
 type WorkspaceDialog = { mode: "create" } | { mode: "rename"; workspace: WorkspaceDefinition } | null;
-
-function WorkspaceSearchToolbar({
-  table,
-  onCreate,
-}: {
-  table: DataTableRenderProps<WorkspaceRow>["table"];
-  onCreate: () => void;
-}) {
-  return (
-    <div className="flex w-full flex-col justify-between gap-3 md:flex-row md:items-center">
-      <Search
-        aria-label="Search workspaces"
-        placeholder="Search"
-        value={String(table.state.globalFilter ?? "")}
-        onValueChange={(value) => table.setGlobalFilter(value)}
-        className="w-full min-w-0 md:max-w-70"
-      />
-      <Button type="button" onClick={onCreate} data-testid="ms-workspaces-create">
-        <PlusIcon aria-hidden="true" />
-        Workspace
-      </Button>
-    </div>
-  );
-}
-
-function WorkspacePagination({ table, rowCount, firstRow, lastRow }: DataTableRenderProps<WorkspaceRow>) {
-  return (
-    <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-3">
-      <span className="text-sm text-muted-foreground">
-        Showing {rowCount === 0 ? 0 : firstRow}–{lastRow} of {rowCount} rows
-      </span>
-      <div className="flex items-center gap-3">
-        <span className="whitespace-nowrap text-sm text-muted-foreground">
-          Page {Math.min(table.state.pagination.pageIndex + 1, Math.max(table.getPageCount(), 1))} of{" "}
-          {Math.max(table.getPageCount(), 1)}
-        </span>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Previous page"
-          disabled={!table.getCanPreviousPage()}
-          onClick={() => table.previousPage()}
-        >
-          <CaretLeftIcon aria-hidden="true" />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Next page"
-          disabled={!table.getCanNextPage()}
-          onClick={() => table.nextPage()}
-        >
-          <CaretRightIcon aria-hidden="true" />
-        </Button>
-      </div>
-    </div>
-  );
-}
 
 export default function WorkspacesSettingsPage({
   profile,
@@ -230,17 +169,7 @@ export default function WorkspacesSettingsPage({
     <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain" data-testid="ms-workspaces-page">
       <ContentPageLayout
         titleId="ms-workspaces-page-title"
-        header={
-          <PageHeader
-            className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 p-6"
-            data-testid="ms-lib-page-header-row"
-            title={
-              <span id="ms-workspaces-page-title" data-testid="ms-lib-page-header-copy">
-                Workspaces
-              </span>
-            }
-          />
-        }
+        header={<ContentPageHeader title="Workspaces" titleId="ms-workspaces-page-title" />}
       >
         <div className="mx-auto w-full min-w-0 max-w-[1600px]" data-testid="ms-workspaces-table">
           <DataTable
@@ -253,17 +182,27 @@ export default function WorkspacesSettingsPage({
             emptyMessage="No workspaces found."
             showRowCount={false}
             renderSearch={({ table }) => (
-              <WorkspaceSearchToolbar
+              <SettingsDataTableToolbar
                 table={table}
-                onCreate={() => {
-                  setWorkspaceName("");
-                  setFormError(null);
-                  setDialog({ mode: "create" });
-                }}
+                ariaLabel="Search workspaces"
+                action={
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      setWorkspaceName("");
+                      setFormError(null);
+                      setDialog({ mode: "create" });
+                    }}
+                    data-testid="ms-workspaces-create"
+                  >
+                    <PlusIcon aria-hidden="true" />
+                    Workspace
+                  </Button>
+                }
               />
             )}
             renderColumnVisibility={() => null}
-            renderPagination={(props) => <WorkspacePagination {...props} />}
+            renderPagination={(props) => <SettingsDataTablePagination {...props} />}
             tableContainerClassName="max-h-[calc(100dvh-16rem)]"
           />
         </div>

@@ -8,19 +8,7 @@ import {
 } from "skytrack-ui/number-field";
 import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "skytrack-ui/slider";
 import { Switch, SwitchThumb } from "skytrack-ui/switch";
-import {
-  Select,
-  SelectIcon,
-  SelectItem,
-  SelectItemIndicator,
-  SelectItemText,
-  SelectList,
-  SelectPopup,
-  SelectPortal,
-  SelectPositioner,
-  SelectTrigger,
-  SelectValue,
-} from "skytrack-ui/select";
+import { AppSelect } from "@/ui/components/app-select";
 import type { SimSettings } from "./simulation-types";
 import { InspectorField } from "@/features/design/controls/inspector-field";
 import { useSimulationDebugControls } from "@/shared/dev-scenario-state";
@@ -146,36 +134,21 @@ export function SimulationSettingsForm({
       ) : null}
       {showDebugControls && droneChoices.length > 1 ? (
         <InspectorField label="Failure drone" labelId="ms-sim-failure-drone-label">
-          <Select<string>
+          <AppSelect
             items={droneChoices.map((drone, index) => ({ value: `drone-${index}`, label: drone.name }))}
             value={`drone-${selectedFailureDroneIndex}`}
-            onValueChange={(value: unknown) => {
-              const index = Number(String(value).replace("drone-", ""));
+            onValueChange={(value) => {
+              const index = Number(value.replace("drone-", ""));
               onChange({
                 ...settings,
                 mockFailureDroneId: index > 0 ? (droneChoices[index]?.id ?? null) : null,
               });
             }}
-          >
-            <SelectTrigger size="sm" className="w-full" aria-label="Failure drone" data-testid="ms-sim-failure-drone">
-              <SelectValue />
-              <SelectIcon />
-            </SelectTrigger>
-            <SelectPortal>
-              <SelectPositioner side="bottom" align="start" sideOffset={4}>
-                <SelectPopup>
-                  <SelectList>
-                    {droneChoices.map((drone, index) => (
-                      <SelectItem key={drone.id} value={`drone-${index}`}>
-                        <SelectItemIndicator />
-                        <SelectItemText>{drone.name}</SelectItemText>
-                      </SelectItem>
-                    ))}
-                  </SelectList>
-                </SelectPopup>
-              </SelectPositioner>
-            </SelectPortal>
-          </Select>
+            size="sm"
+            triggerClassName="w-full"
+            ariaLabel="Failure drone"
+            triggerTestId="ms-sim-failure-drone"
+          />
         </InspectorField>
       ) : null}
       {onClose ? (

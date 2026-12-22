@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { PageHeader } from "skytrack-ui/page-header";
 import type { AccountProfile, NotificationPreferences } from "@/features/library/account/account-menu-state";
 import { DEFAULT_NOTIFICATION_PREFERENCES } from "@/features/library/account/account-menu-state";
-import { ContentPageLayout } from "@/ui/layout/content-page-layout";
+import { ContentPageHeader, ContentPageLayout } from "@/ui/layout/content-page-layout";
 import ProfileNotificationsCard from "@/features/library/account/profile-settings-notifications-card";
 import ProfilePreferencesCard from "@/features/library/account/profile-settings-preferences-card";
 import {
@@ -90,17 +89,7 @@ export default function ProfileSettingsPage({
     <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain" data-testid="ms-profile-page">
       <ContentPageLayout
         titleId="ms-profile-page-title"
-        header={
-          <PageHeader
-            className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 p-6"
-            data-testid="ms-lib-page-header-row"
-            title={
-              <span id="ms-profile-page-title" data-testid="ms-lib-page-header-copy">
-                Profile
-              </span>
-            }
-          />
-        }
+        header={<ContentPageHeader title="Profile" titleId="ms-profile-page-title" />}
       >
         <div className="mx-auto grid w-full min-w-0 max-w-5xl grid-cols-1 items-start gap-5 lg:max-w-6xl xl:max-w-7xl xl:grid-cols-[minmax(20rem,0.95fr)_minmax(27rem,1.25fr)] xl:gap-6 2xl:max-w-[1600px]">
           <div className="flex min-w-0 flex-col gap-5 xl:gap-6">

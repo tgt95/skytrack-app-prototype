@@ -11,21 +11,9 @@ import {
 } from "skytrack-ui/dialog";
 import { FieldLabel, FieldRoot, FieldDescription } from "skytrack-ui/field";
 import { Dropzone } from "skytrack-ui/dropzone";
-import {
-  Select,
-  SelectIcon,
-  SelectItem,
-  SelectItemIndicator,
-  SelectItemText,
-  SelectList,
-  SelectPopup,
-  SelectPortal,
-  SelectPositioner,
-  SelectTrigger,
-  SelectValue,
-} from "skytrack-ui/select";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "skytrack-ui/tabs";
 import type { StudioMission } from "@/domain/mission-model";
+import { AppSelect } from "@/ui/components/app-select";
 
 interface MissionWorldPickerDialogProps {
   restoreDialogFocus: () => HTMLElement | null;
@@ -131,30 +119,12 @@ export function MissionWorldPickerDialog({
                 </p>
                 <FieldRoot className="ms-field flex flex-col gap-1">
                   <FieldLabel>World</FieldLabel>
-                  <Select<string>
+                  <AppSelect
                     items={selectOptions}
                     value={selectedWorld?.id ?? ""}
-                    onValueChange={(value: unknown) => onSelectWorld(String(value))}
-                  >
-                    <SelectTrigger data-testid="ms-world-picker-select">
-                      <SelectValue />
-                      <SelectIcon />
-                    </SelectTrigger>
-                    <SelectPortal>
-                      <SelectPositioner side="bottom" align="start" sideOffset={4}>
-                        <SelectPopup>
-                          <SelectList>
-                            {worldOptions.map((world) => (
-                              <SelectItem key={world.id} value={world.id}>
-                                <SelectItemIndicator />
-                                <SelectItemText>{world.name}</SelectItemText>
-                              </SelectItem>
-                            ))}
-                          </SelectList>
-                        </SelectPopup>
-                      </SelectPositioner>
-                    </SelectPortal>
-                  </Select>
+                    onValueChange={onSelectWorld}
+                    triggerTestId="ms-world-picker-select"
+                  />
                   <FieldDescription>
                     {selectedWorld?.glbAssetId ? (
                       <>GLB model: {selectedWorld.glbFileName ?? selectedWorld.name}</>

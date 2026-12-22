@@ -1,17 +1,5 @@
 import { Field } from "skytrack-ui/field";
-import {
-  Select,
-  SelectIcon,
-  SelectItem,
-  SelectItemIndicator,
-  SelectItemText,
-  SelectList,
-  SelectPopup,
-  SelectPortal,
-  SelectPositioner,
-  SelectTrigger,
-  SelectValue,
-} from "skytrack-ui/select";
+import { AppSelect } from "@/ui/components/app-select";
 import { Switch, SwitchThumb } from "skytrack-ui/switch";
 import type { MissionDesignPreferences } from "@/shared/mission-design-preferences";
 import {
@@ -160,34 +148,13 @@ function MissionPreferenceSelect<T extends string>({
       <Field.Label className="text-sm font-medium text-foreground" nativeLabel={false} render={<div />}>
         {label}
       </Field.Label>
-      <Select<T>
-        aria-label={label}
-        items={options.map((option) => ({
-          value: option,
-          label: formatOption(option),
-        }))}
+      <AppSelect<T>
+        ariaLabel={label}
+        items={options.map((option) => ({ value: option, label: formatOption(option) }))}
         value={value}
-        onValueChange={(next: unknown) => onChange(String(next) as T)}
-      >
-        <SelectTrigger>
-          <SelectValue>{formatOption(value)}</SelectValue>
-          <SelectIcon />
-        </SelectTrigger>
-        <SelectPortal>
-          <SelectPositioner side="bottom" align="start" sideOffset={4} className="z-[2147483647]">
-            <SelectPopup>
-              <SelectList>
-                {options.map((option) => (
-                  <SelectItem key={option} value={option}>
-                    <SelectItemIndicator />
-                    <SelectItemText>{formatOption(option)}</SelectItemText>
-                  </SelectItem>
-                ))}
-              </SelectList>
-            </SelectPopup>
-          </SelectPositioner>
-        </SelectPortal>
-      </Select>
+        onValueChange={onChange}
+        positionerClassName="z-[2147483647]"
+      />
       {description ? (
         <Field.Description className="text-xs text-muted-foreground">{description}</Field.Description>
       ) : null}

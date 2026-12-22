@@ -1,17 +1,6 @@
 import { WarningCircleIcon } from "@phosphor-icons/react";
-import { Button } from "skytrack-ui/button";
 import { Alert, AlertDescription } from "skytrack-ui/alert";
-import {
-  Dialog,
-  DialogBackdrop,
-  DialogClose,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogPopup,
-  DialogPortal,
-  DialogTitle,
-} from "skytrack-ui/dialog";
+import { ConfirmDeleteDialog } from "@/ui/components/confirm-delete-dialog";
 import { WorldProfileDialog } from "./workspace-resource-dialogs.tsx";
 import { ImportAIModelDialog } from "./import-ai-model-dialog.tsx";
 import { useWorldGlbImport, type ImportedWorldDetails } from "@/features/library/use-world-glb-import";
@@ -138,168 +127,111 @@ export function LibraryResourceDeleteDialogs({
 }: LibraryResourceDeleteDialogsProps) {
   return (
     <>
-      <Dialog
+      <ConfirmDeleteDialog
         open={deleteDroneId !== null}
         onOpenChange={(v: boolean) => {
           if (!v) setDeleteDroneId(null);
         }}
-      >
-        <DialogPortal>
-          <DialogBackdrop />
-          <DialogPopup aria-label="Delete drone profile">
-            <DialogHeader>
-              <DialogTitle className="heading">Delete drone profile?</DialogTitle>
-              <DialogDescription>
-                {droneToDelete ? `Delete ${droneToDelete.name} from ${workspaceName}?` : null}
-              </DialogDescription>
-            </DialogHeader>
-            {deleteDroneReferences.length > 0 ? (
-              <div
-                className="ms-drone-reference-warning mt-0 mx-5 mb-4.5 p-3 border border-border rounded-(--radius) bg-muted text-foreground text-xs leading-[1.5]"
-                role="alert"
-              >
-                <p className="mt-0 mx-0 mb-2">
-                  This Drone is selected by {deleteDroneReferences.length} mission
-                  {deleteDroneReferences.length === 1 ? "" : "s"}. Change those missions to another Drone before
-                  deleting this profile.
-                </p>
-                <ul className="flex flex-col gap-1.25 m-0 pl-4.5">
-                  {deleteDroneReferences.map((reference) => (
-                    <li key={`${reference.project}-${reference.mission}`}>
-                      <strong>{reference.mission}</strong>
-                      <span className="ml-1.5 text-muted-foreground">{reference.project}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-            <DialogFooter className="flex-row flex-wrap items-center justify-end">
-              <DialogClose className="w-auto flex-[0_0_auto]" size="default">
-                Cancel
-              </DialogClose>
-              <Button
-                size="default"
-                variant="destructive"
-                disabled={deleteDroneReferences.length > 0}
-                onClick={deleteDrone}
-                className="w-auto flex-[0_0_auto]"
-              >
-                Delete Drone
-              </Button>
-            </DialogFooter>
-          </DialogPopup>
-        </DialogPortal>
-      </Dialog>
-      <Dialog
+        ariaLabel="Delete drone profile"
+        title="Delete drone profile?"
+        description={droneToDelete ? `Delete ${droneToDelete.name} from ${workspaceName}?` : null}
+        warning={
+          deleteDroneReferences.length > 0 ? (
+            <>
+              <p className="mt-0 mx-0 mb-2">
+                This Drone is selected by {deleteDroneReferences.length} mission
+                {deleteDroneReferences.length === 1 ? "" : "s"}. Change those missions to another Drone before deleting
+                this profile.
+              </p>
+              <ul className="flex flex-col gap-1.25 m-0 pl-4.5">
+                {deleteDroneReferences.map((reference) => (
+                  <li key={`${reference.project}-${reference.mission}`}>
+                    <strong>{reference.mission}</strong>
+                    <span className="ml-1.5 text-muted-foreground">{reference.project}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null
+        }
+        confirmDisabled={deleteDroneReferences.length > 0}
+        confirmLabel="Delete Drone"
+        onConfirm={deleteDrone}
+      />
+      <ConfirmDeleteDialog
         open={deleteWorldId !== null}
         onOpenChange={(v: boolean) => {
           if (!v) setDeleteWorldId(null);
         }}
-      >
-        <DialogPortal>
-          <DialogBackdrop />
-          <DialogPopup aria-label="Delete World">
-            <DialogHeader>
-              <DialogTitle className="heading">
-                {deleteWorldReferences.length > 0 ? "World is in use" : "Delete World?"}
-              </DialogTitle>
-              <DialogDescription>{worldToDelete ? `${worldToDelete.name} · ${workspaceName}` : null}</DialogDescription>
-            </DialogHeader>
-            {deleteWorldReferences.length > 0 ? (
-              <div
-                className="ms-drone-reference-warning mt-0 mx-5 mb-4.5 p-3 border border-border rounded-(--radius) bg-muted text-foreground text-xs leading-[1.5]"
-                role="alert"
-              >
-                <p className="mt-0 mx-0 mb-2">
-                  This World is selected by {deleteWorldReferences.length} mission
-                  {deleteWorldReferences.length === 1 ? "" : "s"}. Reassign those missions before deleting it, or
-                  archive the World.
-                </p>
-                <ul className="flex flex-col gap-1.25 m-0 pl-4.5">
-                  {deleteWorldReferences.map((reference) => (
-                    <li key={`${reference.project}-${reference.mission}`}>
-                      <strong>{reference.mission}</strong>
-                      <span className="ml-1.5 text-muted-foreground">{reference.project}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : (
-              <p className="col-span-full">
-                This removes the World record. Any source and reconstruction references stored here will also be
-                removed.
+        ariaLabel="Delete World"
+        title={deleteWorldReferences.length > 0 ? "World is in use" : "Delete World?"}
+        description={worldToDelete ? `${worldToDelete.name} · ${workspaceName}` : null}
+        warning={
+          deleteWorldReferences.length > 0 ? (
+            <>
+              <p className="mt-0 mx-0 mb-2">
+                This World is selected by {deleteWorldReferences.length} mission
+                {deleteWorldReferences.length === 1 ? "" : "s"}. Reassign those missions before deleting it, or archive
+                the World.
               </p>
-            )}
-            <DialogFooter className="flex-row flex-wrap items-center justify-end">
-              <DialogClose className="w-auto flex-[0_0_auto]" size="default">
-                Cancel
-              </DialogClose>
-              <Button
-                size="default"
-                variant="destructive"
-                disabled={deleteWorldReferences.length > 0}
-                onClick={deleteWorld}
-                className="w-auto flex-[0_0_auto]"
-              >
-                Delete World
-              </Button>
-            </DialogFooter>
-          </DialogPopup>
-        </DialogPortal>
-      </Dialog>
-      <Dialog
+              <ul className="flex flex-col gap-1.25 m-0 pl-4.5">
+                {deleteWorldReferences.map((reference) => (
+                  <li key={`${reference.project}-${reference.mission}`}>
+                    <strong>{reference.mission}</strong>
+                    <span className="ml-1.5 text-muted-foreground">{reference.project}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null
+        }
+        confirmDisabled={deleteWorldReferences.length > 0}
+        confirmLabel="Delete World"
+        onConfirm={deleteWorld}
+      >
+        {deleteWorldReferences.length === 0 ? (
+          <p className="col-span-full">
+            This removes the World record. Any source and reconstruction references stored here will also be removed.
+          </p>
+        ) : null}
+      </ConfirmDeleteDialog>
+      <ConfirmDeleteDialog
         open={deleteModelId !== null}
         onOpenChange={(v: boolean) => {
           if (!v) setDeleteModelId(null);
         }}
+        ariaLabel="Remove AI model"
+        title={deleteModelReferences.length > 0 ? "Model is used in missions" : "Remove AI model?"}
+        description={modelToDelete ? `Delete ${modelToDelete.name} from ${workspaceName}?` : null}
+        warning={
+          deleteModelReferences.length > 0 ? (
+            <>
+              <p className="mt-0 mx-0 mb-2">
+                This model is used by {deleteModelReferences.length} mission
+                {deleteModelReferences.length === 1 ? "" : "s"}. Removing it deletes the model record; saved mission
+                settings will still reference its ID.
+              </p>
+              <ul className="flex flex-col gap-1.25 m-0 pl-4.5">
+                {deleteModelReferences.map((reference) => (
+                  <li key={`${reference.project}-${reference.mission}`}>
+                    <strong>{reference.mission}</strong>
+                    <span className="ml-1.5 text-muted-foreground">{reference.project}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null
+        }
+        confirmLabel="Remove model"
+        onConfirm={deleteAIModel}
       >
-        <DialogPortal>
-          <DialogBackdrop />
-          <DialogPopup aria-label="Remove AI model">
-            <DialogHeader>
-              <DialogTitle className="heading">
-                {deleteModelReferences.length > 0 ? "Model is used in missions" : "Remove AI model?"}
-              </DialogTitle>
-              <DialogDescription>
-                {modelToDelete ? `Delete ${modelToDelete.name} from ${workspaceName}?` : null}
-              </DialogDescription>
-            </DialogHeader>
-            {deleteModelReferences.length > 0 ? (
-              <div
-                className="ms-drone-reference-warning mt-0 mx-5 mb-4.5 p-3 border border-border rounded-(--radius) bg-muted text-foreground text-xs leading-[1.5]"
-                role="alert"
-              >
-                <p className="mt-0 mx-0 mb-2">
-                  This model is used by {deleteModelReferences.length} mission
-                  {deleteModelReferences.length === 1 ? "" : "s"}. Removing it deletes the model record; saved mission
-                  settings will still reference its ID.
-                </p>
-                <ul className="flex flex-col gap-1.25 m-0 pl-4.5">
-                  {deleteModelReferences.map((reference) => (
-                    <li key={`${reference.project}-${reference.mission}`}>
-                      <strong>{reference.mission}</strong>
-                      <span className="ml-1.5 text-muted-foreground">{reference.project}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : (
-              <Alert variant="destructive">
-                <WarningCircleIcon className="size-5 shrink-0" aria-hidden="true" />
-                <AlertDescription>This removes the model from the Workspace model list.</AlertDescription>
-              </Alert>
-            )}
-            <DialogFooter className="flex-row flex-wrap items-center justify-end">
-              <DialogClose size="default" className="w-auto flex-[0_0_auto]">
-                Cancel
-              </DialogClose>
-              <Button size="default" variant="destructive" onClick={deleteAIModel} className="w-auto flex-[0_0_auto]">
-                Remove model
-              </Button>
-            </DialogFooter>
-          </DialogPopup>
-        </DialogPortal>
-      </Dialog>
+        {deleteModelReferences.length === 0 ? (
+          <Alert variant="destructive">
+            <WarningCircleIcon className="size-5 shrink-0" aria-hidden="true" />
+            <AlertDescription>This removes the model from the Workspace model list.</AlertDescription>
+          </Alert>
+        ) : null}
+      </ConfirmDeleteDialog>
     </>
   );
 }

@@ -1,7 +1,10 @@
 import { ArrowSquareOutIcon, BookOpenIcon } from "@phosphor-icons/react";
-import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
-import { PageHeader } from "skytrack-ui/page-header";
-import { ContentPageLayout } from "@/ui/layout/content-page-layout";
+import {
+  ContentCardGrid,
+  ContentEmptyState,
+  ContentPageHeader,
+  ContentPageLayout,
+} from "@/ui/layout/content-page-layout";
 import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
@@ -22,38 +25,25 @@ export default function LearnPage() {
     <ContentPageLayout
       titleId="ms-lib-learn-page-title"
       header={
-        <div className="sticky top-0 z-20 border-b border-border bg-card" data-testid="ms-lib-page-header-row">
-          <PageHeader
-            className="ms-lib-page-header flex flex-col gap-2 px-6 pb-0 pt-5 border-b-0"
-            title={
-              <span id="ms-lib-learn-page-title" data-testid="ms-lib-page-header-copy">
-                Learn
-              </span>
-            }
-          />
-          <div className="px-6 pb-4" data-testid="ms-lib-page-header-description">
+        <ContentPageHeader
+          title="Learn"
+          titleId="ms-lib-learn-page-title"
+          description={
             <p className="ms-lib-sub mt-1 mx-0 mb-0 text-sm text-muted-foreground">
               Guides from the SkyTrack help center open in a new tab.
             </p>
-          </div>
-        </div>
+          }
+        />
       }
     >
       {libraryEmptyStateEnabled ? (
-        <Empty>
-          <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
-            <LibraryEmptyStateThumbnail kind="folder" />
-          </EmptyMedia>
-          <EmptyTitle role="heading" aria-level={2}>
-            No learning resources available
-          </EmptyTitle>
-          <EmptyDescription>Learning resources will appear here.</EmptyDescription>
-        </Empty>
+        <ContentEmptyState
+          media={<LibraryEmptyStateThumbnail kind="folder" />}
+          title="No learning resources available"
+          description="Learning resources will appear here."
+        />
       ) : (
-        <div
-          className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5"
-          aria-label="Featured learning resources"
-        >
+        <ContentCardGrid ariaLabel="Featured learning resources">
           <LibraryCardFrame
             label={LEARN_FEATURED.title}
             actions={[
@@ -118,7 +108,7 @@ export default function LearnPage() {
             }
             metadataClassName="ms-lib-card-metadata text-xs text-muted-foreground leading-[1.5]"
           />
-        </div>
+        </ContentCardGrid>
       )}
     </ContentPageLayout>
   );

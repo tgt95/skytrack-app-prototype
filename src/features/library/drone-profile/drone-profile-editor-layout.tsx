@@ -1,8 +1,7 @@
 import type { Dispatch, SetStateAction } from "react";
 import { Button } from "skytrack-ui/button";
-import { PageHeader } from "skytrack-ui/page-header";
 import { TabsList, TabsPanel, TabsTab } from "skytrack-ui/tabs";
-import { ContentPageLayout } from "@/ui/layout/content-page-layout";
+import { ContentPageHeader, ContentPageLayout } from "@/ui/layout/content-page-layout";
 import {
   getDronePayloads,
   withDronePayloads,
@@ -111,19 +110,13 @@ export function DroneProfileEditorLayout({
       titleId="ms-drone-editor-title"
       sectionClassName="grid min-w-0 grid-cols-1 gap-0 bg-(--canvas) xl:grid-cols-[minmax(0,1fr)_minmax(24rem,0.8fr)] p-0!"
       header={
-        <PageHeader
-          className="sticky top-0 z-20 p-6 pb-0"
-          data-testid="ms-drone-editor-header"
-          title={
-            <span id="ms-drone-editor-title" data-testid="ms-lib-page-header-copy">
-              {pageTitle}
-            </span>
-          }
-          toolbar={
-            <div
-              className="inline-flex items-center justify-end gap-2 shrink-0"
-              data-testid="ms-lib-page-header-actions"
-            >
+        <ContentPageHeader
+          title={pageTitle}
+          titleId="ms-drone-editor-title"
+          testId="ms-drone-editor-header"
+          className="p-6 pb-0"
+          actions={
+            <div className="inline-flex items-center justify-end gap-2 shrink-0">
               {formError && (
                 <span role="status" aria-live="polite" className="text-sm text-destructive">
                   {formError}
@@ -137,6 +130,7 @@ export function DroneProfileEditorLayout({
               </Button>
             </div>
           }
+          variant="tabs"
         >
           <TabsList aria-label="Drone editor sections" className="border-0">
             <TabsTab value="geometry">Geometry</TabsTab>
@@ -144,7 +138,7 @@ export function DroneProfileEditorLayout({
             <TabsTab value="appearance">Appearance</TabsTab>
             {/* Temporarily hidden tabs. Keep their panels and tab state for re-enabling. */}
           </TabsList>
-        </PageHeader>
+        </ContentPageHeader>
       }
     >
       <div className="order-last min-w-0 min-h-0 h-full xl:order-none xl:col-start-1 xl:row-start-1">

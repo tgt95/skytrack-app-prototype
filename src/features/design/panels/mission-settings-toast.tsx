@@ -1,41 +1,10 @@
-import {
-  ToastClose,
-  ToastContent,
-  ToastPortal,
-  ToastProvider,
-  ToastRoot,
-  ToastTitle,
-  ToastViewport,
-  createToastManager,
-  useToastManager,
-} from "skytrack-ui/toast";
+import { createToastManager } from "skytrack-ui/toast";
+import { ToastHost } from "@/ui/components/toast-host";
 
 const missionSettingsToastManager = createToastManager();
 
-function MissionSettingsToastList() {
-  const { toasts } = useToastManager();
-  return toasts.map((toast) => (
-    <ToastRoot key={toast.id} toast={toast}>
-      <ToastContent>
-        <div className="min-w-0 flex-1">
-          <ToastTitle />
-        </div>
-        <ToastClose size="icon" variant="ghost" aria-label="Dismiss toast" />
-      </ToastContent>
-    </ToastRoot>
-  ));
-}
-
 export function MissionSettingsToastHost() {
-  return (
-    <ToastProvider toastManager={missionSettingsToastManager}>
-      <ToastPortal>
-        <ToastViewport className="fixed bottom-4 left-4 right-auto mx-0 flex max-w-sm flex-col-reverse">
-          <MissionSettingsToastList />
-        </ToastViewport>
-      </ToastPortal>
-    </ToastProvider>
-  );
+  return <ToastHost toastManager={missionSettingsToastManager} />;
 }
 
 export function notifyMissionSettingsApplied() {

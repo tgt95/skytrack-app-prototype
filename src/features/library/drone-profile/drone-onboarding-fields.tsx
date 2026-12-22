@@ -3,8 +3,7 @@ import { Button } from "skytrack-ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "skytrack-ui/card";
 import { CheckboxRoot } from "skytrack-ui/checkbox";
 import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
-import { InputAdornment } from "skytrack-ui/input";
-import { NumberField, NumberFieldGroup, NumberFieldInput } from "skytrack-ui/number-field";
+import { LabeledNumberField } from "@/ui/components/labeled-field";
 import {
   DRONE_CAMERA_SLOTS,
   DRONE_SENSOR_TYPES,
@@ -30,19 +29,7 @@ function DataNumberField({
   step?: number;
   onChange: (value: number | null) => void;
 }) {
-  return (
-    <FieldRoot orientation="vertical" className="ms-field flex flex-col gap-1">
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <NumberField className="w-full" value={value} onValueChange={onChange} step={step}>
-        <NumberFieldGroup className="w-full">
-          <NumberFieldInput id={id} className="w-full min-w-0 flex-1" />
-          <InputAdornment position="end" className="border-s border-input px-2 text-xs">
-            {unit}
-          </InputAdornment>
-        </NumberFieldGroup>
-      </NumberField>
-    </FieldRoot>
-  );
+  return <LabeledNumberField id={id} label={label} value={value} onValueChange={onChange} unit={unit} step={step} />;
 }
 
 function ReadonlyDataField({ label, value }: { label: string; value: string }) {

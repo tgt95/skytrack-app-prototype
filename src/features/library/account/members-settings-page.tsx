@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { CaretLeftIcon, CaretRightIcon, TrashIcon, UserPlusIcon } from "@phosphor-icons/react";
+import { TrashIcon, UserPlusIcon } from "@phosphor-icons/react";
 import { Avatar, AvatarFallback, AvatarImage } from "skytrack-ui/avatar";
 import {
   AlertDialog,
@@ -14,7 +14,7 @@ import {
 } from "skytrack-ui/alert-dialog";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
-import { DataTable, type DataTableColumnDef, type DataTableRenderProps } from "skytrack-ui/data-table";
+import { DataTable, type DataTableColumnDef } from "skytrack-ui/data-table";
 import {
   Dialog,
   DialogBackdrop,
@@ -25,20 +25,9 @@ import {
   DialogTitle,
 } from "skytrack-ui/dialog";
 import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
-import { Search } from "skytrack-ui/search";
-import {
-  Select,
-  SelectIcon,
-  SelectItem,
-  SelectItemIndicator,
-  SelectItemText,
-  SelectList,
-  SelectPopup,
-  SelectPortal,
-  SelectPositioner,
-  SelectTrigger,
-  SelectValue,
-} from "skytrack-ui/select";
+import { AppSelect } from "@/ui/components/app-select";
+import { SettingsDataTablePagination, SettingsDataTableToolbar } from "./settings-data-table-controls";
+
 import type { AccountProfile } from "@/features/library/account/account-menu-state";
 import type { WorkspaceDefinition } from "@/features/library/workspace/workspace-data";
 import {
@@ -52,8 +41,7 @@ import {
 import { DEFAULT_ACCOUNT_AVATAR } from "@/shared/account-identity";
 import { getNameInitials } from "@/shared/name-initials";
 import { resolvePublicAssetUrl } from "@/shared/public-asset-url";
-import { ContentPageLayout } from "@/ui/layout/content-page-layout";
-import { PageHeader } from "skytrack-ui/page-header";
+import { ContentPageHeader, ContentPageLayout } from "@/ui/layout/content-page-layout";
 
 type MemberRow = WorkspaceMember & { joinedLabel: string };
 type EditableMemberRole = Exclude<WorkspaceMemberRole, "Owner">;
@@ -80,103 +68,21 @@ function joinedAtLabel(joinedAt: string | null): string {
   return `${parts.month} ${parts.day}, ${parts.year} - ${parts.hour}:${parts.minute}`;
 }
 
-function MemberSearchToolbar({
-  table,
-  canManage,
-  onAdd,
-}: {
-  table: DataTableRenderProps<MemberRow>["table"];
-  canManage: boolean;
-  onAdd: () => void;
-}) {
-  return (
-    <div className="flex w-full flex-col justify-between gap-3 md:flex-row md:items-center">
-      <Search
-        aria-label="Search members"
-        placeholder="Search"
-        value={String(table.state.globalFilter ?? "")}
-        onValueChange={(value) => table.setGlobalFilter(value)}
-        className="w-full min-w-0 md:max-w-70"
-      />
-      {canManage ? (
-        <Button type="button" onClick={onAdd} data-testid="ms-members-add">
-          <UserPlusIcon aria-hidden="true" />
-          Member
-        </Button>
-      ) : null}
-    </div>
-  );
-}
-
-function MemberPagination({ table, rowCount, firstRow, lastRow }: DataTableRenderProps<MemberRow>) {
-  return (
-    <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-3">
-      <span className="text-sm text-muted-foreground">
-        Showing {rowCount === 0 ? 0 : firstRow}–{lastRow} of {rowCount} rows
-      </span>
-      <div className="flex items-center gap-3">
-        <span className="whitespace-nowrap text-sm text-muted-foreground">
-          Page {Math.min(table.state.pagination.pageIndex + 1, Math.max(table.getPageCount(), 1))} of{" "}
-          {Math.max(table.getPageCount(), 1)}
-        </span>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Previous page"
-          disabled={!table.getCanPreviousPage()}
-          onClick={() => table.previousPage()}
-        >
-          <CaretLeftIcon aria-hidden="true" />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Next page"
-          disabled={!table.getCanNextPage()}
-          onClick={() => table.nextPage()}
-        >
-          <CaretRightIcon aria-hidden="true" />
-        </Button>
-      </div>
-    </div>
-  );
-}
-
 function RoleSelect({ member, onChange }: { member: WorkspaceMember; onChange: (role: EditableMemberRole) => void }) {
   if (member.role === "Owner" || member.isCurrentUser) {
     return <span className="px-3">{member.role}</span>;
   }
 
   return (
-    <Select<EditableMemberRole>
+    <AppSelect<EditableMemberRole>
       value={member.role}
       items={EDITABLE_ROLES}
-      aria-label={`Role for ${member.name}`}
-      onValueChange={(value) => {
-        if (value === "Admin" || value === "Member") onChange(value);
-      }}
-    >
-      <SelectTrigger size="default" className="w-32 justify-between" data-testid={`ms-member-role-${member.id}`}>
-        <SelectValue>{member.role}</SelectValue>
-        <SelectIcon />
-      </SelectTrigger>
-      <SelectPortal>
-        <SelectPositioner side="bottom" align="start" sideOffset={4} className="z-[2147483647]">
-          <SelectPopup>
-            <SelectList>
-              {EDITABLE_ROLES.map((role) => (
-                <SelectItem key={role.value} value={role.value}>
-                  <SelectItemIndicator />
-                  <SelectItemText>{role.label}</SelectItemText>
-                </SelectItem>
-              ))}
-            </SelectList>
-          </SelectPopup>
-        </SelectPositioner>
-      </SelectPortal>
-    </Select>
+      ariaLabel={`Role for ${member.name}`}
+      onValueChange={onChange}
+      triggerClassName="w-32 justify-between"
+      positionerClassName="z-[2147483647]"
+      triggerTestId={`ms-member-role-${member.id}`}
+    />
   );
 }
 
@@ -337,17 +243,7 @@ export default function MembersSettingsPage({
     <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain" data-testid="ms-members-page">
       <ContentPageLayout
         titleId="ms-members-page-title"
-        header={
-          <PageHeader
-            className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 p-6"
-            data-testid="ms-lib-page-header-row"
-            title={
-              <span id="ms-members-page-title" data-testid="ms-lib-page-header-copy">
-                Members
-              </span>
-            }
-          />
-        }
+        header={<ContentPageHeader title="Members" titleId="ms-members-page-title" />}
       >
         <div className="mx-auto w-full min-w-0 max-w-[1600px]">
           {!canManage ? (
@@ -365,20 +261,30 @@ export default function MembersSettingsPage({
             emptyMessage="No members found."
             showRowCount={false}
             renderSearch={({ table }) => (
-              <MemberSearchToolbar
+              <SettingsDataTableToolbar
                 table={table}
-                canManage={canManage}
-                onAdd={() => {
-                  if (!canManage) return;
-                  setMemberName("");
-                  setMemberEmail("");
-                  setFormError(null);
-                  setAddOpen(true);
-                }}
+                ariaLabel="Search members"
+                action={
+                  canManage ? (
+                    <Button
+                      type="button"
+                      onClick={() => {
+                        setMemberName("");
+                        setMemberEmail("");
+                        setFormError(null);
+                        setAddOpen(true);
+                      }}
+                      data-testid="ms-members-add"
+                    >
+                      <UserPlusIcon aria-hidden="true" />
+                      Member
+                    </Button>
+                  ) : undefined
+                }
               />
             )}
             renderColumnVisibility={() => null}
-            renderPagination={(props) => <MemberPagination {...props} />}
+            renderPagination={(props) => <SettingsDataTablePagination {...props} />}
             tableContainerClassName="max-h-[calc(100dvh-16rem)]"
           />
         </div>

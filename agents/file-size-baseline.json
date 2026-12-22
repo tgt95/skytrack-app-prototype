@@ -38,11 +38,6 @@
       "why": "Area inspection currently coordinates generated routes, capture settings, and geometry edits in one user flow. Keep the ceiling fixed pending a focused inspector extraction."
     },
     {
-      "path": "src/features/library/dialogs/workspace-resource-dialogs.tsx",
-      "maxLines": 518,
-      "why": "World, Drone, and AI model resource editors share workspace persistence and confirmation behavior. Keep the ceiling fixed pending a resource-family split."
-    },
-    {
       "path": "src/features/library/workspace/library-workspace-switcher.tsx",
       "maxLines": 670,
       "why": "Workspace selection, active navigation, settings menus, and workspace dialogs share focus and selection state; retain the current ceiling until a family split preserves keyboard and persistence behavior."

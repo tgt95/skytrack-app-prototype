@@ -2,12 +2,11 @@ import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 import { Button } from "skytrack-ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "skytrack-ui/card";
-import { FieldError, FieldLabel, FieldRoot } from "skytrack-ui/field";
+import { FieldLabel, FieldRoot } from "skytrack-ui/field";
 import { CheckboxRoot } from "skytrack-ui/checkbox";
-import { InputAdornment } from "skytrack-ui/input";
 import { Switch, SwitchThumb } from "skytrack-ui/switch";
 import { ChoiceButton, ChoiceGroup } from "skytrack-ui/choice-button";
-import { NumberField, NumberFieldGroup, NumberFieldInput } from "skytrack-ui/number-field";
+import { LabeledNumberField } from "@/ui/components/labeled-field";
 import {
   DRONE_GEOMETRY_FIELDS,
   validateDroneGeometry,
@@ -62,32 +61,15 @@ function GeometryField({
   onChange: (value: number) => void;
 }) {
   return (
-    <FieldRoot orientation="vertical" invalid={Boolean(error)}>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <NumberField
-        className="w-full"
-        value={Number.isFinite(value) ? value : null}
-        onValueChange={(next) => onChange(next ?? Number.NaN)}
-        step={step}
-      >
-        <NumberFieldGroup className="w-full">
-          <NumberFieldInput
-            id={id}
-            aria-invalid={Boolean(error)}
-            aria-describedby={error ? `${id}-error` : undefined}
-            className="w-full min-w-0 flex-1"
-          />
-          <InputAdornment position="end" className="border-s border-input px-2 text-xs">
-            {unit}
-          </InputAdornment>
-        </NumberFieldGroup>
-      </NumberField>
-      {error && (
-        <FieldError id={`${id}-error`} match={Boolean(error)}>
-          {error}
-        </FieldError>
-      )}
-    </FieldRoot>
+    <LabeledNumberField
+      id={id}
+      label={label}
+      value={Number.isFinite(value) ? value : null}
+      onValueChange={(next) => onChange(next ?? Number.NaN)}
+      unit={unit}
+      step={step}
+      error={error}
+    />
   );
 }
 

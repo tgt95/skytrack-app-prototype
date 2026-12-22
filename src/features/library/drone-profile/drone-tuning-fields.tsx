@@ -6,7 +6,7 @@ import { CheckboxRoot } from "skytrack-ui/checkbox";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "skytrack-ui/collapsible";
 import { FieldLabel, FieldRoot } from "skytrack-ui/field";
 import { ProgressStepIndicator } from "skytrack-ui/progress-indicator";
-import { NumberField, NumberFieldGroup, NumberFieldInput } from "skytrack-ui/number-field";
+import { LabeledNumberField } from "@/ui/components/labeled-field";
 import {
   DEFAULT_DRONE_PID_GAINS,
   DEFAULT_DRONE_PID_GAINS_RESET,
@@ -34,25 +34,18 @@ function GainField({
   const id = `pid-${field.key.toLowerCase()}`;
   const defaultValue = field.defaultValue ?? field.value ?? 0;
   return (
-    <FieldRoot orientation="vertical" className="ms-field flex flex-col gap-1">
-      <FieldLabel htmlFor={id}>{field.label}</FieldLabel>
-      <NumberField
-        className="w-full"
-        value={Number.isFinite(value) ? value : null}
-        onValueChange={(next) => {
-          if (next !== null) onChange(field.key, next);
-        }}
-        step={0.001}
-      >
-        <NumberFieldGroup className="w-full">
-          <NumberFieldInput
-            id={id}
-            title={`${field.key} · Default ${defaultValue}`}
-            className="w-full min-w-0 flex-1"
-          />
-        </NumberFieldGroup>
-      </NumberField>
-    </FieldRoot>
+    <LabeledNumberField
+      id={id}
+      label={field.label}
+      value={Number.isFinite(value) ? value : null}
+      onValueChange={(next) => {
+        if (next !== null) onChange(field.key, next);
+      }}
+      step={0.001}
+      className="ms-field flex flex-col gap-1"
+      inputClassName="w-full min-w-0 flex-1"
+      inputTitle={`${field.key} · Default ${defaultValue}`}
+    />
   );
 }
 

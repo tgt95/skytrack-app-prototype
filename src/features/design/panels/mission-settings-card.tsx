@@ -3,19 +3,7 @@ import { CaretDownIcon, CaretUpIcon, QuestionIcon } from "@phosphor-icons/react"
 import { Button } from "skytrack-ui/button";
 import { Alert, AlertDescription } from "skytrack-ui/alert";
 import { NumberField, NumberFieldGroup, NumberFieldInput } from "skytrack-ui/number-field";
-import {
-  Select,
-  SelectIcon,
-  SelectItem,
-  SelectItemIndicator,
-  SelectItemText,
-  SelectList,
-  SelectPopup,
-  SelectPortal,
-  SelectPositioner,
-  SelectTrigger,
-  SelectValue,
-} from "skytrack-ui/select";
+import { AppSelect } from "@/ui/components/app-select";
 import {
   Tooltip,
   TooltipArrow,
@@ -183,7 +171,7 @@ export default function MissionSettingsCard({
             </NumberField>
           </InspectorField>
           <InspectorField label="Safety options" labelId="ms-safety-label">
-            <Select<string>
+            <AppSelect<string>
               items={SAFETY_OPTIONS.map((option) => ({
                 value: option.value,
                 label: option.label,
@@ -195,26 +183,10 @@ export default function MissionSettingsCard({
                   return;
                 onUpdateMission({ ...mission, safetyMode: mode }, "Safety options updated.");
               }}
-            >
-              <SelectTrigger aria-labelledby="ms-safety-label" data-testid="ms-safety-select">
-                <SelectValue />
-                <SelectIcon />
-              </SelectTrigger>
-              <SelectPortal>
-                <SelectPositioner side="bottom" align="end" sideOffset={4}>
-                  <SelectPopup>
-                    <SelectList>
-                      {SAFETY_OPTIONS.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          <SelectItemIndicator />
-                          <SelectItemText>{option.label}</SelectItemText>
-                        </SelectItem>
-                      ))}
-                    </SelectList>
-                  </SelectPopup>
-                </SelectPositioner>
-              </SelectPortal>
-            </Select>
+              ariaLabel="Safety options"
+              triggerTestId="ms-safety-select"
+              align="end"
+            />
           </InspectorField>
         </div>
       ) : null}

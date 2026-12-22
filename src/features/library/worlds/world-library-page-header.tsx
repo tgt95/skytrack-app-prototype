@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { HammerIcon, UploadSimpleIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
-import { PageHeader } from "skytrack-ui/page-header";
+import { ContentPageHeader } from "@/ui/layout/content-page-layout";
 
 export function WorldLibraryPageHeader({
   onReconstruct,
@@ -13,10 +13,11 @@ export function WorldLibraryPageHeader({
   children: ReactNode;
 }) {
   return (
-    <PageHeader
-      className="ms-lib-page-header flex flex-col gap-2 px-6 pb-0 pt-5 has-tabs border-b"
+    <ContentPageHeader
+      variant="tabs"
       title="Worlds"
-      toolbar={
+      titleId="ms-lib-worlds-title"
+      actions={
         <div className="flex gap-2">
           <Button variant="outline" onClick={onReconstruct}>
             <HammerIcon />
@@ -31,6 +32,6 @@ export function WorldLibraryPageHeader({
       }
     >
       {children}
-    </PageHeader>
+    </ContentPageHeader>
   );
 }

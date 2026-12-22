@@ -7,19 +7,6 @@ import {
   RewindIcon,
 } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
-import {
-  Select,
-  SelectIcon,
-  SelectItem,
-  SelectItemIndicator,
-  SelectItemText,
-  SelectList,
-  SelectPopup,
-  SelectPortal,
-  SelectPositioner,
-  SelectTrigger,
-  SelectValue,
-} from "skytrack-ui/select";
 import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "skytrack-ui/slider";
 import {
   Tooltip,
@@ -31,6 +18,7 @@ import {
   TooltipTrigger,
 } from "skytrack-ui/tooltip";
 import { formatDurationClock } from "@/shared/date-time";
+import { AppSelect } from "@/ui/components/app-select";
 import {
   videoSpeedOptions,
   type VideoTimelineEvent,
@@ -133,38 +121,19 @@ export function MediaVideoTimeline({
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          <Select
+          <AppSelect
             value={speed}
-            onValueChange={(value) => {
-              if (typeof value === "string") setSpeed(value);
-            }}
+            onValueChange={setSpeed}
             items={videoSpeedOptions.map((value) => ({
               value,
               label: `${value}×`,
             }))}
-          >
-            <SelectTrigger
-              className="h-8 min-w-0 border-0 bg-transparent px-1 shadow-none hover:bg-muted"
-              aria-label="Playback speed"
-            >
-              <SelectValue>{speed}×</SelectValue>
-              <SelectIcon className="text-muted-foreground" />
-            </SelectTrigger>
-            <SelectPortal>
-              <SelectPositioner side="top" align="end" sideOffset={8}>
-                <SelectPopup>
-                  <SelectList>
-                    {videoSpeedOptions.map((value) => (
-                      <SelectItem key={value} value={value}>
-                        <SelectItemIndicator />
-                        <SelectItemText>{value}×</SelectItemText>
-                      </SelectItem>
-                    ))}
-                  </SelectList>
-                </SelectPopup>
-              </SelectPositioner>
-            </SelectPortal>
-          </Select>
+            ariaLabel="Playback speed"
+            triggerClassName="h-8 min-w-0 border-0 bg-transparent px-1 shadow-none hover:bg-muted"
+            side="top"
+            align="end"
+            sideOffset={8}
+          />
           <Button
             type="button"
             variant="ghost"

@@ -13,40 +13,19 @@ import { Avatar, AvatarFallback, AvatarImage } from "skytrack-ui/avatar";
 import { Alert, AlertDescription, AlertTitle } from "skytrack-ui/alert";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
-import { DataTable, type DataTableColumnDef } from "skytrack-ui/data-table";
+import { StaticDataTable, type DataTableColumnDef } from "@/ui/components/static-data-table";
 import type { WorldSyncStatus } from "@/domain/world-management";
 import type { WorldCalibrationInspectorProps, WorldMissionUse } from "./world-calibration-inspector-types";
 import { InfoRow, InspectorGroup } from "./world-calibration-inspector-controls";
 import { formatWorldBytes } from "@/shared/file-size";
 import { getNameInitials } from "@/shared/name-initials";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
+import { WeightIndicator } from "@/ui/components/weight-indicator";
 import { WorldStatusBadge } from "./world-status-badge";
 import { isWorldReconstructionLocked } from "./world-reconstruction-simulation";
 import { DEFAULT_ACCOUNT_AVATAR, getAccountAttributionLabel, getAccountAvatarSrc } from "@/shared/account-identity";
 import { resolvePublicAssetUrl } from "@/shared/public-asset-url";
 import { WorldSyncIcon } from "./world-sync-icon";
-
-const TOTAL_WEIGHT_BARS = 3;
-
-const WEIGHT_CONFIG = {
-  light: { label: "Light", bars: 1, barClass: "bg-info" },
-  medium: { label: "Medium", bars: 2, barClass: "bg-warning" },
-  heavy: { label: "Heavy", bars: 3, barClass: "bg-destructive" },
-} as const;
-
-function WorldWeightIndicator({ weight }: { weight: "light" | "medium" | "heavy" }) {
-  const config = WEIGHT_CONFIG[weight];
-  return (
-    <span className="inline-flex items-center gap-2">
-      <span className="inline-flex items-center gap-0.5" aria-hidden="true">
-        {Array.from({ length: TOTAL_WEIGHT_BARS }, (_, index) => (
-          <span key={index} className={`h-3 w-1 rounded-[1px] ${index < config.bars ? config.barClass : "bg-muted"}`} />
-        ))}
-      </span>
-      <span>{config.label}</span>
-    </span>
-  );
-}
 
 function SourceSyncIcon({ syncStatus }: { syncStatus?: WorldSyncStatus }) {
   const meta =
@@ -190,7 +169,7 @@ export function WorldCalibrationOverviewPanel({
             label="Size"
             value={sizeBytes != null ? formatWorldBytes(sizeBytes) : reconstructionLocked ? "—" : formatWorldBytes(0)}
           />
-          <InfoRow label="Weight" value={<WorldWeightIndicator weight={world.weight ?? "light"} />} />
+          <InfoRow label="Weight" value={<WeightIndicator weight={world.weight ?? "light"} />} />
           <InfoRow label="Created" value={formatCreated(world.createdAt)} />
           <InfoRow
             label="Owner"
@@ -297,15 +276,12 @@ export function WorldCalibrationOverviewPanel({
         </div>
       </InspectorGroup>
       <InspectorGroup title="Used in missions">
-        <DataTable
+        <StaticDataTable
           columns={missionColumns}
           data={missions}
           getRowId={(row) => row.id}
           size="sm"
           pageSize={Math.max(missions.length, 5)}
-          renderSearch={() => null}
-          renderColumnVisibility={() => null}
-          renderPagination={() => null}
           showRowCount={false}
           showSelectedCountInFooter={false}
           emptyMessage="No missions use this World yet."

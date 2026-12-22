@@ -20,6 +20,7 @@ import {
   DialogPortal,
   DialogTitle,
 } from "skytrack-ui/dialog";
+import { ConfirmDeleteDialog } from "@/ui/components/confirm-delete-dialog";
 import { FieldControl, FieldError, FieldLabel, FieldRoot } from "skytrack-ui/field";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 import type { WorldMissionUse } from "./world-calibration-inspector-types";
@@ -186,31 +187,23 @@ export function WorldCalibrationWorkspaceDialogs({
           </DialogPopup>
         </DialogPortal>
       </Dialog>
-      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-        <AlertDialogPortal>
-          <AlertDialogBackdrop />
-          <AlertDialogPopup data-testid="world-delete-dialog">
-            <AlertDialogHeader>
-              <AlertDialogTitle>{missions.length > 0 ? "World is in use" : "Delete World?"}</AlertDialogTitle>
-              <AlertDialogDescription>
-                {missions.length > 0
-                  ? `This World is used by ${missions.length} mission${missions.length === 1 ? "" : "s"}. Reassign those missions before deleting it.`
-                  : `Delete "${world.name}"? This permanently removes the World and its local 3D model.`}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <Button variant="outline" onClick={() => setDeleteOpen(false)}>
-                {missions.length > 0 ? "Close" : "Cancel"}
-              </Button>
-              {missions.length === 0 ? (
-                <Button variant="destructive" onClick={onConfirmDeleteWorld} data-testid="world-delete-confirm">
-                  Delete World
-                </Button>
-              ) : null}
-            </AlertDialogFooter>
-          </AlertDialogPopup>
-        </AlertDialogPortal>
-      </AlertDialog>
+      <ConfirmDeleteDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        ariaLabel={missions.length > 0 ? "World is in use" : "Delete World"}
+        title={missions.length > 0 ? "World is in use" : "Delete World?"}
+        description={
+          missions.length > 0
+            ? `This World is used by ${missions.length} mission${missions.length === 1 ? "" : "s"}. Reassign those missions before deleting it.`
+            : `Delete "${world.name}"? This permanently removes the World and its local 3D model.`
+        }
+        cancelLabel={missions.length > 0 ? "Close" : "Cancel"}
+        confirmLabel="Delete World"
+        onConfirm={onConfirmDeleteWorld}
+        popupTestId="world-delete-dialog"
+        confirmTestId="world-delete-confirm"
+        showConfirm={missions.length === 0}
+      />
       <Dialog open={shortcutsOpen} onOpenChange={setShortcutsOpen}>
         <DialogPortal>
           <DialogBackdrop />

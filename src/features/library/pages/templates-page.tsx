@@ -1,9 +1,11 @@
-import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
-import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
-import { Input } from "skytrack-ui/input";
-import { PageHeader } from "skytrack-ui/page-header";
-import { ContentPageLayout } from "@/ui/layout/content-page-layout";
+import {
+  ContentCardGrid,
+  ContentEmptyState,
+  ContentPageHeader,
+  ContentPageLayout,
+} from "@/ui/layout/content-page-layout";
+import { LibraryResourceToolbar } from "@/features/library/cards/library-resource-toolbar";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 import { LibraryCardThumbnail, LibraryCardThumbnailArtwork } from "@/ui/components/library-card-thumbnail";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
@@ -42,29 +44,20 @@ export default function TemplatesPage({
       <ContentPageLayout
         titleId="ms-lib-template-title"
         header={
-          <div className="sticky top-0 z-20 border-b border-border bg-card" data-testid="ms-lib-page-header-row">
-            <PageHeader
-              className="ms-lib-page-header flex flex-col gap-2 px-6 pb-0 pt-5 border-b-0"
-              title={
-                <span id="ms-lib-template-title" data-testid="ms-lib-page-header-copy">
-                  {activeTemplate.title}
-                </span>
-              }
-              toolbar={
-                <div
-                  className="inline-flex items-center justify-end gap-2 shrink-0"
-                  data-testid="ms-lib-page-header-actions"
-                >
-                  <Button size="default" variant="default" onClick={() => onUseTemplate(activeTemplate)}>
-                    Use template
-                  </Button>
-                </div>
-              }
-            />
-            <div className="px-6 pb-4" data-testid="ms-lib-page-header-description">
+          <ContentPageHeader
+            title={activeTemplate.title}
+            titleId="ms-lib-template-title"
+            description={
               <p className="ms-lib-sub mt-1 mx-0 mb-0 text-sm text-muted-foreground">{activeTemplate.byline}</p>
-            </div>
-          </div>
+            }
+            actions={
+              <div className="inline-flex items-center justify-end gap-2 shrink-0">
+                <Button size="default" variant="default" onClick={() => onUseTemplate(activeTemplate)}>
+                  Use template
+                </Button>
+              </div>
+            }
+          />
         }
       >
         <div
@@ -95,51 +88,29 @@ export default function TemplatesPage({
     <ContentPageLayout
       titleId="ms-lib-templates-page-title"
       header={
-        <div className="sticky top-0 z-20 border-b border-border bg-card" data-testid="ms-lib-page-header-row">
-          <PageHeader
-            className="ms-lib-page-header flex flex-col gap-2 px-6 pb-0 pt-5 border-b-0"
-            title={
-              <span id="ms-lib-templates-page-title" data-testid="ms-lib-page-header-copy">
-                Mission templates
-              </span>
-            }
-            toolbar={
-              <div
-                className="inline-flex items-center justify-end gap-2 shrink-0"
-                data-testid="ms-lib-page-header-actions"
-              >
-                <Input
-                  startAdornment={<MagnifyingGlassIcon aria-hidden="true" />}
-                  endAdornment={
-                    <>
-                      {effectiveQuery !== "" && !noSearchResultsScenario ? (
-                        <Button
-                          type="button"
-                          size="icon-xs"
-                          variant="ghost"
-                          aria-label="Clear filter"
-                          onClick={() => onQueryChange("")}
-                        >
-                          <XIcon aria-hidden="true" />
-                        </Button>
-                      ) : null}
-                    </>
-                  }
-                  value={effectiveQuery}
-                  onChange={(event) => onQueryChange(event.currentTarget.value)}
-                  readOnly={noSearchResultsScenario}
-                  placeholder="Search"
-                  aria-label="Search"
-                  className="w-full min-w-0 max-w-120"
-                  data-testid="ms-lib-search"
-                />
-              </div>
-            }
-          />
-          <div className="px-6 pb-4" data-testid="ms-lib-page-header-description">
-            <p className="mt-1 mx-0 text-sm text-muted-foreground">Learn SkyTrack with Mission templates</p>
-          </div>
-        </div>
+        <ContentPageHeader
+          variant="tabs"
+          className="border-b-0 bg-card"
+          title="Mission templates"
+          titleId="ms-lib-templates-page-title"
+          description={<p className="mt-1 mx-0 text-sm text-muted-foreground">Learn SkyTrack with Mission templates</p>}
+          actions={
+            <div className="inline-flex items-center justify-end gap-2 shrink-0">
+              <LibraryResourceToolbar
+                search={{
+                  value: effectiveQuery,
+                  onValueChange: onQueryChange,
+                  onClear: () => onQueryChange(""),
+                  readOnly: noSearchResultsScenario,
+                  placeholder: "Search",
+                  "aria-label": "Search",
+                  className: "w-full min-w-0 max-w-120",
+                  "data-testid": "ms-lib-search",
+                }}
+              />
+            </div>
+          }
+        />
       }
     >
       {effectiveDebouncedQuery.trim() ? (
@@ -150,20 +121,13 @@ export default function TemplatesPage({
         </p>
       ) : null}
       {visibleTemplates.length === 0 ? (
-        <Empty>
-          <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
-            <LibraryEmptyStateThumbnail kind="folder" />
-          </EmptyMedia>
-          <EmptyTitle data-testid="ms-lib-empty-title" role="heading" aria-level={2}>
-            No templates found
-          </EmptyTitle>
-          <EmptyDescription>No templates match "{effectiveDebouncedQuery.trim()}".</EmptyDescription>
-        </Empty>
+        <ContentEmptyState
+          media={<LibraryEmptyStateThumbnail kind="folder" />}
+          title="No templates found"
+          description={<>No templates match "{effectiveDebouncedQuery.trim()}".</>}
+        />
       ) : (
-        <div
-          className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5"
-          aria-label="Mission templates"
-        >
+        <ContentCardGrid ariaLabel="Mission templates">
           {visibleTemplates.map((template) => {
             const testId = `ms-lib-template-${template.id}`;
             const onOpen = () => onOpenTemplate(template.id);
@@ -214,7 +178,7 @@ export default function TemplatesPage({
               />
             );
           })}
-        </div>
+        </ContentCardGrid>
       )}
     </ContentPageLayout>
   );

@@ -2,19 +2,7 @@ import { Button } from "skytrack-ui/button";
 import { Attachment, AttachmentContent, AttachmentDescription, AttachmentTitle } from "skytrack-ui/attachment";
 import { FieldDescription, FieldError, FieldLabel, FieldRoot } from "skytrack-ui/field";
 import { RadioGroup, RadioRoot } from "skytrack-ui/radio";
-import {
-  Select,
-  SelectIcon,
-  SelectItem,
-  SelectItemIndicator,
-  SelectItemText,
-  SelectList,
-  SelectPopup,
-  SelectPortal,
-  SelectPositioner,
-  SelectTrigger,
-  SelectValue,
-} from "skytrack-ui/select";
+import { AppSelect } from "@/ui/components/app-select";
 import type { WorkspaceMapDatasetRecord } from "@/features/library/database/workspace-resources-store";
 import type { MapDataFileRecord } from "@/features/map-data/map-data";
 import type { MissionMapSceneLayer } from "@/domain/mission-model";
@@ -126,30 +114,13 @@ export function MapDatasetSelection({
       {mapSceneFiles.length > 1 ? (
         <FieldRoot name="mission-map-scene">
           <FieldLabel id="ms-wizard-map-scene-label">Map area</FieldLabel>
-          <Select value={selectedMapSceneId} onValueChange={(value) => onSelectMapScene(String(value))}>
-            <SelectTrigger aria-labelledby="ms-wizard-map-scene-label">
-              <SelectValue placeholder="Choose a scene">
-                {mapSceneFiles.find((item) => item.id === selectedMapSceneId)
-                  ? mapSceneLabel(mapSceneFiles.find((item) => item.id === selectedMapSceneId)!)
-                  : ""}
-              </SelectValue>
-              <SelectIcon />
-            </SelectTrigger>
-            <SelectPortal>
-              <SelectPositioner>
-                <SelectPopup>
-                  <SelectList>
-                    {mapSceneFiles.map((item) => (
-                      <SelectItem key={item.id} value={item.id}>
-                        <SelectItemIndicator />
-                        <SelectItemText>{mapSceneLabel(item)}</SelectItemText>
-                      </SelectItem>
-                    ))}
-                  </SelectList>
-                </SelectPopup>
-              </SelectPositioner>
-            </SelectPortal>
-          </Select>
+          <AppSelect
+            items={mapSceneFiles.map((item) => ({ value: item.id, label: mapSceneLabel(item) }))}
+            value={selectedMapSceneId}
+            onValueChange={onSelectMapScene}
+            ariaLabel="Map area"
+            placeholder="Choose a scene"
+          />
         </FieldRoot>
       ) : null}
       {mapDatasetError ? (

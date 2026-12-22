@@ -11,20 +11,8 @@ import {
   DialogTitle,
 } from "skytrack-ui/dialog";
 import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
-import {
-  Select,
-  SelectIcon,
-  SelectItem,
-  SelectItemIndicator,
-  SelectItemText,
-  SelectList,
-  SelectPopup,
-  SelectPortal,
-  SelectPositioner,
-  SelectTrigger,
-  SelectValue,
-} from "skytrack-ui/select";
 import { Tabs, TabsList, TabsTab } from "skytrack-ui/tabs";
+import { AppSelect } from "@/ui/components/app-select";
 
 interface EditMissionDialogProps {
   restoreDialogFocus: () => HTMLElement | null;
@@ -52,7 +40,6 @@ export function EditMissionDialog({
   editWorldType,
   editWorldId,
   editDroneValue,
-  worldOptions,
   selectOptions,
   editDroneChoices,
   onNameChange,
@@ -110,50 +97,12 @@ export function EditMissionDialog({
           {editWorldType === "3D" ? (
             <FieldRoot>
               <FieldLabel>World</FieldLabel>
-              <Select<string> items={selectOptions} value={editWorldId} onValueChange={onWorldChange}>
-                <SelectTrigger>
-                  <SelectValue />
-                  <SelectIcon />
-                </SelectTrigger>
-                <SelectPortal>
-                  <SelectPositioner side="bottom" align="start" sideOffset={4}>
-                    <SelectPopup>
-                      <SelectList>
-                        {worldOptions.map((world) => (
-                          <SelectItem key={world.id} value={world.id}>
-                            <SelectItemIndicator />
-                            <SelectItemText>{world.name}</SelectItemText>
-                          </SelectItem>
-                        ))}
-                      </SelectList>
-                    </SelectPopup>
-                  </SelectPositioner>
-                </SelectPortal>
-              </Select>
+              <AppSelect items={selectOptions} value={editWorldId} onValueChange={onWorldChange} />
             </FieldRoot>
           ) : null}
           <FieldRoot>
             <FieldLabel>Drone</FieldLabel>
-            <Select<string> items={editDroneChoices} value={editDroneValue} onValueChange={onDroneChange}>
-              <SelectTrigger>
-                <SelectValue />
-                <SelectIcon />
-              </SelectTrigger>
-              <SelectPortal>
-                <SelectPositioner side="bottom" align="start" sideOffset={4}>
-                  <SelectPopup>
-                    <SelectList>
-                      {editDroneChoices.map((drone) => (
-                        <SelectItem key={drone.value} value={drone.value}>
-                          <SelectItemIndicator />
-                          <SelectItemText>{drone.label}</SelectItemText>
-                        </SelectItem>
-                      ))}
-                    </SelectList>
-                  </SelectPopup>
-                </SelectPositioner>
-              </SelectPortal>
-            </Select>
+            <AppSelect items={editDroneChoices} value={editDroneValue} onValueChange={onDroneChange} />
           </FieldRoot>
           <DialogFooter className="flex-row flex-wrap items-center justify-end">
             <DialogClose className="w-auto flex-[0_0_auto]" size="default">

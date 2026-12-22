@@ -2,12 +2,15 @@ import { FolderOpenIcon, PlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
-import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
-import { PageHeader } from "skytrack-ui/page-header";
 import { WorldPreviewDialog } from "@/features/library/cards/world-preview-dialog";
 import { WorldThumbnail } from "@/features/library/cards/world-thumbnail";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
-import { ContentPageLayout } from "@/ui/layout/content-page-layout";
+import {
+  ContentCardGrid,
+  ContentEmptyState,
+  ContentPageHeader,
+  ContentPageLayout,
+} from "@/ui/layout/content-page-layout";
 import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
 import { formatMegabytes } from "@/shared/file-size";
 
@@ -45,19 +48,11 @@ export function WorldsPage({
     <ContentPageLayout
       titleId="ms-lib-worlds-title"
       header={
-        <PageHeader
-          className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 p-6"
-          data-testid="ms-lib-page-header-row"
-          title={
-            <span id="ms-lib-worlds-title" data-testid="ms-lib-page-header-copy">
-              Worlds
-            </span>
-          }
-          toolbar={
-            <div
-              className="inline-flex items-center justify-end gap-2 shrink-0"
-              data-testid="ms-lib-page-header-actions"
-            >
+        <ContentPageHeader
+          title="Worlds"
+          titleId="ms-lib-worlds-title"
+          actions={
+            <div className="inline-flex items-center justify-end gap-2 shrink-0">
               <Button size="default" variant="default" onClick={onCreate}>
                 <PlusIcon aria-hidden="true" /> Add World
               </Button>
@@ -66,10 +61,7 @@ export function WorldsPage({
         />
       }
     >
-      <div
-        className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5"
-        aria-label={`${workspaceName} Worlds`}
-      >
+      <ContentCardGrid ariaLabel={`${workspaceName} Worlds`}>
         {worlds.map((world) => (
           <LibraryCardFrame
             key={world.id}
@@ -125,15 +117,13 @@ export function WorldsPage({
             }
           />
         ))}
-      </div>
+      </ContentCardGrid>
       {worlds.length === 0 ? (
-        <Empty>
-          <EmptyMedia icon={FolderOpenIcon} />
-          <EmptyTitle data-testid="ms-lib-empty-title" role="heading" aria-level={2}>
-            No Worlds yet
-          </EmptyTitle>
-          <EmptyDescription>Add a 3D reconstruction to this Workspace.</EmptyDescription>
-        </Empty>
+        <ContentEmptyState
+          media={<FolderOpenIcon />}
+          title="No Worlds yet"
+          description="Add a 3D reconstruction to this Workspace."
+        />
       ) : null}
       <WorldPreviewDialog world={selectedWorld} onClose={() => setSelectedWorld(null)} />
     </ContentPageLayout>

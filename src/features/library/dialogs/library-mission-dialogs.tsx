@@ -1,5 +1,4 @@
 import type { RefObject } from "react";
-import { Button } from "skytrack-ui/button";
 import {
   Dialog,
   DialogBackdrop,
@@ -11,6 +10,7 @@ import {
   DialogPortal,
   DialogTitle,
 } from "skytrack-ui/dialog";
+import { ConfirmDeleteDialog } from "@/ui/components/confirm-delete-dialog";
 import { CloneProjectPicker, MissionDialog, ProjectDialog } from "./library-dialogs.tsx";
 import { ShareDialog } from "./mission-share-dialog.tsx";
 import CreateMissionWizard, { type WizardResult } from "@/features/library/create-wizard";
@@ -211,81 +211,42 @@ export function LibraryMissionActionDialogs({
         </DialogPortal>
       </Dialog>
       {/* Delete Mission — real confirm copy. */}
-      <Dialog
+      <ConfirmDeleteDialog
         open={deleteMission !== null}
         onOpenChange={(v: boolean) => {
           if (!v) setDeleteMission(null);
         }}
-      >
-        <DialogPortal>
-          <DialogBackdrop />
-          <DialogPopup aria-label="Delete mission">
-            <DialogHeader>
-              <DialogTitle className="heading">Delete Mission?</DialogTitle>
-              <DialogDescription>
-                {deleteMission ? (
-                  <>
-                    Do you want to delete the &ldquo;{deleteMission.name}&rdquo; mission? This action can&apos;t be
-                    reversed.
-                  </>
-                ) : null}
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter className="flex-row flex-wrap items-center justify-end">
-              <DialogClose className="w-auto flex-[0_0_auto]" size="default">
-                Cancel
-              </DialogClose>
-              <Button
-                size="default"
-                variant="destructive"
-                onClick={confirmDeleteMission}
-                className="w-auto flex-[0_0_auto]"
-              >
-                Delete
-              </Button>
-            </DialogFooter>
-          </DialogPopup>
-        </DialogPortal>
-      </Dialog>
+        ariaLabel="Delete mission"
+        title="Delete Mission?"
+        description={
+          deleteMission ? (
+            <>
+              Do you want to delete the &ldquo;{deleteMission.name}&rdquo; mission? This action can&apos;t be reversed.
+            </>
+          ) : null
+        }
+        onConfirm={confirmDeleteMission}
+      />
       {/* Delete Project — real confirm copy. */}
-      <Dialog
+      <ConfirmDeleteDialog
         open={deleteProject !== null}
         onOpenChange={(v: boolean) => {
           if (!v) setDeleteProject(null);
         }}
-      >
-        <DialogPortal>
-          <DialogBackdrop />
-          <DialogPopup aria-label="Delete project">
-            <DialogHeader>
-              <DialogTitle className="heading">Delete Project?</DialogTitle>
-              <DialogDescription>
-                {deleteProject ? (
-                  <>
-                    The &ldquo;{deleteProject.name}&rdquo; project contains {deleteProject.missionCount} mission
-                    {deleteProject.missionCount === 1 ? "" : "s"}. Deleting it will also permanently delete{" "}
-                    {deleteProject.missionCount} mission{deleteProject.missionCount === 1 ? "" : "s"}. This action
-                    can&apos;t be reversed.
-                  </>
-                ) : null}
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter className="flex-row flex-wrap items-center justify-end">
-              <DialogClose className="w-auto flex-[0_0_auto]" size="default">
-                Cancel
-              </DialogClose>
-              <Button
-                size="default"
-                variant="destructive"
-                onClick={confirmDeleteProject}
-                className="w-auto flex-[0_0_auto]"
-              >
-                Delete
-              </Button>
-            </DialogFooter>
-          </DialogPopup>
-        </DialogPortal>
-      </Dialog>
+        ariaLabel="Delete project"
+        title="Delete Project?"
+        description={
+          deleteProject ? (
+            <>
+              The &ldquo;{deleteProject.name}&rdquo; project contains {deleteProject.missionCount} mission
+              {deleteProject.missionCount === 1 ? "" : "s"}. Deleting it will also permanently delete{" "}
+              {deleteProject.missionCount} mission{deleteProject.missionCount === 1 ? "" : "s"}. This action can&apos;t
+              be reversed.
+            </>
+          ) : null
+        }
+        onConfirm={confirmDeleteProject}
+      />
     </>
   );
 }

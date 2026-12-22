@@ -25,17 +25,7 @@ import {
   AlertDialogTitle,
 } from "skytrack-ui/alert-dialog";
 import { PageHeader } from "skytrack-ui/page-header";
-import {
-  ToastClose,
-  ToastContent,
-  ToastPortal,
-  ToastProvider,
-  ToastRoot,
-  ToastTitle,
-  ToastViewport,
-  createToastManager,
-  useToastManager,
-} from "skytrack-ui/toast";
+import { createToastManager } from "skytrack-ui/toast";
 import {
   missionInsightsTabSearch,
   missionReportHref,
@@ -49,22 +39,9 @@ import { MissionInsightsReportTabs } from "./mission-insights-report-tabs";
 import { MissionInsightsPageToolbar } from "./mission-insights-page-toolbar";
 import { useMissionCapturePreviews } from "./mission-insights-simulated-captures";
 import { getMissionReportSurface } from "./mission-insights-surface";
+import { ToastHost } from "@/ui/components/toast-host";
 
 const missionInsightsToastManager = createToastManager();
-
-function MissionInsightsToastList() {
-  const { toasts } = useToastManager();
-  return toasts.map((toast) => (
-    <ToastRoot key={toast.id} toast={toast}>
-      <ToastContent>
-        <div className="min-w-0 flex-1">
-          <ToastTitle />
-        </div>
-        <ToastClose size="icon" variant="ghost" aria-label="Dismiss toast" />
-      </ToastContent>
-    </ToastRoot>
-  ));
-}
 
 function noSampleMessage(run: MissionReportRun | null) {
   if (!run) return "No Mission Reports row matches this run ID. Return to the report list and select a run.";
@@ -171,13 +148,7 @@ export function MissionInsightsPage({
       aria-label="Mission Insights"
       data-testid="ms-mission-insights"
     >
-      <ToastProvider toastManager={missionInsightsToastManager}>
-        <ToastPortal>
-          <ToastViewport className="fixed bottom-4 left-4 right-auto mx-0 flex max-w-sm flex-col-reverse">
-            <MissionInsightsToastList />
-          </ToastViewport>
-        </ToastPortal>
-      </ToastProvider>
+      <ToastHost toastManager={missionInsightsToastManager} />
       {!sample ? <PageHeader title="Mission Insights" toolbar={pageToolbar} className="sticky top-0 z-20" /> : null}
 
       {sample ? (

@@ -1,19 +1,7 @@
 import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
-import {
-  Select,
-  SelectItem,
-  SelectItemIndicator,
-  SelectItemText,
-  SelectIcon,
-  SelectList,
-  SelectPopup,
-  SelectPortal,
-  SelectPositioner,
-  SelectTrigger,
-  SelectValue,
-} from "skytrack-ui/select";
+import { AppSelect } from "@/ui/components/app-select";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import {
   DRONE_COMPONENT_GROUPS,
@@ -62,33 +50,11 @@ export function DroneComponentRow({
         data-testid="ms-drone-group-field"
       >
         <FieldLabel>Group</FieldLabel>
-        <Select<DroneComponentGroup>
-          items={DRONE_COMPONENT_GROUPS.map((value) => ({
-            value,
-            label: value,
-          }))}
+        <AppSelect<DroneComponentGroup>
+          items={DRONE_COMPONENT_GROUPS.map((value) => ({ value, label: value }))}
           value={component.group}
-          onValueChange={(value: unknown) => onPatch({ group: String(value) as DroneComponentGroup })}
-        >
-          <SelectTrigger>
-            <SelectValue />
-            <SelectIcon />
-          </SelectTrigger>
-          <SelectPortal>
-            <SelectPositioner side="bottom" align="start" sideOffset={4}>
-              <SelectPopup>
-                <SelectList>
-                  {DRONE_COMPONENT_GROUPS.map((value) => (
-                    <SelectItem key={value} value={value}>
-                      <SelectItemIndicator />
-                      <SelectItemText>{value}</SelectItemText>
-                    </SelectItem>
-                  ))}
-                </SelectList>
-              </SelectPopup>
-            </SelectPositioner>
-          </SelectPortal>
-        </Select>
+          onValueChange={(value) => onPatch({ group: value })}
+        />
       </FieldRoot>
       <FieldRoot className="ms-field flex flex-col gap-1">
         <FieldLabel>Component name</FieldLabel>

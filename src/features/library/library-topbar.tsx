@@ -19,16 +19,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "skytrack-ui/tooltip";
-import {
-  ToastClose,
-  ToastContent,
-  ToastPortal,
-  ToastProvider,
-  ToastRoot,
-  ToastTitle,
-  ToastViewport,
-  useToastManager,
-} from "skytrack-ui/toast";
+import { ToastHost } from "@/ui/components/toast-host";
 import { Separator } from "skytrack-ui/separator";
 import skytrackLogoFull from "@/assets/skytrack-logo-full.svg?raw";
 import partnershipLogo from "@/assets/logoipsum-395.svg?raw";
@@ -48,20 +39,6 @@ export function droneEditorBreadcrumbName(
 }
 
 export { libraryToastManager } from "./library-toast-manager";
-
-function RunEnvironmentToastList() {
-  const { toasts } = useToastManager();
-  return toasts.map((toast) => (
-    <ToastRoot key={toast.id} toast={toast}>
-      <ToastContent>
-        <div className="min-w-0 flex-1">
-          <ToastTitle />
-        </div>
-        <ToastClose size="icon" variant="ghost" aria-label="Dismiss toast" />
-      </ToastContent>
-    </ToastRoot>
-  ));
-}
 
 export default function LibraryTopbar({
   runEnvironment,
@@ -146,13 +123,7 @@ export default function LibraryTopbar({
 
   return (
     <>
-      <ToastProvider toastManager={libraryToastManager}>
-        <ToastPortal>
-          <ToastViewport className="fixed bottom-4 left-4 right-auto mx-0 flex max-w-sm flex-col-reverse">
-            <RunEnvironmentToastList />
-          </ToastViewport>
-        </ToastPortal>
-      </ToastProvider>
+      <ToastHost toastManager={libraryToastManager} />
       <header className="sticky top-0 z-20 flex-[0_0_auto] flex items-center justify-between gap-3 min-h-12 py-2 px-4 pl-4.5 border-b border-b-border bg-card [@media_(max-width:_61.25rem)]:flex-wrap">
         <SidebarTrigger className="md:hidden" />
         {detailName ? (

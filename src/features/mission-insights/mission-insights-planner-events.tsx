@@ -2,7 +2,7 @@ import { useMemo, useState, type CSSProperties } from "react";
 import { ArrowSquareOutIcon, CaretRightIcon, FunnelSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
-import { DataTable, type DataTableColumnDef } from "skytrack-ui/data-table";
+import { StaticDataTable, type DataTableColumnDef } from "@/ui/components/static-data-table";
 import {
   Drawer,
   DrawerBackdrop,
@@ -162,16 +162,15 @@ function EventArtifactsDrawer({
                   </Button>
                 </div>
                 <div className="min-h-0 flex-1 overflow-auto">
-                  <DataTable
+                  <StaticDataTable
                     columns={columns}
                     data={rows}
                     getRowId={(row) => row.id}
-                    pageSize={Math.max(rows.length, 1)}
-                    renderSearch={() => null}
-                    renderColumnVisibility={() => null}
-                    renderPagination={() => null}
+                    fixedLayout
+                    wrapCells
+                    columnWidths={["27%", "27%", "10%", "36%"]}
                     emptyMessage="No produced files are recorded for this event."
-                    className="min-w-0 [&>div:first-child>table]:!w-full [&>div:first-child>table]:table-fixed [&>div:first-child>table_th]:!whitespace-normal [&>div:first-child>table_td]:!whitespace-normal [&>div:first-child>table_th:nth-child(1)]:w-[27%] [&>div:first-child>table_th:nth-child(2)]:w-[27%] [&>div:first-child>table_th:nth-child(3)]:w-[10%] [&>div:first-child>table_th:nth-child(4)]:w-[36%]"
+                    className="min-w-0"
                   />
                 </div>
               </DrawerContent>

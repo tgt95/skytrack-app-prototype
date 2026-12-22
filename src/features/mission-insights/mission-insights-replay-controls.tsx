@@ -24,22 +24,10 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "skytrack-ui/menu";
-import {
-  Select,
-  SelectIcon,
-  SelectItem,
-  SelectItemIndicator,
-  SelectItemText,
-  SelectList,
-  SelectPopup,
-  SelectPortal,
-  SelectPositioner,
-  SelectTrigger,
-  SelectValue,
-} from "skytrack-ui/select";
 import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "skytrack-ui/slider";
 import type { ReplayCamera, ReplayLayers } from "./mission-insights-flight-scene";
 import { formatDurationClock } from "@/shared/date-time";
+import { AppSelect } from "@/ui/components/app-select";
 
 const speedOptions = [
   { value: "0.5", label: "0.5×" },
@@ -163,35 +151,16 @@ export function MissionInsightsReplayControls({
         </div>
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-          <Select
+          <AppSelect
             value={speed}
-            onValueChange={(value) => {
-              if (typeof value === "string") onSpeedChange(value);
-            }}
+            onValueChange={onSpeedChange}
             items={speedOptions}
-          >
-            <SelectTrigger
-              className="h-8 min-w-0 border-0 bg-transparent px-1 text-card-foreground shadow-none hover:bg-muted"
-              aria-label="Playback speed"
-            >
-              <SelectValue>{speedOptions.find((option) => option.value === speed)?.label ?? "1×"}</SelectValue>
-              <SelectIcon className="text-muted-foreground" />
-            </SelectTrigger>
-            <SelectPortal>
-              <SelectPositioner side="top" align="end" sideOffset={8}>
-                <SelectPopup>
-                  <SelectList>
-                    {speedOptions.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        <SelectItemIndicator />
-                        <SelectItemText>{option.label}</SelectItemText>
-                      </SelectItem>
-                    ))}
-                  </SelectList>
-                </SelectPopup>
-              </SelectPositioner>
-            </SelectPortal>
-          </Select>
+            ariaLabel="Playback speed"
+            triggerClassName="h-8 min-w-0 border-0 bg-transparent px-1 text-card-foreground shadow-none hover:bg-muted"
+            side="top"
+            align="end"
+            sideOffset={8}
+          />
 
           <Menu>
             <MenuTrigger

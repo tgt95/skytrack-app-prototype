@@ -14,7 +14,7 @@ import {
 import { type MissionInsightSample } from "./mission-insights-data";
 import { type MissionInsightsReportTab } from "@/shared/mission-report-url";
 import { statusLabel, statusVariant, KeyValueList } from "./mission-insights-report-shared.tsx";
-import { type DataTableColumnDef, DataTable } from "skytrack-ui/data-table";
+import { StaticDataTable, type DataTableColumnDef } from "@/ui/components/static-data-table";
 import { DetailSection } from "./mission-insights-page-sections";
 import { CategoryChart } from "./mission-insights-report-overview.tsx";
 import { Badge } from "skytrack-ui/badge";
@@ -422,16 +422,16 @@ export function AIModelsTab({
             </div>
           }
         >
-          <DataTable
+          <StaticDataTable
             columns={inventoryColumns}
             data={inventoryRows}
             getRowId={(model) => model.id}
             getRowCanExpand={() => true}
-            renderSearch={() => null}
-            renderColumnVisibility={() => null}
-            renderPagination={() => null}
+            fixedLayout
+            wrapCells
+            columnWidths={["17%", "7%", "12%", "6%", "45%", "11%"]}
             emptyMessage="No model records are available for this run."
-            tableContainerClassName="overflow-x-hidden [&>table]:!w-full [&>table]:table-fixed [&>table>thead>tr>th]:!whitespace-normal [&>table>tbody>tr>td]:!whitespace-normal [&>table>thead>tr>th:nth-child(2)]:w-[17%] [&>table>thead>tr>th:nth-child(3)]:w-[7%] [&>table>thead>tr>th:nth-child(4)]:w-[12%] [&>table>thead>tr>th:nth-child(5)]:w-[6%] [&>table>thead>tr>th:nth-child(6)]:w-[45%] [&>table>thead>tr>th:nth-child(7)]:w-[11%]"
+            tableContainerClassName="overflow-x-hidden"
             className="min-w-0"
             renderExpandedRow={({ row }) => {
               const model = row.original;
@@ -466,7 +466,7 @@ export function AIModelsTab({
                       <div className="m-0 text-sm font-medium text-foreground">Requests</div>
                       <Separator className="min-w-0 flex-1" />
                     </div>
-                    <DataTable
+                    <StaticDataTable
                       columns={invocationColumns}
                       data={invocations
                         .map((item) => invocationRows.find((row) => row.id === item.invocation_id))
@@ -476,16 +476,16 @@ export function AIModelsTab({
                         )}
                       getRowId={(row) => row.id}
                       pageSize={8}
+                      fixedLayout
+                      wrapCells
+                      columnWidths={["6%", "12%", "16%", "9%", "7%", "11%", "30%", "9%"]}
                       searchPlaceholder={`Search ${model.name} requests`}
                       emptyMessage={
                         selectedRequestResult
                           ? "No requests match this result."
                           : "No requests are recorded for this model."
                       }
-                      renderSearch={() => null}
-                      renderColumnVisibility={() => null}
-                      renderPagination={() => null}
-                      className="min-w-0 [&>div:first-child>table]:!w-full [&>div:first-child>table]:table-fixed [&>div:first-child>table>thead>tr>th]:!whitespace-normal [&>div:first-child>table>tbody>tr>td]:!whitespace-normal [&>div:first-child>table>thead>tr>th:nth-child(1)]:!w-[6%] [&>div:first-child>table>tbody>tr>td:nth-child(1)]:!w-[6%] [&>div:first-child>table>thead>tr>th:nth-child(2)]:!w-[12%] [&>div:first-child>table>tbody>tr>td:nth-child(2)]:!w-[12%] [&>div:first-child>table>thead>tr>th:nth-child(3)]:!w-[16%] [&>div:first-child>table>tbody>tr>td:nth-child(3)]:!w-[16%] [&>div:first-child>table>thead>tr>th:nth-child(4)]:!w-[9%] [&>div:first-child>table>tbody>tr>td:nth-child(4)]:!w-[9%] [&>div:first-child>table>thead>tr>th:nth-child(5)]:!w-[7%] [&>div:first-child>table>tbody>tr>td:nth-child(5)]:!w-[7%] [&>div:first-child>table>thead>tr>th:nth-child(6)]:!w-[11%] [&>div:first-child>table>tbody>tr>td:nth-child(6)]:!w-[11%] [&>div:first-child>table>thead>tr>th:nth-child(7)]:!w-[30%] [&>div:first-child>table>tbody>tr>td:nth-child(7)]:!w-[30%] [&>div:first-child>table>thead>tr>th:nth-child(8)]:!w-[9%] [&>div:first-child>table>tbody>tr>td:nth-child(8)]:!w-[9%]"
+                      className="min-w-0"
                     />
                   </div>
                   {model.invoked ? (

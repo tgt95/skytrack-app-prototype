@@ -1,19 +1,7 @@
 import { Button } from "skytrack-ui/button";
 import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "skytrack-ui/slider";
 import { Switch, SwitchThumb } from "skytrack-ui/switch";
-import {
-  Select,
-  SelectIcon,
-  SelectItem,
-  SelectItemIndicator,
-  SelectItemText,
-  SelectList,
-  SelectPopup,
-  SelectPortal,
-  SelectPositioner,
-  SelectTrigger,
-  SelectValue,
-} from "skytrack-ui/select";
+import { AppSelect } from "@/ui/components/app-select";
 
 /* Playback speeds keep the existing time math (seconds per tick scale). */
 const SPEED_OPTIONS = [
@@ -92,34 +80,18 @@ export default function MissionPreviewControls({
           className=" flex-[0_0_auto] min-h-8.5 border border-border rounded-(--radius) bg-background text-foreground"
           data-testid="ms-preview-speed"
         >
-          <Select<string>
+          <AppSelect
             items={SPEED_OPTIONS}
             value={String(speed)}
-            onValueChange={(next: unknown) => {
+            onValueChange={(next) => {
               const parsed = Number(next);
-              if (SPEED_OPTIONS.some((option) => option.value === String(next)) && Number.isFinite(parsed))
+              if (SPEED_OPTIONS.some((option) => option.value === next) && Number.isFinite(parsed))
                 onSpeedChange(parsed);
             }}
-          >
-            <SelectTrigger aria-label="Preview playback speed" className=" min-w-19">
-              <SelectValue />
-              <SelectIcon />
-            </SelectTrigger>
-            <SelectPortal>
-              <SelectPositioner side="bottom" align="end" sideOffset={4}>
-                <SelectPopup>
-                  <SelectList>
-                    {SPEED_OPTIONS.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        <SelectItemIndicator />
-                        <SelectItemText>{option.label}</SelectItemText>
-                      </SelectItem>
-                    ))}
-                  </SelectList>
-                </SelectPopup>
-              </SelectPositioner>
-            </SelectPortal>
-          </Select>
+            ariaLabel="Preview playback speed"
+            triggerClassName="min-w-19"
+            align="end"
+          />
         </div>
         <span
           className="ms-preview-time flex-[0_0_auto] text-sm text-muted-foreground [font-variant-numeric:tabular-nums] whitespace-nowrap"

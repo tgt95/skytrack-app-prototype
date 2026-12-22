@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { CaretRightIcon, PlusIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
-import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
-import { PageHeader } from "skytrack-ui/page-header";
-import { ContentPageLayout } from "@/ui/layout/content-page-layout";
+import {
+  ContentCardGrid,
+  ContentEmptyState,
+  ContentPageHeader,
+  ContentPageLayout,
+} from "@/ui/layout/content-page-layout";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
 import type { LibraryCardActionHandlers } from "@/features/library/cards/library-card-actions";
@@ -84,15 +87,10 @@ export function HomePage({
     <ContentPageLayout
       titleId="ms-lib-home-title"
       header={
-        <PageHeader
-          className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 p-6"
-          data-testid="ms-lib-page-header-row"
-          title={
-            <span id="ms-lib-home-title" data-testid="ms-lib-page-header-copy">
-              {greeting}
-            </span>
-          }
-          toolbar={
+        <ContentPageHeader
+          title={greeting}
+          titleId="ms-lib-home-title"
+          actions={
             <div className="inline-flex shrink-0 items-center justify-end gap-2">
               <Button onClick={onCreateMission}>
                 <PlusIcon aria-hidden="true" /> New mission
@@ -109,21 +107,13 @@ export function HomePage({
           </div>
         </div>
         {missions.length === 0 ? (
-          <Empty>
-            <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
-              <LibraryEmptyStateThumbnail kind="mission" />
-            </EmptyMedia>
-            <EmptyTitle role="heading" aria-level={2}>
-              No recent missions
-            </EmptyTitle>
-            <EmptyDescription>Missions in your workspaces will appear here.</EmptyDescription>
-          </Empty>
+          <ContentEmptyState
+            media={<LibraryEmptyStateThumbnail kind="mission" />}
+            title="No recent missions"
+            description="Missions in your workspaces will appear here."
+          />
         ) : (
-          <div
-            className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5"
-            role="list"
-            aria-label="Recent missions"
-          >
+          <ContentCardGrid ariaLabel="Recent missions" role="list">
             {missions.slice(0, 5).map((entry) => {
               const mission = entry.mission;
               const testId = `ms-lib-recent-${mission.id}`;
@@ -172,7 +162,7 @@ export function HomePage({
                 />
               );
             })}
-          </div>
+          </ContentCardGrid>
         )}
       </section>
       <section aria-labelledby="ms-lib-templates-title">
@@ -192,21 +182,13 @@ export function HomePage({
           ) : null}
         </div>
         {templates.length === 0 ? (
-          <Empty>
-            <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
-              <LibraryEmptyStateThumbnail kind="mission" />
-            </EmptyMedia>
-            <EmptyTitle role="heading" aria-level={2}>
-              No templates available
-            </EmptyTitle>
-            <EmptyDescription>Mission templates will appear here.</EmptyDescription>
-          </Empty>
+          <ContentEmptyState
+            media={<LibraryEmptyStateThumbnail kind="mission" />}
+            title="No templates available"
+            description="Mission templates will appear here."
+          />
         ) : (
-          <div
-            className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5"
-            role="list"
-            aria-label="Mission templates preview"
-          >
+          <ContentCardGrid ariaLabel="Mission templates preview" role="list">
             {templates.slice(0, 6).map((template) => {
               const testId = `ms-lib-template-${template.id}`;
               const onOpen = () => onOpenTemplate(template.id);
@@ -257,7 +239,7 @@ export function HomePage({
                 />
               );
             })}
-          </div>
+          </ContentCardGrid>
         )}
       </section>
     </ContentPageLayout>

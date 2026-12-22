@@ -1,17 +1,5 @@
-import { Field } from "skytrack-ui/field";
-import {
-  Select,
-  SelectIcon,
-  SelectItem,
-  SelectItemIndicator,
-  SelectItemText,
-  SelectList,
-  SelectPopup,
-  SelectPortal,
-  SelectPositioner,
-  SelectTrigger,
-  SelectValue,
-} from "skytrack-ui/select";
+import { AppSelect } from "@/ui/components/app-select";
+import { LabeledNumberField, LabeledTextField } from "@/ui/components/labeled-field";
 import { Switch, SwitchThumb } from "skytrack-ui/switch";
 
 export function ProfileTextField({
@@ -30,20 +18,19 @@ export function ProfileTextField({
   onEnter?: () => void;
 }) {
   return (
-    <Field.Root className="flex min-w-0 flex-col gap-1.5">
-      <Field.Label className="text-sm font-medium text-muted-foreground">{label}</Field.Label>
-      <Field.Control
-        value={value}
-        readOnly={readOnly}
-        maxLength={80}
-        onValueChange={(next) => onValueChange?.(next)}
-        onBlur={onBlur}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") onEnter?.();
-        }}
-        className="h-10 w-full min-w-0 rounded-(--radius) border border-input bg-background px-3 text-foreground shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring) read-only:cursor-default"
-      />
-    </Field.Root>
+    <LabeledTextField
+      label={label}
+      value={value}
+      readOnly={readOnly}
+      maxLength={80}
+      onValueChange={onValueChange}
+      onBlur={onBlur}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") onEnter?.();
+      }}
+      className="flex min-w-0 flex-col gap-1.5"
+      inputClassName="h-10 w-full min-w-0 rounded-(--radius) border border-input bg-background px-3 text-foreground shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring) read-only:cursor-default"
+    />
   );
 }
 
@@ -69,39 +56,21 @@ export function ProfileSelectRow<T extends string>({
   onChange: (value: T) => void;
   last?: boolean;
 }) {
-  const selectedLabel = options.find((option) => option.value === value)?.label ?? value;
   return (
     <div
       className={`flex min-h-[3.5rem] items-center justify-between gap-4 px-3.5 py-2.5 ${last ? "" : "border-b border-border"}`}
     >
       <span className="min-w-0">{label}</span>
-      <Select<T>
+      <AppSelect<T>
         value={value}
         items={options}
-        aria-label={label}
-        onValueChange={(next) => {
-          if (typeof next === "string") onChange(next);
-        }}
-      >
-        <SelectTrigger size="default" className="w-[min(12.5rem,45vw)] shrink-0 justify-between">
-          <SelectValue>{selectedLabel}</SelectValue>
-          <SelectIcon />
-        </SelectTrigger>
-        <SelectPortal>
-          <SelectPositioner side="bottom" align="end" sideOffset={4} className="z-[2147483647]">
-            <SelectPopup>
-              <SelectList>
-                {options.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    <SelectItemIndicator />
-                    <SelectItemText>{option.label}</SelectItemText>
-                  </SelectItem>
-                ))}
-              </SelectList>
-            </SelectPopup>
-          </SelectPositioner>
-        </SelectPortal>
-      </Select>
+        ariaLabel={label}
+        onValueChange={onChange}
+        triggerClassName="w-[min(12.5rem,45vw)] shrink-0 justify-between"
+        side="bottom"
+        align="end"
+        positionerClassName="z-[2147483647]"
+      />
     </div>
   );
 }
@@ -120,24 +89,20 @@ export function ProfileNumberRow({
   return (
     <div className="flex min-h-[3.5rem] items-center justify-between gap-4 border-b border-border px-3.5 py-2.5">
       <span className="min-w-0">{label}</span>
-      <div className="relative w-[min(12.5rem,45vw)] shrink-0">
-        <Field.Root className="min-w-0">
-          <Field.Label className="sr-only">{label}</Field.Label>
-          <Field.Control
-            id={`ms-profile-${label.toLowerCase().replace(/[^a-z0-9]+/gu, "-")}`}
-            type="number"
-            step="any"
-            value={String(value)}
-            onValueChange={(next) => {
-              const numeric = Number(next);
-              if (next.trim() && Number.isFinite(numeric)) onChange(numeric);
-            }}
-            className="h-10 w-full rounded-(--radius) border border-input bg-background px-3 pr-12 text-foreground shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring)"
-          />
-        </Field.Root>
-        <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted-foreground">
-          {unit}
-        </span>
+      <div className="w-[min(12.5rem,45vw)] shrink-0">
+        <LabeledNumberField
+          label={label}
+          value={value}
+          unit={unit}
+          step={1}
+          onValueChange={(next) => {
+            if (next !== null) onChange(next);
+          }}
+          className="min-w-0"
+          labelClassName="sr-only"
+          inputClassName="pr-12"
+          id={`ms-profile-${label.toLowerCase().replace(/[^a-z0-9]+/gu, "-")}`}
+        />
       </div>
     </div>
   );

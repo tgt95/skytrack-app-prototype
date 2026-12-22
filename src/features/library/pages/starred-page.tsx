@@ -1,12 +1,15 @@
 import { useMemo, useState } from "react";
 import { CaretDownIcon } from "@phosphor-icons/react";
 import { Badge } from "skytrack-ui/badge";
-import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
-import { PageHeader } from "skytrack-ui/page-header";
-import { Search } from "skytrack-ui/search";
 import { FilterButton } from "skytrack-ui/filter-button";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
-import { ContentPageLayout } from "@/ui/layout/content-page-layout";
+import {
+  ContentCardGrid,
+  ContentEmptyState,
+  ContentPageHeader,
+  ContentPageLayout,
+} from "@/ui/layout/content-page-layout";
+import { LibraryResourceToolbar } from "@/features/library/cards/library-resource-toolbar";
 import type { LibMission } from "@/features/library/database/store";
 import { WORKSPACES } from "@/features/library/workspace/workspace-data.ts";
 import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
@@ -59,64 +62,45 @@ export default function StarredPage({
   return (
     <ContentPageLayout
       titleId="ms-lib-starred-title"
-      header={
-        <PageHeader
-          className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 p-6"
-          data-testid="ms-lib-page-header-row"
-          title={
-            <span id="ms-lib-starred-title" data-testid="ms-lib-page-header-copy">
-              Starred
-            </span>
-          }
-        />
-      }
+      header={<ContentPageHeader title="Starred" titleId="ms-lib-starred-title" />}
     >
-      <div className="mb-4 flex flex-col justify-between gap-3 md:flex-row md:items-center">
-        <Search
-          className="w-full min-w-0 md:max-w-70"
-          value={query}
-          onValueChange={setQuery}
-          placeholder="Search name"
-          aria-label="Search starred missions by name"
-        />
-        <FilterButton
-          title="Filter by workspace"
-          value={workspaceFilter}
-          onValueChange={setWorkspaceFilter}
-          options={workspaceOptions}
-          className="w-full md:w-auto"
-        >
-          Workspace
-          {workspaceFilter.length > 0 ? <Badge count={workspaceFilter.length} status="processing" size="sm" /> : null}
-          <CaretDownIcon aria-hidden="true" className="size-3.5" />
-        </FilterButton>
-      </div>
+      <LibraryResourceToolbar
+        className="mb-4 flex-col justify-between md:flex-row md:items-center"
+        search={{
+          className: "w-full min-w-0 md:max-w-70",
+          value: query,
+          onValueChange: setQuery,
+          placeholder: "Search name",
+          "aria-label": "Search starred missions by name",
+        }}
+        filters={
+          <FilterButton
+            title="Filter by workspace"
+            value={workspaceFilter}
+            onValueChange={setWorkspaceFilter}
+            options={workspaceOptions}
+            className="w-full md:w-auto"
+          >
+            Workspace
+            {workspaceFilter.length > 0 ? <Badge count={workspaceFilter.length} status="processing" size="sm" /> : null}
+            <CaretDownIcon aria-hidden="true" className="size-3.5" />
+          </FilterButton>
+        }
+      />
       {missions.length === 0 ? (
-        <Empty>
-          <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
-            <LibraryEmptyStateThumbnail kind="starred-folder" />
-          </EmptyMedia>
-          <EmptyTitle data-testid="ms-lib-empty-title" role="heading" aria-level={2}>
-            No starred missions yet
-          </EmptyTitle>
-          <EmptyDescription>Star a mission to keep it close at hand.</EmptyDescription>
-        </Empty>
+        <ContentEmptyState
+          media={<LibraryEmptyStateThumbnail kind="starred-folder" />}
+          title="No starred missions yet"
+          description="Star a mission to keep it close at hand."
+        />
       ) : filteredMissions.length === 0 ? (
-        <Empty>
-          <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
-            <LibraryEmptyStateThumbnail kind="mission" />
-          </EmptyMedia>
-          <EmptyTitle role="heading" aria-level={2}>
-            No missions match these filters
-          </EmptyTitle>
-          <EmptyDescription>Clear the search or Workspace filter to see starred missions.</EmptyDescription>
-        </Empty>
+        <ContentEmptyState
+          media={<LibraryEmptyStateThumbnail kind="mission" />}
+          title="No missions match these filters"
+          description="Clear the search or Workspace filter to see starred missions."
+        />
       ) : (
-        <div
-          className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5"
-          role="list"
-          aria-label="Starred missions"
-        >
+        <ContentCardGrid ariaLabel="Starred missions" role="list">
           {filteredMissions.map((entry) => {
             const mission = entry.mission;
             const testId = `ms-lib-starred-${mission.id}`;
@@ -166,7 +150,7 @@ export default function StarredPage({
               </div>
             );
           })}
-        </div>
+        </ContentCardGrid>
       )}
     </ContentPageLayout>
   );

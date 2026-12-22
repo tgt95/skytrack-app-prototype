@@ -10,7 +10,6 @@ import {
   DialogPortal,
   DialogTitle,
 } from "skytrack-ui/dialog";
-import { PageHeader } from "skytrack-ui/page-header";
 import type { LibMission, LibProject, LibTemplate } from "@/features/library/database/store";
 import type { WorkspaceDroneProfile } from "@/features/library/database/drone-store";
 import type { LibraryResourceEditor } from "@/features/library/workspace/use-library-resource-editors";
@@ -19,7 +18,7 @@ import type {
   WorkspaceAIModelRecord,
   WorkspaceWorldRecord,
 } from "@/features/library/database/workspace-resources-store";
-import { ContentPageLayout } from "@/ui/layout/content-page-layout";
+import { ContentPageHeader, ContentPageLayout } from "@/ui/layout/content-page-layout";
 import type { WorkbenchTopBarAccount } from "@/ui/layout/workbench-chrome";
 import { TemplateAttribution } from "@/features/library/cards/template-attribution";
 import type { SharedProjectFixture } from "@/features/library/workspace/workspace-data";
@@ -290,17 +289,7 @@ export default function LibraryMainContent({
       ) : section === "logs" ? (
         <ContentPageLayout
           titleId="ms-lib-logs-title"
-          header={
-            <PageHeader
-              className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 p-6"
-              data-testid="ms-lib-page-header-row"
-              title={
-                <span id="ms-lib-logs-title" data-testid="ms-lib-page-header-copy">
-                  Log analysis
-                </span>
-              }
-            />
-          }
+          header={<ContentPageHeader title="Log analysis" titleId="ms-lib-logs-title" />}
         >
           <LogAnalysisPageContent />
         </ContentPageLayout>
@@ -308,17 +297,7 @@ export default function LibraryMainContent({
         <ContentPageLayout
           titleId="ms-lib-placeholder-title"
           sectionClassName="ms-placeholder max-w-130 border border-border rounded-(--radius) bg-card py-5 px-5.5 flex flex-col gap-2"
-          header={
-            <PageHeader
-              className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 p-6"
-              data-testid="ms-lib-page-header-row"
-              title={
-                <span id="ms-lib-placeholder-title" data-testid="ms-lib-page-header-copy">
-                  {section}
-                </span>
-              }
-            />
-          }
+          header={<ContentPageHeader title={section} titleId="ms-lib-placeholder-title" />}
         >
           <p className="ms-hint m-0 text-xs text-muted-foreground leading-[1.5]">
             No {section.toLowerCase()} available.

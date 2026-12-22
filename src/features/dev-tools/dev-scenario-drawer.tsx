@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { DownloadSimpleIcon, MagnifyingGlassIcon, TrashIcon, XIcon } from "@phosphor-icons/react";
+import { DownloadSimpleIcon, TrashIcon, XIcon } from "@phosphor-icons/react";
 import {
   AlertDialog,
   AlertDialogBackdrop,
@@ -13,7 +13,7 @@ import {
 } from "skytrack-ui/alert-dialog";
 import { Button } from "skytrack-ui/button";
 import { DrawerClose, DrawerContent, DrawerDescription, DrawerTitle } from "skytrack-ui/drawer";
-import { Input } from "skytrack-ui/input";
+import { Search } from "skytrack-ui/search";
 import { Switch, SwitchThumb } from "skytrack-ui/switch";
 import type { StudioMission } from "@/domain/mission-model";
 import {
@@ -181,13 +181,7 @@ export default function DevScenarioDrawer({ mission }: { mission: StudioMission 
 
       <label className="block flex-none">
         <span className="sr-only">Search scenarios</span>
-        <Input
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.currentTarget.value)}
-          placeholder="Search scenarios"
-          startAdornment={<MagnifyingGlassIcon aria-hidden="true" />}
-        />
+        <Search value={query} onValueChange={setQuery} placeholder="Search scenarios" aria-label="Search scenarios" />
       </label>
 
       <div className="text-muted-foreground flex-none text-sm" aria-live="polite">

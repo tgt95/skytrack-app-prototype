@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { CheckIcon, DownloadSimpleIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import { Progress, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue } from "skytrack-ui/progress";
-import { Spinner } from "@/ui/components/spinner";
+import { Spinner } from "skytrack-ui/spinner";
 import type { DevScenarioActionProps } from "@/features/dev-tools/types";
 import { DEV_SCENARIO_IDS, useDevScenarioControls } from "@/shared/dev-scenario-state";
 import skyTrackLogoFull from "@/assets/skytrack-logo-full.svg?raw";

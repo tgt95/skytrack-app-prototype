@@ -14,19 +14,8 @@ import {
   DialogTitle,
 } from "skytrack-ui/dialog";
 import { FieldControl, FieldDescription, FieldError, FieldLabel, FieldRoot } from "skytrack-ui/field";
-import {
-  Select,
-  SelectIcon,
-  SelectItem,
-  SelectItemIndicator,
-  SelectItemText,
-  SelectList,
-  SelectPopup,
-  SelectPortal,
-  SelectPositioner,
-  SelectTrigger,
-  SelectValue,
-} from "skytrack-ui/select";
+import { AppSelect } from "@/ui/components/app-select";
+import { FormSection } from "@/ui/components/form-section";
 import type {
   ResourceStatus,
   WorkspaceWorldRecord,
@@ -83,33 +72,14 @@ function StatusField({ value, onChange }: { value: ResourceStatus; onChange: (va
   return (
     <FieldRoot className="ms-field flex flex-col gap-1">
       <FieldLabel>Status</FieldLabel>
-      <Select<ResourceStatus>
+      <AppSelect<ResourceStatus>
         items={RESOURCE_STATUSES.map((status) => ({
           value: status,
           label: status,
         }))}
         value={value}
-        onValueChange={(next: unknown) => onChange(String(next) as ResourceStatus)}
-      >
-        <SelectTrigger>
-          <SelectValue />
-          <SelectIcon />
-        </SelectTrigger>
-        <SelectPortal>
-          <SelectPositioner side="bottom" align="start" sideOffset={4}>
-            <SelectPopup>
-              <SelectList>
-                {RESOURCE_STATUSES.map((status) => (
-                  <SelectItem key={status} value={status}>
-                    <SelectItemIndicator />
-                    <SelectItemText>{status}</SelectItemText>
-                  </SelectItem>
-                ))}
-              </SelectList>
-            </SelectPopup>
-          </SelectPositioner>
-        </SelectPortal>
-      </Select>
+        onValueChange={onChange}
+      />
     </FieldRoot>
   );
 }
@@ -209,182 +179,159 @@ export function WorldProfileDialog({
             </DialogDescription>
           </DialogHeader>
           <div className="ms-drone-dialog-body flex flex-col gap-6 min-h-0 overflow-auto [@media_(max-width:_45rem)]:pt-1 [@media_(max-width:_45rem)]:px-3.5 [@media_(max-width:_45rem)]:pb-2 flex-1">
-            <section className="ms-drone-form-section flex flex-col gap-3">
-              <div className="ms-drone-section-heading flex flex-col gap-0.75">
-                <h2 className="heading m-0 text-sm font-semibold">World details</h2>
-                <p className="m-0 text-muted-foreground text-xs leading-[1.5]">
-                  Add the source mission and reconstruction reference for this World.
-                </p>
-              </div>
-              <div className="ms-drone-form-grid grid grid-cols-2 gap-3 [@media_(max-width:_45rem)]:grid-cols-[minmax(0,1fr)]">
-                <TextField
-                  label="World name"
-                  value={draft.name}
-                  onChange={(name) => {
-                    patch({ name });
-                    setNameError("");
-                  }}
-                  placeholder="e.g. East campus reconstruction"
-                  required
-                  error={nameError}
+            <FormSection
+              title="World details"
+              titleId="ms-world-details-title"
+              description="Add the source mission and reconstruction reference for this World."
+            >
+              <TextField
+                label="World name"
+                value={draft.name}
+                onChange={(name) => {
+                  patch({ name });
+                  setNameError("");
+                }}
+                placeholder="e.g. East campus reconstruction"
+                required
+                error={nameError}
+              />
+              <TextField
+                label="Location"
+                value={draft.location}
+                onChange={(location) => patch({ location })}
+                placeholder="Optional location"
+              />
+              <StatusField value={draft.status} onChange={(status) => patch({ status })} />
+              <FieldRoot className="ms-field flex flex-col gap-1">
+                <FieldLabel>Source</FieldLabel>
+                <AppSelect<WorldSourceType>
+                  items={WORLD_SOURCE_TYPES}
+                  value={draft.sourceType}
+                  onValueChange={(sourceType) =>
+                    patch({
+                      sourceType,
+                      sourceMissionId: "",
+                      sourceMissionLabel: "",
+                      sourceFlightReference: "",
+                    })
+                  }
                 />
-                <TextField
-                  label="Location"
-                  value={draft.location}
-                  onChange={(location) => patch({ location })}
-                  placeholder="Optional location"
+              </FieldRoot>
+              {draft.sourceType === "mission" ? (
+                <SourceMissionField
+                  missions={sourceMissions}
+                  value={draft.sourceMissionId}
+                  onChange={(sourceMissionId, sourceMissionLabel) => patch({ sourceMissionId, sourceMissionLabel })}
                 />
-                <StatusField value={draft.status} onChange={(status) => patch({ status })} />
-                <FieldRoot className="ms-field flex flex-col gap-1">
-                  <FieldLabel>Source</FieldLabel>
-                  <Select<WorldSourceType>
-                    items={WORLD_SOURCE_TYPES}
-                    value={draft.sourceType}
-                    onValueChange={(next: unknown) =>
+              ) : null}
+              {draft.sourceType === "flight-reference" ? (
+                <TextField
+                  label="Flight reference"
+                  value={draft.sourceFlightReference}
+                  onChange={(sourceFlightReference) => patch({ sourceFlightReference })}
+                  placeholder="User-entered flight or mission reference"
+                />
+              ) : null}
+              <TextField
+                label="3D reconstruction reference"
+                value={draft.reconstructionReference}
+                onChange={(reconstructionReference) => patch({ reconstructionReference })}
+                placeholder="URL or storage path; reference only"
+              />
+              <FieldRoot
+                className="ms-field flex flex-col gap-1 ms-drone-form-wide col-span-full [@media_(max-width:_45rem)]:col-auto"
+                invalid={Boolean(fileError)}
+              >
+                <FieldLabel id="ms-world-glb-file-label">
+                  {mode === "create" ? (
+                    <>
+                      World file <RequiredMarker />
+                    </>
+                  ) : (
+                    "World file"
+                  )}
+                </FieldLabel>
+                {mode === "edit" && draft.glbFileName ? (
+                  <FieldDescription>
+                    Current file: {draft.glbFileName}
+                    {draft.glbFileSize ? ` · ${formatMegabytes(draft.glbFileSize, 1000)}` : ""}
+                  </FieldDescription>
+                ) : null}
+                <Dropzone
+                  className="w-full min-h-28 p-2"
+                  accept=".glb,model/gltf-binary"
+                  multiple={false}
+                  disabled={submitting}
+                  aria-labelledby="ms-world-glb-file-label"
+                  data-testid="ms-world-glb-file-dropzone"
+                  buttonLabel={
+                    worldFile
+                      ? "Choose another GLB"
+                      : mode === "edit" && draft.glbFileName
+                        ? "Replace GLB file"
+                        : "Choose GLB file"
+                  }
+                  hint="Choose a .glb model or drop it here."
+                  onFilesSelected={(files) => {
+                    const file = files[0];
+                    if (!file) return;
+                    if (!file.name.toLowerCase().endsWith(".glb")) {
+                      setWorldFile(null);
+                      setFileError("Choose a .glb file.");
+                      return;
+                    }
+                    setWorldFile(file);
+                    setFileError("");
+                    if (mode === "create" && !draft.name.trim()) {
                       patch({
-                        sourceType: String(next) as WorldSourceType,
-                        sourceMissionId: "",
-                        sourceMissionLabel: "",
-                        sourceFlightReference: "",
-                      })
+                        name: file.name.replace(/\.glb$/iu, "").trim(),
+                      });
+                      setNameError("");
                     }
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                      <SelectIcon />
-                    </SelectTrigger>
-                    <SelectPortal>
-                      <SelectPositioner side="bottom" align="start" sideOffset={4}>
-                        <SelectPopup>
-                          <SelectList>
-                            {WORLD_SOURCE_TYPES.map((source) => (
-                              <SelectItem key={source.value} value={source.value}>
-                                <SelectItemIndicator />
-                                <SelectItemText>{source.label}</SelectItemText>
-                              </SelectItem>
-                            ))}
-                          </SelectList>
-                        </SelectPopup>
-                      </SelectPositioner>
-                    </SelectPortal>
-                  </Select>
-                </FieldRoot>
-                {draft.sourceType === "mission" ? (
-                  <SourceMissionField
-                    missions={sourceMissions}
-                    value={draft.sourceMissionId}
-                    onChange={(sourceMissionId, sourceMissionLabel) => patch({ sourceMissionId, sourceMissionLabel })}
-                  />
-                ) : null}
-                {draft.sourceType === "flight-reference" ? (
-                  <TextField
-                    label="Flight reference"
-                    value={draft.sourceFlightReference}
-                    onChange={(sourceFlightReference) => patch({ sourceFlightReference })}
-                    placeholder="User-entered flight or mission reference"
-                  />
-                ) : null}
-                <TextField
-                  label="3D reconstruction reference"
-                  value={draft.reconstructionReference}
-                  onChange={(reconstructionReference) => patch({ reconstructionReference })}
-                  placeholder="URL or storage path; reference only"
+                  }}
                 />
-                <FieldRoot
-                  className="ms-field flex flex-col gap-1 ms-drone-form-wide col-span-full [@media_(max-width:_45rem)]:col-auto"
-                  invalid={Boolean(fileError)}
-                >
-                  <FieldLabel id="ms-world-glb-file-label">
-                    {mode === "create" ? (
-                      <>
-                        World file <RequiredMarker />
-                      </>
-                    ) : (
-                      "World file"
-                    )}
-                  </FieldLabel>
-                  {mode === "edit" && draft.glbFileName ? (
-                    <FieldDescription>
-                      Current file: {draft.glbFileName}
-                      {draft.glbFileSize ? ` · ${formatMegabytes(draft.glbFileSize, 1000)}` : ""}
-                    </FieldDescription>
-                  ) : null}
-                  <Dropzone
-                    className="w-full min-h-28 p-2"
-                    accept=".glb,model/gltf-binary"
-                    multiple={false}
-                    disabled={submitting}
-                    aria-labelledby="ms-world-glb-file-label"
-                    data-testid="ms-world-glb-file-dropzone"
-                    buttonLabel={
-                      worldFile
-                        ? "Choose another GLB"
-                        : mode === "edit" && draft.glbFileName
-                          ? "Replace GLB file"
-                          : "Choose GLB file"
-                    }
-                    hint="Choose a .glb model or drop it here."
-                    onFilesSelected={(files) => {
-                      const file = files[0];
-                      if (!file) return;
-                      if (!file.name.toLowerCase().endsWith(".glb")) {
+                {worldFile ? (
+                  <FieldDescription>
+                    Selected: {worldFile.name}
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={submitting}
+                      onClick={() => {
                         setWorldFile(null);
-                        setFileError("Choose a .glb file.");
-                        return;
-                      }
-                      setWorldFile(file);
-                      setFileError("");
-                      if (mode === "create" && !draft.name.trim()) {
-                        patch({
-                          name: file.name.replace(/\.glb$/iu, "").trim(),
-                        });
-                        setNameError("");
-                      }
-                    }}
-                  />
-                  {worldFile ? (
-                    <FieldDescription>
-                      Selected: {worldFile.name}
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        disabled={submitting}
-                        onClick={() => {
-                          setWorldFile(null);
-                          setFileError("");
-                        }}
-                      >
-                        Remove file
-                      </Button>
-                    </FieldDescription>
-                  ) : null}
-                  {mode === "edit" && worldFile ? (
-                    <FieldDescription
-                      role="alert"
-                      className="text-(--warning)"
-                      data-testid="ms-world-glb-replacement-warning"
+                        setFileError("");
+                      }}
                     >
-                      {draft.glbFileName
-                        ? `Saving will replace ${draft.glbFileName} with ${worldFile.name}.`
-                        : `Saving will add ${worldFile.name} to this World.`}
-                    </FieldDescription>
-                  ) : null}
-                  {fileError ? <FieldError match={true}>{fileError}</FieldError> : null}
-                </FieldRoot>
-                <div className="ms-resource-note m-0 text-muted-foreground text-xs leading-[1.5] col-span-full py-2.5 px-3 border border-border rounded-(--radius) bg-muted ms-drone-form-wide col-span-full [@media_(max-width:_45rem)]:col-auto">
-                  {mode === "create"
-                    ? "The GLB file is stored in this browser. Source and reconstruction references remain text only."
-                    : "Source and reconstruction references are saved as text only. The GLB file is stored in this browser."}
-                </div>
-                <TextField
-                  label="Note"
-                  value={draft.note}
-                  onChange={(note) => patch({ note })}
-                  placeholder="Optional note"
-                />
+                      Remove file
+                    </Button>
+                  </FieldDescription>
+                ) : null}
+                {mode === "edit" && worldFile ? (
+                  <FieldDescription
+                    role="alert"
+                    className="text-(--warning)"
+                    data-testid="ms-world-glb-replacement-warning"
+                  >
+                    {draft.glbFileName
+                      ? `Saving will replace ${draft.glbFileName} with ${worldFile.name}.`
+                      : `Saving will add ${worldFile.name} to this World.`}
+                  </FieldDescription>
+                ) : null}
+                {fileError ? <FieldError match={true}>{fileError}</FieldError> : null}
+              </FieldRoot>
+              <div className="ms-resource-note m-0 text-muted-foreground text-xs leading-[1.5] col-span-full py-2.5 px-3 border border-border rounded-(--radius) bg-muted ms-drone-form-wide col-span-full [@media_(max-width:_45rem)]:col-auto">
+                {mode === "create"
+                  ? "The GLB file is stored in this browser. Source and reconstruction references remain text only."
+                  : "Source and reconstruction references are saved as text only. The GLB file is stored in this browser."}
               </div>
-            </section>
+              <TextField
+                label="Note"
+                value={draft.note}
+                onChange={(note) => patch({ note })}
+                placeholder="Optional note"
+              />
+            </FormSection>
             {error ? (
               <p
                 className=" m-0 text-muted-foreground text-xs leading-[1.5] text-(--destructive)"

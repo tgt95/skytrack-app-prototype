@@ -11,20 +11,8 @@ import { useState, type DragEvent } from "react";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
 import { FieldLabel, FieldRoot } from "skytrack-ui/field";
+import { AppSelect } from "@/ui/components/app-select";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
-import {
-  Select,
-  SelectIcon,
-  SelectItem,
-  SelectItemIndicator,
-  SelectItemText,
-  SelectList,
-  SelectPopup,
-  SelectPortal,
-  SelectPositioner,
-  SelectTrigger,
-  SelectValue,
-} from "skytrack-ui/select";
 import { NumberField, NumberFieldInput } from "skytrack-ui/number-field";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "skytrack-ui/collapsible";
 import type { AIWorkflowDroneAction, MissionAIWorkflow, StudioMission } from "@/domain/mission-model";
@@ -221,65 +209,30 @@ export function AIWorkflowCard({
                 key={action.id}
                 className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2 not-last:pb-3"
               >
-                <Select
+                <AppSelect<"camera-trigger" | "spray">
                   items={[...ACTION_TYPES]}
                   value={action.kind}
-                  onValueChange={(value: unknown) => {
+                  onValueChange={(value) => {
                     if (value !== "camera-trigger" && value !== "spray") return;
                     replaceAction(action.id, {
                       kind: value,
                       mode: value === "spray" ? "start" : "snapshot",
                     });
                   }}
-                >
-                  <SelectTrigger aria-label="Drone action type" className="w-full min-w-0">
-                    <SelectValue />
-                    <SelectIcon />
-                  </SelectTrigger>
-                  <SelectPortal>
-                    <SelectPositioner side="bottom" align="start" sideOffset={4}>
-                      <SelectPopup>
-                        <SelectList>
-                          {ACTION_TYPES.map((item) => (
-                            <SelectItem key={item.value} value={item.value}>
-                              <SelectItemIndicator />
-                              <SelectItemText>{item.label}</SelectItemText>
-                            </SelectItem>
-                          ))}
-                        </SelectList>
-                      </SelectPopup>
-                    </SelectPositioner>
-                  </SelectPortal>
-                </Select>
-                <Select
+                  ariaLabel="Drone action type"
+                  triggerClassName="w-full min-w-0"
+                />
+                <AppSelect<AIWorkflowDroneAction["mode"]>
                   items={[...options]}
                   value={action.mode}
-                  onValueChange={(value: unknown) => {
-                    if (options.some((option) => option.value === value))
-                      replaceAction(action.id, {
-                        mode: value as AIWorkflowDroneAction["mode"],
-                      });
+                  onValueChange={(mode) => {
+                    if (options.some((option) => option.value === mode)) {
+                      replaceAction(action.id, { mode });
+                    }
                   }}
-                >
-                  <SelectTrigger aria-label="Drone action mode" className="w-full min-w-0">
-                    <SelectValue />
-                    <SelectIcon />
-                  </SelectTrigger>
-                  <SelectPortal>
-                    <SelectPositioner side="bottom" align="start" sideOffset={4}>
-                      <SelectPopup>
-                        <SelectList>
-                          {options.map((item) => (
-                            <SelectItem key={item.value} value={item.value}>
-                              <SelectItemIndicator />
-                              <SelectItemText>{item.label}</SelectItemText>
-                            </SelectItem>
-                          ))}
-                        </SelectList>
-                      </SelectPopup>
-                    </SelectPositioner>
-                  </SelectPortal>
-                </Select>
+                  ariaLabel="Drone action mode"
+                  triggerClassName="w-full min-w-0"
+                />
                 <Button
                   size="icon-sm"
                   variant="ghost"
@@ -431,32 +384,15 @@ export function AIWorkflowCard({
               <div className="mt-3 grid grid-cols-[minmax(0,1fr)_7rem] gap-3">
                 <FieldRoot name={`object-class-${workflow.id}`}>
                   <FieldLabel>What to detect</FieldLabel>
-                  <Select
+                  <AppSelect<string>
                     items={detectionTargets}
                     value={workflow.objectClass}
-                    onValueChange={(value: unknown) => {
-                      if (typeof value === "string") update({ objectClass: value });
-                    }}
-                  >
-                    <SelectTrigger size="default" aria-label="What to detect" className="w-full">
-                      <SelectValue placeholder="Choose object to detect" />
-                      <SelectIcon />
-                    </SelectTrigger>
-                    <SelectPortal>
-                      <SelectPositioner side="bottom" align="start" sideOffset={4}>
-                        <SelectPopup>
-                          <SelectList>
-                            {detectionTargets.map((target) => (
-                              <SelectItem key={target.value} value={target.value}>
-                                <SelectItemIndicator />
-                                <SelectItemText>{target.label}</SelectItemText>
-                              </SelectItem>
-                            ))}
-                          </SelectList>
-                        </SelectPopup>
-                      </SelectPositioner>
-                    </SelectPortal>
-                  </Select>
+                    onValueChange={(value) => update({ objectClass: value })}
+                    ariaLabel="What to detect"
+                    placeholder="Choose object to detect"
+                    triggerClassName="w-full"
+                    align="start"
+                  />
                 </FieldRoot>
                 <FieldRoot name={`confidence-score-${workflow.id}`}>
                   <FieldLabel>Confidence score</FieldLabel>

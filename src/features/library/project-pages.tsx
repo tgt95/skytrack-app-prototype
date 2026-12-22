@@ -1,11 +1,14 @@
 import { FolderOpenIcon, DotsThreeVerticalIcon, PlusIcon } from "@phosphor-icons/react";
-import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
 import { Button } from "skytrack-ui/button";
-import { PageHeader } from "skytrack-ui/page-header";
 import { Menu, MenuItem, MenuPopup, MenuPortal, MenuPositioner, MenuTrigger } from "skytrack-ui/menu";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
-import { ContentPageLayout } from "@/ui/layout/content-page-layout";
+import {
+  ContentCardGrid,
+  ContentEmptyState,
+  ContentPageHeader,
+  ContentPageLayout,
+} from "@/ui/layout/content-page-layout";
 import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
 import {
   getMissionCardActions,
@@ -34,19 +37,11 @@ export function ProjectsPage({
     <ContentPageLayout
       titleId="ms-lib-projects-title"
       header={
-        <PageHeader
-          className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 p-6"
-          data-testid="ms-lib-page-header-row"
-          title={
-            <span id="ms-lib-projects-title" data-testid="ms-lib-page-header-copy">
-              Projects
-            </span>
-          }
-          toolbar={
-            <div
-              className="inline-flex items-center justify-end gap-2 shrink-0"
-              data-testid="ms-lib-page-header-actions"
-            >
+        <ContentPageHeader
+          title="Projects"
+          titleId="ms-lib-projects-title"
+          actions={
+            <div className="inline-flex items-center justify-end gap-2 shrink-0">
               <Button size="default" variant="default" onClick={onCreateProject}>
                 <PlusIcon aria-hidden="true" /> New Project
               </Button>
@@ -56,20 +51,15 @@ export function ProjectsPage({
       }
     >
       {projects.length === 0 ? (
-        <Empty className="min-h-[60vh]" aria-label={`${workspaceName} Projects`}>
-          <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
-            <LibraryEmptyStateThumbnail kind="projects-folder" />
-          </EmptyMedia>
-          <EmptyTitle role="heading" aria-level={2}>
-            No projects yet
-          </EmptyTitle>
-          <EmptyDescription>Create a project to manage your missions.</EmptyDescription>
-        </Empty>
+        <ContentEmptyState
+          className="min-h-[60vh]"
+          ariaLabel={`${workspaceName} Projects`}
+          media={<LibraryEmptyStateThumbnail kind="projects-folder" />}
+          title="No projects yet"
+          description="Create a project to manage your missions."
+        />
       ) : (
-        <div
-          className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5"
-          aria-label={`${workspaceName} Projects`}
-        >
+        <ContentCardGrid ariaLabel={`${workspaceName} Projects`}>
           {projects.map((project) => (
             <LibraryCardFrame
               key={project.id}
@@ -107,7 +97,7 @@ export function ProjectsPage({
               }
             />
           ))}
-        </div>
+        </ContentCardGrid>
       )}
     </ContentPageLayout>
   );
@@ -134,19 +124,11 @@ export function ProjectDetailPage({
     <ContentPageLayout
       titleId="ms-lib-project-title"
       header={
-        <PageHeader
-          className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 p-6"
-          data-testid="ms-lib-page-header-row"
-          title={
-            <span id="ms-lib-project-title" data-testid="ms-lib-page-header-copy">
-              {project.name}
-            </span>
-          }
-          toolbar={
-            <div
-              className="inline-flex items-center justify-end gap-2 shrink-0"
-              data-testid="ms-lib-page-header-actions"
-            >
+        <ContentPageHeader
+          title={project.name}
+          titleId="ms-lib-project-title"
+          actions={
+            <div className="inline-flex items-center justify-end gap-2 shrink-0">
               <span className="inline-flex items-center gap-2 flex-[0_0_auto]">
                 <Button data-testid="ms-lib-new-mission" onClick={() => onCreateMission(project.id)}>
                   <PlusIcon aria-hidden="true" /> New Mission
@@ -176,21 +158,19 @@ export function ProjectDetailPage({
       }
     >
       {project.missions.length === 0 ? (
-        <Empty>
-          <EmptyMedia icon={FolderOpenIcon} />
-          <EmptyTitle aria-label="Create mission" role="heading" aria-level={2}>
-            No data yet
-          </EmptyTitle>
-          <EmptyDescription>All missions will appear here.</EmptyDescription>
-          <Button onClick={() => onCreateMission(project.id)}>
-            <PlusIcon aria-hidden="true" /> New Mission
-          </Button>
-        </Empty>
+        <ContentEmptyState
+          media={<FolderOpenIcon />}
+          title="No data yet"
+          titleAriaLabel="Create mission"
+          description="All missions will appear here."
+          action={
+            <Button onClick={() => onCreateMission(project.id)}>
+              <PlusIcon aria-hidden="true" /> New Mission
+            </Button>
+          }
+        />
       ) : (
-        <div
-          className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5"
-          aria-label="Missions in this project"
-        >
+        <ContentCardGrid ariaLabel="Missions in this project">
           {project.missions.map((mission) => {
             const onOpen = () => cardHandlers.openMission(project.id, project.name, mission.id);
             const testId = `ms-lib-mission-${project.id}-${mission.id}`;
@@ -232,7 +212,7 @@ export function ProjectDetailPage({
               />
             );
           })}
-        </div>
+        </ContentCardGrid>
       )}
     </ContentPageLayout>
   );

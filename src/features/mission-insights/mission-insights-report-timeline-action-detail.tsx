@@ -2,7 +2,7 @@ import { ArrowSquareOutIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { Alert, AlertDescription, AlertTitle } from "skytrack-ui/alert";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
-import { DataTable, type DataTableColumnDef } from "skytrack-ui/data-table";
+import { StaticDataTable, type DataTableColumnDef } from "@/ui/components/static-data-table";
 import { Separator } from "skytrack-ui/separator";
 import {
   asRecord,
@@ -162,16 +162,15 @@ function ActionFileTable({ artifacts, invocations }: { artifacts: JsonRecord[]; 
     },
   ];
   return (
-    <DataTable
+    <StaticDataTable
       columns={columns}
       data={rows}
       getRowId={(row) => row.id}
-      pageSize={Math.max(rows.length, 1)}
       emptyMessage="No produced files are recorded for this action."
-      renderSearch={() => null}
-      renderColumnVisibility={() => null}
-      renderPagination={() => null}
-      className="min-w-0 [&>div:first-child>table]:!w-full [&>div:first-child>table]:table-fixed [&>div:first-child>table_th]:!whitespace-normal [&>div:first-child>table_td]:!whitespace-normal [&>div:first-child>table_th:nth-child(1)]:w-[36%] [&>div:first-child>table_th:nth-child(2)]:w-[40%] [&>div:first-child>table_th:nth-child(3)]:w-[24%]"
+      fixedLayout
+      wrapCells
+      columnWidths={["36%", "40%", "24%"]}
+      className="min-w-0"
     />
   );
 }
@@ -535,15 +534,14 @@ export function TimelineActionDetail({
               </div>
             </header>
             {otherFiles.length ? (
-              <DataTable
+              <StaticDataTable
                 columns={otherFileColumns}
                 data={otherFileRows}
                 getRowId={(row) => row.id}
-                pageSize={Math.max(otherFileRows.length, 1)}
-                renderSearch={() => null}
-                renderColumnVisibility={() => null}
-                renderPagination={() => null}
-                className="min-w-0 [&>div:first-child>table]:!w-full [&>div:first-child>table]:table-fixed [&>div:first-child>table_th]:!whitespace-normal [&>div:first-child>table_td]:!whitespace-normal [&>div:first-child>table_th:nth-child(1)]:w-[34%] [&>div:first-child>table_th:nth-child(2)]:w-[24%] [&>div:first-child>table_th:nth-child(3)]:w-[10%] [&>div:first-child>table_th:nth-child(4)]:w-[32%]"
+                fixedLayout
+                wrapCells
+                columnWidths={["34%", "24%", "10%", "32%"]}
+                className="min-w-0"
               />
             ) : null}
             {detectionFiles.length ? (

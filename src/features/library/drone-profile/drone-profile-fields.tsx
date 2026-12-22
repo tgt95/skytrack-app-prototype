@@ -1,17 +1,6 @@
-import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
-import {
-  Select,
-  SelectItem,
-  SelectItemIndicator,
-  SelectItemText,
-  SelectIcon,
-  SelectList,
-  SelectPopup,
-  SelectPortal,
-  SelectPositioner,
-  SelectTrigger,
-  SelectValue,
-} from "skytrack-ui/select";
+import { AppSelect } from "@/ui/components/app-select";
+import { FieldLabel, FieldRoot } from "skytrack-ui/field";
+import { LabeledNumberField, LabeledTextField } from "@/ui/components/labeled-field";
 
 export function optionalNumber(value: string): number | null {
   if (value.trim() === "") return null;
@@ -35,16 +24,14 @@ export function TextField({
   type?: string;
 }) {
   return (
-    <FieldRoot orientation="vertical" className="ms-field flex flex-col gap-1">
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <FieldControl
-        id={id}
-        type={type}
-        value={value}
-        onValueChange={(next: unknown) => onChange(String(next))}
-        placeholder={placeholder}
-      />
-    </FieldRoot>
+    <LabeledTextField
+      id={id}
+      label={label}
+      value={value}
+      placeholder={placeholder}
+      type={type}
+      onValueChange={onChange}
+    />
   );
 }
 
@@ -64,33 +51,12 @@ export function SelectField<T extends string>({
   return (
     <FieldRoot orientation="vertical" className="ms-field flex flex-col gap-1">
       <FieldLabel>{label}</FieldLabel>
-      <Select<T>
-        items={options.map((option) => ({
-          value: option,
-          label: formatOption(option),
-        }))}
+      <AppSelect<T>
+        items={options.map((option) => ({ value: option, label: formatOption(option) }))}
         value={value}
-        onValueChange={(next: unknown) => onChange(String(next) as T)}
-      >
-        <SelectTrigger>
-          <SelectValue />
-          <SelectIcon />
-        </SelectTrigger>
-        <SelectPortal>
-          <SelectPositioner side="bottom" align="start" sideOffset={4}>
-            <SelectPopup>
-              <SelectList>
-                {options.map((option) => (
-                  <SelectItem key={option} value={option}>
-                    <SelectItemIndicator />
-                    <SelectItemText>{formatOption(option)}</SelectItemText>
-                  </SelectItem>
-                ))}
-              </SelectList>
-            </SelectPopup>
-          </SelectPositioner>
-        </SelectPortal>
-      </Select>
+        onValueChange={onChange}
+        ariaLabel={label}
+      />
     </FieldRoot>
   );
 }
@@ -107,16 +73,13 @@ export function NumberField({
   onChange: (value: number | null) => void;
 }) {
   return (
-    <FieldRoot className="ms-field flex flex-col gap-1">
-      <FieldLabel>{label}</FieldLabel>
-      <FieldControl
-        type="number"
-        min={0}
-        step="any"
-        value={value === null ? "" : String(value)}
-        onValueChange={(next: unknown) => onChange(optionalNumber(String(next)))}
-        placeholder={`Not specified (${unit})`}
-      />
-    </FieldRoot>
+    <LabeledNumberField
+      label={label}
+      value={value}
+      min={0}
+      step={0.000001}
+      placeholder={`Not specified (${unit})`}
+      onValueChange={(next) => onChange(next === null ? null : optionalNumber(String(next)))}
+    />
   );
 }

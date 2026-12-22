@@ -2,10 +2,13 @@ import { useMemo, useState } from "react";
 import { CaretDownIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import { Badge } from "skytrack-ui/badge";
-import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "skytrack-ui/empty";
 import { FilterButton } from "skytrack-ui/filter-button";
-import { PageHeader } from "skytrack-ui/page-header";
-import { ContentPageLayout } from "@/ui/layout/content-page-layout";
+import {
+  ContentCardGrid,
+  ContentEmptyState,
+  ContentPageHeader,
+  ContentPageLayout,
+} from "@/ui/layout/content-page-layout";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
 import type { LibraryCardActionHandlers } from "@/features/library/cards/library-card-actions";
@@ -83,17 +86,7 @@ export default function RecentPage({
   return (
     <ContentPageLayout
       titleId="ms-lib-recent-page-title"
-      header={
-        <PageHeader
-          className="sticky top-0 z-20 ms-lib-page-header flex flex-col gap-2 p-6"
-          data-testid="ms-lib-page-header-row"
-          title={
-            <span id="ms-lib-recent-page-title" data-testid="ms-lib-page-header-copy">
-              Recent
-            </span>
-          }
-        />
-      }
+      header={<ContentPageHeader title="Recent" titleId="ms-lib-recent-page-title" />}
     >
       <div className="mb-4 flex flex-wrap items-center justify-end gap-2" data-testid="ms-lib-recent-filters">
         <FilterButton
@@ -129,49 +122,40 @@ export default function RecentPage({
         )}
       </div>
       {missions.length === 0 ? (
-        <Empty>
-          <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
-            <LibraryEmptyStateThumbnail kind="mission" />
-          </EmptyMedia>
-          <EmptyTitle data-testid="ms-lib-empty-title" role="heading" aria-level={2}>
-            No recent missions
-          </EmptyTitle>
-          <EmptyDescription>Missions in your workspaces will appear here.</EmptyDescription>
-        </Empty>
+        <ContentEmptyState
+          media={<LibraryEmptyStateThumbnail kind="mission" />}
+          title="No recent missions"
+          description="Missions in your workspaces will appear here."
+        />
       ) : visibleMissions.length === 0 ? (
-        <Empty>
-          <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">
-            <LibraryEmptyStateThumbnail kind="mission" />
-          </EmptyMedia>
-          <EmptyTitle role="heading" aria-level={2}>
-            No missions match these filters
-          </EmptyTitle>
-          <EmptyDescription>
-            {noFilterResultsScenario
+        <ContentEmptyState
+          media={<LibraryEmptyStateThumbnail kind="mission" />}
+          title="No missions match these filters"
+          description={
+            noFilterResultsScenario
               ? "No recent missions match the selected workspace or user filters."
-              : "Clear filters to see all recent missions."}
-          </EmptyDescription>
-          {!noFilterResultsScenario ? (
-            <Button
-              variant="outline"
-              onClick={() => {
-                setWorkspaceFilter([]);
-                setUserFilter([]);
-              }}
-            >
-              Clear filters
-            </Button>
-          ) : null}
-        </Empty>
+              : "Clear filters to see all recent missions."
+          }
+          action={
+            !noFilterResultsScenario ? (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setWorkspaceFilter([]);
+                  setUserFilter([]);
+                }}
+              >
+                Clear filters
+              </Button>
+            ) : null
+          }
+        />
       ) : (
         <>
           <div className="sr-only" role="status" aria-live="polite">
             Showing {visibleMissions.length} of {missions.length} recent missions
           </div>
-          <div
-            className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5"
-            aria-label="Recent missions"
-          >
+          <ContentCardGrid ariaLabel="Recent missions">
             {visibleMissions.map((entry) => {
               const mission = entry.mission;
               const testId = `ms-lib-recent-page-${mission.id}`;
@@ -220,7 +204,7 @@ export default function RecentPage({
                 />
               );
             })}
-          </div>
+          </ContentCardGrid>
         </>
       )}
     </ContentPageLayout>

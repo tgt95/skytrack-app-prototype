@@ -1,6 +1,7 @@
 // Dormant: no importer as of 2026-12-12; kept for prototype parity. Reconnect or remove in T-633 Phase 3.
 import { PlusIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
+import { FormSection } from "@/ui/components/form-section";
 import type { DroneHardwareComponent, DroneHardwareSpecification } from "@/features/library/database/drone-store";
 import { DroneComponentRow } from "./drone-component-row";
 
@@ -26,23 +27,17 @@ export function DroneHardwareSection({
   onRemoveSpecification: (componentId: string, specificationId: string) => void;
 }) {
   return (
-    <section className="ms-drone-form-section flex flex-col gap-3" aria-labelledby="ms-drone-hardware-title">
-      <div
-        className="ms-drone-section-heading flex flex-col gap-0.75 items-center justify-between [@media_(max-width:_45rem)]:items-start"
-        data-testid="ms-drone-components-heading"
-      >
-        <div>
-          <h2 id="ms-drone-hardware-title" className="heading m-0 text-sm font-semibold">
-            Hardware components
-          </h2>
-          <p className="m-0 text-muted-foreground text-xs leading-[1.5]">
-            Track subsystem, part identity, specifications, installation state, and source. Unknown details stay blank.
-          </p>
-        </div>
+    <FormSection
+      title="Hardware components"
+      titleId="ms-drone-hardware-title"
+      grid={false}
+      headingTestId="ms-drone-components-heading"
+      action={
         <Button size="sm" variant="outline" onClick={onAddComponent}>
           <PlusIcon aria-hidden="true" /> Add component
         </Button>
-      </div>
+      }
+    >
       {components.length === 0 ? (
         <p className="ms-drone-empty-components m-0 text-muted-foreground text-xs leading-[1.5]">
           No hardware components added.
@@ -65,6 +60,6 @@ export function DroneHardwareSection({
           ))}
         </div>
       )}
-    </section>
+    </FormSection>
   );
 }

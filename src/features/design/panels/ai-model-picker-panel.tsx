@@ -1,9 +1,9 @@
-import { CheckIcon, CopyIcon, PlusIcon, XIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { CheckIcon, CopyIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "skytrack-ui/button";
 import { Empty, EmptyDescription, EmptyTitle } from "skytrack-ui/empty";
 import { CheckboxIndicator, CheckboxRoot } from "skytrack-ui/checkbox";
-import { Input } from "skytrack-ui/input";
+import { Search } from "skytrack-ui/search";
 import {
   Tooltip,
   TooltipArrow,
@@ -13,19 +13,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "skytrack-ui/tooltip";
-import {
-  Select,
-  SelectIcon,
-  SelectItem,
-  SelectItemIndicator,
-  SelectItemText,
-  SelectList,
-  SelectPopup,
-  SelectPortal,
-  SelectPositioner,
-  SelectTrigger,
-  SelectValue,
-} from "skytrack-ui/select";
+import { AppSelect } from "@/ui/components/app-select";
 import { AIModelCardContent, getAIModelPath, type AIModelCardModel } from "@/ui/components/ai-model-card";
 import { LibraryCardFrame } from "@/features/library/cards/library-presentation";
 
@@ -129,50 +117,23 @@ export function AIModelPickerPanel({
           </div>
         </header>
         <div className="flex shrink-0 items-center gap-2 p-3">
-          <Input
-            startAdornment={<MagnifyingGlassIcon />}
-            endAdornment={
-              query !== "" && (
-                <Button size="icon-xs" variant="ghost" aria-label="Clear filter" onClick={() => setQuery("")}>
-                  <XIcon />
-                </Button>
-              )
-            }
+          <Search
             value={query}
-            onChange={(event) => setQuery(event.currentTarget.value)}
+            onValueChange={setQuery}
             placeholder="Search model name"
             aria-label="Search model name"
             className="min-w-0 flex-1"
           />
 
-          <Select<SourceFilter>
+          <AppSelect<SourceFilter>
             items={[...SOURCE_ITEMS]}
             value={source}
-            onValueChange={(value: unknown) => {
-              if (SOURCE_ITEMS.some((item) => item.value === value)) {
-                setSource(value as SourceFilter);
-              }
-            }}
-          >
-            <SelectTrigger aria-label="Filter AI models by source" className="w-auto">
-              <SelectValue />
-              <SelectIcon />
-            </SelectTrigger>
-            <SelectPortal>
-              <SelectPositioner side="bottom" align="end" sideOffset={4}>
-                <SelectPopup>
-                  <SelectList>
-                    {SOURCE_ITEMS.map((item) => (
-                      <SelectItem key={item.value} value={item.value}>
-                        <SelectItemIndicator />
-                        <SelectItemText>{item.label}</SelectItemText>
-                      </SelectItem>
-                    ))}
-                  </SelectList>
-                </SelectPopup>
-              </SelectPositioner>
-            </SelectPortal>
-          </Select>
+            onValueChange={setSource}
+            ariaLabel="Filter AI models by source"
+            triggerClassName="w-auto"
+            side="bottom"
+            align="end"
+          />
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto p-3 pt-0">
