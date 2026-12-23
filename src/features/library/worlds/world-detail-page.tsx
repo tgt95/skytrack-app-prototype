@@ -3,7 +3,7 @@ import { ChartBarIcon, ClockCounterClockwiseIcon, ListBulletsIcon } from "@phosp
 import { Button } from "skytrack-ui/button";
 import { Tabs, TabsList, TabsTab } from "skytrack-ui/tabs";
 import { Toolbar, ToolbarButton, ToolbarGroup } from "skytrack-ui/toolbar";
-import { BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator } from "skytrack-ui/breadcrumb";
+import { BreadcrumbItem, BreadcrumbPage, BreadcrumbSeparator } from "skytrack-ui/breadcrumb";
 import skytrackLogo from "@/assets/skytrack-logo.svg";
 import {
   WorkbenchBreadcrumb,
@@ -11,6 +11,7 @@ import {
   WorkbenchTopBar,
   type WorkbenchTopBarAccount,
 } from "@/ui/layout/workbench-chrome";
+import { WorkbenchCrumbDimLink, WorkbenchCrumbHomeButton } from "@/ui/layout/workbench-crumb";
 import { WorkbenchShell } from "@/ui/layout/workbench-shell";
 import { libraryToastManager } from "@/features/library/library-toast-manager";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
@@ -123,36 +124,23 @@ export function WorldDetailPage({
       breadcrumb={
         <WorkbenchBreadcrumb className="flex-[1_1_auto]" listClassName="items-center">
           <BreadcrumbItem className="shrink-0">
-            <BreadcrumbLink
-              render={
-                <button
-                  type="button"
-                  className="ms-crumb-btn ms-crumb-home inline-flex items-center bg-transparent [border:0] [font:inherit] text-inherit cursor-pointer rounded-(--radius) hover:text-(--primary) focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-1"
-                />
-              }
-              data-testid="ms-crumb-home"
+            <WorkbenchCrumbHomeButton
+              dataTestId="ms-crumb-home"
               onClick={() => onNavigate("library")}
-              aria-label="Back to Worlds"
+              ariaLabel="Back to Worlds"
               title="Back to Worlds"
-            >
-              <img src={skytrackLogo} alt="" aria-hidden="true" className="block size-6 shrink-0" />
-            </BreadcrumbLink>
+              logo={<img src={skytrackLogo} alt="" aria-hidden="true" className="block size-6 shrink-0" />}
+            />
           </BreadcrumbItem>
           <BreadcrumbSeparator className="text-muted-foreground" />
           <BreadcrumbItem className="shrink-0">
-            <BreadcrumbLink
-              render={
-                <button
-                  type="button"
-                  className="ms-crumb-btn ms-crumb-dim bg-transparent [border:0] [font:inherit] cursor-pointer rounded-(--radius) hover:text-(--primary) focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-1 text-muted-foreground"
-                />
-              }
-              data-testid="ms-crumb-worlds"
+            <WorkbenchCrumbDimLink
+              dataTestId="ms-crumb-worlds"
               onClick={() => onNavigate("library")}
-              aria-label="Open Worlds"
+              ariaLabel="Open Worlds"
             >
               Worlds
-            </BreadcrumbLink>
+            </WorkbenchCrumbDimLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator className="text-muted-foreground" />
           <BreadcrumbItem className="min-w-0">

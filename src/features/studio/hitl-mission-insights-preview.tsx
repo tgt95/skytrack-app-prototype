@@ -180,7 +180,7 @@ export function HitlMissionInsightsPreview() {
 
           <DetailSection title="Comparison with simulation" className="sm:col-span-2">
             <div className="min-w-0 overflow-x-auto">
-              <table className="w-full min-w-[38rem] border-collapse text-left">
+              <table className="w-full min-w-152 border-collapse text-left">
                 <caption className="sr-only">Simulation and HITL run metrics</caption>
                 <thead>
                   <tr className="border-b border-border">

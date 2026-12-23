@@ -153,7 +153,7 @@ export function EventStreamTable({
   return (
     <div className="min-w-0 overflow-x-auto">
       <table
-        className="w-full min-w-[48rem] table-fixed border-collapse rounded-(--radius) border border-border text-sm"
+        className="w-full min-w-192 table-fixed border-collapse rounded-(--radius) border border-border text-sm"
         aria-label="Event stream rows"
       >
         <thead className="sticky top-0 z-10 bg-muted text-muted-foreground">

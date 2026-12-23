@@ -9,6 +9,7 @@ const {
   importPathViolations,
   layerViolations,
   legacyComponentsViolations,
+  layoutOwnershipViolations,
   lineBudgetViolations,
 } = require("../scripts/architecture-guardrails.cjs");
 
@@ -209,6 +210,32 @@ test("legacy src/components files and resolved imports are rejected", () => {
     legacyComponentsViolations(["src/features/demo/example.ts"], {
       "src/features/demo/example.ts": 'import Button from "@/ui/components/button";',
     }),
+    [],
+  );
+});
+
+test("layout ownership rejects hand-rolled sticky chrome outside ui/layout", () => {
+  assert.deepEqual(
+    layoutOwnershipViolations("src/ui/layout/workbench-shell.tsx", '<header className="sticky top-0">'),
+    [],
+  );
+  assert.deepEqual(
+    layoutOwnershipViolations(
+      "src/features/library/library-topbar.tsx",
+      '<header className="sticky top-0 z-20 border-b border-b-border bg-card">',
+    ),
+    [],
+  );
+  assert.match(
+    layoutOwnershipViolations("src/features/demo/example.tsx", '<header className="sticky top-0 z-20 border-b bg-card">')[0],
+    /hand-rolled sticky chrome <header>/,
+  );
+  assert.deepEqual(
+    layoutOwnershipViolations("src/pages/example.tsx", '<aside className="sticky top-0">'),
+    [],
+  );
+  assert.deepEqual(
+    layoutOwnershipViolations("src/features/design/example.tsx", '<header className="flex h-16 border-b bg-card">'),
     [],
   );
 });

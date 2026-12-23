@@ -229,7 +229,7 @@ export function WorldImportDialog({
             <DialogTitle>Import world</DialogTitle>
           </DialogHeader>
           <div className="min-h-0 flex-1 overflow-y-auto">
-            <div className="grid min-h-[26rem] grid-cols-1 divide-y divide-border md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:divide-x md:divide-y-0 border-t">
+            <div className="grid min-h-104 grid-cols-1 divide-y divide-border md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:divide-x md:divide-y-0 border-t">
               <section
                 className="grid min-w-0 content-start gap-5 p-5 md:p-6"
                 aria-label="World details and model file"
@@ -248,7 +248,7 @@ export function WorldImportDialog({
                     accept=".glb,model/gltf-binary"
                     hint="Select the GLB model file to upload"
                     buttonLabel="Upload file"
-                    className="min-h-[16rem] min-w-0 w-full"
+                    className="min-h-64 min-w-0 w-full"
                     onFilesSelected={(files) => void chooseFile(files[0])}
                   />
                   {file ? (

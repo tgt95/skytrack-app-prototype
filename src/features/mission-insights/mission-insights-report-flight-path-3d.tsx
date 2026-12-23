@@ -436,7 +436,7 @@ export function MissionInsightsReportFlightPath3D({
 
   return (
     <div className="relative min-w-0 overflow-hidden rounded-(--radius) bg-card">
-      <div ref={containerRef} className="h-[520px] w-full" aria-label="Interactive 3D flight path chart" />
+      <div ref={containerRef} className="h-130 w-full" aria-label="Interactive 3D flight path chart" />
       {state !== "ready" ? (
         <div
           className="absolute inset-0 flex items-center justify-center bg-card p-6 text-center text-sm text-muted-foreground"

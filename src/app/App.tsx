@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button } from "skytrack-ui/button";
-import logo from "./assets/skytrack-logo-full.svg?raw";
+import logo from "@/assets/skytrack-logo-full.svg?raw";
 import LoginDrone from "@/features/auth/login-drone";
 import MissionStudioPage from "@/pages/mission-studio-page";
 import { DevScenarioProvider, DEV_SCENARIO_TOOL_ENABLED } from "@/shared/dev-scenario-state";

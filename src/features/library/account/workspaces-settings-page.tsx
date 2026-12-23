@@ -171,7 +171,7 @@ export default function WorkspacesSettingsPage({
         titleId="ms-workspaces-page-title"
         header={<ContentPageHeader title="Workspaces" titleId="ms-workspaces-page-title" />}
       >
-        <div className="mx-auto w-full min-w-0 max-w-[1600px]" data-testid="ms-workspaces-table">
+        <div className="mx-auto w-full min-w-0 max-w-400" data-testid="ms-workspaces-table">
           <DataTable
             columns={columns}
             data={rows}

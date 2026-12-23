@@ -11,7 +11,7 @@ export type WorldRouteView =
     }
   | { mode: "reconstruct"; worldId: string };
 
-export type SettingsPage = "profile" | "workspaces" | "members";
+export type SettingsPage = "profile" | "preferences" | "workspaces" | "members";
 
 export type MissionStudioRoute =
   | { kind: "profile" }
@@ -94,7 +94,12 @@ function parseRouteWithoutWorkspace(pathname: string, basePath = "/"): MissionSt
   if (first === "settings" && second === "profile" && !third && segments.length === 2) {
     return { kind: "profile" };
   }
-  if (first === "settings" && (second === "workspaces" || second === "members") && !third && segments.length === 2) {
+  if (
+    first === "settings" &&
+    (second === "preferences" || second === "workspaces" || second === "members") &&
+    !third &&
+    segments.length === 2
+  ) {
     return { kind: "settings", page: second };
   }
   if (!first || (first === "home" && !second)) return { kind: "library", section: "home" };

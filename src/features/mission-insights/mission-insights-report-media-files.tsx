@@ -344,7 +344,7 @@ export function FileDetailsPanel({
               />
             ) : isCode && source ? (
               <CodeBlock size="sm" lineNumbers className="w-full rounded-none border-0">
-                <CodeBlockContent className="max-h-[28rem]">{source}</CodeBlockContent>
+                <CodeBlockContent className="max-h-112">{source}</CodeBlockContent>
               </CodeBlock>
             ) : null}
             <div className="p-6">

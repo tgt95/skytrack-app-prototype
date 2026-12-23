@@ -24,7 +24,7 @@ export default function DownloadSystemRequirements({
         <div className="flex flex-col gap-4 pb-4">
           {platformId === "desktop" && (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[40rem] table-fixed border-collapse text-left">
+              <table className="w-full min-w-160 table-fixed border-collapse text-left">
                 <caption className="sr-only">Desktop system requirements for {hostOs}</caption>
                 <colgroup>
                   <col className="w-[30%]" />
@@ -55,7 +55,7 @@ export default function DownloadSystemRequirements({
           )}
           {platformId === "field" && (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[56rem] table-fixed border-collapse text-left">
+              <table className="w-full min-w-224 table-fixed border-collapse text-left">
                 <caption className="sr-only">
                   Android device requirements: proposed minimum and recommended specifications
                 </caption>

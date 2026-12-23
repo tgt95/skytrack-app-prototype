@@ -57,7 +57,7 @@ export function DronePreviewPanel({
         className="h-full min-h-0 overflow-hidden p-0 border-border border-r-0! border-t-0! border-b-0! border-l"
       >
         <CardContent className="flex h-full min-h-0 flex-col gap-4 p-0">
-          <div className="relative aspect-4/3 min-h-72 flex-1 overflow-hidden xl:aspect-auto xl:min-h-0 xl:max-h-[640px] p-6">
+          <div className="relative aspect-4/3 min-h-72 flex-1 overflow-hidden xl:aspect-auto xl:min-h-0 xl:max-h-160 p-6">
             {showGlbPreview && glbSourceBytes ? (
               <DroneGlbPreview
                 sourceBytes={glbSourceBytes}

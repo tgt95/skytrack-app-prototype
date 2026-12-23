@@ -133,7 +133,7 @@ export default function ProfilePreferencesCard({
           Others
         </h3>
         <div className="overflow-hidden rounded-(--radius) border border-border px-3.5">
-          <div className="flex min-h-[3.5rem] items-center justify-between gap-4 py-2.5">
+          <div className="flex min-h-14 items-center justify-between gap-4 py-2.5">
             <span className="min-w-0">Appearance</span>
             <ToggleGroup
               variant="segmented"

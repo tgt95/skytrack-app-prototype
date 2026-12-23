@@ -1,10 +1,11 @@
 import { CloudArrowUpIcon, DotsThreeIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import skytrackLogo from "@/assets/skytrack-logo.svg";
 import { Button } from "skytrack-ui/button";
-import { BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator } from "skytrack-ui/breadcrumb";
+import { BreadcrumbItem, BreadcrumbPage, BreadcrumbSeparator } from "skytrack-ui/breadcrumb";
 import { Menu, MenuItem, MenuPopup, MenuPortal, MenuPositioner, MenuTrigger } from "skytrack-ui/menu";
 import { SplitButton, SplitButtonAction, SplitButtonTrigger } from "skytrack-ui/split-button";
 import { WorkbenchBreadcrumb, WorkbenchTopBar, type WorkbenchTopBarAccount } from "@/ui/layout/workbench-chrome";
+import { WorkbenchCrumbDimLink, WorkbenchCrumbHomeButton } from "@/ui/layout/workbench-crumb";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 
 export function WorldCalibrationTopNavigation({
@@ -40,36 +41,19 @@ export function WorldCalibrationTopNavigation({
       breadcrumb={
         <WorkbenchBreadcrumb className="flex-[1_1_auto]" listClassName="items-center">
           <BreadcrumbItem className="shrink-0">
-            <BreadcrumbLink
-              render={
-                <button
-                  type="button"
-                  className="ms-crumb-btn ms-crumb-home inline-flex items-center bg-transparent [border:0] [font:inherit] text-inherit cursor-pointer rounded-(--radius) hover:text-(--primary) focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-1"
-                />
-              }
-              data-testid="ms-crumb-home"
+            <WorkbenchCrumbHomeButton
+              dataTestId="ms-crumb-home"
               onClick={onBackToWorlds}
-              aria-label="Back to Worlds"
+              ariaLabel="Back to Worlds"
               title="Back to Worlds"
-            >
-              <img src={skytrackLogo} alt="" aria-hidden="true" className="block size-6 shrink-0" />
-            </BreadcrumbLink>
+              logo={<img src={skytrackLogo} alt="" aria-hidden="true" className="block size-6 shrink-0" />}
+            />
           </BreadcrumbItem>
           <BreadcrumbSeparator className="text-muted-foreground" />
           <BreadcrumbItem className="shrink-0">
-            <BreadcrumbLink
-              render={
-                <button
-                  type="button"
-                  className="ms-crumb-btn ms-crumb-dim bg-transparent [border:0] [font:inherit] cursor-pointer rounded-(--radius) hover:text-(--primary) focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-1 text-muted-foreground"
-                />
-              }
-              data-testid="ms-crumb-worlds"
-              onClick={onBackToWorlds}
-              aria-label="Open Worlds"
-            >
+            <WorkbenchCrumbDimLink dataTestId="ms-crumb-worlds" onClick={onBackToWorlds} ariaLabel="Open Worlds">
               Worlds
-            </BreadcrumbLink>
+            </WorkbenchCrumbDimLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator className="text-muted-foreground" />
           <BreadcrumbItem className="min-w-0">

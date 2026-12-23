@@ -133,7 +133,7 @@ export function ContentEmptyState({
 }) {
   return (
     <Empty className={className} aria-label={ariaLabel}>
-      {media ? <EmptyMedia className="w-full max-w-[400px] bg-transparent p-0">{media}</EmptyMedia> : null}
+      {media ? <EmptyMedia className="w-full max-w-100 bg-transparent p-0">{media}</EmptyMedia> : null}
       <EmptyTitle id={titleId} data-testid={titleTestId} role="heading" aria-level={2} aria-label={titleAriaLabel}>
         {title}
       </EmptyTitle>

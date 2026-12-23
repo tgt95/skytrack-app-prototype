@@ -93,6 +93,7 @@ async function main() {
   const worktree = join(worktreeParent, "site");
   let worktreeAdded = false;
   let switchedToLegacy = false;
+  let restoreError;
   try {
     run("git", ["worktree", "add", "--detach", worktree, `origin/${pagesBranch}`]);
     worktreeAdded = true;
@@ -126,7 +127,6 @@ async function main() {
     const build = await waitForBuild(repository, pagesCommit);
     console.log(`GitHub Pages published ${build.commit} at ${page.html_url}`);
   } finally {
-    let restoreError;
     if (switchedToLegacy) {
       try {
         ghJson([`repos/${repository}/pages`, "--method", "PUT"], pagesSettingsInput(page.build_type, page.source));
@@ -142,8 +142,8 @@ async function main() {
     } finally {
       await rm(worktreeParent, { recursive: true, force: true });
     }
-    if (restoreError) throw restoreError;
   }
+  if (restoreError) throw restoreError;
 }
 
 main().catch((error) => {

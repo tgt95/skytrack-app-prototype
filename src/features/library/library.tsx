@@ -73,6 +73,7 @@ import LibrarySidebar from "./library-sidebar";
 import LibraryTopbar, { droneEditorBreadcrumbName } from "./library-topbar";
 import LibraryMainContent from "./library-main-content";
 import ProfileSettingsPage from "@/features/library/account/profile-settings-page";
+import PreferencesSettingsPage from "@/features/library/account/preferences-settings-page";
 import ProfileSettingsSidebar from "@/features/library/account/profile-settings-sidebar";
 import WorkspacesSettingsPage from "@/features/library/account/workspaces-settings-page";
 import MembersSettingsPage from "@/features/library/account/members-settings-page";
@@ -150,7 +151,9 @@ export default function StudioLibrary({
   const settingsPageName =
     settingsPage === "profile"
       ? "Profile"
-      : settingsPage === "workspaces"
+      : settingsPage === "preferences"
+        ? "Preferences"
+        : settingsPage === "workspaces"
         ? "Workspaces"
         : settingsPage === "members"
           ? "Members"
@@ -455,11 +458,15 @@ export default function StudioLibrary({
           {settingsPage === "profile" ? (
             <ProfileSettingsPage
               profile={accountProfile}
+              onSaveProfile={updateAccountProfile}
+              onSaveAvatar={updateAccountAvatar}
+              onAnnounce={onAnnounce}
+            />
+          ) : settingsPage === "preferences" ? (
+            <PreferencesSettingsPage
               notifications={notificationPreferences}
               missionDesignPreferences={missionDesignPreferences}
               themePreference={themePreference}
-              onSaveProfile={updateAccountProfile}
-              onSaveAvatar={updateAccountAvatar}
               onChangeNotifications={updateNotificationPreferences}
               onChangeMissionDesignPreferences={updateMissionDesignPreferences}
               onUpdateThemePreference={updateThemePreference}

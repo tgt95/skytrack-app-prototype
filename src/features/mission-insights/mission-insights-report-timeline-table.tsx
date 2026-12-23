@@ -106,7 +106,7 @@ export function ActionsTable({
       accessorFn: (row) => numberValue(row.action.t0_s) ?? -1,
       enableSorting: false,
       header: () => (
-        <div className="flex min-w-[28rem] flex-col gap-1" role="group" aria-label="Run timeline scale">
+        <div className="flex min-w-112 flex-col gap-1" role="group" aria-label="Run timeline scale">
           <span className="sr-only">Run timeline scale</span>
           {/* <div
             aria-hidden="true"
@@ -161,7 +161,7 @@ export function ActionsTable({
                   role="img"
                   aria-label={timelineDescription}
                   tabIndex={0}
-                  className="relative h-3 min-w-[28rem] overflow-hidden rounded-(--radius) bg-muted outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="relative h-3 min-w-112 overflow-hidden rounded-(--radius) bg-muted outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 />
               }
             >

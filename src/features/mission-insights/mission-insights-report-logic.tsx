@@ -89,7 +89,7 @@ export function MissionLogicTab({ sample, onApply }: { sample: MissionInsightSam
               <CodeBlockCopyButton value={source} />
             </CodeBlockActions>
           </CodeBlockHeader>
-          <CodeBlockContent language={language.toLowerCase()} className="h-[38rem] max-h-[70vh]">
+          <CodeBlockContent language={language.toLowerCase()} className="h-152 max-h-[70vh]">
             {source}
           </CodeBlockContent>
         </CodeBlock>

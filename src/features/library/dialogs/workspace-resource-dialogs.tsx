@@ -167,7 +167,7 @@ export function WorldProfileDialog({
       <DialogPortal>
         <DialogBackdrop />
         <DialogPopup
-          className=" sm:max-w-[760px] max-h-[min(90dvh,100%)] flex flex-col overflow-hidden"
+          className=" sm:max-w-190 max-h-[min(90dvh,100%)] flex flex-col overflow-hidden"
           aria-label={mode === "create" ? "Add World" : `Edit ${profile?.name ?? draft.name}`}
         >
           <DialogHeader>

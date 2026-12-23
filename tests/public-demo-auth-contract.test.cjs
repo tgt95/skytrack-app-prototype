@@ -7,7 +7,7 @@ const projectRoot = path.resolve(__dirname, "..");
 const read = (file) => fs.readFileSync(path.join(projectRoot, file), "utf8");
 
 test("public demo entry has no client-side password gate or Pages secret", () => {
-  const app = read("src/App.tsx");
+  const app = read("src/app/App.tsx");
   const workflow = read(".github/workflows/deploy.yml");
   const readme = read("README.md");
   const envExample = read(".env.example");
@@ -21,7 +21,7 @@ test("public demo entry has no client-side password gate or Pages secret", () =>
 });
 
 test("public demo exit clears the local demo-entry state", () => {
-  const app = read("src/App.tsx");
+  const app = read("src/app/App.tsx");
 
   assert.match(app, /handleExitDemo/);
   assert.match(app, /window\.localStorage\.removeItem\(STORAGE_KEYS\.authentication\)/);

@@ -1,4 +1,4 @@
-import { BuildingsIcon, CaretDownIcon, CheckIcon, ReceiptIcon, UserIcon, UsersThreeIcon } from "@phosphor-icons/react";
+import { BuildingsIcon, CaretDownIcon, CheckIcon, ReceiptIcon, SlidersHorizontalIcon, UserIcon, UsersThreeIcon } from "@phosphor-icons/react";
 import {
   Sidebar,
   SidebarContent,
@@ -62,6 +62,7 @@ export default function ProfileSettingsSidebar({
 }) {
   const accountItems: SettingsNavItem[] = [
     { id: "profile", label: "Profile", icon: UserIcon, page: "profile" },
+    { id: "preferences", label: "Preferences", icon: SlidersHorizontalIcon, page: "preferences" },
     { id: "workspaces", label: "Workspaces", icon: BuildingsIcon, page: "workspaces" },
   ];
   const workspaceItems: SettingsNavItem[] = [

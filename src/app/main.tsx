@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "skytrack-ui/styles.css";
-import "./ui/styles/tailwind-utilities.css";
+import "@/ui/styles/tailwind-utilities.css";
 import { applyThemePreference, readThemePreference } from "@/shared/theme-preference";
 import { setPublicAssetBaseUrl } from "@/shared/public-asset-url";
 import MissionStudioApp from "./App";

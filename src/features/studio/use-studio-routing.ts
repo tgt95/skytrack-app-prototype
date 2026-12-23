@@ -304,7 +304,8 @@ export function useStudioRouting({
     if (route.kind === "not-found") return `Page not found · ${appName}`;
     if (route.kind === "profile") return `Profile · ${appName}`;
     if (route.kind === "settings") {
-      const title = route.page === "workspaces" ? "Workspaces" : "Members";
+      const title =
+        route.page === "workspaces" ? "Workspaces" : route.page === "preferences" ? "Preferences" : "Members";
       return `${title} · ${appName}`;
     }
     if (route.kind === "mission") {

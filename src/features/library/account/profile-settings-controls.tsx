@@ -58,7 +58,7 @@ export function ProfileSelectRow<T extends string>({
 }) {
   return (
     <div
-      className={`flex min-h-[3.5rem] items-center justify-between gap-4 px-3.5 py-2.5 ${last ? "" : "border-b border-border"}`}
+      className={`flex min-h-14 items-center justify-between gap-4 px-3.5 py-2.5 ${last ? "" : "border-b border-border"}`}
     >
       <span className="min-w-0">{label}</span>
       <AppSelect<T>
@@ -87,7 +87,7 @@ export function ProfileNumberRow({
   onChange: (value: number) => void;
 }) {
   return (
-    <div className="flex min-h-[3.5rem] items-center justify-between gap-4 border-b border-border px-3.5 py-2.5">
+    <div className="flex min-h-14 items-center justify-between gap-4 border-b border-border px-3.5 py-2.5">
       <span className="min-w-0">{label}</span>
       <div className="w-[min(12.5rem,45vw)] shrink-0">
         <LabeledNumberField
@@ -124,7 +124,7 @@ export function ProfileSwitchRow({
   const id = `ms-profile-switch-${label.toLowerCase().replace(/[^a-z0-9]+/gu, "-")}`;
   return (
     <div
-      className={`flex min-h-[3.5rem] items-center justify-between gap-4 py-3 ${last ? "" : "border-b border-border"}`}
+      className={`flex min-h-14 items-center justify-between gap-4 py-3 ${last ? "" : "border-b border-border"}`}
     >
       <label className="min-w-0 cursor-pointer" htmlFor={id}>
         <span className="block">{label}</span>

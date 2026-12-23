@@ -245,7 +245,7 @@ export default function MembersSettingsPage({
         titleId="ms-members-page-title"
         header={<ContentPageHeader title="Members" titleId="ms-members-page-title" />}
       >
-        <div className="mx-auto w-full min-w-0 max-w-[1600px]">
+        <div className="mx-auto w-full min-w-0 max-w-400">
           {!canManage ? (
             <p className="mb-4 text-sm text-muted-foreground" data-testid="ms-members-read-only">
               You can view members in this workspace. Only workspace admins can manage roles.

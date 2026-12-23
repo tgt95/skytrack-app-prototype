@@ -28,7 +28,7 @@ For a one-off manual deploy that bypasses the workflow, run `npm run deploy:page
 ## Project map
 
 - `src/` — standalone app source.
-- `src/main.tsx` and `src/App.tsx` — browser bootstrap and host wrapper.
+- `src/app/main.tsx` and `src/app/App.tsx` — browser bootstrap and host wrapper.
 - `src/pages/mission-studio-page.tsx` — route entry and stage composition.
 - `src/assets/` — browser app images, icons, and public demo illustration assets.
 - `src/ui/components/` — reusable app-owned React controls and icons.
@@ -51,7 +51,7 @@ All source areas are direct children of `src/`; there is no extra `client/` wrap
 | `src/ui/layout/`     | Studio page composition and its header/footer layout components. Keep feature state owners in `features/studio/`.                                                                                                                                                                                        | `page-layout.tsx`, `header.tsx`, `footer.tsx`                                                                                                                                                                  |
 | `src/ui/styles/`     | App Tailwind v4 theme and utilities.                                                                                                                                                                                                                                                                    | `tailwind-utilities.css`                                                                                                                                                                                      |
 
-`src/main.tsx` imports `skytrack-ui/styles.css` for package styles and fonts, then the app Tailwind v4 theme and utilities from `src/ui/styles/tailwind-utilities.css`. Cross-directory source imports use the `@/` alias for `src/`; same-directory imports stay relative. Run `npm run check:architecture`, `npm run typecheck`, and `npm run format:check` for the architecture, TypeScript, and formatting guardrails.
+`src/app/main.tsx` imports `skytrack-ui/styles.css` for package styles and fonts, then the app Tailwind v4 theme and utilities from `src/ui/styles/tailwind-utilities.css`. Cross-directory source imports use the `@/` alias for `src/`; same-directory imports stay relative. Run `npm run check:architecture`, `npm run typecheck`, and `npm run format:check` for the architecture, TypeScript, and formatting guardrails.
 
 Features may use domain rules, shared helpers, and UI components. Domain, shared, and UI component code must not depend on feature modules. Design-system controls come from `skytrack-ui`.
 

@@ -9,8 +9,10 @@ test("browser storage keys and versioned payloads remain explicit compatibility 
     missionDesignPreferences: "skytrack-mission-design-preferences-v1",
     accountProfile: "skytrack-mission-studio-profile-v1",
     accountNotifications: "skytrack-mission-studio-notifications-v1",
+    profileEmailNotifications: "skytrack-mission-studio-email-notifications-v1",
     activeWorkspace: "ms-lib-active-workspace-v1",
     workspaces: "ms-lib-workspaces-v1",
+    workspaceMembers: "ms-lib-workspace-members-v1",
     libraryDatabase: "skytrack-library-db-v1",
     droneProfiles: "ms-lib-drone-profiles-v2",
     legacyDroneProfiles: "ms-lib-drone-profiles-v1",
@@ -23,6 +25,7 @@ test("browser storage keys and versioned payloads remain explicit compatibility 
     legacyDroneProfiles: 1,
     workspaceResources: 2,
     workspaces: 2,
+    workspaceMembers: 1,
   });
 });
 
@@ -276,6 +279,7 @@ test("versioned stores and preference/workspace records round-trip through their
     assert.equal(
       account.saveAccountProfile({
         name: " Contract Owner ",
+        userName: "contract-owner",
         email: "ignored@example.test",
       }),
       true,

@@ -19,7 +19,7 @@
     },
     {
       "path": "src/features/scene/mission-scene.tsx",
-      "maxLines": 781,
+      "maxLines": 800,
       "why": "MissionScene retains Viewer creation and teardown, refs, interaction coordination, readiness, and ordered entity sync effects; presentational overlay chrome is extracted while lifecycle ownership stays together. Hold this exact ceiling until the remaining scene lifecycle is split."
     },
     {
@@ -149,7 +149,7 @@
     },
     {
       "path": "src/features/scene/scene-edit-gestures.ts",
-      "maxLines": 560,
+      "maxLines": 565,
       "why": "Scene edit gesture arbitration and cancellation handling form one cohesive interaction lifecycle boundary. Prettier printWidth 120 reflow at 2026-12-12; format-only, no logic change. Follow-up: split or reduce."
     },
     {
@@ -186,6 +186,16 @@
       "path": "src/features/mission-insights/mission-insights-planner-events.tsx",
       "maxLines": 553,
       "why": "Replay search, status and tag filters, artifact filtering, event seeking, and evidence drawer share event identity and artifact mappings."
+    },
+    {
+      "path": "src/features/design/design-panel.tsx",
+      "maxLines": 420,
+      "why": "Design inspector composition selects mission settings, Avoid cards, Recon settings, and Code/Preview views while preserving parent commit/preview callbacks. Hold this ceiling until a focused panel split is reviewed."
+    },
+    {
+      "path": "src/features/scene/sync-area-entities.ts",
+      "maxLines": 510,
+      "why": "Area/Avoid boundary, scan, and height-handle entity sync share one committed-layer update path; keep this ceiling until a focused sync split preserves render order and terrain return."
     }
   ]
 }

@@ -289,7 +289,7 @@ export function WorldOriginMapPicker({
             src={tile.url}
             alt=""
             draggable={false}
-            className="pointer-events-none absolute size-[256px] max-w-none select-none"
+            className="pointer-events-none absolute size-64 max-w-none select-none"
             style={{ left: `${tile.left}px`, top: `${tile.top}px` }}
           />
         ))}

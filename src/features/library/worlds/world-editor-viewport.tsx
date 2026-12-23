@@ -395,7 +395,7 @@ export function WorldEditorViewport({
       />
       <div
         ref={host}
-        className={`w-full min-h-0 overflow-hidden ${fillViewport ? "flex-1" : "h-[min(48vh,440px)] min-h-[300px]"}`}
+        className={`w-full min-h-0 overflow-hidden ${fillViewport ? "flex-1" : "h-[min(48vh,440px)] min-h-75"}`}
         aria-label="Interactive world viewport"
       />
       {error ? <figcaption className="px-3 py-2 pr-14 text-sm text-destructive">{error}</figcaption> : null}

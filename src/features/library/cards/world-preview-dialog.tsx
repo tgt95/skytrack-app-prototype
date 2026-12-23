@@ -30,7 +30,7 @@ export function WorldPreviewDialog({ world, onClose }: { world: WorkspaceWorldRe
       <DialogPortal>
         <DialogBackdrop />
         <DialogPopup
-          className="ms-world-preview-dialog flex w-[min(calc(100vw-1rem),80rem)] max-w-none sm:max-w-[80rem] max-h-[min(92dvh,52rem)] flex-col overflow-hidden"
+          className="ms-world-preview-dialog flex w-[min(calc(100vw-1rem),80rem)] max-w-none sm:max-w-320 max-h-[min(92dvh,52rem)] flex-col overflow-hidden"
           aria-label={`Preview ${world.name}`}
         >
           <DialogHeader>

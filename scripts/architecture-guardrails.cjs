@@ -355,6 +355,26 @@ function collectLineCounts(files = sourceFiles()) {
   );
 }
 
+const layoutChromeAllowlist = new Set([
+  // Single canonical Library top bar frame; not a duplicated hand-rolled shell.
+  "src/features/library/library-topbar.tsx",
+]);
+
+function layoutOwnershipViolations(filePath, sourceText) {
+  if (filePath.startsWith("src/ui/layout/")) return [];
+  if (layoutChromeAllowlist.has(filePath)) return [];
+  const violations = [];
+  const tagRegex = /<header\b[^>]*>/g;
+  for (const match of sourceText.matchAll(tagRegex)) {
+    if (/\bsticky\b/.test(match[0])) {
+      violations.push(
+        `${filePath}: hand-rolled sticky chrome <header> belongs in src/ui/layout/; reuse the shared layout primitive or add a reviewed allowlist entry`,
+      );
+    }
+  }
+  return violations;
+}
+
 function checkRepository() {
   const files = sourceFiles();
   const violations = [
@@ -363,6 +383,7 @@ function checkRepository() {
     ...files.flatMap((filePath) => layerViolations(filePath, fs.readFileSync(path.join(root, filePath), "utf8"))),
     ...featureImportViolations(files),
     ...legacyComponentsViolations(files),
+    ...files.flatMap((filePath) => layoutOwnershipViolations(filePath, fs.readFileSync(path.join(root, filePath), "utf8"))),
     ...cycleViolations(files),
     ...lineBudgetViolations(collectLineCounts(files)),
   ];
@@ -389,6 +410,7 @@ module.exports = {
   layerViolations,
   featureImportViolations,
   legacyComponentsViolations,
+  layoutOwnershipViolations,
   cycleViolations,
   lineBudgetViolations,
 };
