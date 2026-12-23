@@ -1,4 +1,5 @@
 import type { WorldRevision, WorldRevisionParams, WorldVec3 } from "@/domain/world-management";
+import type { GroundAlignMode, GroundAlignmentResult } from "@/domain/world-ground-align";
 import type { MissionBasemapStyle } from "@/shared/map-tiles";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 import type { WorkbenchTopBarAccount } from "@/ui/layout/workbench-chrome";
@@ -26,6 +27,26 @@ export interface WorldCalibrationWorkspaceProps {
 }
 
 export interface WorldCalibrationInspectorProps {
+  groundAlign?: {
+    active: boolean;
+    mode: GroundAlignMode;
+    points: WorldVec3[];
+    targetIndex: 0 | 1 | 2;
+    flip: boolean;
+    alignXAxis: boolean;
+    anchorToOrigin: boolean;
+    preview: GroundAlignmentResult | null;
+    validationReason?: string;
+  };
+  onGroundAlignToggle?: (active: boolean) => void;
+  onGroundAlignModeChange?: (mode: GroundAlignMode) => void;
+  onGroundAlignRepick?: (index: 0 | 1 | 2) => void;
+  onGroundAlignFlipChange?: (flip: boolean) => void;
+  onGroundAlignXAxisChange?: (alignXAxis: boolean) => void;
+  onGroundAlignOriginChange?: (anchorToOrigin: boolean) => void;
+  onGroundAlignApply?: () => void;
+  onGroundAlignResetPoints?: () => void;
+  onQuickAxisRotate?: (axis: "x" | "y" | "z", deg: number) => void;
   step: WorldCalibrationStep;
   readOnly?: boolean;
   world: WorkspaceWorldRecord;

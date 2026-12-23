@@ -62,7 +62,7 @@ export function MapDatasetSelection({
 }: MapDatasetSelectionProps) {
   return (
     <FieldRoot>
-      <div className="flex items-center justify-between gap-3">
+      <div className="min-w-0 w-full flex items-center justify-between gap-3">
         <FieldLabel id="ms-wizard-mapdata-label">Map data (Optional)</FieldLabel>
         <Button type="button" size="sm" variant="link" onClick={onOpenImport} data-testid="ms-wizard-import-map-data">
           Import map data

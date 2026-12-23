@@ -26,6 +26,7 @@ export interface WorkbenchShellProps {
   inspector?: ReactNode;
   statusBar: ReactNode;
   inspectorOpen: boolean;
+  inspectorResizable?: boolean;
   inspectorWidth: number;
   onInspectorWidthChange: (width: number) => void;
   inspectorWidthLimits?: { min: number; max: number };
@@ -66,6 +67,7 @@ export function WorkbenchShell({
   inspector,
   statusBar,
   inspectorOpen,
+  inspectorResizable = true,
   inspectorWidth,
   onInspectorWidthChange,
   inspectorWidthLimits = { min: 320, max: 640 },
@@ -147,9 +149,9 @@ export function WorkbenchShell({
             <ResizableHandle
               aria-label="Resize inspector panel"
               data-testid="workbench-inspector-resize"
-              disabled={narrowViewport}
+              disabled={narrowViewport || !inspectorResizable}
               withHandle
-              className={narrowViewport ? "hidden" : ""}
+              className={narrowViewport ? "hidden" : !inspectorResizable ? "invisible pointer-events-none" : ""}
             />
             <ResizablePanel
               id="workbench-inspector-panel"

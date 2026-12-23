@@ -1,24 +1,17 @@
 import { DiscordLogoIcon, GithubLogoIcon } from "@phosphor-icons/react";
 import { Button, buttonVariants } from "skytrack-ui/button";
-import type { StudioUiState } from "@/features/studio/use-studio-ui-state";
 import { WorkbenchStatusBar } from "@/ui/layout/workbench-chrome";
 
-type FooterUiState = Pick<StudioUiState, "stage" | "selection" | "rightOpen">;
 export interface MissionStatusBarProps {
-  ui: FooterUiState;
   onAnnounce: (message: string) => void;
   onOpenShortcuts: () => void;
-  onToggleInspector: () => void;
 }
 
-export function MissionStatusBar({ ui, onAnnounce, onOpenShortcuts, onToggleInspector }: MissionStatusBarProps) {
+export function MissionStatusBar({ onAnnounce, onOpenShortcuts }: MissionStatusBarProps) {
   return (
     <WorkbenchStatusBar
-      panelOpen={ui.rightOpen}
-      onTogglePanel={onToggleInspector}
       onOpenShortcuts={onOpenShortcuts}
       dataTestId="ms-status"
-      panelToggleAriaLabel="Toggle inspector panel"
       shortcutsLabel="Keyboard Shortcuts"
       shortcutsAriaLabel="Keyboard shortcuts"
       rightContent={

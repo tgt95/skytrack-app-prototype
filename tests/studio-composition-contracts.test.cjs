@@ -37,6 +37,6 @@ test("status footer keeps accessible actions without the removed status summary"
   assert.match(footer, /dataTestId="ms-status"/);
   assert.match(footer, /data-testid="ms-status-actions"/);
   assert.match(footer, /shortcutsAriaLabel="Keyboard shortcuts"/);
-  assert.match(footer, /panelToggleAriaLabel="Toggle inspector panel"/);
+  assert.doesNotMatch(footer, /onTogglePanel|panelToggleAriaLabel/);
   assert.doesNotMatch(sharedFooter, /ms-status-line|formatDistance\(/);
 });

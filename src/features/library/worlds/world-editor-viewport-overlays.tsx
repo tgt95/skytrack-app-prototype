@@ -2,16 +2,19 @@ import type { RefObject } from "react";
 import {
   CrosshairIcon,
   DroneIcon,
+  GearIcon,
   MagnifyingGlassMinusIcon,
   MagnifyingGlassPlusIcon,
   StackIcon,
   XIcon,
 } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
+import { Switch, SwitchThumb } from "skytrack-ui/switch";
 import {
   Popover,
   PopoverArrow,
   PopoverClose,
+  PopoverTitle,
   PopoverPopup,
   PopoverPortal,
   PopoverPositioner,
@@ -34,6 +37,11 @@ export function WorldEditorViewportOverlays({
   onBasemapStyleChange,
   scaleReading,
   unitSystem,
+  showGroundSettings = false,
+  showGroundIntersection = true,
+  hideBasemap = false,
+  onShowGroundIntersectionChange,
+  onHideBasemapChange,
   spawnPinRef,
   onSnap,
   onOrbitBy,
@@ -51,6 +59,11 @@ export function WorldEditorViewportOverlays({
   onBasemapStyleChange?: (style: MissionBasemapStyle) => void;
   scaleReading: ViewportScaleReading | null;
   unitSystem: UnitSystem;
+  showGroundSettings?: boolean;
+  showGroundIntersection?: boolean;
+  hideBasemap?: boolean;
+  onShowGroundIntersectionChange?: (visible: boolean) => void;
+  onHideBasemapChange?: (hidden: boolean) => void;
   spawnPinRef: RefObject<HTMLDivElement | null>;
   onSnap: (snap: MissionCubeSnap) => void;
   onOrbitBy: (dx: number, dy: number) => void;
@@ -113,6 +126,80 @@ export function WorldEditorViewportOverlays({
             2D
           </ToolbarButton>
         </Toolbar>
+        {showGroundSettings ? (
+          <Toolbar orientation="vertical" aria-label="Ground view settings">
+            <Popover>
+              <SkyTooltip>
+                <PopoverTrigger
+                  aria-label="View settings"
+                  title="View settings"
+                  data-testid="world-view-settings-trigger"
+                  render={
+                    <ToolbarButton type="button" size="icon">
+                      <GearIcon aria-hidden="true" />
+                    </ToolbarButton>
+                  }
+                />
+              </SkyTooltip>
+              <PopoverPortal>
+                <PopoverPositioner side="left" align="end" sideOffset={16}>
+                  <PopoverPopup className="w-80 gap-4" data-testid="world-view-settings-popup">
+                    <PopoverArrow />
+                    <div className="flex items-center justify-between gap-3">
+                      <PopoverTitle>View settings</PopoverTitle>
+                      <PopoverClose
+                        aria-label="Close view settings"
+                        title="Close"
+                        render={
+                          <Button type="button" variant="ghost" size="icon">
+                            <XIcon aria-hidden="true" />
+                          </Button>
+                        }
+                      />
+                    </div>
+                    <div className="flex items-start justify-between gap-4 pt-3">
+                      <div className="min-w-0">
+                        <p id="world-ground-intersection-label" className="m-0 text-sm font-medium">
+                          Ground intersection view
+                        </p>
+                        {/* <p id="world-ground-intersection-description" className="m-0 mt-1 text-sm text-muted-foreground">
+                          Green shows model above Z=0, pink below, and cyan marks where the model crosses the plane.
+                        </p> */}
+                      </div>
+                      <Switch
+                        checked={showGroundIntersection}
+                        onCheckedChange={onShowGroundIntersectionChange}
+                        aria-labelledby="world-ground-intersection-label"
+                        data-testid="world-ground-intersection-toggle"
+                      >
+                        <SwitchThumb />
+                      </Switch>
+                    </div>
+                    <div className="flex items-start justify-between gap-4 border-t border-border pt-3">
+                      <div className="min-w-0">
+                        <p id="world-hide-basemap-label" className="m-0 text-sm font-medium">
+                          Hide basemap
+                        </p>
+                        <p id="world-hide-basemap-description" className="m-0 mt-1 text-sm text-muted-foreground">
+                          Hide map imagery to focus on the ground intersection colors.
+                        </p>
+                      </div>
+                      <Switch
+                        checked={hideBasemap}
+                        onCheckedChange={onHideBasemapChange}
+                        aria-labelledby="world-hide-basemap-label"
+                        aria-describedby="world-hide-basemap-description"
+                        data-testid="world-hide-basemap-toggle"
+                      >
+                        <SwitchThumb />
+                      </Switch>
+                    </div>
+                  </PopoverPopup>
+                </PopoverPositioner>
+              </PopoverPortal>
+            </Popover>
+          </Toolbar>
+        ) : null}
         {showBasemapSwitcher && onBasemapStyleChange ? (
           <Toolbar orientation="vertical" aria-label="2D basemap style">
             <Popover>
@@ -127,35 +214,34 @@ export function WorldEditorViewportOverlays({
                 }
               />
               <PopoverPortal>
-                <PopoverPositioner side="left" align="end" sideOffset={8}>
-                  <PopoverPopup
-                    className="flex w-90 max-h-[min(80vh,35rem)] flex-col gap-4 overflow-y-auto rounded-(--radius) border border-(--border) bg-card p-4 text-foreground shadow-lg"
-                    data-testid="world-basemap-popup"
-                  >
+                <PopoverPositioner side="left" align="end" sideOffset={16}>
+                  <PopoverPopup className="w-80 gap-4 max-h-[min(80vh,35rem)]" data-testid="world-basemap-popup">
                     <PopoverArrow />
-                    <div className="h6 flex items-center justify-between">
-                      Basemap
-                      <SkyTooltip>
-                        <PopoverClose
-                          render={
-                            <Button
-                              className="relative! top-0! right-0!"
-                              size="icon-sm"
-                              variant="ghost"
-                              aria-label="Close basemap settings"
-                              title="Close"
-                            >
-                              <XIcon aria-hidden="true" />
-                            </Button>
-                          }
-                        />
-                      </SkyTooltip>
+                    <div className="flex min-h-0 flex-col gap-4 overflow-y-auto">
+                      <div className="flex items-center justify-between gap-3">
+                        <PopoverTitle>Basemap</PopoverTitle>
+                        <SkyTooltip>
+                          <PopoverClose
+                            render={
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                aria-label="Close basemap settings"
+                                title="Close"
+                              >
+                                <XIcon aria-hidden="true" />
+                              </Button>
+                            }
+                          />
+                        </SkyTooltip>
+                      </div>
+                      <BasemapPickerGrid
+                        value={basemapStyle}
+                        onChange={onBasemapStyleChange}
+                        testidPrefix="world-basemap"
+                      />
                     </div>
-                    <BasemapPickerGrid
-                      value={basemapStyle}
-                      onChange={onBasemapStyleChange}
-                      testidPrefix="world-basemap"
-                    />
                   </PopoverPopup>
                 </PopoverPositioner>
               </PopoverPortal>

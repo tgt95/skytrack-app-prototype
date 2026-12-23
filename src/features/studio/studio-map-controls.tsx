@@ -197,10 +197,21 @@ export function StudioMapControls({
               }
             />
             <PopoverPortal>
-              <PopoverPositioner side="left" align="end" sideOffset={8}>
-                <PopoverPopup className="w-72 gap-3" data-testid="ms-simulation-settings-popup">
+              <PopoverPositioner side="left" align="end" sideOffset={16}>
+                <PopoverPopup className="w-80 gap-4" data-testid="ms-simulation-settings-popup">
                   <PopoverArrow />
-                  <PopoverTitle>Camera settings</PopoverTitle>
+                  <div className="flex items-center justify-between gap-3">
+                    <PopoverTitle>Camera settings</PopoverTitle>
+                    <PopoverClose
+                      aria-label="Close camera settings"
+                      title="Close"
+                      render={
+                        <Button type="button" variant="ghost" size="icon">
+                          <XIcon aria-hidden="true" />
+                        </Button>
+                      }
+                    />
+                  </div>
                   <FieldRoot className="gap-1.5">
                     <FieldLabel className="flex cursor-pointer items-center justify-between gap-3 font-normal">
                       <span>Follow drone</span>
@@ -298,121 +309,115 @@ export function StudioMapControls({
               }
             />
             <PopoverPortal>
-              <PopoverPositioner side="left" align="end" sideOffset={8}>
-                <PopoverPopup
-                  className="flex flex-col gap-4 w-64 max-h-[min(80vh,35rem)] overflow-y-auto p-4 border-(--border) border rounded-(--radius) bg-card text-foreground"
-                  data-testid="ms-map-gear-popup"
-                >
+              <PopoverPositioner side="left" align="end" sideOffset={16}>
+                <PopoverPopup className="w-80 gap-4 max-h-[min(80vh,35rem)]" data-testid="ms-map-gear-popup">
                   <PopoverArrow />
-                  <div className="h6 flex items-center justify-between" data-testid="ms-basemap-heading">
-                    Map display
-                    <SkyTooltip>
-                      <PopoverClose
-                        render={
-                          <Button
-                            className="relative! top-0! right-0!"
-                            size="icon-sm"
-                            variant="ghost"
-                            aria-label="Close basemap settings"
-                            title="Close"
-                          >
-                            <XIcon aria-hidden="true" />
-                          </Button>
-                        }
-                      />
-                    </SkyTooltip>
-                  </div>
-                  <div className="grid grid-cols-1 gap-3">
-                    <label className="flex flex-row gap-2">
-                      <span className="py-0.5">
-                        <CheckboxRoot
-                          checked={showPhotoMarkers}
-                          onCheckedChange={(checked) => onShowPhotoMarkersChange(checked === true)}
-                          data-testid="ms-photo-markers-toggle"
-                        >
-                          <CheckboxIndicator aria-hidden="true">✓</CheckboxIndicator>
-                        </CheckboxRoot>
-                      </span>
-                      <span className="text-sm">Photo capture markers</span>
-                    </label>
-                    <label className="flex flex-row gap-2">
-                      <span className="py-0.5">
-                        <CheckboxRoot
-                          checked={showWindVisualization}
-                          onCheckedChange={(checked) => onShowWindVisualizationChange(checked === true)}
-                          data-testid="ms-wind-visualization-toggle"
-                        >
-                          <CheckboxIndicator aria-hidden="true">✓</CheckboxIndicator>
-                        </CheckboxRoot>
-                      </span>
-                      <span className="text-sm">Wind visualization</span>
-                    </label>
-                    <div className="flex flex-col gap-2">
+                  <div className="flex min-h-0 flex-col gap-4 overflow-y-auto">
+                    <div className="flex items-center justify-between gap-3" data-testid="ms-basemap-heading">
+                      <PopoverTitle>Map display</PopoverTitle>
+                      <SkyTooltip>
+                        <PopoverClose
+                          aria-label="Close map display settings"
+                          render={
+                            <Button type="button" variant="ghost" size="icon" title="Close">
+                              <XIcon aria-hidden="true" />
+                            </Button>
+                          }
+                        />
+                      </SkyTooltip>
+                    </div>
+                    <div className="grid grid-cols-1 gap-3">
                       <label className="flex flex-row gap-2">
                         <span className="py-0.5">
                           <CheckboxRoot
-                            checked={showCameraFootprint}
-                            onCheckedChange={(checked) => onShowCameraFootprintChange(checked === true)}
-                            data-testid="ms-camera-footprint-toggle"
+                            checked={showPhotoMarkers}
+                            onCheckedChange={(checked) => onShowPhotoMarkersChange(checked === true)}
+                            data-testid="ms-photo-markers-toggle"
                           >
                             <CheckboxIndicator aria-hidden="true">✓</CheckboxIndicator>
                           </CheckboxRoot>
                         </span>
-                        <span className="text-sm">Camera capture footprint</span>
+                        <span className="text-sm">Photo capture markers</span>
                       </label>
-                      {showCameraFootprint ? (
-                        <div
-                          className="flex flex-col gap-1 mt-0.5 mr-0 mb-0 ml-6.75 pt-0 px-0.5 pb-1.25"
-                          data-testid="ms-footprint-opacity"
-                        >
+                      <label className="flex flex-row gap-2">
+                        <span className="py-0.5">
+                          <CheckboxRoot
+                            checked={showWindVisualization}
+                            onCheckedChange={(checked) => onShowWindVisualizationChange(checked === true)}
+                            data-testid="ms-wind-visualization-toggle"
+                          >
+                            <CheckboxIndicator aria-hidden="true">✓</CheckboxIndicator>
+                          </CheckboxRoot>
+                        </span>
+                        <span className="text-sm">Wind visualization</span>
+                      </label>
+                      <div className="flex flex-col gap-2">
+                        <label className="flex flex-row gap-2">
+                          <span className="py-0.5">
+                            <CheckboxRoot
+                              checked={showCameraFootprint}
+                              onCheckedChange={(checked) => onShowCameraFootprintChange(checked === true)}
+                              data-testid="ms-camera-footprint-toggle"
+                            >
+                              <CheckboxIndicator aria-hidden="true">✓</CheckboxIndicator>
+                            </CheckboxRoot>
+                          </span>
+                          <span className="text-sm">Camera capture footprint</span>
+                        </label>
+                        {showCameraFootprint ? (
                           <div
-                            className=" flex items-center justify-between mb-1.5 text-muted-foreground text-xs font-semibold"
-                            data-testid="ms-footprint-opacity-head"
+                            className="flex flex-col gap-1 mt-0.5 mr-0 mb-0 ml-6.75 pt-0 px-0.5 pb-1.25"
+                            data-testid="ms-footprint-opacity"
                           >
-                            <span>Footprint opacity</span>
-                            <strong className="text-foreground font-medium">{footprintOpacity}%</strong>
+                            <div
+                              className=" flex items-center justify-between mb-1.5 text-muted-foreground text-xs font-semibold"
+                              data-testid="ms-footprint-opacity-head"
+                            >
+                              <span>Footprint opacity</span>
+                              <strong className="text-foreground font-medium">{footprintOpacity}%</strong>
+                            </div>
+                            <Slider
+                              className="w-full"
+                              value={footprintOpacity}
+                              min={10}
+                              max={80}
+                              step={1}
+                              onValueChange={(value: number | readonly number[]) => {
+                                const next = Array.isArray(value) ? value[0] : value;
+                                if (typeof next === "number" && Number.isFinite(next)) onFootprintOpacityChange(next);
+                              }}
+                            >
+                              <SliderControl>
+                                <SliderTrack>
+                                  <SliderIndicator />
+                                  <SliderThumb aria-label="Camera footprint opacity" />
+                                </SliderTrack>
+                              </SliderControl>
+                            </Slider>
                           </div>
-                          <Slider
-                            className="w-full"
-                            value={footprintOpacity}
-                            min={10}
-                            max={80}
-                            step={1}
-                            onValueChange={(value: number | readonly number[]) => {
-                              const next = Array.isArray(value) ? value[0] : value;
-                              if (typeof next === "number" && Number.isFinite(next)) onFootprintOpacityChange(next);
-                            }}
-                          >
-                            <SliderControl>
-                              <SliderTrack>
-                                <SliderIndicator />
-                                <SliderThumb aria-label="Camera footprint opacity" />
-                              </SliderTrack>
-                            </SliderControl>
-                          </Slider>
-                        </div>
-                      ) : null}
+                        ) : null}
+                      </div>
                     </div>
-                  </div>
-                  <div className="border-t border-(--border) pt-3">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="w-full justify-start"
-                      data-testid="ms-map-image-download"
-                      onClick={() => {
-                        const downloaded = sceneRef.current?.downloadMapImage() ?? false;
-                        onAnnounce(
-                          downloaded
-                            ? "Map image downloaded as a transparent PNG."
-                            : "Map image could not be downloaded.",
-                        );
-                      }}
-                    >
-                      <DownloadSimpleIcon aria-hidden="true" />
-                      Download map image
-                    </Button>
+                    <div className="border-t border-(--border) pt-3">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="w-full justify-start"
+                        data-testid="ms-map-image-download"
+                        onClick={() => {
+                          const downloaded = sceneRef.current?.downloadMapImage() ?? false;
+                          onAnnounce(
+                            downloaded
+                              ? "Map image downloaded as a transparent PNG."
+                              : "Map image could not be downloaded.",
+                          );
+                        }}
+                      >
+                        <DownloadSimpleIcon aria-hidden="true" />
+                        Download map image
+                      </Button>
+                    </div>
                   </div>
                 </PopoverPopup>
               </PopoverPositioner>
@@ -435,31 +440,34 @@ export function StudioMapControls({
                 }
               />
               <PopoverPortal>
-                <PopoverPositioner side="left" align="end" sideOffset={8}>
-                  <PopoverPopup
-                    className="flex flex-col gap-4 w-90 max-h-[min(80vh,35rem)] overflow-y-auto p-4 border border-(--border) rounded-(--radius) bg-card text-foreground"
-                    data-testid="ms-basemap-popup"
-                  >
+                <PopoverPositioner side="left" align="end" sideOffset={16}>
+                  <PopoverPopup className="w-80 gap-4 max-h-[min(80vh,35rem)]" data-testid="ms-basemap-popup">
                     <PopoverArrow />
-                    <div className="h6 flex items-center justify-between" data-testid="ms-basemap-heading">
-                      Basemap
-                      <SkyTooltip>
-                        <PopoverClose
-                          render={
-                            <Button
-                              className="relative! top-0! right-0!"
-                              size="icon-sm"
-                              variant="ghost"
-                              aria-label="Close basemap settings"
-                              title="Close"
-                            >
-                              <XIcon aria-hidden="true" />
-                            </Button>
-                          }
-                        />
-                      </SkyTooltip>
+                    <div className="flex min-h-0 flex-col gap-4 overflow-y-auto">
+                      <div className="flex items-center justify-between gap-3" data-testid="ms-basemap-heading">
+                        <PopoverTitle>Basemap</PopoverTitle>
+                        <SkyTooltip>
+                          <PopoverClose
+                            render={
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                aria-label="Close basemap settings"
+                                title="Close"
+                              >
+                                <XIcon aria-hidden="true" />
+                              </Button>
+                            }
+                          />
+                        </SkyTooltip>
+                      </div>
+                      <BasemapPickerGrid
+                        value={basemapStyle}
+                        onChange={onBasemapStyleChange}
+                        testidPrefix="ms-basemap"
+                      />
                     </div>
-                    <BasemapPickerGrid value={basemapStyle} onChange={onBasemapStyleChange} testidPrefix="ms-basemap" />
                   </PopoverPopup>
                 </PopoverPositioner>
               </PopoverPortal>

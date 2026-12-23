@@ -8,7 +8,8 @@ export interface WorkspaceWorld {
   location: string;
 }
 
-export type WorkspacePlan = "Free" | "Pro";
+export type WorkspacePlan = "Community" | "Builder" | "Studio" | "Enterprise";
+type LegacyWorkspacePlan = "Free" | "Pro";
 
 export interface WorkspaceDefinition {
   id: string;
@@ -22,7 +23,7 @@ export interface WorkspaceDefinition {
 }
 
 type WorkspaceRegistryRecord = Omit<WorkspaceDefinition, "plan" | "activated"> & {
-  plan?: WorkspacePlan;
+  plan?: WorkspacePlan | LegacyWorkspacePlan;
   activated?: boolean;
 };
 
@@ -56,7 +57,7 @@ const DEFAULT_WORKSPACES: WorkspaceDefinition[] = [
     slug: "tuan-workspace",
     name: "Tuan’s workspace",
     role: "Admin",
-    plan: "Pro",
+    plan: "Studio",
     activated: true,
     worlds: [
       {
@@ -73,7 +74,7 @@ const DEFAULT_WORKSPACES: WorkspaceDefinition[] = [
     name: "Survey operations",
     role: "Member",
     owner: { name: "David Mercer", email: "david.mercer@gmail.com" },
-    plan: "Free",
+    plan: "Community",
     activated: true,
     worlds: [
       {
@@ -90,7 +91,7 @@ const DEFAULT_WORKSPACES: WorkspaceDefinition[] = [
     name: "Pilot team",
     role: "Admin",
     owner: { name: "David Mercer", email: "david.mercer@gmail.com" },
-    plan: "Pro",
+    plan: "Studio",
     activated: false,
     worlds: [
       {
@@ -107,7 +108,7 @@ const DEFAULT_WORKSPACES: WorkspaceDefinition[] = [
     name: "Planning team",
     role: "Admin",
     owner: { name: "Ezra Sullivan", email: "ezra.sullivan@gmail.com" },
-    plan: "Pro",
+    plan: "Studio",
     activated: true,
     worlds: [
       {
@@ -127,6 +128,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value && typeof value === "object" && !Array.isArray(value));
 }
 
+function isWorkspacePlan(value: unknown): value is WorkspacePlan {
+  return value === "Community" || value === "Builder" || value === "Studio" || value === "Enterprise";
+}
+
+function isLegacyWorkspacePlan(value: unknown): value is LegacyWorkspacePlan {
+  return value === "Free" || value === "Pro";
+}
+
 function isWorkspaceDefinition(value: unknown): value is WorkspaceRegistryRecord {
   return (
     isRecord(value) &&
@@ -134,7 +143,7 @@ function isWorkspaceDefinition(value: unknown): value is WorkspaceRegistryRecord
     typeof value.slug === "string" &&
     typeof value.name === "string" &&
     (value.role === "Admin" || value.role === "Member") &&
-    (value.plan === undefined || value.plan === "Free" || value.plan === "Pro") &&
+    (value.plan === undefined || isWorkspacePlan(value.plan) || isLegacyWorkspacePlan(value.plan)) &&
     (value.activated === undefined || typeof value.activated === "boolean") &&
     (value.owner === undefined ||
       (isRecord(value.owner) && typeof value.owner.name === "string" && typeof value.owner.email === "string")) &&
@@ -150,10 +159,19 @@ function isWorkspaceDefinition(value: unknown): value is WorkspaceRegistryRecord
   );
 }
 
+function normalizeWorkspacePlan(
+  plan: WorkspaceRegistryRecord["plan"],
+  fallback: WorkspacePlan | undefined,
+): WorkspacePlan {
+  if (plan === "Free") return "Community";
+  if (plan === "Pro") return "Studio";
+  return plan ?? fallback ?? "Community";
+}
+
 function withWorkspacePlan(workspace: WorkspaceRegistryRecord): WorkspaceDefinition {
   return {
     ...workspace,
-    plan: workspace.plan ?? DEFAULT_WORKSPACE_BY_ID.get(workspace.id)?.plan ?? "Free",
+    plan: normalizeWorkspacePlan(workspace.plan, DEFAULT_WORKSPACE_BY_ID.get(workspace.id)?.plan),
     activated: workspace.activated ?? true,
   };
 }
@@ -283,7 +301,7 @@ export function createWorkspace(name: string): WorkspaceDefinition {
     slug,
     name: trimmedName,
     role: "Admin",
-    plan: "Free",
+    plan: "Community",
     activated: true,
     worlds: [
       {

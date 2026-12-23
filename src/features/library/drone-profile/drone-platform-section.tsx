@@ -84,7 +84,7 @@ export function DronePlatformSection({
         description="Record dimensions for reference. The profile does not validate component compatibility."
       >
         <NumberField
-          label={`Frame size (${smallLengthUnit(unitSystem)})`}
+          label="Frame size"
           value={profile.frameSizeMm === null ? null : millimetersToDisplay(profile.frameSizeMm, unitSystem)}
           unit={smallLengthUnit(unitSystem)}
           onChange={(value) =>
@@ -94,7 +94,7 @@ export function DronePlatformSection({
           }
         />
         <NumberField
-          label={`Maximum propeller diameter (${unitSystem === "imperial" ? "in" : "mm"})`}
+          label="Maximum propeller diameter"
           value={
             profile.maxPropDiameterIn === null ? null : propellerInchesToDisplay(profile.maxPropDiameterIn, unitSystem)
           }
@@ -118,7 +118,7 @@ export function DronePlatformSection({
           placeholder={`e.g. 20 × 20 ${smallLengthUnit(unitSystem)}`}
         />
         <NumberField
-          label={`Frame weight (${weightUnit(unitSystem)})`}
+          label="Frame weight"
           value={profile.frameWeightG === null ? null : gramsToDisplay(profile.frameWeightG, unitSystem)}
           unit={weightUnit(unitSystem)}
           onChange={(value) =>

@@ -383,7 +383,9 @@ function checkRepository() {
     ...files.flatMap((filePath) => layerViolations(filePath, fs.readFileSync(path.join(root, filePath), "utf8"))),
     ...featureImportViolations(files),
     ...legacyComponentsViolations(files),
-    ...files.flatMap((filePath) => layoutOwnershipViolations(filePath, fs.readFileSync(path.join(root, filePath), "utf8"))),
+    ...files.flatMap((filePath) =>
+      layoutOwnershipViolations(filePath, fs.readFileSync(path.join(root, filePath), "utf8")),
+    ),
     ...cycleViolations(files),
     ...lineBudgetViolations(collectLineCounts(files)),
   ];

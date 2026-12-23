@@ -1,4 +1,4 @@
-import { NumberField, NumberFieldInput } from "skytrack-ui/number-field";
+import { NumberField, NumberFieldGroup, NumberFieldInput } from "skytrack-ui/number-field";
 import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "skytrack-ui/slider";
 
 export interface SliderFieldProps {
@@ -37,8 +37,9 @@ export default function SliderField({ label, value, min, max, step, unit, onChan
             </SliderControl>
           </Slider>
         </div>
-        <div className=" grow-0 shrink-0 basis-17" data-testid="ms-slider-val-box">
+        <div className=" grow-0 shrink-0 basis-22" data-testid="ms-slider-val-box">
           <NumberField
+            size="sm"
             value={value}
             min={min}
             max={max}
@@ -48,7 +49,18 @@ export default function SliderField({ label, value, min, max, step, unit, onChan
               if (typeof next === "number" && Number.isFinite(next)) onChange(Math.min(max, Math.max(min, next)));
             }}
           >
-            <NumberFieldInput aria-label={`${label} ${unit}`} />
+            <NumberFieldGroup
+              showSteppers={false}
+              className="items-center gap-1 pr-2.5 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
+            >
+              <NumberFieldInput
+                aria-label={`${label} (${unit})`}
+                className="w-full border-0 shadow-none pr-0 text-right focus-visible:!ring-0 focus-visible:border-transparent"
+              />
+              <span aria-hidden="true" className="shrink-0 select-none text-xs text-muted-foreground">
+                {unit}
+              </span>
+            </NumberFieldGroup>
           </NumberField>
         </div>
       </div>

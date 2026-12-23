@@ -1,5 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 import { PathIcon } from "@phosphor-icons/react";
+import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
 import type { StudioMission } from "@/domain/mission-model";
 import { DraftAxisInput } from "@/features/design/controls/design-controls";
@@ -39,7 +40,7 @@ export default function RouteDraftPanel({
             Cancel
           </Button>
           <Button size="default" variant="default" onClick={() => onCommit()} disabled={pending.length < 2}>
-            Commit route
+            Add
           </Button>
         </InspectorSubpageFooter>
       }
@@ -55,11 +56,14 @@ export default function RouteDraftPanel({
         data-testid="ms-route-draft-count"
       >
         {pending.length < 2
-          ? `${pending.length} of 2 minimum waypoints. Add ${2 - pending.length} more to commit.`
-          : `${pending.length} waypoints ready to commit.`}
+          ? `${pending.length} of 2 minimum waypoints. Add ${2 - pending.length} more to add the route.`
+          : `${pending.length} waypoints ready to add.`}
       </p>
       {pending.length > 0 ? (
-        <ol className="flex flex-col gap-1.5 m-0 p-0 [list-style:none]" aria-label="Pending route waypoints">
+        <ol
+          className="flex flex-col m-0 p-0 border border-border rounded-(--radius) overflow-hidden [list-style:none]"
+          aria-label="Pending route waypoints"
+        >
           {pending.map((point, index) => {
             const pointZ = point.z ?? routeDraftZ;
             const sequence = mission.waypoints.length + index + 1;
@@ -70,18 +74,19 @@ export default function RouteDraftPanel({
             };
             return (
               <li
-                className="grid grid-cols-[1.75rem_minmax(0,1fr)] items-center gap-2 min-w-0 p-2 border border-border rounded-(--radius) bg-background"
+                className="flex items-center gap-2 min-w-0 px-3 py-0.5 border-b border-border last:border-b-0 bg-card"
                 key={`route-draft-${sequence}`}
                 data-testid="ms-route-draft-row"
               >
-                <span
-                  className="grid place-items-center w-6 h-6 rounded-full bg-muted text-foreground text-xs font-semibold"
+                <Badge
+                  count={sequence}
+                  maxCount={Number.MAX_SAFE_INTEGER}
+                  status="default"
+                  className="min-w-7.5 shrink-0 rounded-(--radius)"
                   data-testid="ms-route-draft-seq"
-                >
-                  {sequence}
-                </span>
+                />
                 <span
-                  className="grid grid-cols-3 gap-2 min-w-0 text-foreground text-[0.6875rem] [font-variant-numeric:tabular-nums]"
+                  className="flex flex-1 items-center gap-3 pl-1 min-w-0 text-foreground [font-variant-numeric:tabular-nums]"
                   role="group"
                   aria-label={`Pending waypoint ${sequence} coordinates`}
                 >

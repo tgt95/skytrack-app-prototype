@@ -63,7 +63,7 @@ export function AvoidEditPanel({ draft, onDraftChange, onCancel, onCommit }: Avo
         <Toggle value="privacy">People / Privacy</Toggle>
       </ToggleGroup>
       <SliderField
-        label={`Zone height (${distanceUnit(unitSystem)})`}
+        label="Zone height"
         value={distanceToDisplay(draft.heightM ?? 15, unitSystem)}
         min={distanceToDisplay(1, unitSystem)}
         max={distanceToDisplay(150, unitSystem)}
@@ -77,7 +77,7 @@ export function AvoidEditPanel({ draft, onDraftChange, onCancel, onCommit }: Avo
         }
       />
       <SliderField
-        label={`Flight clearance (${distanceUnit(unitSystem)})`}
+        label="Flight clearance"
         value={distanceToDisplay(draft.clearanceM ?? 2, unitSystem)}
         min={distanceToDisplay(0, unitSystem)}
         max={distanceToDisplay(50, unitSystem)}

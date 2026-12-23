@@ -53,9 +53,10 @@ test("wizard step views preserve the labels, empty states, and test hooks", () =
   assert.ok(world3d.includes("Import world"), "3D World view should preserve Import world");
   assert.ok(worldImport.includes("Import world"), "World import dialog should preserve Import world");
 
-  for (const hook of ["ms-wizard-drone-label", "Firmware not specified", "Add a Drone profile"]) {
+  for (const hook of ["ms-wizard-drone-label", "Add a Drone profile"]) {
     assert.ok(drone.includes(hook), `Drone step should preserve ${hook}`);
   }
+  assert.doesNotMatch(drone, /Firmware not specified/);
 });
 
 test("terrain Dropzone remains separate from the 3D World GLB picker", () => {

@@ -105,7 +105,7 @@ export function DraftAxisInput({
     setText(null);
   }
 
-  const display = text ?? value.toFixed(2);
+  const display = text ?? String(Number(value.toFixed(precision === 0.1 ? 1 : 2)));
 
   const normalize = (val: number): number => {
     const clamped = Math.min(max, Math.max(min, val));
@@ -129,9 +129,9 @@ export function DraftAxisInput({
   };
 
   return (
-    <label className="ms-axis-compact flex items-center gap-1 min-w-0 min-w-0 whitespace-nowrap">
+    <label className="ms-axis-compact flex flex-1 items-baseline gap-1 min-w-0">
       <span
-        className="ms-axis grow-0 shrink-0 basis-3 whitespace-nowrap text-[0.6875rem] font-semibold text-muted-foreground flex-[0_0_auto] min-w-0 whitespace-nowrap"
+        className="ms-axis grow-0 shrink-0 basis-3 whitespace-nowrap text-[0.6875rem] tracking-wider text-muted-foreground/75"
         aria-hidden="true"
       >
         {axis}
@@ -139,7 +139,7 @@ export function DraftAxisInput({
       <input
         type="number"
         inputMode="decimal"
-        className=" flex-[1_1_auto] w-full min-w-0 h-6 box-border py-0.25 px-0.75 [font:inherit] text-[0.6875rem] [font-variant-numeric:tabular-nums] text-foreground bg-background border border-border rounded-(--radius) focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-1"
+        className=" flex-[1_1_0%] w-0 min-w-0 h-8 box-border px-0 text-sm [font-variant-numeric:tabular-nums] text-foreground bg-transparent border-0 rounded-(--radius) focus-visible:bg-background focus-visible:px-2 focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-1 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
         aria-label={label}
         value={display}
         min={min}

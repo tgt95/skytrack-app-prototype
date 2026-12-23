@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { Button } from "skytrack-ui/button";
 import { FieldLabel, FieldRoot } from "skytrack-ui/field";
-import { NumberField, NumberFieldInput } from "skytrack-ui/number-field";
+import { NumberField, NumberFieldGroup, NumberFieldInput } from "skytrack-ui/number-field";
 import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "skytrack-ui/slider";
 import { Tabs, TabsList, TabsTab } from "skytrack-ui/tabs";
 import { AreaIcon, AvoidZoneIcon } from "@/ui/components/icons";
@@ -49,6 +49,7 @@ export function ZoneDraftPanel({
   const lineSpacingLabelId = `${fieldId}-line-spacing`;
   const orientationLabelId = `${fieldId}-orientation`;
   const scanPaddingLabelId = `${fieldId}-scan-padding`;
+  const distanceFormat: Intl.NumberFormatOptions = { maximumFractionDigits: 2 };
   const ZoneIcon = kind === "area" ? AreaIcon : AvoidZoneIcon;
   return (
     <InspectorSubpageLayout
@@ -68,7 +69,7 @@ export function ZoneDraftPanel({
             Cancel
           </Button>
           <Button size="default" variant="default" onClick={onCommit} disabled={!canCommit}>
-            {`Commit ${ZONE_LABELS[kind][2]}`}
+            Add
           </Button>
         </InspectorSubpageFooter>
       }
@@ -79,10 +80,10 @@ export function ZoneDraftPanel({
             {shape === "cylinder"
               ? pointCount === 0
                 ? "Choose Cylinder, then click the map to place its center."
-                : "Move the pointer to set the radius, then commit the area."
+                : "Move the pointer to set the radius, then add the area."
               : pointCount === 0
                 ? "Choose Polygon, then click the map to draw the area outline."
-                : `${pointCount} point${pointCount === 1 ? "" : "s"} placed. Commit the area when the outline is valid.`}
+                : `${pointCount} point${pointCount === 1 ? "" : "s"} placed. Add the area when the outline is valid.`}
           </p>
           <FieldRoot className="gap-1.5">
             <FieldLabel id={footprintShapeLabelId}>Footprint shape</FieldLabel>
@@ -105,7 +106,7 @@ export function ZoneDraftPanel({
           </FieldRoot>
           <FieldRoot data-testid="ms-slider-field">
             <FieldLabel id={lineSpacingLabelId} data-testid="ms-slider-label">
-              {`Line spacing (${distanceUnit(unitSystem)})`}
+              Line spacing <span className="sr-only">({distanceUnit(unitSystem)})</span>
             </FieldLabel>
             <div className="flex w-full items-center gap-2" data-testid="ms-slider-row">
               <div className="flex-[1_1_auto] flex items-center min-w-0" data-testid="ms-slider-track-wrap">
@@ -132,8 +133,9 @@ export function ZoneDraftPanel({
                   </SliderControl>
                 </Slider>
               </div>
-              <div className="grow-0 shrink-0 basis-17" data-testid="ms-slider-val-box">
+              <div className="grow-0 shrink-0 basis-22" data-testid="ms-slider-val-box">
                 <NumberField
+                  format={distanceFormat}
                   value={distanceToDisplay(area.lineSpacingM, unitSystem)}
                   min={distanceToDisplay(0.25, unitSystem)}
                   max={distanceToDisplay(20, unitSystem)}
@@ -154,14 +156,25 @@ export function ZoneDraftPanel({
                     }
                   }}
                 >
-                  <NumberFieldInput aria-labelledby={lineSpacingLabelId} />
+                  <NumberFieldGroup
+                    showSteppers={false}
+                    className="items-center gap-1 pr-2.5 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
+                  >
+                    <NumberFieldInput
+                      className="w-full border-0 shadow-none pr-0 focus-visible:!ring-0 focus-visible:border-transparent"
+                      aria-labelledby={lineSpacingLabelId}
+                    />
+                    <span aria-hidden="true" className="shrink-0 select-none text-xs text-muted-foreground">
+                      {distanceUnit(unitSystem)}
+                    </span>
+                  </NumberFieldGroup>
                 </NumberField>
               </div>
             </div>
           </FieldRoot>
           <FieldRoot data-testid="ms-slider-field">
             <FieldLabel id={orientationLabelId} data-testid="ms-slider-label">
-              Orientation (°)
+              Orientation <span className="sr-only">(degrees)</span>
             </FieldLabel>
             <div className="flex w-full items-center gap-2" data-testid="ms-slider-row">
               <div className="flex-[1_1_auto] flex items-center min-w-0" data-testid="ms-slider-track-wrap">
@@ -183,7 +196,7 @@ export function ZoneDraftPanel({
                   </SliderControl>
                 </Slider>
               </div>
-              <div className="grow-0 shrink-0 basis-17" data-testid="ms-slider-val-box">
+              <div className="grow-0 shrink-0 basis-22" data-testid="ms-slider-val-box">
                 <NumberField
                   value={area.orientationDeg}
                   min={-180}
@@ -198,14 +211,25 @@ export function ZoneDraftPanel({
                       });
                   }}
                 >
-                  <NumberFieldInput aria-labelledby={orientationLabelId} />
+                  <NumberFieldGroup
+                    showSteppers={false}
+                    className="items-center gap-1 pr-2.5 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
+                  >
+                    <NumberFieldInput
+                      className="w-full border-0 shadow-none pr-0 focus-visible:!ring-0 focus-visible:border-transparent"
+                      aria-labelledby={orientationLabelId}
+                    />
+                    <span aria-hidden="true" className="shrink-0 select-none text-xs text-muted-foreground">
+                      °
+                    </span>
+                  </NumberFieldGroup>
                 </NumberField>
               </div>
             </div>
           </FieldRoot>
           <FieldRoot data-testid="ms-slider-field">
             <FieldLabel id={scanPaddingLabelId} data-testid="ms-slider-label">
-              {`Scan padding (${distanceUnit(unitSystem)})`}
+              Scan padding <span className="sr-only">({distanceUnit(unitSystem)})</span>
             </FieldLabel>
             <div className="flex w-full items-center gap-2" data-testid="ms-slider-row">
               <div className="flex-[1_1_auto] flex items-center min-w-0" data-testid="ms-slider-track-wrap">
@@ -231,8 +255,9 @@ export function ZoneDraftPanel({
                   </SliderControl>
                 </Slider>
               </div>
-              <div className="grow-0 shrink-0 basis-17" data-testid="ms-slider-val-box">
+              <div className="grow-0 shrink-0 basis-22" data-testid="ms-slider-val-box">
                 <NumberField
+                  format={distanceFormat}
                   value={distanceToDisplay(area.paddingM, unitSystem)}
                   min={distanceToDisplay(0, unitSystem)}
                   max={distanceToDisplay(20, unitSystem)}
@@ -249,7 +274,18 @@ export function ZoneDraftPanel({
                       });
                   }}
                 >
-                  <NumberFieldInput aria-labelledby={scanPaddingLabelId} />
+                  <NumberFieldGroup
+                    showSteppers={false}
+                    className="items-center gap-1 pr-2.5 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
+                  >
+                    <NumberFieldInput
+                      className="w-full border-0 shadow-none pr-0 focus-visible:!ring-0 focus-visible:border-transparent"
+                      aria-labelledby={scanPaddingLabelId}
+                    />
+                    <span aria-hidden="true" className="shrink-0 select-none text-xs text-muted-foreground">
+                      {distanceUnit(unitSystem)}
+                    </span>
+                  </NumberFieldGroup>
                 </NumberField>
               </div>
             </div>
@@ -271,7 +307,7 @@ export function ZoneDraftPanel({
           </Tabs>
           <FieldRoot data-testid="ms-slider-field">
             <FieldLabel id={`${fieldId}-zone-height`} data-testid="ms-slider-label">
-              {`Zone height (${distanceUnit(unitSystem)})`}
+              Zone height <span className="sr-only">({distanceUnit(unitSystem)})</span>
             </FieldLabel>
             <div className="flex w-full items-center gap-2" data-testid="ms-slider-row">
               <div className="flex-[1_1_auto] flex items-center min-w-0" data-testid="ms-slider-track-wrap">
@@ -297,8 +333,9 @@ export function ZoneDraftPanel({
                   </SliderControl>
                 </Slider>
               </div>
-              <div className="grow-0 shrink-0 basis-17" data-testid="ms-slider-val-box">
+              <div className="grow-0 shrink-0 basis-22" data-testid="ms-slider-val-box">
                 <NumberField
+                  format={distanceFormat}
                   value={distanceToDisplay(avoid.heightM, unitSystem)}
                   min={distanceToDisplay(1, unitSystem)}
                   max={distanceToDisplay(150, unitSystem)}
@@ -322,14 +359,25 @@ export function ZoneDraftPanel({
                     }
                   }}
                 >
-                  <NumberFieldInput aria-labelledby={`${fieldId}-zone-height`} />
+                  <NumberFieldGroup
+                    showSteppers={false}
+                    className="items-center gap-1 pr-2.5 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
+                  >
+                    <NumberFieldInput
+                      className="w-full border-0 shadow-none pr-0 text-right focus-visible:!ring-0 focus-visible:border-transparent"
+                      aria-labelledby={`${fieldId}-zone-height`}
+                    />
+                    <span aria-hidden="true" className="shrink-0 select-none text-xs text-muted-foreground">
+                      {distanceUnit(unitSystem)}
+                    </span>
+                  </NumberFieldGroup>
                 </NumberField>
               </div>
             </div>
           </FieldRoot>
           <FieldRoot data-testid="ms-slider-field">
             <FieldLabel id={`${fieldId}-flight-clearance`} data-testid="ms-slider-label">
-              {`Flight clearance (${distanceUnit(unitSystem)})`}
+              Flight clearance <span className="sr-only">({distanceUnit(unitSystem)})</span>
             </FieldLabel>
             <div className="flex w-full items-center gap-2" data-testid="ms-slider-row">
               <div className="flex-[1_1_auto] flex items-center min-w-0" data-testid="ms-slider-track-wrap">
@@ -355,8 +403,9 @@ export function ZoneDraftPanel({
                   </SliderControl>
                 </Slider>
               </div>
-              <div className="grow-0 shrink-0 basis-17" data-testid="ms-slider-val-box">
+              <div className="grow-0 shrink-0 basis-22" data-testid="ms-slider-val-box">
                 <NumberField
+                  format={distanceFormat}
                   value={distanceToDisplay(avoid.clearanceM, unitSystem)}
                   min={distanceToDisplay(0, unitSystem)}
                   max={distanceToDisplay(50, unitSystem)}
@@ -380,7 +429,18 @@ export function ZoneDraftPanel({
                     }
                   }}
                 >
-                  <NumberFieldInput aria-labelledby={`${fieldId}-flight-clearance`} />
+                  <NumberFieldGroup
+                    showSteppers={false}
+                    className="items-center gap-1 pr-2.5 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
+                  >
+                    <NumberFieldInput
+                      className="w-full border-0 shadow-none pr-0 text-right focus-visible:!ring-0 focus-visible:border-transparent"
+                      aria-labelledby={`${fieldId}-flight-clearance`}
+                    />
+                    <span aria-hidden="true" className="shrink-0 select-none text-xs text-muted-foreground">
+                      {distanceUnit(unitSystem)}
+                    </span>
+                  </NumberFieldGroup>
                 </NumberField>
               </div>
             </div>

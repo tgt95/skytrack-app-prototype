@@ -50,6 +50,7 @@ export default function LibrarySidebar({
   accountProfile,
   themePreference,
   onNavigateSection,
+  onNavigateMembers,
   onSwitchWorkspace,
   onAnnounce,
   onOpenAccountPanel,
@@ -63,6 +64,7 @@ export default function LibrarySidebar({
   accountProfile: AccountProfile;
   themePreference: "light" | "dark" | "system";
   onNavigateSection: (section: LibrarySection) => void;
+  onNavigateMembers: (workspaceId: string) => void;
   onSwitchWorkspace: (id: string) => void;
   onAnnounce: (message: string) => void;
   onOpenAccountPanel: (panel: AccountMenuPanel) => void;
@@ -187,6 +189,7 @@ export default function LibrarySidebar({
           <LibraryWorkspaceSwitcher
             activeWorkspace={activeWorkspace}
             onSwitchWorkspace={onSwitchWorkspace}
+            onViewMembers={onNavigateMembers}
             onAnnounce={onAnnounce}
           >
             {renderSectionItem("projects", "Projects", FoldersIcon, "ms-lib-nav-projects")}

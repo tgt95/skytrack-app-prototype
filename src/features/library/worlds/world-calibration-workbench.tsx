@@ -23,6 +23,9 @@ export function WorldCalibrationWorkbench({
   step,
   readOnly = false,
   params,
+  viewportParams,
+  inspectorGroundProps,
+  viewportGroundProps,
   baseline,
   history,
   dirty,
@@ -77,6 +80,21 @@ export function WorldCalibrationWorkbench({
   step: WorldCalibrationStep;
   readOnly?: boolean;
   params: WorldRevisionParams;
+  viewportParams?: WorldRevisionParams;
+  inspectorGroundProps: Partial<WorldCalibrationInspectorProps>;
+  viewportGroundProps: {
+    groundAlignActive?: boolean;
+    groundAlignMode?: "plane" | "vertical" | "height";
+    groundAlignPoints?: WorldVec3[];
+    groundAlignFlip?: boolean;
+    showGroundIntersection?: boolean;
+    hideBasemap?: boolean;
+    onShowGroundIntersectionChange?: (visible: boolean) => void;
+    onHideBasemapChange?: (hidden: boolean) => void;
+    onPickGroundPoint?: (point: WorldVec3, camera: WorldVec3) => void;
+    onDragGroundPoint?: (index: number, point: WorldVec3) => void;
+    onLoadedModelChange?: (loaded: import("three").Object3D | null) => void;
+  };
   baseline: WorldRevisionParams;
   history: { past: unknown[]; present: WorldRevisionParams; future: unknown[] };
   dirty: boolean;
@@ -130,6 +148,7 @@ export function WorldCalibrationWorkbench({
     null,
   );
   const inspectorProps: WorldCalibrationInspectorProps = {
+    ...inspectorGroundProps,
     step,
     readOnly,
     world,
@@ -168,6 +187,7 @@ export function WorldCalibrationWorkbench({
     <WorldCalibrationTopNavigation
       world={world}
       account={account}
+      rightPane={{ open: inspectorOpen, onToggle: onToggleInspector }}
       dirty={dirty}
       saving={saving}
       readOnly={readOnly}
@@ -235,7 +255,8 @@ export function WorldCalibrationWorkbench({
           <>
             <WorldEditorViewport
               world={world}
-              params={params}
+              params={viewportParams ?? params}
+              {...viewportGroundProps}
               mode={readOnly ? "detail" : "edit"}
               step={step}
               fillViewport
@@ -249,6 +270,18 @@ export function WorldCalibrationWorkbench({
               onSpawn={onSpawn}
               onPickPoint={onPickPoint}
             />
+            {step === "ground" && viewportGroundProps.groundAlignActive ? (
+              <div className="absolute bottom-7 right-28 rounded-(--radius) border border-primary bg-background px-3 py-2 text-xs">
+                {(viewportGroundProps.groundAlignPoints?.length ?? 0) <
+                (viewportGroundProps.groundAlignMode === "height"
+                  ? 1
+                  : viewportGroundProps.groundAlignMode === "vertical"
+                    ? 2
+                    : 3)
+                  ? `Click point ${(viewportGroundProps.groundAlignPoints?.length ?? 0) + 1}/${viewportGroundProps.groundAlignMode === "height" ? 1 : viewportGroundProps.groundAlignMode === "vertical" ? 2 : 3} on model · Esc to cancel`
+                  : "Drag points on model to adjust · Apply in Ground panel"}
+              </div>
+            ) : null}
             {scalePointTarget === 1 && step === "scale" && scalePoints.length === 1 ? (
               <div className="absolute bottom-7 right-28 rounded-(--radius) border border-primary bg-background px-3 py-2 text-xs">
                 Pick Point B
@@ -264,11 +297,8 @@ export function WorldCalibrationWorkbench({
       height="fixed"
       ariaLabel="World status bar"
       dataTestId="world-statusbar"
-      panelOpen={inspectorOpen}
-      panelToggleAriaLabel={inspectorOpen ? "Hide inspector panel" : "Show inspector panel"}
       shortcutsLabel="Keyboard shortcuts"
       gestureItemGap="sm"
-      onTogglePanel={onToggleInspector}
       onOpenShortcuts={onShortcuts}
       rightContent={
         <div className="flex flex-[0_0_auto] items-center gap-1" data-testid="ms-status-actions">

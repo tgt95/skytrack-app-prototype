@@ -100,10 +100,11 @@ export default function StudioSceneViewport({
   basemapStyle,
   onBasemapStyleChange,
 }: StudioSceneViewportProps) {
+  const rulerActive = drawing && stageIsDesign && !(toolIsArea && mission.worldType === "2D");
   return (
     <div
       className={[
-        `ms-scene-wrap${drawing && stageIsDesign ? " has-alt-ruler" : ""}${editModeActive ? " is-editing-mode" : ""}`,
+        `ms-scene-wrap${rulerActive ? " has-alt-ruler" : ""}${editModeActive ? " is-editing-mode" : ""}`,
         "[@media_(max-width:_61.25rem)]:grow-0 shrink-0 basis-105 relative flex-[1_1_auto] min-h-0 bg-background",
       ]
         .filter(Boolean)
@@ -166,7 +167,7 @@ export default function StudioSceneViewport({
           worldModel={sceneProps.worldModel}
         />
       ) : null}
-      {drawing && stageIsDesign && !toolIsArea ? (
+      {rulerActive ? (
         <DrawingAltitudeRuler value={drawingAltM} onCommit={onDrawingAltitudeCommit} onAnnounce={onAnnounce} />
       ) : null}
       {stageIsDesign && designToolbar ? (
@@ -178,7 +179,7 @@ export default function StudioSceneViewport({
         </div>
       ) : null}
       <div
-        className="absolute bottom-3 right-3 z-5 pointer-events-none flex flex-row justify-end gap-3"
+        className={`absolute ${stageIsDesign ? "bottom-[calc(64px+1.375rem)] right-[calc(0.75rem+11px)]" : "bottom-3 right-3"} z-5 pointer-events-none flex flex-row justify-end gap-3 [.ms-scene-wrap.has-alt-ruler_&]:right-[calc(112px+0.75rem+11px)]`}
         data-testid="ms-map-hud-layer"
       >
         {simActive ? <TelemetryOverlay telemetry={telemetry} /> : null}

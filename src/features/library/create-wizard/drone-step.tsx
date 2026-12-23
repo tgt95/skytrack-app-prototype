@@ -2,8 +2,8 @@ import { RadioGroup, RadioRoot } from "skytrack-ui/radio";
 import { FieldLabel, FieldRoot } from "skytrack-ui/field";
 import { TabsPanel } from "skytrack-ui/tabs";
 import type { WorkspaceDroneProfile } from "@/features/library/database/drone-store";
-import MissionThumbnail from "@/features/library/cards/mission-thumbnail.tsx";
-import { LibraryCardThumbnail } from "@/ui/components/library-card-thumbnail";
+import { DroneThumbnail } from "@/features/library/cards/drone-thumbnail";
+import { DroneLibraryMetadata } from "@/features/library/cards/drone-library-metadata";
 
 type DroneStepProps = {
   drones: WorkspaceDroneProfile[];
@@ -28,24 +28,11 @@ export function DroneStep({ drones, droneId, onDroneSelect }: DroneStepProps) {
                 key={drone.id}
                 className="ms-wizard-radio-row flex items-center gap-2.5 w-full box-border py-2.5 px-3 border border-border rounded-(--radius) bg-card cursor-pointer text-sm hover:border-primary"
               >
-                <LibraryCardThumbnail
-                  className="ms-wizard-thumb size-10 flex-none aspect-square rounded-none [border:0]"
-                  fallbackArtworkKind="drone"
-                  aria-hidden="true"
-                >
-                  <MissionThumbnail kind="drone" />
-                </LibraryCardThumbnail>
+                <DroneThumbnail drone={drone} compact />
                 <span className="ms-wizard-row-text flex-[1_1_auto] min-w-0 font-medium">
                   {drone.name}
-                  <span className="ms-wizard-tags flex gap-1.5 mt-1">
-                    <span className="ms-wizard-tag text-[0.6875rem] font-semibold py-0.25 px-2 rounded-(--radius) bg-muted text-muted-foreground">
-                      {drone.firmwareFamily === "Unspecified" ? "Firmware not specified" : drone.firmwareFamily}
-                    </span>
-                    {drone.flightControllerModel ? (
-                      <span className="ms-wizard-tag text-[0.6875rem] font-semibold py-0.25 px-2 rounded-(--radius) bg-muted text-muted-foreground">
-                        {drone.flightControllerModel}
-                      </span>
-                    ) : null}
+                  <span className="mt-1 block">
+                    <DroneLibraryMetadata drone={drone} />
                   </span>
                 </span>
                 <RadioRoot value={drone.id} aria-label={drone.name} />

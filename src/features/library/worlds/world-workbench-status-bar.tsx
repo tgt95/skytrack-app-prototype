@@ -23,14 +23,10 @@ function ShortcutRow({ keys, action }: { keys: string; action: string }) {
 }
 
 export function WorldWorkbenchStatusBar({
-  panelOpen,
-  onTogglePanel,
   onAnnounce,
   dataTestId = "world-statusbar",
   gestureHint,
 }: {
-  panelOpen: boolean;
-  onTogglePanel: () => void;
   onAnnounce?: (message: string) => void;
   dataTestId?: string;
   gestureHint?: string;
@@ -42,11 +38,8 @@ export function WorldWorkbenchStatusBar({
         height="fixed"
         ariaLabel="World status bar"
         dataTestId={dataTestId}
-        panelOpen={panelOpen}
-        panelToggleAriaLabel={panelOpen ? "Hide inspector panel" : "Show inspector panel"}
         shortcutsLabel="Keyboard shortcuts"
         gestureItemGap="sm"
-        onTogglePanel={onTogglePanel}
         onOpenShortcuts={() => setShortcutsOpen(true)}
         gestureHint={gestureHint ? <span className="border-l border-border pl-3">{gestureHint}</span> : null}
         rightContent={

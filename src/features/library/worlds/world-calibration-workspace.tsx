@@ -20,6 +20,7 @@ import {
 import { libraryToastManager } from "@/features/library/library-toast-manager";
 import type { MissionBasemapStyle } from "@/shared/map-tiles";
 import { WorldCalibrationWorkbench } from "./world-calibration-workbench";
+import { useWorldGroundAlign } from "./use-world-ground-align";
 import { WorldCalibrationWorkspaceDialogs } from "./world-calibration-workspace-dialogs";
 import {
   cancelWorldReconstruction,
@@ -110,6 +111,15 @@ export function WorldCalibrationWorkspace({
     setSaveError("");
     setHistory((current) => applyWorldEditorEdit(current, next));
   };
+
+  const groundAlignHook = useWorldGroundAlign({
+    params,
+    step: activeStep,
+    worldId: world.id,
+    glbAssetId: world.glbAssetId,
+    readOnly,
+    onCommitParams: change,
+  });
 
   const moveTo = (destination: Destination) => {
     setPendingDestination(null);
@@ -257,6 +267,9 @@ export function WorldCalibrationWorkspace({
     step: activeStep,
     readOnly,
     params,
+    viewportParams: params,
+    inspectorGroundProps: groundAlignHook.inspectorGroundProps,
+    viewportGroundProps: groundAlignHook.viewportGroundProps,
     baseline: initial,
     history,
     dirty,

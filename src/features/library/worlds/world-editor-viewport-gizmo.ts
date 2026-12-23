@@ -5,6 +5,7 @@
 
 import * as THREE from "three";
 import { TransformControls, TransformControlsGizmo } from "three/examples/jsm/controls/TransformControls.js";
+import { chooseWorldGizmoTarget } from "@/domain/world-ground-align";
 import {
   AXIS_HOVER_COLOR,
   AXIS_NAMES,
@@ -22,53 +23,20 @@ import {
   type DjiHandleMeshSet,
   type DjiRingMeshSet,
 } from "./world-editor-viewport-gizmo-meshes";
+import {
+  applyDragRotationStep,
+  createPlaneHandleGeometry,
+  setAxisUnit,
+  updateLinePoints,
+  type TranslatePlaneName,
+  type RotateDragState,
+} from "./world-editor-viewport-gizmo-helpers";
 
 type GizmoRuntime = TransformControlsGizmo & { mode: "translate" | "rotate" | "scale"; axis: string | null };
-type RotateDragState = {
-  axis: AxisName;
-  worldPos: THREE.Vector3;
-  worldNormal: THREE.Vector3;
-  localAxis: THREE.Vector3;
-  startQuat: THREE.Quaternion;
-  startDir: THREE.Vector3;
-  curPoint: THREE.Vector3;
-  ringRadius: number;
-};
-
-const tmpCross = new THREE.Vector3();
-const setAxisUnit = (axis: AxisName, out: THREE.Vector3) =>
-  out.set(axis === "X" ? 1 : 0, axis === "Y" ? 1 : 0, axis === "Z" ? 1 : 0);
-
-function updateLinePoints(line: THREE.Line, a: THREE.Vector3, b: THREE.Vector3) {
-  const pos = line.geometry.getAttribute("position") as THREE.BufferAttribute;
-  pos.setXYZ(0, a.x, a.y, a.z);
-  pos.setXYZ(1, b.x, b.y, b.z);
-  pos.needsUpdate = true;
-}
-
-function applyDragRotationStep(
-  state: RotateDragState,
-  hit: THREE.Vector3,
-  dot: number,
-  controls: TransformControls,
-  tmpVec: THREE.Vector3,
-  tmpQuat: THREE.Quaternion,
-) {
-  if (dot <= 0.22 || !controls.object) return;
-  tmpVec.copy(hit).sub(state.worldPos);
-  if (tmpVec.lengthSq() <= 1e-6) return;
-  tmpVec.normalize();
-  const crossDot = tmpCross.crossVectors(state.startDir, tmpVec).dot(state.worldNormal);
-  const angle = Math.atan2(crossDot, THREE.MathUtils.clamp(state.startDir.dot(tmpVec), -1, 1));
-  const snapped = controls.rotationSnap ? Math.round(angle / controls.rotationSnap) * controls.rotationSnap : angle;
-  controls.object.quaternion
-    .copy(state.startQuat)
-    .multiply(tmpQuat.setFromAxisAngle(state.localAxis, snapped))
-    .normalize();
-}
+type TranslateHandleName = AxisName | TranslatePlaneName;
 
 export function installDjiGizmoBehavior(controls: TransformControls, onRenderNeeded?: () => void): () => void {
-  controls.setSpace("local");
+  controls.setSpace("world");
   controls.setSize(0.55);
   controls.showE = false;
   controls.showXYZE = false;
@@ -92,6 +60,24 @@ export function installDjiGizmoBehavior(controls: TransformControls, onRenderNee
 
   const savedTranslateChildren = gizmo.gizmo.translate.children.slice();
   const savedTranslatePickers = gizmo.picker.translate.children.slice();
+  const planeNames = new Set<TranslatePlaneName>(["XY", "XZ", "YZ"]);
+  const translatePlaneMeshes = savedTranslateChildren.filter(
+    (child): child is THREE.Mesh => child instanceof THREE.Mesh && planeNames.has(child.name as TranslatePlaneName),
+  );
+  const translatePlanePickers = savedTranslatePickers.filter(
+    (child): child is THREE.Mesh => child instanceof THREE.Mesh && planeNames.has(child.name as TranslatePlaneName),
+  );
+  const originalPlaneGeometry = new Map(translatePlaneMeshes.map((mesh) => [mesh, mesh.geometry]));
+  const originalPlanePickerGeometry = new Map(translatePlanePickers.map((mesh) => [mesh, mesh.geometry]));
+  for (const mesh of translatePlaneMeshes) {
+    mesh.geometry = createPlaneHandleGeometry(mesh.name as TranslatePlaneName, 0.36, 0.035);
+  }
+  for (const mesh of translatePlanePickers) {
+    mesh.geometry = createPlaneHandleGeometry(mesh.name as TranslatePlaneName, 0.48, 0.14);
+  }
+  const planeColors = new Map(
+    translatePlaneMeshes.map((mesh) => [mesh, (mesh.material as THREE.MeshBasicMaterial).color.clone()]),
+  );
   const savedRotatePickers: { mesh: THREE.Mesh; geometry: THREE.BufferGeometry }[] = [];
 
   gizmo.gizmo.translate.clear();
@@ -109,6 +95,8 @@ export function installDjiGizmoBehavior(controls: TransformControls, onRenderNee
     translatePickerMeshes.push(picker);
     gizmo.picker.translate.add(picker);
   }
+  gizmo.gizmo.translate.add(...translatePlaneMeshes);
+  gizmo.picker.translate.add(...translatePlanePickers);
 
   const ringEntries: DjiRingMeshSet[] = [];
   gizmo.gizmo.rotate.children.forEach((child) => {
@@ -213,18 +201,18 @@ export function installDjiGizmoBehavior(controls: TransformControls, onRenderNee
   controls.pointerHover = (pointer: Parameters<TransformControls["pointerHover"]>[0]) => {
     if (!controls.object || controls.dragging) return;
     if (pointer !== null) hoverRaycaster.setFromCamera(pointer as unknown as THREE.Vector2, controls.camera);
-    const translateHit = hoverRaycaster.intersectObjects(translatePickerMeshes, false).find((h) => h.object.visible);
+    const planeHit = hoverRaycaster.intersectObjects(translatePlanePickers, false).find((hit) => hit.object.visible);
+    const axisHit = hoverRaycaster.intersectObjects(translatePickerMeshes, false).find((hit) => hit.object.visible);
     const rotateHit = hoverRaycaster.intersectObjects(rotatePickerMeshes, false).find((h) => h.object.visible);
-
-    let nextMode: "translate" | "rotate" = controls.mode === "rotate" ? "rotate" : "translate";
-    let nextAxis: AxisName | null = null;
-    if (translateHit && (!rotateHit || translateHit.distance <= rotateHit.distance + 0.02)) {
-      nextMode = "translate";
-      nextAxis = translateHit.object.name as AxisName;
-    } else if (rotateHit) {
-      nextMode = "rotate";
-      nextAxis = rotateHit.object.name as AxisName;
-    }
+    const target = chooseWorldGizmoTarget({
+      plane: (planeHit?.object.name as TranslatePlaneName | undefined) ?? null,
+      axis: (axisHit?.object.name as AxisName | undefined) ?? null,
+      rotation: (rotateHit?.object.name as AxisName | undefined) ?? null,
+      translateDistance: axisHit?.distance ?? null,
+      rotateDistance: rotateHit?.distance ?? null,
+    });
+    const nextMode = target?.mode ?? (controls.mode === "rotate" ? "rotate" : "translate");
+    const nextAxis: TranslateHandleName | null = target?.handle ?? null;
 
     const changed = controls.mode !== nextMode || controls.axis !== nextAxis;
     if (controls.mode !== nextMode) controls.mode = nextMode;
@@ -233,8 +221,20 @@ export function installDjiGizmoBehavior(controls: TransformControls, onRenderNee
     if (changed) helperRoot.updateMatrixWorld(true);
   };
 
+  const setRotationSnapFromShift = (active: boolean) =>
+    controls.setRotationSnap(active ? THREE.MathUtils.degToRad(15) : null);
+  const onShiftKeyDown = (event: KeyboardEvent) => {
+    if (event.key === "Shift") setRotationSnapFromShift(true);
+  };
+  const onShiftKeyUp = (event: KeyboardEvent) => {
+    if (event.key === "Shift") setRotationSnapFromShift(false);
+  };
+  const onWindowBlur = () => setRotationSnapFromShift(false);
+
   const onPointerMove = (event: Event) => {
-    updatePointerNdc(event as PointerEvent);
+    const pointerEvent = event as PointerEvent;
+    setRotationSnapFromShift(pointerEvent.shiftKey);
+    updatePointerNdc(pointerEvent);
     if (!dragState || !controls.dragging || controls.mode !== "rotate") return;
     const dot = projectCursorToRingPlane(dragState.worldPos, dragState.worldNormal, hitPoint);
     dragState.curPoint.copy(hitPoint);
@@ -245,7 +245,14 @@ export function installDjiGizmoBehavior(controls: TransformControls, onRenderNee
     onRenderNeeded?.();
   };
 
-  const onPointerDown = (event: Event) => updatePointerNdc(event as PointerEvent);
+  const onPointerDown = (event: Event) => {
+    const pointerEvent = event as PointerEvent;
+    setRotationSnapFromShift(pointerEvent.shiftKey);
+    updatePointerNdc(pointerEvent);
+  };
+  window.addEventListener("keydown", onShiftKeyDown);
+  window.addEventListener("keyup", onShiftKeyUp);
+  window.addEventListener("blur", onWindowBlur);
   controls.domElement?.addEventListener("pointerdown", onPointerDown);
   controls.domElement?.addEventListener("pointermove", onPointerMove);
 
@@ -313,6 +320,13 @@ export function installDjiGizmoBehavior(controls: TransformControls, onRenderNee
     for (const entry of arrowEntries) {
       applyShadedColorState(entry, isMoveActive && activeAxis === entry.name);
     }
+    for (const mesh of translatePlaneMeshes) {
+      const material = mesh.material as THREE.MeshBasicMaterial;
+      const baseColor = planeColors.get(mesh);
+      if (baseColor)
+        material.color.copy(baseColor).lerp(new THREE.Color(0xffffff), controls.axis === mesh.name ? 0.48 : 0);
+      material.opacity = controls.axis === mesh.name ? 0.42 : 0.28;
+    }
     for (const entry of ringEntries) {
       const active = isRotateActive && activeAxis === entry.name;
       entry.mesh.visible = !isolatingRotate || active;
@@ -344,6 +358,10 @@ export function installDjiGizmoBehavior(controls: TransformControls, onRenderNee
     if (controls.domElement) controls.domElement.style.cursor = "";
     controls.domElement?.removeEventListener("pointerdown", onPointerDown);
     controls.domElement?.removeEventListener("pointermove", onPointerMove);
+    window.removeEventListener("keydown", onShiftKeyDown);
+    window.removeEventListener("keyup", onShiftKeyUp);
+    window.removeEventListener("blur", onWindowBlur);
+    setRotationSnapFromShift(false);
     controls.removeEventListener("dragging-changed", onDraggingChanged);
     controls.removeEventListener("objectChange", onObjectChange);
     helperRoot.remove(guideGroup);
@@ -362,6 +380,16 @@ export function installDjiGizmoBehavior(controls: TransformControls, onRenderNee
       (m.material as THREE.Material).dispose();
     });
     arrowEntries.forEach(disposeHandleSet);
+    for (const mesh of translatePlaneMeshes) {
+      const baseColor = planeColors.get(mesh);
+      if (baseColor) (mesh.material as THREE.MeshBasicMaterial).color.copy(baseColor);
+      mesh.geometry.dispose();
+      mesh.geometry = originalPlaneGeometry.get(mesh)!;
+    }
+    for (const mesh of translatePlanePickers) {
+      mesh.geometry.dispose();
+      mesh.geometry = originalPlanePickerGeometry.get(mesh)!;
+    }
     savedRotatePickers.forEach(({ mesh, geometry }) => {
       mesh.geometry.dispose();
       mesh.geometry = geometry;

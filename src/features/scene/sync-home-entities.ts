@@ -11,7 +11,7 @@ import { enuToLngLat, missionDroneIdentityColor } from "./mission-scene-helpers"
 import type { CommittedEntityContext } from "./committed-entity-context";
 import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-elevation";
 
-/** Add Home point(s) and departure/return connectors. */
+/** Add Take-off point(s) and departure/return connectors. */
 export function addHomeConnectorEntities({ viewer, Cesium, mission, origin, cssColor }: CommittedEntityContext): void {
   const home = mission.spawn;
   const landing = getMissionLandingPoint(mission) ?? home;
@@ -68,7 +68,7 @@ export function addHomeConnectorEntities({ viewer, Cesium, mission, origin, cssC
       addHomeMarker(markerId, group.point, group.label, color, group.description);
     });
   } else {
-    addHomeMarker("ms-home-point", home, "HOME", cssColor("--primary", 1), "Drone Home point");
+    addHomeMarker("ms-home-point", home, "TAKE-OFF", cssColor("--primary", 1), "Drone Take-off point");
   }
 
   const departures = getMissionHomeDepartures(mission);
@@ -88,7 +88,7 @@ export function addHomeConnectorEntities({ viewer, Cesium, mission, origin, cssC
         missionDroneIdentityColor(Cesium, mission, departure.droneId, 0.88) ?? cssColor("--primary", 0.72);
       viewer.entities.add({
         id: `ms-home-departure-${departure.droneId}`,
-        name: `${departure.droneName} Home to mission start`,
+        name: `${departure.droneName} Take-off to mission start`,
         polyline: {
           positions: Cesium.Cartesian3.fromDegreesArrayHeights(departurePoints),
           width: 2.5,
@@ -119,7 +119,7 @@ export function addHomeConnectorEntities({ viewer, Cesium, mission, origin, cssC
       cssColor("--primary", 0.72);
     viewer.entities.add({
       id: "ms-home-departure",
-      name: "Home to mission start",
+      name: "Take-off to mission start",
       polyline: {
         positions: Cesium.Cartesian3.fromDegreesArrayHeights(departurePoints),
         width: 2.5,
@@ -198,7 +198,7 @@ export function addHomeConnectorEntities({ viewer, Cesium, mission, origin, cssC
         cssColor(ret.hasCustomLand ? "--success" : "--primary", 0.72);
       viewer.entities.add({
         id: `ms-home-return-${ret.droneId}`,
-        name: ret.hasCustomLand ? `${ret.droneName} return to Land point` : `${ret.droneName} return to Home`,
+        name: ret.hasCustomLand ? `${ret.droneName} return to Land point` : `${ret.droneName} return to Take-off`,
         polyline: {
           positions: Cesium.Cartesian3.fromDegreesArrayHeights(returnPoints),
           width: 2.5,
@@ -253,7 +253,7 @@ export function addHomeConnectorEntities({ viewer, Cesium, mission, origin, cssC
       name:
         returnLanding.x !== home.x || returnLanding.y !== home.y
           ? "Mission end to landing point"
-          : "Mission end to Home",
+          : "Mission end to Take-off",
       polyline: {
         positions: Cesium.Cartesian3.fromDegreesArrayHeights(homeReturn),
         width: 2.5,

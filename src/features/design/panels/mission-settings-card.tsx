@@ -152,7 +152,14 @@ export default function MissionSettingsCard({
       </div>
       {open ? (
         <div className="flex flex-col gap-3">
-          <InspectorField label={`Take-off altitude (${distanceUnit(unitSystem)})`} labelId="ms-takeoff-label">
+          <InspectorField
+            label={
+              <>
+                Take-off altitude <span className="sr-only">({distanceUnit(unitSystem)})</span>
+              </>
+            }
+            labelId="ms-takeoff-label"
+          >
             <NumberField
               value={takeoffDraft}
               onValueChange={setTakeoffDraft}
@@ -160,13 +167,20 @@ export default function MissionSettingsCard({
               step={0.01}
               format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}
             >
-              <NumberFieldGroup showSteppers={false}>
+              <NumberFieldGroup
+                showSteppers={false}
+                className="items-center gap-1 pr-2.5 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
+              >
                 <NumberFieldInput
                   aria-labelledby="ms-takeoff-label"
                   data-testid="ms-takeoff-input"
                   inputMode="decimal"
+                  className="w-full"
                   onBlur={commitTakeoffDraft}
                 />
+                <span aria-hidden="true" className="shrink-0 select-none text-xs text-muted-foreground">
+                  {distanceUnit(unitSystem)}
+                </span>
               </NumberFieldGroup>
             </NumberField>
           </InspectorField>

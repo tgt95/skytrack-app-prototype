@@ -6,7 +6,12 @@ import { BreadcrumbItem, BreadcrumbPage, BreadcrumbSeparator } from "skytrack-ui
 import { TabsList, TabsTab } from "skytrack-ui/tabs";
 import type { LibraryEntry } from "@/features/library/library-types";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
-import { WorkbenchBreadcrumb, WorkbenchTopBar, type WorkbenchTopBarAccount } from "@/ui/layout/workbench-chrome";
+import {
+  WorkbenchBreadcrumb,
+  WorkbenchTopBar,
+  type WorkbenchTopBarAccount,
+  type WorkbenchRightPaneControl,
+} from "@/ui/layout/workbench-chrome";
 import {
   WORKBENCH_CRUMB_BTN_CLASS,
   WORKBENCH_CRUMB_DIM_CLASS,
@@ -23,6 +28,7 @@ export interface MissionTopbarProps {
   dirty: boolean;
   reportSubpageOpen: boolean;
   account?: WorkbenchTopBarAccount;
+  rightPane?: WorkbenchRightPaneControl;
   onBackToLibrary: () => void;
   onOpenCrumbProject: () => void;
   onOpenCrumbMission: () => void;
@@ -36,6 +42,7 @@ function MissionTopbarImpl({
   dirty,
   reportSubpageOpen,
   account,
+  rightPane,
   onBackToLibrary,
   onOpenCrumbProject,
   onOpenCrumbMission,
@@ -49,6 +56,7 @@ function MissionTopbarImpl({
       className="[@media_(max-width:_61.25rem)]:flex-wrap flex-[0_0_auto]"
       dataTestId="ms-top"
       account={account}
+      rightPane={rightPane}
       breadcrumb={
         <WorkbenchBreadcrumb className="flex-[1_1_auto]">
           <BreadcrumbItem className="shrink-0">

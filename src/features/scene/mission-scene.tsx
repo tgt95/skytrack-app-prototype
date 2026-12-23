@@ -6,8 +6,7 @@ import type { MissionSceneHandle, MissionSceneProps } from "./mission-scene-type
 export type { MissionSceneHandle, SceneReadiness } from "./mission-scene-types";
 import type { Viewer } from "cesium";
 import { missionOrigin, type SceneTool, type StudioMission } from "@/domain/mission-model";
-import { removeSceneEntitiesInLayer } from "./scene-entity-ownership";
-import { syncDraftOverlay } from "./scene-draft-sync";
+import { clearDraftOverlayCache, syncDraftOverlay } from "./scene-draft-sync";
 import { syncCommittedMissionEntities } from "./sync-committed-layer";
 import { syncCaptureEntities } from "./sync-capture-layer";
 import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-elevation";
@@ -642,6 +641,7 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
             showRenderLoopErrors: false,
           }),
         destroyViewer: (viewer) => {
+          clearDraftOverlayCache(viewer);
           if (!viewer.isDestroyed()) viewer.destroy();
         },
       }),
@@ -688,8 +688,6 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
     const viewer = viewerRef.current;
     const Cesium = cesiumRef.current;
     if (!viewer || !Cesium || viewer.isDestroyed() || status !== "ready") return;
-    /* Replace draft-owned plane/points only; other entity layers must survive. */
-    removeSceneEntitiesInLayer(viewer.entities, "draft");
     syncDraftOverlay(
       viewer,
       Cesium,
@@ -771,6 +769,7 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
         worldModelActive={worldModelScene.active}
         basemap={basemap}
         orientation={orientation}
+        showCompassDial={!simActive}
         onCubeSnap={handleCubeSnap}
         onCubeOrbitBy={handleCubeOrbitBy}
         onCubeOrbitEnd={handleCubeOrbitEnd}

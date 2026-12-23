@@ -629,6 +629,7 @@ test("W13a arbitration: allowlist skips, avoid handles block, waypoint press hol
 
     /* Background-allowlisted candidates keep scanning (camera may orbit). */
     assert.equal(harness.edit.classifyCandidatePress(pointerAt(100, 100), "ms-grid-x"), "skip");
+    assert.equal(harness.edit.classifyCandidatePress(pointerAt(100, 100), "ms-grid-world-0"), "skip");
     assert.equal(harness.edit.classifyCandidatePress(pointerAt(100, 100), "ms-route-len-0"), "skip");
     assert.equal(harness.state.wpDragRef.current, null);
 

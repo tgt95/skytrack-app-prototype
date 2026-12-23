@@ -26,7 +26,7 @@ import {
 } from "skytrack-ui/dialog";
 import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
 import { AppSelect } from "@/ui/components/app-select";
-import { SettingsDataTablePagination, SettingsDataTableToolbar } from "./settings-data-table-controls";
+import { SettingsDataTableToolbar } from "./settings-data-table-controls";
 
 import type { AccountProfile } from "@/features/library/account/account-menu-state";
 import type { WorkspaceDefinition } from "@/features/library/workspace/workspace-data";
@@ -50,6 +50,23 @@ const EDITABLE_ROLES = [
   { value: "Admin" as const, label: "Admin" },
   { value: "Member" as const, label: "Member" },
 ];
+const MOCK_MEMBER_AVATARS: Record<string, string> = {
+  "member-sophie-bennett": "/avatars/Female/5.jpg",
+  "member-mateo-alvarez": "/avatars/Male/9.jpg",
+  "member-david-mercer": "/avatars/Male/2.jpg",
+  "member-ezra-sullivan": "/avatars/Male/3.jpg",
+  "member-ivy-sinclair": "/avatars/Female/1.jpg",
+  "member-connor-reed": "/avatars/Male/4.jpg",
+  "member-lucy-hartwell": "/avatars/Female/2.jpg",
+  "member-hunter-brooks": "/avatars/Male/5.jpg",
+  "member-austin-parker": "/avatars/Male/6.jpg",
+  "member-mia-chen": "/avatars/Female/3.jpg",
+  "member-omar-patel": "/avatars/Male/7.jpg",
+  "member-grace-kim": "/avatars/Female/4.jpg",
+  "member-noah-brooks": "/avatars/Male/8.jpg",
+  "member-hannah-wilson": "/avatars/Female/6.jpg",
+  "member-ethan-walker": "/avatars/Male/10.jpg",
+};
 const DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
   timeZone: "Asia/Ho_Chi_Minh",
   month: "short",
@@ -70,11 +87,12 @@ function joinedAtLabel(joinedAt: string | null): string {
 
 function RoleSelect({ member, onChange }: { member: WorkspaceMember; onChange: (role: EditableMemberRole) => void }) {
   if (member.role === "Owner" || member.isCurrentUser) {
-    return <span className="px-3">{member.role}</span>;
+    return <span className="px-0">{member.role}</span>;
   }
 
   return (
     <AppSelect<EditableMemberRole>
+      size="sm"
       value={member.role}
       items={EDITABLE_ROLES}
       ariaLabel={`Role for ${member.name}`}
@@ -122,8 +140,10 @@ export default function MembersSettingsPage({
         cell: ({ row }) => (
           <div className="flex min-w-0 items-center gap-2">
             <Avatar size="sm" aria-hidden="true">
-              {row.original.isCurrentUser && profile.avatarSrc ? (
+              {row.original.isCurrentUser ? (
                 <AvatarImage src={resolvePublicAssetUrl(profile.avatarSrc ?? DEFAULT_ACCOUNT_AVATAR)} alt="" />
+              ) : MOCK_MEMBER_AVATARS[row.original.id] ? (
+                <AvatarImage src={resolvePublicAssetUrl(MOCK_MEMBER_AVATARS[row.original.id]!)} alt="" />
               ) : null}
               <AvatarFallback>{getNameInitials(row.original.name, 1)}</AvatarFallback>
             </Avatar>
@@ -165,8 +185,7 @@ export default function MembersSettingsPage({
           <Badge
             count={row.original.status.toUpperCase()}
             status={row.original.status === "Active" ? "success" : "warning"}
-            variant="default"
-            className="rounded-(--radius)"
+            variant="subtle"
           />
         ),
         meta: { width: 120 },
@@ -181,12 +200,11 @@ export default function MembersSettingsPage({
             <Button
               type="button"
               variant="outline"
-              size="icon"
+              size="icon-sm"
               aria-label={`Remove ${row.original.name}`}
               title={`Remove ${row.original.name}`}
               data-testid={`ms-member-remove-${row.original.id}`}
               onClick={() => setMemberToRemove(row.original)}
-              className="border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive"
             >
               <TrashIcon aria-hidden="true" />
             </Button>
@@ -259,7 +277,7 @@ export default function MembersSettingsPage({
             size="lg"
             searchPlaceholder="Search members"
             emptyMessage="No members found."
-            showRowCount={false}
+            showRowCount
             renderSearch={({ table }) => (
               <SettingsDataTableToolbar
                 table={table}
@@ -284,7 +302,6 @@ export default function MembersSettingsPage({
               />
             )}
             renderColumnVisibility={() => null}
-            renderPagination={(props) => <SettingsDataTablePagination {...props} />}
             tableContainerClassName="max-h-[calc(100dvh-16rem)]"
           />
         </div>

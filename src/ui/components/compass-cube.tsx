@@ -210,7 +210,7 @@ export function CompassCube({ heading, pitch, interactive, onSnap, onOrbitBy, on
     <div
       className={[
         `ms-compass-cube${interactive ? "" : " is-disabled"}`,
-        "absolute top-3 right-3 z-5 [user-select:none] touch-none [.ms-scene-wrap.has-alt-ruler_&]:right-8 [.ms-compass-cube&:where(.is-disabled)]:opacity-[0.35] [.ms-compass-cube&:where(.is-disabled)]:pointer-events-none",
+        "absolute top-3 right-3 z-5 [user-select:none] touch-none [.ms-scene-wrap.has-alt-ruler_&]:right-[calc(112px+0.75rem)] [.ms-compass-cube&:where(.is-disabled)]:opacity-[0.35] [.ms-compass-cube&:where(.is-disabled)]:pointer-events-none",
       ]
         .filter(Boolean)
         .join(" ")}

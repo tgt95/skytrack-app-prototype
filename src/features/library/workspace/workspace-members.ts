@@ -22,6 +22,22 @@ type WorkspaceMemberRegistry = {
 
 const SAMPLE_MEMBERS: Omit<WorkspaceMember, "isCurrentUser">[] = [
   {
+    id: "member-sophie-bennett",
+    name: "Sophie Bennett",
+    email: "sophie.bennett@gmail.com",
+    role: "Member",
+    status: "Pending",
+    joinedAt: "2026-11-19T10:18:00+07:00",
+  },
+  {
+    id: "member-mateo-alvarez",
+    name: "Mateo Alvarez",
+    email: "mateo.alvarez@gmail.com",
+    role: "Admin",
+    status: "Active",
+    joinedAt: "2026-11-03T15:42:00+07:00",
+  },
+  {
     id: "member-brayden-hayes",
     name: "Brayden Hayes",
     email: "brayden.hayes@gmail.com",
@@ -124,6 +140,22 @@ const SAMPLE_MEMBERS: Omit<WorkspaceMember, "isCurrentUser">[] = [
     role: "Member",
     status: "Active",
     joinedAt: "2026-05-02T09:40:00+07:00",
+  },
+  {
+    id: "member-hannah-wilson",
+    name: "Hannah Wilson",
+    email: "hannah.wilson@gmail.com",
+    role: "Member",
+    status: "Active",
+    joinedAt: "2026-04-16T12:07:00+07:00",
+  },
+  {
+    id: "member-ethan-walker",
+    name: "Ethan Walker",
+    email: "ethan.walker@gmail.com",
+    role: "Member",
+    status: "Pending",
+    joinedAt: "2026-03-29T09:26:00+07:00",
   },
 ];
 

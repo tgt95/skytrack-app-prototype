@@ -3,7 +3,10 @@ export { LibraryCardFrame } from "@/features/library/cards/library-presentation"
 export type { WorkspaceDroneProfile } from "@/features/library/database/drone-store";
 export { loadDroneProfiles } from "@/features/library/database/drone-store";
 export { findMissionRecord, loadProjects, saveMissionSnapshot, seedTemplates } from "@/features/library/database/store";
-export type { WorkspaceResourceState, WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
+export type {
+  WorkspaceResourceState,
+  WorkspaceWorldRecord,
+} from "@/features/library/database/workspace-resources-store";
 export {
   loadWorkspaceResources,
   saveWorkspaceResources,

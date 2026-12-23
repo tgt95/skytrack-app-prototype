@@ -125,14 +125,14 @@ function makeTierMesh(z: number, renderOrder: number): THREE.Mesh {
   return mesh;
 }
 
-export function createOsmBasemapPlanes(scene: THREE.Scene): BasemapTierMeshes {
+export function createOsmBasemapPlanes(parent: THREE.Object3D): BasemapTierMeshes {
   const outer = makeTierMesh(-0.02, -3);
   outer.scale.set(BASEMAP_OUTER_SIZE_M, BASEMAP_OUTER_SIZE_M, 1);
   const mid = makeTierMesh(-0.02, -2);
   mid.scale.set(BASEMAP_MID_SIZE_M, BASEMAP_MID_SIZE_M, 1);
   const inner = makeTierMesh(-0.02, -1);
   inner.scale.set(BASEMAP_INNER_SIZE_M, BASEMAP_INNER_SIZE_M, 1);
-  scene.add(outer, mid, inner);
+  parent.add(outer, mid, inner);
   return { outer, mid, inner };
 }
 

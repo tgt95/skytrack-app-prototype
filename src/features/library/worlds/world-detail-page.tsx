@@ -121,6 +121,7 @@ export function WorldDetailPage({
   const topNavigation = (
     <WorkbenchTopBar
       account={account}
+      rightPane={{ open: inspectorOpen, onToggle: () => setInspectorOpen((open) => !open) }}
       breadcrumb={
         <WorkbenchBreadcrumb className="flex-[1_1_auto]" listClassName="items-center">
           <BreadcrumbItem className="shrink-0">
@@ -254,11 +255,7 @@ export function WorldDetailPage({
     />
   );
   const statusBar = (
-    <WorldWorkbenchStatusBar
-      panelOpen={inspectorOpen}
-      onTogglePanel={() => setInspectorOpen((open) => !open)}
-      gestureHint={layer === "collision" ? "Collision preview" : "Visual preview"}
-    />
+    <WorldWorkbenchStatusBar gestureHint={layer === "collision" ? "Collision preview" : "Visual preview"} />
   );
   return (
     <>

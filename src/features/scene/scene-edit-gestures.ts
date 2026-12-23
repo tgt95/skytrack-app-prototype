@@ -335,6 +335,7 @@ export function createEditGestures(deps: {
       if (
         raw === "ms-grid-x" ||
         raw === "ms-grid-y" ||
+        raw.startsWith("ms-grid-world-") ||
         raw.startsWith("ms-transfer") ||
         raw.startsWith("ms-world-terrain") ||
         raw.startsWith("ms-world-map-") ||

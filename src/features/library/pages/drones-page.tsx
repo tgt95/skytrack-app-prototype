@@ -1,4 +1,5 @@
-import { ArchiveIcon, PlusIcon } from "@phosphor-icons/react";
+import { DroneLibraryMetadata } from "@/features/library/cards/drone-library-metadata";
+import { PlusIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import { Button } from "skytrack-ui/button";
 import {
@@ -22,7 +23,6 @@ import {
   SelectValue,
 } from "skytrack-ui/select";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "skytrack-ui/tabs";
-import { DEFAULT_DRONE_GEOMETRY, getDronePayloads } from "@/domain/drone-geometry";
 import type { WorkspaceDroneProfile } from "@/features/library/database/drone-store";
 import skytrackLogo from "@/assets/skytrack-logo.svg";
 import jensenHuynhAvatar from "@/assets/jensen-huynh-avatar.png";
@@ -91,35 +91,6 @@ function matchesOwnerFilter(drone: WorkspaceDroneProfile, ownerFilter: DroneSour
   if (ownerFilter === "skytrack") return ownerName === "SkyTrack";
   if (ownerFilter === "me") return ownerName === currentUserName;
   return ownerName !== "SkyTrack" && ownerName !== currentUserName;
-}
-
-function droneMeta(drone: WorkspaceDroneProfile) {
-  const payloads = getDronePayloads(drone.geometry ?? DEFAULT_DRONE_GEOMETRY);
-  const payloadMassKg = payloads.reduce((total, payload) => {
-    return total + (Number.isFinite(payload.massKg) ? payload.massKg : 0);
-  }, 0);
-  const payload =
-    payloads.length > 0
-      ? `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(payloadMassKg)} kg`
-      : "Not specified";
-
-  return (
-    <span
-      className="flex items-center text-sm text-muted-foreground"
-      data-testid={`ms-drone-card-summary-${drone.id}`}
-      aria-label="Payload mass"
-    >
-      <SkyTooltip content={payload === "Not specified" ? "Payload mass not specified" : `Payload mass: ${payload}`}>
-        <span
-          className="inline-flex items-center gap-1"
-          aria-label={payload === "Not specified" ? "Payload not specified" : `Payload mass: ${payload}`}
-        >
-          <ArchiveIcon aria-hidden="true" className="size-4" />
-          {payload}
-        </span>
-      </SkyTooltip>
-    </span>
-  );
 }
 
 export function DronesPage({
@@ -292,7 +263,7 @@ export function DronesPage({
                     testId={`ms-lib-drone-profile-card-${drone.id}`}
                     thumbnail={<DroneThumbnail drone={drone} />}
                     title={<span className="truncate">{drone.name}</span>}
-                    metadata={droneMeta(drone)}
+                    metadata={<DroneLibraryMetadata drone={drone} />}
                     footerClassName="ms-lib-card-footer mt-auto pt-1"
                     footer={
                       <DroneCardOwner name={ownerName} imageSrc={drone.ownerAvatar} currentUserName={currentUserName} />

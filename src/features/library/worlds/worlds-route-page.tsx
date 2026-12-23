@@ -22,6 +22,7 @@ import { WorldLibraryPageHeader } from "./world-library-page-header";
 import { LibraryResourceToolbar } from "@/features/library/cards/library-resource-toolbar";
 import { ContentCardGrid } from "@/ui/layout/content-page-layout";
 import { WorldThumbnail } from "@/features/library/cards/world-thumbnail";
+import { WorldPreviewDialog } from "@/features/library/cards/world-preview-dialog";
 import { LibraryCardFrame } from "@/features/library/cards/library-presentation.tsx";
 import { getWorldCardActions } from "./world-card-actions";
 import { WorldLibraryCardDetails } from "./world-library-card-details";
@@ -68,6 +69,7 @@ export function WorldsRoutePage({
   const [importOpen, setImportOpen] = useState(false);
   const [reconstructOpen, setReconstructOpen] = useState(false);
   const [cancelWorld, setCancelWorld] = useState<WorkspaceWorldRecord | null>(null);
+  const [previewWorld, setPreviewWorld] = useState<WorkspaceWorldRecord | null>(null);
   const libraryEmptyStateEnabled = useDevScenarioEnabled(DEV_SCENARIO_IDS.libraryEmptyState);
   const routeNoSearchResultsScenario = useDevRouteScenarioEnabled(DEV_SCENARIO_IDS.worldsNoSearchResults);
   const noSearchResultsScenario = libraryEmptyStateEnabled && routeNoSearchResultsScenario;
@@ -268,7 +270,7 @@ export function WorldsRoutePage({
                     assetId={world.glbAssetId}
                     worldName={world.name}
                     status={thumbnailStatus}
-                    onPreview={processing || failed ? onProgress : onOpen}
+                    onPreview={() => (processing || failed ? onProgress() : setPreviewWorld(world))}
                   />
                 }
                 title={<div className="truncate">{world.name}</div>}
@@ -293,6 +295,7 @@ export function WorldsRoutePage({
         onReconstructOpenChange={setReconstructOpen}
         onCancelWorldChange={setCancelWorld}
       />
+      <WorldPreviewDialog world={previewWorld} onClose={() => setPreviewWorld(null)} />
     </div>
   );
 }

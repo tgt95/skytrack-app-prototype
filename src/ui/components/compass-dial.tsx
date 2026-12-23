@@ -217,7 +217,7 @@ export function CompassDial({
         onLostPointerCapture={handlePointerEnd}
         onClick={handleClick}
         onKeyDown={handleKeyDown}
-        className="relative size-16 cursor-grab rounded-full border border-border bg-card shadow-md transition-colors hover:bg-accent active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
+        className="relative size-16 cursor-grab rounded-full border border-border bg-card shadow-md transition-colors hover:border-primary/70 active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
       >
         {dialFace}
       </div>

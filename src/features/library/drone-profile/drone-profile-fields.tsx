@@ -76,9 +76,10 @@ export function NumberField({
     <LabeledNumberField
       label={label}
       value={value}
+      unit={unit}
       min={0}
       step={0.000001}
-      placeholder={`Not specified (${unit})`}
+      placeholder="Not specified"
       onValueChange={(next) => onChange(next === null ? null : optionalNumber(String(next)))}
     />
   );

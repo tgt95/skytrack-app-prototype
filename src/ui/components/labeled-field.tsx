@@ -1,6 +1,5 @@
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 import { FieldControl, FieldDescription, FieldError, FieldLabel, FieldRoot } from "skytrack-ui/field";
-import { InputAdornment } from "skytrack-ui/input";
 import { NumberField, NumberFieldGroup, NumberFieldInput } from "skytrack-ui/number-field";
 import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "skytrack-ui/slider";
 import { RequiredMarker } from "./required-marker";
@@ -104,8 +103,10 @@ export function LabeledNumberField({
   disabled,
   readOnly,
   id,
+  orientation = "vertical",
   className,
   labelClassName,
+  controlClassName,
   inputClassName,
   inputTitle,
   "data-testid": testId,
@@ -123,16 +124,23 @@ export function LabeledNumberField({
   disabled?: boolean;
   readOnly?: boolean;
   id?: string;
+  orientation?: "vertical" | "horizontal";
   className?: string;
   labelClassName?: string;
+  controlClassName?: string;
   inputClassName?: string;
   inputTitle?: string;
   "data-testid"?: string;
 }) {
   return (
-    <FieldRoot orientation="vertical" className={className ?? "ms-field flex flex-col gap-1"} invalid={Boolean(error)}>
+    <FieldRoot
+      orientation={orientation}
+      className={className ?? "ms-field flex flex-col gap-1"}
+      invalid={Boolean(error)}
+    >
       <FieldLabel htmlFor={id} className={labelClassName}>
         {label}
+        {unit != null ? <span className="sr-only"> ({unit})</span> : null}
       </FieldLabel>
       <NumberField
         value={value}
@@ -142,22 +150,29 @@ export function LabeledNumberField({
         step={step}
         disabled={disabled}
         readOnly={readOnly}
-        className="w-full"
+        className={controlClassName ?? "w-full"}
       >
-        <NumberFieldGroup className="w-full">
+        <NumberFieldGroup
+          showSteppers={unit != null ? false : undefined}
+          className={
+            unit != null
+              ? "w-full items-center gap-1 pr-2.5 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
+              : "w-full"
+          }
+        >
           <NumberFieldInput
             id={id}
             placeholder={placeholder}
             title={inputTitle}
             aria-invalid={Boolean(error)}
             aria-describedby={error && id ? `${id}-error` : undefined}
-            className={`w-full min-w-0 flex-1 ${inputClassName ?? ""}`}
+            className={`w-full min-w-0 flex-1 ${unit != null ? "border-0 shadow-none pr-0 focus-visible:!ring-0 focus-visible:border-transparent" : ""} ${inputClassName ?? ""}`}
             data-testid={testId}
           />
-          {unit ? (
-            <InputAdornment position="end" className="border-s border-input px-2 text-xs">
+          {unit != null ? (
+            <span aria-hidden="true" className="shrink-0 select-none text-xs text-muted-foreground">
               {unit}
-            </InputAdornment>
+            </span>
           ) : null}
         </NumberFieldGroup>
       </NumberField>

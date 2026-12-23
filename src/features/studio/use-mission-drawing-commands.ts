@@ -84,7 +84,7 @@ export function useMissionDrawingCommands({
     (p: EnuPoint & { z?: number }) => {
       if (stage !== "design") return;
       if (tool === "home") {
-        // Keep centimeter precision so the Home pin tip stays locked to the picked 3D mesh point.
+        // Keep centimeter precision so the Take-off pin tip stays locked to the picked 3D mesh point.
         const x = Math.round(p.x * 100) / 100;
         const y = Math.round(p.y * 100) / 100;
         const drones = mission.drones ?? [];
@@ -97,8 +97,8 @@ export function useMissionDrawingCommands({
         commit(
           nextMission,
           drones.length > 1 && targetDrone
-            ? `${targetDrone.name} Home point set at ${coords}.`
-            : `Home point set at ${coords}.`,
+            ? `${targetDrone.name} Take-off point set at ${coords}.`
+            : `Take-off point set at ${coords}.`,
         );
         setSelection(null);
         if (drones.length <= 1) setTool("select");
@@ -367,7 +367,9 @@ export function useMissionDrawingCommands({
       if (nextMission === mission) return;
       commit(
         nextMission,
-        targetDrone ? `${targetDrone.name} will return to its Home point.` : "Land point cleared — returning to Home.",
+        targetDrone
+          ? `${targetDrone.name} will return to its Take-off point.`
+          : "Land point cleared — returning to Take-off.",
       );
     },
     [commit, mission],

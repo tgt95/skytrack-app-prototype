@@ -1,9 +1,8 @@
 /* scene-draft-sync.ts — draft overlay synchroniser (T-217 / W04).
-   Extracted from mission-scene.tsx: rebuilds the draft layer only
+   Extracted from mission-scene.tsx: updates only draft-owned entities
    (`ms-draw-plane`, `ms-pending-*`) so ruler ticks and draft hovers never
-   rebuild the committed geometry. The function owns nothing long-lived: it
-   relies on the caller's layer-scoped removal and adds only draft entities
-   (classified in scene-entity-ownership.ts). Viewer lifecycle stays with
+   rebuild committed geometry. Entity identities stay stable; obsolete draft
+   entities are removed after each sync. Viewer lifecycle stays with
    MissionScene.
 
    Inputs are fully explicit — no closure over component state. `origin` is
@@ -33,8 +32,15 @@ import {
 import { missionRenderedHeight } from "./mission-ground-elevation";
 import { resolveDroneCameraProfile } from "@/shared/drone-camera";
 import { clearZoneContactSurfaces, ensureZoneContactSurface } from "./zone-contact-surface";
+import { beginDraftEntitySync, finishDraftEntitySync, syncDraftEntity } from "./scene-draft-entities";
+import { clearDraftGroundCache, sampleDraftGroundHeights } from "./scene-draft-ground-sampling";
+import { areaDraftPreview } from "./scene-draft-area-preview";
 
 type CesiumNS = typeof import("cesium");
+
+export function clearDraftOverlayCache(viewer: Viewer): void {
+  clearDraftGroundCache(viewer);
+}
 
 export function syncDraftOverlay(
   viewer: Viewer,
@@ -58,9 +64,8 @@ export function syncDraftOverlay(
     missionRenderedHeight(viewer, Cesium, missionSnap, origin, point);
   const cssColor = (varName: SceneToken, alpha: number): import("cesium").Color =>
     safeColor(Cesium, themeColor(varName), varName, alpha);
-  /* Called separately by mission-scene.tsx (draft effect): the draft effect
-     removes the draft layer right before this call, so this function only
-     re-adds its own entities. */
+  const entitySync = beginDraftEntitySync();
+  if (draftPoints.length === 0) clearDraftGroundCache(viewer);
   if (showPlane) {
     const pts = missionSnap.waypoints.map((w) => ({ x: w.x, y: w.y }));
     if (pts.length === 0) pts.push({ x: missionSnap.spawn.x, y: missionSnap.spawn.y });
@@ -87,7 +92,7 @@ export function syncDraftOverlay(
       ...enuToLngLat(point.x, point.y, origin),
       height: renderedHeight({ ...point, z: Math.max(0, rulerAlt) }),
     }));
-    viewer.entities.add({
+    syncDraftEntity(entitySync, viewer, Cesium, {
       id: "ms-draw-plane",
       name: "Drawing plane",
       polygon: {
@@ -118,7 +123,7 @@ export function syncDraftOverlay(
     draftPoints.forEach((p, index) => {
       const alt = typeof p.z === "number" ? p.z : defaultDraftAlt;
       const g = enuToLngLat(p.x, p.y, origin);
-      viewer.entities.add({
+      syncDraftEntity(entitySync, viewer, Cesium, {
         id: `ms-pending-${index}`,
         position: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, renderedHeight({ ...p, z: alt })),
         point:
@@ -147,7 +152,7 @@ export function syncDraftOverlay(
         const alt = typeof p.z === "number" ? p.z : draftOutlineAlt;
         flat.push(g.lng, g.lat, renderedHeight({ ...p, z: alt }));
       }
-      viewer.entities.add({
+      syncDraftEntity(entitySync, viewer, Cesium, {
         id: "ms-pending-line",
         polyline: {
           positions: Cesium.Cartesian3.fromDegreesArrayHeights(flat),
@@ -171,7 +176,7 @@ export function syncDraftOverlay(
             z: (aZ + bZ) / 2,
           };
           const g = enuToLngLat(mid.x, mid.y, origin);
-          viewer.entities.add({
+          syncDraftEntity(entitySync, viewer, Cesium, {
             id: `ms-pending-insert-${j}`,
             show: false,
             position: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, renderedHeight(mid)),
@@ -200,7 +205,7 @@ export function syncDraftOverlay(
           : null;
     if (checkPoint) {
       const g = enuToLngLat(checkPoint.x, checkPoint.y, origin);
-      viewer.entities.add({
+      syncDraftEntity(entitySync, viewer, Cesium, {
         id: "ms-pending-check",
         position: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, renderedHeight({ ...checkPoint, z: defaultDraftAlt })),
         billboard: {
@@ -212,12 +217,58 @@ export function syncDraftOverlay(
       });
     }
 
-    if (shape === "polygon" && draftPoints.length >= 3 && cursor) {
+    if (draftTool === "area" && shape === "polygon") {
+      const preview = areaDraftPreview(draftPoints, cursor, closeAtStart);
+      if (preview) {
+        const edgeEntity = (id: string, from: { x: number; y: number }, to: { x: number; y: number }) => {
+          const a = enuToLngLat(from.x, from.y, origin);
+          const b = enuToLngLat(to.x, to.y, origin);
+          syncDraftEntity(entitySync, viewer, Cesium, {
+            id,
+            polyline: {
+              positions: Cesium.Cartesian3.fromDegreesArrayHeights([
+                a.lng,
+                a.lat,
+                renderedHeight({ x: from.x, y: from.y, z: draftOutlineAlt }),
+                b.lng,
+                b.lat,
+                renderedHeight({ x: to.x, y: to.y, z: draftOutlineAlt }),
+              ]),
+              width: 2,
+              material: cssColor("--primary", 0.95),
+              depthFailMaterial: new Cesium.PolylineDashMaterialProperty({ color: cssColor("--primary", 0.95) }),
+              arcType: Cesium.ArcType.NONE,
+            },
+          });
+        };
+        edgeEntity("ms-pending-preview-edge", preview.edge.from, preview.edge.to);
+        if (preview.closingEdge) {
+          edgeEntity("ms-pending-area-preview-close", preview.closingEdge.from, preview.closingEdge.to);
+        }
+        if (preview.candidateRing) {
+          syncDraftEntity(entitySync, viewer, Cesium, {
+            id: "ms-pending-area-candidate-fill",
+            polygon: {
+              hierarchy: Cesium.Cartesian3.fromDegreesArrayHeights(
+                preview.candidateRing.flatMap((point) => {
+                  const geo = enuToLngLat(point.x, point.y, origin);
+                  const altitude = (typeof point.z === "number" ? point.z : draftOutlineAlt) + 0.15;
+                  return [geo.lng, geo.lat, renderedHeight({ ...point, z: altitude })];
+                }),
+              ),
+              perPositionHeight: true,
+              material: cssColor("--primary", 0.12),
+              outline: false,
+            },
+          });
+        }
+      }
+    } else if (shape === "polygon" && draftPoints.length >= 3 && cursor) {
       const last = draftPoints[draftPoints.length - 1];
       if (last) {
         const a = enuToLngLat(last.x, last.y, origin);
         const b = enuToLngLat(cursor.x, cursor.y, origin);
-        viewer.entities.add({
+        syncDraftEntity(entitySync, viewer, Cesium, {
           id: "ms-pending-preview-edge",
           polyline: {
             positions: Cesium.Cartesian3.fromDegreesArrayHeights([
@@ -249,7 +300,7 @@ export function syncDraftOverlay(
           if (first) {
             const fg = enuToLngLat(first.x, first.y, origin);
             flat.push(fg.lng, fg.lat, renderedHeight({ ...first, z: draftOutlineAlt }));
-            viewer.entities.add({
+            syncDraftEntity(entitySync, viewer, Cesium, {
               id: "ms-pending-circle-preview",
               polyline: {
                 positions: Cesium.Cartesian3.fromDegreesArrayHeights(flat),
@@ -304,47 +355,15 @@ export function syncDraftOverlay(
             });
           })
         : ring;
-      const sampleDraftWorld = (points: { x: number; y: number }[]): (number | null)[] => {
-        if (!worldModelActive || !viewer.scene.sampleHeightSupported || points.length === 0) {
-          return points.map(() => null);
-        }
-        const primitives = viewer.scene.primitives as unknown as {
-          length?: number;
-          get?: (index: number) => { _msSurfaceRole?: string; show?: boolean; ready?: boolean } | undefined;
-        };
-        const hiddenPrimitives: Array<{ primitive: { show?: boolean }; prevShow: boolean }> = [];
-        let hasReadyWorldModel = false;
-        for (let i = 0; i < (primitives.length ?? 0); i += 1) {
-          const primitive = primitives.get?.(i);
-          if (!primitive) continue;
-          if (primitive._msSurfaceRole === "world") {
-            if (primitive.ready !== false) hasReadyWorldModel = true;
-          } else if (primitive.show !== false) {
-            hiddenPrimitives.push({ primitive, prevShow: primitive.show ?? true });
-          }
-        }
-        if (!hasReadyWorldModel) return points.map(() => null);
-        const prevGlobeShow = viewer.scene.globe?.show;
-        try {
-          for (const entry of hiddenPrimitives) entry.primitive.show = false;
-          if (viewer.scene.globe) viewer.scene.globe.show = false;
-          return points.map((point) => {
-            const geo = enuToLngLat(point.x, point.y, origin);
-            try {
-              const sampled = viewer.scene.sampleHeight(Cesium.Cartographic.fromDegrees(geo.lng, geo.lat));
-              return typeof sampled === "number" && Number.isFinite(sampled) && Math.abs(sampled) < 10000
-                ? sampled
-                : null;
-            } catch {
-              return null;
-            }
-          });
-        } finally {
-          for (const entry of hiddenPrimitives) entry.primitive.show = entry.prevShow;
-          if (viewer.scene.globe && typeof prevGlobeShow === "boolean") viewer.scene.globe.show = prevGlobeShow;
-        }
-      };
-      const worldHeights = sampleDraftWorld([ringCenter, ...activeTerrainRing]);
+      const samplePoints = [ringCenter, ...activeTerrainRing];
+      const worldHeights = sampleDraftGroundHeights(
+        viewer,
+        Cesium,
+        samplePoints,
+        origin,
+        worldModelActive,
+        worldModelSurfaceKey,
+      );
       const groundHeights = activeTerrainRing.map((point, index) => {
         const sampled = worldHeights[index + 1];
         return sampled ?? missionRenderedHeight(viewer, Cesium, missionSnap, origin, { ...point, z: 0 });
@@ -391,9 +410,10 @@ export function syncDraftOverlay(
           ring,
           origin,
           color: cssColor(zoneColor, draftZoneAlpha),
-          sampleWorldBatch: sampleDraftWorld,
+          sampleWorldBatch: (points) =>
+            sampleDraftGroundHeights(viewer, Cesium, points, origin, worldModelActive, worldModelSurfaceKey),
         });
-      viewer.entities.add({
+      syncDraftEntity(entitySync, viewer, Cesium, {
         id: "ms-pending-zone-fill",
         polygon: {
           hierarchy: Cesium.Cartesian3.fromDegreesArrayHeights(
@@ -422,7 +442,7 @@ export function syncDraftOverlay(
           : {}),
       });
       if (drapedWall) {
-        viewer.entities.add({
+        syncDraftEntity(entitySync, viewer, Cesium, {
           id: "ms-pending-zone-cap",
           polygon: {
             hierarchy: Cesium.Cartesian3.fromDegreesArray(
@@ -449,7 +469,7 @@ export function syncDraftOverlay(
             const g = enuToLngLat(point.x, point.y, origin);
             return [g.lng, g.lat, renderedHeight({ ...point, z: draftOutlineAlt + 0.1 })];
           });
-          viewer.entities.add({
+          syncDraftEntity(entitySync, viewer, Cesium, {
             id: "ms-pending-area-traversal",
             polyline: {
               positions: Cesium.Cartesian3.fromDegreesArrayHeights(flat),
@@ -463,5 +483,6 @@ export function syncDraftOverlay(
       }
     }
   }
+  finishDraftEntitySync(entitySync, viewer);
   if (!hasPendingContactSurface) clearZoneContactSurfaces(viewer, "zone-contact-draft");
 }

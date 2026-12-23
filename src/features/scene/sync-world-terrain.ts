@@ -4,6 +4,7 @@ import { missionOrigin } from "@/domain/mission-model";
 import { enuToLngLat, safeColor, themeColor, type SceneToken } from "./mission-scene-helpers";
 import { sampleMissionTerrainElevation, syncMapSpaceTerrainProvider } from "./mapspace-terrain-provider";
 import { WORLD_TERRAIN_FIXTURES } from "./world-terrain-fixtures";
+import { createWorldBaselineGridSegments } from "./world-baseline-grid";
 
 type CesiumNS = typeof import("cesium");
 export type WorldTerrainTriangle = readonly [
@@ -103,6 +104,35 @@ export function syncWorldTerrain(
         material: gridMat,
         arcType: Cesium.ArcType.NONE,
       },
+    });
+  }
+
+  // The World editor's GridHelper is a fixed scene reference outside the
+  // calibrated GLB group. Keep it at the mission ENU origin and baseline.
+  // Retain this reference layer internally without displaying it in Plan.
+  if (worldModelActive && mission.worldType !== "2D") {
+    const worldFrame = Cesium.Transforms.eastNorthUpToFixedFrame(
+      Cesium.Cartesian3.fromDegrees(origin.lng, origin.lat, 0),
+    );
+    const normalGrid = Cesium.Color.fromCssColorString("#344653");
+    const centerGrid = Cesium.Color.fromCssColorString("#657b8b");
+    createWorldBaselineGridSegments().forEach((segment, index) => {
+      const toWorld = (point: readonly [number, number, number]) =>
+        Cesium.Matrix4.multiplyByPoint(
+          worldFrame,
+          new Cesium.Cartesian3(point[0], point[1], point[2]),
+          new Cesium.Cartesian3(),
+        );
+      viewer.entities.add({
+        id: `ms-grid-world-${index}`,
+        show: false,
+        polyline: {
+          positions: [toWorld(segment.start), toWorld(segment.end)],
+          width: 1,
+          material: segment.offsetM === 0 ? centerGrid : normalGrid,
+          arcType: Cesium.ArcType.NONE,
+        },
+      });
     });
   }
 

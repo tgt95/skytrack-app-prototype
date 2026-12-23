@@ -12,6 +12,7 @@ import {
   type ThemePreference,
 } from "@/shared/theme-preference";
 import type { AccountMenuPanel } from "@/ui/components/account-menu";
+import { libraryToastManager } from "@/features/library/library-toast-manager";
 import {
   readAccountProfile,
   readNotificationPreferences,
@@ -61,6 +62,7 @@ export function useLibraryAccountSettings(onAnnounce: (text: string) => void) {
     }
     setAccountProfile(next);
     onAnnounce("Profile photo saved on this browser.");
+    libraryToastManager.add({ title: "Profile photo updated.", type: "success" });
     return true;
   };
 

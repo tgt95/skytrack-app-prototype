@@ -130,7 +130,7 @@ export interface MissionHomeGroup {
   description: string;
 }
 
-/** Cluster drones whose Home points coincide so maps render one merged badge (e.g. "HOME · 3 drones"). */
+/** Cluster drones whose Take-off points coincide so maps render one merged badge (e.g. "TAKE-OFF · 3 drones"). */
 export function groupMissionDroneHomes(mission: StudioMission, toleranceM = 0.15): MissionHomeGroup[] {
   const drones = mission.drones ?? [];
   if (drones.length === 0) {
@@ -140,8 +140,8 @@ export function groupMissionDroneHomes(mission: StudioMission, toleranceM = 0.15
         point: mission.spawn,
         drones: [],
         includesPrimary: true,
-        label: "HOME",
-        description: "Drone Home point",
+        label: "TAKE-OFF",
+        description: "Drone Take-off point",
       },
     ];
   }
@@ -160,8 +160,9 @@ export function groupMissionDroneHomes(mission: StudioMission, toleranceM = 0.15
     const first = group.drones[0]!;
     const count = group.drones.length;
     const names = group.drones.map((drone) => drone.name).join(", ");
-    const label = drones.length <= 1 ? "HOME" : count > 1 ? `HOME · ${count} drones` : `HOME · ${first.name}`;
-    const description = count > 1 ? `Shared Home (${names})` : `${first.name} Home`;
+    const label =
+      drones.length <= 1 ? "TAKE-OFF" : count > 1 ? `TAKE-OFF · ${count} drones` : `TAKE-OFF · ${first.name}`;
+    const description = count > 1 ? `Shared Take-off (${names})` : `${first.name} Take-off`;
     return {
       key: group.includesPrimary ? "primary" : first.id,
       point: group.point,

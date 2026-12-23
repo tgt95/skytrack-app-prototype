@@ -131,7 +131,7 @@ export function WorldModelViewer({ assetId, worldName }: { assetId?: string; wor
         modelGroup.updateMatrixWorld(true);
 
         const nextScene = new THREE.Scene();
-        nextScene.background = new THREE.Color(0x454b59);
+        nextScene.background = null;
         nextScene.add(modelGroup);
         nextScene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.4));
         const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
@@ -160,12 +160,13 @@ export function WorldModelViewer({ assetId, worldName }: { assetId?: string; wor
         const nextRenderer = new THREE.WebGLRenderer({
           canvas,
           antialias: true,
-          alpha: false,
+          alpha: true,
           powerPreference: "low-power",
         });
         renderer = nextRenderer;
         scene = nextScene;
         modelRoot = root;
+        nextRenderer.setClearColor(0x000000, 0);
         nextRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         nextRenderer.setSize(width, height, false);
         nextRenderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -250,7 +251,7 @@ export function WorldModelViewer({ assetId, worldName }: { assetId?: string; wor
 
   return (
     <section className="ms-world-preview-viewer flex min-w-0 flex-col" aria-label={`${worldName} 3D preview`}>
-      <div className="ms-world-preview-canvas-wrap relative h-[min(58dvh,38rem)] min-h-72 overflow-hidden rounded-(--radius) bg-[#454b59] [@media_(max-width:_48rem)]:h-[44dvh] [@media_(max-width:_48rem)]:min-h-52">
+      <div className="ms-world-preview-canvas-wrap relative h-[min(58dvh,38rem)] min-h-72 overflow-hidden rounded-(--radius) bg-muted [@media_(max-width:_48rem)]:h-[44dvh] [@media_(max-width:_48rem)]:min-h-52">
         <canvas
           ref={canvasRef}
           className="ms-world-preview-canvas absolute inset-0 block size-full"

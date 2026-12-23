@@ -13,6 +13,7 @@ import {
 } from "skytrack-ui/alert-dialog";
 import { Button } from "skytrack-ui/button";
 import { DrawerClose, DrawerContent, DrawerDescription, DrawerTitle } from "skytrack-ui/drawer";
+import { FieldLabel, FieldRoot } from "skytrack-ui/field";
 import { Search } from "skytrack-ui/search";
 import { Switch, SwitchThumb } from "skytrack-ui/switch";
 import type { StudioMission } from "@/domain/mission-model";
@@ -71,29 +72,41 @@ function ScenarioRows({
   }
 
   return (
-    <div className="flex flex-col" role="list" aria-label={ariaLabel}>
+    <div
+      className="flex flex-col overflow-hidden rounded-(--radius) bg-card-nested text-foreground"
+      role="list"
+      aria-label={ariaLabel}
+    >
       {scenarios.map((scenario) => {
         const checked = enabledScenarioIds.has(scenario.id);
 
         return (
           <div
-            className="flex items-center justify-between gap-4 not-last:border-b border-solid border-border py-3.5"
+            className="not-last:border-b border-solid border-border"
             key={scenario.id}
             role="listitem"
             data-testid={`dev-scenario-${scenario.id}`}
           >
-            <div className="flex min-w-0 flex-col gap-1">
-              <span className="text-foreground  text-base font-medium">{scenario.name}</span>
-              <span className="text-muted-foreground text-sm">{scenario.description}</span>
-            </div>
-            <Switch
-              checked={checked}
-              onCheckedChange={(nextChecked) => setScenarioEnabled(scenario.id, nextChecked)}
-              aria-label={`${checked ? "Turn off" : "Turn on"} ${scenario.name}`}
-              data-testid={`dev-scenario-toggle-${scenario.id}`}
+            <FieldRoot
+              name={`dev-scenario-${scenario.id}`}
+              orientation="horizontal"
+              className="min-h-14 grid-cols-[minmax(0,1fr)_auto] px-3.5 py-3"
             >
-              <SwitchThumb />
-            </Switch>
+              <FieldLabel htmlFor={`dev-scenario-toggle-${scenario.id}`} className="min-w-0 cursor-pointer">
+                <span className="block">{scenario.name}</span>
+                <span className="mt-1 block font-normal text-muted-foreground">{scenario.description}</span>
+              </FieldLabel>
+              <Switch
+                id={`dev-scenario-toggle-${scenario.id}`}
+                checked={checked}
+                onCheckedChange={(nextChecked) => setScenarioEnabled(scenario.id, nextChecked)}
+                aria-label={scenario.name}
+                className="justify-self-end"
+                data-testid={`dev-scenario-toggle-${scenario.id}`}
+              >
+                <SwitchThumb />
+              </Switch>
+            </FieldRoot>
           </div>
         );
       })}
@@ -189,9 +202,9 @@ export default function DevScenarioDrawer({ mission }: { mission: StudioMission 
         {` · ${globalScenarios.length} global · ${routeScenarios.length} for this route`}
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
-        <section className="pb-4" aria-labelledby="dev-tool-global-scenarios">
-          <div id="dev-tool-global-scenarios" className="h5 mb-1">
+      <div className="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto overscroll-contain">
+        <section aria-labelledby="dev-tool-global-scenarios">
+          <div id="dev-tool-global-scenarios" className="h4 mb-2">
             Global
           </div>
           <ScenarioRows
@@ -205,8 +218,8 @@ export default function DevScenarioDrawer({ mission }: { mission: StudioMission 
           />
         </section>
 
-        <section className="border-t border-solid border-border pt-4" aria-labelledby="dev-tool-route-scenarios">
-          <div id="dev-tool-route-scenarios" className="h5 mb-1">
+        <section aria-labelledby="dev-tool-route-scenarios">
+          <div id="dev-tool-route-scenarios" className="h4 mb-2">
             Current route · {routeControls.routeId ?? "Unknown route"}
           </div>
           {routeControls.routeId === "mission.design" ? (

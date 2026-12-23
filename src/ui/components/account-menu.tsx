@@ -1,9 +1,7 @@
 import {
-  BellIcon,
   CaretDownIcon,
   CheckIcon,
   DesktopIcon,
-  GearIcon,
   MoonIcon,
   SlidersHorizontalIcon,
   SignOutIcon,
@@ -105,9 +103,6 @@ export function AccountMenu({
             <MenuItem data-testid={`${testPrefix}-profile`} onClick={() => onOpenPanel("profile")}>
               <UserIcon aria-hidden="true" /> Profile
             </MenuItem>
-            <MenuItem data-testid={`${testPrefix}-settings`} onClick={() => onOpenPanel("settings")}>
-              <GearIcon aria-hidden="true" /> Account settings
-            </MenuItem>
             <MenuItem data-testid={`${testPrefix}-preferences`} onClick={() => onOpenPanel("preferences")}>
               <SlidersHorizontalIcon aria-hidden="true" /> Preferences
             </MenuItem>
@@ -155,10 +150,6 @@ export function AccountMenu({
                 </MenuPositioner>
               </MenuPortal>
             </MenuSubmenuRoot>
-            <MenuSeparator className="ms-lib-account-separator" />
-            <MenuItem data-testid={`${testPrefix}-notifications`} onClick={() => onOpenPanel("notifications")}>
-              <BellIcon aria-hidden="true" /> Notification settings
-            </MenuItem>
             <MenuSeparator className="ms-lib-account-separator" />
             <MenuItem data-testid={`${testPrefix}-switch`} onClick={() => onOpenPanel("switch")}>
               <UsersIcon aria-hidden="true" /> Switch account

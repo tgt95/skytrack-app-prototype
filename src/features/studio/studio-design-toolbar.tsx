@@ -108,11 +108,11 @@ export function StudioDesignToolbar({
             <CursorIcon weight={tool === "select" ? "fill" : "regular"} aria-hidden="true" />
           </ToolButton>
           <ToolButton
-            label="Home point"
+            label="Take-off point"
             hint={
               drones.length > 1 && activeHomeDrone
-                ? `H · Click map to place Home for ${activeHomeDrone.name}`
-                : "H · Click map to place drone Home"
+                ? `H · Click map to place Take-off for ${activeHomeDrone.name}`
+                : "H · Click map to place drone Take-off"
             }
             active={tool === "home"}
             testid="ms-tool-home"
@@ -120,9 +120,9 @@ export function StudioDesignToolbar({
               resetDraft();
               onToolChange("home");
               if (drones.length > 1 && activeHomeDrone) {
-                onAnnounce(`Select a drone, then click the map to place Home for ${activeHomeDrone.name}.`);
+                onAnnounce(`Select a drone, then click the map to place Take-off for ${activeHomeDrone.name}.`);
               } else {
-                onAnnounce("Click the map to place the drone Home point.");
+                onAnnounce("Click the map to place the drone Take-off point.");
               }
             }}
           >
@@ -132,8 +132,8 @@ export function StudioDesignToolbar({
             label="Land point"
             hint={
               drones.length > 1 && activeLandDrone
-                ? `L · Click map to place Land point for ${activeLandDrone.name} (defaults to Home)`
-                : "L · Click map to place Land point (defaults to Home)"
+                ? `L · Click map to place Land point for ${activeLandDrone.name} (defaults to Take-off)`
+                : "L · Click map to place Land point (defaults to Take-off)"
             }
             active={tool === "land"}
             testid="ms-tool-land"
@@ -142,10 +142,10 @@ export function StudioDesignToolbar({
               onToolChange("land");
               if (drones.length > 1 && activeLandDrone) {
                 onAnnounce(
-                  `Select a drone, then click the map to place Land for ${activeLandDrone.name}. Leave unset to return Home.`,
+                  `Select a drone, then click the map to place Land for ${activeLandDrone.name}. Leave unset to return Take-off.`,
                 );
               } else {
-                onAnnounce("Click the map to place a Land point, or leave unset to return Home.");
+                onAnnounce("Click the map to place a Land point, or leave unset to return Take-off.");
               }
             }}
           >
@@ -183,10 +183,10 @@ export function StudioDesignToolbar({
         <div
           className="mt-11 flex min-w-44 flex-col gap-1 rounded-(--radius) border border-border bg-background p-1.5 shadow-md"
           role="radiogroup"
-          aria-label="Select drone to place Home point"
+          aria-label="Select drone to place Take-off point"
           data-testid="ms-home-drone-picker"
         >
-          <span className="px-2 py-0.5 text-[0.6875rem] font-medium text-muted-foreground">Place Home for</span>
+          <span className="px-2 py-0.5 text-[0.6875rem] font-medium text-muted-foreground">Place Take-off for</span>
           {drones.map((drone) => {
             const selected = activeHomeDrone?.id === drone.id;
             return (
@@ -198,7 +198,7 @@ export function StudioDesignToolbar({
                 data-testid={`ms-home-drone-option-${drone.id}`}
                 onClick={() => {
                   onHomeTargetDroneChange?.(drone.id);
-                  onAnnounce(`Click the map to place Home for ${drone.name}.`);
+                  onAnnounce(`Click the map to place Take-off for ${drone.name}.`);
                 }}
                 className={[
                   "flex items-center justify-between gap-2 rounded-(--radius) px-2 py-1.5 text-left text-xs transition-colors",
@@ -263,15 +263,17 @@ export function StudioDesignToolbar({
                     <span className="truncate">{drone.name}</span>
                   </span>
                   <span className="flex shrink-0 items-center gap-1">
-                    <span className="text-[0.625rem] text-muted-foreground">{hasCustomLand ? "Custom" : "→ Home"}</span>
+                    <span className="text-[0.625rem] text-muted-foreground">
+                      {hasCustomLand ? "Custom" : "→ Take-off"}
+                    </span>
                     {selected ? <CheckIcon weight="bold" className="size-3.5 shrink-0" aria-hidden="true" /> : null}
                   </span>
                 </button>
                 {hasCustomLand ? (
                   <button
                     type="button"
-                    aria-label={`Reset ${drone.name} land point to Home`}
-                    title="Reset to Home"
+                    aria-label={`Reset ${drone.name} land point to Take-off`}
+                    title="Reset to Take-off"
                     data-testid={`ms-land-drone-reset-${drone.id}`}
                     onClick={() => onClearDroneLand?.(drone.id)}
                     className="grid size-7 shrink-0 place-items-center rounded-(--radius) text-muted-foreground hover:bg-muted/60 hover:text-foreground"

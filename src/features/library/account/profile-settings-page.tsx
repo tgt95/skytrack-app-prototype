@@ -1,17 +1,21 @@
 import type { AccountProfile } from "@/features/library/account/account-menu-state";
+import type { WorkspacePlan } from "@/features/library/workspace/workspace-data";
 import { ContentPageHeader, ContentPageLayout } from "@/ui/layout/content-page-layout";
 import {
+  ProfileDangerZoneCard,
   ProfileSecurityCard,
   ProfileUserInformationCard,
 } from "@/features/library/account/profile-settings-user-cards";
 
 export default function ProfileSettingsPage({
   profile,
+  seat,
   onSaveProfile,
   onSaveAvatar,
   onAnnounce,
 }: {
   profile: AccountProfile;
+  seat: WorkspacePlan;
   onSaveProfile: (name: string, userName: string) => boolean;
   onSaveAvatar: (avatarSrc: string) => boolean;
   onAnnounce: (message: string) => void;
@@ -26,11 +30,13 @@ export default function ProfileSettingsPage({
           <div className="flex w-full min-w-0 flex-col gap-5 xl:gap-6">
             <ProfileUserInformationCard
               profile={profile}
+              seat={seat}
               onSaveProfile={onSaveProfile}
               onSaveAvatar={onSaveAvatar}
               onAnnounce={onAnnounce}
             />
             <ProfileSecurityCard />
+            <ProfileDangerZoneCard />
           </div>
         </div>
       </ContentPageLayout>

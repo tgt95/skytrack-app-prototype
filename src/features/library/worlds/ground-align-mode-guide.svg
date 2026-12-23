@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" role="img" aria-labelledby="title description">
+  <title id="title">Align model to ground</title>
+  <desc id="description">Three illustrated ground alignment methods. Pick three points to form a ground plane, pick the bottom and top of an edge and rotate it upright, or pick one ground point and move it vertically to Z=0.</desc>
+  <style>
+    .label { fill: #f6f6f6; font: 600 43px Inter, ui-sans-serif, system-ui, sans-serif; }
+    .count { fill: #f6f6f6; font: 500 35px Inter, ui-sans-serif, system-ui, sans-serif; }
+    .copy { fill: #f2f2f2; font: 500 27px Inter, ui-sans-serif, system-ui, sans-serif; }
+    .detail { fill: #bcbcbc; font: 400 22px Inter, ui-sans-serif, system-ui, sans-serif; }
+    .diagram { fill: none; stroke: #f1f1f1; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+    .grid-line { fill: none; stroke: #f1f1f1; stroke-width: 2.5; stroke-linecap: round; opacity: .84; }
+    .baseline { fill: none; stroke: #25d4dc; stroke-width: 5; stroke-linecap: round; }
+    .point { fill: #f6b900; }
+    .point-number { fill: #f6b900; font: 700 34px Inter, ui-sans-serif, system-ui, sans-serif; }
+    .card { fill: #252525; stroke: #444; stroke-width: 4; }
+    .card-active { stroke: #f5f5f5; stroke-width: 5; }
+    .badge { fill: #3b3b3b; }
+    .plane-result { opacity: .08; animation: plane-result 10s ease-in-out infinite; }
+    .edge-guide { opacity: .5; animation: edge-guide 10s ease-in-out infinite; }
+    .edge-align { transform-box: view-box; transform-origin: 805px 696px; animation: edge-align 10s cubic-bezier(.42,0,.58,1) infinite; }
+    .height-drop-guide { opacity: .35; animation: height-drop-guide 10s ease-in-out infinite; }
+    .height-mark { transform-box: view-box; transform-origin: 0 0; animation: height-mark 10s cubic-bezier(.42,0,.58,1) infinite; }
+    .pick-ring { fill: none; stroke: #f6b900; stroke-width: 3; transform-box: fill-box; transform-origin: center; opacity: 0; }
+    .plane-pick-1 .pick-ring { animation: plane-ring-1 10s linear infinite; }
+    .plane-pick-2 .pick-ring { animation: plane-ring-2 10s linear infinite; }
+    .plane-pick-3 .pick-ring { animation: plane-ring-3 10s linear infinite; }
+    .edge-pick-1 .pick-ring { animation: edge-ring-1 10s linear infinite; }
+    .edge-pick-2 .pick-ring { animation: edge-ring-2 10s linear infinite; }
+    .height-mark .pick-ring { animation: height-ring 10s linear infinite; }
+    @keyframes plane-result { 0%, 56% { opacity: .08; } 64%, 88% { opacity: 1; } 96%, 100% { opacity: .08; } }
+    @keyframes plane-ring-1 { 0%, 4%, 100% { opacity: 0; transform: scale(.6); } 7% { opacity: 1; transform: scale(.85); } 16% { opacity: 0; transform: scale(1.7); } }
+    @keyframes plane-ring-2 { 0%, 21%, 100% { opacity: 0; transform: scale(.6); } 24% { opacity: 1; transform: scale(.85); } 33% { opacity: 0; transform: scale(1.7); } }
+    @keyframes plane-ring-3 { 0%, 39%, 100% { opacity: 0; transform: scale(.6); } 42% { opacity: 1; transform: scale(.85); } 51% { opacity: 0; transform: scale(1.7); } }
+    @keyframes edge-guide { 0%, 38% { opacity: .5; } 58%, 88% { opacity: .9; } 96%, 100% { opacity: .5; } }
+    @keyframes edge-align { 0%, 40% { transform: rotate(16deg); } 62%, 88% { transform: rotate(0deg); } 96%, 100% { transform: rotate(16deg); } }
+    @keyframes edge-ring-1 { 0%, 7%, 100% { opacity: 0; transform: scale(.6); } 10% { opacity: 1; transform: scale(.85); } 19% { opacity: 0; transform: scale(1.7); } }
+    @keyframes edge-ring-2 { 0%, 27%, 100% { opacity: 0; transform: scale(.6); } 30% { opacity: 1; transform: scale(.85); } 39% { opacity: 0; transform: scale(1.7); } }
+    @keyframes height-drop-guide { 0%, 18% { opacity: .35; } 25%, 88% { opacity: .9; } 96%, 100% { opacity: .35; } }
+    @keyframes height-mark { 0%, 38% { opacity: 1; transform: translateY(0); } 62%, 88% { opacity: 1; transform: translateY(80px); } 96%, 100% { opacity: 1; transform: translateY(0); } }
+    @keyframes height-ring { 0%, 17%, 100% { opacity: 0; transform: scale(.6); } 20% { opacity: 1; transform: scale(.85); } 29% { opacity: 0; transform: scale(1.7); } }
+    @media (prefers-reduced-motion: reduce) {
+      .plane-result, .edge-guide, .height-drop-guide { animation: none; opacity: 1; }
+      .edge-align { animation: none; transform: rotate(0deg); }
+      .height-mark { animation: none; opacity: 1; transform: translateY(80px); }
+      .pick-ring { animation: none; opacity: 0; }
+    }
+  </style>
+
+  <rect width="1536" height="1024" fill="#242424" />
+  <text x="60" y="124" fill="#f8f8f8" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="64" font-weight="650">Align model to ground</text>
+  <defs>
+    <clipPath id="plane-clip" clipPathUnits="userSpaceOnUse">
+      <path d="M88 657 198 523 333 478 439 620 332 684 184 693Z" />
+    </clipPath>
+  </defs>
+
+  <!-- Ground plane sequence: pick three spread-out points, then show the resulting plane. -->
+  <g>
+    <rect class="card card-active" x="24" y="226" width="484" height="682" rx="12" />
+    <text class="label" x="72" y="316">Set ground plane</text>
+    <rect class="badge" x="72" y="342" width="174" height="62" rx="9" />
+    <text class="count" x="96" y="385">3 points</text>
+    <path class="diagram" d="M88 657 198 523 333 478 439 620 332 684 184 693Z" />
+    <g class="plane-result">
+      <g clip-path="url(#plane-clip)">
+        <path class="grid-line" d="m88 657 244 27m-188-161 189 161m-54-206 54 206m-119-169 228 92m-271 31 197-160m-142 190 221-221m-121 221 149-214m-252 218 317-73" />
+      </g>
+    </g>
+    <path class="baseline" d="M62 719H467" />
+    <g class="plane-pick plane-pick-1">
+      <circle class="pick-ring" cx="88" cy="657" r="14" />
+      <circle class="point" cx="88" cy="657" r="11" />
+      <text class="point-number" x="73" y="621">1</text>
+    </g>
+    <g class="plane-pick plane-pick-2">
+      <circle class="pick-ring" cx="439" cy="620" r="14" />
+      <circle class="point" cx="439" cy="620" r="11" />
+      <text class="point-number" x="449" y="603">2</text>
+    </g>
+    <g class="plane-pick plane-pick-3">
+      <circle class="pick-ring" cx="333" cy="478" r="14" />
+      <circle class="point" cx="333" cy="478" r="11" />
+      <text class="point-number" x="319" y="440">3</text>
+    </g>
+    <text class="copy" x="62" y="807">Pick 3 spread-out points</text>
+    <text class="detail" x="62" y="850">Point 1 sets ground level (Z=0)</text>
+  </g>
+
+  <!-- Vertical sequence: pick the lower and upper points, then rotate their edge upright. -->
+  <g>
+    <rect class="card" x="526" y="226" width="484" height="682" rx="12" />
+    <text class="label" x="574" y="316">Make edge vertical</text>
+    <rect class="badge" x="574" y="342" width="174" height="62" rx="9" />
+    <text class="count" x="598" y="385">2 points</text>
+    <path class="diagram" d="M677 696V497l64-39 64 39v199M677 497l64 39 64-39m-64 39v160" />
+    <path class="baseline" d="M564 719H970" />
+    <path class="edge-guide" d="M805 497V696" fill="none" stroke="#25d4dc" stroke-width="4" stroke-dasharray="8 10" />
+    <g class="edge-align">
+      <path d="M805 696V497" fill="none" stroke="#f6b900" stroke-width="7" stroke-linecap="round" />
+      <g>
+        <circle class="pick-ring" cx="805" cy="696" r="14" />
+        <circle class="point" cx="805" cy="696" r="11" />
+        <text class="point-number" x="821" y="680">1</text>
+      </g>
+      <g>
+        <circle class="pick-ring" cx="805" cy="497" r="14" />
+        <circle class="point" cx="805" cy="497" r="11" />
+        <text class="point-number" x="821" y="481">2</text>
+      </g>
+    </g>
+    <text class="copy" x="564" y="807">Pick bottom, then top</text>
+    <text class="detail" x="564" y="850">Rotate the edge until it meets the guide</text>
+  </g>
+
+  <!-- Height sequence: pick one ground point and move it vertically onto Z=0. -->
+  <g>
+    <rect class="card" x="1028" y="226" width="484" height="682" rx="12" />
+    <text class="label" x="1076" y="316">Set ground level</text>
+    <rect class="badge" x="1076" y="342" width="174" height="62" rx="9" />
+    <text class="count" x="1100" y="385">1 point</text>
+    <text class="detail" x="1296" y="439">No rotation</text>
+    <path class="diagram" d="M1075 635c31-4 46-24 75-23 30 1 40 31 70 27 31-5 48-43 80-43 32 0 37 35 68 35 27 0 42-25 82-21" />
+    <path class="baseline" d="M1065 719H1470" />
+    <text x="1427" y="700" fill="#25d4dc" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="27" font-weight="600">Z=0</text>
+    <path class="height-drop-guide" d="M1215 639V719" fill="none" stroke="#25d4dc" stroke-width="4" stroke-dasharray="8 10" />
+    <circle cx="1215" cy="719" r="12" fill="#252525" stroke="#25d4dc" stroke-width="4" />
+    <g class="height-mark">
+      <circle class="pick-ring" cx="1215" cy="639" r="14" />
+      <circle class="point" cx="1215" cy="639" r="11" />
+      <text class="point-number" x="1202" y="601">1</text>
+    </g>
+    <text class="copy" x="1065" y="807">Pick one ground point</text>
+    <text class="detail" x="1065" y="850">Keep model rotation unchanged</text>
+  </g>
+</svg>

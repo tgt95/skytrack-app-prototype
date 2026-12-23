@@ -26,11 +26,13 @@ import type { WorkspaceDefinition } from "./workspace-data.ts";
 export function LibraryWorkspaceSwitcher({
   activeWorkspace,
   onSwitchWorkspace,
+  onViewMembers,
   onAnnounce,
   children,
 }: {
   activeWorkspace: WorkspaceDefinition;
   onSwitchWorkspace: (id: string, animateRoute?: boolean) => void;
+  onViewMembers: (workspaceId: string) => void;
   onAnnounce: (message: string) => void;
   children: ReactNode;
 }) {
@@ -316,6 +318,15 @@ export function LibraryWorkspaceSwitcher({
                                 <MenuPortal>
                                   <MenuPositioner side="bottom" align="end" sideOffset={4}>
                                     <MenuPopup className="w-44">
+                                      <MenuItem
+                                        onClick={(event) => {
+                                          event.stopPropagation();
+                                          onViewMembers(workspace.id);
+                                        }}
+                                      >
+                                        View member
+                                      </MenuItem>
+                                      <MenuSeparator />
                                       <MenuItem
                                         onClick={(event) => {
                                           event.stopPropagation();

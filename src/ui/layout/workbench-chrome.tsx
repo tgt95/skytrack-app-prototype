@@ -11,6 +11,7 @@ import { Button } from "skytrack-ui/button";
 import { Breadcrumb, BreadcrumbList } from "skytrack-ui/breadcrumb";
 import { Separator } from "skytrack-ui/separator";
 import { AccountMenu, type AccountMenuPanel, type AccountMenuProfile } from "@/ui/components/account-menu";
+import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import { getNameInitials } from "@/shared/name-initials";
 import { STORAGE_KEYS } from "@/shared/storage-keys";
 import { DEFAULT_ACCOUNT_AVATAR, DEFAULT_ACCOUNT_NAME, getAccountAvatarSrc } from "@/shared/account-identity";
@@ -36,10 +37,16 @@ function readStoredAccountName(): string {
   }
 }
 
+export interface WorkbenchRightPaneControl {
+  open: boolean;
+  onToggle: () => void;
+}
+
 export function WorkbenchTopBar({
   breadcrumb,
   actions,
   account,
+  rightPane,
   children,
   className,
   dataTestId,
@@ -48,6 +55,7 @@ export function WorkbenchTopBar({
   breadcrumb?: ReactNode;
   actions?: ReactNode;
   account?: WorkbenchTopBarAccount;
+  rightPane?: WorkbenchRightPaneControl;
   children?: ReactNode;
   className?: string;
   dataTestId?: string;
@@ -90,6 +98,20 @@ export function WorkbenchTopBar({
             <AvatarFallback>{getNameInitials(fallbackName)}</AvatarFallback>
           </Avatar>
         )}
+        {rightPane ? (
+          <SkyTooltip side="bottom" content={rightPane.open ? "Hide panel (\\)" : "Show panel (\\)"}>
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={rightPane.onToggle}
+              aria-label={rightPane.open ? "Hide inspector panel" : "Show inspector panel"}
+              aria-expanded={rightPane.open}
+              data-testid="workbench-panel-toggle"
+            >
+              <SidebarIcon className="rotate-180" aria-hidden="true" weight={rightPane.open ? "fill" : "regular"} />
+            </Button>
+          </SkyTooltip>
+        ) : null}
       </div>
     </header>
   );
@@ -168,11 +190,7 @@ export function WorkbenchLeftRail({
 }
 
 export interface WorkbenchStatusBarProps {
-  panelOpen: boolean;
-  onTogglePanel: () => void;
   onOpenShortcuts: () => void;
-  panelToggleLabel?: string;
-  panelToggleAriaLabel?: string;
   shortcutsLabel?: string;
   shortcutsAriaLabel?: string;
   gestureHint?: ReactNode;
@@ -185,11 +203,7 @@ export interface WorkbenchStatusBarProps {
 }
 
 export function WorkbenchStatusBar({
-  panelOpen,
-  onTogglePanel,
   onOpenShortcuts,
-  panelToggleLabel = panelOpen ? "Hide panel (\\)" : "Show panel (\\)",
-  panelToggleAriaLabel = "Toggle inspector panel",
   shortcutsLabel = "Keyboard Shortcuts",
   shortcutsAriaLabel = "Keyboard shortcuts",
   gestureHint,
@@ -214,10 +228,6 @@ export function WorkbenchStatusBar({
       aria-label={ariaLabel}
     >
       <div className="flex min-w-0 items-center gap-3 text-muted-foreground">
-        <Button size="sm" variant="ghost" onClick={onTogglePanel} aria-label={panelToggleAriaLabel}>
-          <SidebarIcon className="rotate-180" aria-hidden="true" weight={panelOpen ? "fill" : "regular"} />
-          {panelToggleLabel}
-        </Button>
         <Button size="sm" variant="ghost" onClick={onOpenShortcuts} aria-label={shortcutsAriaLabel}>
           <KeyboardIcon aria-hidden="true" /> {shortcutsLabel}
         </Button>

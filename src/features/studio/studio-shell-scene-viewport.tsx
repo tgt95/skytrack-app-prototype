@@ -174,7 +174,7 @@ export function StudioShellSceneViewport({
       editModeActive={editModeActive}
       drawing={drawingActive}
       stageIsDesign={stage === "design"}
-      toolIsArea={tool === "area" && mission.worldType === "2D"}
+      toolIsArea={tool === "area"}
       simActive={simActive}
       simulationStatus={sim.status}
       telemetry={simulation.telemetry}

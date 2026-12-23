@@ -38,7 +38,7 @@ export function DronePerformanceSourceSection({
           onChange={(maxFlightTimeMin) => onPatch({ maxFlightTimeMin })}
         />
         <NumberField
-          label={`Maximum speed (${speedUnit(unitSystem)})`}
+          label="Maximum speed"
           value={profile.maxSpeedMps === null ? null : speedToDisplay(profile.maxSpeedMps, unitSystem)}
           unit={speedUnit(unitSystem)}
           onChange={(value) =>
@@ -48,7 +48,7 @@ export function DronePerformanceSourceSection({
           }
         />
         <NumberField
-          label={`Maximum takeoff weight (${massUnit(unitSystem)})`}
+          label="Maximum takeoff weight"
           value={profile.maxTakeoffWeightKg === null ? null : massToDisplay(profile.maxTakeoffWeightKg, unitSystem)}
           unit={massUnit(unitSystem)}
           onChange={(value) =>
@@ -58,7 +58,7 @@ export function DronePerformanceSourceSection({
           }
         />
         <NumberField
-          label={`Maximum payload (${massUnit(unitSystem)})`}
+          label="Maximum payload"
           value={profile.maxPayloadKg === null ? null : massToDisplay(profile.maxPayloadKg, unitSystem)}
           unit={massUnit(unitSystem)}
           onChange={(value) =>

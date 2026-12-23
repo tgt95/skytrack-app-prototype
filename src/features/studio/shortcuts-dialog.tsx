@@ -20,7 +20,7 @@ const SHORTCUT_GROUPS: {
       { keys: "1 / 2", what: "Design / Simulation stage" },
       {
         keys: "A / R / N / H",
-        what: "Area / Route / Avoid-zone / Home tool (Design)",
+        what: "Area / Route / Avoid-zone / Take-off tool (Design)",
       },
       { keys: "C", what: "Toggle Design / Code view (Design)" },
       {

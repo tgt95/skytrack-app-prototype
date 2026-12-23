@@ -13,7 +13,7 @@ import {
   DialogTitle,
 } from "skytrack-ui/dialog";
 import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
-import { SettingsDataTablePagination, SettingsDataTableToolbar } from "./settings-data-table-controls";
+import { SettingsDataTableToolbar } from "./settings-data-table-controls";
 import { Switch } from "skytrack-ui/switch";
 import {
   createWorkspace,
@@ -120,7 +120,7 @@ export default function WorkspacesSettingsPage({
           <Button
             type="button"
             variant="outline"
-            size="icon"
+            size="icon-sm"
             aria-label={`Edit ${row.original.name}`}
             title={`Edit ${row.original.name}`}
             data-testid={`ms-workspace-edit-${row.original.id}`}
@@ -177,10 +177,9 @@ export default function WorkspacesSettingsPage({
             data={rows}
             getRowId={(row) => row.id}
             pageSize={10}
-            size="lg"
             searchPlaceholder="Search workspaces"
             emptyMessage="No workspaces found."
-            showRowCount={false}
+            showRowCount
             renderSearch={({ table }) => (
               <SettingsDataTableToolbar
                 table={table}
@@ -202,7 +201,6 @@ export default function WorkspacesSettingsPage({
               />
             )}
             renderColumnVisibility={() => null}
-            renderPagination={(props) => <SettingsDataTablePagination {...props} />}
             tableContainerClassName="max-h-[calc(100dvh-16rem)]"
           />
         </div>

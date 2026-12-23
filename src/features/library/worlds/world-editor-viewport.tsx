@@ -4,35 +4,32 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { TransformControls } from "three/examples/jsm/controls/TransformControls.js";
 import type { WorldEditorViewportProps } from "./world-editor-viewport-types";
 import {
+  centerGroundView,
   collisionAtLocalPoint,
-  computeGroundCenterOffset,
-  createGridCardinalLabels,
+  createViewportSceneBase,
   disposeTree,
   mountWorldAssetLoader,
   syncView,
   type ViewRuntime,
   type ViewState,
 } from "./world-editor-viewport-scene";
-import { pickObjectSurface } from "./world-editor-viewport-bvh";
 import {
   computeViewportScaleReading,
   MIN_ORBIT_DISTANCE_M,
   projectLocalPointToViewport,
-  raycastGround,
   type ViewportScaleReading,
 } from "./world-editor-viewport-camera";
 import { installDjiGizmoBehavior } from "./world-editor-viewport-gizmo";
-import { type BasemapTierMeshes, createOsmBasemapPlanes, mountOsmBasemapPlane } from "./world-editor-viewport-basemap";
+import { type BasemapTierMeshes, mountOsmBasemapPlane } from "./world-editor-viewport-basemap";
 import { installViewportNavigation, type ViewportNavigationController } from "./world-editor-viewport-navigation";
 import { WorldEditorViewportOverlays } from "./world-editor-viewport-overlays";
 import { useMeasurementSystem } from "@/shared/measurement-units";
-import { enuEulerRadToWorldGroundRotationDeg } from "@/shared/world-model-transform";
+import { installGizmoPivotSync, installGroundViewportInteractions } from "./world-editor-viewport-ground-interactions";
 import {
   DEFAULT_3D_CAMERA_OFFSET,
   DEFAULT_3D_CAMERA_ORBIT_HEADING_RAD,
   DEFAULT_3D_CAMERA_PITCH_RAD,
 } from "@/shared/scene-camera";
-
 export function WorldEditorViewport({
   world,
   params,
@@ -48,6 +45,17 @@ export function WorldEditorViewport({
   onGroundTransform,
   centerGroundRef,
   fillViewport = false,
+  groundAlignActive,
+  groundAlignMode,
+  groundAlignPoints,
+  groundAlignFlip,
+  showGroundIntersection,
+  hideBasemap,
+  onShowGroundIntersectionChange,
+  onHideBasemapChange,
+  onPickGroundPoint,
+  onDragGroundPoint,
+  onLoadedModelChange,
 }: WorldEditorViewportProps) {
   const host = useRef<HTMLDivElement>(null);
   const spawnPinRef = useRef<HTMLDivElement>(null);
@@ -74,7 +82,16 @@ export function WorldEditorViewport({
     step,
     collision,
     scalePoints,
+    groundAlignActive,
+    groundAlignMode,
+    groundAlignPoints,
+    groundAlignFlip,
+    showGroundIntersection,
+    hideBasemap,
+    onPickGroundPoint,
+    onDragGroundPoint,
     onGroundTransform,
+    onLoadedModelChange,
   });
   const [error, setError] = useState("");
   state.current = {
@@ -83,16 +100,23 @@ export function WorldEditorViewport({
     step,
     collision,
     scalePoints,
+    groundAlignActive,
+    groundAlignMode,
+    groundAlignPoints,
+    groundAlignFlip,
+    showGroundIntersection,
+    hideBasemap,
+    onPickGroundPoint,
+    onDragGroundPoint,
     onSpawn,
     onPickPoint,
     onGroundTransform,
+    onLoadedModelChange,
   };
-
   // Renderer lifetime belongs to the viewport, not to editor input changes.
   useEffect(() => {
     const element = host.current;
     if (!element) return;
-
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#000000");
     const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 6000);
@@ -102,13 +126,11 @@ export function WorldEditorViewport({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.domElement.className = "block size-full";
     element.appendChild(renderer.domElement);
-
     let needsRender = true;
     const requestRender = () => {
       needsRender = true;
     };
     renderRequestRef.current = requestRender;
-
     // Register TransformControls first, custom navigation second, and OrbitControls last
     // so gizmos keep priority and cursor-anchored orbit can suppress OrbitControls snap.
     const transform = new TransformControls(camera, renderer.domElement);
@@ -118,50 +140,19 @@ export function WorldEditorViewport({
     controls.enableDamping = true;
     controls.minDistance = MIN_ORBIT_DISTANCE_M;
     controls.target.set(0, 0, 0);
-
-    transform.addEventListener("dragging-changed", (event) => {
-      controls.enabled = !event.value;
-      requestRender();
-    });
-    transform.addEventListener("change", requestRender);
-    transform.addEventListener("objectChange", requestRender);
-    transform.addEventListener("mouseUp", () => {
-      const current = state.current;
-      if (current.mode !== "edit" || current.step !== "ground") return;
-      const euler = new THREE.Euler().setFromQuaternion(view.worldNorthGroup.quaternion, "ZYX");
-      const groundRotation = enuEulerRadToWorldGroundRotationDeg(euler, current.params.geo?.northDeg ?? 0);
-      current.onGroundTransform?.({
-        groundOffsetX: view.worldNorthGroup.position.x,
-        groundOffsetY: view.worldNorthGroup.position.y,
-        groundOffsetZ: view.worldNorthGroup.position.z,
-        ...groundRotation,
-      });
-    });
-
-    scene.add(new THREE.HemisphereLight(0xe8f2ff, 0x303944, 2));
-    const key = new THREE.DirectionalLight(0xffffff, 2.3);
-    key.position.set(20, -12, 40);
-    scene.add(key);
-    const grid = new THREE.GridHelper(100, 20, 0x657b8b, 0x344653);
-    grid.rotation.x = Math.PI / 2;
-    grid.position.z = 0.01;
-    scene.add(grid);
-    basemapRefs.current = createOsmBasemapPlanes(scene);
-    scene.add(createGridCardinalLabels());
-    const axesHelper = new THREE.AxesHelper(12);
-    scene.add(axesHelper);
-
-    const worldNorthGroup = new THREE.Group();
-    const gltfAxisFix = new THREE.Group();
-    gltfAxisFix.rotation.set(Math.PI / 2, 0, 0);
-    const fallback = new THREE.Mesh(
-      new THREE.BoxGeometry(1, 1, 1),
-      new THREE.MeshStandardMaterial({ color: 0x718b9b }),
-    );
-    gltfAxisFix.add(fallback);
-    worldNorthGroup.add(gltfAxisFix);
-    const overlays = new THREE.Group();
-    scene.add(worldNorthGroup, overlays);
+    const sceneBase = createViewportSceneBase(scene);
+    const {
+      grid,
+      basemapGroup,
+      axesHelper,
+      worldNorthGroup,
+      gizmoPivot,
+      groundHoverMarker,
+      gltfAxisFix,
+      fallback,
+      overlays,
+    } = sceneBase;
+    basemapRefs.current = sceneBase.basemapMeshes;
     const view: ViewRuntime = {
       scene,
       camera,
@@ -171,13 +162,18 @@ export function WorldEditorViewport({
       loaded: fallback,
       fallback,
       worldNorthGroup,
+      gizmoPivot,
+      groundHoverMarker,
       gltfAxisFix,
+      grid,
+      basemapGroup,
       axesHelper,
       overlays,
       materials: new Map(),
+      materialMaps: new Map(),
+      materialColors: new Map(),
     };
     runtime.current = view;
-
     const navigation = installViewportNavigation({
       domElement: renderer.domElement,
       camera,
@@ -189,34 +185,13 @@ export function WorldEditorViewport({
     navRef.current = navigation;
     controls.connect(renderer.domElement);
     controls.addEventListener("change", requestRender);
-
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2();
-    const click = (event: MouseEvent) => {
-      if (navigation.consumeDragSuppress()) return;
-      const current = state.current;
-      if (current.mode !== "edit" || (current.step !== "spawn" && current.step !== "scale")) return;
-      const rect = renderer.domElement.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-      pointer.set(
-        ((event.clientX - rect.left) / rect.width) * 2 - 1,
-        -((event.clientY - rect.top) / rect.height) * 2 + 1,
-      );
-      raycaster.setFromCamera(pointer, camera);
-      const screenHit = pickObjectSurface(view.loaded, raycaster.ray);
-      const clicked = screenHit ?? raycastGround(raycaster);
-      if (!clicked) return;
-      const localPoint = view.loaded.worldToLocal(clicked.clone());
-      const point = { x: localPoint.x, y: localPoint.y, z: localPoint.z };
-      if (current.step === "scale") {
-        if (!screenHit) return;
-        current.onPickPoint?.(point);
-        return;
-      }
-      current.onSpawn?.(point, Boolean(screenHit));
-    };
-    renderer.domElement.addEventListener("click", click);
-
+    const disposeGizmoPivotSync = installGizmoPivotSync(view, () => state.current, requestRender);
+    const disposeGroundInteractions = installGroundViewportInteractions(
+      view,
+      () => state.current,
+      navigation,
+      requestRender,
+    );
     const resize = () => {
       const width = element.clientWidth || 640;
       const height = element.clientHeight || 390;
@@ -228,7 +203,6 @@ export function WorldEditorViewport({
     const observer = new ResizeObserver(resize);
     observer.observe(element);
     resize();
-
     const syncOverlays = () => {
       const next = navigation.getOrientation();
       const prev = lastOrientationRef.current;
@@ -275,7 +249,6 @@ export function WorldEditorViewport({
       pinEl.style.opacity = "1";
       pinEl.style.transform = `translate3d(${pos.x.toFixed(1)}px, ${pos.y.toFixed(1)}px, 0) translate(-50%, -100%)`;
     };
-
     let frame = 0;
     let prevTime = 0;
     const render = (now: number) => {
@@ -291,11 +264,11 @@ export function WorldEditorViewport({
       frame = requestAnimationFrame(render);
     };
     frame = requestAnimationFrame(render);
-
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
-      renderer.domElement.removeEventListener("click", click);
+      disposeGroundInteractions();
+      disposeGizmoPivotSync();
       controls.removeEventListener("change", requestRender);
       navigation.dispose();
       navRef.current = null;
@@ -312,7 +285,6 @@ export function WorldEditorViewport({
       runtime.current = null;
     };
   }, []);
-
   // Loading an asset only replaces the model subtree. It never recreates the renderer.
   useEffect(() => {
     const view = runtime.current;
@@ -321,23 +293,41 @@ export function WorldEditorViewport({
       view,
       glbAssetId: world.glbAssetId,
       getState: () => state.current,
-      onReady: () => renderRequestRef.current(),
+      onReady: () => {
+        state.current.onLoadedModelChange?.(view.loaded === view.fallback ? null : view.loaded);
+        renderRequestRef.current();
+      },
       onError: setError,
     });
   }, [world.glbAssetId]);
-
   // Param edits and overlays update in place; no WebGL or GLB lifecycle work runs here.
   useEffect(() => {
     const view = runtime.current;
     if (!view) return;
     syncView(view, state.current);
+    if (!groundAlignActive) {
+      view.groundHoverMarker.visible = false;
+      view.renderer.domElement.style.cursor = "";
+    }
     renderRequestRef.current();
     if (mode === "edit" && step === "spawn") {
       const current = state.current;
       const hit = collisionAtLocalPoint(view, params.spawnM);
       if (hit !== current.params.spawnHasCollision) current.onSpawn?.(params.spawnM, hit);
     }
-  }, [params, mode, step, collision, scalePoints]);
+  }, [
+    params,
+    mode,
+    step,
+    collision,
+    scalePoints,
+    groundAlignActive,
+    groundAlignMode,
+    groundAlignPoints,
+    groundAlignFlip,
+    showGroundIntersection,
+    hideBasemap,
+  ]);
 
   useEffect(() => {
     const meshes = basemapRefs.current;
@@ -357,15 +347,7 @@ export function WorldEditorViewport({
 
   useEffect(() => {
     if (!centerGroundRef) return;
-    centerGroundRef.current = () => {
-      const view = runtime.current;
-      if (!view) return null;
-      const offset = computeGroundCenterOffset(view);
-      view.controls.target.set(0, 0, 0);
-      view.controls.update();
-      renderRequestRef.current();
-      return { groundOffsetX: offset.x, groundOffsetY: offset.y };
-    };
+    centerGroundRef.current = () => centerGroundView(runtime.current, renderRequestRef.current);
     return () => {
       centerGroundRef.current = null;
     };
@@ -377,6 +359,11 @@ export function WorldEditorViewport({
     >
       <WorldEditorViewportOverlays
         orientation={orientation}
+        showGroundSettings={step === "ground"}
+        showGroundIntersection={showGroundIntersection}
+        hideBasemap={hideBasemap}
+        onShowGroundIntersectionChange={onShowGroundIntersectionChange}
+        onHideBasemapChange={onHideBasemapChange}
         showCompassDial={true}
         showBasemapSwitcher={Boolean(appliedBasemapGeo)}
         basemapStyle={basemapStyle}

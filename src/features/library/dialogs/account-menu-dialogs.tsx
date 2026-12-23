@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CheckIcon, WarningCircleIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowCounterClockwiseIcon, CheckIcon, WarningCircleIcon, XIcon } from "@phosphor-icons/react";
 import { Badge } from "skytrack-ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "skytrack-ui/avatar";
 import { getNameInitials } from "@/shared/name-initials";
@@ -89,11 +89,11 @@ export function AccountMenuDialogs({
             <DrawerPopup
               side="right"
               aria-label="Preferences"
-              className="pointer-events-auto w-[min(30rem,calc(100vw-3rem))]"
+              className="pointer-events-auto w-[min(40rem,calc(100vw-2rem))]"
               data-testid="ms-lib-account-preferences-drawer"
             >
-              <DrawerContent className="h-full min-h-0 overflow-hidden">
-                <header className="flex flex-none items-center justify-between gap-4">
+              <DrawerContent>
+                <div className="sticky top-0 z-10 flex flex-none items-center justify-between gap-4 bg-background">
                   <DrawerTitle>Preferences</DrawerTitle>
                   <DrawerClose
                     size="icon"
@@ -104,18 +104,17 @@ export function AccountMenuDialogs({
                   >
                     <XIcon aria-hidden="true" />
                   </DrawerClose>
-                </header>
-                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-                  <MissionDesignPreferencesContent
-                    preferences={missionDesignPreferences}
-                    onChange={onChangeMissionDesignPreferences}
-                  />
                 </div>
-                <footer className="flex flex-none justify-between border-t border-border pt-3">
+                <MissionDesignPreferencesContent
+                  preferences={missionDesignPreferences}
+                  onChange={onChangeMissionDesignPreferences}
+                />
+                <footer className="sticky bottom-0 z-10 flex flex-none justify-between border-t border-border bg-background pt-3">
                   <Button
                     variant="outline"
                     onClick={() => onChangeMissionDesignPreferences(DEFAULT_MISSION_DESIGN_PREFERENCES)}
                   >
+                    <ArrowCounterClockwiseIcon aria-hidden="true" className="size-4" />
                     Reset default
                   </Button>
                   <DrawerClose onClick={onClose}>Close</DrawerClose>

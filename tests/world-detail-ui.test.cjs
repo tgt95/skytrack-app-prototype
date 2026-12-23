@@ -90,6 +90,9 @@ Module._load = function (request, ...args) {
       MenuPortal: Fragment,
       MenuPositioner: Fragment,
       MenuSeparator: () => React.createElement("hr"),
+      MenuSubmenuRoot: Fragment,
+      MenuSubmenuTrigger: ({ children, openOnHover: _openOnHover, ...props }) =>
+        React.createElement("button", { role: "menuitem", "aria-haspopup": "menu", ...props }, children),
       MenuTrigger: ({ render, children, ...props }) =>
         render ? React.cloneElement(render, props, children) : React.createElement("button", props, children),
     };
@@ -379,7 +382,6 @@ test("WorldCalibrationOverviewPanel displays shared status, source sync icon, op
       saveError: "",
     }),
   );
-
   assert.match(markup, /Shared to workspace/);
   assert.match(markup, /Synced to SkyTrack Cloud/);
   assert.match(markup, /Tuan Trinh \(Me\)/);
@@ -667,15 +669,40 @@ test("WorldCalibrationTopNavigation and WorldSyncDialog unify workspace sync UX"
       saved: false,
       saving: false,
       saveError: "",
+      groundAlign: {
+        active: true,
+        mode: "plane",
+        points: [],
+        targetIndex: 0,
+        flip: false,
+        alignXAxis: false,
+        anchorToOrigin: false,
+        preview: null,
+        validationReason: "Pick three spread-out points.",
+      },
     }),
   );
+  assert.match(groundMarkup, /Align to grid/);
+  assert.match(groundMarkup, /Plane \(3 pts\)/);
+  assert.match(groundMarkup, /Vertical \(2 pts\)/);
+  assert.match(groundMarkup, /Height \(1 pt\)/);
+  assert.doesNotMatch(groundMarkup, /world-ground-workflow|>Auto</);
+  assert.doesNotMatch(groundMarkup, /Detect ground/);
+  assert.doesNotMatch(groundMarkup, /Z=0 slice guide|Z=0 baseline grid|Ground intersection view/);
+  assert.match(groundMarkup, /Pick three spread-out points/);
+  assert.match(groundMarkup, /-90° X/);
+  assert.match(groundMarkup, /\+90° X/);
+  assert.match(groundMarkup, /-90° Y/);
+  assert.match(groundMarkup, /\+90° Y/);
+  assert.match(groundMarkup, /Flip 180°/);
   assert.match(groundMarkup, /Position/);
   assert.match(groundMarkup, /Height \(Z\)/);
   assert.match(groundMarkup, /Rotation/);
-  assert.match(groundMarkup, /Roll/);
-  assert.match(groundMarkup, /Pitch/);
-  assert.match(groundMarkup, /Yaw/);
-  assert.match(groundMarkup, /Flatten to ground/);
+  assert.match(groundMarkup, /Roll \(X\)/);
+  assert.match(groundMarkup, /Pitch \(Y\)/);
+  assert.match(groundMarkup, /Yaw \(Z\)/);
+  assert.doesNotMatch(groundMarkup, /Reset tilt &amp; height|Reset tilt & height/);
+  assert.doesNotMatch(groundMarkup, /data-testid="world-ground-reset-tilt"/);
   assert.match(groundMarkup, /Center on grid/);
   assert.match(groundMarkup, /data-testid="world-ground-center-grid"/);
 
@@ -961,7 +988,7 @@ test("World details reconstruction canvas, status locking, and simulation transi
       onSync: () => {},
     }),
   );
-  assert.match(topNavMarkup, /data-slot="split-button"[^>]*data-disabled="true"/);
+  assert.match(topNavMarkup, /disabled=""[^>]*data-testid="world-topbar-export"/);
   assert.match(
     topNavMarkup,
     /disabled=""[^>]*data-testid="world-topbar-sync"|data-testid="world-topbar-sync"[^>]*disabled/,

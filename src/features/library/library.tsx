@@ -154,10 +154,10 @@ export default function StudioLibrary({
       : settingsPage === "preferences"
         ? "Preferences"
         : settingsPage === "workspaces"
-        ? "Workspaces"
-        : settingsPage === "members"
-          ? "Members"
-          : null;
+          ? "Workspaces"
+          : settingsPage === "members"
+            ? "Members"
+            : null;
   const [aiModelCategory, setAIModelCategory] = useState<AIModelCategory>("all");
   const [runEnvironment, setRunEnvironment] = useState<"local" | "cloud">("local");
   const {
@@ -406,7 +406,7 @@ export default function StudioLibrary({
       <LibraryAnnounceRegion announce={announce} />
       <SidebarProvider
         className="min-h-0 w-full flex-[1_1_auto] flex flex-col overflow-hidden"
-        style={{ "--sidebar-width": isSettingsRoute ? "14rem" : "18rem" } as CSSProperties}
+        style={{ "--sidebar-width": "18rem" } as CSSProperties}
       >
         {!immersiveWorldWorkspace ? (
           <LibraryTopbar
@@ -448,6 +448,10 @@ export default function StudioLibrary({
               accountProfile={accountProfile}
               themePreference={themePreference}
               onNavigateSection={goto}
+              onNavigateMembers={(workspaceId) => {
+                if (workspaceId !== activeWorkspace.id) switchWorkspace(workspaceId, false);
+                onNavigateSettings("members");
+              }}
               onSwitchWorkspace={switchWorkspace}
               onAnnounce={onAnnounce}
               onOpenAccountPanel={openAccountPanel}
@@ -458,6 +462,7 @@ export default function StudioLibrary({
           {settingsPage === "profile" ? (
             <ProfileSettingsPage
               profile={accountProfile}
+              seat={activeWorkspace.plan}
               onSaveProfile={updateAccountProfile}
               onSaveAvatar={updateAccountAvatar}
               onAnnounce={onAnnounce}

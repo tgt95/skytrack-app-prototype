@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import { CheckCircleIcon } from "@phosphor-icons/react";
 import {
   ToastClose,
   ToastContent,
@@ -17,6 +18,9 @@ function ToastList() {
   return toasts.map((toast) => (
     <ToastRoot key={toast.id} toast={toast}>
       <ToastContent>
+        {toast.type === "success" ? (
+          <CheckCircleIcon className="size-5 shrink-0 text-success" aria-hidden="true" weight="fill" />
+        ) : null}
         <div className="min-w-0 flex-1">
           <ToastTitle />
         </div>

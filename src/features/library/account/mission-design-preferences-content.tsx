@@ -1,6 +1,8 @@
-import { Field } from "skytrack-ui/field";
-import { AppSelect } from "@/ui/components/app-select";
+import { FieldError, FieldLabel, FieldRoot } from "skytrack-ui/field";
+import { NumberField, NumberFieldGroup, NumberFieldInput } from "skytrack-ui/number-field";
 import { Switch, SwitchThumb } from "skytrack-ui/switch";
+import { Toggle } from "skytrack-ui/toggle";
+import { ToggleGroup } from "skytrack-ui/toggle-group";
 import type { MissionDesignPreferences } from "@/shared/mission-design-preferences";
 import {
   distanceFromDisplay,
@@ -21,202 +23,211 @@ export function MissionDesignPreferencesContent({
 }) {
   const unitSystem = useMeasurementSystem();
   return (
-    <div className="flex min-w-0 flex-col gap-3.5" data-testid="ms-lib-account-preferences-content">
-      <section className="flex flex-col gap-2" aria-labelledby="map-view-preferences-heading">
-        <MissionPreferenceSelect
-          label="Render quality"
-          name="map-render-quality"
-          value={preferences.mapRenderQuality}
-          options={["performance", "balanced", "high"] as const}
-          formatOption={(value) =>
-            value === "performance" ? "Performance" : value === "high" ? "High quality" : "Balanced"
-          }
-          description="Higher quality sharpens map details and uses more graphics resources."
-          onChange={(mapRenderQuality) => onChange({ ...preferences, mapRenderQuality })}
-        />
-      </section>
-      <div className="grid grid-cols-1 gap-x-4 gap-y-3.5 sm:grid-cols-2">
-        <MissionPreferenceSelect
-          label="Wheel direction"
-          name="wheel-direction"
-          value={preferences.zoomDirection}
-          options={["normal", "reversed"] as const}
-          formatOption={(value) => (value === "normal" ? "Normal" : "Reversed")}
-          onChange={(zoomDirection) => onChange({ ...preferences, zoomDirection })}
-        />
-        <MissionPreferenceSelect
-          label="Zoom anchor"
-          name="zoom-anchor"
-          value={preferences.zoomAnchor}
-          options={["cursor", "center"] as const}
-          formatOption={(value) => (value === "cursor" ? "Cursor" : "Map center")}
-          onChange={(zoomAnchor) => onChange({ ...preferences, zoomAnchor })}
-        />
-        <MissionPreferenceSelect
-          label="Measurement units"
-          name="measurement-units"
-          value={preferences.unitSystem}
-          options={["metric", "imperial"] as const}
-          formatOption={(value) => (value === "metric" ? "Metric" : "Imperial")}
-          onChange={(unitSystem) => onChange({ ...preferences, unitSystem })}
-          className="sm:col-span-2"
-        />
-        <MissionPreferenceNumber
-          className="sm:col-span-2"
-          label={`Default target speed (${speedUnit(unitSystem)})`}
-          name="default-target-speed"
-          value={speedToDisplay(preferences.targetSpeedMS, unitSystem)}
-          min={speedToDisplay(0.1, unitSystem)}
-          max={speedToDisplay(30, unitSystem)}
-          description="Used for new blank missions. Existing missions and template values stay unchanged."
-          onChange={(value) =>
-            onChange({
-              ...preferences,
-              targetSpeedMS: speedFromDisplay(value, unitSystem),
-            })
-          }
-        />
-        <MissionPreferenceNumber
-          label={`Default take-off altitude (${distanceUnit(unitSystem)})`}
-          name="default-take-off-altitude"
-          value={distanceToDisplay(preferences.takeoffAltitudeM, unitSystem)}
-          min={distanceToDisplay(0, unitSystem)}
-          max={distanceToDisplay(500, unitSystem)}
-          onChange={(value) =>
-            onChange({
-              ...preferences,
-              takeoffAltitudeM: distanceFromDisplay(value, unitSystem),
-            })
-          }
-        />
-        <MissionPreferenceNumber
-          label={`Default Area line spacing (${distanceUnit(unitSystem)})`}
-          name="default-area-line-spacing"
-          value={distanceToDisplay(preferences.areaLineSpacingM, unitSystem)}
-          min={distanceToDisplay(0.1, unitSystem)}
-          max={distanceToDisplay(100, unitSystem)}
-          onChange={(value) =>
-            onChange({
-              ...preferences,
-              areaLineSpacingM: distanceFromDisplay(value, unitSystem),
-            })
-          }
-        />
-        <div className="flex flex-col sm:col-span-2">
-          <PreferenceRow
-            title="Waypoint labels"
-            checked={preferences.showWaypointLabels}
-            onCheckedChange={(showWaypointLabels) => onChange({ ...preferences, showWaypointLabels })}
-          />
-          <PreferenceRow
-            title="Route distances"
-            checked={preferences.showRouteDistances}
-            onCheckedChange={(showRouteDistances) => onChange({ ...preferences, showRouteDistances })}
-          />
-          <PreferenceRow
-            title="Area scan lanes"
-            checked={preferences.showAreaScanLanes}
-            onCheckedChange={(showAreaScanLanes) => onChange({ ...preferences, showAreaScanLanes })}
-          />
-        </div>
-      </div>
+    <div className="flex min-w-0 flex-col" data-testid="ms-lib-account-preferences-content">
+      <MissionPreferenceSelect
+        label="Render quality"
+        name="map-render-quality"
+        value={preferences.mapRenderQuality}
+        options={["performance", "balanced", "high"] as const}
+        formatOption={(value) => (value === "performance" ? "Performance" : value === "high" ? "High" : "Balanced")}
+        onChange={(mapRenderQuality) => onChange({ ...preferences, mapRenderQuality })}
+      />
+      <MissionPreferenceSelect
+        label="Wheel direction"
+        name="wheel-direction"
+        value={preferences.zoomDirection}
+        options={["normal", "reversed"] as const}
+        formatOption={(value) => (value === "normal" ? "Normal" : "Reversed")}
+        onChange={(zoomDirection) => onChange({ ...preferences, zoomDirection })}
+      />
+      <MissionPreferenceSelect
+        label="Zoom anchor"
+        name="zoom-anchor"
+        value={preferences.zoomAnchor}
+        options={["cursor", "center"] as const}
+        formatOption={(value) => (value === "cursor" ? "Cursor" : "Map center")}
+        onChange={(zoomAnchor) => onChange({ ...preferences, zoomAnchor })}
+      />
+      <MissionPreferenceSelect
+        label="Measurement units"
+        name="measurement-units"
+        value={preferences.unitSystem}
+        options={["metric", "imperial"] as const}
+        formatOption={(value) => (value === "metric" ? "Metric" : "Imperial")}
+        onChange={(unitSystem) => onChange({ ...preferences, unitSystem })}
+      />
+      <MissionPreferenceNumber
+        label="Default target speed"
+        name="default-target-speed"
+        unit={speedUnit(unitSystem)}
+        value={speedToDisplay(preferences.targetSpeedMS, unitSystem)}
+        min={speedToDisplay(0.1, unitSystem)}
+        max={speedToDisplay(30, unitSystem)}
+        onChange={(value) =>
+          onChange({
+            ...preferences,
+            targetSpeedMS: speedFromDisplay(value, unitSystem),
+          })
+        }
+      />
+      <MissionPreferenceNumber
+        label="Default take-off altitude"
+        name="default-take-off-altitude"
+        unit={distanceUnit(unitSystem)}
+        value={distanceToDisplay(preferences.takeoffAltitudeM, unitSystem)}
+        min={distanceToDisplay(0, unitSystem)}
+        max={distanceToDisplay(500, unitSystem)}
+        onChange={(value) =>
+          onChange({
+            ...preferences,
+            takeoffAltitudeM: distanceFromDisplay(value, unitSystem),
+          })
+        }
+      />
+      <MissionPreferenceNumber
+        label="Default area line spacing"
+        name="default-area-line-spacing"
+        unit={distanceUnit(unitSystem)}
+        value={distanceToDisplay(preferences.areaLineSpacingM, unitSystem)}
+        min={distanceToDisplay(0.1, unitSystem)}
+        max={distanceToDisplay(100, unitSystem)}
+        onChange={(value) =>
+          onChange({
+            ...preferences,
+            areaLineSpacingM: distanceFromDisplay(value, unitSystem),
+          })
+        }
+      />
+      <PreferenceRow
+        title="Waypoint labels"
+        checked={preferences.showWaypointLabels}
+        onCheckedChange={(showWaypointLabels) => onChange({ ...preferences, showWaypointLabels })}
+      />
+      <PreferenceRow
+        title="Route distances"
+        checked={preferences.showRouteDistances}
+        onCheckedChange={(showRouteDistances) => onChange({ ...preferences, showRouteDistances })}
+      />
+      <PreferenceRow
+        title="Area scan lanes"
+        checked={preferences.showAreaScanLanes}
+        onCheckedChange={(showAreaScanLanes) => onChange({ ...preferences, showAreaScanLanes })}
+        last
+      />
     </div>
   );
 }
 
 function MissionPreferenceSelect<T extends string>({
-  className,
   name,
   label,
   value,
   options,
   formatOption,
-  description,
   onChange,
 }: {
-  className?: string;
   name: string;
   label: string;
   value: T;
   options: readonly T[];
   formatOption: (value: T) => string;
-  description?: string;
   onChange: (value: T) => void;
 }) {
+  const labelId = `${name}-label`;
+
   return (
-    <Field.Root name={name} className={`ms-field flex flex-col gap-1 ${className ?? ""}`}>
-      <Field.Label className="text-sm font-medium text-foreground" nativeLabel={false} render={<div />}>
+    <FieldRoot
+      name={name}
+      orientation="horizontal"
+      className="min-h-14 grid-cols-[minmax(0,1fr)_auto] gap-x-4 py-2.5 not-last:border-b border-border"
+    >
+      <FieldLabel id={labelId} nativeLabel={false} render={<span />} className="min-w-0">
         {label}
-      </Field.Label>
-      <AppSelect<T>
-        ariaLabel={label}
-        items={options.map((option) => ({ value: option, label: formatOption(option) }))}
-        value={value}
-        onValueChange={onChange}
-        positionerClassName="z-[2147483647]"
-      />
-      {description ? (
-        <Field.Description className="text-xs text-muted-foreground">{description}</Field.Description>
-      ) : null}
-    </Field.Root>
+      </FieldLabel>
+      <ToggleGroup
+        value={[value]}
+        onValueChange={(next) => {
+          const selected = options.find((option) => option === next[0]);
+          if (selected) onChange(selected);
+        }}
+        variant="segmented"
+        size="default"
+        aria-labelledby={labelId}
+        className="max-w-full justify-self-end"
+      >
+        {options.map((option) => (
+          <Toggle key={option} value={option}>
+            {formatOption(option)}
+          </Toggle>
+        ))}
+      </ToggleGroup>
+    </FieldRoot>
   );
 }
 
 function MissionPreferenceNumber({
-  className,
   name,
   label,
+  unit,
   value,
   min,
   max,
-  description,
   onChange,
 }: {
-  className?: string;
   name: string;
   label: string;
+  unit: string;
   value: number;
   min: number;
   max: number;
-  description?: string;
   onChange: (value: number) => void;
 }) {
+  const inputId = `${name}-input`;
   const errorId = `${name}-range-error`;
+  const error = !Number.isFinite(value) || value < min || value > max ? `Enter a value from ${min} to ${max}.` : null;
+
   return (
-    <Field.Root
+    <FieldRoot
       name={name}
-      className={`ms-field flex flex-col gap-1 ${className ?? ""}`}
-      validationMode="onChange"
-      validate={(next) => {
-        const numeric = Number(next);
-        if (!Number.isFinite(numeric) || numeric < min || numeric > max) {
-          return `Enter a value from ${min} to ${max}.`;
-        }
-        return undefined;
-      }}
+      orientation="horizontal"
+      invalid={Boolean(error)}
+      className="min-h-14 grid-cols-[minmax(0,1fr)_auto] gap-x-4 py-2.5 not-last:border-b border-border"
     >
-      <Field.Label className="text-sm font-medium text-foreground">{label}</Field.Label>
-      <Field.Control
-        type="number"
+      <FieldLabel htmlFor={inputId} className="min-w-0">
+        {label}
+        <span className="sr-only"> ({unit})</span>
+      </FieldLabel>
+      <NumberField
+        value={value}
         min={min}
         max={max}
         step="any"
-        value={String(value)}
-        aria-describedby={description ? `${name}-description` : undefined}
-        aria-errormessage={errorId}
+        className="h-10 w-[min(12.5rem,45vw)] shrink-0 justify-self-end"
         onValueChange={(next) => {
-          const numeric = Number(next);
-          if (next.trim() && Number.isFinite(numeric)) onChange(numeric);
+          if (typeof next === "number" && Number.isFinite(next)) onChange(next);
         }}
-        className="flex h-10 w-full min-w-0 self-stretch rounded-(--radius) border border-input bg-background px-3 py-1 text-foreground shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring) data-invalid:border-destructive"
-      />
-      {description ? (
-        <Field.Description id={`${name}-description`} className="text-xs text-muted-foreground">
-          {description}
-        </Field.Description>
-      ) : null}
-      <Field.Error id={errorId} className="text-xs text-destructive" />
-    </Field.Root>
+      >
+        <NumberFieldGroup
+          showSteppers={false}
+          className={`w-full items-center gap-1 pr-2.5 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 ${error ? "border-destructive" : ""}`}
+        >
+          <NumberFieldInput
+            id={inputId}
+            inputMode="decimal"
+            aria-label={`${label} (${unit})`}
+            aria-errormessage={errorId}
+            aria-invalid={Boolean(error)}
+            className="w-full min-w-0 flex-1 border-0 shadow-none pr-0 focus-visible:!ring-0 focus-visible:border-transparent"
+          />
+          <span aria-hidden="true" className="shrink-0 select-none text-xs text-muted-foreground">
+            {unit}
+          </span>
+        </NumberFieldGroup>
+      </NumberField>
+      <FieldError id={errorId} match={Boolean(error)} className="text-xs">
+        {error}
+      </FieldError>
+    </FieldRoot>
   );
 }
 
@@ -224,20 +235,32 @@ function PreferenceRow({
   title,
   checked,
   onCheckedChange,
+  last = false,
 }: {
   title: string;
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
+  last?: boolean;
 }) {
   const id = `mission-pref-${title.toLowerCase().replace(/[^a-z0-9]+/gu, "-")}`;
   return (
-    <div className="flex min-h-11 items-center justify-between gap-4 border-b border-b-border">
-      <label htmlFor={id} className="cursor-pointer text-[0.8125rem] font-medium">
+    <FieldRoot
+      name={id}
+      orientation="horizontal"
+      className={`min-h-14 grid-cols-[minmax(0,1fr)_auto] gap-x-4 py-3 ${last ? "" : "border-b border-border"}`}
+    >
+      <FieldLabel htmlFor={id} className="min-w-0 cursor-pointer">
         {title}
-      </label>
-      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} aria-label={title}>
+      </FieldLabel>
+      <Switch
+        id={id}
+        checked={checked}
+        onCheckedChange={onCheckedChange}
+        aria-label={title}
+        className="justify-self-end"
+      >
         <SwitchThumb />
       </Switch>
-    </div>
+    </FieldRoot>
   );
 }

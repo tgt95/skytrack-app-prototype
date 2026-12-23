@@ -6,7 +6,7 @@ import { DroneArchetypeContext, DronePreview } from "@/features/library/drone-pr
 import { resolveQuadArchetypeShape } from "@/features/library/drone-profile/quad-drone-archetypes";
 import { LibraryCardThumbnail } from "@/ui/components/library-card-thumbnail";
 
-export function DroneThumbnail({ drone }: { drone: WorkspaceDroneProfile }) {
+export function DroneThumbnail({ drone, compact = false }: { drone: WorkspaceDroneProfile; compact?: boolean }) {
   const thumbnailDataUrl = drone.appearanceGlbThumbnailDataUrl ?? drone.thumbnailDataUrl;
   const seedThumbnail =
     drone.id === "dji-matrice-t300" || drone.name === "DJI Matrice T300"
@@ -17,7 +17,14 @@ export function DroneThumbnail({ drone }: { drone: WorkspaceDroneProfile }) {
   const shape = resolveQuadArchetypeShape(drone.profileCode) ?? "blank-legacy";
   const geometry: DroneGeometry = drone.geometry ?? DEFAULT_DRONE_GEOMETRY;
   return (
-    <LibraryCardThumbnail className="ms-lib-resource-icon w-full bg-muted" fallbackArtworkKind="drone">
+    <LibraryCardThumbnail
+      className={
+        compact
+          ? "size-12 aspect-square shrink-0 rounded-(--radius) border-0 bg-muted"
+          : "ms-lib-resource-icon w-full bg-muted"
+      }
+      fallbackArtworkKind="drone"
+    >
       {thumbnailDataUrl || seedThumbnail ? (
         <img
           src={thumbnailDataUrl ?? seedThumbnail ?? undefined}

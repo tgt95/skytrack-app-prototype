@@ -1,4 +1,12 @@
-import { BuildingsIcon, CaretDownIcon, CheckIcon, ReceiptIcon, SlidersHorizontalIcon, UserIcon, UsersThreeIcon } from "@phosphor-icons/react";
+import {
+  BuildingsIcon,
+  CaretDownIcon,
+  CheckIcon,
+  ReceiptIcon,
+  SlidersHorizontalIcon,
+  UserIcon,
+  UsersThreeIcon,
+} from "@phosphor-icons/react";
 import {
   Sidebar,
   SidebarContent,
@@ -88,7 +96,7 @@ export default function ProfileSettingsSidebar({
             <Menu>
               <SidebarGroupLabel
                 render={<MenuTrigger data-testid="ms-profile-workspace-trigger" />}
-                className="justify-between"
+                className="justify-start gap-2"
                 aria-label={`${activeWorkspace.name} workspace switcher`}
               >
                 <span className="truncate">{activeWorkspace.name}</span>
@@ -115,7 +123,7 @@ export default function ProfileSettingsSidebar({
               </MenuPortal>
             </Menu>
           ) : (
-            <SidebarGroupLabel className="justify-between">
+            <SidebarGroupLabel className="justify-start gap-2">
               <span className="truncate">{activeWorkspace.name}</span>
             </SidebarGroupLabel>
           )}

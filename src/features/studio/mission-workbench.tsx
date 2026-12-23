@@ -144,7 +144,6 @@ export function MissionWorkbench({
     stage,
     appTab,
     appTabsOrientation,
-    selection,
     rightOpen,
     editOpen,
     shortcutsOpen,
@@ -258,6 +257,7 @@ export function MissionWorkbench({
       dirty={dirty}
       reportSubpageOpen={reportSubpageOpen}
       account={account}
+      rightPane={appTab === "plan" ? { open: rightOpen, onToggle: () => setRightOpen((value) => !value) } : undefined}
       onBackToLibrary={backToLibrary}
       onOpenCrumbProject={openCrumbProject}
       onOpenCrumbMission={openMissionDesignFromReport}
@@ -332,10 +332,8 @@ export function MissionWorkbench({
   const statusBar =
     appTab !== "report" ? (
       <MissionStatusBar
-        ui={{ stage, selection, rightOpen }}
         onAnnounce={say}
         onOpenShortcuts={() => dialogFocus.openWithFocusReturn(() => setShortcutsOpen(true))}
-        onToggleInspector={() => setRightOpen((value) => !value)}
       />
     ) : null;
   const codeWidth =
@@ -358,6 +356,7 @@ export function MissionWorkbench({
       inspector={inspector}
       statusBar={statusBar}
       inspectorOpen={appTab === "plan" && rightOpen}
+      inspectorResizable={!(routeDraftActive || zoneDraftActive)}
       inspectorWidth={inspectorWidth}
       onInspectorWidthChange={(width) => ui.setInspectorWidth(Math.max(320, width - modelPickerWidth))}
       inspectorWidthLimits={{ min: 320 + modelPickerWidth, max: 1440 + modelPickerWidth }}

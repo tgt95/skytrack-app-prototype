@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { Button } from "skytrack-ui/button";
 import { FieldLabel, FieldRoot } from "skytrack-ui/field";
-import { NumberField, NumberFieldInput } from "skytrack-ui/number-field";
+import { NumberField, NumberFieldGroup, NumberFieldInput } from "skytrack-ui/number-field";
 import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "skytrack-ui/slider";
 import { AreaIcon } from "@/ui/components/icons";
 import { getAreaScanSpacingM, type MissionArea, type ReconCameraProfile } from "@/domain/mission-model";
@@ -68,7 +68,7 @@ export function AreaEditPanel({ draft, cameraProfile, onDraftChange, onCancel, o
       ) : (
         <FieldRoot data-testid="ms-slider-field">
           <FieldLabel id={lineSpacingLabelId} data-testid="ms-slider-label">
-            {`Line spacing (${distanceUnit(unitSystem)})`}
+            Line spacing <span className="sr-only">({distanceUnit(unitSystem)})</span>
           </FieldLabel>
           <div className="flex w-full items-center gap-2">
             <div className="flex-[1_1_auto] flex items-center min-w-0">
@@ -90,8 +90,9 @@ export function AreaEditPanel({ draft, cameraProfile, onDraftChange, onCancel, o
                 </SliderControl>
               </Slider>
             </div>
-            <div className="grow-0 shrink-0 basis-17">
+            <div className="grow-0 shrink-0 basis-22">
               <NumberField
+                size="sm"
                 value={distanceToDisplay(draft.lineSpacingM ?? 6, unitSystem)}
                 min={distanceToDisplay(0.25, unitSystem)}
                 max={distanceToDisplay(20, unitSystem)}
@@ -102,7 +103,18 @@ export function AreaEditPanel({ draft, cameraProfile, onDraftChange, onCancel, o
                     updateDistance("lineSpacingM", value, 0.25, 20);
                 }}
               >
-                <NumberFieldInput aria-labelledby={lineSpacingLabelId} />
+                <NumberFieldGroup
+                  showSteppers={false}
+                  className="items-center gap-1 pr-2.5 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
+                >
+                  <NumberFieldInput
+                    aria-labelledby={lineSpacingLabelId}
+                    className="w-full border-0 shadow-none pr-0 text-right focus-visible:!ring-0 focus-visible:border-transparent"
+                  />
+                  <span aria-hidden="true" className="shrink-0 select-none text-xs text-muted-foreground">
+                    {distanceUnit(unitSystem)}
+                  </span>
+                </NumberFieldGroup>
               </NumberField>
             </div>
           </div>
@@ -110,7 +122,7 @@ export function AreaEditPanel({ draft, cameraProfile, onDraftChange, onCancel, o
       )}
       <FieldRoot data-testid="ms-slider-field">
         <FieldLabel id={orientationLabelId} data-testid="ms-slider-label">
-          Orientation (°)
+          Orientation <span className="sr-only">(degrees)</span>
         </FieldLabel>
         <div className="flex w-full items-center gap-2">
           <div className="flex-[1_1_auto] flex items-center min-w-0">
@@ -132,8 +144,9 @@ export function AreaEditPanel({ draft, cameraProfile, onDraftChange, onCancel, o
               </SliderControl>
             </Slider>
           </div>
-          <div className="grow-0 shrink-0 basis-17">
+          <div className="grow-0 shrink-0 basis-22">
             <NumberField
+              size="sm"
               value={draft.orientationDeg ?? 0}
               min={-180}
               max={180}
@@ -147,14 +160,25 @@ export function AreaEditPanel({ draft, cameraProfile, onDraftChange, onCancel, o
                   });
               }}
             >
-              <NumberFieldInput aria-labelledby={orientationLabelId} />
+              <NumberFieldGroup
+                showSteppers={false}
+                className="items-center gap-1 pr-2.5 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
+              >
+                <NumberFieldInput
+                  aria-labelledby={orientationLabelId}
+                  className="w-full border-0 shadow-none pr-0 text-right focus-visible:!ring-0 focus-visible:border-transparent"
+                />
+                <span aria-hidden="true" className="shrink-0 select-none text-xs text-muted-foreground">
+                  °
+                </span>
+              </NumberFieldGroup>
             </NumberField>
           </div>
         </div>
       </FieldRoot>
       <FieldRoot data-testid="ms-slider-field">
         <FieldLabel id={scanPaddingLabelId} data-testid="ms-slider-label">
-          {`Scan padding (${distanceUnit(unitSystem)})`}
+          Scan padding <span className="sr-only">({distanceUnit(unitSystem)})</span>
         </FieldLabel>
         <div className="flex w-full items-center gap-2">
           <div className="flex-[1_1_auto] flex items-center min-w-0">
@@ -176,8 +200,9 @@ export function AreaEditPanel({ draft, cameraProfile, onDraftChange, onCancel, o
               </SliderControl>
             </Slider>
           </div>
-          <div className="grow-0 shrink-0 basis-17">
+          <div className="grow-0 shrink-0 basis-22">
             <NumberField
+              size="sm"
               value={distanceToDisplay(draft.paddingM ?? 0, unitSystem)}
               min={distanceToDisplay(0, unitSystem)}
               max={distanceToDisplay(20, unitSystem)}
@@ -187,7 +212,18 @@ export function AreaEditPanel({ draft, cameraProfile, onDraftChange, onCancel, o
                 if (typeof value === "number" && Number.isFinite(value)) updateDistance("paddingM", value, 0, 20);
               }}
             >
-              <NumberFieldInput aria-labelledby={scanPaddingLabelId} />
+              <NumberFieldGroup
+                showSteppers={false}
+                className="items-center gap-1 pr-2.5 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
+              >
+                <NumberFieldInput
+                  aria-labelledby={scanPaddingLabelId}
+                  className="w-full border-0 shadow-none pr-0 text-right focus-visible:!ring-0 focus-visible:border-transparent"
+                />
+                <span aria-hidden="true" className="shrink-0 select-none text-xs text-muted-foreground">
+                  {distanceUnit(unitSystem)}
+                </span>
+              </NumberFieldGroup>
             </NumberField>
           </div>
         </div>

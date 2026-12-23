@@ -13,10 +13,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "skytrack-ui/avatar";
 import { Alert, AlertDescription, AlertTitle } from "skytrack-ui/alert";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
+import { DataList, DataListItem, DataListLabel, DataListValue } from "skytrack-ui/data-list";
 import { StaticDataTable, type DataTableColumnDef } from "@/ui/components/static-data-table";
 import type { WorldSyncStatus } from "@/domain/world-management";
 import type { WorldCalibrationInspectorProps, WorldMissionUse } from "./world-calibration-inspector-types";
-import { InfoRow, InspectorGroup } from "./world-calibration-inspector-controls";
+import { InspectorGroup } from "./world-calibration-inspector-controls";
 import { formatWorldBytes } from "@/shared/file-size";
 import { getNameInitials } from "@/shared/name-initials";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
@@ -152,28 +153,40 @@ export function WorldCalibrationOverviewPanel({
             </div>
           </Alert>
         ) : null}
-        <dl className="m-0 grid min-w-0 grid-cols-2 gap-x-6 gap-y-4 text-sm">
-          <InfoRow label="World name" value={world.name} className="col-span-2" />
-          <InfoRow
-            label="Source file"
-            className="col-span-2"
-            value={
+        <DataList size="default" orientation="vertical" className="grid min-w-0 grid-cols-2 gap-x-6 gap-y-4">
+          <DataListItem className="col-span-2">
+            <DataListLabel>World name</DataListLabel>
+            <DataListValue>{world.name}</DataListValue>
+          </DataListItem>
+          <DataListItem className="col-span-2">
+            <DataListLabel>Source file</DataListLabel>
+            <DataListValue>
               <span className="inline-flex min-w-0 items-center gap-2">
                 <SourceSyncIcon syncStatus={world.syncStatus} />
                 <span className="truncate">{sourceName}</span>
                 {isLocal ? <span className="shrink-0 text-muted-foreground">(Local)</span> : null}
               </span>
-            }
-          />
-          <InfoRow
-            label="Size"
-            value={sizeBytes != null ? formatWorldBytes(sizeBytes) : reconstructionLocked ? "—" : formatWorldBytes(0)}
-          />
-          <InfoRow label="Weight" value={<WeightIndicator weight={world.weight ?? "light"} />} />
-          <InfoRow label="Created" value={formatCreated(world.createdAt)} />
-          <InfoRow
-            label="Owner"
-            value={
+            </DataListValue>
+          </DataListItem>
+          <DataListItem>
+            <DataListLabel>Size</DataListLabel>
+            <DataListValue>
+              {sizeBytes != null ? formatWorldBytes(sizeBytes) : reconstructionLocked ? "—" : formatWorldBytes(0)}
+            </DataListValue>
+          </DataListItem>
+          <DataListItem>
+            <DataListLabel>Weight</DataListLabel>
+            <DataListValue>
+              <WeightIndicator weight={world.weight ?? "light"} />
+            </DataListValue>
+          </DataListItem>
+          <DataListItem>
+            <DataListLabel>Created</DataListLabel>
+            <DataListValue>{formatCreated(world.createdAt)}</DataListValue>
+          </DataListItem>
+          <DataListItem>
+            <DataListLabel>Owner</DataListLabel>
+            <DataListValue>
               <span className="inline-flex min-w-0 items-center gap-2">
                 <Avatar size="xs" aria-hidden="true">
                   {ownerAvatar ? <AvatarImage src={resolvePublicAssetUrl(ownerAvatar)} alt="" /> : null}
@@ -181,19 +194,23 @@ export function WorldCalibrationOverviewPanel({
                 </Avatar>
                 <span>{ownerDisplay}</span>
               </span>
-            }
-          />
-          <InfoRow label="Source" value={sourceLabel} />
-          <InfoRow
-            label="Status"
-            value={<WorldStatusBadge status={world.status} reconstructionJobStatus={world.reconstructionJob?.status} />}
-          />
+            </DataListValue>
+          </DataListItem>
+          <DataListItem>
+            <DataListLabel>Source</DataListLabel>
+            <DataListValue>{sourceLabel}</DataListValue>
+          </DataListItem>
+          <DataListItem>
+            <DataListLabel>Status</DataListLabel>
+            <DataListValue>
+              <WorldStatusBadge status={world.status} reconstructionJobStatus={world.reconstructionJob?.status} />
+            </DataListValue>
+          </DataListItem>
           {!reconstructionLocked ? (
             <>
-              <InfoRow
-                label="Shared status"
-                className="col-span-2"
-                value={
+              <DataListItem className="col-span-2">
+                <DataListLabel>Shared status</DataListLabel>
+                <DataListValue>
                   <span className="inline-flex min-w-0 items-center gap-2" data-testid="world-shared-status">
                     {world.sharedToWorkspace ? (
                       <>
@@ -207,12 +224,11 @@ export function WorldCalibrationOverviewPanel({
                       </>
                     )}
                   </span>
-                }
-              />
-              <InfoRow
-                label="Local path"
-                className="col-span-2"
-                value={
+                </DataListValue>
+              </DataListItem>
+              <DataListItem className="col-span-2">
+                <DataListLabel>Local path</DataListLabel>
+                <DataListValue>
                   <span className="flex min-w-0 items-center gap-2">
                     <div className="min-w-0 flex-1 truncate">{sourcePath}</div>
                     <SkyTooltip>
@@ -240,40 +256,43 @@ export function WorldCalibrationOverviewPanel({
                       </Button>
                     </SkyTooltip>
                   </span>
-                }
-              />
+                </DataListValue>
+              </DataListItem>
             </>
           ) : null}
-        </dl>
+        </DataList>
       </InspectorGroup>
       <InspectorGroup title="Location" action={<Badge count="ENU · Heading 0°" variant="outline" />}>
-        <div className="grid min-w-0 grid-cols-2 gap-x-6 gap-y-3">
-          <InfoRow
-            label="Origin"
-            value={
-              reconstructionLocked || !params.geo
+        <DataList size="default" orientation="vertical" className="grid min-w-0 grid-cols-2 gap-x-6 gap-y-3">
+          <DataListItem>
+            <DataListLabel>Origin</DataListLabel>
+            <DataListValue>
+              {reconstructionLocked || !params.geo
                 ? "Not set"
-                : `${geo.lat.toFixed(4)}, ${geo.lon.toFixed(4)} · ${geo.altM.toFixed(1)} m`
-            }
-          />
-          <InfoRow label="North" value={reconstructionLocked ? "Not set" : `${geo.northDeg.toFixed(0)}°`} />
-          <InfoRow
-            label="Scale"
-            value={
-              reconstructionLocked
+                : `${geo.lat.toFixed(4)}, ${geo.lon.toFixed(4)} · ${geo.altM.toFixed(1)} m`}
+            </DataListValue>
+          </DataListItem>
+          <DataListItem>
+            <DataListLabel>North</DataListLabel>
+            <DataListValue>{reconstructionLocked ? "Not set" : `${geo.northDeg.toFixed(0)}°`}</DataListValue>
+          </DataListItem>
+          <DataListItem>
+            <DataListLabel>Scale</DataListLabel>
+            <DataListValue>
+              {reconstructionLocked
                 ? "Not set"
-                : `${params.scale.toFixed(2)}× (${scaled.x.toFixed(1)} × ${scaled.y.toFixed(1)} × ${scaled.z.toFixed(1)} m)`
-            }
-          />
-          <InfoRow
-            label="Take off"
-            value={
-              reconstructionLocked
+                : `${params.scale.toFixed(2)}× (${scaled.x.toFixed(1)} × ${scaled.y.toFixed(1)} × ${scaled.z.toFixed(1)} m)`}
+            </DataListValue>
+          </DataListItem>
+          <DataListItem>
+            <DataListLabel>Take off</DataListLabel>
+            <DataListValue>
+              {reconstructionLocked
                 ? "Not set"
-                : `(${params.spawnM.x.toFixed(1)}, ${params.spawnM.y.toFixed(1)}, ${params.spawnM.z.toFixed(1)}) m`
-            }
-          />
-        </div>
+                : `(${params.spawnM.x.toFixed(1)}, ${params.spawnM.y.toFixed(1)}, ${params.spawnM.z.toFixed(1)}) m`}
+            </DataListValue>
+          </DataListItem>
+        </DataList>
       </InspectorGroup>
       <InspectorGroup title="Used in missions">
         <StaticDataTable

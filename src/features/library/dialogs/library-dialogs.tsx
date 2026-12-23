@@ -148,9 +148,9 @@ export function ProjectDialog({
     >
       <DialogPortal>
         <DialogBackdrop />
-        <DialogPopup aria-label={dlg?.mode === "rename" ? "Update project" : "New project"} finalFocus={focusReturnRef}>
+        <DialogPopup aria-label={dlg?.mode === "rename" ? "Rename project" : "New project"} finalFocus={focusReturnRef}>
           <DialogHeader>
-            <DialogTitle className="heading">{dlg?.mode === "rename" ? "Update Project" : "New Project"}</DialogTitle>
+            <DialogTitle className="heading">{dlg?.mode === "rename" ? "Rename Project" : "New Project"}</DialogTitle>
             <DialogDescription>
               {dlg?.mode === "rename" ? "" : "Create project to manage your missions"}
             </DialogDescription>

@@ -227,13 +227,13 @@ test("layout ownership rejects hand-rolled sticky chrome outside ui/layout", () 
     [],
   );
   assert.match(
-    layoutOwnershipViolations("src/features/demo/example.tsx", '<header className="sticky top-0 z-20 border-b bg-card">')[0],
+    layoutOwnershipViolations(
+      "src/features/demo/example.tsx",
+      '<header className="sticky top-0 z-20 border-b bg-card">',
+    )[0],
     /hand-rolled sticky chrome <header>/,
   );
-  assert.deepEqual(
-    layoutOwnershipViolations("src/pages/example.tsx", '<aside className="sticky top-0">'),
-    [],
-  );
+  assert.deepEqual(layoutOwnershipViolations("src/pages/example.tsx", '<aside className="sticky top-0">'), []);
   assert.deepEqual(
     layoutOwnershipViolations("src/features/design/example.tsx", '<header className="flex h-16 border-b bg-card">'),
     [],

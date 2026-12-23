@@ -225,7 +225,7 @@ export function useMissionKeyboard(state: KeyboardState, actions: KeyboardAction
             commands.setPending([]);
             commands.setDraftCursor(null);
             commands.setCloseDraftAtStart(false);
-            commands.say("Home tool — click the scene to place the drone Home point.");
+            commands.say("Take-off tool — click the scene to place the drone Take-off point.");
           }
           break;
         case "l":
@@ -235,7 +235,9 @@ export function useMissionKeyboard(state: KeyboardState, actions: KeyboardAction
             commands.setPending([]);
             commands.setDraftCursor(null);
             commands.setCloseDraftAtStart(false);
-            commands.say("Land tool — click the scene to place a custom Land point, or leave unset to return Home.");
+            commands.say(
+              "Land tool — click the scene to place a custom Land point, or leave unset to return Take-off.",
+            );
           } else if (current.stage === "simulation") {
             if (current.codeView) {
               commands.setSimTab("console");

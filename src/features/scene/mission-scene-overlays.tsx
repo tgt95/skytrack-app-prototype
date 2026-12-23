@@ -1,3 +1,4 @@
+import { CompassDial } from "@/ui/components/compass-dial";
 import type { MutableRefObject, ReactNode } from "react";
 import { AirplaneTakeoffIcon } from "@phosphor-icons/react";
 import { ArrowFatDownAreaIcon } from "@/ui/components/custom-icons";
@@ -23,6 +24,7 @@ interface MissionSceneOverlaysProps {
   worldModelActive: boolean;
   basemap: Basemap;
   orientation: { heading: number; pitch: number };
+  showCompassDial: boolean;
   onCubeSnap: (snap: MissionCubeSnap) => void;
   onCubeOrbitBy: (dx: number, dy: number) => void;
   onCubeOrbitEnd: () => void;
@@ -46,6 +48,7 @@ export function MissionSceneOverlays({
   worldModelActive,
   basemap,
   orientation,
+  showCompassDial,
   onCubeSnap,
   onCubeOrbitBy,
   onCubeOrbitEnd,
@@ -126,6 +129,17 @@ export function MissionSceneOverlays({
           onSnap={onCubeSnap}
           onOrbitBy={onCubeOrbitBy}
           onOrbitEnd={onCubeOrbitEnd}
+        />
+      ) : null}
+      {showCompassDial && status === "ready" && !without3d ? (
+        <CompassDial
+          heading={orientation.heading}
+          interactive
+          testId="ms-compass-dial"
+          className="absolute bottom-3 right-3 z-5 [.ms-scene-wrap.has-alt-ruler_&]:right-[calc(112px+0.75rem)]"
+          onOrbitBy={onCubeOrbitBy}
+          onOrbitEnd={onCubeOrbitEnd}
+          onResetNorth={() => onCubeSnap({ heading: 0 })}
         />
       ) : null}
       <MissionSceneStatus

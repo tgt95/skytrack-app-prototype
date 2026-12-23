@@ -1,6 +1,9 @@
 import { AppSelect } from "@/ui/components/app-select";
 import { LabeledNumberField, LabeledTextField } from "@/ui/components/labeled-field";
+import { FieldLabel, FieldRoot } from "skytrack-ui/field";
 import { Switch, SwitchThumb } from "skytrack-ui/switch";
+import { Toggle } from "skytrack-ui/toggle";
+import { ToggleGroup } from "skytrack-ui/toggle-group";
 
 export function ProfileTextField({
   label,
@@ -34,15 +37,6 @@ export function ProfileTextField({
   );
 }
 
-export function ProfileDetail({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex min-w-0 flex-col gap-1.5">
-      <span className="text-sm font-medium text-muted-foreground">{label}</span>
-      <span className="truncate">{value}</span>
-    </div>
-  );
-}
-
 export function ProfileSelectRow<T extends string>({
   label,
   value,
@@ -56,22 +50,50 @@ export function ProfileSelectRow<T extends string>({
   onChange: (value: T) => void;
   last?: boolean;
 }) {
+  const fieldId = `ms-profile-select-${label.toLowerCase().replace(/[^a-z0-9]+/gu, "-")}`;
+  const labelId = `${fieldId}-label`;
+  const useToggles = options.length >= 2 && options.length <= 3;
   return (
-    <div
-      className={`flex min-h-14 items-center justify-between gap-4 px-3.5 py-2.5 ${last ? "" : "border-b border-border"}`}
+    <FieldRoot
+      name={fieldId}
+      orientation="horizontal"
+      className={`min-h-14 px-3.5 py-2.5 ${last ? "" : "border-b border-border"}`}
     >
-      <span className="min-w-0">{label}</span>
-      <AppSelect<T>
-        value={value}
-        items={options}
-        ariaLabel={label}
-        onValueChange={onChange}
-        triggerClassName="w-[min(12.5rem,45vw)] shrink-0 justify-between"
-        side="bottom"
-        align="end"
-        positionerClassName="z-[2147483647]"
-      />
-    </div>
+      <FieldLabel id={labelId} htmlFor={useToggles ? undefined : fieldId} className="min-w-0">
+        {label}
+      </FieldLabel>
+      {useToggles ? (
+        <ToggleGroup
+          value={[value]}
+          onValueChange={(next) => {
+            const selected = options.find((option) => option.value === next[0]);
+            if (selected) onChange(selected.value);
+          }}
+          variant="segmented"
+          size="default"
+          aria-labelledby={labelId}
+          className="max-w-full justify-self-end"
+        >
+          {options.map((option) => (
+            <Toggle key={option.value} value={option.value}>
+              {option.label}
+            </Toggle>
+          ))}
+        </ToggleGroup>
+      ) : (
+        <AppSelect<T>
+          id={fieldId}
+          value={value}
+          items={options}
+          ariaLabel={label}
+          onValueChange={onChange}
+          triggerClassName="w-[min(12.5rem,45vw)] shrink-0 justify-self-end justify-between"
+          side="bottom"
+          align="end"
+          positionerClassName="z-[2147483647]"
+        />
+      )}
+    </FieldRoot>
   );
 }
 
@@ -87,24 +109,19 @@ export function ProfileNumberRow({
   onChange: (value: number) => void;
 }) {
   return (
-    <div className="flex min-h-14 items-center justify-between gap-4 border-b border-border px-3.5 py-2.5">
-      <span className="min-w-0">{label}</span>
-      <div className="w-[min(12.5rem,45vw)] shrink-0">
-        <LabeledNumberField
-          label={label}
-          value={value}
-          unit={unit}
-          step={1}
-          onValueChange={(next) => {
-            if (next !== null) onChange(next);
-          }}
-          className="min-w-0"
-          labelClassName="sr-only"
-          inputClassName="pr-12"
-          id={`ms-profile-${label.toLowerCase().replace(/[^a-z0-9]+/gu, "-")}`}
-        />
-      </div>
-    </div>
+    <LabeledNumberField
+      label={label}
+      value={value}
+      unit={unit}
+      step={1}
+      onValueChange={(next) => {
+        if (next !== null) onChange(next);
+      }}
+      orientation="horizontal"
+      className="min-h-14 border-b border-border px-3.5 py-2.5"
+      controlClassName="w-[min(12.5rem,45vw)] shrink-0 justify-self-end"
+      id={`ms-profile-${label.toLowerCase().replace(/[^a-z0-9]+/gu, "-")}`}
+    />
   );
 }
 
@@ -123,16 +140,18 @@ export function ProfileSwitchRow({
 }) {
   const id = `ms-profile-switch-${label.toLowerCase().replace(/[^a-z0-9]+/gu, "-")}`;
   return (
-    <div
-      className={`flex min-h-14 items-center justify-between gap-4 py-3 ${last ? "" : "border-b border-border"}`}
+    <FieldRoot
+      name={id}
+      orientation="horizontal"
+      className={`min-h-14 px-3.5 py-3 ${last ? "" : "border-b border-border"}`}
     >
-      <label className="min-w-0 cursor-pointer" htmlFor={id}>
+      <FieldLabel htmlFor={id} className="min-w-0 cursor-pointer">
         <span className="block">{label}</span>
-        {description ? <span className="mt-1 block text-sm text-muted-foreground">{description}</span> : null}
-      </label>
-      <Switch id={id} checked={checked} onCheckedChange={onChange} aria-label={label}>
+        {description ? <span className="mt-1 block font-normal text-muted-foreground">{description}</span> : null}
+      </FieldLabel>
+      <Switch id={id} checked={checked} onCheckedChange={onChange} aria-label={label} className="justify-self-end">
         <SwitchThumb />
       </Switch>
-    </div>
+    </FieldRoot>
   );
 }

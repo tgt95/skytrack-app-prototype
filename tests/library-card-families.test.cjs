@@ -262,7 +262,7 @@ test("mission card action definitions keep open first and omit edits for view-on
   );
 });
 
-test("WorldThumbnail renders on bg-muted surface with hover:bg-muted", () => {
+test("WorldThumbnail renders on bg-muted surface with an accessible preview action", () => {
   const markup = renderToStaticMarkup(
     React.createElement(WorldThumbnail, {
       assetId: "bundled-world-750-railroad-ave",
@@ -272,8 +272,8 @@ test("WorldThumbnail renders on bg-muted surface with hover:bg-muted", () => {
   );
 
   assert.match(markup, /\bbg-muted\b/);
-  assert.match(markup, /\bhover:bg-muted\b/);
   assert.match(markup, /data-testid="ms-lib-world-thumbnail-bundled-world-750-railroad-ave"/);
+  assert.match(markup, /Open 3D preview/);
 
   const reconstructingMarkup = renderToStaticMarkup(
     React.createElement(WorldThumbnail, {

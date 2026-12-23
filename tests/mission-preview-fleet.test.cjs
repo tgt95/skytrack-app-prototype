@@ -213,8 +213,8 @@ test("addHomeConnectorEntities renders distinct departure connectors and per-dro
   const bravoHome = entities.find((e) => e.id === "ms-home-point-d-bravo");
   assert.ok(alphaHome);
   assert.ok(bravoHome);
-  assert.equal(alphaHome.label.text, "HOME · Alpha");
-  assert.equal(bravoHome.label.text, "HOME · Bravo");
+  assert.equal(alphaHome.label.text, "TAKE-OFF · Alpha");
+  assert.equal(bravoHome.label.text, "TAKE-OFF · Bravo");
   assert.notDeepEqual(alphaHome.position, bravoHome.position);
   const alphaDep = entities.find((e) => e.id === "ms-home-departure-d-alpha");
   const bravoDep = entities.find((e) => e.id === "ms-home-departure-d-bravo");
@@ -333,14 +333,14 @@ test("groupMissionDroneHomes merges coinciding Home points and labels count clea
   };
   const allMerged = groupMissionDroneHomes(sharedAll);
   assert.equal(allMerged.length, 1);
-  assert.equal(allMerged[0].label, "HOME · 3 drones");
-  assert.equal(allMerged[0].description, "Shared Home (DJI Air 2S, Mini-Pro, Tiny Whoop)");
+  assert.equal(allMerged[0].label, "TAKE-OFF · 3 drones");
+  assert.equal(allMerged[0].description, "Shared Take-off (DJI Air 2S, Mini-Pro, Tiny Whoop)");
 
   const split = setMissionDroneHome(sharedAll, "d3", { x: 25, y: 10 });
   const splitGroups = groupMissionDroneHomes(split);
   assert.equal(splitGroups.length, 2);
-  assert.equal(splitGroups[0].label, "HOME · 2 drones");
-  assert.equal(splitGroups[1].label, "HOME · Tiny Whoop");
+  assert.equal(splitGroups[0].label, "TAKE-OFF · 2 drones");
+  assert.equal(splitGroups[1].label, "TAKE-OFF · Tiny Whoop");
 
   const fakeCtx = createFakeViewer();
   addHomeConnectorEntities({
@@ -356,7 +356,7 @@ test("groupMissionDroneHomes merges coinciding Home points and labels count clea
     }),
   });
   assert.equal(fakeCtx.entities.filter((e) => e.id.startsWith("ms-home-point")).length, 1);
-  assert.equal(fakeCtx.entities.find((e) => e.id === "ms-home-point").label.text, "HOME · 3 drones");
+  assert.equal(fakeCtx.entities.find((e) => e.id === "ms-home-point").label.text, "TAKE-OFF · 3 drones");
 
   const areaSrc = fs.readFileSync("src/features/scene/sync-area-entities.ts", "utf8");
   assert.match(areaSrc, /sampleHeightSupported/);

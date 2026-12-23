@@ -61,7 +61,7 @@ export default function PreferencesSettingsPage({
         titleId="ms-preferences-page-title"
         header={<ContentPageHeader title="Preferences" titleId="ms-preferences-page-title" />}
       >
-        <div className="mx-auto flex w-full min-w-0 max-w-5xl flex-col items-start gap-5 lg:max-w-6xl xl:gap-6 2xl:max-w-400">
+        <div className="mx-auto flex w-full min-w-0 max-w-3xl flex-col items-start gap-5 xl:gap-6">
           <div className="flex w-full min-w-0 flex-col gap-5 xl:gap-6">
             <ProfilePreferencesCard
               preferences={missionDesignPreferences}

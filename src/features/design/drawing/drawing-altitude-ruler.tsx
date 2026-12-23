@@ -30,7 +30,7 @@ export function DrawingAltitudeRuler({
   const displayValue = distanceToDisplay(value, unitSystem);
   const shown = text ?? displayValue.toFixed(1);
   const pct = Math.min(100, Math.max(0, ((value - RULER_MIN) / (RULER_MAX - RULER_MIN)) * 100));
-  const badgeBottom = `clamp(12px, ${pct}%, calc(100% - 12px))`;
+  const badgeBottom = `clamp(16px, ${pct}%, calc(100% - 16px))`;
 
   const valueFromClientY = (clientY: number): number | null => {
     const track = trackRef.current;
@@ -123,13 +123,16 @@ export function DrawingAltitudeRuler({
 
   return (
     <div
-      className=" [@media_(max-width:_61.25rem)]:right-0 absolute right-0 top-0 bottom-0 z-6 pointer-events-none flex flex-col items-stretch min-h-0"
+      className=" absolute right-0 top-0 bottom-0 z-100 pointer-events-none flex w-28 flex-col items-stretch min-h-0"
       role="group"
       aria-label={`Drawing altitude in ${unit}, 0 to ${distanceToDisplay(RULER_MAX, unitSystem)} in ${displayStep} ${unit} steps`}
     >
-      <div className=" relative flex-[1_1_auto] flex flex-row items-stretch gap-1.5 min-h-0" data-testid="ms-alt-body">
+      <div
+        className=" relative flex-[1_1_auto] flex w-full flex-row items-stretch gap-1.5 min-h-0"
+        data-testid="ms-alt-body"
+      >
         <div
-          className=" [@media_(max-width:_61.25rem)]:basis-16.5 relative grow-0 shrink-0 basis-19.5 min-h-0 pointer-events-none"
+          className=" relative grow-0 shrink-0 basis-20.5 min-h-0 pointer-events-none"
           data-testid="ms-alt-badge-slot"
         >
           <div
@@ -140,7 +143,7 @@ export function DrawingAltitudeRuler({
             data-testid="ms-alt-badge"
           >
             <input
-              className=" flex-[1_1_auto] min-w-0 bg-transparent [border:0] p-0 text-foreground text-xs font-bold text-right [font-variant-numeric:tabular-nums] focus:[outline:none]"
+              className=" flex-[1_1_0%] w-0 min-w-0 bg-transparent [border:0] p-0 text-foreground text-xs font-bold text-right [font-variant-numeric:tabular-nums] focus:[outline:none]"
               data-testid="ms-alt-ruler-input"
               value={shown}
               inputMode="decimal"
@@ -171,6 +174,7 @@ export function DrawingAltitudeRuler({
           style={
             {
               "--ms-alt-percent": `${pct}%`,
+              "--ms-alt-handle-position": `clamp(11px, ${pct}%, calc(100% - 11px))`,
               "--ms-alt-gradient-height": `min(40px, ${pct}%)`,
             } as CSSProperties
           }
@@ -190,12 +194,12 @@ export function DrawingAltitudeRuler({
             data-testid="ms-alt-ticks"
           />
           <div
-            className=" absolute bottom-(--ms-alt-percent) left-0 right-0 h-0.5 transform-[translateY(50%)] bg-(--primary) z-2 pointer-events-none"
+            className=" absolute bottom-(--ms-alt-handle-position) left-0 right-0 h-0.5 transform-[translateY(50%)] bg-(--primary) z-2 pointer-events-none"
             aria-hidden="true"
             data-testid="ms-alt-active-line"
           />
           <div
-            className=" absolute bottom-(--ms-alt-percent) left-[50%] w-4.5 h-4.5 transform-[translate(-50%,50%)] rounded-full bg-background border-[2px] border-(--primary) cursor-grab z-2 active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-2"
+            className=" absolute bottom-(--ms-alt-handle-position) left-[50%] w-4.5 h-4.5 transform-[translate(-50%,50%)] rounded-full bg-background border-[2px] border-(--primary) cursor-grab z-2 active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-(--primary) focus-visible:outline-offset-2"
             data-testid="ms-alt-ruler-knob"
             role="slider"
             tabIndex={0}

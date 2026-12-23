@@ -2,15 +2,30 @@ import { CloudArrowUpIcon, DotsThreeIcon, PencilSimpleIcon } from "@phosphor-ico
 import skytrackLogo from "@/assets/skytrack-logo.svg";
 import { Button } from "skytrack-ui/button";
 import { BreadcrumbItem, BreadcrumbPage, BreadcrumbSeparator } from "skytrack-ui/breadcrumb";
-import { Menu, MenuItem, MenuPopup, MenuPortal, MenuPositioner, MenuTrigger } from "skytrack-ui/menu";
-import { SplitButton, SplitButtonAction, SplitButtonTrigger } from "skytrack-ui/split-button";
-import { WorkbenchBreadcrumb, WorkbenchTopBar, type WorkbenchTopBarAccount } from "@/ui/layout/workbench-chrome";
+import {
+  Menu,
+  MenuItem,
+  MenuPopup,
+  MenuPortal,
+  MenuPositioner,
+  MenuTrigger,
+  MenuSeparator,
+  MenuSubmenuRoot,
+  MenuSubmenuTrigger,
+} from "skytrack-ui/menu";
+import {
+  WorkbenchBreadcrumb,
+  WorkbenchTopBar,
+  type WorkbenchTopBarAccount,
+  type WorkbenchRightPaneControl,
+} from "@/ui/layout/workbench-chrome";
 import { WorkbenchCrumbDimLink, WorkbenchCrumbHomeButton } from "@/ui/layout/workbench-crumb";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 
 export function WorldCalibrationTopNavigation({
   world,
   account,
+  rightPane,
   dirty,
   saving,
   readOnly = false,
@@ -24,6 +39,7 @@ export function WorldCalibrationTopNavigation({
 }: {
   world: WorkspaceWorldRecord;
   account?: WorkbenchTopBarAccount;
+  rightPane?: WorkbenchRightPaneControl;
   dirty: boolean;
   saving: boolean;
   readOnly?: boolean;
@@ -38,6 +54,7 @@ export function WorldCalibrationTopNavigation({
   return (
     <WorkbenchTopBar
       account={account}
+      rightPane={rightPane}
       breadcrumb={
         <WorkbenchBreadcrumb className="flex-[1_1_auto]" listClassName="items-center">
           <BreadcrumbItem className="shrink-0">
@@ -70,27 +87,6 @@ export function WorldCalibrationTopNavigation({
       }
       actions={
         <div className="flex shrink-0 items-center gap-2">
-          <SplitButton
-            variant="outline"
-            size="default"
-            disabled={saving || reconstructionLocked}
-            aria-label="Export world"
-          >
-            <SplitButtonAction disabled={saving || reconstructionLocked} onClick={onExportModel}>
-              Export (.GLB)
-            </SplitButtonAction>
-            <Menu>
-              <MenuTrigger render={<SplitButtonTrigger aria-label="Export options" />} />
-              <MenuPortal>
-                <MenuPositioner side="bottom" align="end" sideOffset={4}>
-                  <MenuPopup>
-                    <MenuItem onClick={onExportModel}>Export GLB</MenuItem>
-                    <MenuItem onClick={onExportSdf}>Export Gazebo SDF</MenuItem>
-                  </MenuPopup>
-                </MenuPositioner>
-              </MenuPortal>
-            </Menu>
-          </SplitButton>
           <Button
             variant="outline"
             disabled={readOnly}
@@ -115,13 +111,35 @@ export function WorldCalibrationTopNavigation({
             <MenuTrigger
               aria-label="More world actions"
               data-testid="world-topbar-more"
-              render={<Button type="button" variant="outline" size="icon" disabled={readOnly} />}
+              render={<Button type="button" variant="outline" size="icon" />}
             >
               <DotsThreeIcon aria-hidden="true" weight="bold" />
             </MenuTrigger>
             <MenuPortal>
               <MenuPositioner side="bottom" align="end" sideOffset={4}>
                 <MenuPopup aria-label="World actions">
+                  <MenuSubmenuRoot>
+                    <MenuSubmenuTrigger
+                      openOnHover
+                      disabled={saving || reconstructionLocked}
+                      data-testid="world-topbar-export"
+                    >
+                      Export
+                    </MenuSubmenuTrigger>
+                    <MenuPortal>
+                      <MenuPositioner side="right" align="start" sideOffset={4}>
+                        <MenuPopup aria-label="Export options">
+                          <MenuItem disabled={saving || reconstructionLocked} onClick={onExportModel}>
+                            Export GLB
+                          </MenuItem>
+                          <MenuItem disabled={saving || reconstructionLocked} onClick={onExportSdf}>
+                            Export Gazebo SDF
+                          </MenuItem>
+                        </MenuPopup>
+                      </MenuPositioner>
+                    </MenuPortal>
+                  </MenuSubmenuRoot>
+                  <MenuSeparator />
                   <MenuItem
                     variant="destructive"
                     disabled={readOnly}

@@ -5,6 +5,14 @@ import { worldTransformFromRevision } from "@/domain/world-management";
 import { loadWorldGlbModel } from "@/features/library/database/world-glb-asset-access";
 import { worldTransformToEnuEulerRad } from "@/shared/world-model-transform";
 import { collectObjectRayHits, warmObjectPickingCache } from "./world-editor-viewport-bvh";
+import {
+  buildGroundAlignOverlay,
+  buildGroundIntersectionOverlay,
+  createGroundHoverMarker,
+  computeWorldBoundingCenter,
+} from "./world-editor-viewport-ground-overlay";
+import { createOsmBasemapPlanes } from "./world-editor-viewport-basemap";
+import type { GroundAlignMode } from "@/domain/world-ground-align";
 
 export type Mode = "detail" | "edit";
 export type Step = "overview" | "ground" | "scale" | "location" | "spawn" | "preview";
@@ -14,6 +22,14 @@ export type ViewState = {
   step: Step;
   collision: boolean;
   scalePoints: WorldVec3[];
+  onPickGroundPoint?: (pointLocal: WorldVec3, cameraWorldPos: WorldVec3) => void;
+  onDragGroundPoint?: (index: number, pointLocal: WorldVec3) => void;
+  groundAlignActive?: boolean;
+  groundAlignMode?: GroundAlignMode;
+  groundAlignPoints?: WorldVec3[];
+  groundAlignFlip?: boolean;
+  showGroundIntersection?: boolean;
+  hideBasemap?: boolean;
   onSpawn?: (point: WorldVec3, hasCollision: boolean) => void;
   onPickPoint?: (point: WorldVec3) => void;
   onGroundTransform?: (
@@ -22,6 +38,7 @@ export type ViewState = {
       "groundOffsetX" | "groundOffsetY" | "groundOffsetZ" | "groundRollDeg" | "groundTiltDeg" | "groundYawDeg"
     >,
   ) => void;
+  onLoadedModelChange?: (loaded: THREE.Object3D | null) => void;
 };
 export type ViewRuntime = {
   scene: THREE.Scene;
@@ -32,11 +49,57 @@ export type ViewRuntime = {
   loaded: THREE.Object3D;
   fallback: THREE.Object3D;
   worldNorthGroup: THREE.Group;
+  gizmoPivot: THREE.Group;
+  groundHoverMarker: THREE.Mesh;
   gltfAxisFix: THREE.Group;
+  grid: THREE.GridHelper;
+  basemapGroup: THREE.Group;
   axesHelper: THREE.AxesHelper;
   overlays: THREE.Group;
   materials: Map<THREE.Material, boolean>;
+  materialMaps: Map<THREE.Material, THREE.Texture | null>;
+  materialColors: Map<THREE.Material, THREE.Color>;
 };
+
+export function createViewportSceneBase(scene: THREE.Scene) {
+  scene.add(new THREE.HemisphereLight(0xe8f2ff, 0x303944, 2));
+  const key = new THREE.DirectionalLight(0xffffff, 2.3);
+  key.position.set(20, -12, 40);
+  scene.add(key);
+  const grid = new THREE.GridHelper(100, 20, 0x657b8b, 0x344653);
+  grid.rotation.x = Math.PI / 2;
+  grid.position.z = 0.01;
+  scene.add(grid);
+  const basemapGroup = new THREE.Group();
+  scene.add(basemapGroup);
+  const basemapMeshes = createOsmBasemapPlanes(basemapGroup);
+  scene.add(createGridCardinalLabels());
+  const axesHelper = new THREE.AxesHelper(12);
+  scene.add(axesHelper);
+  const worldNorthGroup = new THREE.Group();
+  const gizmoPivot = new THREE.Group();
+  const groundHoverMarker = createGroundHoverMarker();
+  scene.add(gizmoPivot, groundHoverMarker);
+  const gltfAxisFix = new THREE.Group();
+  gltfAxisFix.rotation.set(Math.PI / 2, 0, 0);
+  const fallback = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0x718b9b }));
+  gltfAxisFix.add(fallback);
+  worldNorthGroup.add(gltfAxisFix);
+  const overlays = new THREE.Group();
+  scene.add(worldNorthGroup, overlays);
+  return {
+    grid,
+    basemapGroup,
+    basemapMeshes,
+    axesHelper,
+    worldNorthGroup,
+    gizmoPivot,
+    groundHoverMarker,
+    gltfAxisFix,
+    fallback,
+    overlays,
+  };
+}
 
 export function syncView(view: ViewRuntime, current: ViewState) {
   const { params, step, scalePoints, collision } = current;
@@ -56,12 +119,20 @@ export function syncView(view: ViewRuntime, current: ViewState) {
     view.worldNorthGroup.scale.setScalar(Math.max(0.000001, params.scale));
   }
   view.gltfAxisFix.rotation.set(Math.PI / 2, 0, 0);
+  view.basemapGroup.visible = step !== "ground" || !current.hideBasemap;
+  applyBasemapMode(view, step === "ground" && Boolean(current.hideBasemap));
   view.worldNorthGroup.updateMatrixWorld(true);
-  const showTransformGizmo = current.mode === "edit" && step === "ground";
+  const showTransformGizmo = current.mode === "edit" && step === "ground" && !current.groundAlignActive;
   view.axesHelper.visible = !showTransformGizmo;
   if (showTransformGizmo) {
-    view.transform.setSpace("local");
-    if (view.transform.object !== view.worldNorthGroup) view.transform.attach(view.worldNorthGroup);
+    view.transform.setSpace("world");
+    if (!view.transform.dragging) {
+      view.gizmoPivot.position.copy(computeWorldBoundingCenter(view.loaded));
+      view.gizmoPivot.quaternion.copy(view.worldNorthGroup.quaternion);
+      view.gizmoPivot.scale.set(1, 1, 1);
+      view.gizmoPivot.updateMatrixWorld(true);
+    }
+    if (view.transform.object !== view.gizmoPivot) view.transform.attach(view.gizmoPivot);
   } else {
     view.transform.detach();
   }
@@ -76,6 +147,17 @@ export function syncView(view: ViewRuntime, current: ViewState) {
     const bounds = new THREE.Box3().setFromObject(view.loaded);
     if (!bounds.isEmpty()) view.overlays.add(new THREE.Box3Helper(bounds, 0xf2c14e));
   }
+  if (step === "ground" && current.showGroundIntersection)
+    buildGroundIntersectionOverlay(view.loaded, view.overlays, Boolean(current.hideBasemap));
+  if (step === "ground" && current.groundAlignActive && current.groundAlignPoints?.length)
+    buildGroundAlignOverlay({
+      loaded: view.loaded,
+      overlays: view.overlays,
+      mode: current.groundAlignMode ?? "plane",
+      pointsLocal: current.groundAlignPoints,
+      flip: Boolean(current.groundAlignFlip),
+      cameraWorldPos: view.camera.position,
+    });
 }
 
 export function captureMaterials(view: ViewRuntime) {
@@ -83,8 +165,40 @@ export function captureMaterials(view: ViewRuntime) {
     const mesh = object as THREE.Mesh;
     if (!mesh.isMesh) return;
     for (const material of asMaterials(mesh.material)) {
+      if ("map" in material && !view.materialMaps.has(material)) {
+        const map = (material as THREE.Material & { map?: THREE.Texture | null }).map;
+        view.materialMaps.set(material, map ?? null);
+      }
+      if ("color" in material && !view.materialColors.has(material)) {
+        const color = (material as THREE.Material & { color?: THREE.Color }).color;
+        if (color instanceof THREE.Color) view.materialColors.set(material, color.clone());
+      }
       if (!isWireframeMaterial(material)) continue;
       if (!view.materials.has(material)) view.materials.set(material, material.wireframe);
+    }
+  });
+}
+
+function applyBasemapMode(view: ViewRuntime, hide: boolean) {
+  const hiddenBaseColor = new THREE.Color(0x0b3b2f);
+  view.loaded.traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    for (const material of asMaterials(mesh.material)) {
+      if (view.materialMaps.has(material)) {
+        const sourceMap = view.materialMaps.get(material) ?? null;
+        const nextMap = hide ? null : sourceMap;
+        const texturedMaterial = material as THREE.Material & { map?: THREE.Texture | null };
+        if (texturedMaterial.map !== nextMap) {
+          texturedMaterial.map = nextMap;
+          material.needsUpdate = true;
+        }
+      }
+      const sourceColor = view.materialColors.get(material);
+      const materialColor = (material as THREE.Material & { color?: THREE.Color }).color;
+      if (sourceColor && materialColor && !materialColor.equals(hide ? hiddenBaseColor : sourceColor)) {
+        materialColor.copy(hide ? hiddenBaseColor : sourceColor);
+      }
     }
   });
 }
@@ -212,6 +326,15 @@ export function computeGroundCenterOffset(view: ViewRuntime): { x: number; y: nu
   };
 }
 
+export function centerGroundView(view: ViewRuntime | null, requestRender: () => void) {
+  if (!view) return null;
+  const offset = computeGroundCenterOffset(view);
+  view.controls.target.set(0, 0, 0);
+  view.controls.update();
+  requestRender();
+  return { groundOffsetX: offset.x, groundOffsetY: offset.y };
+}
+
 export function collisionAtLocalPoint(view: ViewRuntime, point: WorldVec3) {
   view.loaded.updateMatrixWorld(true);
   const worldPoint = view.loaded.localToWorld(new THREE.Vector3(point.x, point.y, point.z));
@@ -254,6 +377,8 @@ export function mountWorldAssetLoader({
     if (next !== view.fallback) view.gltfAxisFix.add(next);
     warmObjectPickingCache(next);
     view.materials.clear();
+    view.materialMaps.clear();
+    view.materialColors.clear();
     captureMaterials(view);
     syncView(view, getState());
     onReady();
