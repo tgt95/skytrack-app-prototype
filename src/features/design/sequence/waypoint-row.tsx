@@ -209,6 +209,7 @@ export function WaypointRow(props: {
         <CompactAxisField
           label={`Waypoint ${wp.seq} ${worldType === "2D" ? "latitude" : "X"} (${unit})`}
           short={worldType === "2D" ? "LAT" : "X"}
+          inputWidth="content"
           value={distanceToDisplay(wp.x, unitSystem)}
           className="flex-[1_1_0] min-w-0"
           min={distanceToDisplay(-500, unitSystem)}
@@ -220,6 +221,7 @@ export function WaypointRow(props: {
         <CompactAxisField
           label={`Waypoint ${wp.seq} ${worldType === "2D" ? "longitude" : "Y"} (${unit})`}
           short={worldType === "2D" ? "LON" : "Y"}
+          inputWidth="content"
           value={distanceToDisplay(wp.y, unitSystem)}
           className="flex-[1_1_0] min-w-0"
           min={distanceToDisplay(-500, unitSystem)}
@@ -231,6 +233,8 @@ export function WaypointRow(props: {
         <CompactAxisField
           label={`Waypoint ${wp.seq} altitude (${unit})`}
           short={worldType === "2D" ? "ALT" : "Z"}
+          inputWidth="content"
+          underlineOnHover
           value={distanceToDisplay(wp.z, unitSystem)}
           className="flex-[1_1_0] min-w-0"
           min={distanceToDisplay(0, unitSystem)}

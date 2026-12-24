@@ -177,7 +177,7 @@ export function ActionInsertAffordance(props: {
                 { label: "Sensing & data", status: "info" },
                 { label: "Payload operation", status: "warning" },
               ].map((group) => (
-                <MenuGroup className='not-first:mt-2' key={group.status}>
+                <MenuGroup className="not-first:mt-2" key={group.status}>
                   <MenuGroupLabel>{group.label}</MenuGroupLabel>
                   {ACTION_OPTIONS.filter((option) => ACTION_BADGE_STATUS[option.value] === group.status).map(
                     (option) => (
@@ -195,7 +195,7 @@ export function ActionInsertAffordance(props: {
                 </MenuGroup>
               ))}
               {onInsertAIWorkflow ? (
-                <MenuGroup className='not-first:mt-2'>
+                <MenuGroup className="not-first:mt-2">
                   <MenuGroupLabel>Mission logic & automation</MenuGroupLabel>
                   <MenuItem onClick={() => onInsertAIWorkflow(wpId, actionIndex)}>
                     <Badge
@@ -281,12 +281,13 @@ function StopTurnTimeField({
         label={label}
         short=""
         suffix="s"
+        underlineOnHover
         value={draft}
         min={STOP_TURN_MIN_S}
         max={STOP_TURN_MAX_S}
         step={0.1}
         inputWidth="content"
-        inputClassName="h-5 rounded-(--radius) bg-transparent px-0 focus-visible:px-0"
+        inputClassName="h-5 rounded-(--radius) bg-transparent"
         onChange={setDraft}
       />
     </div>

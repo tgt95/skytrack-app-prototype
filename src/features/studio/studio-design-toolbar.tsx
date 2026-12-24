@@ -202,7 +202,9 @@ export function StudioDesignToolbar({
                 }}
                 className={[
                   "flex items-center justify-between gap-2 rounded-(--radius) px-2 py-1.5 text-left text-sm transition-colors",
-                  selected ? "bg-accent text-foreground font-medium" : "text-muted-foreground hover:bg-muted/60 cursor-pointer",
+                  selected
+                    ? "bg-accent text-foreground font-medium"
+                    : "text-muted-foreground hover:bg-muted/60 cursor-pointer",
                 ].join(" ")}
               >
                 <span className="flex min-w-0 items-center gap-2">
@@ -213,7 +215,9 @@ export function StudioDesignToolbar({
                   />
                   <span className="truncate">{drone.name}</span>
                 </span>
-                {selected ? <CheckIcon weight="bold" className="size-3.5 shrink-0 text-success ml-1" aria-hidden="true" /> : null}
+                {selected ? (
+                  <CheckIcon weight="bold" className="size-3.5 shrink-0 text-success ml-1" aria-hidden="true" />
+                ) : null}
               </button>
             );
           })}
@@ -251,7 +255,9 @@ export function StudioDesignToolbar({
                   }}
                   className={[
                     "flex min-w-0 flex-1 items-center justify-between gap-2 rounded-(--radius) px-2 py-1.5 text-left text-sm transition-colors",
-                    selected ? "bg-accent text-foreground font-medium" : "text-muted-foreground hover:bg-muted/60 cursor-pointer",
+                    selected
+                      ? "bg-accent text-foreground font-medium"
+                      : "text-muted-foreground hover:bg-muted/60 cursor-pointer",
                   ].join(" ")}
                 >
                   <span className="flex min-w-0 items-center gap-2">
@@ -263,10 +269,10 @@ export function StudioDesignToolbar({
                     <span className="truncate">{drone.name}</span>
                   </span>
                   <span className="flex shrink-0 items-center gap-1">
-                    <span className="text-xs text-muted-foreground">
-                      {hasCustomLand ? "Custom" : "→ Take-off"}
-                    </span>
-                    {selected ? <CheckIcon weight="bold" className="size-3.5 shrink-0 text-success ml-1" aria-hidden="true" /> : null}
+                    <span className="text-xs text-muted-foreground">{hasCustomLand ? "Custom" : "→ Take-off"}</span>
+                    {selected ? (
+                      <CheckIcon weight="bold" className="size-3.5 shrink-0 text-success ml-1" aria-hidden="true" />
+                    ) : null}
                   </span>
                 </button>
                 {hasCustomLand ? (

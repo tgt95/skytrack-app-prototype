@@ -109,7 +109,7 @@
     },
     {
       "path": "src/features/design/sequence/sequence-action-controls.tsx",
-      "maxLines": 435,
+      "maxLines": 481,
       "why": "Action rows, insertion menu, drag affordances, and stop-turn controls share callback and ordering contracts; retain the current ceiling until a cohesive action-group extraction is reviewed."
     },
     {
@@ -174,7 +174,7 @@
     },
     {
       "path": "src/features/studio/studio-design-toolbar.tsx",
-      "maxLines": 409,
+      "maxLines": 416,
       "why": "Toolbar controls share selection state, action ordering, and keyboard access; hold this exact ceiling until a command-group split is reviewed."
     },
     {

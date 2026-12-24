@@ -234,11 +234,7 @@ export default function AreaInspectorCard({
                           <MenuPopup className="min-w-52.5">
                             <ActionMenuItems
                               onSelectAction={(kind) =>
-                                onInsertActionAt(
-                                  latestAreaWaypoint.id,
-                                  latestAreaWaypoint.actions.length,
-                                  kind,
-                                )
+                                onInsertActionAt(latestAreaWaypoint.id, latestAreaWaypoint.actions.length, kind)
                               }
                               onSelectAIWorkflow={addAIWorkflow}
                             />
