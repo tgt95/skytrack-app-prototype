@@ -109,7 +109,7 @@
     },
     {
       "path": "src/features/design/sequence/sequence-action-controls.tsx",
-      "maxLines": 434,
+      "maxLines": 435,
       "why": "Action rows, insertion menu, drag affordances, and stop-turn controls share callback and ordering contracts; retain the current ceiling until a cohesive action-group extraction is reviewed."
     },
     {

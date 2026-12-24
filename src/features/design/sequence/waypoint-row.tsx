@@ -127,7 +127,7 @@ export function WaypointRow(props: {
   return (
     <li
       className={[
-        `${SEQUENCE_LIST_ITEM_CLASS} flex flex-wrap items-center gap-2 bg-card min-w-0 border-b border-border py-0.5`,
+        `${SEQUENCE_LIST_ITEM_CLASS} flex flex-wrap items-center gap-2 bg-card min-w-0 border-b border-border py-1`,
         selected ? "z-1 border-primary bg-accent" : "",
         grabbed ? "border-primary border-dashed" : "",
         dropPosition === "before" ? "[box-shadow:inset_0_0.125rem_0_var(--primary)]" : "",
@@ -203,12 +203,7 @@ export function WaypointRow(props: {
         aria-label={`Select waypoint ${wp.seq}`}
         onClick={() => onSelect(selected ? null : { kind: "waypoint", id: wp.id })}
       >
-        <Badge
-          count={wp.seq}
-          status="default"
-          className={SEQUENCE_ROW_LEADING_BADGE_CLASS}
-          // className="h-7 min-w-7.5 rounded-(--radius) px-1 text-xs font-semibold normal-case tracking-normal text-muted-foreground"
-        />
+        <Badge count={wp.seq} status="default" className={SEQUENCE_ROW_LEADING_BADGE_CLASS} />
       </button>
       <div className="flex-[1_1_0] flex flex-row gap-3 pl-1 min-w-0" data-testid="ms-seq-fields">
         <CompactAxisField
