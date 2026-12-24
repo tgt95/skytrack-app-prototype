@@ -104,6 +104,7 @@ export function StudioShellInspectorHost({
         telemetry: simulation.telemetry,
       }}
       scene={{
+        sceneRef: scene.sceneRef,
         previewPositionRef: scene.previewPositionRef,
         previewFleetPositionsRef: scene.previewFleetPositionsRef,
         previewCaptureRef: scene.previewCaptureRef,

@@ -1,7 +1,7 @@
-/* simulation-panel.tsx — right inspector for the Simulation stage:
-   Details / Events / (Console in Code mode) tabs, settings, run footer. */
+import type { CameraViewSource } from "@/shared/camera-view-basis";
+/* Simulation inspector: detail/event/console tabs, settings and run controls. */
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type RefObject } from "react";
 import {
   ArrowCounterClockwiseIcon,
   CaretDownIcon,
@@ -39,6 +39,7 @@ import {
 } from "./simulation";
 
 export interface SimulationPanelProps {
+  sceneRef: RefObject<CameraViewSource | null>;
   mission: StudioMission;
   onUpdateMission: (next: StudioMission, label?: string) => void;
   onWindPreviewChange: (value: WindEnvironmentSettings | null) => void;
@@ -152,6 +153,7 @@ export default function SimulationPanel(props: SimulationPanelProps) {
   if (windSettingsOpen) {
     return (
       <WindEnvironmentSettingsSubpage
+        sceneRef={props.sceneRef}
         mission={mission}
         onUpdateMission={onUpdateMission}
         onWindPreviewChange={onWindPreviewChange}

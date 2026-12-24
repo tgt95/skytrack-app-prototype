@@ -13,7 +13,7 @@ import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-
 import { createMissionSceneHandle } from "./mission-scene-handle";
 import { startMissionSceneRuntime } from "./scene-viewer-runtime";
 import { fitMission } from "./scene-fit-mission";
-import { DEFAULT_3D_CAMERA_HEADING_RAD, DEFAULT_3D_CAMERA_PITCH_RAD } from "@/shared/scene-camera";
+import { useSceneCameraView } from "./use-scene-camera-view";
 import { useMissionSceneWorldLayers } from "./use-mission-scene-world-layers";
 import { mapRenderResolutionScale } from "./map-render-quality";
 import { zoomSceneCameraSafely } from "./scene-camera-zoom";
@@ -22,6 +22,7 @@ import { readMissionDesignPreferences } from "@/shared/mission-design-preference
 import { MissionSceneOverlays } from "./mission-scene-overlays";
 import { MissionScaleIndicator } from "./mission-scale-indicator";
 import type { MissionCubeSnap } from "./mission-compass-model";
+import { useAreaVisualVersion } from "@/shared/dev-scenario-state";
 
 type CesiumNS = typeof import("cesium");
 
@@ -74,6 +75,7 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
   },
   ref,
 ) {
+  const { version: areaVisualVersion } = useAreaVisualVersion();
   const preferencesRevision = useMissionDesignPreferenceRevision();
   const selectedPhotoWaypointId = getSelectedPhotoId(mission, selection);
   const focusedPhotoWaypointId = showPhotoMarkers ? selectedPhotoWaypointId : null;
@@ -513,11 +515,11 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
       : undefined;
     syncSearchMarkerEntities(viewer, Cesium, searchMarker, groundElevation);
   }, [status, searchMarker, mission]);
-  /* Compass cube orientation updates on camera change, gestures, and snaps. */
-  const [orientation, setOrientation] = useState({
-    heading: mission.worldType === "2D" ? 0.6 : DEFAULT_3D_CAMERA_HEADING_RAD,
-    pitch: mission.worldType === "2D" ? -0.62 : DEFAULT_3D_CAMERA_PITCH_RAD,
-  });
+  const [orientation, setOrientation, cameraViewListenersRef] = useSceneCameraView(
+    mission.worldType,
+    status,
+    viewerRef,
+  );
   const snapFnRef = useRef<(snap: MissionCubeSnap) => void>(() => undefined);
   const orbitByRef = useRef<(dx: number, dy: number) => void>(() => undefined);
   const orbitEndRef = useRef<() => void>(() => undefined);
@@ -540,6 +542,7 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
       followDroneYawStartRef,
       followDroneIdRef,
       followDroneYawListenersRef,
+      cameraViewListenersRef,
       reducedRef,
       clockRef,
       topDownRef,
@@ -663,6 +666,7 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
       selection,
       simActive,
       showAreaSurface,
+      areaVisualVersion,
       focusedPhotoWaypointId,
       worldModelActive: worldModelScene.active,
       worldModelSurfaceKey,
@@ -677,6 +681,7 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
     simActive,
     status,
     showAreaSurface,
+    areaVisualVersion,
     worldModelScene.active,
     worldModelScene.loading,
     worldModelSurfaceKey,

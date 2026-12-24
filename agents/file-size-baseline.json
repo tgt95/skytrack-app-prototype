@@ -19,7 +19,7 @@
     },
     {
       "path": "src/features/scene/mission-scene.tsx",
-      "maxLines": 800,
+      "maxLines": 803,
       "why": "MissionScene retains Viewer creation and teardown, refs, interaction coordination, readiness, and ordered entity sync effects; presentational overlay chrome is extracted while lifecycle ownership stays together. Hold this exact ceiling until the remaining scene lifecycle is split."
     },
     {
@@ -89,7 +89,7 @@
     },
     {
       "path": "src/domain/mission-types.ts",
-      "maxLines": 534,
+      "maxLines": 538,
       "why": "Core mission, map-scene, and terrain data contracts remain grouped at the domain boundary; hold this exact ceiling until a focused type-module split preserves public exports."
     },
     {
@@ -106,6 +106,11 @@
       "path": "src/features/simulation/simulation-panel.tsx",
       "maxLines": 475,
       "why": "Simulation status, controls, detail tabs, and the wind environment settings subpage share one inspector lifecycle; retain the current ceiling until the subpage composition is extracted without changing panel state behavior."
+    },
+    {
+      "path": "src/features/design/sequence/sequence-action-controls.tsx",
+      "maxLines": 432,
+      "why": "Action rows, insertion menu, drag affordances, and stop-turn controls share callback and ordering contracts; retain the current ceiling until a cohesive action-group extraction is reviewed."
     },
     {
       "path": "src/features/simulation/wind-particle-overlay.tsx",

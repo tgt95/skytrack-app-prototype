@@ -26,6 +26,7 @@ interface MissionSceneHandleArgs {
   followDroneYawStartRef: MutableRef<boolean>;
   followDroneIdRef: MutableRef<string | null>;
   followDroneYawListenersRef: MutableRef<Set<(enabled: boolean) => void>>;
+  cameraViewListenersRef: MutableRef<Set<() => void>>;
   reducedRef: MutableRef<boolean>;
   clockRef: { current: number };
   topDownRef: MutableRef<() => void>;
@@ -49,6 +50,7 @@ export function createMissionSceneHandle({
   followDroneYawStartRef,
   followDroneIdRef,
   followDroneYawListenersRef,
+  cameraViewListenersRef,
   reducedRef,
   clockRef,
   topDownRef,
@@ -61,6 +63,26 @@ export function createMissionSceneHandle({
   abortZdrag,
 }: MissionSceneHandleArgs): MissionSceneHandle {
   return {
+    getCameraViewBasis: () => {
+      const viewer = viewerRef.current;
+      const Cesium = cesiumRef.current;
+      if (!viewer || !Cesium || viewer.isDestroyed()) return null;
+      const origin = missionOrigin(missionRef.current);
+      const frame = Cesium.Transforms.eastNorthUpToFixedFrame(Cesium.Cartesian3.fromDegrees(origin.lng, origin.lat));
+      const inverse = Cesium.Matrix4.inverseTransformation(frame, new Cesium.Matrix4());
+      const local = (vector: import("cesium").Cartesian3): [number, number, number] => {
+        const v = Cesium.Matrix4.multiplyByPointAsVector(inverse, vector, new Cesium.Cartesian3());
+        return [v.x, v.y, v.z];
+      };
+      const toward = Cesium.Cartesian3.negate(viewer.camera.directionWC, new Cesium.Cartesian3());
+      return { right: local(viewer.camera.rightWC), up: local(viewer.camera.upWC), toward: local(toward) };
+    },
+    subscribeCameraViewChanged: (listener) => {
+      cameraViewListenersRef.current.add(listener);
+      return () => {
+        cameraViewListenersRef.current.delete(listener);
+      };
+    },
     getMissionScreenBounds: () => {
       const viewer = viewerRef.current;
       const Cesium = cesiumRef.current;

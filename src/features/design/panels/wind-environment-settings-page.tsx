@@ -1,3 +1,6 @@
+import type { RefObject } from "react";
+import type { CameraViewSource } from "@/shared/camera-view-basis";
+import { useState } from "react";
 import { Button } from "skytrack-ui/button";
 import { InputAdornment } from "skytrack-ui/input";
 import { NumberField, NumberFieldGroup, NumberFieldInput } from "skytrack-ui/number-field";
@@ -18,6 +21,7 @@ import { WIND_VISUALIZATION_MODES, type WindVisualizationMode } from "@/features
 import { InspectorSubpageFooter, InspectorSubpageLayout } from "@/ui/layout/inspector-subpage-layout";
 
 interface WindEnvironmentSettingsPageProps {
+  sceneRef: RefObject<CameraViewSource | null>;
   value: WindEnvironmentSettings;
   onChange: (value: WindEnvironmentSettings) => void;
   onCancel: () => void;
@@ -120,6 +124,7 @@ function RangeControl({
 }
 
 export function WindEnvironmentSettingsPage({
+  sceneRef,
   value,
   onChange,
   onCancel,
@@ -127,9 +132,11 @@ export function WindEnvironmentSettingsPage({
   visualizationMode,
   onVisualizationModeChange,
 }: WindEnvironmentSettingsPageProps) {
+  const [useEnuFrame, setUseEnuFrame] = useState(false);
   const forceMode = value.controlBy === "force";
   const particleSpeedMS = forceMode ? equivalentWindSpeedFromForce(value.forceN) : value.speedMS;
   const windFromDeg = enuPushToAzimuthToMeteorologicalFrom(value.azimuthDeg);
+  const displayedAzimuthDeg = useEnuFrame ? meteorologicalFromAzimuthToEnuPushTo(windFromDeg) : windFromDeg;
 
   return (
     <InspectorSubpageLayout
@@ -221,23 +228,27 @@ export function WindEnvironmentSettingsPage({
       ) : null}
 
       <InspectorField
-        label="Wind direction (FROM true North)"
+        label={useEnuFrame ? "Wind direction (ENU TO, 0° East)" : "Wind direction (FROM true North)"}
         labelId="ms-wind-azimuth-label"
         className="flex w-full min-w-0 flex-col items-stretch gap-2"
         labelClassName="w-full"
       >
         <RangeControl
-          value={windFromDeg}
+          value={displayedAzimuthDeg}
           min={0}
           max={360}
           step={5}
-          label="Wind direction from true North, clockwise"
+          label={
+            useEnuFrame
+              ? "Wind direction toward, counter-clockwise from East"
+              : "Wind direction from true North, clockwise"
+          }
           unit="°"
           marks={[0, 90, 180, 270, 360]}
           onChange={(next) =>
             onChange({
               ...value,
-              azimuthDeg: meteorologicalFromAzimuthToEnuPushTo(next),
+              azimuthDeg: useEnuFrame ? ((next % 360) + 360) % 360 : meteorologicalFromAzimuthToEnuPushTo(next),
             })
           }
         />
@@ -261,7 +272,14 @@ export function WindEnvironmentSettingsPage({
         />
       </InspectorField>
 
-      <WindDirectionPreview windFromDeg={windFromDeg} elevationDeg={value.elevationDeg} speedMS={particleSpeedMS} />
+      <WindDirectionPreview
+        sceneRef={sceneRef}
+        windFromDeg={windFromDeg}
+        elevationDeg={value.elevationDeg}
+        speedMS={particleSpeedMS}
+        useEnuFrame={useEnuFrame}
+        onUseEnuFrameChange={setUseEnuFrame}
+      />
     </InspectorSubpageLayout>
   );
 }

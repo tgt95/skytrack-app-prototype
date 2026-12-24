@@ -12,6 +12,7 @@ import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-
 import { ensureZoneContactSurface, pruneZoneContactSurfaces } from "./zone-contact-surface";
 import { readMissionDesignPreferences } from "@/shared/mission-design-preferences";
 import { distanceToDisplay, distanceUnit, formatDistance } from "@/shared/measurement-units";
+import { addAreaWaypointGroundGuides } from "./area-waypoint-ground-guides";
 
 /** Add Area/zone boundaries, scan lanes, and selected vertical handles. */
 export function addAreaAndAvoidEntities({
@@ -22,6 +23,7 @@ export function addAreaAndAvoidEntities({
   cssColor,
   selection,
   showAreaSurface,
+  areaVisualVersion = "current",
   worldModelActive = false,
   worldModelSurfaceKey = "",
 }: AreaEntityContext): void {
@@ -334,12 +336,10 @@ export function addAreaAndAvoidEntities({
     }
   };
   for (const area of mission.areas) {
-    // In 2D photogrammetry, keep the Area plane with its scan route. Rendering
-    // the boundary at the drawing/launch altitude while scan lanes and photo
-    // points sit at Recon altitude makes them appear detached in oblique view.
+    // Keep legacy 2D Areas at Recon altitude so their plane stays with scan points.
     const areaRenderAltitude =
       mission.worldType === "2D" ? getAreaFlightAltitudeM(area, mission.takeoffAltM, "2D") : (area.baseAltM ?? 0);
-    if (mission.worldType !== "2D" || showAreaSurface) {
+    if (areaVisualVersion === "legacy" && (mission.worldType !== "2D" || showAreaSurface)) {
       zoneEntity("area", area.id, area.label, area.points, undefined, areaRenderAltitude);
     }
   }
@@ -355,8 +355,7 @@ export function addAreaAndAvoidEntities({
     );
   pruneZoneContactSurfaces(viewer, "zone-contact-committed", activeContactSurfaceIds);
 
-  // Area scan lanes: straight serpentine segments clipped inside the polygon.
-  // Photogrammetry lanes share reconnaissance altitude with generated points.
+  // Render serpentine scan lanes and their generated traversal labels.
   for (const area of mission.areas) {
     const cameraProfile = resolveMissionBlockCameraProfile(mission, area.assignedDroneId);
     const stored = area.scanLines;
@@ -370,6 +369,17 @@ export function addAreaAndAvoidEntities({
     const areaWaypoints = mission.waypoints
       .filter((waypoint) => waypoint.generatedByArea === area.id)
       .sort((a, b) => a.seq - b.seq);
+    if (preferences.showAreaWaypointGroundGuides && areaVisualVersion === "current") {
+      addAreaWaypointGroundGuides({
+        viewer,
+        Cesium,
+        mission,
+        origin,
+        area,
+        worldModelActive,
+        renderedHeight,
+      });
+    }
     const laneAlt = areaWaypoints[0]?.z ?? getAreaFlightAltitudeM(area, mission.takeoffAltM, mission.worldType ?? "3D");
     const traversal = generateAreaTraversal(area, lanes);
     if (preferences.showAreaScanLanes && traversal.length >= 2) {
@@ -400,11 +410,7 @@ export function addAreaAndAvoidEntities({
           arcType: Cesium.ArcType.NONE,
         },
       });
-      // Area flight-path leg labels: one-decimal distances between
-      // consecutive traversal points (restores the generated-leg labels
-      // lost when route labels narrowed to authored-only). Traversal
-      // vertices only — never the polygon boundary ring.
-      // Sample dense scan traversals instead of placing a distance on every leg.
+      // Label sampled traversal legs without overloading dense scan routes.
       const distanceLabelStride = Math.max(1, Math.ceil((traversal.length - 1) / MAX_AREA_DISTANCE_LABELS_PER_AREA));
       for (let i = 1; preferences.showRouteDistances && i < traversal.length; i += 1) {
         if ((i - 1) % distanceLabelStride !== 0 && i !== traversal.length - 1) {
@@ -434,10 +440,7 @@ export function addAreaAndAvoidEntities({
     }
   }
 
-  // Exclusion and Inclusion volumes expose a ground-center line + top handle.
-  // The handle floats at a visual minimum so a zero-height volume stays
-  // grabbable; the label always shows the saved height (>= 0). Line and
-  // handle rise with the saved base altitude; drag edits height only.
+  // Exclusion and Inclusion expose a ground-center line and draggable top handle.
   for (const avoid of mission.avoids) {
     if (zoneKindOf(avoid) === "noLanding") continue;
     if (avoid.points.length < 3) continue;

@@ -10,6 +10,7 @@ export interface MissionDesignPreferences {
   showWaypointLabels: boolean;
   showRouteDistances: boolean;
   showAreaScanLanes: boolean;
+  showAreaWaypointGroundGuides: boolean;
   targetSpeedMS: number;
   takeoffAltitudeM: number;
   areaLineSpacingM: number;
@@ -23,6 +24,7 @@ export const DEFAULT_MISSION_DESIGN_PREFERENCES: MissionDesignPreferences = {
   showWaypointLabels: true,
   showRouteDistances: true,
   showAreaScanLanes: true,
+  showAreaWaypointGroundGuides: false,
   targetSpeedMS: 2,
   takeoffAltitudeM: 12,
   areaLineSpacingM: 6,
@@ -61,6 +63,10 @@ export function readMissionDesignPreferences(): MissionDesignPreferences {
         typeof stored.showRouteDistances === "boolean" ? stored.showRouteDistances : base.showRouteDistances,
       showAreaScanLanes:
         typeof stored.showAreaScanLanes === "boolean" ? stored.showAreaScanLanes : base.showAreaScanLanes,
+      showAreaWaypointGroundGuides:
+        typeof stored.showAreaWaypointGroundGuides === "boolean"
+          ? stored.showAreaWaypointGroundGuides
+          : base.showAreaWaypointGroundGuides,
       targetSpeedMS: validNumber(stored.targetSpeedMS, 0.1, 30) ? stored.targetSpeedMS : base.targetSpeedMS,
       takeoffAltitudeM: validNumber(stored.takeoffAltitudeM, 0, 500) ? stored.takeoffAltitudeM : base.takeoffAltitudeM,
       areaLineSpacingM: validNumber(stored.areaLineSpacingM, 0.1, 100)

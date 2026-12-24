@@ -65,7 +65,7 @@ type InspectorSimulationState = Pick<
 
 type InspectorSceneState = Pick<
   ReturnType<typeof useStudioSceneSession>,
-  "previewPositionRef" | "previewFleetPositionsRef" | "previewCaptureRef"
+  "sceneRef" | "previewPositionRef" | "previewFleetPositionsRef" | "previewCaptureRef"
 >;
 
 type InspectorCommands = Pick<
@@ -246,6 +246,7 @@ export default function StudioInspectorContainer({
       }}
       inspectorWidth={inspectorWidth}
       simulation={{
+        sceneRef: scene.sceneRef,
         mission,
         onUpdateMission: commands.updateMissionFromPanel,
         onWindPreviewChange,

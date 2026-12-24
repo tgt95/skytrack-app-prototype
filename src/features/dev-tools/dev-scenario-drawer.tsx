@@ -24,6 +24,8 @@ import {
 } from "@/shared/dev-scenario-state";
 import { GLOBAL_DEV_SCENARIOS, getRouteDevScenarios } from "./scenario-registry";
 import type { DevScenarioDefinition } from "./types";
+import { AreaVisualVersionControl } from "./area-visual-version-control";
+import { WindPreviewVersionControl } from "./wind-preview-version-control";
 
 function downloadMissionJson(mission: StudioMission) {
   const blob = new Blob([JSON.stringify(mission, null, 2)], { type: "application/json;charset=utf-8" });
@@ -169,7 +171,7 @@ export default function DevScenarioDrawer({ mission }: { mission: StudioMission 
   };
 
   return (
-    <DrawerContent className="h-full min-h-0 overflow-hidden">
+    <DrawerContent>
       <header className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-2">
           <DrawerTitle className="heading">Dev Tool</DrawerTitle>
@@ -202,7 +204,7 @@ export default function DevScenarioDrawer({ mission }: { mission: StudioMission 
         {` · ${globalScenarios.length} global · ${routeScenarios.length} for this route`}
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto overscroll-contain">
+      <div className="flex flex-col gap-8">
         <section aria-labelledby="dev-tool-global-scenarios">
           <div id="dev-tool-global-scenarios" className="h4 mb-2">
             Global
@@ -255,6 +257,8 @@ export default function DevScenarioDrawer({ mission }: { mission: StudioMission 
                     <SwitchThumb />
                   </Switch>
                 </div>
+                <AreaVisualVersionControl query={normalizedQuery} />
+                <WindPreviewVersionControl query={normalizedQuery} />
               </section>
             </div>
           ) : null}

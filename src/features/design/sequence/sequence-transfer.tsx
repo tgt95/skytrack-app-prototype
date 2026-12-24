@@ -12,22 +12,22 @@ export function TransferRow({ transfer, as = "div" }: { transfer?: DerivedTransf
   const Tag = as;
   return (
     <Tag
-      className={`flex flex-wrap items-center gap-2 min-w-0 border-dashed bg-[color-mix(in_srgb,var(--primary)_6%,var(--background))] py-1.5 px-3 flex-nowrap ${as === "li" ? `${SEQUENCE_LIST_ITEM_CLASS} border-b border-border last:border-b-0` : "rounded-(--radius)"}`}
+      className={`flex items-center gap-2 min-w-0 border-dashed bg-[color-mix(in_srgb,var(--info)_6%,var(--background))] py-1.5 px-3 flex-nowrap ${as === "li" ? `${SEQUENCE_LIST_ITEM_CLASS} border-b border-border last:border-b-0` : "rounded-(--radius)"}`}
       role="note"
       data-testid={`ms-trans-${transfer.id}`}
       aria-label={`Generated transfer from ${transfer.fromLabel} to ${transfer.toLabel}, ${distance}`}
     >
-      <Badge className="rounded-(--radius)" count="TRANS" variant="outline" />
+      <Badge count="TRANS" variant="outline" />
       <span className="flex-[1_1_auto] min-w-0 text-sm text-muted-foreground">Go to the next {transfer.toType}</span>
       <span
-        className="flex-[0_0_auto] text-[0.6875rem] text-muted-foreground [font-variant-numeric:tabular-nums]"
+        className="flex-[0_0_auto] text-xs text-muted-foreground [font-variant-numeric:tabular-nums]"
         data-testid="ms-seq-dist"
       >
         {distance}
         {transfer.hasDetour ? " · detour" : ""}
       </span>
       {transfer.errorMessage ? (
-        <span className="m-0 text-xs leading-[1.5] border border-(--border) rounded-(--radius) py-1.5 px-2 bg-card text-muted-foreground">
+        <span className="m-0 text-xs border border-border rounded-(--radius) py-1.5 px-2 bg-card text-muted-foreground">
           {formatMeasurementText(transfer.errorMessage, unitSystem)}
         </span>
       ) : null}

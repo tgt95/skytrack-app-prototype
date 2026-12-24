@@ -112,6 +112,11 @@ export function MissionDesignPreferencesContent({
         title="Area scan lanes"
         checked={preferences.showAreaScanLanes}
         onCheckedChange={(showAreaScanLanes) => onChange({ ...preferences, showAreaScanLanes })}
+      />
+      <PreferenceRow
+        title="Area waypoint ground guides"
+        checked={preferences.showAreaWaypointGroundGuides}
+        onCheckedChange={(showAreaWaypointGroundGuides) => onChange({ ...preferences, showAreaWaypointGroundGuides })}
         last
       />
     </div>

@@ -8,6 +8,7 @@ import { addRouteEntities } from "./sync-route-entities";
 import { syncMapSceneLayer } from "./sync-map-scene-layer";
 import { syncWorldTerrain, type WorldTerrainTriangle } from "./sync-world-terrain";
 import type { CesiumNamespace, CommittedEntityContext } from "./committed-entity-context";
+import type { AreaVisualVersion } from "@/shared/dev-scenario-state";
 
 interface SyncCommittedMissionEntitiesParams {
   viewer: Viewer;
@@ -16,6 +17,7 @@ interface SyncCommittedMissionEntitiesParams {
   selection: SceneSelection | null;
   simActive: boolean;
   showAreaSurface: boolean;
+  areaVisualVersion?: AreaVisualVersion;
   focusedPhotoWaypointId: string | null;
   worldModelActive: boolean;
   worldModelSurfaceKey: string;
@@ -29,6 +31,7 @@ export function syncCommittedMissionEntities({
   selection,
   simActive,
   showAreaSurface,
+  areaVisualVersion = "current",
   focusedPhotoWaypointId,
   worldModelActive,
   worldModelSurfaceKey,
@@ -50,7 +53,14 @@ export function syncCommittedMissionEntities({
   syncMapSceneLayer(viewer, Cesium, mission);
   // Sample Facade context block removed (F007): grid, route, Areas,
   // Avoid zones and markers below are the only scene objects.
-  addAreaAndAvoidEntities({ ...context, selection, showAreaSurface, worldModelActive, worldModelSurfaceKey });
+  addAreaAndAvoidEntities({
+    ...context,
+    selection,
+    showAreaSurface,
+    areaVisualVersion,
+    worldModelActive,
+    worldModelSurfaceKey,
+  });
   addRouteEntities({
     ...context,
     selection,

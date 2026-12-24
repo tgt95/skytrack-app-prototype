@@ -1,3 +1,5 @@
+import type { RefObject } from "react";
+import type { CameraViewSource } from "@/shared/camera-view-basis";
 import { useState } from "react";
 import type { StudioMission, WindEnvironmentSettings } from "@/domain/mission-model";
 import { windEnvironmentOf } from "@/domain/mission-model";
@@ -6,6 +8,7 @@ import { MissionSettingsToastHost, notifyMissionSettingsApplied } from "./missio
 import type { WindVisualizationMode } from "@/features/simulation/wind-visualization";
 
 export function WindEnvironmentSettingsSubpage({
+  sceneRef,
   mission,
   onUpdateMission,
   onWindPreviewChange,
@@ -13,6 +16,7 @@ export function WindEnvironmentSettingsSubpage({
   onWindVisualizationChange,
   onClose,
 }: {
+  sceneRef: RefObject<CameraViewSource | null>;
   mission: StudioMission;
   onUpdateMission: (next: StudioMission, label?: string) => void;
   onWindPreviewChange: (value: WindEnvironmentSettings | null) => void;
@@ -32,6 +36,7 @@ export function WindEnvironmentSettingsSubpage({
     <>
       <MissionSettingsToastHost />
       <WindEnvironmentSettingsPage
+        sceneRef={sceneRef}
         value={draft}
         onChange={(next) => {
           setDraft(next);

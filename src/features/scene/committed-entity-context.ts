@@ -1,6 +1,7 @@
 import type { Viewer } from "cesium";
 import type { GeoOrigin, SceneSelection, StudioMission } from "@/domain/mission-model";
 import type { SceneToken } from "./mission-scene-helpers";
+import type { AreaVisualVersion } from "@/shared/dev-scenario-state";
 
 export type CesiumNamespace = typeof import("cesium");
 
@@ -15,6 +16,7 @@ export interface CommittedEntityContext {
 export interface AreaEntityContext extends CommittedEntityContext {
   selection: SceneSelection | null;
   showAreaSurface: boolean;
+  areaVisualVersion?: AreaVisualVersion;
   worldModelActive?: boolean;
   worldModelSurfaceKey?: string;
 }

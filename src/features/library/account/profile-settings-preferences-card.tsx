@@ -128,6 +128,11 @@ export default function ProfilePreferencesCard({
               label="Area scan lanes"
               checked={preferences.showAreaScanLanes}
               onChange={(showAreaScanLanes) => onChange({ ...preferences, showAreaScanLanes })}
+            />
+            <ProfileSwitchRow
+              label="Area waypoint ground guides"
+              checked={preferences.showAreaWaypointGroundGuides}
+              onChange={(showAreaWaypointGroundGuides) => onChange({ ...preferences, showAreaWaypointGroundGuides })}
               last
             />
           </div>

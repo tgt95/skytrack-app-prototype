@@ -1,5 +1,5 @@
 import { stopTurnDuration, STOP_TURN_MIN_S, STOP_TURN_MAX_S } from "@/domain/mission-action-time";
-import { CompactAxisField } from "../controls/compact-axis-field";
+import { CompactAxisField } from "@/features/design/controls/compact-axis-field";
 /* Sequence action affordances and rows. Waypoint ordering lives in the
    parent route/Design owner; this file only renders and raises callbacks. */
 
@@ -125,7 +125,7 @@ export function ActionInsertAffordance(props: {
         </SkyTooltip>
         <MenuPortal>
           <MenuPositioner side="bottom" align="center" sideOffset={4}>
-            <MenuPopup className="min-w-52.5">
+            <MenuPopup className="min-w-80">
               {[
                 { label: "Flight & navigation", status: "success" },
                 { label: "Sensing & data", status: "info" },
@@ -137,7 +137,7 @@ export function ActionInsertAffordance(props: {
                     (option) => (
                       <MenuItem key={option.value} onClick={() => onInsertAction(wpId, actionIndex, option.value)}>
                         <Badge
-                          className="mr-1.5 rounded-(--radius)"
+                          className="mr-1"
                           data-testid="ms-action-tag-mini"
                           count={<CameraActionIcon kind={option.value} />}
                           status={ACTION_BADGE_STATUS[option.value]}
@@ -153,13 +153,12 @@ export function ActionInsertAffordance(props: {
                 <MenuGroup>
                   <MenuGroupLabel>Mission logic & automation</MenuGroupLabel>
                   <MenuItem onClick={() => onInsertAIWorkflow(wpId, actionIndex)}>
-                    {/* <Badge
+                    <Badge
                       className="mr-1.5 rounded-(--radius)"
                       count={<SparkleIcon weight="fill" aria-hidden="true" className="size-4" />}
                       status="processing"
                       variant="subtle"
-                    /> */}
-                    <SparkleIcon weight="fill" aria-hidden="true" className="size-4" />
+                    />
                     <span>AI Workflow</span>
                   </MenuItem>
                 </MenuGroup>

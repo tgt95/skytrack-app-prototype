@@ -3,7 +3,14 @@ import { DEV_SCENARIO_IDS } from "@/config/dev-scenarios";
 
 export { DEV_SCENARIO_IDS, DEV_SCENARIO_TOOL_ENABLED } from "@/config/dev-scenarios";
 
+export type WindPreviewVersion = "current" | "legacy";
+export type AreaVisualVersion = "current" | "legacy";
+
 type DevScenarioState = {
+  windPreviewVersion: WindPreviewVersion;
+  setWindPreviewVersion: (version: WindPreviewVersion) => void;
+  areaVisualVersion: AreaVisualVersion;
+  setAreaVisualVersion: (version: AreaVisualVersion) => void;
   enabled: boolean;
   enabledScenarioIds: ReadonlySet<string>;
   setScenarioEnabled: (scenarioId: string, enabled: boolean) => void;
@@ -22,6 +29,8 @@ const EMPTY_SCENARIO_IDS: ReadonlySet<string> = new Set();
 const EMPTY_ROUTE_SCENARIO_IDS: Readonly<Record<string, ReadonlySet<string>>> = {};
 
 export function DevScenarioProvider({ enabled, children }: { enabled: boolean; children: ReactNode }) {
+  const [windPreviewVersion, setWindPreviewVersion] = useState<WindPreviewVersion>("current");
+  const [areaVisualVersion, setAreaVisualVersion] = useState<AreaVisualVersion>("current");
   const [enabledScenarioIds, setEnabledScenarioIds] = useState<ReadonlySet<string>>(EMPTY_SCENARIO_IDS);
   const [enabledRouteScenarioIds, setEnabledRouteScenarioIds] =
     useState<Readonly<Record<string, ReadonlySet<string>>>>(EMPTY_ROUTE_SCENARIO_IDS);
@@ -83,6 +92,10 @@ export function DevScenarioProvider({ enabled, children }: { enabled: boolean; c
 
   const value = useMemo(
     () => ({
+      windPreviewVersion,
+      setWindPreviewVersion,
+      areaVisualVersion,
+      setAreaVisualVersion,
       enabled,
       enabledScenarioIds,
       setScenarioEnabled,
@@ -94,6 +107,8 @@ export function DevScenarioProvider({ enabled, children }: { enabled: boolean; c
       setShowSimulationDebugControls,
     }),
     [
+      windPreviewVersion,
+      areaVisualVersion,
       enabled,
       enabledScenarioIds,
       setScenarioEnabled,
@@ -165,6 +180,32 @@ export function useDevScenarioControls(): DevScenarioGlobalControls {
     enabledScenarioIds: EMPTY_SCENARIO_IDS,
     setScenarioEnabled: () => undefined,
   };
+}
+
+export function useWindPreviewVersion() {
+  const state = useContext(DevScenarioContext);
+  const enabled = state?.enabled;
+  const setWindPreviewVersion = state?.setWindPreviewVersion;
+  const setVersion = useCallback(
+    (version: WindPreviewVersion) => {
+      if (enabled) setWindPreviewVersion?.(version);
+    },
+    [enabled, setWindPreviewVersion],
+  );
+  return { version: enabled ? state.windPreviewVersion : "current", setVersion };
+}
+
+export function useAreaVisualVersion() {
+  const state = useContext(DevScenarioContext);
+  const enabled = state?.enabled;
+  const setAreaVisualVersion = state?.setAreaVisualVersion;
+  const setVersion = useCallback(
+    (version: AreaVisualVersion) => {
+      if (enabled) setAreaVisualVersion?.(version);
+    },
+    [enabled, setAreaVisualVersion],
+  );
+  return { version: enabled ? state.areaVisualVersion : "current", setVersion };
 }
 
 export function useSimulationDebugControls() {

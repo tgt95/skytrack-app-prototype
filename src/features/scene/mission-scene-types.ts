@@ -1,9 +1,10 @@
+import type { CameraViewSource } from "@/shared/camera-view-basis";
 import type { AvoidZone, MissionArea, SceneSelection, SceneTool, StudioMission } from "@/domain/mission-model";
 import type { MissionBasemapStyle } from "./basemaps";
 import type { SimPlan } from "@/features/simulation/simulation";
 import type { PreviewDronePose } from "@/features/simulation/mission-preview-model";
 
-export interface MissionSceneHandle {
+export interface MissionSceneHandle extends CameraViewSource {
   /** Return the screen-space bounds of the mission waypoint field. */
   getMissionScreenBounds: () => { left: number; top: number; right: number; bottom: number } | null;
   /** Project mission-relative ENU positions through the current Cesium camera. */
