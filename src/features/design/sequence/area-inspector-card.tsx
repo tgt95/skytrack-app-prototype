@@ -6,7 +6,6 @@ import {
   GitMergeIcon,
   HandIcon,
   RulerIcon,
-  SparkleIcon,
 } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import { Switch, SwitchThumb } from "skytrack-ui/switch";
@@ -40,7 +39,7 @@ import { InspectorField } from "@/features/design/controls/inspector-field";
 import SliderField from "@/features/design/controls/slider-field";
 import { EndMissionControl } from "./sequence-transfer";
 import { RouteWaypointList } from "./route-waypoint-list";
-import { ACTION_OPTIONS, CameraActionIcon } from "./sequence-action-controls";
+import { ActionMenuItems } from "./sequence-action-controls";
 import { createAIWorkflowAt } from "./ai-workflow-utils";
 import type { AIModelCardModel } from "@/ui/components/ai-model-card";
 import { resolveMissionBlockCameraProfile } from "@/shared/drone-camera";
@@ -233,26 +232,16 @@ export default function AreaInspectorCard({
                       <MenuPortal>
                         <MenuPositioner side="right" align="start" sideOffset={4}>
                           <MenuPopup className="min-w-52.5">
-                            {ACTION_OPTIONS.map((option) => (
-                              <MenuItem
-                                key={option.value}
-                                onClick={() =>
-                                  onInsertActionAt(
-                                    latestAreaWaypoint.id,
-                                    latestAreaWaypoint.actions.length,
-                                    option.value,
-                                  )
-                                }
-                              >
-                                <CameraActionIcon kind={option.value} className="w-4 h-4" />
-                                {option.label}
-                              </MenuItem>
-                            ))}
-                            <MenuSeparator />
-                            <MenuItem onClick={addAIWorkflow}>
-                              <SparkleIcon aria-hidden="true" className="w-4 h-4" />
-                              AI workflow
-                            </MenuItem>
+                            <ActionMenuItems
+                              onSelectAction={(kind) =>
+                                onInsertActionAt(
+                                  latestAreaWaypoint.id,
+                                  latestAreaWaypoint.actions.length,
+                                  kind,
+                                )
+                              }
+                              onSelectAIWorkflow={addAIWorkflow}
+                            />
                           </MenuPopup>
                         </MenuPositioner>
                       </MenuPortal>

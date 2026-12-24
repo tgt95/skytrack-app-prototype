@@ -28,7 +28,7 @@ export function CompactAxisField({
   max: number;
   step: number;
   inputSize?: "compact" | "xs";
-  inputWidth?: "flex" | "fixed";
+  inputWidth?: "flex" | "fixed" | "content";
   className?: string;
   inputClassName?: string;
   disabled?: boolean;
@@ -62,7 +62,7 @@ export function CompactAxisField({
         min={min}
         max={max}
         step={step}
-        className={`min-w-0 gap-0 ${inputWidth === "fixed" ? "w-16 shrink-0 flex-none" : "basis-16 flex-[1_1_auto]"}`}
+        className={`relative min-w-0 gap-0 ${inputWidth === "fixed" ? "w-16 shrink-0 flex-none" : inputWidth === "content" ? "w-fit shrink-0 flex-none" : "basis-16 flex-[1_1_auto]"}`}
         onValueChange={(next) => {
           if (typeof next === "number" && Number.isFinite(next)) {
             setText(String(next));
@@ -73,7 +73,8 @@ export function CompactAxisField({
       >
         <NumberFieldInput
           disabled={disabled}
-          className={`w-full min-w-0 px-0 border-0 not-[focus-visible]:bg-transparent focus-visible:px-2 transition-all ${inputClassName ?? ""}`}
+          className={`${inputWidth === "content" ? "w-auto" : "w-full"} min-w-0 px-0 border-0 not-[focus-visible]:bg-transparent focus-visible:px-2 transition-all ${suffix ? "pr-0!" : ""} ${inputClassName ?? ""}`}
+          style={inputWidth === "content" ? { width: `${Math.max(display.length, 1) + 1}ch` } : undefined}
           size={inputSize}
           aria-label={label}
           value={display}
@@ -90,12 +91,12 @@ export function CompactAxisField({
             }
           }}
         />
+        {suffix ? (
+          <span className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-xs text-muted-foreground" aria-hidden="true">
+            {suffix}
+          </span>
+        ) : null}
       </NumberField>
-      {suffix ? (
-        <span className="shrink-0 text-xs text-muted-foreground" aria-hidden="true">
-          {suffix}
-        </span>
-      ) : null}
     </label>
   );
 }

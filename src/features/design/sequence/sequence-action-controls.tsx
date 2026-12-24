@@ -96,6 +96,52 @@ export function CameraActionIcon({
   }
 }
 
+export function ActionMenuItems({
+  onSelectAction,
+  onSelectAIWorkflow,
+}: {
+  onSelectAction: (kind: CameraActionKind) => void;
+  onSelectAIWorkflow?: () => void;
+}) {
+  return (
+    <>
+      {[
+        { label: "Flight & navigation", status: "success" },
+        { label: "Sensing & data", status: "info" },
+        { label: "Payload operation", status: "warning" },
+      ].map((group) => (
+        <MenuGroup className="not-first:mt-2" key={group.status}>
+          <MenuGroupLabel>{group.label}</MenuGroupLabel>
+          {ACTION_OPTIONS.filter((option) => ACTION_BADGE_STATUS[option.value] === group.status).map((option) => (
+            <MenuItem key={option.value} onClick={() => onSelectAction(option.value)}>
+              <Badge
+                data-testid="ms-action-tag-mini"
+                count={<CameraActionIcon kind={option.value} />}
+                status={ACTION_BADGE_STATUS[option.value]}
+                variant="subtle"
+              />
+              <span>{option.label}</span>
+            </MenuItem>
+          ))}
+        </MenuGroup>
+      ))}
+      {onSelectAIWorkflow ? (
+        <MenuGroup className="not-first:mt-2">
+          <MenuGroupLabel>Mission logic & automation</MenuGroupLabel>
+          <MenuItem onClick={onSelectAIWorkflow}>
+            <Badge
+              count={<SparkleIcon weight="fill" aria-hidden="true" className="size-4" />}
+              status="processing"
+              variant="subtle"
+            />
+            <span>AI Workflow</span>
+          </MenuItem>
+        </MenuGroup>
+      ) : null}
+    </>
+  );
+}
+
 export function ActionInsertAffordance(props: {
   wpId: string;
   actionIndex: number;
@@ -125,19 +171,18 @@ export function ActionInsertAffordance(props: {
         </SkyTooltip>
         <MenuPortal>
           <MenuPositioner side="bottom" align="center" sideOffset={4}>
-            <MenuPopup className="min-w-80">
+            <MenuPopup className="min-w-64">
               {[
                 { label: "Flight & navigation", status: "success" },
                 { label: "Sensing & data", status: "info" },
                 { label: "Payload operation", status: "warning" },
               ].map((group) => (
-                <MenuGroup key={group.status}>
+                <MenuGroup className='not-first:mt-2' key={group.status}>
                   <MenuGroupLabel>{group.label}</MenuGroupLabel>
                   {ACTION_OPTIONS.filter((option) => ACTION_BADGE_STATUS[option.value] === group.status).map(
                     (option) => (
                       <MenuItem key={option.value} onClick={() => onInsertAction(wpId, actionIndex, option.value)}>
                         <Badge
-                          className="mr-1"
                           data-testid="ms-action-tag-mini"
                           count={<CameraActionIcon kind={option.value} />}
                           status={ACTION_BADGE_STATUS[option.value]}
@@ -150,11 +195,10 @@ export function ActionInsertAffordance(props: {
                 </MenuGroup>
               ))}
               {onInsertAIWorkflow ? (
-                <MenuGroup>
+                <MenuGroup className='not-first:mt-2'>
                   <MenuGroupLabel>Mission logic & automation</MenuGroupLabel>
                   <MenuItem onClick={() => onInsertAIWorkflow(wpId, actionIndex)}>
                     <Badge
-                      className="mr-1.5 rounded-(--radius)"
                       count={<SparkleIcon weight="fill" aria-hidden="true" className="size-4" />}
                       status="processing"
                       variant="subtle"
@@ -241,8 +285,8 @@ function StopTurnTimeField({
         min={STOP_TURN_MIN_S}
         max={STOP_TURN_MAX_S}
         step={0.1}
-        inputWidth="fixed"
-        inputClassName="h-5 rounded-(--radius) border border-border bg-background px-2 focus-visible:px-2"
+        inputWidth="content"
+        inputClassName="h-5 rounded-(--radius) bg-transparent px-0 focus-visible:px-0"
         onChange={setDraft}
       />
     </div>

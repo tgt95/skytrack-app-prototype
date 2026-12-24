@@ -181,12 +181,12 @@ export function StudioDesignToolbar({
       </Toolbar>
       {showHomeDronePicker ? (
         <div
-          className="mt-11 flex min-w-44 flex-col gap-1 rounded-(--radius) border border-border bg-background p-1.5 shadow-md"
+          className="mt-11 flex min-w-64 flex-col gap-1 rounded-(--radius) border border-border bg-background p-1.5 shadow-md"
           role="radiogroup"
           aria-label="Select drone to place Take-off point"
           data-testid="ms-home-drone-picker"
         >
-          <span className="px-2 py-0.5 text-[0.6875rem] font-medium text-muted-foreground">Place Take-off for</span>
+          <span className="px-2 py-0.5 text-xs sub-heading">Place Take-off for</span>
           {drones.map((drone) => {
             const selected = activeHomeDrone?.id === drone.id;
             return (
@@ -201,8 +201,8 @@ export function StudioDesignToolbar({
                   onAnnounce(`Click the map to place Take-off for ${drone.name}.`);
                 }}
                 className={[
-                  "flex items-center justify-between gap-2 rounded-(--radius) px-2 py-1.5 text-left text-xs transition-colors",
-                  selected ? "bg-accent text-foreground font-medium" : "text-muted-foreground hover:bg-muted/60",
+                  "flex items-center justify-between gap-2 rounded-(--radius) px-2 py-1.5 text-left text-sm transition-colors",
+                  selected ? "bg-accent text-foreground font-medium" : "text-muted-foreground hover:bg-muted/60 cursor-pointer",
                 ].join(" ")}
               >
                 <span className="flex min-w-0 items-center gap-2">
@@ -213,13 +213,13 @@ export function StudioDesignToolbar({
                   />
                   <span className="truncate">{drone.name}</span>
                 </span>
-                {selected ? <CheckIcon weight="bold" className="size-3.5 shrink-0" aria-hidden="true" /> : null}
+                {selected ? <CheckIcon weight="bold" className="size-3.5 shrink-0 text-success ml-1" aria-hidden="true" /> : null}
               </button>
             );
           })}
           <button
             type="button"
-            className="mt-0.5 rounded-(--radius) border-t border-border px-2 pt-1.5 pb-1 text-center text-[0.6875rem] text-muted-foreground hover:text-foreground"
+            className="mt-0.5 rounded-(--radius) border-t border-border px-2 pt-1.5 pb-1 text-center text-sm cursor-pointer text-muted-foreground hover:text-foreground"
             data-testid="ms-home-drone-done"
             onClick={() => onToolChange("select")}
           >
@@ -229,12 +229,12 @@ export function StudioDesignToolbar({
       ) : null}
       {showLandDronePicker ? (
         <div
-          className="mt-22 flex min-w-52 flex-col gap-1 rounded-(--radius) border border-border bg-background p-1.5 shadow-md"
+          className="mt-22 flex min-w-64 flex-col gap-1 rounded-(--radius) border border-border bg-background p-1.5 shadow-md"
           role="radiogroup"
           aria-label="Select drone to place Land point"
           data-testid="ms-land-drone-picker"
         >
-          <span className="px-2 py-0.5 text-[0.6875rem] font-medium text-muted-foreground">Place Land for</span>
+          <span className="px-2 py-0.5 text-xs sub-heading">Place Land for</span>
           {drones.map((drone) => {
             const selected = activeLandDrone?.id === drone.id;
             const hasCustomLand = Boolean(drone.land);
@@ -250,8 +250,8 @@ export function StudioDesignToolbar({
                     onAnnounce(`Click the map to place Land for ${drone.name}.`);
                   }}
                   className={[
-                    "flex min-w-0 flex-1 items-center justify-between gap-2 rounded-(--radius) px-2 py-1.5 text-left text-xs transition-colors",
-                    selected ? "bg-accent text-foreground font-medium" : "text-muted-foreground hover:bg-muted/60",
+                    "flex min-w-0 flex-1 items-center justify-between gap-2 rounded-(--radius) px-2 py-1.5 text-left text-sm transition-colors",
+                    selected ? "bg-accent text-foreground font-medium" : "text-muted-foreground hover:bg-muted/60 cursor-pointer",
                   ].join(" ")}
                 >
                   <span className="flex min-w-0 items-center gap-2">
@@ -263,10 +263,10 @@ export function StudioDesignToolbar({
                     <span className="truncate">{drone.name}</span>
                   </span>
                   <span className="flex shrink-0 items-center gap-1">
-                    <span className="text-[0.625rem] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {hasCustomLand ? "Custom" : "→ Take-off"}
                     </span>
-                    {selected ? <CheckIcon weight="bold" className="size-3.5 shrink-0" aria-hidden="true" /> : null}
+                    {selected ? <CheckIcon weight="bold" className="size-3.5 shrink-0 text-success ml-1" aria-hidden="true" /> : null}
                   </span>
                 </button>
                 {hasCustomLand ? (
@@ -286,7 +286,7 @@ export function StudioDesignToolbar({
           })}
           <button
             type="button"
-            className="mt-0.5 rounded-(--radius) border-t border-border px-2 pt-1.5 pb-1 text-center text-[0.6875rem] text-muted-foreground hover:text-foreground"
+            className="mt-0.5 rounded-(--radius) border-t border-border px-2 pt-1.5 pb-1 text-center text-sm cursor-pointer text-muted-foreground hover:text-foreground"
             data-testid="ms-land-drone-done"
             onClick={() => onToolChange("select")}
           >

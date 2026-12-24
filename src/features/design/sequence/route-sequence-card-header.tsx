@@ -20,7 +20,7 @@ import {
   MenuTrigger,
 } from "skytrack-ui/menu";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
-import { ACTION_OPTIONS } from "./sequence-action-controls";
+import { ActionMenuItems } from "./sequence-action-controls";
 import type { CameraActionKind, MissionRouteMeta, StudioMission } from "@/domain/mission-model";
 import { formatDistance, useMeasurementSystem } from "@/shared/measurement-units";
 
@@ -120,16 +120,11 @@ export function RouteSequenceCardHeader({
                     <MenuPortal>
                       <MenuPositioner side="right" align="start" sideOffset={4}>
                         <MenuPopup className="min-w-52.5">
-                          {ACTION_OPTIONS.map((option) => (
-                            <MenuItem
-                              key={option.value}
-                              onClick={() =>
-                                onInsertActionAt(targetWaypoint.id, targetWaypoint.actions.length, option.value)
-                              }
-                            >
-                              {option.label}
-                            </MenuItem>
-                          ))}
+                          <ActionMenuItems
+                            onSelectAction={(kind) =>
+                              onInsertActionAt(targetWaypoint.id, targetWaypoint.actions.length, kind)
+                            }
+                          />
                         </MenuPopup>
                       </MenuPositioner>
                     </MenuPortal>
