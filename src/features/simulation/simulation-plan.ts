@@ -1,3 +1,5 @@
+import { waypointActionSchedule } from "@/domain/mission-action-time";
+import { smoothAndRetime } from "./simulation-curve";
 /* simulation-plan.ts — deterministic plan construction and failure injection. */
 
 import {
@@ -15,16 +17,9 @@ import {
   type EnuVec,
   type StudioMission,
 } from "@/domain/mission-model";
-import { computeDerivedTransfers } from "@/domain/transfer-planner";
+import { computeDerivedTransfers, planTransferLeg } from "@/domain/transfer-planner";
 import { resolveDroneCameraProfile } from "@/shared/drone-camera";
 import type { SimDronePlan, SimEventItem, SimLeg, SimPlan } from "./simulation-types";
-
-const DWELL_S: Record<string, number> = {
-  photo: 1.5,
-  "lidar-scan": 2,
-  "video-start": 0,
-  "video-stop": 0,
-};
 
 function pushLeg(
   legs: SimLeg[],
@@ -34,6 +29,7 @@ function pushLeg(
   speed: number,
   seq: number | null,
   dwell: number,
+  curveGroup?: string,
 ): void {
   const len = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z);
   const move = speed > 0 ? len / speed : 0;
@@ -48,6 +44,7 @@ function pushLeg(
     t0: clock.t,
     t1: clock.t + move,
     dwell,
+    curveGroup,
     seq,
   };
   legs.push(leg);
@@ -85,7 +82,7 @@ export function buildSimPlan(
   const activeSequence = getMissionSequence(norm).filter((item) =>
     item.type === "route" ? routeById.has(item.id) : areaById.has(item.id),
   );
-  if (authored.length < 2 && areas.length === 0) return null;
+  if (authored.length < 1 && areas.length === 0) return null;
 
   const defaultSpeed = norm.targetSpeedMS > 0 ? norm.targetSpeedMS : 2;
   const legs: SimLeg[] = [];
@@ -147,13 +144,25 @@ export function buildSimPlan(
     if (route) {
       const rWaypoints = getMissionRouteWaypoints(norm, route.id);
       for (const waypoint of rWaypoints) {
-        const dwell = waypoint.actions.reduce(
-          (n, action) =>
-            n +
-            (action.kind === "photo" && options.includePhotoCaptureDwell === false ? 0 : (DWELL_S[action.kind] ?? 0)),
-          0,
-        );
-        pushLeg(legs, clock, prev, waypoint, speed, waypoint.seq, dwell);
+        const { dwell, offsets } = waypointActionSchedule(waypoint.actions, options.includePhotoCaptureDwell !== false);
+        const path = planTransferLeg(prev, waypoint, norm.avoids);
+        if (path.blockedByAvoidId || path.points.length < 2) return null;
+        for (let pointIndex = 1; pointIndex < path.points.length; pointIndex++) {
+          const from = path.points[pointIndex - 1],
+            to = path.points[pointIndex];
+          if (!from || !to) continue;
+          const last = pointIndex === path.points.length - 1;
+          pushLeg(
+            legs,
+            clock,
+            from,
+            to,
+            speed,
+            last ? waypoint.seq : null,
+            last ? dwell : 0,
+            path.hasDetour ? undefined : `route:${route.id}`,
+          );
+        }
         const arriveT = clock.t - dwell;
         events.push({
           t: arriveT,
@@ -162,9 +171,9 @@ export function buildSimPlan(
           seq: waypoint.seq,
           waypointId: waypoint.id,
         });
-        for (const action of waypoint.actions) {
+        for (const [actionIndex, action] of waypoint.actions.entries()) {
           events.push({
-            t: arriveT,
+            t: arriveT + (offsets[actionIndex] ?? 0),
             kind: "action",
             label: `${action.label} — waypoint ${waypoint.seq}`,
             seq: waypoint.seq,
@@ -196,13 +205,8 @@ export function buildSimPlan(
             }));
       for (const { waypoint, target } of areaTargets) {
         const actions = waypoint?.actions ?? [];
-        const dwell = actions.reduce(
-          (n, action) =>
-            n +
-            (action.kind === "photo" && options.includePhotoCaptureDwell === false ? 0 : (DWELL_S[action.kind] ?? 0)),
-          0,
-        );
-        pushLeg(legs, clock, prev, target, defaultSpeed, waypoint?.seq ?? null, dwell);
+        const { dwell, offsets } = waypointActionSchedule(actions, options.includePhotoCaptureDwell !== false);
+        pushLeg(legs, clock, prev, target, defaultSpeed, waypoint?.seq ?? null, dwell, `area:${area.id}`);
         if (waypoint) {
           const arriveT = clock.t - dwell;
           events.push({
@@ -212,9 +216,9 @@ export function buildSimPlan(
             seq: waypoint.seq,
             waypointId: waypoint.id,
           });
-          for (const action of actions) {
+          for (const [actionIndex, action] of actions.entries()) {
             events.push({
-              t: arriveT,
+              t: arriveT + (offsets[actionIndex] ?? 0),
               kind: "action",
               label: `${action.label} — waypoint ${waypoint.seq}`,
               seq: waypoint.seq,
@@ -254,6 +258,7 @@ export function buildSimPlan(
   });
   events.push({ t: clock.t, kind: "complete", label: "Mission run completed" });
 
+  clock.t = smoothAndRetime(legs, events, norm);
   const failedAtSeq = 0;
   const totalDist = legs.reduce((n, l) => n + l.len, 0);
   events.sort((a, b) => a.t - b.t);

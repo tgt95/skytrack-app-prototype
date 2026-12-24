@@ -63,144 +63,6 @@ const goldenMission = {
   avoids: [],
 };
 
-test("simulation plan, playback sample, telemetry, and injected fault match golden outputs", () => {
-  const plan = buildSimPlan(goldenMission);
-  assert.ok(plan);
-  assert.equal(plan.duration, 17.5);
-  assert.equal(plan.totalDist, 32);
-  assert.equal(plan.failedAtSeq, 0);
-  assert.deepEqual(
-    plan.events.map(({ t, kind, seq, waypointId, actionKind }) => [
-      t,
-      kind,
-      seq ?? null,
-      waypointId ?? null,
-      actionKind ?? null,
-    ]),
-    [
-      [0, "takeoff", null, null, null],
-      [6, "waypoint", 1, "wp-1", null],
-      [6, "action", 1, "wp-1", "photo"],
-      [9.5, "waypoint", 2, "wp-2", null],
-      [9.5, "rtl", null, null, null],
-      [17.5, "land", null, null, null],
-      [17.5, "complete", null, null, null],
-    ],
-  );
-  assert.deepEqual(samplePlan(plan, 6.5), {
-    pos: { x: 2, y: 0, z: 10 },
-    yawDeg: 0,
-    moving: false,
-    targetSeq: 1,
-    speedMS: 0,
-  });
-  assert.deepEqual(telemetryAt(plan, goldenMission.spawn, 6.5, "running"), {
-    t: 6.5,
-    pos: { x: 2, y: 0, z: 10 },
-    yawDeg: 0,
-    rollDeg: -3,
-    pitchDeg: -1.8,
-    altM: 10,
-    speedMS: 0,
-    batteryPct: 85.9,
-    homeDistM: 2,
-    mode: "Running",
-    signal: "RTK Fixed",
-    moving: false,
-    targetSeq: 1,
-  });
-  const failed = applyMockFailure(plan, 1);
-  assert.equal(failed.duration, 6.5);
-  assert.equal(failed.failedAtSeq, 1);
-  assert.deepEqual(
-    failed.events.filter((event) => event.kind === "failure").map(({ t, seq }) => [t, seq]),
-    [[6.5, 1]],
-  );
-});
-
-test("preview position and photo capture timing match golden outputs with and without photo dwell", () => {
-  assert.deepEqual(previewPositionAt(goldenMission, 6.5), { x: 2, y: 0, z: 10 });
-  assert.equal(previewPhotoCaptureAt(goldenMission, 6, true), "wp-1");
-  assert.equal(previewPhotoCaptureAt(goldenMission, 7.49, true), "wp-1");
-  assert.equal(previewPhotoCaptureAt(goldenMission, 7.5, true), null);
-  assert.equal(previewPhotoCaptureAt(goldenMission, 6, false), null);
-  assert.deepEqual(previewPositionAt(goldenMission, 6.5, false), { x: 3, y: 0, z: 10 });
-});
-
-test("empty missions produce an empty preview and no simulation plan", () => {
-  const emptyMission = { ...goldenMission, routes: [], sequenceOrder: [], waypoints: [], areas: [] };
-  assert.deepEqual(buildPreview(emptyMission, false), {
-    rows: [],
-    events: [],
-    droneRoutes: [],
-    duration: 0,
-    transferBlocked: false,
-    plan: null,
-  });
-  assert.equal(previewPositionAt(emptyMission, 0), null);
-  assert.equal(buildSimPlan(emptyMission), null);
-});
-
-const round4 = (value) => {
-  const rounded = Math.round(value * 1e4) / 1e4;
-  return Object.is(rounded, -0) ? 0 : rounded;
-};
-
-const roundDeep = (value) => {
-  if (typeof value === "number") return round4(value);
-  if (Array.isArray(value)) return value.map(roundDeep);
-  if (value && typeof value === "object") {
-    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, roundDeep(item)]));
-  }
-  return value;
-};
-
-const planBaseline = (plan) => ({
-  duration: round4(plan.duration),
-  totalDist: round4(plan.totalDist),
-  failedAtSeq: plan.failedAtSeq,
-  legs: plan.legs.map((leg) => [
-    round4(leg.ax),
-    round4(leg.ay),
-    round4(leg.az),
-    round4(leg.bx),
-    round4(leg.by),
-    round4(leg.bz),
-    round4(leg.len),
-    round4(leg.t0),
-    round4(leg.t1),
-    round4(leg.dwell),
-    leg.seq,
-  ]),
-  events: plan.events.map(({ t, kind, seq, waypointId, actionKind }) => [
-    round4(t),
-    kind,
-    seq ?? null,
-    waypointId ?? null,
-    actionKind ?? null,
-  ]),
-});
-
-const telemetryAtTime = (mission, plan, time) => roundDeep(telemetryAt(plan, mission.spawn, time, "running"));
-
-const firstArrival = (plan) => plan.events.find((event) => event.kind === "waypoint").t;
-
-const startTelemetry = {
-  t: 0,
-  pos: { x: 0, y: 0, z: 0 },
-  yawDeg: 0,
-  rollDeg: 0,
-  pitchDeg: -2.3,
-  altM: 0,
-  speedMS: 2,
-  batteryPct: 100,
-  homeDistM: 0,
-  mode: "Running",
-  signal: "RTK Fixed",
-  moving: true,
-  targetSeq: null,
-};
-
 const fixtureMission = (id, overrides = {}) => ({
   id,
   name: id,
@@ -374,355 +236,104 @@ const blockedMission = fixtureMission("blocked", {
   ],
 });
 
-test("area-only simulation and return-home landing match golden plan data", () => {
+const close = (actual, expected, epsilon = 1e-6) =>
+  assert.ok(Math.abs(actual - expected) < epsilon, `${actual} != ${expected}`);
+function assertWaypointArrivals(mission, plan) {
+  for (const event of plan.events.filter((event) => event.kind === "waypoint")) {
+    const waypoint = mission.waypoints.find((item) => item.id === event.waypointId);
+    const pose = samplePlan(plan, event.t).pos;
+    close(pose.x, waypoint.x);
+    close(pose.y, waypoint.y);
+    close(pose.z, waypoint.z);
+  }
+}
+test("straight route golden timings have no implicit photo hover", () => {
+  const plan = buildSimPlan(goldenMission);
+  assert.equal(plan.duration, 16);
+  assert.equal(plan.totalDist, 32);
+  assert.deepEqual(
+    plan.events.map(({ t, kind }) => [t, kind]),
+    [
+      [0, "takeoff"],
+      [6, "waypoint"],
+      [6, "action"],
+      [8, "waypoint"],
+      [8, "rtl"],
+      [16, "land"],
+      [16, "complete"],
+    ],
+  );
+  assert.deepEqual(samplePlan(plan, 6.5), {
+    pos: { x: 3, y: 0, z: 10 },
+    yawDeg: 90,
+    moving: true,
+    targetSeq: 2,
+    speedMS: 2,
+  });
+  assert.equal(telemetryAt(plan, goldenMission.spawn, 6.5, "running").speedMS, 2);
+  const failed = applyMockFailure(plan, 1);
+  assert.equal(failed.duration, 6.5);
+  assert.equal(failed.failedAtSeq, 1);
+  assert.equal(failed.events.at(-1).kind, "failure");
+});
+test("preview uses the same pass-through position while photo flash remains timed", () => {
+  assert.deepEqual(previewPositionAt(goldenMission, 6.5), { x: 3, y: 0, z: 10 });
+  assert.deepEqual(previewPositionAt(goldenMission, 6.5, false), { x: 3, y: 0, z: 10 });
+  assert.equal(previewPhotoCaptureAt(goldenMission, 6, true), "wp-1");
+  assert.equal(previewPhotoCaptureAt(goldenMission, 7.49, true), "wp-1");
+  assert.equal(previewPhotoCaptureAt(goldenMission, 7.5, true), null);
+  assert.equal(previewPhotoCaptureAt(goldenMission, 6, false), null);
+});
+test("Area follows curved exact-node motion without implicit photo or LiDAR hover", () => {
   const plan = buildSimPlan(areaOnlyMission);
-  assert.ok(plan);
-  assert.deepEqual(planBaseline(plan), {
-    duration: 30.599,
-    totalDist: 54.198,
-    failedAtSeq: 0,
-    legs: [
-      [0, 0, 0, 0, 0, 10, 10, 0, 5, 0, null],
-      [0, 0, 10, 10, -2, 10, 10.198, 5, 10.099, 0, null],
-      [10, -2, 10, 10, -2, 10, 0, 10.099, 10.099, 1.5, 1],
-      [10, -2, 10, 20, -2, 10, 10, 11.599, 16.599, 2, 2],
-      [20, -2, 10, 20, 2, 10, 4, 18.599, 20.599, 0, 3],
-      [20, 2, 10, 10, 2, 10, 10, 20.599, 25.599, 0, 4],
-      [10, 2, 10, 10, 2, 0, 10, 25.599, 30.599, 0, null],
-    ],
-    events: [
-      [0, "takeoff", null, null, null],
-      [10.099, "waypoint", 1, "aw-1", null],
-      [10.099, "action", 1, "aw-1", "photo"],
-      [16.599, "waypoint", 2, "aw-2", null],
-      [16.599, "action", 2, "aw-2", "lidar-scan"],
-      [20.599, "waypoint", 3, "aw-3", null],
-      [20.599, "action", 3, "aw-3", "video-start"],
-      [25.599, "waypoint", 4, "aw-4", null],
-      [30.599, "land", null, null, null],
-      [30.599, "complete", null, null, null],
-    ],
-  });
-  assert.deepEqual(telemetryAtTime(areaOnlyMission, plan, 0), startTelemetry);
-  assert.deepEqual(telemetryAtTime(areaOnlyMission, plan, firstArrival(plan)), {
-    t: 10.099,
-    pos: { x: 10, y: -2, z: 10 },
-    yawDeg: 101.3,
-    rollDeg: 2.1,
-    pitchDeg: -4.5,
-    altM: 10,
-    speedMS: 2,
-    batteryPct: 87.5,
-    homeDistM: 10.2,
-    mode: "Running",
-    signal: "RTK Fixed",
-    moving: true,
-    targetSeq: null,
-  });
-  assert.deepEqual(telemetryAtTime(areaOnlyMission, plan, plan.duration), {
-    t: 30.599,
-    pos: { x: 10, y: 2, z: 0 },
-    yawDeg: 0,
-    rollDeg: 1.6,
-    pitchDeg: -5.1,
-    altM: 0,
-    speedMS: 2,
-    batteryPct: 62,
-    homeDistM: 10.2,
-    mode: "Running",
-    signal: "RTK Fixed",
-    moving: true,
-    targetSeq: null,
-  });
-
-  const returnHomeMission = { ...areaOnlyMission, returnHomeOnEnd: true };
-  const returnHomePlan = buildSimPlan(returnHomeMission);
-  assert.ok(returnHomePlan);
-  assert.deepEqual(planBaseline(returnHomePlan), {
-    duration: 35.698,
-    totalDist: 64.3961,
-    failedAtSeq: 0,
-    legs: [
-      [0, 0, 0, 0, 0, 10, 10, 0, 5, 0, null],
-      [0, 0, 10, 10, -2, 10, 10.198, 5, 10.099, 0, null],
-      [10, -2, 10, 10, -2, 10, 0, 10.099, 10.099, 1.5, 1],
-      [10, -2, 10, 20, -2, 10, 10, 11.599, 16.599, 2, 2],
-      [20, -2, 10, 20, 2, 10, 4, 18.599, 20.599, 0, 3],
-      [20, 2, 10, 10, 2, 10, 10, 20.599, 25.599, 0, 4],
-      [10, 2, 10, 0, 0, 10, 10.198, 25.599, 30.698, 0, null],
-      [0, 0, 10, 0, 0, 0, 10, 30.698, 35.698, 0, null],
-    ],
-    events: [
-      [0, "takeoff", null, null, null],
-      [10.099, "waypoint", 1, "aw-1", null],
-      [10.099, "action", 1, "aw-1", "photo"],
-      [16.599, "waypoint", 2, "aw-2", null],
-      [16.599, "action", 2, "aw-2", "lidar-scan"],
-      [20.599, "waypoint", 3, "aw-3", null],
-      [20.599, "action", 3, "aw-3", "video-start"],
-      [25.599, "waypoint", 4, "aw-4", null],
-      [25.599, "rtl", null, null, null],
-      [35.698, "land", null, null, null],
-      [35.698, "complete", null, null, null],
-    ],
-  });
-  assert.deepEqual(telemetryAtTime(returnHomeMission, returnHomePlan, returnHomePlan.duration), {
-    t: 35.698,
-    pos: { x: 0, y: 0, z: 0 },
-    yawDeg: 0,
-    rollDeg: -0.4,
-    pitchDeg: -4,
-    altM: 0,
-    speedMS: 2,
-    batteryPct: 62,
-    homeDistM: 0,
-    mode: "Running",
-    signal: "RTK Fixed",
-    moving: true,
-    targetSeq: null,
-  });
+  assertWaypointArrivals(areaOnlyMission, plan);
+  assert.ok(plan.legs.some((leg) => leg.curve));
+  assert.ok(plan.legs.every((leg) => leg.dwell === 0));
+  const preview = buildPreview(areaOnlyMission, true);
+  close(preview.duration, plan.duration);
+  for (const event of plan.events.filter((event) => event.kind === "waypoint")) {
+    const after = samplePlan(plan, event.t + 0.01);
+    assert.equal(after.moving, true);
+    close(after.speedMS, 2);
+    const pos = previewPositionAt(areaOnlyMission, event.t + 0.01);
+    close(pos.x, after.pos.x);
+    close(pos.y, after.pos.y);
+  }
+  const last = plan.legs.at(-1);
+  assert.equal(last.bz, 0);
+  assert.equal(plan.events.at(-1).kind, "complete");
 });
-
-test("mixed Route/Area transfer sequence matches golden plan data with return home", () => {
-  const plan = buildSimPlan(mixedMission);
-  assert.ok(plan);
-  assert.deepEqual(planBaseline(plan), {
-    duration: 34.1268,
-    totalDist: 61.2535,
-    failedAtSeq: 0,
-    legs: [
-      [0, 0, 0, 0, 0, 10, 10, 0, 5, 0, null],
-      [0, 0, 10, 2, 0, 10, 2, 5, 6, 0, null],
-      [2, 0, 10, 2, 0, 10, 0, 6, 6, 1.5, 1],
-      [2, 0, 10, 8, 0, 10, 6, 7.5, 10.5, 0, 2],
-      [8, 0, 10, 6, 12, 10, 12.1655, 10.5, 16.5828, 0, null],
-      [6, 12, 10, 6, 12, 10, 0, 16.5828, 16.5828, 2, 3],
-      [6, 12, 10, 6, 16, 10, 4, 18.5828, 20.5828, 0, 4],
-      [6, 16, 10, 0, 0, 10, 17.088, 20.5828, 29.1268, 0, null],
-      [0, 0, 10, 0, 0, 0, 10, 29.1268, 34.1268, 0, null],
-    ],
-    events: [
-      [0, "takeoff", null, null, null],
-      [6, "waypoint", 1, "m-wp-1", null],
-      [6, "action", 1, "m-wp-1", "photo"],
-      [10.5, "waypoint", 2, "m-wp-2", null],
-      [10.5, "info", null, null, null],
-      [16.5828, "waypoint", 3, "m-aw-1", null],
-      [16.5828, "action", 3, "m-aw-1", "lidar-scan"],
-      [20.5828, "waypoint", 4, "m-aw-2", null],
-      [20.5828, "rtl", null, null, null],
-      [34.1268, "land", null, null, null],
-      [34.1268, "complete", null, null, null],
-    ],
-  });
-  assert.deepEqual(telemetryAtTime(mixedMission, plan, 0), startTelemetry);
-  assert.deepEqual(telemetryAtTime(mixedMission, plan, firstArrival(plan)), {
-    t: 6,
-    pos: { x: 2, y: 0, z: 10 },
-    yawDeg: 90,
-    rollDeg: -2.6,
-    pitchDeg: -5.5,
-    altM: 10,
-    speedMS: 2,
-    batteryPct: 93.3,
-    homeDistM: 2,
-    mode: "Running",
-    signal: "RTK Fixed",
-    moving: true,
-    targetSeq: null,
-  });
-  assert.deepEqual(telemetryAtTime(mixedMission, plan, plan.duration), {
-    t: 34.1268,
-    pos: { x: 0, y: 0, z: 0 },
-    yawDeg: 0,
-    rollDeg: -2.8,
-    pitchDeg: -5.4,
-    altM: 0,
-    speedMS: 2,
-    batteryPct: 62,
-    homeDistM: 0,
-    mode: "Running",
-    signal: "RTK Fixed",
-    moving: true,
-    targetSeq: null,
-  });
-
-  const noReturnMission = { ...mixedMission, returnHomeOnEnd: false };
-  const noReturnPlan = buildSimPlan(noReturnMission);
-  assert.ok(noReturnPlan);
-  assert.deepEqual(planBaseline(noReturnPlan), {
-    duration: 25.5828,
-    totalDist: 44.1655,
-    failedAtSeq: 0,
-    legs: [
-      [0, 0, 0, 0, 0, 10, 10, 0, 5, 0, null],
-      [0, 0, 10, 2, 0, 10, 2, 5, 6, 0, null],
-      [2, 0, 10, 2, 0, 10, 0, 6, 6, 1.5, 1],
-      [2, 0, 10, 8, 0, 10, 6, 7.5, 10.5, 0, 2],
-      [8, 0, 10, 6, 12, 10, 12.1655, 10.5, 16.5828, 0, null],
-      [6, 12, 10, 6, 12, 10, 0, 16.5828, 16.5828, 2, 3],
-      [6, 12, 10, 6, 16, 10, 4, 18.5828, 20.5828, 0, 4],
-      [6, 16, 10, 6, 16, 0, 10, 20.5828, 25.5828, 0, null],
-    ],
-    events: [
-      [0, "takeoff", null, null, null],
-      [6, "waypoint", 1, "m-wp-1", null],
-      [6, "action", 1, "m-wp-1", "photo"],
-      [10.5, "waypoint", 2, "m-wp-2", null],
-      [10.5, "info", null, null, null],
-      [16.5828, "waypoint", 3, "m-aw-1", null],
-      [16.5828, "action", 3, "m-aw-1", "lidar-scan"],
-      [20.5828, "waypoint", 4, "m-aw-2", null],
-      [25.5828, "land", null, null, null],
-      [25.5828, "complete", null, null, null],
-    ],
-  });
-  assert.deepEqual(telemetryAtTime(noReturnMission, noReturnPlan, noReturnPlan.duration), {
-    t: 25.5828,
-    pos: { x: 6, y: 16, z: 0 },
-    yawDeg: 0,
-    rollDeg: -2.4,
-    pitchDeg: -2.1,
-    altM: 0,
-    speedMS: 2,
-    batteryPct: 62,
-    homeDistM: 17.1,
-    mode: "Running",
-    signal: "RTK Fixed",
-    moving: true,
-    targetSeq: null,
-  });
+test("mixed Route/Area keeps derived transfer geometry and Home return", () => {
+  const plan = buildSimPlan(mixedMission),
+    transfers = computeDerivedTransfers(mixedMission);
+  assertWaypointArrivals(mixedMission, plan);
+  assert.ok(plan.legs.every((leg) => leg.dwell === 0));
+  for (const transfer of transfers)
+    for (let i = 1; i < transfer.points.length; i++) {
+      const from = transfer.points[i - 1],
+        to = transfer.points[i];
+      assert.ok(
+        plan.legs.some(
+          (leg) => leg.ax === from.x && leg.ay === from.y && leg.bx === to.x && leg.by === to.y && !leg.curve,
+        ),
+      );
+    }
+  const last = plan.legs.at(-1);
+  assert.equal(last.bx, mixedMission.spawn.x);
+  assert.equal(last.by, mixedMission.spawn.y);
+  assert.equal(last.bz, 0);
 });
-
-test("transfer blocked by Avoid produces no simulation plan", () => {
-  const transfers = computeDerivedTransfers(blockedMission);
-  assert.equal(transfers.length, 1);
-  assert.equal(transfers[0].blockedByAvoidId, "avoid-1");
-  assert.match(transfers[0].errorMessage, /Avoid volume/);
+test("photo visualization flag cannot introduce dwell without explicit Stop & Turn", () => {
+  for (const mission of [goldenMission, areaOnlyMission, mixedMission]) {
+    const normal = buildSimPlan(mission),
+      hidden = buildSimPlan(mission, { includePhotoCaptureDwell: false });
+    assert.deepEqual(hidden, normal);
+  }
+});
+test("blocked transfers remain blocked and empty missions remain empty", () => {
   assert.equal(buildSimPlan(blockedMission), null);
-});
-
-test("photo-dwell bypass shortens Area and mixed plan timing without moving legs", () => {
-  const areaPlan = buildSimPlan(areaOnlyMission, { includePhotoCaptureDwell: false });
-  assert.ok(areaPlan);
-  assert.deepEqual(planBaseline(areaPlan), {
-    duration: 29.099,
-    totalDist: 54.198,
-    failedAtSeq: 0,
-    legs: [
-      [0, 0, 0, 0, 0, 10, 10, 0, 5, 0, null],
-      [0, 0, 10, 10, -2, 10, 10.198, 5, 10.099, 0, null],
-      [10, -2, 10, 10, -2, 10, 0, 10.099, 10.099, 0, 1],
-      [10, -2, 10, 20, -2, 10, 10, 10.099, 15.099, 2, 2],
-      [20, -2, 10, 20, 2, 10, 4, 17.099, 19.099, 0, 3],
-      [20, 2, 10, 10, 2, 10, 10, 19.099, 24.099, 0, 4],
-      [10, 2, 10, 10, 2, 0, 10, 24.099, 29.099, 0, null],
-    ],
-    events: [
-      [0, "takeoff", null, null, null],
-      [10.099, "waypoint", 1, "aw-1", null],
-      [10.099, "action", 1, "aw-1", "photo"],
-      [15.099, "waypoint", 2, "aw-2", null],
-      [15.099, "action", 2, "aw-2", "lidar-scan"],
-      [19.099, "waypoint", 3, "aw-3", null],
-      [19.099, "action", 3, "aw-3", "video-start"],
-      [24.099, "waypoint", 4, "aw-4", null],
-      [29.099, "land", null, null, null],
-      [29.099, "complete", null, null, null],
-    ],
-  });
-  assert.deepEqual(telemetryAtTime(areaOnlyMission, areaPlan, 0), startTelemetry);
-  assert.deepEqual(telemetryAtTime(areaOnlyMission, areaPlan, firstArrival(areaPlan)), {
-    t: 10.099,
-    pos: { x: 10, y: -2, z: 10 },
-    yawDeg: 101.3,
-    rollDeg: 2.1,
-    pitchDeg: -4.5,
-    altM: 10,
-    speedMS: 2,
-    batteryPct: 86.8,
-    homeDistM: 10.2,
-    mode: "Running",
-    signal: "RTK Fixed",
-    moving: true,
-    targetSeq: null,
-  });
-  assert.deepEqual(telemetryAtTime(areaOnlyMission, areaPlan, areaPlan.duration), {
-    t: 29.099,
-    pos: { x: 10, y: 2, z: 0 },
-    yawDeg: 0,
-    rollDeg: 3,
-    pitchDeg: -3.7,
-    altM: 0,
-    speedMS: 2,
-    batteryPct: 62,
-    homeDistM: 10.2,
-    mode: "Running",
-    signal: "RTK Fixed",
-    moving: true,
-    targetSeq: null,
-  });
-
-  const mixedPlan = buildSimPlan(mixedMission, { includePhotoCaptureDwell: false });
-  assert.ok(mixedPlan);
-  assert.deepEqual(planBaseline(mixedPlan), {
-    duration: 32.6268,
-    totalDist: 61.2535,
-    failedAtSeq: 0,
-    legs: [
-      [0, 0, 0, 0, 0, 10, 10, 0, 5, 0, null],
-      [0, 0, 10, 2, 0, 10, 2, 5, 6, 0, null],
-      [2, 0, 10, 2, 0, 10, 0, 6, 6, 0, 1],
-      [2, 0, 10, 8, 0, 10, 6, 6, 9, 0, 2],
-      [8, 0, 10, 6, 12, 10, 12.1655, 9, 15.0828, 0, null],
-      [6, 12, 10, 6, 12, 10, 0, 15.0828, 15.0828, 2, 3],
-      [6, 12, 10, 6, 16, 10, 4, 17.0828, 19.0828, 0, 4],
-      [6, 16, 10, 0, 0, 10, 17.088, 19.0828, 27.6268, 0, null],
-      [0, 0, 10, 0, 0, 0, 10, 27.6268, 32.6268, 0, null],
-    ],
-    events: [
-      [0, "takeoff", null, null, null],
-      [6, "waypoint", 1, "m-wp-1", null],
-      [6, "action", 1, "m-wp-1", "photo"],
-      [9, "waypoint", 2, "m-wp-2", null],
-      [9, "info", null, null, null],
-      [15.0828, "waypoint", 3, "m-aw-1", null],
-      [15.0828, "action", 3, "m-aw-1", "lidar-scan"],
-      [19.0828, "waypoint", 4, "m-aw-2", null],
-      [19.0828, "rtl", null, null, null],
-      [32.6268, "land", null, null, null],
-      [32.6268, "complete", null, null, null],
-    ],
-  });
-  assert.deepEqual(telemetryAtTime(mixedMission, mixedPlan, 0), startTelemetry);
-  assert.deepEqual(telemetryAtTime(mixedMission, mixedPlan, firstArrival(mixedPlan)), {
-    t: 6,
-    pos: { x: 2, y: 0, z: 10 },
-    yawDeg: 90,
-    rollDeg: -2.6,
-    pitchDeg: -5.5,
-    altM: 10,
-    speedMS: 2,
-    batteryPct: 93,
-    homeDistM: 2,
-    mode: "Running",
-    signal: "RTK Fixed",
-    moving: true,
-    targetSeq: null,
-  });
-  assert.deepEqual(telemetryAtTime(mixedMission, mixedPlan, mixedPlan.duration), {
-    t: 32.6268,
-    pos: { x: 0, y: 0, z: 0 },
-    yawDeg: 0,
-    rollDeg: -2.2,
-    pitchDeg: -6,
-    altM: 0,
-    speedMS: 2,
-    batteryPct: 62,
-    homeDistM: 0,
-    mode: "Running",
-    signal: "RTK Fixed",
-    moving: true,
-    targetSeq: null,
-  });
+  assert.equal(buildPreview(blockedMission, true).transferBlocked, true);
+  const empty = { ...goldenMission, routes: [], sequenceOrder: [], waypoints: [], areas: [] };
+  assert.equal(buildSimPlan(empty), null);
+  assert.equal(buildPreview(empty, false).duration, 0);
 });

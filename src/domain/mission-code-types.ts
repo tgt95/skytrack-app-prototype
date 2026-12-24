@@ -24,6 +24,7 @@ export interface CodeWaypoint {
   y: number;
   z: number;
   actions?: string[];
+  actionDurationS?: (number | null)[];
   actionCameraPitchDeg?: (number | null)[];
   actionGimbalAnglesDeg?: Array<{ roll: number; pitch: number; yaw: number } | null>;
   routeId?: string;

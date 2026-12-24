@@ -1,3 +1,5 @@
+import { stopTurnDuration, STOP_TURN_MIN_S, STOP_TURN_MAX_S } from "@/domain/mission-action-time";
+import { CompactAxisField } from "../controls/compact-axis-field";
 /* Sequence action affordances and rows. Waypoint ordering lives in the
    parent route/Design owner; this file only renders and raises callbacks. */
 
@@ -16,10 +18,19 @@ import {
 import { useState, type DragEvent } from "react";
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
-import { Menu, MenuItem, MenuPopup, MenuPortal, MenuPositioner, MenuTrigger } from "skytrack-ui/menu";
+import {
+  Menu,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuPopup,
+  MenuPortal,
+  MenuPositioner,
+  MenuTrigger,
+} from "skytrack-ui/menu";
 import type { GimbalAngles } from "@/domain/mission-model";
 import { GimbalAngleCard } from "@/features/design/components/gimbal/gimbal-angle-card";
-import { GimbalIcon } from "@/ui/components/custom-icons";
+import { DroneStopIcon, GimbalIcon } from "@/ui/components/custom-icons";
 import {
   Tooltip,
   TooltipArrow,
@@ -44,12 +55,23 @@ import {
 } from "./sequence-drag";
 
 export const ACTION_OPTIONS: { value: CameraActionKind; label: string }[] = [
+  { value: "stop-turn", label: "Stop & Turn" },
   { value: "photo", label: "Photo capture" },
   { value: "video-start", label: "Camera Start recording" },
   { value: "video-stop", label: "Camera Stop recording" },
   { value: "lidar-scan", label: "LiDAR scan" },
   { value: "gimbal-angle", label: "Gimbal angle" },
 ];
+
+// In action surfaces these status tokens identify categories, not execution state.
+const ACTION_BADGE_STATUS: Record<CameraActionKind, "info" | "warning" | "success"> = {
+  "stop-turn": "success",
+  photo: "info",
+  "video-start": "info",
+  "video-stop": "info",
+  "lidar-scan": "info",
+  "gimbal-angle": "warning",
+};
 
 export function CameraActionIcon({
   kind,
@@ -59,16 +81,18 @@ export function CameraActionIcon({
   className?: string;
 }) {
   switch (kind) {
+    case "stop-turn":
+      return <DroneStopIcon weight="regular" aria-hidden="true" className={className} />;
     case "video-start":
-      return <VideoCameraIcon aria-hidden="true" className={className} />;
+      return <VideoCameraIcon weight="fill" aria-hidden="true" className={className} />;
     case "video-stop":
-      return <VideoCameraSlashIcon aria-hidden="true" className={className} />;
+      return <VideoCameraSlashIcon weight="fill" aria-hidden="true" className={className} />;
     case "lidar-scan":
-      return <ScanIcon aria-hidden="true" className={className} />;
+      return <ScanIcon weight="fill" aria-hidden="true" className={className} />;
     case "gimbal-angle":
-      return <GimbalIcon aria-hidden="true" className={className} />;
+      return <GimbalIcon weight="fill" aria-hidden="true" className={className} />;
     case "photo":
-      return <CameraIcon aria-hidden="true" className={className} />;
+      return <CameraIcon weight="fill" aria-hidden="true" className={className} />;
   }
 }
 
@@ -102,19 +126,43 @@ export function ActionInsertAffordance(props: {
         <MenuPortal>
           <MenuPositioner side="bottom" align="center" sideOffset={4}>
             <MenuPopup className="min-w-52.5">
-              {ACTION_OPTIONS.map((option) => (
-                <MenuItem key={option.value} onClick={() => onInsertAction(wpId, actionIndex, option.value)}>
-                  <span className=" mr-1.5 text-[0.8125rem]" data-testid="ms-action-tag-mini">
-                    <CameraActionIcon kind={option.value} />
-                  </span>
-                  <span>{option.label}</span>
-                </MenuItem>
+              {[
+                { label: "Flight & navigation", status: "success" },
+                { label: "Sensing & data", status: "info" },
+                { label: "Payload operation", status: "warning" },
+              ].map((group) => (
+                <MenuGroup key={group.status}>
+                  <MenuGroupLabel>{group.label}</MenuGroupLabel>
+                  {ACTION_OPTIONS.filter((option) => ACTION_BADGE_STATUS[option.value] === group.status).map(
+                    (option) => (
+                      <MenuItem key={option.value} onClick={() => onInsertAction(wpId, actionIndex, option.value)}>
+                        <Badge
+                          className="mr-1.5 rounded-(--radius)"
+                          data-testid="ms-action-tag-mini"
+                          count={<CameraActionIcon kind={option.value} />}
+                          status={ACTION_BADGE_STATUS[option.value]}
+                          variant="subtle"
+                        />
+                        <span>{option.label}</span>
+                      </MenuItem>
+                    ),
+                  )}
+                </MenuGroup>
               ))}
               {onInsertAIWorkflow ? (
-                <MenuItem onClick={() => onInsertAIWorkflow(wpId, actionIndex)}>
-                  <SparkleIcon aria-hidden="true" className="size-4 mr-1.5" />
-                  <span>AI Workflow</span>
-                </MenuItem>
+                <MenuGroup>
+                  <MenuGroupLabel>Mission logic & automation</MenuGroupLabel>
+                  <MenuItem onClick={() => onInsertAIWorkflow(wpId, actionIndex)}>
+                    {/* <Badge
+                      className="mr-1.5 rounded-(--radius)"
+                      count={<SparkleIcon weight="fill" aria-hidden="true" className="size-4" />}
+                      status="processing"
+                      variant="subtle"
+                    /> */}
+                    <SparkleIcon weight="fill" aria-hidden="true" className="size-4" />
+                    <span>AI Workflow</span>
+                  </MenuItem>
+                </MenuGroup>
               ) : null}
             </MenuPopup>
           </MenuPositioner>
@@ -126,6 +174,7 @@ export function ActionInsertAffordance(props: {
 
 export function SequenceActionBadge({ kind }: { kind: CameraActionKind }) {
   const description = {
+    "stop-turn": "Stops at this waypoint before following actions, then turns toward the next waypoint.",
     photo: "Captures a photo.",
     "video-start": "Starts camera recording.",
     "video-stop": "Stops camera recording.",
@@ -140,7 +189,8 @@ export function SequenceActionBadge({ kind }: { kind: CameraActionKind }) {
           <Badge
             className={SEQUENCE_ROW_LEADING_BADGE_CLASS}
             count={<CameraActionIcon kind={kind} />}
-            variant="outline"
+            status={ACTION_BADGE_STATUS[kind]}
+            variant="subtle"
           />
         </TooltipTrigger>
         <TooltipPortal>
@@ -156,11 +206,53 @@ export function SequenceActionBadge({ kind }: { kind: CameraActionKind }) {
   );
 }
 
+function StopTurnTimeField({
+  value,
+  label,
+  onCommit,
+}: {
+  value: number;
+  label: string;
+  onCommit: (seconds: number) => void;
+}) {
+  const [draft, setDraft] = useState(value);
+  const [syncedValue, setSyncedValue] = useState(value);
+  if (syncedValue !== value) {
+    setSyncedValue(value);
+    setDraft(value);
+  }
+  return (
+    <div
+      className="ml-auto flex items-center gap-1"
+      onBlur={(event) => {
+        if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+        const seconds = stopTurnDuration(draft);
+        if (seconds !== value) onCommit(seconds);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" && event.target instanceof HTMLInputElement) event.target.blur();
+      }}
+    >
+      <CompactAxisField
+        label={label}
+        short="s"
+        value={draft}
+        min={STOP_TURN_MIN_S}
+        max={STOP_TURN_MAX_S}
+        step={0.1}
+        inputWidth="fixed"
+        onChange={setDraft}
+      />
+    </div>
+  );
+}
+
 export function SequenceActionRow(props: {
   action: {
     id: string;
     kind: CameraActionKind;
     label: string;
+    durationS?: number;
     gimbalPitchDeg?: number;
     gimbalRollDeg?: number;
     gimbalYawDeg?: number;
@@ -178,6 +270,7 @@ export function SequenceActionRow(props: {
     position?: SequenceDropPosition,
   ) => void;
   onReorderWaypoint: (id: string, toIndex: number) => void;
+  onChangeDuration: (durationS: number) => void;
   onDeleteAction: (wpId: string, actionId: string) => void;
   onFocusWaypoint?: (wpId: string, actionId: string) => void;
   onPreviewGimbalAngles: (wpId: string, actionId: string, angles: GimbalAngles) => void;
@@ -193,6 +286,7 @@ export function SequenceActionRow(props: {
     onMoveAction,
     onReorderWaypoint,
     onDeleteAction,
+    onChangeDuration,
     onFocusWaypoint,
     onPreviewGimbalAngles,
     onCommitGimbalAngles,
@@ -200,6 +294,16 @@ export function SequenceActionRow(props: {
   const [dropPosition, setDropPosition] = useState<SequenceDropPosition | null>(null);
   const [dragging, setDragging] = useState(false);
   const [gimbalCollapsed, setGimbalCollapsed] = useState(true);
+
+  const startActionDrag = (event: DragEvent<HTMLElement>) => {
+    event.stopPropagation();
+    writeSequenceDragItem(event, { kind: "action", id: action.id, waypointId: wpId, routeId: sequenceId });
+    setDragging(true);
+  };
+  const endActionDrag = () => {
+    setDragging(false);
+    setDropPosition(null);
+  };
 
   const handleDrop = (event: DragEvent<HTMLLIElement>) => {
     event.preventDefault();
@@ -248,26 +352,28 @@ export function SequenceActionRow(props: {
           draggable
           aria-label={`Drag to reorder ${action.label} at waypoint ${wpSeq}`}
           data-testid={`ms-action-handle-${action.id}`}
-          onDragStart={(event) => {
-            event.stopPropagation();
-            writeSequenceDragItem(event, {
-              kind: "action",
-              id: action.id,
-              waypointId: wpId,
-              routeId: sequenceId,
-            });
-            setDragging(true);
-          }}
-          onDragEnd={() => {
-            setDragging(false);
-            setDropPosition(null);
-          }}
+          onDragStart={startActionDrag}
+          onDragEnd={endActionDrag}
         >
           <DotsSixVerticalIcon aria-hidden="true" />
         </Button>
       </SkyTooltip>
       <SequenceActionBadge kind={action.kind} />
-      <span className="flex-[1_1_auto] text-foreground font-medium">{action.label}</span>
+      <span
+        className="flex-[1_1_auto] text-foreground font-medium cursor-grab select-none"
+        draggable
+        onDragStart={startActionDrag}
+        onDragEnd={endActionDrag}
+      >
+        {action.label}
+      </span>
+      {action.kind === "stop-turn" ? (
+        <StopTurnTimeField
+          label={`Stop & Turn action time at waypoint ${wpSeq} (s)`}
+          value={stopTurnDuration(action.durationS)}
+          onCommit={onChangeDuration}
+        />
+      ) : null}
       {action.kind === "gimbal-angle" ? (
         <>
           <div className="ml-auto flex items-center gap-1">

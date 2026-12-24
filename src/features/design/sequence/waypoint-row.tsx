@@ -32,6 +32,7 @@ export function WaypointRow(props: {
   sequenceId: string;
   generated?: boolean;
   index: number;
+  previousWaypointId?: string;
   total: number;
   isLastSequenceRow: boolean;
   grabbed: boolean;
@@ -64,6 +65,7 @@ export function WaypointRow(props: {
     sequenceId,
     generated = false,
     index,
+    previousWaypointId,
     total,
     isLastSequenceRow,
     grabbed,
@@ -155,7 +157,7 @@ export function WaypointRow(props: {
         if (item.kind === "waypoint") {
           if (!generated) onReorderWaypoint(item.id, index + (position === "after" ? 1 : 0));
         } else if (item.kind === "action") {
-          onMoveAction(item.waypointId, item.id, wp.id);
+          onMoveAction(item.waypointId, item.id, position === "before" ? (previousWaypointId ?? wp.id) : wp.id);
         } else if (item.kind === "ai-workflow-start") {
           onMoveWorkflowStart?.(item.id, wp.id, position);
         } else {

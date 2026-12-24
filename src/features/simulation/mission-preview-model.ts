@@ -1,3 +1,5 @@
+import { waypointActionSchedule } from "@/domain/mission-action-time";
+import { curvePoint } from "./simulation-curve";
 /* mission-preview-model.ts — deterministic preview timing and geometry. */
 
 import {
@@ -57,22 +59,10 @@ export type PreviewBuild = {
 };
 
 const PHOTO_DWELL_SECONDS = 1.5;
-const ACTION_DWELL_SECONDS: Record<string, number> = {
-  photo: PHOTO_DWELL_SECONDS,
-  "lidar-scan": 2,
-  "video-start": 0,
-  "video-stop": 0,
-};
-
 function waypointSpeed(mission: StudioMission, waypoint: Waypoint): number {
   const route = mission.routes?.find((item) => item.id === waypoint.routeId);
   const speed = route?.targetSpeedMS ?? mission.targetSpeedMS;
   return Number.isFinite(speed) && speed > 0 ? speed : 2;
-}
-
-function actionDwell(actionKind: string, showPhotoScanDemo: boolean): number {
-  if (actionKind === "photo" && !showPhotoScanDemo) return 0;
-  return ACTION_DWELL_SECONDS[actionKind] ?? 0;
 }
 
 function toDroneColorToken(token: string): MissionDroneColorToken {
@@ -83,23 +73,14 @@ function legPointsFromPlan(plan: Pick<SimPlan, "legs">): { x: number; y: number;
   const points: { x: number; y: number; z: number }[] = [];
   for (const leg of plan.legs) {
     if (points.length === 0) points.push({ x: leg.ax, y: leg.ay, z: leg.az });
-    const prev = points[points.length - 1];
-    if (!prev || Math.hypot(leg.bx - prev.x, leg.by - prev.y, leg.bz - prev.z) > 1e-6) {
-      points.push({ x: leg.bx, y: leg.by, z: leg.bz });
+    const count = leg.curve ? 64 : 1;
+    for (let i = 1; i <= count; i++) {
+      const next = curvePoint(leg, i / count);
+      const prev = points[points.length - 1];
+      if (!prev || Math.hypot(next.x - prev.x, next.y - prev.y, next.z - prev.z) > 1e-6) points.push(next);
     }
   }
   return points;
-}
-
-function droneHeadingAt(plan: Pick<SimPlan, "legs">, seconds: number, fallbackYawDeg: number): number {
-  const clamped = Math.max(0, seconds);
-  const leg = plan.legs.find((candidate) => clamped >= candidate.t0 && clamped <= candidate.t1 + candidate.dwell);
-  if (leg) {
-    const dx = leg.bx - leg.ax;
-    const dy = leg.by - leg.ay;
-    if (Math.hypot(dx, dy) > 1e-3) return Math.atan2(dx, dy);
-  }
-  return (fallbackYawDeg * Math.PI) / 180;
 }
 
 export function previewDronePosesFromPlan(plan: SimPlan | null, seconds: number): PreviewDronePose[] {
@@ -114,7 +95,7 @@ export function previewDronePosesFromPlan(plan: SimPlan | null, seconds: number)
         droneName: dronePlan.droneName,
         colorToken: toDroneColorToken(dronePlan.colorToken),
         position: sample.pos,
-        heading: droneHeadingAt(dronePlan, t, sample.yawDeg),
+        heading: (sample.yawDeg * Math.PI) / 180,
       };
     });
   }
@@ -126,7 +107,7 @@ export function previewDronePosesFromPlan(plan: SimPlan | null, seconds: number)
       droneName: "Drone",
       colorToken: "blue",
       position: sample.pos,
-      heading: droneHeadingAt(plan, t, sample.yawDeg),
+      heading: (sample.yawDeg * Math.PI) / 180,
     },
   ];
 }
@@ -286,9 +267,10 @@ export function buildPreview(mission: StudioMission, showPhotoScanDemo: boolean)
 
     rows.push({ waypoint, time, label: `Waypoint ${waypoint.seq}` });
     events.push({ time, waypoint, label: `Waypoint ${waypoint.seq} reached` });
-    for (const action of waypoint.actions) {
+    const schedule = waypointActionSchedule(waypoint.actions, showPhotoScanDemo);
+    for (const [actionIndex, action] of waypoint.actions.entries()) {
       events.push({ time, waypoint, label: `${action.label} · Waypoint ${waypoint.seq}` });
-      time += actionDwell(action.kind, showPhotoScanDemo);
+      time += schedule.durations[actionIndex] ?? 0;
     }
   });
 
@@ -400,8 +382,7 @@ export function previewPositionAt(
       elapsed += travelDuration;
     }
 
-    for (const action of waypoint.actions) {
-      const dwell = actionDwell(action.kind, showPhotoScanDemo);
+    for (const dwell of waypointActionSchedule(waypoint.actions, showPhotoScanDemo).durations) {
       if (seconds < elapsed + dwell) return { x: waypoint.x, y: waypoint.y, z: waypoint.z };
       elapsed += dwell;
     }
@@ -463,8 +444,9 @@ export function previewPhotoCaptureAt(mission: StudioMission, seconds: number, e
         Math.hypot(waypoint.x - previous.x, waypoint.y - previous.y, waypoint.z - previous.z) /
         waypointSpeed(normalized, waypoint);
     }
-    for (const action of waypoint.actions) {
-      const dwell = actionDwell(action.kind, enabled);
+    const schedule = waypointActionSchedule(waypoint.actions, enabled);
+    for (const [actionIndex, action] of waypoint.actions.entries()) {
+      const dwell = schedule.durations[actionIndex] ?? 0;
       if (action.kind === "photo" && dwell > 0 && seconds >= elapsed && seconds < elapsed + dwell) return waypoint.id;
       elapsed += dwell;
     }

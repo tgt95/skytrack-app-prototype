@@ -1,3 +1,4 @@
+import { curveSample } from "./simulation-curve";
 /* simulation-sampling.ts — deterministic plan sampling and telemetry. */
 
 import type { EnuVec } from "@/domain/mission-model";
@@ -16,23 +17,27 @@ export function samplePlan(
   const primaryDronePlan = plan.dronePlans?.[0];
   if (primaryDronePlan) return samplePlan(primaryDronePlan, t);
   const clamped = Math.max(0, Math.min(t, plan.duration));
-  for (const leg of plan.legs) {
-    if (clamped <= leg.t1) {
+  for (const [index, leg] of plan.legs.entries()) {
+    if (clamped < leg.t1) {
       const span = leg.t1 - leg.t0;
       const k = span > 1e-9 ? (clamped - leg.t0) / span : 1;
-      const pos = {
-        x: leg.ax + (leg.bx - leg.ax) * k,
-        y: leg.ay + (leg.by - leg.ay) * k,
-        z: leg.az + (leg.bz - leg.az) * k,
-      };
-      const yawDeg = (Math.atan2(leg.bx - leg.ax, leg.by - leg.ay) * 180) / Math.PI;
+      const { pos, yawDeg } = curveSample(leg, k);
       const speedMS = span > 1e-9 ? leg.len / span : 0;
       return { pos, yawDeg, moving: true, targetSeq: leg.seq, speedMS };
     }
-    if (clamped <= leg.t1 + leg.dwell) {
+    if (leg.dwell > 0 && clamped < leg.t1 + leg.dwell) {
+      const previous = plan.legs.slice(0, index).findLast((candidate) => candidate.len > 1e-8 || candidate.dwell > 0);
+      const next = plan.legs.slice(index + 1).find((candidate) => candidate.len > 1e-8);
+      const arrivalYaw = curveSample(leg.len > 1e-8 ? leg : (previous ?? leg), 1).yawDeg;
+      const outgoing = next ? curveSample(next, 0).yawDeg : arrivalYaw;
+      // A second hold at a duplicate point begins after the preceding hold has
+      // already completed its turn. Do not snap back to the incoming heading.
+      const incoming = leg.len < 1e-8 && (previous?.dwell ?? 0) > 0 ? outgoing : arrivalYaw;
+      const turn = ((outgoing - incoming + 540) % 360) - 180;
+      const progress = leg.dwell > 0 ? (clamped - leg.t1) / leg.dwell : 1;
       return {
         pos: { x: leg.bx, y: leg.by, z: leg.bz },
-        yawDeg: (Math.atan2(leg.bx - leg.ax, leg.by - leg.ay) * 180) / Math.PI,
+        yawDeg: incoming + turn * progress,
         moving: false,
         targetSeq: leg.seq,
         speedMS: 0,

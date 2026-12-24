@@ -1,3 +1,4 @@
+import { stopTurnDuration } from "./mission-action-time";
 import {
   canonicalizeReconSettings,
   normalizeWindEnvironment,
@@ -104,6 +105,7 @@ const cameraActionKinds = new Set<CameraActionKind>([
   "video-stop",
   "lidar-scan",
   "gimbal-angle",
+  "stop-turn",
 ]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -124,6 +126,8 @@ function isAction(value: unknown): value is WaypointAction {
     typeof value.id === "string" &&
     typeof value.label === "string" &&
     cameraActionKinds.has(value.kind as CameraActionKind) &&
+    (value.durationS === undefined ||
+      (isFiniteNumber(value.durationS) && value.durationS >= 0.1 && value.durationS <= 3600)) &&
     (value.gimbalPitchDeg === undefined || isFiniteNumber(value.gimbalPitchDeg)) &&
     (value.gimbalRollDeg === undefined ||
       (isFiniteNumber(value.gimbalRollDeg) && value.gimbalRollDeg >= -45 && value.gimbalRollDeg <= 45)) &&
@@ -422,6 +426,15 @@ export function missionFromSnapshot(raw: string): StudioMission {
   if (isRecord(parsed) && parsed.mapSceneLayer !== undefined) {
     const normalized = normalizeMissionMapSceneLayer(parsed.mapSceneLayer);
     if (normalized) parsed.mapSceneLayer = normalized;
+  }
+  // Normalize optional action durations before validating legacy snapshots.
+  if (isRecord(parsed) && Array.isArray(parsed.waypoints)) {
+    for (const waypoint of parsed.waypoints) {
+      if (!isRecord(waypoint) || !Array.isArray(waypoint.actions)) continue;
+      for (const action of waypoint.actions) {
+        if (isRecord(action) && action.kind === "stop-turn") action.durationS = stopTurnDuration(action.durationS);
+      }
+    }
   }
   if (!isSnapshotMission(parsed)) {
     throw new TypeError("Saved mission data has an invalid shape.");

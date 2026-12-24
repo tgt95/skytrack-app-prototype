@@ -48,3 +48,15 @@ export function writeSequenceDragItem(event: DragEvent<HTMLElement>, item: Seque
   event.dataTransfer.setData(SEQUENCE_DRAG_MIME, JSON.stringify(item));
   event.dataTransfer.effectAllowed = "move";
 }
+
+/** Actions run after arrival. Dropping before a waypoint attaches to the
+ * previous waypoint in this rendered sequence, never another Route or Area. */
+export function actionDropWaypointId(
+  waypointIds: readonly string[],
+  targetWaypointId: string,
+  position: SequenceDropPosition,
+): string | null {
+  const index = waypointIds.indexOf(targetWaypointId);
+  if (index < 0) return null;
+  return waypointIds[Math.max(0, index - (position === "before" ? 1 : 0))] ?? null;
+}

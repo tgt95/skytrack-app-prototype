@@ -78,6 +78,8 @@ export interface SimLeg {
   len: number;
   t0: number;
   t1: number;
+  curveGroup?: string;
+  curve?: { start: EnuVec; end: EnuVec; distances: number[] };
   dwell: number;
   seq: number | null;
 }

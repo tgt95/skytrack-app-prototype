@@ -144,8 +144,9 @@ export function AIWorkflowStopRow({
       <span className={`${SEQUENCE_ROW_LEADING_SLOT_CLASS} inline-flex`}>
         <Badge
           className={SEQUENCE_ROW_LEADING_BADGE_CLASS}
-          count={<SparkleIcon aria-hidden="true" className="w-3.5 h-3.5" />}
-          variant="outline"
+          count={<SparkleIcon weight="regular" aria-hidden="true" className="w-3.5 h-3.5" />}
+          status="processing"
+          variant="subtle"
         />
       </span>
       <span className="flex-[1_1_auto] min-w-0 truncate font-medium text-foreground">{workflow.label}</span>
@@ -291,8 +292,9 @@ export function AIWorkflowCard({
               <Badge
                 className={SEQUENCE_ROW_LEADING_BADGE_CLASS}
                 aria-label="AI workflow"
-                count={<SparkleIcon aria-hidden="true" className="w-3.5 h-3.5" />}
-                variant="outline"
+                count={<SparkleIcon weight="regular" aria-hidden="true" className="w-3.5 h-3.5" />}
+                status="processing"
+                variant="subtle"
               />
             </span>
           </SkyTooltip>

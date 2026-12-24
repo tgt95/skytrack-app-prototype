@@ -95,7 +95,7 @@ export const DEFAULT_MISSION_ORIGIN: GeoOrigin = {
   lng: -117.1645,
 };
 
-export type CameraActionKind = "photo" | "video-start" | "video-stop" | "lidar-scan" | "gimbal-angle";
+export type CameraActionKind = "photo" | "video-start" | "video-stop" | "lidar-scan" | "gimbal-angle" | "stop-turn";
 
 export interface ReconFlightSettings {
   enabled: boolean;
@@ -136,6 +136,8 @@ export interface WaypointAction {
   id: string;
   kind: CameraActionKind;
   label: string;
+  /** Stationary hold before following actions, in seconds. */
+  durationS?: number;
   /** Legacy per-action pitch, retained when hydrating older snapshots. */
   gimbalPitchDeg?: number;
   gimbalRollDeg?: number;
@@ -506,6 +508,8 @@ export function actionLabel(kind: CameraActionKind): string {
       return "LiDAR scan";
     case "gimbal-angle":
       return "Gimbal angle";
+    case "stop-turn":
+      return "Stop & Turn";
   }
 }
 

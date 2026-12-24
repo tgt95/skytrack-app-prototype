@@ -12,7 +12,7 @@ import { ActionInsertAffordance, SequenceActionRow } from "./sequence-action-con
 import { WaypointRow } from "./waypoint-row";
 import { createAIWorkflowAt } from "./ai-workflow-utils";
 import { shouldSelectGimbalWaypoint, withGimbalAngles } from "./gimbal-action-preview";
-import { SEQUENCE_LIST_ITEM_CLASS, type SequenceDropPosition } from "./sequence-drag";
+import { actionDropWaypointId, SEQUENCE_LIST_ITEM_CLASS, type SequenceDropPosition } from "./sequence-drag";
 import { TransferRow } from "./sequence-transfer";
 
 type Waypoint = StudioMission["waypoints"][number];
@@ -239,6 +239,13 @@ export function RouteWaypointList({
             <WaypointRow
               wp={waypoint}
               sequenceId={sequenceId}
+              previousWaypointId={
+                actionDropWaypointId(
+                  routeWaypoints.map((item) => item.id),
+                  waypoint.id,
+                  "before",
+                ) ?? undefined
+              }
               generated={generatedWaypoints}
               index={index}
               total={orderedWaypoints.length}
@@ -282,6 +289,24 @@ export function RouteWaypointList({
                   onMoveAction={onMoveAction}
                   onReorderWaypoint={onReorderWaypoint}
                   onDeleteAction={onDeleteAction}
+                  onChangeDuration={(durationS) =>
+                    onUpdateMission(
+                      {
+                        ...mission,
+                        waypoints: mission.waypoints.map((item) =>
+                          item.id === waypoint.id
+                            ? {
+                                ...item,
+                                actions: item.actions.map((entry) =>
+                                  entry.id === action.id ? { ...entry, durationS } : entry,
+                                ),
+                              }
+                            : item,
+                        ),
+                      },
+                      "Stop & Turn action time updated.",
+                    )
+                  }
                   onFocusWaypoint={(waypointId, actionId) => {
                     if (shouldSelectGimbalWaypoint(mission, selected, waypointId, actionId)) {
                       onSelect({ kind: "waypoint", id: waypointId });

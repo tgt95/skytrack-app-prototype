@@ -1,3 +1,4 @@
+import { stopTurnDuration } from "./mission-action-time";
 import {
   DEFAULT_AREA_RECON_FLIGHT_SETTINGS,
   DEFAULT_RECON_FLIGHT_SETTINGS,
@@ -33,6 +34,7 @@ const ACTION_ALIASES: Record<string, CameraActionKind> = {
   "video-stop": "video-stop",
   "lidar-scan": "lidar-scan",
   "gimbal-angle": "gimbal-angle",
+  "stop-turn": "stop-turn",
   video_start: "video-start",
   video_stop: "video-stop",
   lidar: "lidar-scan",
@@ -120,6 +122,9 @@ export function missionToCode(mission: StudioMission): string {
       y: Math.round(w.y * 100) / 100,
       z: Math.round(w.z * 100) / 100,
       actions: w.actions.map((a) => a.kind),
+      ...(w.actions.some((a) => a.kind === "stop-turn")
+        ? { actionDurationS: w.actions.map((a) => (a.kind === "stop-turn" ? stopTurnDuration(a.durationS) : null)) }
+        : {}),
       ...(w.actions.some((a) => a.kind !== "gimbal-angle" && typeof a.gimbalPitchDeg === "number")
         ? {
             actionCameraPitchDeg: w.actions.map((a) =>
@@ -383,6 +388,7 @@ export function missionFromCode(
         id: uid("act"),
         kind,
         label: actionLabel(kind),
+        ...(kind === "stop-turn" ? { durationS: stopTurnDuration(w.actionDurationS?.[actions.length]) } : {}),
         ...(kind === "gimbal-angle"
           ? {
               gimbalRollDeg:

@@ -359,6 +359,7 @@ export function useMissionWaypointCommands({
               id: uid("act"),
               kind,
               label: actionLabel(kind),
+              ...(kind === "stop-turn" ? { durationS: 2 } : {}),
               ...(kind === "gimbal-angle" ? { gimbalRollDeg: 0, gimbalPitchDeg: 0, gimbalYawDeg: 0 } : {}),
             });
             return { ...w, actions };
