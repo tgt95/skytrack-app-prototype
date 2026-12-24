@@ -232,14 +232,17 @@ function StopTurnTimeField({
         if (event.key === "Enter" && event.target instanceof HTMLInputElement) event.target.blur();
       }}
     >
+      <span className="shrink-0 text-xs text-muted-foreground">Duration</span>
       <CompactAxisField
         label={label}
-        short="s"
+        short=""
+        suffix="s"
         value={draft}
         min={STOP_TURN_MIN_S}
         max={STOP_TURN_MAX_S}
         step={0.1}
         inputWidth="fixed"
+        inputClassName="h-5 rounded-(--radius) border border-border bg-background px-2 focus-visible:px-2"
         onChange={setDraft}
       />
     </div>

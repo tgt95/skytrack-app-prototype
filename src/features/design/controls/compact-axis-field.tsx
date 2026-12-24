@@ -8,6 +8,7 @@ import { NumberField, NumberFieldInput } from "skytrack-ui/number-field";
 export function CompactAxisField({
   label,
   short,
+  suffix,
   value,
   min,
   max,
@@ -15,11 +16,13 @@ export function CompactAxisField({
   inputSize = "xs",
   inputWidth = "flex",
   className,
+  inputClassName,
   disabled = false,
   onChange,
 }: {
   label: string;
   short: string;
+  suffix?: string;
   value: number;
   min: number;
   max: number;
@@ -27,6 +30,7 @@ export function CompactAxisField({
   inputSize?: "compact" | "xs";
   inputWidth?: "flex" | "fixed";
   className?: string;
+  inputClassName?: string;
   disabled?: boolean;
   onChange: (v: number) => void;
 }) {
@@ -44,12 +48,14 @@ export function CompactAxisField({
   };
   return (
     <label className={["ms-axis-compact flex items-baseline gap-1 min-w-0", className].filter(Boolean).join(" ")}>
-      <span
-        className="ms-axis grow-0 shrink-0 basis-3 whitespace-nowrap text-[0.6875rem] tracking-wider text-muted-foreground/75 flex-[0_0_auto]"
-        aria-hidden="true"
-      >
-        {short}
-      </span>
+      {short ? (
+        <span
+          className="ms-axis grow-0 shrink-0 basis-3 whitespace-nowrap text-[0.6875rem] tracking-wider text-muted-foreground/75 flex-[0_0_auto]"
+          aria-hidden="true"
+        >
+          {short}
+        </span>
+      ) : null}
       <NumberField
         disabled={disabled}
         value={value}
@@ -67,7 +73,7 @@ export function CompactAxisField({
       >
         <NumberFieldInput
           disabled={disabled}
-          className="w-full min-w-0 px-0 border-0 not-[focus-visible]:bg-transparent focus-visible:px-2 transition-all"
+          className={`w-full min-w-0 px-0 border-0 not-[focus-visible]:bg-transparent focus-visible:px-2 transition-all ${inputClassName ?? ""}`}
           size={inputSize}
           aria-label={label}
           value={display}
@@ -85,6 +91,11 @@ export function CompactAxisField({
           }}
         />
       </NumberField>
+      {suffix ? (
+        <span className="shrink-0 text-xs text-muted-foreground" aria-hidden="true">
+          {suffix}
+        </span>
+      ) : null}
     </label>
   );
 }
