@@ -20,6 +20,20 @@ import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-
 
 type CesiumNS = typeof import("cesium");
 type MutableRef<T> = { current: T };
+type WorldTerrainTriangle = readonly [Cartesian3, Cartesian3, Cartesian3];
+type TerrainTriangleSpatialIndex = {
+  minLng: number;
+  maxLng: number;
+  minLat: number;
+  maxLat: number;
+  columns: number;
+  rows: number;
+  cells: WorldTerrainTriangle[][];
+  hitHeightMemo: Map<string, number>;
+  groundHeightMemo: Map<string, { mission: StudioMission; height: number }>;
+};
+
+const terrainIndexes = new WeakMap<WorldTerrainTriangle[], TerrainTriangleSpatialIndex>();
 
 export interface SurfacePickDeps {
   viewer: Viewer;
@@ -43,6 +57,72 @@ export interface SurfacePick {
 
 export function createSurfacePick(deps: SurfacePickDeps): SurfacePick {
   const { viewer, Cesium, missionRef, drawAltRef, worldTerrainTrianglesRef, canvasPositionFromClient } = deps;
+  const normalScratch = new Cesium.Cartesian3();
+  const originScratch = new Cesium.Cartesian3();
+  const directionScratch = new Cesium.Cartesian3();
+  const hitScratch = new Cesium.Cartesian3();
+
+  const terrainIndexFor = (triangles: WorldTerrainTriangle[]): TerrainTriangleSpatialIndex => {
+    const cached = terrainIndexes.get(triangles);
+    if (cached) return cached;
+    const boxes = triangles.map((triangle) => {
+      const corners = triangle.map((point) => Cesium.Cartographic.fromCartesian(point)).filter((value) => value);
+      if (corners.length !== 3 || corners.some((corner) => !Number.isFinite(corner.longitude + corner.latitude)))
+        return null;
+      return {
+        triangle,
+        minLng: Math.min(...corners.map((corner) => corner.longitude)),
+        maxLng: Math.max(...corners.map((corner) => corner.longitude)),
+        minLat: Math.min(...corners.map((corner) => corner.latitude)),
+        maxLat: Math.max(...corners.map((corner) => corner.latitude)),
+      };
+    });
+    const valid = boxes.filter((box): box is NonNullable<typeof box> => box !== null);
+    let minLng = Number.POSITIVE_INFINITY;
+    let maxLng = Number.NEGATIVE_INFINITY;
+    let minLat = Number.POSITIVE_INFINITY;
+    let maxLat = Number.NEGATIVE_INFINITY;
+    for (const box of valid) {
+      minLng = Math.min(minLng, box.minLng);
+      maxLng = Math.max(maxLng, box.maxLng);
+      minLat = Math.min(minLat, box.minLat);
+      maxLat = Math.max(maxLat, box.maxLat);
+    }
+    if (!valid.length) [minLng, maxLng, minLat, maxLat] = [0, 0, 0, 0];
+    const columns = 32;
+    const rows = 32;
+    const cells = Array.from({ length: columns * rows }, () => [] as WorldTerrainTriangle[]);
+    const cellRange = (min: number, max: number, extentMin: number, extentMax: number, count: number) => {
+      const span = extentMax - extentMin;
+      if (span <= 0) return [0, count - 1];
+      return [
+        Math.max(0, Math.min(count - 1, Math.floor(((min - extentMin) / span) * count))),
+        Math.max(0, Math.min(count - 1, Math.floor(((max - extentMin) / span) * count))),
+      ];
+    };
+    for (const box of valid) {
+      const xRange = cellRange(box.minLng, box.maxLng, minLng, maxLng, columns);
+      const yRange = cellRange(box.minLat, box.maxLat, minLat, maxLat, rows);
+      const x0 = xRange[0] ?? 0;
+      const x1 = xRange[1] ?? columns - 1;
+      const y0 = yRange[0] ?? 0;
+      const y1 = yRange[1] ?? rows - 1;
+      for (let y = y0; y <= y1; y += 1) for (let x = x0; x <= x1; x += 1) cells[y * columns + x]?.push(box.triangle);
+    }
+    const index = {
+      minLng,
+      maxLng,
+      minLat,
+      maxLat,
+      columns,
+      rows,
+      cells,
+      hitHeightMemo: new Map<string, number>(),
+      groundHeightMemo: new Map<string, { mission: StudioMission; height: number }>(),
+    };
+    terrainIndexes.set(triangles, index);
+    return index;
+  };
 
   const pickWorldTerrainSurface = (position: Cartesian2): Cartesian3 | undefined => {
     if (worldTerrainTrianglesRef.current.length === 0) return undefined;
@@ -185,6 +265,12 @@ export function createSurfacePick(deps: SurfacePickDeps): SurfacePick {
       lng: (cartographic.longitude * 180) / Math.PI,
       lat: (cartographic.latitude * 180) / Math.PI,
     };
+    const triangles = worldTerrainTrianglesRef.current;
+    const index = terrainIndexFor(triangles);
+    const key = `${Math.round(geo.lng * 1e6)}:${Math.round(geo.lat * 1e6)}`;
+    const mission = missionRef.current;
+    const cachedGround = index.groundHeightMemo.get(key);
+    if (cachedGround?.mission === mission) return cachedGround.height;
     const enu = lngLatToEnu(geo.lng, geo.lat, missionOrigin(missionRef.current));
     let groundHeight = missionGroundElevation(
       viewer,
@@ -195,20 +281,52 @@ export function createSurfacePick(deps: SurfacePickDeps): SurfacePick {
     );
     // Local terrain fixtures are mesh overlays rather than Cesium
     // terrain tiles, so include their radial surface intersection.
-    const normal = Cesium.Ellipsoid.WGS84.geodeticSurfaceNormal(point, new Cesium.Cartesian3());
-    const origin = Cesium.Cartesian3.add(
-      point,
-      Cesium.Cartesian3.multiplyByScalar(normal, 10000, new Cesium.Cartesian3()),
-      new Cesium.Cartesian3(),
-    );
-    const ray = { origin, direction: Cesium.Cartesian3.negate(normal, new Cesium.Cartesian3()) };
-    for (const triangle of worldTerrainTrianglesRef.current) {
-      const hit = Cesium.IntersectionTests.rayTriangle(ray, triangle[0], triangle[1], triangle[2], false);
-      if (!hit) continue;
-      const hitHeight = Cesium.Cartographic.fromCartesian(hit).height;
-      if (Number.isFinite(hitHeight)) groundHeight = Math.max(groundHeight, hitHeight);
+    if (triangles.length) {
+      const lng = cartographic.longitude;
+      const lat = cartographic.latitude;
+      if (lng >= index.minLng && lng <= index.maxLng && lat >= index.minLat && lat <= index.maxLat) {
+        const x =
+          index.maxLng === index.minLng
+            ? 0
+            : Math.min(
+                index.columns - 1,
+                Math.floor(((lng - index.minLng) / (index.maxLng - index.minLng)) * index.columns),
+              );
+        const y =
+          index.maxLat === index.minLat
+            ? 0
+            : Math.min(index.rows - 1, Math.floor(((lat - index.minLat) / (index.maxLat - index.minLat)) * index.rows));
+        let hitHeight = index.hitHeightMemo.get(key);
+        if (hitHeight === undefined) {
+          const normal = Cesium.Ellipsoid.WGS84.geodeticSurfaceNormal(point, normalScratch);
+          Cesium.Cartesian3.multiplyByScalar(normal, 10000, directionScratch);
+          Cesium.Cartesian3.add(point, directionScratch, originScratch);
+          Cesium.Cartesian3.negate(normal, directionScratch);
+          const ray = { origin: originScratch, direction: directionScratch };
+          hitHeight = Number.NEGATIVE_INFINITY;
+          for (const triangle of index.cells[y * index.columns + x] ?? []) {
+            const hit = Cesium.IntersectionTests.rayTriangle(
+              ray,
+              triangle[0],
+              triangle[1],
+              triangle[2],
+              false,
+              hitScratch,
+            );
+            if (!hit) continue;
+            const hitCartographic = Cesium.Cartographic.fromCartesian(hit);
+            if (Number.isFinite(hitCartographic.height)) hitHeight = Math.max(hitHeight, hitCartographic.height);
+          }
+          if (index.hitHeightMemo.size >= 256) index.hitHeightMemo.clear();
+          index.hitHeightMemo.set(key, hitHeight);
+        }
+        if (Number.isFinite(hitHeight)) groundHeight = Math.max(groundHeight, hitHeight);
+      }
     }
-    return Number.isFinite(groundHeight) ? groundHeight : 0;
+    const result = Number.isFinite(groundHeight) ? groundHeight : 0;
+    if (index.groundHeightMemo.size >= 256) index.groundHeightMemo.clear();
+    index.groundHeightMemo.set(key, { mission, height: result });
+    return result;
   };
 
   /* Metres per screen pixel uses the current camera height and canvas height,
@@ -277,15 +395,21 @@ export function closestSegmentToRay(
   thresholdMeters: number,
 ): number | null {
   const o = ray.origin;
-  const u = Cesium.Cartesian3.normalize(ray.direction, new Cesium.Cartesian3());
+  const u = new Cesium.Cartesian3();
+  const v = new Cesium.Cartesian3();
+  const w0 = new Cesium.Cartesian3();
+  const pRay = new Cesium.Cartesian3();
+  const pSeg = new Cesium.Cartesian3();
+  const scaled = new Cesium.Cartesian3();
+  Cesium.Cartesian3.normalize(ray.direction, u);
   let best = thresholdMeters;
   let closest: number | null = null;
   for (let j = 1; j < count; j += 1) {
     const A = endpoint(j - 1);
     const B = endpoint(j);
     if (!A || !B) continue;
-    const v = Cesium.Cartesian3.subtract(B, A, new Cesium.Cartesian3());
-    const w0 = Cesium.Cartesian3.subtract(o, A, new Cesium.Cartesian3());
+    Cesium.Cartesian3.subtract(B, A, v);
+    Cesium.Cartesian3.subtract(o, A, w0);
     const a11 = Cesium.Cartesian3.dot(u, u);
     const a12 = -Cesium.Cartesian3.dot(u, v);
     const a22 = Cesium.Cartesian3.dot(v, v);
@@ -303,16 +427,10 @@ export function closestSegmentToRay(
       t = 1;
       s = Math.max(0, (b1 - a12) / a11);
     }
-    const pRay = Cesium.Cartesian3.add(
-      o,
-      Cesium.Cartesian3.multiplyByScalar(u, s, new Cesium.Cartesian3()),
-      new Cesium.Cartesian3(),
-    );
-    const pSeg = Cesium.Cartesian3.add(
-      A,
-      Cesium.Cartesian3.multiplyByScalar(v, t, new Cesium.Cartesian3()),
-      new Cesium.Cartesian3(),
-    );
+    Cesium.Cartesian3.multiplyByScalar(u, s, scaled);
+    Cesium.Cartesian3.add(o, scaled, pRay);
+    Cesium.Cartesian3.multiplyByScalar(v, t, scaled);
+    Cesium.Cartesian3.add(A, scaled, pSeg);
     const d = Cesium.Cartesian3.distance(pRay, pSeg);
     if (d < best) {
       best = d;

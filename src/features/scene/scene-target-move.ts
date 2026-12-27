@@ -4,7 +4,7 @@ import type { MissionMoveTarget } from "@/domain/mission-move";
 import type { SceneTargetMoveBridge } from "./mission-scene-types";
 import { enuToLngLat } from "./mission-scene-helpers";
 import { missionRenderedHeight } from "./mission-ground-elevation";
-import { clearMoveTargetGroundGuides, syncMoveTargetGroundGuides } from "./scene-move-guides";
+import { clearMoveTargetGroundGuides } from "./scene-move-guides";
 
 type CesiumNS = typeof import("cesium");
 type EnuPoint = { x: number; y: number };
@@ -263,7 +263,6 @@ export function installTargetMoveCanvasController(
       )
     )
       return;
-    if (viewer.entities) syncMoveTargetGroundGuides(viewer, context.Cesium, context.mission, context.bridge.target);
     const drag = createTargetMoveDragController(context.bridge, pickPlaneEnu);
     if (!drag.startDrag(0, event.clientX, event.clientY)) return;
     active = { pointerId: event.pointerId, drag };
@@ -279,9 +278,6 @@ export function installTargetMoveCanvasController(
   const onMove = (event: PointerEvent) => {
     if (active?.pointerId === event.pointerId) {
       active.drag.moveDrag(event.clientX, event.clientY);
-      const context = getHitContext();
-      if (context && viewer.entities)
-        syncMoveTargetGroundGuides(viewer, context.Cesium, context.mission, context.bridge.target);
       return;
     }
     if (event.buttons === 0) {

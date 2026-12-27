@@ -90,9 +90,17 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
     }
   >();
   const fleetDroneMarkerImages = new Map<string, string>();
+  const needsContinuousFrames = () =>
+    simActiveRef.current ||
+    simulationRunningRef.current ||
+    getDroneModelState() === "loading" ||
+    [...fleetDroneModels.values()].some((entry) => entry.state === "loading") ||
+    settleRef.current > 0;
+  const scheduleTick = () => (raf ? undefined : (raf = requestAnimationFrame(tick)));
   const tick = () => {
-    raf = requestAnimationFrame(tick);
+    raf = 0;
     if (viewer.isDestroyed()) return;
+    if (needsContinuousFrames()) scheduleTick();
     droneModel = getDroneModel();
     droneModelState = getDroneModelState();
     if (droneModel !== lastDroneModel) {
@@ -174,6 +182,7 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
             entry.state = nextState;
           },
         });
+        scheduleTick();
         droneModelEntry = entry;
       }
       const modelVisible = droneModelEntry.state === "ready";
@@ -263,9 +272,7 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
     }
     const activeCaptureId = previewCaptureRef.current;
     const activeMission = missionRef.current;
-    /* The preview layer owns the capture-scan overlay: it removes and
-         re-renders its own entities when the captured waypoint or the
-         mission geometry changed. No other layer touches them. */
+    /* The preview layer owns the capture-scan overlay and its mission geometry updates. */
     if (activeCaptureId !== renderedPreviewCaptureRef.current || activeMission !== renderedPreviewMissionRef.current) {
       removeSceneEntitiesInLayer(viewer.entities, "preview");
       if (activeCaptureId) {
@@ -476,9 +483,12 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
     lastDroneModelState = droneModelState;
     viewer.scene.requestRender();
   };
-  raf = requestAnimationFrame(tick);
+  const wakeOnRender = () => scheduleTick();
+  viewer.scene.preUpdate.addEventListener(wakeOnRender);
+  scheduleTick();
   return () => {
     if (raf) cancelAnimationFrame(raf);
+    viewer.scene.preUpdate.removeEventListener(wakeOnRender);
     fleetMarkerIds.forEach((markerId) => viewer.entities.removeById(markerId));
     fleetMarkerIds.clear();
     fleetDroneModels.forEach((entry) => entry.model?.destroy());

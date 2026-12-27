@@ -155,7 +155,7 @@ export function MissionWorkbench({
   });
   const onPlacedAvoidHeightChange = usePlacedAvoidHeight({ mission, resolver: exclusion.resolver, commands, ui });
   const { gate } = simulation;
-  const { onSelectWorld, onSelectWorldType } = commands;
+  const { onSelectWorld, onSelectWorldType, onApplyWorldSelection } = commands;
   const { saveLocal, openEdit, saveEdit } = actions;
   const { backToLibrary, openCrumbProject, gotoAppTab, gotoStage, onSelectEvent } = handlers;
   const noLandingPick = tool === "noLanding";
@@ -352,6 +352,7 @@ export function MissionWorkbench({
       </ReportViewTabsShell>
       <StudioDialogs
         mission={mission}
+        simActive={simulation.sim.status === "running" || simulation.sim.status === "paused"}
         restoreDialogFocus={dialogFocus.restoreFocus}
         worldOptions={missionWorldOptions}
         droneProfiles={availableDrones}
@@ -363,6 +364,7 @@ export function MissionWorkbench({
         onShortcutsOpenChange={setShortcutsOpen}
         onSelectWorld={stableSelectWorld}
         onSelectWorldType={stableSelectWorldType}
+        onApplyWorldSelection={onApplyWorldSelection}
         onImportWorld={worldGlb.onImportWorld}
         onSaveEdit={stableSaveEdit}
       />

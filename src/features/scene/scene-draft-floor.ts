@@ -1,11 +1,18 @@
 import type { Viewer } from "cesium";
 import type { StudioMission } from "@/domain/mission-model";
+import { markDraftEntitiesActive, type DraftSyncContext } from "./scene-draft-entities";
 import { enuToLngLat, type SceneToken } from "./mission-scene-helpers";
 import { WORLD_TERRAIN_FIXTURES } from "./world-terrain-fixtures";
 
 type CesiumNS = typeof import("cesium");
 type Point2 = { x: number; y: number };
 type EntityOptions = Parameters<Viewer["entities"]["add"]>[0];
+
+const draftFloorCache = new WeakMap<Viewer, { key: string; staticIds: string[] }>();
+
+export function clearDraftFloorCache(viewer: Viewer): void {
+  draftFloorCache.delete(viewer);
+}
 
 export type DraftFloorBounds = {
   minX: number;
@@ -138,42 +145,72 @@ export function syncDraftFloor(options: {
   renderedHeight: (point: { x: number; y: number; z: number }) => number;
   color: (token: SceneToken, alpha: number) => import("cesium").Color;
   sync: (entity: EntityOptions) => void;
+  entitySync: DraftSyncContext;
 }) {
-  const { Cesium, mission, cursor, floorPoints, rulerAlt, origin, renderedHeight, color, sync } = options;
+  const { viewer, Cesium, mission, cursor, floorPoints, rulerAlt, origin, renderedHeight, color, sync, entitySync } =
+    options;
   const bounds = staticDraftFloorBounds(mission, options.worldBoundsXY);
   const height = rulerAlt;
+  const planeColorKey = color("--primary", 0.04).toCssColorString();
+  const key = JSON.stringify([
+    origin.lng,
+    origin.lat,
+    rulerAlt,
+    bounds.minX,
+    bounds.maxX,
+    bounds.minY,
+    bounds.maxY,
+    bounds.spacing,
+    planeColorKey,
+  ]);
+  const cached = draftFloorCache.get(viewer);
+  if (cached?.key === key && cached.staticIds.length > 0) {
+    const firstId = cached.staticIds[0];
+    const lastId = cached.staticIds[cached.staticIds.length - 1];
+    if (firstId && lastId && viewer.entities.getById(firstId) && viewer.entities.getById(lastId)) {
+      markDraftEntitiesActive(entitySync, cached.staticIds);
+    } else {
+      clearDraftFloorCache(viewer);
+    }
+  }
+  const floorCacheHit = draftFloorCache.get(viewer)?.key === key;
   const geoPosition = (point: Point2, z = height) => {
     const geo = enuToLngLat(point.x, point.y, origin);
     return Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, renderedHeight({ ...point, z }));
   };
-  const corners = [
-    { x: bounds.minX, y: bounds.minY },
-    { x: bounds.maxX, y: bounds.minY },
-    { x: bounds.maxX, y: bounds.maxY },
-    { x: bounds.minX, y: bounds.maxY },
-  ];
-  sync({
-    id: "ms-draw-plane",
-    name: "Drawing plane",
-    polygon: {
-      hierarchy: corners.map((point) => geoPosition(point)),
-      perPositionHeight: true,
-      material: color("--primary", 0.04),
-      outline: true,
-      outlineColor: color("--primary", 0.45),
-      outlineWidth: 1,
-    },
-  });
-  for (const segment of draftFloorGridSegments(bounds)) {
+  if (!floorCacheHit) {
+    const corners = [
+      { x: bounds.minX, y: bounds.minY },
+      { x: bounds.maxX, y: bounds.minY },
+      { x: bounds.maxX, y: bounds.maxY },
+      { x: bounds.minX, y: bounds.maxY },
+    ];
+    const staticIds = ["ms-draw-plane"];
     sync({
-      id: segment.id,
-      polyline: {
-        positions: [geoPosition(segment.from), geoPosition(segment.to)],
-        width: 1,
-        material: color("--primary", 0.25),
-        arcType: Cesium.ArcType.NONE,
+      id: "ms-draw-plane",
+      name: "Drawing plane",
+      polygon: {
+        hierarchy: corners.map((point) => geoPosition(point)),
+        perPositionHeight: true,
+        material: color("--primary", 0.04),
+        outline: true,
+        outlineColor: color("--primary", 0.45),
+        outlineWidth: 1,
       },
     });
+    for (const segment of draftFloorGridSegments(bounds)) {
+      staticIds.push(segment.id);
+      sync({
+        id: segment.id,
+        polyline: {
+          positions: [geoPosition(segment.from), geoPosition(segment.to)],
+          width: 1,
+          material: color("--primary", 0.25),
+          arcType: Cesium.ArcType.NONE,
+        },
+      });
+    }
+    draftFloorCache.set(viewer, { key, staticIds });
   }
   floorPoints?.forEach((point, index) => {
     sync({
@@ -181,7 +218,11 @@ export function syncDraftFloor(options: {
       polyline: {
         positions: [geoPosition(point, height), geoPosition(point, 0)],
         width: 1,
-        material: color("--primary", 0.45),
+        material: color("--primary", 0.65),
+        depthFailMaterial: new Cesium.PolylineDashMaterialProperty({
+          color: color("--primary", 0.25),
+          dashLength: 10,
+        }),
         arcType: Cesium.ArcType.NONE,
       },
     });
@@ -194,7 +235,7 @@ export function syncDraftFloor(options: {
       positions: [geoPosition(cursor, height), geoPosition(cursor, 0)],
       width: 1.5,
       material: color("--primary", 0.65),
-      depthFailMaterial: new Cesium.PolylineDashMaterialProperty({ color: color("--primary", 0.65) }),
+      depthFailMaterial: new Cesium.PolylineDashMaterialProperty({ color: color("--primary", 0.25), dashLength: 10 }),
       arcType: Cesium.ArcType.NONE,
     },
   });

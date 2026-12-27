@@ -33,6 +33,10 @@ export default function AddressSearchControls({
     closeAddressSearch,
     searchAddress,
     selectAddressSuggestion,
+    pendingAddressJump,
+    pendingAddressImpact,
+    confirmAddressJump,
+    cancelAddressJump,
   } = controller;
 
   return (
@@ -228,6 +232,41 @@ export default function AddressSearchControls({
       ) : null}
       {addressSearchOpen && !addressSuggestionsOpen ? (
         <div className="ms-address-search-pop absolute right-0 bottom-[calc(100%+0.375rem)] z-7 flex flex-col items-end gap-1 w-[min(19.375rem,100%)] max-w-full pointer-events-auto">
+          {pendingAddressJump ? (
+            <section
+              className="flex w-full flex-col gap-2 rounded-(--radius) border border-border bg-card p-2.5 text-left shadow-sm"
+              role="group"
+              aria-label="Confirm site move"
+              data-testid="ms-address-confirmation"
+            >
+              <p className="m-0 text-sm">
+                Move site to {pendingAddressJump.name}? {pendingAddressImpact.total} mission items exist.
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  className="rounded border border-border px-2 py-1 text-xs"
+                  onClick={() => confirmAddressJump(false)}
+                >
+                  Keep geometry &amp; move
+                </button>
+                <button
+                  type="button"
+                  className="rounded border border-border px-2 py-1 text-xs"
+                  onClick={() => confirmAddressJump(true)}
+                >
+                  Clear geometry &amp; move
+                </button>
+                <button
+                  type="button"
+                  className="rounded border border-border px-2 py-1 text-xs"
+                  onClick={cancelAddressJump}
+                >
+                  Cancel
+                </button>
+              </div>
+            </section>
+          ) : null}
           {addressSearchStatus ? (
             <span
               className=" max-w-[min(19.375rem,100%)] py-0.75 px-1.75 border border-border rounded-(--radius) bg-card text-muted-foreground text-[0.6875rem] leading-[1.35] text-right [box-shadow:0_0.0625rem_0.25rem_color-mix(in_srgb,var(--foreground)_12%,transparent)] in-[.ms-address-search-pop]:max-w-full"

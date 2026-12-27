@@ -65,7 +65,12 @@ export interface HoverFlowDeps {
   avoidHeightDrag: Pick<AvoidHeightDrag, "isActive" | "preview">;
 }
 
-export function createHoverFlow(deps: HoverFlowDeps): (movement: { endPosition: Cartesian2 }) => void {
+export interface HoverFlow {
+  (movement: { endPosition: Cartesian2 }): void;
+  cancel(): void;
+}
+
+export function createHoverFlow(deps: HoverFlowDeps): HoverFlow {
   const { viewer, Cesium, state, canvasPosition, surface, hoverGuide, pointDrag, avoidHeightDrag } = deps;
   const {
     missionRef,
@@ -83,7 +88,9 @@ export function createHoverFlow(deps: HoverFlowDeps): (movement: { endPosition: 
     frustumGeomRef,
   } = state;
 
-  return (movement) => {
+  let frame: number | null = null;
+  let latestMovement: { endPosition: Cartesian2 } | null = null;
+  const runHover = (movement: { endPosition: Cartesian2 }) => {
     if (viewer.isDestroyed()) return;
     if (viewer.canvas?.dataset?.msTargetMove === "1") return;
     const endPosition = canvasPosition(movement.endPosition);
@@ -141,12 +148,16 @@ export function createHoverFlow(deps: HoverFlowDeps): (movement: { endPosition: 
         }
       }
     }
-    for (const zone of missionRef.current.avoids) {
-      const visible =
-        zone.id === hoveredId || (selectionRef.current?.kind === "avoid" && selectionRef.current.id === zone.id);
-      for (const suffix of ["height", "base", "z"]) {
-        const entity = viewer.entities.getById(`ms-avoid-${suffix}-${zone.id}`);
-        if (entity) entity.show = visible;
+    const selection = selectionRef.current;
+    const avoidVisibilityKey = `${hoveredId ?? ""}:${selection?.kind === "avoid" ? selection.id : ""}`;
+    if (avoidVisibilityKey !== visibleAvoidKey) {
+      visibleAvoidKey = avoidVisibilityKey;
+      for (const zone of missionRef.current.avoids) {
+        const visible = zone.id === hoveredId || (selection?.kind === "avoid" && selection.id === zone.id);
+        for (const suffix of ["height", "base", "z"]) {
+          const entity = viewer.entities.getById(`ms-avoid-${suffix}-${zone.id}`);
+          if (entity && entity.show !== visible) entity.show = visible;
+        }
       }
     }
     /* Capture-frustum hover emphasis (Planner setCaptureFrustumEmphasis
@@ -301,7 +312,8 @@ export function createHoverFlow(deps: HoverFlowDeps): (movement: { endPosition: 
         }
       }
     }
-    if (hoveredWaypointId) hoverGuide.updateWaypointGroundGuide(hoveredWaypointId);
+    if (hoveredWaypointId && hoveredWaypointId !== hoveredWaypointRef.current)
+      hoverGuide.updateWaypointGroundGuide(hoveredWaypointId);
     else if (hoveredPendingPoint) {
       const pendingIndex =
         (picked ?? []).map((item) => pendingPointIndex(item?.id?.id)).find((index) => index !== null) ??
@@ -336,7 +348,7 @@ export function createHoverFlow(deps: HoverFlowDeps): (movement: { endPosition: 
       if (entity) entity.show = true;
     }
     const removeEntity = viewer.entities.getById("ms-pending-remove");
-    if (removeEntity) removeEntity.show = hoveredLatestPending;
+    if (removeEntity && removeEntity.show !== hoveredLatestPending) removeEntity.show = hoveredLatestPending;
     hoverRef.current = { insert: hoverInsert, pendingInsert: hoverPendingInsert };
     viewer.canvas.style.cursor =
       drawTool === "home" || drawTool === "land"
@@ -352,4 +364,28 @@ export function createHoverFlow(deps: HoverFlowDeps): (movement: { endPosition: 
             : "";
     viewer.scene.requestRender();
   };
+
+  let visibleAvoidKey: string | null = null;
+  const cancel = () => {
+    if (frame !== null && typeof cancelAnimationFrame === "function") cancelAnimationFrame(frame);
+    frame = null;
+    latestMovement = null;
+  };
+  return Object.assign(
+    (movement: { endPosition: Cartesian2 }) => {
+      if (typeof window === "undefined" || typeof requestAnimationFrame !== "function") {
+        runHover(movement);
+        return;
+      }
+      latestMovement = movement;
+      if (frame !== null) return;
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        const next = latestMovement;
+        latestMovement = null;
+        if (next) runHover(next);
+      });
+    },
+    { cancel },
+  );
 }

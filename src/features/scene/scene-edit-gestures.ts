@@ -545,6 +545,7 @@ export function createEditGestures(deps: {
     dispose: () => {
       if (disposed) return;
       disposed = true;
+      hoverFlow.cancel();
       hooks.abortForBlur();
       for (const removeCanvasListener of removeCanvas) removeCanvasListener();
       removeCanvas.length = 0;

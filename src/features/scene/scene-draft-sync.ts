@@ -36,7 +36,7 @@ import { clearZoneContactSurfaces } from "./zone-contact-surface";
 import { beginDraftEntitySync, finishDraftEntitySync, syncDraftEntity } from "./scene-draft-entities";
 import { clearDraftGroundCache } from "./scene-draft-ground-sampling";
 import { areaDraftPreview } from "./scene-draft-area-preview";
-import { syncDraftFloor } from "./scene-draft-floor";
+import { clearDraftFloorCache, syncDraftFloor } from "./scene-draft-floor";
 import {
   renderDraftExclusionVolume,
   resolveDraftMarkerPosition,
@@ -48,6 +48,7 @@ type CesiumNS = typeof import("cesium");
 
 export function clearDraftOverlayCache(viewer: Viewer): void {
   clearDraftGroundCache(viewer);
+  clearDraftFloorCache(viewer);
 }
 
 export function syncDraftOverlay(
@@ -89,6 +90,7 @@ export function syncDraftOverlay(
       renderedHeight,
       color: cssColor,
       worldBoundsXY,
+      entitySync,
       sync: (entity) => syncDraftEntity(entitySync, viewer, Cesium, entity),
     });
   }

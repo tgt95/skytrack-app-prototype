@@ -5,7 +5,7 @@ const {
   finishDraftEntitySync,
   syncDraftEntity,
 } = require("../src/features/scene/scene-draft-entities.ts");
-const { syncDraftOverlay } = require("../src/features/scene/scene-draft-sync.ts");
+const { clearDraftOverlayCache, syncDraftOverlay } = require("../src/features/scene/scene-draft-sync.ts");
 const { renderDraftOverlayCanvas } = require("../src/features/scene/scene-draft-overlay-canvas.ts");
 const { emptyMission } = require("../src/domain/mission-model.ts");
 const { staticDraftFloorBounds } = require("../src/features/scene/scene-draft-floor.ts");
@@ -754,6 +754,80 @@ test("draft overlay sync preserves hovered pending marker visibility across curs
 
   assert.equal(viewer.entities.getById("ms-pending-insert-1").show, true);
   assert.equal(viewer.entities.getById("ms-pending-remove").show, true);
+});
+
+test("draft floor static grid is reused across cursor moves and rebuilt after cache clear", () => {
+  const viewer = runtimeViewer();
+  const mission = emptyMission();
+  mission.origin = { lat: 34, lng: -117 };
+  const staticAddIds = [];
+  let fromDegreesCalls = 0;
+  const fromDegrees = Cesium.Cartesian3.fromDegrees;
+  Cesium.Cartesian3.fromDegrees = (...args) => {
+    fromDegreesCalls += 1;
+    return fromDegrees(...args);
+  };
+  const add = viewer.entities.add.bind(viewer.entities);
+  viewer.entities.add = (options) => {
+    if (options.id === "ms-draw-plane" || options.id.startsWith("ms-draw-plane-grid-")) staticAddIds.push(options.id);
+    return add(options);
+  };
+  const sync = (cursor) =>
+    syncDraftOverlay(
+      viewer,
+      Cesium,
+      mission,
+      [],
+      "route",
+      "polygon",
+      cursor,
+      false,
+      { lineSpacingM: 8, orientationDeg: 0, paddingM: 0 },
+      { type: "all", heightM: 15, clearanceM: 0 },
+      0,
+      true,
+    );
+
+  sync({ x: 1, y: 2 });
+  const firstCount = staticAddIds.length;
+  const firstPositionCount = fromDegreesCalls;
+  const plane = viewer.entities.getById("ms-draw-plane");
+  const grid = viewer.entities.getById("ms-draw-plane-grid-x-0");
+  const firstCursorPosition = viewer.entities
+    .getById("ms-pending-floor-cursor")
+    .position.getValue(Cesium.JulianDate.now());
+  sync({ x: 3, y: 4 });
+  const cursorOnlyPositionCount = fromDegreesCalls;
+  assert.ok(firstCount > 1, "initial sync creates the floor and its grid");
+  assert.equal(staticAddIds.length, firstCount, "cursor-only sync adds no static floor entities");
+  assert.equal(
+    cursorOnlyPositionCount - firstPositionCount,
+    4,
+    "cursor-only sync computes only four dynamic positions",
+  );
+  assert.equal(viewer.entities.getById("ms-draw-plane"), plane);
+  assert.equal(viewer.entities.getById("ms-draw-plane-grid-x-0"), grid);
+  assert.ok(
+    !Cesium.Cartesian3.equals(
+      viewer.entities.getById("ms-pending-floor-cursor").position.getValue(Cesium.JulianDate.now()),
+      firstCursorPosition,
+    ),
+    "dynamic cursor still follows the updated pointer",
+  );
+
+  viewer.entities.remove(plane);
+  const beforeMissingEntity = fromDegreesCalls;
+  sync({ x: 4, y: 5 });
+  assert.ok(
+    fromDegreesCalls > beforeMissingEntity + 4,
+    "a missing cached endpoint invalidates and rebuilds static floor geometry",
+  );
+
+  clearDraftOverlayCache(viewer);
+  const beforeClear = fromDegreesCalls;
+  sync({ x: 5, y: 6 });
+  assert.ok(fromDegreesCalls > beforeClear + 4, "clearing the overlay cache recomputes static floor geometry");
+  Cesium.Cartesian3.fromDegrees = fromDegrees;
 });
 
 test("draft geometry uses installed Cesium properties and preserves Cesium class values", () => {

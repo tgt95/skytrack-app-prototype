@@ -21,6 +21,7 @@ interface EditMissionDraft {
 
 interface StudioDialogsProps {
   mission: StudioMission;
+  simActive: boolean;
   restoreDialogFocus: () => HTMLElement | null;
   worldOptions: MissionWorldOption[];
   droneProfiles: WorkspaceDroneProfile[];
@@ -32,12 +33,14 @@ interface StudioDialogsProps {
   onShortcutsOpenChange: (open: boolean) => void;
   onSelectWorld: (worldId: string) => void;
   onSelectWorldType: (worldType: "2D" | "3D") => void;
+  onApplyWorldSelection?: (options: { worldType: "2D" | "3D"; worldId?: string; resetGeometry: boolean }) => void;
   onImportWorld: (file: File) => Promise<void>;
   onSaveEdit: (draft: EditMissionDraft) => void;
 }
 
 function StudioDialogs({
   mission,
+  simActive,
   restoreDialogFocus,
   worldOptions,
   droneProfiles,
@@ -49,6 +52,7 @@ function StudioDialogs({
   onShortcutsOpenChange,
   onSelectWorld,
   onSelectWorldType,
+  onApplyWorldSelection,
   onImportWorld,
   onSaveEdit,
 }: StudioDialogsProps) {
@@ -133,6 +137,7 @@ function StudioDialogs({
     <>
       <MissionWorldPickerDialog
         mission={mission}
+        simActive={simActive}
         restoreDialogFocus={restoreDialogFocus}
         worldOptions={worldOptions}
         selectOptions={selectOptions}
@@ -140,6 +145,7 @@ function StudioDialogs({
         onWorldPickerOpenChange={onWorldPickerOpenChange}
         onSelectWorld={onSelectWorld}
         onSelectWorldType={onSelectWorldType}
+        onApplyWorldSelection={onApplyWorldSelection}
         onImportWorld={onImportWorld}
       />
       <EditMissionDialog

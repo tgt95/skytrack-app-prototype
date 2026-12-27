@@ -40,8 +40,11 @@ test("pending waypoint drag is enabled for every draft tool and stays within the
 
 function testCesium() {
   return {
-    Color: { WHITE: { withAlpha: (alpha) => ({ alpha }) } },
-    PolylineDashMaterialProperty: class {
+    Color: {
+      WHITE: { withAlpha: (alpha) => ({ color: "white", alpha }) },
+      BLACK: { withAlpha: (alpha) => ({ color: "black", alpha }) },
+    },
+    PolylineDashMaterialProperty: class PolylineDashMaterialProperty {
       constructor(options) {
         Object.assign(this, options);
       }
@@ -128,13 +131,57 @@ test("move guide sync and clear covers route, area, zone kinds, and cylinder sam
       state.entities.some((entity) => entity.id.startsWith("ms-move-guide-dot-")),
       target.kind,
     );
-    assert.ok(
-      state.entities.every((entity) => entity.polyline?.material?.dashLength === 12 || entity.point),
-      "lines are dashed and anchors are points",
-    );
+    const line = state.entities.find((entity) => entity.polyline);
+    const dot = state.entities.find((entity) => entity.point);
+    assert.equal(line.polyline.material.alpha, 0.74);
+    assert.ok(line.polyline.depthFailMaterial instanceof state.Cesium.PolylineDashMaterialProperty);
+    assert.equal(line.polyline.depthFailMaterial.color.alpha, 0.28);
+    assert.equal(line.polyline.depthFailMaterial.dashLength, 10);
+    assert.notEqual(line.polyline.material, line.polyline.depthFailMaterial);
+    assert.equal(dot.point.pixelSize, 5);
+    assert.equal(dot.point.color.alpha, 0.8);
+    assert.equal(dot.point.outlineColor.alpha, 0.45);
+    assert.equal(dot.point.outlineWidth, 1);
+    assert.equal(Object.hasOwn(dot.point, "disableDepthTestDistance"), false);
     clearMoveTargetGroundGuides(state.viewer);
     assert.equal(state.entities.length, 0);
   }
   syncMoveTargetGroundGuides(state.viewer, state.Cesium, state.mission, { kind: "avoid", id: "c" });
   assert.equal(state.entities.filter((entity) => entity.id.startsWith("ms-move-guide-line-")).length, 5);
+});
+
+test("move guide sync reuses entities and prunes surplus guide indices", () => {
+  const state = setup();
+  const mission = {
+    ...state.mission,
+    waypoints: [0, 1, 2].map((seq) => ({ id: `wp-${seq}`, x: seq, y: seq + 1, z: 12, seq, routeId: "r" })),
+  };
+  const target = { kind: "route", id: "r" };
+  syncMoveTargetGroundGuides(state.viewer, state.Cesium, mission, target);
+  const line = state.entities.find((entity) => entity.id === "ms-move-guide-line-0");
+  const dot = state.entities.find((entity) => entity.id === "ms-move-guide-dot-0");
+  const addCount = state.entities.length;
+  line.polyline.material = "stale-visible";
+  line.polyline.depthFailMaterial = "stale-occluded";
+  const nextMission = { ...mission, waypoints: mission.waypoints.map((point) => ({ ...point, x: point.x + 5 })) };
+  syncMoveTargetGroundGuides(state.viewer, state.Cesium, nextMission, target);
+  assert.equal(
+    state.entities.find((entity) => entity.id === "ms-move-guide-line-0"),
+    line,
+  );
+  assert.equal(line.polyline.material.alpha, 0.74);
+  assert.equal(line.polyline.depthFailMaterial.color.alpha, 0.28);
+  assert.equal(
+    state.entities.find((entity) => entity.id === "ms-move-guide-dot-0"),
+    dot,
+  );
+  assert.notDeepEqual(line.polyline.positions, [0, 0, 12, 0, 0, 2]);
+  assert.equal(state.entities.length, addCount);
+  syncMoveTargetGroundGuides(
+    state.viewer,
+    state.Cesium,
+    { ...nextMission, waypoints: nextMission.waypoints.slice(0, 1) },
+    target,
+  );
+  assert.deepEqual(state.entities.map((entity) => entity.id).sort(), ["ms-move-guide-dot-0", "ms-move-guide-line-0"]);
 });

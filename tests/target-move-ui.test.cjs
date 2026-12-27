@@ -259,9 +259,7 @@ test("MoveTargetPanel renders offset sliders in metric and imperial units and fo
     sliderProps[1].onValueChange(-45 * factor);
     assert.deepEqual(calls, [
       ["offset", { x: 280, y: -40 }],
-      ["apply", { x: 280, y: -40 }],
       ["offset", { x: 275, y: -45 }],
-      ["apply", { x: 275, y: -45 }],
     ]);
     panelProps.onSubmit({ preventDefault() {} });
     assert.equal(calls.at(-1)[0], "commit");

@@ -25,6 +25,7 @@ import { useMissionWaypointCommands } from "./use-mission-waypoint-commands";
 import { useMissionDrawingCommands } from "./use-mission-drawing-commands";
 import type { StudioMissionDocumentAction } from "./mission-document";
 import { missionWithWorldHome } from "./world-home-link";
+import { clearMissionGeometry } from "@/domain/mission-site-change";
 
 interface UseMissionCommandsArgs {
   mission: StudioMission;
@@ -264,44 +265,49 @@ export function useMissionCommands({
     [mission, setWorldPickerOpen, updateMissionFromPanel],
   );
 
-  const onSelectWorldType = useCallback(
-    (worldType: "2D" | "3D") => {
-      if (worldType === (mission.worldType ?? "3D")) return;
-      const request = ++worldHomeSyncRequestRef.current;
-      const nextMissionBase = {
-        ...mission,
+  const onApplyWorldSelection = useCallback(
+    async ({
+      worldType,
+      worldId,
+      resetGeometry,
+    }: {
+      worldType: "2D" | "3D";
+      worldId?: string;
+      resetGeometry: boolean;
+    }) => {
+      const selectedRecord =
+        worldType === "3D"
+          ? (selectableMissionWorlds.find((world) => world.id === worldId) ?? selectableMissionWorlds[0])
+          : undefined;
+      const nextWorld = selectedRecord?.name ?? (worldType === "2D" ? WORLDS[0] : mission.world);
+      const base = {
+        ...(resetGeometry ? clearMissionGeometry(mission) : mission),
         worldType,
+        world: nextWorld,
+        worldId: selectedRecord?.id,
         worldHome: undefined,
-        ...(worldType === "2D"
-          ? { world: WORLDS[0], worldId: undefined }
-          : {
-              world: selectableMissionWorlds[0]?.name ?? mission.world,
-              worldId: selectableMissionWorlds[0]?.id,
-            }),
       };
-      const nextWorld =
-        worldType === "3D" ? selectableMissionWorlds.find((world) => world.id === nextMissionBase.worldId) : undefined;
-      if (nextWorld) {
-        void missionWithWorldHome(nextMissionBase, nextWorld)
-          .then((aligned) => {
-            if (request !== worldHomeSyncRequestRef.current) return;
-            updateMissionFromPanel(
-              recomputeGeneratedMission(aligned, mission),
-              `Mission type set to ${worldType}; Home aligned to ${nextWorld.name}.`,
-            );
-          })
-          .catch(() => {
-            if (request !== worldHomeSyncRequestRef.current) return;
-            updateMissionFromPanel(
-              recomputeGeneratedMission(nextMissionBase, mission),
-              `Mission type set to ${worldType}.`,
-            );
-          });
-        return;
+      const request = ++worldHomeSyncRequestRef.current;
+      let nextMission: StudioMission = base;
+      if (selectedRecord) {
+        try {
+          nextMission = await missionWithWorldHome(base, selectedRecord);
+        } catch {
+          nextMission = base;
+        }
       }
-      updateMissionFromPanel(recomputeGeneratedMission(nextMissionBase, mission), `Mission type set to ${worldType}.`);
+      if (request !== worldHomeSyncRequestRef.current) return;
+      commit(
+        nextMission,
+        `Mission mode set to ${worldType}${selectedRecord ? `; Home aligned to ${selectedRecord.name}` : ""}.`,
+      );
+      setWorldPickerOpen(false);
     },
-    [mission, selectableMissionWorlds, updateMissionFromPanel],
+    [commit, mission, selectableMissionWorlds, setWorldPickerOpen],
+  );
+  const onSelectWorldType = useCallback(
+    (worldType: "2D" | "3D") => void onApplyWorldSelection({ worldType, resetGeometry: false }),
+    [onApplyWorldSelection],
   );
 
   const onAddZone = useCallback(
@@ -403,6 +409,7 @@ export function useMissionCommands({
     onSelectWorld,
     onSelectImportedWorld,
     onSelectWorldType,
+    onApplyWorldSelection,
     onDeleteAction,
     onAddWaypointToRoute,
     onDeleteRoute,

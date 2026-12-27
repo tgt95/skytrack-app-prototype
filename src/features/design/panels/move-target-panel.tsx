@@ -22,7 +22,6 @@ export function MoveTargetPanel({
     moveOffset: offset,
     moveError: error,
     setMoveOffset,
-    applyMoveOffset,
     cancelMoveTarget: onCancel,
     commitMoveTarget: onCommit,
   } = move;
@@ -41,7 +40,6 @@ export function MoveTargetPanel({
         onChange={(value) => {
           const next = { ...offset, [axis]: distanceFromDisplay(value, units) };
           setMoveOffset(next);
-          applyMoveOffset(next);
         }}
       />
     );

@@ -75,7 +75,6 @@ export function syncMoveTargetGroundGuides(
   worldModelActive = false,
 ): void {
   if (viewer.isDestroyed()) return;
-  clear(viewer);
   const origin = missionOrigin(mission);
   let points: EnuHeight[] = [];
   if (target.kind === "route") {
@@ -118,7 +117,11 @@ export function syncMoveTargetGroundGuides(
   }
   points = points.filter((point) => [point.x, point.y, point.z].every(Number.isFinite)).slice(0, 25);
   const sampled = worldSampleHeights(viewer, Cesium, mission, points, worldModelActive);
-  const color = Cesium.Color.WHITE.withAlpha(0.68);
+  const color = Cesium.Color.WHITE.withAlpha(0.74);
+  const occludedMaterial = new Cesium.PolylineDashMaterialProperty({
+    color: Cesium.Color.WHITE.withAlpha(0.28),
+    dashLength: 10,
+  });
   points.forEach((point, index) => {
     const geo = enuToLngLat(point.x, point.y, origin);
     const top = missionRenderedHeight(viewer, Cesium, mission, origin, point);
@@ -127,22 +130,49 @@ export function syncMoveTargetGroundGuides(
       surface = missionGroundElevation(viewer, Cesium, mission, origin, point);
     if (![geo.lng, geo.lat, top, surface].every(Number.isFinite)) return;
     const linePositions = Cesium.Cartesian3.fromDegreesArrayHeights([geo.lng, geo.lat, top, geo.lng, geo.lat, surface]);
-    const material = new Cesium.PolylineDashMaterialProperty({ color, dashLength: 12 });
-    viewer.entities.add({
-      id: `${PREFIX}line-${index}`,
-      polyline: {
-        positions: linePositions,
-        width: 1.5,
-        material,
-        depthFailMaterial: material,
-        arcType: Cesium.ArcType.NONE,
-      },
-    });
-    viewer.entities.add({
-      id: `${PREFIX}dot-${index}`,
-      position: Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, surface + 0.04),
-      point: { pixelSize: 5, color, disableDepthTestDistance: Number.POSITIVE_INFINITY },
-    });
+    const lineId = `${PREFIX}line-${index}`;
+    const dotId = `${PREFIX}dot-${index}`;
+    const getEntity = (id: string) =>
+      viewer.entities.getById?.(id) ?? viewer.entities.values.find((entity) => entity.id === id);
+    const line = getEntity(lineId);
+    if (line?.polyline) {
+      line.polyline.positions = linePositions as never;
+      line.polyline.material = color as never;
+      line.polyline.depthFailMaterial = occludedMaterial as never;
+      line.show = true;
+    } else {
+      viewer.entities.add({
+        id: lineId,
+        polyline: {
+          positions: linePositions,
+          width: 1.5,
+          material: color,
+          depthFailMaterial: occludedMaterial,
+          arcType: Cesium.ArcType.NONE,
+        },
+      });
+    }
+    const dot = getEntity(dotId);
+    const position = Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, surface + 0.04);
+    if (dot?.point) {
+      dot.position = position as never;
+      dot.show = true;
+    } else {
+      viewer.entities.add({
+        id: dotId,
+        position,
+        point: {
+          pixelSize: 5,
+          color: Cesium.Color.WHITE.withAlpha(0.8),
+          outlineColor: Cesium.Color.BLACK.withAlpha(0.45),
+          outlineWidth: 1,
+        },
+      });
+    }
   });
+  for (const entity of viewer.entities.values.slice()) {
+    const match = entity.id.match(/^ms-move-guide-(?:line|dot)-(\d+)$/);
+    if (match && Number(match[1]) >= points.length) viewer.entities.remove(entity);
+  }
   viewer.scene.requestRender();
 }

@@ -12,6 +12,11 @@ const Cesium = {
     fromDegreesArrayHeights: (values) => values,
   },
   Cartographic: { fromDegrees: (longitude, latitude) => ({ longitude, latitude }) },
+  PolylineDashMaterialProperty: class PolylineDashMaterialProperty {
+    constructor(options) {
+      Object.assign(this, options);
+    }
+  },
   ArcType: { NONE: "none" },
 };
 
@@ -60,9 +65,14 @@ test("adds finite guides at each waypoint using World surface and restores hidde
   assert.equal(state.entities[0].id, "ms-area-ground-guide-area-1-wp-1");
   assert.deepEqual(state.entities[0].polyline.positions, [0, 0, 140, 0, 0, 12]);
   assert.equal(state.entities[0].polyline.width, 1);
-  assert.deepEqual(state.entities[0].polyline.material, { color: "white", alpha: 0.58 });
+  assert.deepEqual(state.entities[0].polyline.material, { color: "white", alpha: 0.68 });
+  assert.ok(state.entities[0].polyline.depthFailMaterial instanceof Cesium.PolylineDashMaterialProperty);
+  assert.equal(state.entities[0].polyline.depthFailMaterial.color.alpha, 0.25);
+  assert.equal(state.entities[0].polyline.depthFailMaterial.dashLength, 10);
+  assert.notEqual(state.entities[0].polyline.material, state.entities[0].polyline.depthFailMaterial);
   assert.equal(state.entities[1].id, "ms-area-ground-guide-point-area-1-wp-1");
   assert.deepEqual(state.entities[1].point.color, { color: "white", alpha: 0.48 });
+  assert.equal(Object.hasOwn(state.entities[1].point, "disableDepthTestDistance"), false);
   assert.equal(state.entities[2].polyline.positions[2], 150);
   assert.equal(state.entities[2].polyline.positions[5], 12);
   assert.equal(state.world.show, true);

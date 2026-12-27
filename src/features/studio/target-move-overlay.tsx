@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { ActiveTargetMoveBridge } from "@/features/design/target-move-bridge";
 import type { StudioMission } from "@/domain/mission-model";
 
@@ -40,16 +40,25 @@ export function createTargetMoveDragController(bridge: ActiveTargetMoveBridge, p
 export function TargetMoveOverlay({
   bridge,
   onAttachToScene,
+  onSyncGuides,
   mission,
 }: {
   bridge: ActiveTargetMoveBridge | null | undefined;
   mission: StudioMission;
   onAttachToScene?: (bridge: ActiveTargetMoveBridge | null) => void;
+  onSyncGuides?: () => void;
 }) {
+  const onAttachRef = useRef(onAttachToScene);
+  const onSyncGuidesRef = useRef(onSyncGuides);
+  onAttachRef.current = onAttachToScene;
+  onSyncGuidesRef.current = onSyncGuides;
   useEffect(() => {
-    onAttachToScene?.(bridge ?? null);
-    return () => onAttachToScene?.(null);
-  }, [bridge, mission, onAttachToScene]);
+    onAttachRef.current?.(bridge ?? null);
+    return () => onAttachRef.current?.(null);
+  }, [bridge]);
+  useEffect(() => {
+    if (bridge) onSyncGuidesRef.current?.();
+  }, [bridge, mission]);
   if (!bridge) return null;
   return <div className="pointer-events-none absolute inset-0 z-2" data-testid="target-move-overlay" />;
 }

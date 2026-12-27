@@ -1,8 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { geocoderAttribution, searchGeocoder, suggestGeocoder, type GeocodeResult } from "./geocoder";
 import { missionOrigin, withMissionOrigin, type StudioMission } from "@/domain/mission-model";
+import { clearMissionGeometry, describeSiteChangeImpact } from "@/domain/mission-site-change";
 
 type MissionCommit = (next: StudioMission, label?: string) => void;
+type PendingAddressJump = { lat: number; lng: number; name: string; attribution: { label: string; href: string } };
+
+export const deduplicateAddressSuggestions = (results: GeocodeResult[]) => {
+  const seen = new Set<string>();
+  const seenNames = new Set<string>();
+  return results.filter((result) => {
+    const name = result.displayName.trim().toLocaleLowerCase().replace(/\s+/g, " ");
+    const key = `${name}|${Math.round(result.lat * 1e5)}|${Math.round(result.lon * 1e5)}`;
+    if (seen.has(key) || seenNames.has(name)) return false;
+    seen.add(key);
+    seenNames.add(name);
+    return true;
+  });
+};
 
 export function useAddressSearch({
   mission,
@@ -28,6 +43,7 @@ export function useAddressSearch({
   const [addressSuggestionResolvedQuery, setAddressSuggestionResolvedQuery] = useState<string | null>(null);
   const [addressIsComposing, setAddressIsComposing] = useState(false);
   const [searchMarker, setSearchMarker] = useState<{ latitude: number; longitude: number; label: string } | null>(null);
+  const [pendingAddressJump, setPendingAddressJump] = useState<PendingAddressJump | null>(null);
 
   const addressCompositionRef = useRef(false);
   const addressTriggerRef = useRef<HTMLButtonElement>(null);
@@ -40,6 +56,7 @@ export function useAddressSearch({
   const addressMissionIdRef = useRef(mission.id);
 
   const currentGeoOrigin = missionOrigin(mission);
+  const impact = describeSiteChangeImpact(mission);
   const visibleSearchMarker =
     searchMarker &&
     Math.abs(searchMarker.latitude - currentGeoOrigin.lat) < 1e-9 &&
@@ -74,6 +91,7 @@ export function useAddressSearch({
     setAddressSearchOpen(false);
     setAddressSearching(false);
     setSearchMarker(null);
+    setPendingAddressJump(null);
     if (options?.focusTrigger) restoreAddressFocusRef.current = true;
   }, []);
 
@@ -109,7 +127,7 @@ export function useAddressSearch({
       })
         .then(({ results }) => {
           if (controller.signal.aborted || suggestionSeqRef.current !== requestId) return;
-          setAddressSuggestions(results);
+          setAddressSuggestions(deduplicateAddressSuggestions(results));
           setAddressSuggestionResolvedQuery(query);
           setAddressSuggestionsOpen(true);
           setActiveAddressSuggestionIndex(-1);
@@ -216,12 +234,18 @@ export function useAddressSearch({
         return;
       }
       const name = result.displayName.split(",").slice(0, 3).join(",");
-      commit(
-        withMissionOrigin(currentMission, { lat: result.lat, lng: result.lon }, attribution),
-        `Mission site moved to ${name}. Existing geometry moved with it.`,
-      );
-      setSearchMarker({ latitude: result.lat, longitude: result.lon, label: name });
-      setAddressSearchStatus(`Found ${name}. Mission site moved here; existing geometry moved with it.`);
+      const jump = { lat: result.lat, lng: result.lon, name, attribution };
+      if (describeSiteChangeImpact(currentMission).total > 0) {
+        setPendingAddressJump(jump);
+        setAddressSearchStatus("");
+      } else {
+        commit(
+          withMissionOrigin(currentMission, { lat: result.lat, lng: result.lon }, attribution),
+          `Mission site moved to ${name}.`,
+        );
+        setSearchMarker({ latitude: result.lat, longitude: result.lon, label: name });
+        setAddressSearchStatus(`Found ${name}. Mission site moved here.`);
+      }
     } catch (error) {
       if (controller.signal.aborted || addressSeqRef.current !== requestId) return;
       if (error instanceof DOMException && error.name === "AbortError") return;
@@ -236,6 +260,21 @@ export function useAddressSearch({
     }
   }, [addressQuery, addressSearching, addressSearchOpen, commit, missionRef, say, section]);
 
+  const applyAddressJump = useCallback(
+    (jump: PendingAddressJump, clearGeometry = false) => {
+      const currentMission = missionRef.current;
+      const next = clearGeometry ? clearMissionGeometry(currentMission) : currentMission;
+      commit(
+        withMissionOrigin(next, { lat: jump.lat, lng: jump.lng }, jump.attribution),
+        `Mission site moved to ${jump.name}${clearGeometry ? "; geometry cleared" : "; existing geometry kept in place"}.`,
+      );
+      setSearchMarker({ latitude: jump.lat, longitude: jump.lng, label: jump.name });
+      setAddressSearchStatus(`Found ${jump.name}. Mission site moved here.`);
+      setPendingAddressJump(null);
+    },
+    [commit, missionRef],
+  );
+
   const selectAddressSuggestion = useCallback(
     (result: GeocodeResult | null) => {
       if (!result) return;
@@ -245,22 +284,24 @@ export function useAddressSearch({
       setAddressSuggestionsOpen(false);
       setAddressSuggestions([]);
       setAddressSuggestionResolvedQuery(null);
-      setAddressSearchStatus(`Found ${name}. Mission site moved here; existing geometry moved with it.`);
-      commit(
-        withMissionOrigin(
-          missionRef.current,
-          { lat: result.lat, lng: result.lon },
-          {
-            label: "© OpenStreetMap contributors · Photon",
-            href: "https://www.openstreetmap.org/copyright",
-          },
-        ),
-        `Mission site moved to ${name}. Existing geometry moved with it.`,
-      );
-      setSearchMarker({ latitude: result.lat, longitude: result.lon, label: name });
+      const attribution = {
+        label: "© OpenStreetMap contributors · Photon",
+        href: "https://www.openstreetmap.org/copyright",
+      };
+      const jump = { lat: result.lat, lng: result.lon, name, attribution };
+      if (describeSiteChangeImpact(missionRef.current).total > 0) setPendingAddressJump(jump);
+      else applyAddressJump(jump);
     },
-    [commit, missionRef],
+    [applyAddressJump, missionRef],
   );
+
+  const confirmAddressJump = useCallback(
+    (clearGeometry = false) => {
+      if (pendingAddressJump) applyAddressJump(pendingAddressJump, clearGeometry);
+    },
+    [applyAddressJump, pendingAddressJump],
+  );
+  const cancelAddressJump = useCallback(() => setPendingAddressJump(null), []);
 
   return {
     addressSearchOpen,
@@ -282,6 +323,10 @@ export function useAddressSearch({
     addressTriggerRef,
     addressCredits,
     visibleSearchMarker,
+    pendingAddressJump,
+    pendingAddressImpact: impact,
+    confirmAddressJump,
+    cancelAddressJump,
     closeAddressSearch,
     searchAddress,
     selectAddressSuggestion,

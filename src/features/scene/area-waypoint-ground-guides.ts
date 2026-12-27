@@ -36,7 +36,11 @@ export function addAreaWaypointGroundGuides({
     .filter((waypoint) => waypoint.generatedByArea === area.id)
     .sort((a, b) => a.seq - b.seq);
   if (waypoints.length === 0) return;
-  const color = Cesium.Color.WHITE.withAlpha(0.58);
+  const color = Cesium.Color.WHITE.withAlpha(0.68);
+  const occludedMaterial = new Cesium.PolylineDashMaterialProperty({
+    color: Cesium.Color.WHITE.withAlpha(0.25),
+    dashLength: 10,
+  });
   const worldHeights = sampleWorldHeights(viewer, Cesium, origin, waypoints, worldModelActive);
   for (const [index, waypoint] of waypoints.entries()) {
     if (![waypoint.x, waypoint.y, waypoint.z].every(Number.isFinite)) continue;
@@ -62,6 +66,7 @@ export function addAreaWaypointGroundGuides({
         positions: Cesium.Cartesian3.fromDegreesArrayHeights([geo.lng, geo.lat, top, geo.lng, geo.lat, bottom]),
         width: 1,
         material: color,
+        depthFailMaterial: occludedMaterial,
         arcType: Cesium.ArcType.NONE,
       },
     });
@@ -73,7 +78,6 @@ export function addAreaWaypointGroundGuides({
         color: Cesium.Color.WHITE.withAlpha(0.48),
         outlineColor: Cesium.Color.BLACK.withAlpha(0.38),
         outlineWidth: 1,
-        disableDepthTestDistance: Number.POSITIVE_INFINITY,
       },
     });
   }

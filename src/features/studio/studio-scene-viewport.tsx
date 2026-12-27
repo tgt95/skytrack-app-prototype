@@ -1,4 +1,4 @@
-import { useEffect, type ComponentProps, type ReactNode, type RefObject } from "react";
+import { useCallback, type ComponentProps, type ReactNode, type RefObject } from "react";
 import MissionScene, { type MissionSceneHandle } from "@/features/scene/mission-scene";
 import SensorPreview from "@/features/scene/sensor-preview";
 import { DrawingAltitudeRuler } from "@/features/design/drawing/drawing-altitude-ruler";
@@ -123,9 +123,11 @@ export default function StudioSceneViewport({
   onBasemapStyleChange,
   targetMoveBridge,
 }: StudioSceneViewportProps) {
-  useEffect(() => {
-    if (stageIsDesign && targetMoveBridge) sceneRef.current?.syncTargetMoveGuides?.();
-  }, [mission, stageIsDesign, targetMoveBridge, sceneRef]);
+  const attachTargetMoveBridge = useCallback(
+    (bridge: typeof targetMoveBridge) => sceneRef.current?.setTargetMoveBridge?.(bridge ?? null),
+    [sceneRef],
+  );
+  const syncTargetMoveGuides = useCallback(() => sceneRef.current?.syncTargetMoveGuides?.(), [sceneRef]);
   const rulerActive =
     (stageIsDesign && editedExclusionRuler !== null && editedExclusionRuler !== undefined) ||
     (drawing &&
@@ -182,7 +184,8 @@ export default function StudioSceneViewport({
         <TargetMoveOverlay
           bridge={targetMoveBridge}
           mission={mission}
-          onAttachToScene={(bridge) => sceneRef.current?.setTargetMoveBridge?.(bridge)}
+          onAttachToScene={attachTargetMoveBridge}
+          onSyncGuides={syncTargetMoveGuides}
         />
       ) : null}
       {showWindVisualization ? (

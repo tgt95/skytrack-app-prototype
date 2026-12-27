@@ -10,6 +10,12 @@ import { installTargetMoveCanvasController } from "./scene-target-move";
 import { clearMoveTargetGroundGuides, syncMoveTargetGroundGuides } from "./scene-move-guides";
 
 type CesiumNS = typeof import("cesium");
+type TargetMoveState = {
+  removeController: (() => void) | null;
+  bridge: SceneTargetMoveBridge | null;
+  getHitContext: () => { Cesium: CesiumNS; mission: StudioMission; bridge: SceneTargetMoveBridge } | null;
+};
+const targetMoveStateByViewer = new WeakMap<Viewer, TargetMoveState>();
 type MutableRef<T> = { current: T };
 type WorldTerrainTriangle = readonly [
   import("cesium").Cartesian3,
@@ -64,29 +70,40 @@ export function createMissionSceneHandle({
   abortWpDrag,
   abortZdrag,
 }: MissionSceneHandleArgs): MissionSceneHandle {
-  let removeTargetMoveController: (() => void) | null = null;
-  let currentTargetMoveBridge: SceneTargetMoveBridge | null = null;
   return {
     syncTargetMoveGuides: () => {
       const viewer = viewerRef.current;
       const Cesium = cesiumRef.current;
       if (!viewer || !Cesium || viewer.isDestroyed()) return;
-      const bridge = currentTargetMoveBridge;
+      const bridge = targetMoveStateByViewer.get(viewer)?.bridge;
       if (bridge) syncMoveTargetGroundGuides(viewer, Cesium, missionRef.current, bridge.target);
     },
     setTargetMoveBridge: (bridge) => {
-      currentTargetMoveBridge = bridge;
-      removeTargetMoveController?.();
-      removeTargetMoveController = null;
       const viewer = viewerRef.current;
       const Cesium = cesiumRef.current;
-      if (!viewer || !Cesium || viewer.isDestroyed()) return;
+      if (!viewer) return;
+      const existing = targetMoveStateByViewer.get(viewer);
+      existing?.removeController?.();
       if (!bridge) {
-        clearMoveTargetGroundGuides(viewer);
+        targetMoveStateByViewer.delete(viewer);
+        if (Cesium && !viewer.isDestroyed()) clearMoveTargetGroundGuides(viewer);
         return;
       }
+      if (!Cesium || viewer.isDestroyed()) return;
+      const state: TargetMoveState = {
+        removeController: null,
+        bridge,
+        getHitContext: () => {
+          const current = targetMoveStateByViewer.get(viewer);
+          const currentCesium = cesiumRef.current;
+          return current?.bridge && currentCesium && !viewer.isDestroyed()
+            ? { Cesium: currentCesium, mission: missionRef.current, bridge: current.bridge }
+            : null;
+        },
+      };
+      targetMoveStateByViewer.set(viewer, state);
       syncMoveTargetGroundGuides(viewer, Cesium, missionRef.current, bridge.target);
-      removeTargetMoveController = installTargetMoveCanvasController(
+      state.removeController = installTargetMoveCanvasController(
         viewer,
         (clientX, clientY, altitudeM) => {
           const rect = viewer.canvas.getBoundingClientRect();
@@ -116,7 +133,7 @@ export function createMissionSceneHandle({
           const geo = Cesium.Cartographic.fromCartesian(hit);
           return lngLatToEnu(Cesium.Math.toDegrees(geo.longitude), Cesium.Math.toDegrees(geo.latitude), origin);
         },
-        () => ({ Cesium, mission: missionRef.current, bridge }),
+        state.getHitContext,
       );
     },
     getCameraViewBasis: () => {

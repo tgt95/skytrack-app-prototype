@@ -35,6 +35,7 @@ export function addAreaAndAvoidEntities({
   showAreaSurface,
   areaVisualVersion = "current",
   worldModelActive = false,
+  worldModelSurfaceKey = "",
 }: AreaEntityContext): void {
   const preferences = readMissionDesignPreferences();
   const activeContactSurfaceIds = new Set<string>();
@@ -94,7 +95,15 @@ export function addAreaAndAvoidEntities({
         (!noLanding && zoneKind !== "inclusion" && kind === "avoid" && hasVerticalVolume && worldModelActive));
     const drapedVolume = !isCylinder && kind === "avoid" && hasVerticalVolume && worldModelActive;
     const sampleWorldBatch = (points: { x: number; y: number }[]) =>
-      sampleZoneWorldHeights(viewer, Cesium, origin, points, worldModelActive && followsTerrain);
+      sampleZoneWorldHeights(
+        viewer,
+        Cesium,
+        origin,
+        points,
+        worldModelActive && followsTerrain,
+        worldModelSurfaceKey,
+        mission.worldType,
+      );
     const subdividedRing = (source: { x: number; y: number }[]) => {
       if (!worldModelActive || !followsTerrain) return source;
       const points: { x: number; y: number }[] = [];

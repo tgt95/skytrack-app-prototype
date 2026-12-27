@@ -34,6 +34,11 @@ const {
   isMoveTargetEntityId,
   isMoveTargetScreenHit,
 } = require("../src/features/scene/scene-target-move.ts");
+const overlaySource = fs.readFileSync(path.join(__dirname, "../src/features/studio/target-move-overlay.tsx"), "utf8");
+const actionsSource = fs.readFileSync(
+  path.join(__dirname, "../src/features/design/use-target-move-actions.ts"),
+  "utf8",
+);
 
 const missionFixture = {
   origin: { lat: 0, lng: 0 },
@@ -318,4 +323,137 @@ test("mission scene handle exposes guarded horizontal plane picking", () => {
   });
   assert.equal(typeof handle.pickPlaneEnu, "function");
   assert.equal(handle.pickPlaneEnu(10, 20, 5), null);
+});
+
+test("fresh scene handles replace viewer-scoped move listeners before a single drag", () => {
+  global.window ??= new EventTarget();
+  let drillPicks = 0;
+  const viewer = fakeViewer([]);
+  viewer.scene.drillPick = () => {
+    drillPicks += 1;
+    return [{ id: "ms-route-r1" }];
+  };
+  viewer.scene.mode = 2;
+  viewer.scene.requestRender = () => {};
+  viewer.scene.globe.ellipsoid = {};
+  viewer.scene.globe.getHeight = () => 0;
+  viewer.camera = { getPickRay: () => null, pickEllipsoid: () => ({}) };
+  viewer.entities = {
+    values: [],
+    add(entity) {
+      this.values.push(entity);
+      return entity;
+    },
+    remove(entity) {
+      this.values = this.values.filter((item) => item !== entity);
+    },
+  };
+  const Cesium = {
+    ...fakeCesium,
+    Color: { WHITE: { withAlpha: (alpha) => ({ alpha }) } },
+    PolylineDashMaterialProperty: class {
+      constructor(options) {
+        Object.assign(this, options);
+      }
+    },
+    ArcType: { NONE: 0 },
+    SceneMode: { SCENE2D: 2 },
+    Math: { toDegrees: (value) => value },
+    Transforms: { eastNorthUpToFixedFrame: () => ({}) },
+    Matrix4: { getColumn: () => ({ x: 0, y: 0, z: 1 }) },
+    Cartesian4: class Cartesian4 {},
+    Cartesian3: class Cartesian3 {
+      constructor(x, y, z) {
+        Object.assign(this, { x, y, z });
+      }
+      static fromDegrees(x, y, z) {
+        return { x, y, z };
+      }
+      static normalize(value) {
+        return value;
+      }
+    },
+    Cartographic: {
+      fromDegrees: (longitude, latitude) => ({ longitude, latitude }),
+      fromCartesian: () => ({ longitude: 0, latitude: 0 }),
+    },
+  };
+  const ref = (current) => ({ current });
+  const args = {
+    viewerRef: ref(viewer),
+    cesiumRef: ref(Cesium),
+    fitRef: ref(() => {}),
+    missionRef: ref({
+      origin: { lat: 0, lng: 0 },
+      worldType: "2D",
+      takeoffAltM: 0,
+      spawn: { x: 0, y: 0 },
+      waypoints: [],
+      routes: [],
+      areas: [],
+      avoids: [],
+    }),
+    worldTerrainTrianglesRef: ref([]),
+    planRef: ref(null),
+    followDroneYawRef: ref(false),
+    followDroneYawStartRef: ref(false),
+    followDroneIdRef: ref(null),
+    followDroneYawListenersRef: ref(new Set()),
+    cameraViewListenersRef: ref(new Set()),
+    reducedRef: ref(false),
+    clockRef: ref(0),
+    topDownRef: ref(() => {}),
+    zdragRef: ref(null),
+    wpDragRef: ref(null),
+    pendingDragRef: ref(null),
+    editControlsRef: ref(null),
+    abortPendingDrag() {},
+    abortWpDrag() {},
+    abortZdrag() {},
+  };
+  const events = [];
+  const bridge = {
+    target: { kind: "route", id: "r1" },
+    referenceAltM: 0,
+    onDragStart: () => events.push("start"),
+    onDragDelta: (dx, dy) => events.push([dx, dy]),
+    onDragEnd: () => events.push("end"),
+  };
+  let handle;
+  for (let index = 0; index < 10; index += 1) {
+    handle = createMissionSceneHandle(args);
+    handle.setTargetMoveBridge(bridge);
+    handle.setTargetMoveBridge(null);
+  }
+  handle = createMissionSceneHandle(args);
+  handle.setTargetMoveBridge(bridge);
+  const fire = (type, buttons) => {
+    const event = new Event(type, { cancelable: true });
+    Object.assign(event, { isPrimary: true, button: 0, pointerId: 1, clientX: 10, clientY: 10, buttons });
+    viewer.canvas.dispatchEvent(event);
+  };
+  fire("pointerdown", 1);
+  fire("pointermove", 1);
+  fire("pointerup", 0);
+  assert.deepEqual(events, ["start", [0, 0], "end"]);
+  assert.equal(drillPicks, 1);
+  handle.setTargetMoveBridge(null);
+});
+
+test("overlay attaches only on bridge changes and syncs guides on mission changes", () => {
+  assert.match(overlaySource, /const onAttachRef = useRef\(onAttachToScene\)/);
+  assert.match(overlaySource, /const onSyncGuidesRef = useRef\(onSyncGuides\)/);
+  assert.match(overlaySource, /onAttachRef\.current\?\.\(bridge \?\? null\)[\s\S]*?\}, \[bridge\]\)/);
+  assert.match(overlaySource, /if \(bridge\) onSyncGuidesRef\.current\?\.\(\)[\s\S]*?\}, \[bridge, mission\]\)/);
+  assert.doesNotMatch(overlaySource, /\}, \[bridge, mission, onAttachToScene\]\)/);
+  const delta = actionsSource.slice(
+    actionsSource.indexOf("const onDragDelta"),
+    actionsSource.indexOf("const onDragEnd"),
+  );
+  assert.match(
+    delta,
+    /if \(next\.x === currentRef\.current\.moveOffset\.x && next\.y === currentRef\.current\.moveOffset\.y\) return/,
+  );
+  assert.ok(delta.indexOf("moveOffset.x") < delta.indexOf("setMoveOffset(next)"));
+  assert.doesNotMatch(delta, /applyMoveOffset\(next\)/);
 });

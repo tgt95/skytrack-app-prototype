@@ -24,12 +24,14 @@ type Inputs = {
 };
 export default function useTargetMoveActions(input: Inputs) {
   const [movingTarget, setMovingTarget] = useState<MissionMoveTarget | null>(null);
-  const [moveOffset, setMoveOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [moveOffset, setMoveOffsetState] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [moveError, setMoveError] = useState<string | null>(null);
   const baseMissionRef = useRef(input.mission);
   const dragStartOffsetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const draggingRef = useRef(false);
   const resolveSeqRef = useRef(0);
+  const offsetFrameRef = useRef<number | null>(null);
+  const pendingOffsetRef = useRef<{ x: number; y: number } | null>(null);
   const currentRef = useRef({ ...input, movingTarget, moveOffset });
   currentRef.current = { ...input, movingTarget, moveOffset };
 
@@ -45,12 +47,39 @@ export default function useTargetMoveActions(input: Inputs) {
     return next;
   };
 
+  const setMoveOffset = (nextOffset: { x: number; y: number }) => {
+    currentRef.current.moveOffset = nextOffset;
+    setMoveOffsetState(nextOffset);
+    pendingOffsetRef.current = nextOffset;
+    if (offsetFrameRef.current !== null) return;
+    offsetFrameRef.current = requestAnimationFrame(() => {
+      offsetFrameRef.current = null;
+      const pending = pendingOffsetRef.current;
+      pendingOffsetRef.current = null;
+      if (pending) applyMoveOffset(pending);
+    });
+  };
+  const flushMoveOffset = () => {
+    if (offsetFrameRef.current !== null) cancelAnimationFrame(offsetFrameRef.current);
+    offsetFrameRef.current = null;
+    const pending = pendingOffsetRef.current;
+    pendingOffsetRef.current = null;
+    return pending ? applyMoveOffset(pending) : input.mission;
+  };
+  const discardMoveOffset = () => {
+    if (offsetFrameRef.current !== null) cancelAnimationFrame(offsetFrameRef.current);
+    offsetFrameRef.current = null;
+    pendingOffsetRef.current = null;
+  };
+
   const startMoveTarget = (target: MissionMoveTarget) => (
     resolveSeqRef.current++,
+    discardMoveOffset(),
     input.onCancelPreview(),
     (baseMissionRef.current = input.mission),
     setMovingTarget(target),
-    setMoveOffset({ x: 0, y: 0 }),
+    (currentRef.current.moveOffset = { x: 0, y: 0 }),
+    setMoveOffsetState({ x: 0, y: 0 }),
     setMoveError(null),
     input.onDetailEditStateChange(true)
   );
@@ -59,7 +88,7 @@ export default function useTargetMoveActions(input: Inputs) {
     input.onTargetMoveBridgeChange?.(null),
     input.onDetailEditStateChange(false)
   );
-  const cancelMoveTarget = () => (resolveSeqRef.current++, input.onCancelPreview(), finish());
+  const cancelMoveTarget = () => (resolveSeqRef.current++, discardMoveOffset(), input.onCancelPreview(), finish());
 
   const resolveZone = async (mission: StudioMission, target: MissionMoveTarget) => {
     if (!isMoveZoneTargetKind(target.kind) || input.worldType !== "3D") return { mission, ok: true as const };
@@ -105,16 +134,17 @@ export default function useTargetMoveActions(input: Inputs) {
       x: Math.round((dragStartOffsetRef.current.x + dx) * 10) / 10,
       y: Math.round((dragStartOffsetRef.current.y + dy) * 10) / 10,
     };
+    if (next.x === currentRef.current.moveOffset.x && next.y === currentRef.current.moveOffset.y) return;
     setMoveOffset(next);
     setMoveError(null);
-    applyMoveOffset(next);
   };
   const onDragEnd = () => {
     draggingRef.current = false;
+    const preview = flushMoveOffset();
     const { movingTarget: target } = currentRef.current;
     if (!target || !isMoveZoneTargetKind(target.kind)) return;
     const seq = ++resolveSeqRef.current;
-    void resolveZone(applyMoveOffset(currentRef.current.moveOffset), target).then((resolved) => {
+    void resolveZone(preview, target).then((resolved) => {
       if (resolveSeqRef.current !== seq) return;
       if (!resolved.ok) return setMoveError(resolved.error);
       input.onPreviewMission(resolved.mission);
@@ -135,10 +165,13 @@ export default function useTargetMoveActions(input: Inputs) {
     );
     return () => input.onTargetMoveBridgeChange?.(null);
   }, [movingTarget, input.onTargetMoveBridgeChange]);
+  useEffect(() => () => discardMoveOffset(), []);
   const commitMoveTarget = async () => {
     if (!movingTarget) return;
+    flushMoveOffset();
     const target = movingTarget;
-    const candidate = translateMissionTargetXY(baseMissionRef.current, target, moveOffset.x, moveOffset.y);
+    const latestOffset = currentRef.current.moveOffset;
+    const candidate = translateMissionTargetXY(baseMissionRef.current, target, latestOffset.x, latestOffset.y);
     const seq = ++resolveSeqRef.current;
     const resolved = await resolveZone(candidate, target);
     if (resolveSeqRef.current !== seq) return;

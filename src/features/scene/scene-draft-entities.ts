@@ -3,7 +3,7 @@ import type { Entity, Viewer } from "cesium";
 type CesiumNS = typeof import("cesium");
 type DraftEntityOptions = Parameters<Viewer["entities"]["add"]>[0];
 
-interface DraftSyncContext {
+export interface DraftSyncContext {
   activeIds: Set<string>;
 }
 
@@ -25,23 +25,23 @@ function normalizeDraftValues(Cesium: CesiumNS, value: unknown, key = ""): unkno
   );
 }
 
-function propertyValue(Cesium: CesiumNS, value: unknown): unknown {
+function propertyValue(Cesium: CesiumNS, value: unknown, now: import("cesium").JulianDate): unknown {
   if (!value || typeof value !== "object") return value;
   const isKnownConstant = value instanceof Cesium.ConstantProperty || value instanceof Cesium.ConstantPositionProperty;
   const property = value as { getValue?: (time: unknown) => unknown };
-  return isKnownConstant && typeof property.getValue === "function"
-    ? property.getValue(Cesium.JulianDate.now())
-    : value;
+  return isKnownConstant && typeof property.getValue === "function" ? property.getValue(now) : value;
 }
 
-function equivalentValue(Cesium: CesiumNS, current: unknown, next: unknown): boolean {
+function equivalentValue(Cesium: CesiumNS, current: unknown, next: unknown, now: import("cesium").JulianDate): boolean {
+  if (Object.is(current, next)) return true;
   if (current instanceof Cesium.ColorMaterialProperty && next instanceof Cesium.Color) {
-    return current.equals(new Cesium.ColorMaterialProperty(next));
+    const currentColor = current.color?.getValue(now);
+    return currentColor instanceof Cesium.Color && Cesium.Color.equals(currentColor, next);
   }
   if (current instanceof Cesium.PolylineDashMaterialProperty && next instanceof Cesium.PolylineDashMaterialProperty) {
     return current.equals(next);
   }
-  const left = propertyValue(Cesium, current);
+  const left = propertyValue(Cesium, current, now);
   if (Object.is(left, next)) return true;
   if (!left || !next || typeof left !== "object" || typeof next !== "object") return false;
   if (Array.isArray(left) || Array.isArray(next)) {
@@ -49,7 +49,7 @@ function equivalentValue(Cesium: CesiumNS, current: unknown, next: unknown): boo
       Array.isArray(left) &&
       Array.isArray(next) &&
       left.length === next.length &&
-      left.every((value, index) => equivalentValue(Cesium, value, next[index]))
+      left.every((value, index) => equivalentValue(Cesium, value, next[index], now))
     );
   }
   if (left instanceof Cesium.Cartesian3 && next instanceof Cesium.Cartesian3) {
@@ -63,8 +63,8 @@ function equivalentValue(Cesium: CesiumNS, current: unknown, next: unknown): boo
     const hierarchy = next instanceof Cesium.PolygonHierarchy ? next : null;
     return (
       hierarchy !== null &&
-      equivalentValue(Cesium, left.positions, hierarchy.positions) &&
-      equivalentValue(Cesium, left.holes, hierarchy.holes)
+      equivalentValue(Cesium, left.positions, hierarchy.positions, now) &&
+      equivalentValue(Cesium, left.holes, hierarchy.holes, now)
     );
   }
   const a = left as Record<string, unknown>;
@@ -75,12 +75,13 @@ function equivalentValue(Cesium: CesiumNS, current: unknown, next: unknown): boo
   if (leftKeys.length === 0) return false;
   return (
     leftKeys.length === rightKeys.length &&
-    leftKeys.every((key) => Object.hasOwn(b, key) && equivalentValue(Cesium, a[key], b[key]))
+    leftKeys.every((key) => Object.hasOwn(b, key) && equivalentValue(Cesium, a[key], b[key], now))
   );
 }
 
 function applyEntityOptions(Cesium: CesiumNS, entity: Entity, options: Omit<DraftEntityOptions, "id">): void {
   const target = entity as unknown as Record<string, unknown>;
+  const now = Cesium.JulianDate.now();
   for (const [key, value] of Object.entries(options)) {
     const current = target[key];
     if (
@@ -93,12 +94,16 @@ function applyEntityOptions(Cesium: CesiumNS, entity: Entity, options: Omit<Draf
     ) {
       const graphic = current as Record<string, unknown>;
       for (const [property, nextValue] of Object.entries(value)) {
-        if (!equivalentValue(Cesium, graphic[property], nextValue)) graphic[property] = nextValue;
+        if (!equivalentValue(Cesium, graphic[property], nextValue, now)) graphic[property] = nextValue;
       }
-    } else if (!equivalentValue(Cesium, current, value)) {
+    } else if (!equivalentValue(Cesium, current, value, now)) {
       target[key] = value;
     }
   }
+}
+
+export function markDraftEntitiesActive(sync: DraftSyncContext, ids: readonly string[]): void {
+  for (const id of ids) sync.activeIds.add(id);
 }
 
 export function syncDraftEntity(
@@ -127,7 +132,12 @@ export function syncDraftEntity(
 
 export function finishDraftEntitySync(context: DraftSyncContext, viewer: Viewer): void {
   for (const entity of Array.from(viewer.entities.values)) {
-    if ((entity.id === "ms-draw-plane" || entity.id.startsWith("ms-pending-")) && !context.activeIds.has(entity.id)) {
+    if (
+      (entity.id === "ms-draw-plane" ||
+        entity.id.startsWith("ms-draw-plane-grid-") ||
+        entity.id.startsWith("ms-pending-")) &&
+      !context.activeIds.has(entity.id)
+    ) {
       viewer.entities.remove(entity);
     }
   }

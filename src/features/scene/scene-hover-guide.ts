@@ -24,6 +24,12 @@ import { missionRenderedHeight } from "./mission-ground-elevation";
 type CesiumNS = typeof import("cesium");
 type MutableRef<T> = { current: T };
 
+function solidColorMaterial(Cesium: CesiumNS, color: import("cesium").Color) {
+  if (Cesium.ColorMaterialProperty) return new Cesium.ColorMaterialProperty(color);
+  // Lightweight scene test doubles may expose only ConstantProperty.
+  return new Cesium.ConstantProperty(color) as unknown as import("cesium").MaterialProperty;
+}
+
 export interface SceneFrustumGeometry {
   compactBase: Cartesian3[];
   expandedBase: Cartesian3[];
@@ -134,7 +140,7 @@ export function createHoverGuide(deps: HoverGuideDeps): HoverGuide {
     const groundHeight = visibleGroundHeightAt(point);
     const surface = Cesium.Cartesian3.fromRadians(cartographic.longitude, cartographic.latitude, groundHeight);
     const linePositions = [point, surface];
-    const guideColor = safeColor(Cesium, themeColor("--primary"), "--primary", 0.9);
+    const guideColor = safeColor(Cesium, themeColor("--primary"), "--primary", 0.92);
     const arrowColor = safeColor(Cesium, themeColor("--destructive"), "--destructive", 0.96);
     const guide =
       viewer.entities.getById(WAYPOINT_GROUND_GUIDE_ID) ??
@@ -146,19 +152,21 @@ export function createHoverGuide(deps: HoverGuideDeps): HoverGuide {
           width: 2,
           arcType: Cesium.ArcType.NONE,
           clampToGround: false,
-          material: new Cesium.PolylineDashMaterialProperty({
-            color: guideColor,
-            dashLength: 12,
-          }),
+          material: solidColorMaterial(Cesium, guideColor),
           depthFailMaterial: new Cesium.PolylineDashMaterialProperty({
-            color: guideColor,
-            dashLength: 12,
+            color: safeColor(Cesium, themeColor("--primary"), "--primary", 0.3),
+            dashLength: 10,
           }),
         },
       });
     const guideLine = guide.polyline;
     if (guideLine) {
       guideLine.positions = new Cesium.ConstantProperty(linePositions);
+      guideLine.material = solidColorMaterial(Cesium, guideColor);
+      guideLine.depthFailMaterial = new Cesium.PolylineDashMaterialProperty({
+        color: safeColor(Cesium, themeColor("--primary"), "--primary", 0.3),
+        dashLength: 10,
+      });
       guide.show = true;
     }
     const height = Math.abs(cartographic.height - groundHeight);
