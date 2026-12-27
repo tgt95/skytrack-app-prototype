@@ -23,6 +23,7 @@ import type { PendingMissionPoint } from "./use-drawing-session";
 import { useStudioWorldOptions } from "./use-studio-world-options";
 import type { LibraryEntry, LibrarySection } from "@/features/library/library-types";
 import { findMissionRecord, loadProjects, seedTemplates } from "@/features/library/database/store";
+import { resolveDroneProfileThumbnail } from "@/features/library/database/bundled-drone-assets";
 import { DRONE_DB_KEY, loadDroneProfiles, type WorkspaceDroneProfile } from "@/features/library/database/drone-store";
 import { getSharedProject, getWorkspace } from "@/features/library/workspace/workspace-data.ts";
 import { missionStudioRoutePath, parseMissionStudioRoute, type MissionStudioRoute } from "@/features/library/router";
@@ -302,10 +303,7 @@ export function useStudioRouting({
     ...availableDrones.map((profile) => ({
       value: profile.id,
       label: profile.name,
-      thumbnailDataUrl:
-        profile.appearanceMode === "generated-8-bit"
-          ? profile.thumbnailDataUrl
-          : (profile.appearanceGlbThumbnailDataUrl ?? profile.thumbnailDataUrl),
+      thumbnailDataUrl: resolveDroneProfileThumbnail(profile),
       geometry: profile.geometry,
       sensors: profile.onboarding?.sensors ?? [],
       archetype: profile.profileCode,

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
 export interface RenderGlbThumbnailOptions {
   width?: number;
@@ -101,7 +102,10 @@ export async function renderGlbThumbnail(
 
   let gltf: GLTF;
   try {
-    gltf = await new GLTFLoader().parseAsync(toArrayBuffer(glbData), "");
+    await MeshoptDecoder.ready;
+    const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    gltf = await loader.parseAsync(toArrayBuffer(glbData), "");
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     throw new Error(`Could not parse this GLB model: ${message}`);

@@ -17,18 +17,9 @@ import { MissionFleetDialog } from "./mission-fleet-dialog";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import { loadWorldGlbThumbnail } from "@/features/library/database/world-glb-asset-access";
 import { DroneThumbnailImage } from "@/features/library/drone-profile/preview/drone-thumbnail-cache";
-import type { DroneGeometry } from "@/domain/drone-geometry";
-import type { DroneSensorProfile } from "@/domain/drone-onboarding";
+import { DroneChoiceOptionContent, type DroneChoiceOption } from "./drone-choice-option";
 
-export interface DroneChoice {
-  value: string;
-  label: string;
-  thumbnailDataUrl?: string;
-  geometry?: DroneGeometry;
-  sensors?: DroneSensorProfile[];
-  archetype?: string;
-  airframe?: string;
-}
+export type DroneChoice = DroneChoiceOption;
 
 interface MissionContextCardsProps {
   mission: StudioMission;
@@ -109,7 +100,7 @@ export function MissionContextCards({
               onClick={() => setFleetOpen(true)}
             >
               <span
-                className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-(--radius) border border-border bg-background text-muted-foreground [@media_(max-width:_61.25rem)]:size-8 [@media_(max-width:_61.25rem)]:text-lg"
+                className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-(--radius) border border-border bg-muted text-muted-foreground [@media_(max-width:_61.25rem)]:size-8 [@media_(max-width:_61.25rem)]:text-lg"
                 aria-hidden="true"
               >
                 <DroneThumbnailImage
@@ -117,7 +108,7 @@ export function MissionContextCards({
                   geometry={selectedDrone?.geometry}
                   sensors={selectedDrone?.sensors}
                   archetype={selectedDrone?.archetype}
-                  className="size-full object-cover"
+                  className="size-full object-contain p-0.5"
                 />
               </span>
               <span className="flex min-w-0 flex-col justify-center gap-0.5">
@@ -191,7 +182,7 @@ export function MissionContextCards({
                 aria-label={`Primary drone: ${mission.vehicle}`}
               >
                 <span
-                  className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-(--radius) border border-border bg-background text-muted-foreground [@media_(max-width:_61.25rem)]:size-8 [@media_(max-width:_61.25rem)]:text-lg"
+                  className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-(--radius) border border-border bg-muted text-muted-foreground [@media_(max-width:_61.25rem)]:size-8 [@media_(max-width:_61.25rem)]:text-lg"
                   aria-hidden="true"
                 >
                   <DroneThumbnailImage
@@ -199,7 +190,7 @@ export function MissionContextCards({
                     geometry={selectedDrone?.geometry}
                     sensors={selectedDrone?.sensors}
                     archetype={selectedDrone?.archetype}
-                    className="size-full object-cover"
+                    className="size-full object-contain p-0.5"
                   />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
@@ -237,12 +228,14 @@ export function MissionContextCards({
             </div>
             <SelectPortal>
               <SelectPositioner side="bottom" align="start" sideOffset={4}>
-                <SelectPopup>
-                  <SelectList>
+                <SelectPopup className="flex flex-col overflow-hidden">
+                  <SelectList className="min-h-0 max-h-72">
                     {droneChoices.map((drone) => (
-                      <SelectItem key={drone.value} value={drone.value}>
+                      <SelectItem key={drone.value} value={drone.value} className="py-2">
                         <SelectItemIndicator />
-                        <SelectItemText>{drone.label}</SelectItemText>
+                        <SelectItemText>
+                          <DroneChoiceOptionContent choice={drone} isSelected={drone.value === selectedDroneValue} />
+                        </SelectItemText>
                       </SelectItem>
                     ))}
                   </SelectList>

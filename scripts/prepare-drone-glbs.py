@@ -12,7 +12,8 @@ Outputs (under src/assets/drones/models/):
   - dji-matrice-t300.glb
 
 Every output GLB uses:
-  - glTF 2.0 binary (.glb) with core extensions only (no meshopt, no draco)
+  - glTF 2.0 binary (.glb) with EXT_meshopt_compression for compact geometry
+    and high CAD edge fidelity (decoded natively by Cesium and Three.js MeshoptDecoder)
   - Real-world meter scale (1 unit = 1 m)
   - Y-up, +X forward (nose/camera pointing +X), +Z right, centered near (0, 0, 0)
   - 4 articulated rotor nodes named prop1..prop4 (FR, FL, RL, RR) pivoted at
@@ -29,6 +30,7 @@ import sys
 import time
 from pathlib import Path
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
@@ -109,26 +111,96 @@ def purge_unused_materials(obj: bpy.types.Object) -> None:
     me.update()
 
 
-def decimate_object(obj: bpy.types.Object, target_polys: int) -> None:
-    cur = len(obj.data.polygons)
-    if cur <= target_polys or cur < 64:
+def mark_sharp_and_weld(obj: bpy.types.Object, angle_deg: float = 28.0, weld_dist: float = 1e-5) -> None:
+    """Weld split CAD vertices (preserving UV seams) and mark sharp creases before decimation."""
+    me = obj.data
+    if len(me.polygons) < 4:
         return
-    ratio = max(0.015, min(1.0, target_polys / float(cur)))
-    mod = obj.modifiers.new("Decimate", "DECIMATE")
-    mod.decimate_type = "COLLAPSE"
-    mod.ratio = ratio
-    mod.use_collapse_triangulate = True
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    uv_layer = bm.loops.layers.uv.active
+    if uv_layer is not None:
+        # Mark UV seams so welding never collapses across texture island boundaries.
+        for e in bm.edges:
+            if len(e.link_faces) == 2:
+                uvs_a = {tuple(round(x, 5) for x in l[uv_layer].uv) for l in e.link_loops}
+                if len(uvs_a) > 2:
+                    e.seam = True
+    else:
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=weld_dist)
+    bm.edges.ensure_lookup_table()
+    thresh = math.radians(angle_deg)
+    for e in bm.edges:
+        if len(e.link_faces) == 2:
+            e.smooth = e.calc_face_angle(0.0) <= thresh
+        else:
+            e.smooth = False
+    for f in bm.faces:
+        f.smooth = True
+    bm.to_mesh(me)
+    bm.free()
+    me.update()
+
+
+def planar_dissolve(obj: bpy.types.Object, angle_deg: float = 1.0) -> None:
+    """Merge coplanar triangles and re-triangulate so polygon counts reflect true triangle count."""
+    if len(obj.data.polygons) < 16:
+        return
+    mod = obj.modifiers.new("PlanarDissolve", "DECIMATE")
+    mod.decimate_type = "DISSOLVE"
+    mod.angle_limit = math.radians(angle_deg)
+    mod.delimit = {"MATERIAL", "SHARP", "SEAM", "UV"}
     bpy.context.view_layer.objects.active = obj
-    bpy.ops.object.modifier_apply(modifier="Decimate")
+    bpy.ops.object.modifier_apply(modifier="PlanarDissolve")
+    tri = obj.modifiers.new("Triangulate", "TRIANGULATE")
+    tri.quad_method = "BEAUTY"
+    tri.ngon_method = "BEAUTY"
+    bpy.ops.object.modifier_apply(modifier="Triangulate")
     obj.data.update()
 
 
-def decimate_body_budget(body_objs: list[bpy.types.Object], total_budget: int, min_keep: int = 80) -> None:
-    """Decimate a list of body objects proportionally while preserving tiny detail parts."""
+def decimate_object(
+    obj: bpy.types.Object,
+    target_polys: int,
+    *,
+    preserve_sharp: bool = True,
+    dissolve_deg: float = 0.0,
+    smooth_angle_deg: float = 30.0,
+) -> None:
+    cur = len(obj.data.polygons)
+    if cur < 64:
+        return
+    if preserve_sharp:
+        mark_sharp_and_weld(obj, angle_deg=smooth_angle_deg)
+    if dissolve_deg > 0.0:
+        planar_dissolve(obj, angle_deg=dissolve_deg)
+    cur = len(obj.data.polygons)
+    if cur > target_polys:
+        ratio = max(0.004, min(1.0, target_polys / float(cur)))
+        mod = obj.modifiers.new("Decimate", "DECIMATE")
+        mod.decimate_type = "COLLAPSE"
+        mod.ratio = ratio
+        mod.use_collapse_triangulate = True
+        if preserve_sharp:
+            mod.delimit = {"MATERIAL", "SHARP", "SEAM", "UV"}
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.object.modifier_apply(modifier="Decimate")
+        obj.data.update()
+    if preserve_sharp:
+        apply_smooth_shading([obj], angle_deg=smooth_angle_deg)
+
+
+def decimate_body_budget(
+    body_objs: list[bpy.types.Object],
+    total_budget: int,
+    min_keep: int = 1200,
+    dissolve_deg: float = 0.8,
+    smooth_angle_deg: float = 30.0,
+) -> None:
+    """Decimate a list of body objects proportionally while preserving small structural parts intact."""
     cur_total = total_polys(body_objs)
     if cur_total <= total_budget:
         return
-    # Objects smaller than min_keep are preserved intact; remaining budget distributed by weight
     fixed = sum(len(o.data.polygons) for o in body_objs if len(o.data.polygons) <= min_keep)
     scalable = [o for o in body_objs if len(o.data.polygons) > min_keep]
     scalable_total = sum(len(o.data.polygons) for o in scalable)
@@ -138,7 +210,13 @@ def decimate_body_budget(body_objs: list[bpy.types.Object], total_budget: int, m
     ratio = min(1.0, avail / float(scalable_total))
     for o in scalable:
         target = max(min_keep, int(round(len(o.data.polygons) * ratio)))
-        decimate_object(o, target)
+        decimate_object(
+            o,
+            target,
+            preserve_sharp=True,
+            dissolve_deg=dissolve_deg,
+            smooth_angle_deg=smooth_angle_deg,
+        )
 
 
 def clean_unused_uv_layers(objs: list[bpy.types.Object], keep_names: set[str] | None = None) -> None:
@@ -154,6 +232,21 @@ def clean_unused_uv_layers(objs: list[bpy.types.Object], keep_names: set[str] | 
         for uv in list(uvs):
             if uv.name not in keep_names:
                 uvs.remove(uv)
+
+
+def strip_untextured_uv_layers(objs: list[bpy.types.Object]) -> None:
+    """Strip UV layers from objects whose materials do not sample any image texture."""
+    for obj in objs:
+        if not obj.data.uv_layers:
+            continue
+        has_image_tex = any(
+            m is not None
+            and m.use_nodes
+            and any(n.type == "TEX_IMAGE" and n.image is not None for n in m.node_tree.nodes)
+            for m in obj.data.materials
+        )
+        if not has_image_tex:
+            clean_unused_uv_layers([obj], None)
 
 
 def apply_smooth_shading(objs: list[bpy.types.Object], angle_deg: float = 35.0) -> None:
@@ -322,7 +415,8 @@ def export_clean_glb(out_path: Path) -> None:
         export_image_quality=85,
         export_unused_images=False,
         export_draco_mesh_compression_enable=False,
-        export_meshopt_compression_enable=False,
+        export_meshopt_compression_enable=True,
+        export_meshopt_extension="EXT_meshopt_compression",
     )
 
 
@@ -438,17 +532,55 @@ def build_minipro() -> dict:
         "normal_raw": np.array([0.0, 0.0, 1.0]),
     }
 
-    # Decimate body (~32k) and each prop (~1.5k), then smooth-shade by angle
-    decimate_object(body, 32000)
-    for pname in hub_names:
-        decimate_object(prop_specs[pname]["obj"], 1500)
-    apply_smooth_shading([body] + [prop_specs[k]["obj"] for k in hub_names], angle_deg=35.0)
+    # Separate body by material so dense internal motor coils/fasteners (2.06M tris)
+    # are decimated independently without touching purple prop guards, carbon arms,
+    # frame plates, camera rig, Pi enclosure, or landing skids.
+    bpy.ops.object.select_all(action="DESELECT")
+    body.select_set(True)
+    bpy.context.view_layer.objects.active = body
+    bpy.ops.mesh.separate(type="MATERIAL")
+    prop_obj_set = {prop_specs[k]["obj"] for k in hub_names}
+    body_parts = [o for o in mesh_objects() if o not in prop_obj_set]
 
-    bmin, bmax = world_bounds([body] + [prop_specs[k]["obj"] for k in hub_names])
+    heavy_motor_mats = {
+        "WorldBodyLink:m_7d766e291fdbc8235e0830d8": 3500,   # 1.52M copper coils
+        "WorldBodyLink:m_42046eb253c5c51beea26267": 5000,   # 250k stator/housing
+        "WorldBodyLink:m_4f05ad26f9cf3dd951ba9ddc": 6500,   # 239k motor bells/bolts
+        "WorldBodyLink:m_1b35dcf8249c431ebbdcabfc": 5000,   # 55k green motor rings
+        "WorldBodyLink:m_e32d69b531308abddb69e5b9": 10000,  # 31.6k dark brackets/adapters
+        "WorldBodyLink:m_093a584b73d38ca64dd9dcf3": 6000,   # 12.5k camera/bracket detail
+        "WorldBodyLink:m_7dd72b478537f97a777d77d2": 4500,   # 10.3k flat PCB/plate detail
+        "WorldBodyLink:m_e4f5bfb8eb64dded352958c6": 3000,   # 10.3k tiny sensor detail
+    }
+    for part in body_parts:
+        purge_unused_materials(part)
+        mname = part.data.materials[0].name if part.data.materials and part.data.materials[0] else ""
+        if mname in heavy_motor_mats:
+            decimate_object(
+                part,
+                heavy_motor_mats[mname],
+                preserve_sharp=True,
+                dissolve_deg=0.0,
+                smooth_angle_deg=26.0,
+            )
+
+    # Gently decimate each prop from ~18.6k -> ~6.5k while preserving sharp hub/blade edges.
+    for pname in hub_names:
+        decimate_object(
+            prop_specs[pname]["obj"],
+            6500,
+            preserve_sharp=True,
+            dissolve_deg=0.5,
+            smooth_angle_deg=26.0,
+        )
+
+    strip_untextured_uv_layers(body_parts + [prop_specs[k]["obj"] for k in hub_names])
+
+    bmin, bmax = world_bounds(body_parts + [prop_specs[k]["obj"] for k in hub_names])
     motor_mid_xy = np.mean([hubs[k][:2] for k in hub_names], axis=0)
     center_raw = np.array([motor_mid_xy[0], motor_mid_xy[1], (bmin[2] + bmax[2]) * 0.5])
 
-    _, prop_info = orient_and_parent("MiniPro_V6", [body], prop_specs, center_raw, scale_factor=1.0)
+    _, prop_info = orient_and_parent("MiniPro_V6", body_parts, prop_specs, center_raw, scale_factor=1.0)
     resize_images(512)
     out_path = OUT_DIR / "mini-pro-v6.glb"
     export_clean_glb(out_path)
@@ -549,10 +681,21 @@ def build_matrice_4() -> dict:
         "normal_raw": normals["prop4"],
     }
 
-    # Decimate high-poly body parts (BAT 110k, GIMBAL 245k, MAIN 280k) to ~38k total
-    decimate_body_budget(body_objs, 38000, min_keep=1200)
-    for pname in hub_names:
-        decimate_object(prop_specs[pname]["obj"], 2400)
+    # Separate M4D_GIMBAL by material so optics stay sharp, and keep props (6.6k each) & vision intact.
+    gimbal_objs = [o for o in body_objs if "GIMBAL" in o.name]
+    for g in gimbal_objs:
+        bpy.ops.object.select_all(action="DESELECT")
+        g.select_set(True)
+        bpy.context.view_layer.objects.active = g
+        bpy.ops.mesh.separate(type="MATERIAL")
+    prop_obj_set = {prop_specs[k]["obj"] for k in hub_names}
+    body_objs = [o for o in mesh_objects() if o not in prop_obj_set]
+    for o in body_objs:
+        purge_unused_materials(o)
+
+    # Decimate high-poly body shells (BAT 110k, GIMBAL 245k, MAIN 280k) to ~135k with sharp CAD edges
+    decimate_body_budget(body_objs, 135000, min_keep=6000, dissolve_deg=0.0, smooth_angle_deg=26.0)
+    strip_untextured_uv_layers(body_objs)
 
     bmin, bmax = world_bounds(body_objs + [prop_specs[k]["obj"] for k in hub_names])
     motor_mid_xy = np.mean([hubs[k][:2] for k in hub_names], axis=0)
@@ -620,12 +763,10 @@ def build_air2s() -> dict:
         pobj = join_objects(blade_objs, pname)
         prop_specs[pname] = {"obj": pobj, "hub_raw": hub, "normal_raw": normal}
 
-    # Drop unused UVMap.003 / UVMap.004 (keep only active UVMap + UVMap.001 + UVMap.002 referenced by lambert1)
+    # Keep Air 2S at high fidelity (~118k tris, minimal planar cleanup + EXT_meshopt_compression)
     all_objs = body_objs + [prop_specs[k]["obj"] for k in groups]
     clean_unused_uv_layers(all_objs, {"UVMap", "UVMap.001", "UVMap.002"})
-
-    # Decimate body gently (~36k tris) and keep blades detailed
-    decimate_body_budget(body_objs, 36000, min_keep=500)
+    decimate_body_budget(body_objs, 115000, min_keep=1500, dissolve_deg=0.5, smooth_angle_deg=30.0)
 
     bmin, bmax = world_bounds(body_objs + [prop_specs[k]["obj"] for k in groups])
     motor_mid_xy = np.mean([prop_specs[k]["hub_raw"][:2] for k in groups], axis=0)
@@ -728,12 +869,13 @@ def build_t300() -> dict:
     all_t300_objs = body_objs + [prop_specs[k]["obj"] for k in hub_names]
     clean_unused_uv_layers(all_t300_objs, None)
 
-    # Heavily decimate internal Copper motor windings (338k tris) & bevels -> ~34k total body tris
+    # Decimate internal Copper motor windings (338k tris) -> ~9k, keep props & small parts intact,
+    # and gently optimize remaining large carbon/chassis shells (~145k body tris) with sharp edges.
     for o in body_objs:
         if any(m and m.name == "Copper" for m in o.data.materials):
-            decimate_object(o, max(500, int(len(o.data.polygons) * 0.035)))
-    decimate_body_budget(body_objs, 34000, min_keep=350)
-    apply_smooth_shading(all_t300_objs, angle_deg=35.0)
+            decimate_object(o, max(2500, int(len(o.data.polygons) * 0.025)), preserve_sharp=True, dissolve_deg=0.0, smooth_angle_deg=32.0)
+    non_copper_body = [o for o in body_objs if not any(m and m.name == "Copper" for m in o.data.materials)]
+    decimate_body_budget(non_copper_body, 145000, min_keep=2500, dissolve_deg=0.0, smooth_angle_deg=24.0)
 
     bmin, bmax = world_bounds(body_objs + [prop_specs[k]["obj"] for k in hub_names])
     motor_mid_xy = np.mean([hubs[k][:2] for k in hub_names], axis=0)

@@ -120,14 +120,18 @@ export function DroneGlbPreview({
 
     const start = async () => {
       try {
-        const [THREE, { GLTFLoader }, { OrbitControls }] = await Promise.all([
+        const [THREE, { GLTFLoader }, { OrbitControls }, { MeshoptDecoder }] = await Promise.all([
           import("three"),
           import("three/addons/loaders/GLTFLoader.js"),
           import("three/addons/controls/OrbitControls.js"),
+          import("three/addons/libs/meshopt_decoder.module.js"),
         ]);
+        await MeshoptDecoder.ready;
         const buffer = new Uint8Array(sourceBytes.byteLength);
         buffer.set(sourceBytes);
-        const gltf = await new GLTFLoader().parseAsync(buffer.buffer, "");
+        const loader = new GLTFLoader();
+        loader.setMeshoptDecoder(MeshoptDecoder);
+        const gltf = await loader.parseAsync(buffer.buffer, "");
         const root = gltf.scene ?? gltf.scenes[0];
         if (!root) throw new Error("This GLB has no 3D scene to display.");
         root.updateMatrixWorld(true);

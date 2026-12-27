@@ -63,9 +63,10 @@ function getSharedStage(): SharedThumbnailStage | null {
   try {
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
-      alpha: false,
+      alpha: true,
       preserveDrawingBuffer: true,
     });
+    renderer.setClearColor(0x000000, 0);
     renderer.setPixelRatio(1);
     renderer.setSize(THUMBNAIL_SIZE_PX, THUMBNAIL_SIZE_PX, false);
     renderer.shadowMap.enabled = true;
@@ -78,7 +79,7 @@ function getSharedStage(): SharedThumbnailStage | null {
     });
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#33373a");
+    scene.background = null;
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 100);
     const fpvEnv = preview.createFpvBuilderPreviewEnvironment(renderer);
     const hemisphere = new THREE.HemisphereLight("#f7f7f7", "#444649", 1.8);
@@ -103,9 +104,6 @@ function getSharedStage(): SharedThumbnailStage | null {
 }
 
 function applyStageTheme(stage: SharedThumbnailStage, isDark: boolean) {
-  if (stage.scene.background instanceof THREE.Color) {
-    stage.scene.background.set(isDark ? "#33373a" : "#ffffff");
-  }
   stage.hemisphere.groundColor.set(isDark ? "#3e4245" : "#969da1");
   stage.hemisphere.intensity = isDark ? 1.8 : 1.65;
   stage.key.intensity = isDark ? 2.6 : 2.05;

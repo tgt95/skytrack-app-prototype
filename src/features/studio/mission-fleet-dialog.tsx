@@ -32,62 +32,13 @@ import {
   type MissionDroneEntry,
   type StudioMission,
 } from "@/domain/mission-model";
-import type { DroneGeometry } from "@/domain/drone-geometry";
-import type { DroneSensorProfile } from "@/domain/drone-onboarding";
-import { DroneThumbnailImage } from "@/features/library/drone-profile/preview/drone-thumbnail-cache";
+import {
+  DroneChoiceOptionContent,
+  DroneChoiceThumbnail,
+  formatDroneAccessoriesInfo,
+  type DroneChoiceOption,
+} from "./drone-choice-option";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
-
-interface FleetDroneChoice {
-  value: string;
-  label: string;
-  thumbnailDataUrl?: string;
-  geometry?: DroneGeometry;
-  sensors?: DroneSensorProfile[];
-  airframe?: string;
-  archetype?: string;
-}
-
-function formatAccessoriesInfo(choice: FleetDroneChoice): string {
-  const enabledSensors = (choice.sensors ?? []).filter((sensor) => sensor.enabled);
-  const sensorLabels = Array.from(
-    new Set(
-      enabledSensors.map((sensor) => {
-        const raw = sensor.sensorType.trim();
-        if (!raw) return "";
-        if (raw.toLowerCase() === "lidar") return "LiDAR";
-        if (raw.toLowerCase() === "rgb" || raw.toLowerCase() === "camera") return "RGB Camera";
-        if (raw.toLowerCase() === "rgbd") return "RGB-D";
-        if (raw.toLowerCase() === "imu") return "IMU";
-        return raw.charAt(0).toUpperCase() + raw.slice(1).replace(/[-_]+/g, " ");
-      }),
-    ),
-  ).filter(Boolean);
-  if (sensorLabels.length > 0) return sensorLabels.join(" · ");
-  if (choice.airframe && choice.airframe.trim() && choice.airframe !== "Unknown airframe") return choice.airframe;
-  return "No accessories configured";
-}
-
-function FleetDroneOptionThumbnail({ choice, size = "sm" }: { choice: FleetDroneChoice; size?: "sm" | "lg" }) {
-  const isLarge = size === "lg";
-  return (
-    <span
-      className={
-        isLarge
-          ? "grid size-14 shrink-0 place-items-center overflow-hidden rounded-(--radius) border border-border bg-white text-muted-foreground dark:bg-[#33373a]"
-          : "grid size-9 shrink-0 place-items-center overflow-hidden rounded-(--radius) border border-border bg-background text-muted-foreground"
-      }
-      aria-hidden="true"
-    >
-      <DroneThumbnailImage
-        thumbnailDataUrl={choice.thumbnailDataUrl}
-        geometry={choice.geometry}
-        sensors={choice.sensors}
-        archetype={choice.archetype}
-        className="size-full object-cover"
-      />
-    </span>
-  );
-}
 
 export function MissionFleetDialog({
   mission,
@@ -99,7 +50,7 @@ export function MissionFleetDialog({
 }: {
   mission: StudioMission;
   drones: MissionDroneEntry[];
-  droneChoices: FleetDroneChoice[];
+  droneChoices: DroneChoiceOption[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onUpdateMission: (next: StudioMission, label?: string) => void;
@@ -192,7 +143,6 @@ export function MissionFleetDialog({
                           {workspaceProfiles.map((choice) => {
                             const isSelected = selectedProfileIds.includes(choice.value);
                             const isOnlyRemaining = isSelected && drones.length <= 1;
-                            const accessoriesInfo = formatAccessoriesInfo(choice);
                             return (
                               <SelectItem
                                 key={choice.value}
@@ -202,17 +152,7 @@ export function MissionFleetDialog({
                               >
                                 <SelectItemIndicator />
                                 <SelectItemText>
-                                  <span className="flex min-w-0 items-center gap-2.5">
-                                    <FleetDroneOptionThumbnail choice={choice} />
-                                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                                      <span className={isSelected ? "truncate font-semibold" : "truncate font-medium"}>
-                                        {choice.label}
-                                      </span>
-                                      <span className="truncate text-xs text-muted-foreground" title={accessoriesInfo}>
-                                        {accessoriesInfo}
-                                      </span>
-                                    </span>
-                                  </span>
+                                  <DroneChoiceOptionContent choice={choice} isSelected={isSelected} />
                                 </SelectItemText>
                               </SelectItem>
                             );
@@ -228,14 +168,14 @@ export function MissionFleetDialog({
             </FieldRoot>
             <ol className="m-0 flex list-none flex-col gap-2 p-0" aria-label="Mission fleet members">
               {drones.map((drone, index) => {
-                const matchedChoice: FleetDroneChoice = droneChoices.find(
+                const matchedChoice: DroneChoiceOption = droneChoices.find(
                   (choice) => choice.value === drone.profileId,
                 ) ?? {
                   value: drone.profileId ?? drone.id,
                   label: drone.name,
                   airframe: drone.airframe,
                 };
-                const accessoriesInfo = formatAccessoriesInfo(matchedChoice);
+                const accessoriesInfo = formatDroneAccessoriesInfo(matchedChoice);
                 return (
                   <li
                     key={drone.id}
@@ -243,7 +183,7 @@ export function MissionFleetDialog({
                     data-testid={`ms-fleet-drone-${index + 1}`}
                   >
                     <span className="relative shrink-0">
-                      <FleetDroneOptionThumbnail choice={matchedChoice} size="lg" />
+                      <DroneChoiceThumbnail choice={matchedChoice} size="lg" />
                       <span
                         className="absolute -right-1 bottom-0 size-2 rounded-full ring-2 ring-background"
                         style={{ backgroundColor: MISSION_DRONE_COLOR_HEX[drone.colorToken] }}

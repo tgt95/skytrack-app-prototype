@@ -24,6 +24,7 @@ import {
   type DroneOnboardingData,
   type DroneSensorProfile,
 } from "@/domain/drone-onboarding";
+import { resolveDroneProfileThumbnail } from "@/features/library/database/bundled-drone-assets";
 import type { WorkspaceDroneProfile } from "@/features/library/database/drone-store";
 import {
   DroneGeometryFields,
@@ -253,7 +254,7 @@ export function DroneProfileEditorLayout({
             onRemoveSensor={removeSensor}
             onPatchSensor={patchSensor}
             appearanceMode={draft.appearanceMode ?? "generated-8-bit"}
-            appearanceGlbThumbnailDataUrl={draft.appearanceGlbThumbnailDataUrl}
+            appearanceGlbThumbnailDataUrl={resolveDroneProfileThumbnail({ ...draft, thumbnailDataUrl: undefined })}
             appearanceGlbFileName={draft.appearanceGlbFileName}
             appearanceGlbSourceBytes={appearanceGlbSourceBytes}
             appearanceGlbRotationDegrees={appearanceGlbRotationDegrees}

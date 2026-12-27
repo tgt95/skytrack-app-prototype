@@ -1,4 +1,6 @@
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const test = require("node:test");
 const {
   BUNDLED_DRONE_ASSETS,
@@ -6,6 +8,7 @@ const {
   bundledDroneAssetById,
   bundledDroneAssetForDroneId,
   isBundledDroneAssetId,
+  resolveDroneProfileThumbnail,
 } = require("../src/features/library/database/bundled-drone-assets.ts");
 const {
   DRONE_DB_KEY,
@@ -63,6 +66,78 @@ test("bundled-drone-assets maps the 4 real GLBs and exposes FPV fallback", () =>
   assert.equal(bundledDroneAssetById("bundled-drone-matrice-4-series")?.droneId, "matrice-4e");
   assert.equal(bundledDroneAssetForDroneId("x500-livox"), undefined);
   assert.ok(FALLBACK_FPV_DRONE_URL.includes("mission-fpv-drone.glb"));
+});
+
+test("resolveDroneProfileThumbnail resolves real thumbnails for the 4 bundled drones and respects overrides/reverts", () => {
+  const seeds = seedDroneProfiles();
+
+  const expectedThumbFiles = [
+    ["mini-pro-v6", "Mini-Pro", "mini-pro-v6-thumb-isolated.png"],
+    ["matrice-4e", "DJI Matrice 4 Series", "dji-matrice-4-series-thumb-isolated.png"],
+    ["dji-air-2s", "DJI Air 2S", "dji-air-2s-thumb-isolated.png"],
+    ["dji-matrice-t300", "DJI Matrice T300", "dji-matrice-t300-thumb-isolated.png"],
+  ];
+
+  for (const [id, name, thumbFile] of expectedThumbFiles) {
+    const seeded = seeds.find((item) => item.id === id);
+    assert.ok(seeded, `expected seed for ${id}`);
+    const resolved = resolveDroneProfileThumbnail(seeded);
+    assert.ok(
+      resolved && resolved.includes(thumbFile),
+      `expected ${id} thumbnail to include ${thumbFile}, got ${resolved}`,
+    );
+
+    // Fallback when appearanceGlbAssetId is absent (match by id or exact display name)
+    const withoutAssetIdById = resolveDroneProfileThumbnail({
+      id,
+      name: "Custom Alias",
+      appearanceMode: "imported-glb",
+    });
+    assert.ok(withoutAssetIdById && withoutAssetIdById.includes(thumbFile));
+
+    const withoutAssetIdByName = resolveDroneProfileThumbnail({
+      id: "legacy-id",
+      name,
+      appearanceMode: undefined,
+    });
+    assert.ok(withoutAssetIdByName && withoutAssetIdByName.includes(thumbFile));
+
+    // Custom appearanceGlbThumbnailDataUrl overrides bundled thumbnail
+    const customThumb = "data:image/webp;base64,CUSTOMTHUMB";
+    assert.equal(
+      resolveDroneProfileThumbnail({
+        ...seeded,
+        appearanceGlbThumbnailDataUrl: customThumb,
+      }),
+      customThumb,
+    );
+
+    // Reverting any bundled drone to generated-8-bit hides bundled & GLB thumbnails (even matrice-4e's seed thumbnailDataUrl)
+    assert.equal(
+      resolveDroneProfileThumbnail({
+        ...seeded,
+        appearanceMode: "generated-8-bit",
+        appearanceGlbThumbnailDataUrl: customThumb,
+      }),
+      undefined,
+    );
+  }
+
+  // Non-bundled procedural profiles stay undefined unless customized
+  for (const proceduralId of ["x500-livox", "tiny-whoop", "mavic-3-enterprise"]) {
+    const profile = seeds.find((item) => item.id === proceduralId);
+    assert.ok(profile, `expected seed for ${proceduralId}`);
+    assert.equal(resolveDroneProfileThumbnail(profile), undefined);
+  }
+
+  // Custom non-bundled profile in generated-8-bit preserves its own thumbnailDataUrl
+  const customGenerated = {
+    ...newDroneProfile("custom-gen", "tuan-workspace"),
+    name: "Custom Procedural Drone",
+    appearanceMode: "generated-8-bit",
+    thumbnailDataUrl: "data:image/png;base64,LEGACY",
+  };
+  assert.equal(resolveDroneProfileThumbnail(customGenerated), "data:image/png;base64,LEGACY");
 });
 
 test("drone-store seeds the 4 real GLBs and leaves other catalog drones without GLB overrides", () => {
@@ -231,4 +306,70 @@ test("resolveMissionDroneVisual resolves bundled GLBs, custom GLB rotations, FPV
   assert.equal(fleetResolved.primaryDroneVisual.key, "bundled-drone-matrice-4-series:0");
   assert.equal(fleetResolved.fleetDroneVisuals.d2.key, "fpv");
   assert.equal(fleetResolved.fleetDroneVisuals.d3.key, "drone-glb-custom-1:90");
+});
+
+test("bundled drone GLBs decode cleanly via Three.js GLTFLoader + MeshoptDecoder with symmetric prop1..prop4 pivots", async () => {
+  const prevSelf = Object.getOwnPropertyDescriptor(global, "self");
+  const prevBitmap = Object.getOwnPropertyDescriptor(global, "createImageBitmap");
+  Object.defineProperty(global, "self", { configurable: true, value: global });
+  Object.defineProperty(global, "createImageBitmap", {
+    configurable: true,
+    value: async () => ({ width: 1, height: 1, close() {} }),
+  });
+  try {
+    const [THREE, { GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
+      import("three"),
+      import("three/examples/jsm/loaders/GLTFLoader.js"),
+      import("three/examples/jsm/libs/meshopt_decoder.module.js"),
+    ]);
+    await MeshoptDecoder.ready;
+    const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    const modelsDir = path.resolve(__dirname, "../src/assets/drones/models");
+
+    for (const asset of BUNDLED_DRONE_ASSETS) {
+      const filePath = path.join(modelsDir, asset.fileName);
+      const buf = fs.readFileSync(filePath);
+      assert.ok(buf.byteLength >= 500_000 && buf.byteLength <= 3_600_000, `${asset.fileName} size ${buf.byteLength}`);
+      const jsonLen = buf.readUInt32LE(12);
+      const gltfJson = JSON.parse(buf.subarray(20, 20 + jsonLen).toString("utf8"));
+      assert.ok(
+        Array.isArray(gltfJson.extensionsRequired) && gltfJson.extensionsRequired.includes("EXT_meshopt_compression"),
+        `${asset.fileName} should use EXT_meshopt_compression`,
+      );
+
+      const gltf = await loader.parseAsync(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), "");
+      const root = gltf.scene ?? gltf.scenes[0];
+      assert.ok(root, `${asset.fileName} missing scene`);
+      root.updateMatrixWorld(true);
+      const bounds = new THREE.Box3().setFromObject(root);
+      const size = bounds.getSize(new THREE.Vector3());
+      assert.ok(size.x >= 0.3 && size.x <= 1.5, `${asset.fileName} X bounds ${size.x}`);
+      assert.ok(size.z >= 0.3 && size.z <= 1.5, `${asset.fileName} Z bounds ${size.z}`);
+
+      const propNodes = ["prop1", "prop2", "prop3", "prop4"].map((name) => root.getObjectByName(name));
+      assert.ok(propNodes.every(Boolean), `${asset.fileName} missing prop1..prop4`);
+      const baselineRotations = propNodes.map((node) => node.quaternion.clone());
+      const spunYRanges = propNodes.map((node, index) => {
+        const yVals = [];
+        for (const deg of [0, 90, 180, 270]) {
+          node.quaternion.copy(baselineRotations[index]);
+          node.rotateY((deg * Math.PI) / 180);
+          node.updateMatrixWorld(true);
+          const pBox = new THREE.Box3().setFromObject(node);
+          yVals.push(pBox.min.y, pBox.max.y);
+        }
+        return Math.max(...yVals) - Math.min(...yVals);
+      });
+      assert.ok(
+        spunYRanges.every((span) => span < 0.08),
+        `${asset.fileName} prop vertical span too large while spinning: ${spunYRanges.join(", ")}`,
+      );
+    }
+  } finally {
+    if (prevSelf) Object.defineProperty(global, "self", prevSelf);
+    else delete global.self;
+    if (prevBitmap) Object.defineProperty(global, "createImageBitmap", prevBitmap);
+    else delete global.createImageBitmap;
+  }
 });

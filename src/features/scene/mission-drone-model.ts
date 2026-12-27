@@ -22,6 +22,7 @@ const PROPELLER_ROTATION_DIRECTIONS = [
 const CUSTOM_GLB_MIN_RADIUS_M = 0.12;
 const CUSTOM_GLB_MAX_RADIUS_M = 2.5;
 const CUSTOM_GLB_TARGET_DIAMETER_M = 0.65;
+export const SIMULATION_DRONE_SCALE_MULTIPLIER = 3;
 
 function defaultFpvUrl(): string {
   return new URL("../../assets/mission-fpv-drone.glb", import.meta.url).href;
@@ -156,6 +157,7 @@ export function loadMissionDroneModel({
             activeModel.scale = CUSTOM_GLB_TARGET_DIAMETER_M / (radius * 2);
           }
         }
+        activeModel.scale *= SIMULATION_DRONE_SCALE_MULTIPLIER;
         propellerNodes = [];
         for (const { name, direction } of PROPELLER_ROTATION_DIRECTIONS) {
           try {
