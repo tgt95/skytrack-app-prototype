@@ -163,10 +163,10 @@ export function DronePreview({ profile, sensors, viewMode, resetKey, compact = f
       host.addEventListener("wheel", handleWheel, { passive: false });
     }
     const scene = new THREE.Scene();
-    scene.background = compact ? null : new THREE.Color("#33373a");
+    scene.background = null;
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 100);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: compact });
-    if (compact) renderer.setClearColor(0x000000, 0);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setClearColor(0x000000, 0);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -201,7 +201,6 @@ export function DronePreview({ profile, sensors, viewMode, resetKey, compact = f
 
     const applyTheme = () => {
       const isDark = document.documentElement.classList.contains("dark");
-      if (scene.background instanceof THREE.Color) scene.background.set(isDark ? "#33373a" : "#ffffff");
       hemisphere.color.set("#f7f7f7");
       hemisphere.groundColor.set(isDark ? "#3e4245" : "#969da1");
       hemisphere.intensity = isDark ? 1.8 : 1.65;
@@ -418,7 +417,7 @@ export function DronePreview({ profile, sensors, viewMode, resetKey, compact = f
   };
   return (
     <div
-      className={`${compact ? "h-full min-h-0" : "h-full min-h-72"} w-full [&_canvas]:block [&_canvas]:size-full ${interactive ? "touch-none overscroll-contain cursor-grab active:cursor-grabbing" : "pointer-events-none cursor-default"}`}
+      className={`${compact ? "h-full min-h-0" : "h-full min-h-0 bg-canvas"} w-full [&_canvas]:block [&_canvas]:size-full ${interactive ? "touch-none overscroll-contain cursor-grab active:cursor-grabbing" : "pointer-events-none cursor-default"}`}
       ref={hostRef}
       onPointerDown={interactive ? onPointerDown : undefined}
       onPointerMove={interactive ? onPointerMove : undefined}

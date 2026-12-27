@@ -154,10 +154,8 @@ export function DroneGlbPreview({
         modelGroup.updateMatrixWorld(true);
 
         const nextScene = new THREE.Scene();
+        nextScene.background = null;
         const applyTheme = () => {
-          nextScene.background = new THREE.Color(
-            document.documentElement.classList.contains("dark") ? "#33373a" : "#ffffff",
-          );
           if (renderer) requestRender();
         };
         applyTheme();
@@ -186,9 +184,10 @@ export function DroneGlbPreview({
 
         const nextRenderer = new THREE.WebGLRenderer({
           antialias: true,
-          alpha: false,
+          alpha: true,
           powerPreference: "low-power",
         });
+        nextRenderer.setClearColor(0x000000, 0);
         renderer = nextRenderer;
         controls = nextControls;
         scene = nextScene;

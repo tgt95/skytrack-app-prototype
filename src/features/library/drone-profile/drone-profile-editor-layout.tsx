@@ -359,7 +359,7 @@ export function DroneProfileEditorLayout({
       inspectorOpen={inspectorOpen}
       inspectorWidth={inspectorWidth}
       onInspectorWidthChange={onInspectorWidthChange}
-      inspectorWidthLimits={{ min: 340, max: 680 }}
+      inspectorWidthLimits={{ min: 360, max: 720 }}
       inspectorAriaLabel="Drone profile inspector"
       className="h-full min-h-0 bg-canvas text-foreground"
     />

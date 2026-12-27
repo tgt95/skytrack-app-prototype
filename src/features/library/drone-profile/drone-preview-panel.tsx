@@ -106,8 +106,8 @@ export function DronePreviewPanel({
           </Toggle>
         </ToggleGroup>
       </div>
-      <div className="relative flex-1 min-h-0 overflow-hidden">
-        <div className="relative h-full min-h-0 overflow-hidden p-6">
+      <div className="relative flex-1 min-h-0 overflow-hidden bg-canvas">
+        <div className="relative h-full min-h-0 overflow-hidden bg-canvas">
           {showGlbPreview && glbSourceBytes ? (
             <DroneGlbPreview
               sourceBytes={glbSourceBytes}

@@ -57,7 +57,7 @@ export default function DroneProfileEditorPage({
   });
   const [tab, setTab] = useState<EditorTab>("geometry");
   const [inspectorOpen, setInspectorOpen] = useState(true);
-  const [inspectorWidth, setInspectorWidth] = useState(440);
+  const [inspectorWidth, setInspectorWidth] = useState(580);
   const [view, setView] = useState<"isometric" | "top" | "front">("isometric");
   const patchDraft = (patch: Partial<WorkspaceDroneProfile>) => {
     setHasCustomEdits(true);
