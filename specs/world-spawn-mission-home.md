@@ -28,19 +28,19 @@ When a user selects a managed 3D World for a new or existing mission, transform 
 
 Authority: APPROVED
 
-Given a new mission or an existing mission with a World selected, when Mission Design opens or the user selects that World, the Home marker overlays the active revision's transformed Take off point. Home uses the transformed spawn elevation, the World revision used for rendering matches the saved link, and `takeoffAltM` remains unchanged. Save and reopen preserve Home, link and take-off altitude.
+Manual procedure: Given a new mission or an existing mission with a World selected, when Mission Design opens or the user selects that World, the Home marker overlays the active revision's transformed Take off point. Home uses the transformed spawn elevation, the World revision used for rendering matches the saved link, and `takeoffAltM` remains unchanged. Save and reopen preserve Home, link and take-off altitude.
 
 ## AC-WORLD-HOME-MANUAL-OVERRIDE
 
 Authority: APPROVED
 
-Given a mission linked to a World Home, when the user places Home manually, the new mission ENU point is saved and the World Home link is cleared. Saving and reopening preserves the manual Home. Updating or reselecting the same World does not move that manual point. Selecting a different World is an explicit change and links Home to the newly selected World.
+Manual procedure: Given a mission linked to a World Home, when the user places Home manually, the new mission ENU point is saved and the World Home link is cleared. Saving and reopening preserves the manual Home. Updating or reselecting the same World does not move that manual point. Selecting a different World is an explicit change and links Home to the newly selected World.
 
 ## AC-WORLD-HOME-LEGACY
 
 Authority: APPROVED
 
-Given an older saved mission without World Home metadata, when it opens with a World already selected, its Home coordinates and `takeoffAltM` remain unchanged. The user can explicitly select the World to apply its calibrated Take off point.
+Manual procedure: Given an older saved mission without World Home metadata, when it opens with a World already selected, its Home coordinates and `takeoffAltM` remain unchanged. The user can explicitly select the World to apply its calibrated Take off point.
 
 ## Verification scope
 

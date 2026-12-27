@@ -8,9 +8,16 @@
    order, drill depth and hover thresholds. */
 
 import type { Cartesian2, Cartesian3, Viewer } from "cesium";
-import { isZoneTool, missionOrigin, type SceneTool, type StudioMission } from "@/domain/mission-model";
+import {
+  isZoneTool,
+  missionOrigin,
+  type SceneSelection,
+  type SceneTool,
+  type StudioMission,
+} from "@/domain/mission-model";
 import {
   avoidHandleId,
+  avoidBaseHandleId,
   enuToLngLat,
   isWaypointGroundGuideEntity,
   lngLatToEnu,
@@ -27,6 +34,7 @@ import type { HoverGuide, SceneFrustumGeometry } from "./scene-hover-guide";
 import type { PointDrag } from "./scene-point-drag";
 import { closestSegmentToRay, type SurfacePick } from "./scene-surface-pick";
 import { missionRenderedHeight } from "./mission-ground-elevation";
+import { surfaceEnuToCartesian } from "./exclusion-volume-mesh";
 
 type CesiumNS = typeof import("cesium");
 type MutableRef<T> = { current: T };
@@ -36,6 +44,7 @@ export interface HoverFlowDeps {
   Cesium: CesiumNS;
   state: {
     missionRef: MutableRef<StudioMission>;
+    selectionRef: MutableRef<SceneSelection | null>;
     toolRef: MutableRef<SceneTool>;
     simActiveRef: MutableRef<boolean>;
     pickRef: MutableRef<ScenePickCallbacks>;
@@ -50,8 +59,9 @@ export interface HoverFlowDeps {
   };
   canvasPosition: (position: Cartesian2) => Cartesian2;
   surface: Pick<SurfacePick, "pickAtDrawingAltitude">;
-  hoverGuide: Pick<HoverGuide, "setPhotoEmphasis" | "updateWaypointGroundGuide">;
-  pointDrag: Pick<PointDrag, "isZdragActive" | "previewZdrag">;
+  hoverGuide: Pick<HoverGuide, "setPhotoEmphasis" | "updateWaypointGroundGuide"> &
+    Partial<Pick<HoverGuide, "updatePositionGroundGuide">>;
+  pointDrag: Pick<PointDrag, "isZdragActive" | "isPointDragActive" | "previewZdrag">;
   avoidHeightDrag: Pick<AvoidHeightDrag, "isActive" | "preview">;
 }
 
@@ -59,6 +69,7 @@ export function createHoverFlow(deps: HoverFlowDeps): (movement: { endPosition: 
   const { viewer, Cesium, state, canvasPosition, surface, hoverGuide, pointDrag, avoidHeightDrag } = deps;
   const {
     missionRef,
+    selectionRef,
     toolRef,
     simActiveRef,
     pickRef,
@@ -74,6 +85,7 @@ export function createHoverFlow(deps: HoverFlowDeps): (movement: { endPosition: 
 
   return (movement) => {
     if (viewer.isDestroyed()) return;
+    if (viewer.canvas?.dataset?.msTargetMove === "1") return;
     const endPosition = canvasPosition(movement.endPosition);
     const drawTool = toolRef.current;
     if ((drawTool === "area" || isZoneTool(drawTool)) && !simActiveRef.current) {
@@ -109,24 +121,30 @@ export function createHoverFlow(deps: HoverFlowDeps): (movement: { endPosition: 
       pointDrag.previewZdrag(endPosition);
       return;
     }
-    const picked = viewer.scene.drillPick(endPosition, 8) ?? [];
+    if (pointDrag.isPointDragActive?.()) return;
+    const picked = viewer.scene.drillPick(endPosition, 16) ?? [];
+    const isSelectTool = drawTool === "select" || drawTool === undefined;
     let hoveredId: string | null = null;
-    for (const candidate of picked) {
-      const raw = candidate?.id?.id;
-      const handle = avoidHandleId(raw);
-      const zone = zoneId(raw);
-      if (handle) {
-        hoveredId = handle;
-        break;
-      }
-      if (zone?.kind === "avoid") {
-        hoveredId = zone.id;
-        break;
+    if (isSelectTool) {
+      for (const candidate of picked) {
+        const raw = candidate?.id?.id;
+        const handle = avoidHandleId(raw);
+        const baseHandle = avoidBaseHandleId(raw);
+        const zone = zoneId(raw);
+        if (handle || baseHandle) {
+          hoveredId = handle ?? baseHandle;
+          break;
+        }
+        if (zone?.kind === "avoid") {
+          hoveredId = zone.id;
+          break;
+        }
       }
     }
     for (const zone of missionRef.current.avoids) {
-      const visible = zone.id === hoveredId;
-      for (const suffix of ["height", "z"]) {
+      const visible =
+        zone.id === hoveredId || (selectionRef.current?.kind === "avoid" && selectionRef.current.id === zone.id);
+      for (const suffix of ["height", "base", "z"]) {
         const entity = viewer.entities.getById(`ms-avoid-${suffix}-${zone.id}`);
         if (entity) entity.show = visible;
       }
@@ -135,7 +153,7 @@ export function createHoverFlow(deps: HoverFlowDeps): (movement: { endPosition: 
        pattern): the hovered frustum expands along its camera FOV and
        tints selected red. Picking priority and click flows are untouched. */
     let hoveredPhoto: string | null = null;
-    if (showPhotoMarkersRef.current) {
+    if (showPhotoMarkersRef.current && isSelectTool) {
       for (const candidate of picked) {
         const raw = (candidate as { id?: { id?: unknown } })?.id?.id;
         if (typeof raw !== "string") continue;
@@ -160,6 +178,7 @@ export function createHoverFlow(deps: HoverFlowDeps): (movement: { endPosition: 
     let hoveredAuthoredWp = false;
     let hoveredWaypointId: string | null = null;
     let hoveredPendingPoint = false;
+    let hoveredLatestPending = false;
     if (!simActiveRef.current) {
       for (const candidate of picked) {
         const raw = candidate?.id?.id;
@@ -168,35 +187,66 @@ export function createHoverFlow(deps: HoverFlowDeps): (movement: { endPosition: 
           hoverPendingInsert = pendingInsertIdx;
           break;
         }
-        const pendingPtIdx = pendingPointIndex(raw);
-        if (pendingPtIdx !== null) {
+        if (raw === "ms-pending-remove" && pendingPointsRef.current.length > 0) {
+          hoveredLatestPending = true;
           hoveredPendingPoint = true;
           break;
         }
-        const insertIdx = routeInsertIndex(raw);
-        if (insertIdx !== null) {
-          hoverInsert = insertIdx;
+        const pendingPtIdx = pendingPointIndex(raw);
+        if (pendingPtIdx !== null) {
+          hoveredPendingPoint = true;
+          hoveredLatestPending =
+            pendingPtIdx === pendingPointsRef.current.length - 1 &&
+            !(
+              drawTool !== "route" &&
+              pendingShapeRef.current === "polygon" &&
+              pendingPointsRef.current.length >= 3 &&
+              pendingPtIdx === 0
+            );
           break;
         }
-        const wpId =
-          waypointId(raw) ??
-          (isWaypointGroundGuideEntity(raw) ? hoveredWaypointRef.current : null) ??
-          photoWaypointId(raw);
-        if (wpId) {
-          hoveredWaypointId = wpId;
-          const wp = missionRef.current.waypoints.find((w) => w.id === wpId);
-          if (wp) hoveredAuthoredWp = true;
-          break;
+        if (isSelectTool) {
+          const insertIdx = routeInsertIndex(raw);
+          if (insertIdx !== null) {
+            hoverInsert = insertIdx;
+            break;
+          }
+          const wpId =
+            waypointId(raw) ??
+            (isWaypointGroundGuideEntity(raw) ? hoveredWaypointRef.current : null) ??
+            photoWaypointId(raw);
+          if (wpId) {
+            hoveredWaypointId = wpId;
+            const wp = missionRef.current.waypoints.find((w) => w.id === wpId);
+            if (wp) hoveredAuthoredWp = true;
+            break;
+          }
         }
       }
-      if (toolRef.current === "route" && pendingPointsRef.current.length >= 2 && hoverPendingInsert === null) {
+      const pendingTool = toolRef.current;
+      const supportsPendingInsert =
+        pendingTool === "route" ||
+        ((pendingTool === "area" || isZoneTool(pendingTool)) && pendingShapeRef.current === "polygon");
+      if (supportsPendingInsert && pendingPointsRef.current.length >= 2 && hoverPendingInsert === null) {
         const ray = viewer.camera.getPickRay(endPosition);
         if (ray) {
           const pts = pendingPointsRef.current;
           const mission = missionRef.current;
           const origin = missionOrigin(mission);
-          const defAlt = Math.max(drawAltRef.current, missionRef.current.takeoffAltM, 0.5);
+          const defAlt =
+            pendingTool === "route"
+              ? Math.max(drawAltRef.current, missionRef.current.takeoffAltM, 0.5)
+              : Math.max(drawAltRef.current, 0.2);
           const segPoint = (p: { x: number; y: number; z?: number }): Cartesian3 => {
+            if (
+              (pendingTool === "avoid" || pendingTool === "inclusion" || pendingTool === "noLanding") &&
+              mission.worldType === "3D" &&
+              mission.world !== "Blank space" &&
+              typeof p.z === "number" &&
+              Number.isFinite(p.z)
+            ) {
+              return surfaceEnuToCartesian(Cesium, origin, { x: p.x, y: p.y, z: p.z + 0.04 });
+            }
             const g = enuToLngLat(p.x, p.y, origin);
             return Cesium.Cartesian3.fromDegrees(
               g.lng,
@@ -221,7 +271,7 @@ export function createHoverFlow(deps: HoverFlowDeps): (movement: { endPosition: 
           );
         }
       }
-      if (hoverInsert === null) {
+      if (isSelectTool && hoverInsert === null) {
         const ray = viewer.camera.getPickRay(endPosition);
         if (ray) {
           const wps = missionRef.current.waypoints;
@@ -251,7 +301,19 @@ export function createHoverFlow(deps: HoverFlowDeps): (movement: { endPosition: 
         }
       }
     }
-    hoverGuide.updateWaypointGroundGuide(hoveredWaypointId);
+    if (hoveredWaypointId) hoverGuide.updateWaypointGroundGuide(hoveredWaypointId);
+    else if (hoveredPendingPoint) {
+      const pendingIndex =
+        (picked ?? []).map((item) => pendingPointIndex(item?.id?.id)).find((index) => index !== null) ??
+        (pendingPointsRef.current.length && hoveredLatestPending ? pendingPointsRef.current.length - 1 : null);
+      const point =
+        pendingIndex === undefined || pendingIndex === null
+          ? null
+          : (viewer.entities
+              .getById(`ms-pending-${pendingIndex}`)
+              ?.position?.getValue(viewer.clock.currentTime) as unknown as Cartesian3 | undefined);
+      hoverGuide.updatePositionGroundGuide?.(point ?? null);
+    } else hoverGuide.updateWaypointGroundGuide(null);
     const prevHover = hoverRef.current;
     if (prevHover.insert !== hoverInsert) {
       if (prevHover.insert !== null) {
@@ -268,11 +330,13 @@ export function createHoverFlow(deps: HoverFlowDeps): (movement: { endPosition: 
         const entity = viewer.entities.getById(`ms-pending-insert-${prevHover.pendingInsert}`);
         if (entity) entity.show = false;
       }
-      if (hoverPendingInsert !== null) {
-        const entity = viewer.entities.getById(`ms-pending-insert-${hoverPendingInsert}`);
-        if (entity) entity.show = true;
-      }
     }
+    if (hoverPendingInsert !== null) {
+      const entity = viewer.entities.getById(`ms-pending-insert-${hoverPendingInsert}`);
+      if (entity) entity.show = true;
+    }
+    const removeEntity = viewer.entities.getById("ms-pending-remove");
+    if (removeEntity) removeEntity.show = hoveredLatestPending;
     hoverRef.current = { insert: hoverInsert, pendingInsert: hoverPendingInsert };
     viewer.canvas.style.cursor =
       drawTool === "home" || drawTool === "land"

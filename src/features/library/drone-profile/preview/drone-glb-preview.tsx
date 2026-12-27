@@ -28,11 +28,22 @@ function disposeModel(root: THREE.Object3D): void {
   });
 }
 
+/**
+ * Camera orbit angles for the Y-up GLB preview.
+ *
+ * Shared rotation convention with DroneAppearanceFields and Cesium MissionDroneModel:
+ * `rotationDegrees` is the glTF azimuth (in degrees, measured from +X toward +Z) of the
+ * model's intended nose/front:
+ *   - 0°   = +X forward (Mission Studio bundled GLBs and Cesium `forwardAxis: Axis.X`)
+ *   - 90°  = +Z forward (glTF +Z-forward exports; Cesium applies `-PI/2` heading offset)
+ *   - 180° = -X forward (Cesium applies `-PI` heading offset)
+ *   - 270° = -Z forward (Cesium applies `-3*PI/2` heading offset)
+ */
 function cameraAngles(view: ViewMode, rotationDegrees: number) {
-  const theta = THUMBNAIL_ISOMETRIC_THETA + (rotationDegrees * Math.PI) / 180;
-  if (view === "top") return { theta, phi: 0.12 };
-  if (view === "front") return { theta: theta + Math.PI / 2, phi: Math.PI / 2 };
-  return { theta, phi: THUMBNAIL_ISOMETRIC_PHI };
+  const frontTheta = (rotationDegrees * Math.PI) / 180;
+  if (view === "top") return { theta: frontTheta + Math.PI, phi: 0.12 };
+  if (view === "front") return { theta: frontTheta, phi: Math.PI / 2 };
+  return { theta: THUMBNAIL_ISOMETRIC_THETA + frontTheta, phi: THUMBNAIL_ISOMETRIC_PHI };
 }
 
 export function DroneGlbPreview({

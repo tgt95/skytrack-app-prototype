@@ -328,21 +328,20 @@ export function installCameraGestures(deps: {
       freezeCamInputs();
       return false;
     }
-    if (e.button !== 2) {
+    if (e.button !== 2 && viewer.canvas?.dataset?.msTargetMove !== "1") {
       const pos = canvasPositionFromClient(e.clientX, e.clientY);
       let picked: unknown[] = [];
       try {
-        picked = viewer.scene.drillPick(pos, 6) ?? [];
+        picked = viewer.scene.drillPick(pos, 16) ?? [];
       } catch {
         picked = [];
       }
       for (const item of picked) {
-        const raw = (item as { id?: { id?: unknown } })?.id?.id;
+        const pickedId = (item as { id?: unknown })?.id;
+        const raw = typeof pickedId === "string" ? pickedId : (pickedId as { id?: unknown } | undefined)?.id;
         if (typeof raw !== "string") continue;
-        // Arbitration: 'skip' keeps scanning (background-allowlist entity),
-        // 'blocked' ends the press untouched (avoid handle owns its drag
-        // flow), 'hold' claims the press for editing (already prepared by
-        // the edit side: drag refs + pointerdown records).
+        if (/^ms-pending-\d+$/.test(raw) && !viewer.entities.getById(raw)) continue;
+        // 'skip' scans, 'blocked' declines, and 'hold' claims this press for editing.
         const verdict = edit.classifyCandidatePress(e, raw);
         if (verdict === "blocked") return false;
         if (verdict === "skip") continue;

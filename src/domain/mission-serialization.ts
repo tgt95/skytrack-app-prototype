@@ -1,3 +1,8 @@
+import {
+  validateExclusionPlacementRecord,
+  type ExclusionPlacementRecord,
+  type ExclusionPlacementZoneInput,
+} from "./exclusion-placement-record";
 import { stopTurnDuration } from "./mission-action-time";
 import {
   DEFAULT_AREA_RECON_FLIGHT_SETTINGS,
@@ -172,6 +177,7 @@ export function missionToCode(mission: StudioMission): string {
       baseAltM: a.baseAltM ?? 0,
       ...(a.type ? { type: a.type } : {}),
       zoneKind: a.zoneKind ?? "exclusion",
+      ...(a.placement ? { placement: a.placement } : {}),
     })),
   };
   return JSON.stringify(code, null, 2);
@@ -193,6 +199,21 @@ export function missionFromCode(
   const code = parsed as CodeMission;
   if (!Array.isArray(code.waypoints)) {
     return { mission: null, error: "Code must include a “waypoints” array." };
+  }
+  // Placement extensions are strict: never turn malformed new geometry into legacy placement.
+  for (const area of Array.isArray(code.areas) ? code.areas : []) {
+    if (area && typeof area === "object" && (area as { placement?: unknown }).placement !== undefined)
+      return { mission: null, error: "Surface placement is supported only for Exclusion polygons, not Areas." };
+  }
+  const codePlacements = new Map<number, ExclusionPlacementRecord>();
+  const placementAvoids = Array.isArray(code.avoids) ? code.avoids : [];
+  for (let index = 0; index < placementAvoids.length; index++) {
+    const avoid = placementAvoids[index];
+    if (!avoid || typeof avoid !== "object" || avoid.placement === undefined) continue;
+    const validation = validateExclusionPlacementRecord(avoid.placement, avoid as ExclusionPlacementZoneInput);
+    if (!validation.ok)
+      return { mission: null, error: `Exclusion placement ${index + 1}: ${validation.diagnostic.message}` };
+    codePlacements.set(index, validation.placement);
   }
   const importedWorldType =
     code.worldType === "2D" || code.worldType === "3D" ? code.worldType : (base.worldType ?? "3D");
@@ -329,12 +350,14 @@ export function missionFromCode(
     } else if (rawKey) {
       seenAvoidKeys.add(rawKey);
     }
+    const placement = codePlacements.get(i);
     avoids.push({
+      ...(placement ? { placement } : {}),
       id: internalId,
       label:
         typeof (z as CodeAvoid | null)?.label === "string" && (z as CodeAvoid).label
           ? ((z as CodeAvoid).label as string)
-          : `Avoid ${i + 1}`,
+          : `Exclusion zone ${i + 1}`,
       points: Array.isArray((z as CodeAvoid | null)?.points)
         ? ((z as CodeAvoid).points as unknown[]).filter(finitePoint)
         : [],

@@ -16,7 +16,7 @@ In missions with `worldType === "2D"`, Land, Route, Area, Avoid and Route waypoi
 
 Authority: APPROVED
 
-Given a Blank space `2D` mission, when a user places Land, Route, Area or Avoid geometry, inserts a pending point, or moves a Route waypoint at a valid surface location more than 2 km from Mission origin on either axis, the corresponding marker, outline or waypoint uses the picked coordinate instead of being rejected or clamped. A 3D mission retains the existing ±2 km placement and movement bounds. Non-distance validation still applies in both world types.
+Manual procedure: Given a Blank space `2D` mission, when a user places Land, Route, Area or Avoid geometry, inserts a pending point, or moves a Route waypoint at a valid surface location more than 2 km from Mission origin on either axis, the corresponding marker, outline or waypoint uses the picked coordinate instead of being rejected or clamped. A 3D mission retains the existing ±2 km placement and movement bounds. Non-distance validation still applies in both world types.
 
 ## Verification scope
 

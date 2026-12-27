@@ -56,7 +56,7 @@ const LAYER_RULES: readonly LayerRule[] = [
      helpers module is outside the W01 write scope, so the literal is
      repeated here and kept in sync by the W01 ownership check. */
   { layer: "search", exact: ["ms-search-result"] },
-  { layer: "draft", exact: ["ms-draw-plane"], prefix: ["ms-pending-"] },
+  { layer: "draft", exact: ["ms-draw-plane"], prefix: ["ms-pending-", "ms-draw-plane-"] },
   { layer: "capture", prefix: ["ms-photo-", "ms-camera-footprint-"] },
   { layer: "preview", prefix: ["ms-preview-scan-"] },
   { layer: "guide", prefix: ["ms-waypoint-ground-"] },

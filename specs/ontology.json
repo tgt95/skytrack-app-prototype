@@ -57,7 +57,7 @@
     },
     {
       "id": "DEBT-ID",
-      "title": "Duplicate IDs can cross Workspaces",
+      "title": "Workspace-plus-Drone identity implementation compliance",
       "authority": "UNRESOLVED",
       "source": "specs/drone-deletion.md#debt-id"
     },
@@ -472,27 +472,2152 @@
     },
     {
       "id": "REQ-FLEET-PREVIEW",
-      "title": "Render every assigned drone in Flight Preview on its own route",
+      "title": "Render each assigned drone from its effective Home on its own route",
       "authority": "APPROVED",
       "source": "specs/mission-studio-multi-drone.md#req-fleet-preview"
     },
     {
       "id": "REQ-FLEET-HOME-DEPARTURE",
-      "title": "Render shared Home departure paths for each assigned drone",
+      "title": "Render each drone Home departure to its own first assigned block",
       "authority": "APPROVED",
       "source": "specs/mission-studio-multi-drone.md#req-fleet-home-departure"
     },
     {
       "id": "AC-FLEET-PREVIEW",
-      "title": "Play each assigned drone from shared Home in Flight Preview",
+      "title": "Play each assigned drone from its effective Home in Flight Preview",
       "authority": "APPROVED",
       "source": "specs/mission-studio-multi-drone.md#ac-fleet-preview"
     },
     {
       "id": "AC-FLEET-HOME-DEPARTURE",
-      "title": "Show color-coded Home departure to each drone first block",
+      "title": "Show each drone\u2019s color-coded Home departure to its first block",
       "authority": "APPROVED",
       "source": "specs/mission-studio-multi-drone.md#ac-fleet-home-departure"
+    },
+    {
+      "id": "DEC-EXCLUSION-SURFACE",
+      "title": "Owner-approved Exclusion placement modes",
+      "authority": "APPROVED",
+      "source": "specs/exclusion-surface-placement.md#dec-exclusion-surface"
+    },
+    {
+      "id": "REQ-EXCLUSION-SURFACE",
+      "title": "Preserve selected surface and shared Exclusion volume",
+      "authority": "APPROVED",
+      "source": "specs/exclusion-surface-placement.md#req-exclusion-surface"
+    },
+    {
+      "id": "AC-EXCLUSION-SURFACE",
+      "title": "Road/tunnel mode and persistence scenarios",
+      "authority": "APPROVED",
+      "source": "specs/exclusion-surface-placement.md#ac-exclusion-surface"
+    },
+    {
+      "id": "REQ-WORKSPACE-CREATE",
+      "title": "Creating a Workspace trims and requires its name, derives a normalized unique slug, creates it with Admin role and Community plan, adds a Blank space World, persists the registry, and switches to it.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-workspace-create"
+    },
+    {
+      "id": "AC-WORKSPACE-CREATE",
+      "title": "The new Workspace is active with trimmed name, unique slug, Admin/Community defaults, and Blank space; an empty name is rejected.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-workspace-create"
+    },
+    {
+      "id": "REQ-WORKSPACE-RENAME",
+      "title": "Workspace rename requires a non-empty name and Admin actor and target roles; the active Workspace refreshes after a successful rename, while failures remain in the dialog with an error.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-workspace-rename"
+    },
+    {
+      "id": "AC-WORKSPACE-RENAME",
+      "title": "The selected Workspace name is updated and persisted; empty or unauthorized rename leaves the name unchanged and reports an error.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-workspace-rename"
+    },
+    {
+      "id": "REQ-WORKSPACE-SWITCH",
+      "title": "Selecting a Workspace changes the active Workspace; the active Workspace ID is stored locally and project lists filter by Workspace ID, treating legacy projects without an ID as the default Workspace.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-workspace-switch"
+    },
+    {
+      "id": "AC-WORKSPACE-SWITCH",
+      "title": "Only the selected Workspace's Projects appear; selection survives reload, and opening a Project activates its owning Workspace.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-workspace-switch"
+    },
+    {
+      "id": "REQ-WORKSPACE-DELETE",
+      "title": "Seed Workspaces and the last Workspace are protected. Deleting a disposable Workspace removes its Projects and other scoped resources before registry removal and selects a remaining Workspace.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-workspace-delete"
+    },
+    {
+      "id": "AC-WORKSPACE-DELETE",
+      "title": "Seed and last-Workspace deletion are rejected. On success the registry entry and scoped Projects disappear while other Workspaces retain their Projects.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-workspace-delete"
+    },
+    {
+      "id": "REQ-PROJECT-WRITE",
+      "title": "Creating a Project assigns a local ID and active Workspace ID and starts with no missions; renaming updates the selected Project name and persists through the project store.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-project-write"
+    },
+    {
+      "id": "AC-PROJECT-WRITE",
+      "title": "The Project name and Workspace ownership persist; it appears only in its owning Workspace.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-project-write"
+    },
+    {
+      "id": "REQ-PROJECT-DELETE",
+      "title": "Project deletion confirmation names the Project and exact nested mission count; confirming removes the Project and all nested missions from the local Project store.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-project-delete"
+    },
+    {
+      "id": "AC-PROJECT-DELETE",
+      "title": "The copy reports the correct count and pluralization; after confirmation the Project and its nested missions are absent.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-project-delete"
+    },
+    {
+      "id": "REQ-MISSION-CREATE",
+      "title": "The create wizard creates a local Mission in its selected Project with title, World/type, vehicle and Drone ID metadata, then opens the new Mission; optional World and map layer IDs are retained.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-mission-create"
+    },
+    {
+      "id": "AC-MISSION-CREATE",
+      "title": "A new Mission record appears in the chosen Project with the submitted metadata and the Studio opens that Mission.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-mission-create"
+    },
+    {
+      "id": "REQ-MISSION-RENAME",
+      "title": "Mission rename updates the name and updatedAt timestamp in the owning Project and announces success only after the Project store save succeeds.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-mission-rename"
+    },
+    {
+      "id": "AC-MISSION-RENAME",
+      "title": "The Mission name and updatedAt value change on successful save; failed save keeps the dialog open and reports a storage error.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-mission-rename"
+    },
+    {
+      "id": "REQ-MISSION-DELETE",
+      "title": "Confirming Mission deletion removes only the selected Mission from its owning Project and persists the change.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-mission-delete"
+    },
+    {
+      "id": "AC-MISSION-DELETE",
+      "title": "The selected Mission is absent and sibling Missions remain; failed persistence does not close the dialog or report success.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-mission-delete"
+    },
+    {
+      "id": "REQ-MISSION-CLONE",
+      "title": "Cloning a Mission lets the user choose a target Project, creates a new Mission ID and matching snapshot identity, appends a copy suffix, and clears starred/shared flags.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-mission-clone"
+    },
+    {
+      "id": "AC-MISSION-CLONE",
+      "title": "The source is unchanged and the target contains a distinct unstarred, unshared copy whose internal snapshot ID and name match its Library record.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-mission-clone"
+    },
+    {
+      "id": "REQ-SNAPSHOT-STORE",
+      "title": "Saving a Studio snapshot updates matching Library mission metadata, serialized mission data, and updatedAt while preserving other Mission records; it returns failure when no matching Mission or browser storage is unavailable.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-snapshot-store"
+    },
+    {
+      "id": "AC-SNAPSHOT-STORE",
+      "title": "The matching Mission receives the snapshot and metadata; unrelated records remain unchanged and unavailable storage is surfaced as failure.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-snapshot-store"
+    },
+    {
+      "id": "REQ-DRONE-SENSORS",
+      "title": "Drone profile editing supports sensor records and sensor-noise fields, calibration source with measured date and mass properties, and appearance selection/import; adding or editing these values updates the draft until Save.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-drone-sensors"
+    },
+    {
+      "id": "AC-DRONE-SENSORS",
+      "title": "Sensor and onboarding values are represented in the saved profile only after Save; measured calibration exposes editable date and physical properties, while derived mode presents those values as read-only.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-drone-sensors"
+    },
+    {
+      "id": "REQ-DRONE-GEOMETRY",
+      "title": "Drone profile geometry edits update a draft and live calculated mass, payload mass and thrust ratio; invalid geometry retains the last valid preview and blocks Save with focused validation feedback.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-drone-geometry"
+    },
+    {
+      "id": "AC-DRONE-GEOMETRY",
+      "title": "Calculated values follow valid geometry; an invalid field is identified and focused, Save does not persist, and preview continues using the last valid geometry.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-drone-geometry"
+    },
+    {
+      "id": "REQ-DRONE-PRESET",
+      "title": "Choosing a starting archetype or size applies its generated profile configuration; when custom edits exist, switching starting profile is deferred behind confirmation to avoid replacing the draft silently.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-drone-preset"
+    },
+    {
+      "id": "AC-DRONE-PRESET",
+      "title": "A clean draft changes immediately; a customized draft remains intact until the user confirms replacement.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-drone-preset"
+    },
+    {
+      "id": "REQ-DRONE-TUNING",
+      "title": "Manual PID tuning exposes 12 basic rate gains and an optional eight position/velocity gains; controls reset outer gains, apply initial estimates, or reset all gains. Flight-tuning actions remain disabled and explain that a saved Drone and running simulation are prerequisites.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-drone-tuning"
+    },
+    {
+      "id": "AC-DRONE-TUNING",
+      "title": "Advanced settings can be shown without discarding values, reset controls target the stated gain sets, and the three automated tuning actions are disabled with the prerequisite status visible.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-drone-tuning"
+    },
+    {
+      "id": "ENT-WORLD",
+      "title": "World",
+      "authority": "OBSERVED",
+      "source": "specs/observed-entities.md#ent-world"
+    },
+    {
+      "id": "REQ-WORLD-REGISTER",
+      "title": "World create/edit requires a non-empty name; create also requires a GLB file. A Registered World additionally requires either a same-Workspace saved 2D source Mission or a user-entered flight reference, plus a reconstruction reference. These references are metadata and do not establish that flight or reconstruction assets were verified.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-world-register"
+    },
+    {
+      "id": "AC-WORLD-REGISTER",
+      "title": "Incomplete required fields block save with field errors; valid registration retains the selected source and reconstruction reference as World metadata.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-world-register"
+    },
+    {
+      "id": "REQ-WORLD-DELETE",
+      "title": "Deleting a World referenced by a same-Workspace Mission is blocked; the confirmation lists affected Mission and Project names and requires reassigning or archiving first. Lookup supports stable World IDs and legacy World-name references.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-world-delete"
+    },
+    {
+      "id": "AC-WORLD-DELETE",
+      "title": "Referenced deletion is disabled and affected Missions are listed; an unreferenced World can be confirmed for deletion.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-world-delete"
+    },
+    {
+      "id": "ENT-MODEL",
+      "title": "Model",
+      "authority": "OBSERVED",
+      "source": "specs/observed-entities.md#ent-model"
+    },
+    {
+      "id": "REQ-MODEL-ACCESS",
+      "title": "AI model library separates All, Shared, and My models. SkyTrack models are read-only; shared Workspace model editing depends on the edit-shared permission and uploader identity; user-uploaded models are manageable.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-model-access"
+    },
+    {
+      "id": "AC-MODEL-ACCESS",
+      "title": "Cards appear in the corresponding categories and only models allowed by origin, permission, and ownership expose edit/delete actions.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-model-access"
+    },
+    {
+      "id": "REQ-MODEL-IMPORT",
+      "title": "Import requires a ZIP file and unique non-empty Workspace model name; it stores package filename and byte size with model metadata and optional processed thumbnail, not package bytes. The flow does not validate, execute, upload, or deploy package contents.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-model-import"
+    },
+    {
+      "id": "AC-MODEL-IMPORT",
+      "title": "Invalid extension, empty name, or duplicate name blocks import; a valid import persists metadata and package reference fields without package bytes or execution.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-model-import"
+    },
+    {
+      "id": "REQ-MODEL-DELETE",
+      "title": "AI model mission references are found from Mission snapshot workflow model IDs within the selected Workspace; deletion requires management access and a reference warning presents affected Missions before confirmation.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-model-delete"
+    },
+    {
+      "id": "AC-MODEL-DELETE",
+      "title": "The referenced model warning lists affected Mission and Project names before confirmation; unauthorized removal is rejected.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-model-delete"
+    },
+    {
+      "id": "REQ-WORKSPACE-MEMBERS",
+      "title": "Workspace member changes require an Admin; duplicate email additions are rejected, and the current user and Owner cannot be removed or reassigned. Member records are stored per Workspace in local browser storage.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-workspace-members"
+    },
+    {
+      "id": "AC-WORKSPACE-MEMBERS",
+      "title": "Admin changes persist per Workspace; non-Admin and protected-member changes fail, and duplicate email is rejected.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-workspace-members"
+    },
+    {
+      "id": "ENT-MAP-DATA",
+      "title": "Map data",
+      "authority": "OBSERVED",
+      "source": "specs/observed-entities.md#ent-map-data"
+    },
+    {
+      "id": "REQ-MAP-IMPORT",
+      "title": "Map data import inspects selected files, rejects duplicates, limits a selection to 100 files and 50 MB total, and requires a name plus at least one non-empty scene feature layer. Included file content and metadata are saved to a Workspace-scoped dataset record.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-map-import"
+    },
+    {
+      "id": "AC-MAP-IMPORT",
+      "title": "Duplicate, over-limit, unreadable, or scene-empty submissions report errors; a valid named set is passed to the Workspace-scoped save path.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-map-import"
+    },
+    {
+      "id": "REQ-ADDRESS-SEARCH",
+      "title": "Address search suggestions start for queries of at least three characters; choosing a result or submitting a search moves the 2D Mission origin and existing geometry together, records attribution, and shows no-result or request-error status. Search is closed and pending requests are aborted when leaving the 2D Studio context or changing Mission.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#req-address-search"
+    },
+    {
+      "id": "AC-ADDRESS-SEARCH",
+      "title": "A selected match updates Mission origin and moves existing geometry, while unavailable or empty results leave the Mission unchanged and report status; search does not remain open for a different Mission or non-2D world.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#ac-address-search"
+    },
+    {
+      "id": "ENT-ROUTE",
+      "title": "Route",
+      "authority": "OBSERVED",
+      "source": "specs/observed-entities.md#ent-route"
+    },
+    {
+      "id": "REQ-ROUTE-NORMALIZE",
+      "title": "Authored waypoints are normalized onto an existing or default Route; routes without authored geometry are removed from the active sequence, and stored Route/Area ordering drops invalid or duplicate references before appending missing blocks in stable Route-then-Area fallback order.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#req-route-normalize"
+    },
+    {
+      "id": "AC-ROUTE-NORMALIZE",
+      "title": "The sequence shows each active block once in the stored order; deleted and empty Route references disappear; legacy snapshots use Route-first then Area order.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#ac-route-normalize"
+    },
+    {
+      "id": "ENT-WAYPOINT",
+      "title": "Waypoint",
+      "authority": "OBSERVED",
+      "source": "specs/observed-entities.md#ent-waypoint"
+    },
+    {
+      "id": "REQ-WAYPOINT-ADD",
+      "title": "Adding a waypoint selects the requested Route or the first/default Route, rounds coordinates to tenths of a metre, uses the mission take-off altitude, applies Route reconnaissance actions when enabled, commits the waypoint, and selects it.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#req-waypoint-add"
+    },
+    {
+      "id": "AC-WAYPOINT-ADD",
+      "title": "Each new point belongs to the selected Route at take-off altitude; the reconnaissance Route's first point gets its configured capture setup; the created waypoint becomes selected.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#ac-waypoint-add"
+    },
+    {
+      "id": "REQ-WAYPOINT-REORDER",
+      "title": "Reordering preserves waypoint identity, coordinates, actions and Area/Avoid provenance, clamps the destination index, and renumbers the resulting sequence; missing IDs and no-op moves leave the list unchanged.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#req-waypoint-reorder"
+    },
+    {
+      "id": "AC-WAYPOINT-REORDER",
+      "title": "A valid move changes order and sequence numbers while retaining waypoint data; out-of-range destinations clamp to an end; missing-ID and same-position moves do not alter the list.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#ac-waypoint-reorder"
+    },
+    {
+      "id": "REQ-DOCUMENT-HISTORY",
+      "title": "Each changed committed edit adds one pre-edit snapshot and clears redo history; undo and redo restore snapshots; loading resets both history stacks and establishes the restored mission as the saved baseline; saving updates the baseline without clearing history.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#req-document-history"
+    },
+    {
+      "id": "AC-DOCUMENT-HISTORY",
+      "title": "Undo/redo traverse committed states, loading starts clean with empty history, and saving clears the dirty state while prior committed edits remain undoable.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#ac-document-history"
+    },
+    {
+      "id": "ENT-AREA",
+      "title": "Area",
+      "authority": "OBSERVED",
+      "source": "specs/observed-entities.md#ent-area"
+    },
+    {
+      "id": "REQ-AREA-GENERATE",
+      "title": "Area regeneration recalculates scan lanes and capture waypoints, reuses prior IDs and per-waypoint altitude overrides/actions when points still match, orders generated points with their Route/Area blocks, and renumbers the combined authored/generated route.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#req-area-generate"
+    },
+    {
+      "id": "AC-AREA-GENERATE",
+      "title": "Generated lanes and points reflect current Area geometry/settings; matching points retain IDs and custom overrides/actions; authored Route points remain and combined order follows the sequence blocks.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#ac-area-generate"
+    },
+    {
+      "id": "ENT-AVOID",
+      "title": "Avoid",
+      "authority": "OBSERVED",
+      "source": "specs/observed-entities.md#ent-avoid"
+    },
+    {
+      "id": "REQ-AVOID-GENERATE",
+      "title": "Generated Avoid detours are stripped and recomputed from the current authored plus Area-generated route after Area regeneration, reusing prior detour identifiers by Avoid zone.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#req-avoid-generate"
+    },
+    {
+      "id": "AC-AVOID-GENERATE",
+      "title": "The effective path is recomputed around the current Avoid geometry; obsolete generated detours are removed and stable matching detour IDs are reused.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#ac-avoid-generate"
+    },
+    {
+      "id": "REQ-AREA-ACTIONS",
+      "title": "Waypoint actions are included in generated Area point retention; photo actions are added or removed according to capture-point status and enabled 2D reconnaissance, while a default gimbal setup is created at the first capture waypoint when absent.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#req-area-actions"
+    },
+    {
+      "id": "AC-AREA-ACTIONS",
+      "title": "Photo actions match generated capture points, retained non-photo actions stay attached to matching points, and the first capture point has the configured gimbal setup.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#ac-area-actions"
+    },
+    {
+      "id": "REQ-MISSION-VALIDATION",
+      "title": "Validation reports empty or one-point route errors, invalid Area polygon or no-scan-lane errors targeted to the Area, zone-rule issues, a no-camera/LiDAR warning for a route with at least two points, and drone-assignment issues; Simulation is gated only by errors.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#req-mission-validation"
+    },
+    {
+      "id": "AC-MISSION-VALIDATION",
+      "title": "Each invalid condition produces a specific issue, Area issues identify the Area, action absence is a warning, and Simulation is disabled when an error exists but not by a warning alone.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#ac-mission-validation"
+    },
+    {
+      "id": "REQ-CODE-EXPORT",
+      "title": "Mission JSON export normalizes routes and serializes mission metadata, drone fleet, explicit Route/Area ordering, workflows, waypoint coordinates/actions/provenance, Areas and Avoid zones into formatted JSON.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#req-code-export"
+    },
+    {
+      "id": "AC-CODE-EXPORT",
+      "title": "The editor contains formatted mission JSON with normalized block ordering and the represented mission geometry, actions, assignments, workflows and zone placement fields.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#ac-code-export"
+    },
+    {
+      "id": "REQ-CODE-APPLY",
+      "title": "Applying JSON rejects malformed JSON, non-object values, missing waypoint arrays, and unsupported or invalid surface placement extensions with an error and no mission commit; valid JSON replaces the visual mission and recomputes generated geometry for 2D missions.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#req-code-apply"
+    },
+    {
+      "id": "AC-CODE-APPLY",
+      "title": "Invalid drafts show an error and leave the visual mission unchanged; valid JSON updates the visual mission; 2D Area and Avoid-derived geometry is recomputed.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#ac-code-apply"
+    },
+    {
+      "id": "ENT-ZONE",
+      "title": "Zone",
+      "authority": "OBSERVED",
+      "source": "specs/observed-entities.md#ent-zone"
+    },
+    {
+      "id": "REQ-ZONE-VALIDATION",
+      "title": "Zone validation rejects non-closed or crossing rings with a targeted zone error and routes valid Exclusion placement through readiness and zone-rule checks.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#req-zone-validation"
+    },
+    {
+      "id": "AC-ZONE-VALIDATION",
+      "title": "Malformed or unready geometry produces a targeted validation issue; valid placement is checked against mission paths and take-off constraints before Simulation can proceed.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#ac-zone-validation"
+    },
+    {
+      "id": "REQ-SNAPSHOT-SAVE",
+      "title": "Saving updates only the matching local Library mission record with serialized mission data and metadata, reports missing record or storage failure, and marks the saved baseline only after storage succeeds.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-snapshot-save"
+    },
+    {
+      "id": "AC-SNAPSHOT-SAVE",
+      "title": "A successful save updates the matching record and clears the dirty marker; missing-record or storage failures announce that save failed and do not mark the document saved.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-snapshot-save"
+    },
+    {
+      "id": "REQ-WORLD-STEPS",
+      "title": "The calibration workspace exposes a fixed step destination model; read-only Worlds may navigate, while reconstruction-locked Worlds block calibration destinations other than Overview and Library.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-world-steps"
+    },
+    {
+      "id": "AC-WORLD-STEPS",
+      "title": "The selected step changes for an editable World. A reconstruction-locked World remains on Overview or returns to Library when a locked step is requested.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-world-steps"
+    },
+    {
+      "id": "REQ-WORLD-ADJUST",
+      "title": "Ground controls edit tilt and yaw, offer preset rotations, and center the ground on the grid; read-only mode disables these controls.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-world-adjust"
+    },
+    {
+      "id": "AC-WORLD-ADJUST",
+      "title": "Editable transform values update and Center resets offsets or invokes the ground-centering action; read-only controls cannot change values.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-world-adjust"
+    },
+    {
+      "id": "REQ-WORLD-MEASURE",
+      "title": "Picking two 3D points and entering their real distance computes uniform scale; a valid positive manual scale factor overrides the computed factor.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-world-measure"
+    },
+    {
+      "id": "AC-WORLD-MEASURE",
+      "title": "The measured distance and uniform scale update from both points and real distance. A positive manual factor takes effect; nonpositive input does not replace the scale.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-world-measure"
+    },
+    {
+      "id": "REQ-WORLD-SAVE",
+      "title": "Saving dirty calibration appends a World revision. A failed persistence attempt reports an error and keeps the workspace open; leaving dirty state offers save, discard or cancel, and spawn collision gates the save path.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-world-save"
+    },
+    {
+      "id": "AC-WORLD-SAVE",
+      "title": "Successful Save appends a revision and clears dirty state. Failed persistence shows an error without navigating. Cancel stays in the editor, Discard restores the initial values, and Save follows the collision review/override dialog.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-world-save"
+    },
+    {
+      "id": "REQ-SIMULATION-RUN",
+      "title": "Simulation is locked when no plan exists and displays the plan gate reason; a plan exposes run, pause, resume, abort and restart actions with per-drone telemetry and event state.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-playback.md#req-simulation-run"
+    },
+    {
+      "id": "AC-SIMULATION-RUN",
+      "title": "The invalid plan shows a locked state and reason. A valid plan changes run status and telemetry through the selected lifecycle actions.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-playback.md#ac-simulation-run"
+    },
+    {
+      "id": "ENT-WIND",
+      "title": "Wind",
+      "authority": "OBSERVED",
+      "source": "specs/observed-entities.md#ent-wind"
+    },
+    {
+      "id": "REQ-WIND-SETTINGS",
+      "title": "Opening wind settings seeds a transient preview from the mission; closing the subpage clears that preview, while mission edits are routed through the mission update callback.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-playback.md#req-wind-settings"
+    },
+    {
+      "id": "AC-WIND-SETTINGS",
+      "title": "The settings page receives the mission wind state and updates; closing clears the transient preview. Persisted mission changes occur only through the mission update action.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-playback.md#ac-wind-settings"
+    },
+    {
+      "id": "REQ-PREVIEW-CONTROLS",
+      "title": "Flight Preview can play or pause, scrub its shared timeline and select playback speed. A blocked transfer produces no preview poses; valid fleet plans derive each drone pose from that plan at the current preview time.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-playback.md#req-preview-controls"
+    },
+    {
+      "id": "AC-PREVIEW-CONTROLS",
+      "title": "Each assigned drone follows its own route on the shared timeline and stops at duration. Blocked transfer shows no partial drone poses.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-playback.md#ac-preview-controls"
+    },
+    {
+      "id": "ENT-REPORT",
+      "title": "Report",
+      "authority": "OBSERVED",
+      "source": "specs/observed-entities.md#ent-report"
+    },
+    {
+      "id": "REQ-REPORT-NAVIGATION",
+      "title": "Mission Insights exposes report tabs in URL state; tab navigation adds browser history entries and back/forward restores the selected tab. Copy URL reports clipboard success or failure.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-navigation.md#req-report-navigation"
+    },
+    {
+      "id": "AC-REPORT-NAVIGATION",
+      "title": "Each tab selection appears in the URL and history navigation restores it. Copy shows a success toast or an actionable error.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-navigation.md#ac-report-navigation"
+    },
+    {
+      "id": "REQ-WIND-DISPLAY",
+      "title": "The scene can show a wind particle overlay when enabled; the overlay uses mission or transient preview settings and does not draw when wind is disabled, hidden or at zero speed.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-playback.md#req-wind-display"
+    },
+    {
+      "id": "AC-WIND-DISPLAY",
+      "title": "Particles render for active nonzero wind and disappear when disabled, hidden or zero speed. Static/reduced-motion projection redraws on camera changes and releases its camera subscription on cleanup.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-playback.md#ac-wind-display"
+    },
+    {
+      "id": "ENT-MISSION-VIEW",
+      "title": "Mission view",
+      "authority": "OBSERVED",
+      "source": "specs/observed-entities.md#ent-mission-view"
+    },
+    {
+      "id": "REQ-STUDIO-STAGE",
+      "title": "The shell routes Design and Simulation stages through a shared scene viewport and stage-specific inspector; design drawing tools are suppressed outside Design and simulation camera/control state is passed to the scene.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-navigation.md#req-studio-stage"
+    },
+    {
+      "id": "AC-STUDIO-STAGE",
+      "title": "Design exposes drawing interactions. Simulation uses the shared viewport with selection tool and simulation state; the inspector switches to simulation controls.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-navigation.md#ac-studio-stage"
+    },
+    {
+      "id": "REQ-DOCUMENT-SAVE",
+      "title": "Committed edits preserve undo history across saves. Identical commits do not push another snapshot.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#req-document-save"
+    },
+    {
+      "id": "AC-DOCUMENT-SAVE",
+      "title": "One undo restores the original name. Redo restores the edit. Save clears dirty state without losing history.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#ac-document-save"
+    },
+    {
+      "id": "REQ-DOCUMENT-PREVIEW",
+      "title": "A panel preview commits against the state before preview.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#req-document-preview"
+    },
+    {
+      "id": "AC-DOCUMENT-PREVIEW",
+      "title": "The original value returns without an intermediate preview step.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#ac-document-preview"
+    },
+    {
+      "id": "REQ-VIEW-PARSE",
+      "title": "A non-plan tab takes precedence over stage and panel. Simulation suppresses the design panel selection.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-navigation.md#req-view-parse"
+    },
+    {
+      "id": "AC-VIEW-PARSE",
+      "title": "The first result is report/design/design and the second is plan/simulation/design.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-navigation.md#ac-view-parse"
+    },
+    {
+      "id": "REQ-VIEW-QUERY",
+      "title": "View serialization preserves unrelated parameters and removes stale tab, stage and view selections.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-navigation.md#req-view-query"
+    },
+    {
+      "id": "AC-VIEW-QUERY",
+      "title": "Only ref=1 and view=preview remain.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-navigation.md#ac-view-query"
+    },
+    {
+      "id": "REQ-KEYBOARD-CANCEL",
+      "title": "Escape outside text entry cancels the edit drag before settings, pending geometry or selection.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-navigation.md#req-keyboard-cancel"
+    },
+    {
+      "id": "AC-KEYBOARD-CANCEL",
+      "title": "The drag cancels first. Typing does not dispatch the mission Escape action.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-navigation.md#ac-keyboard-cancel"
+    },
+    {
+      "id": "REQ-KEYBOARD-PLAY",
+      "title": "With a simulation plan, Space starts, aborts or restarts playback and P toggles running and paused.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-navigation.md#req-keyboard-play"
+    },
+    {
+      "id": "AC-KEYBOARD-PLAY",
+      "title": "Playback starts, pauses, resumes, aborts and restarts with design retained.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-navigation.md#ac-keyboard-play"
+    },
+    {
+      "id": "ENT-REPORT-ARTIFACT",
+      "title": "Report artifact",
+      "authority": "OBSERVED",
+      "source": "specs/observed-entities.md#ent-report-artifact"
+    },
+    {
+      "id": "REQ-REPORT-PATH",
+      "title": "The sanitized report path removes the run prefix and reduces other absolute paths to basenames.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-navigation.md#req-report-path"
+    },
+    {
+      "id": "AC-REPORT-PATH",
+      "title": "The respective labels are images/a.jpg and a.jpg.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-navigation.md#ac-report-path"
+    },
+    {
+      "id": "REQ-REPORT-CAPTURE",
+      "title": "Replay capture events exclude offsets outside the recording interval.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-navigation.md#req-report-capture"
+    },
+    {
+      "id": "AC-REPORT-CAPTURE",
+      "title": "Both boundary captures remain. Earlier and later captures are excluded.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-navigation.md#ac-report-capture"
+    },
+    {
+      "id": "ENT-INCLUSION-ZONE",
+      "title": "Inclusion zone",
+      "authority": "OBSERVED",
+      "source": "specs/observed-entities.md#ent-inclusion-zone"
+    },
+    {
+      "id": "REQ-INCLUSION-MEMBERSHIP",
+      "title": "Inclusion membership is determined independently by each preflight Home, including the footprint boundary.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#req-inclusion-membership"
+    },
+    {
+      "id": "AC-INCLUSION-MEMBERSHIP",
+      "title": "Only the inside or boundary member gets a violation for leaving. Entry does not bind the outside drone.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#ac-inclusion-membership"
+    },
+    {
+      "id": "ENT-LANDING-POINT",
+      "title": "Landing point",
+      "authority": "OBSERVED",
+      "source": "specs/observed-entities.md#ent-landing-point"
+    },
+    {
+      "id": "REQ-LANDING-RESOLVE",
+      "title": "A blocked return anchor triggers a search outside No landing zones constrained by Inclusion membership at Home. Invalid No landing rings prevent resolution.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#req-landing-resolve"
+    },
+    {
+      "id": "AC-LANDING-RESOLVE",
+      "title": "The replacement stays in the Inclusion and outside the forbidden footprint if feasible. An invalid ring yields no point.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-planning.md#ac-landing-resolve"
+    },
+    {
+      "id": "REQ-DRONE-HOME",
+      "title": "An individual Home overrides mission spawn. Moving a secondary Home preserves the World link.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-playback.md#req-drone-home"
+    },
+    {
+      "id": "AC-DRONE-HOME",
+      "title": "The secondary point survives independently and its edit leaves the World link intact.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-playback.md#ac-drone-home"
+    },
+    {
+      "id": "REQ-WIND-DIRECTION",
+      "title": "Meteorological FROM and ENU push TO angles convert in either direction by normalizing 270 minus the input to [0, 360).",
+      "authority": "OBSERVED",
+      "source": "specs/observed-playback.md#req-wind-direction"
+    },
+    {
+      "id": "AC-WIND-DIRECTION",
+      "title": "FROM angles are 270, 180, 0 and 270 degrees. Reverse conversion returns the normalized original.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-playback.md#ac-wind-direction"
+    },
+    {
+      "id": "ENT-DEMO-SESSION",
+      "title": "Demo session",
+      "authority": "OBSERVED",
+      "source": "specs/observed-entities.md#ent-demo-session"
+    },
+    {
+      "id": "REQ-DEMO-ENTRY",
+      "title": "Entering the public demo persists the entry flag locally until exit clears it.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#req-demo-entry"
+    },
+    {
+      "id": "AC-DEMO-ENTRY",
+      "title": "First reload keeps the demo open. After exit the entry screen returns.",
+      "authority": "OBSERVED",
+      "source": "specs/observed-library.md#ac-demo-entry"
+    },
+    {
+      "id": "DEBT-HOME-SCOPE",
+      "title": "Per-drone Home implementation compliance",
+      "authority": "UNRESOLVED",
+      "source": "specs/observed-entities.md#debt-home-scope"
+    },
+    {
+      "id": "TEST-VIEW-PARSE",
+      "title": "report and simulation suppress conflicting design views",
+      "source": "specs/observed-tests.md#test-view-parse",
+      "authority": "OBSERVED",
+      "test": "tests/ontology-behaviors.test.cjs"
+    },
+    {
+      "id": "TEST-VIEW-QUERY",
+      "title": "preview serialization removes stale view keys and retains unrelated parameters",
+      "source": "specs/observed-tests.md#test-view-query",
+      "authority": "OBSERVED",
+      "test": "tests/ontology-behaviors.test.cjs"
+    },
+    {
+      "id": "TEST-WIND-DIRECTION",
+      "title": "wind azimuth conversion normalizes and round trips cardinal angles",
+      "source": "specs/observed-tests.md#test-wind-direction",
+      "authority": "OBSERVED",
+      "test": "tests/ontology-behaviors.test.cjs"
+    },
+    {
+      "id": "TEST-DOCUMENT-SAVE",
+      "title": "commit, undo, redo, and save keep mission snapshots and dirty state consistent",
+      "source": "specs/observed-tests.md#test-document-save",
+      "authority": "OBSERVED",
+      "test": "tests/mission-document.test.cjs"
+    },
+    {
+      "id": "TEST-DOCUMENT-PREVIEW",
+      "title": "preview commit stores the pre-preview snapshot as the undo entry",
+      "source": "specs/observed-tests.md#test-document-preview",
+      "authority": "OBSERVED",
+      "test": "tests/mission-document.test.cjs"
+    },
+    {
+      "id": "TEST-ROUTE-NORMALIZE",
+      "title": "normalization drops empty Route metadata and repairs unknown route references",
+      "source": "specs/observed-tests.md#test-route-normalize",
+      "authority": "OBSERVED",
+      "test": "tests/mission-sequence.test.cjs"
+    },
+    {
+      "id": "TEST-WAYPOINT-REORDER",
+      "title": "reorder is a no-op for missing or unchanged waypoints and renumbers moves",
+      "source": "specs/observed-tests.md#test-waypoint-reorder",
+      "authority": "OBSERVED",
+      "test": "tests/mission-sequence.test.cjs"
+    },
+    {
+      "id": "TEST-DRONE-HOME",
+      "title": "setMissionDroneHome sets independent Home points, keeps worldHome for secondary, and round-trips Code JSON",
+      "source": "specs/observed-tests.md#test-drone-home",
+      "authority": "OBSERVED",
+      "test": "tests/mission-preview-fleet.test.cjs"
+    },
+    {
+      "id": "TEST-FLEET-PREVIEW",
+      "title": "multi-drone preview keeps separate routes, shared Home/takeoff, and samples both drones",
+      "source": "specs/observed-tests.md#test-fleet-preview",
+      "authority": "OBSERVED",
+      "test": "tests/mission-preview-fleet.test.cjs"
+    },
+    {
+      "id": "TEST-FLEET-HOME-DEPARTURE",
+      "title": "getMissionHomeDepartures returns one shared-Home target per assigned drone in sequence order",
+      "source": "specs/observed-tests.md#test-fleet-home-departure",
+      "authority": "OBSERVED",
+      "test": "tests/mission-preview-fleet.test.cjs"
+    },
+    {
+      "id": "TEST-FLEET-PERSIST",
+      "title": "legacy missions normalize to a stable one-drone fleet without changing geometry",
+      "source": "specs/observed-tests.md#test-fleet-persist",
+      "authority": "OBSERVED",
+      "test": "tests/mission-fleet.test.cjs"
+    },
+    {
+      "id": "TEST-FLEET-TRANSFER",
+      "title": "transfers connect a drone's ordered subsequence and skip cross-drone adjacency",
+      "source": "specs/observed-tests.md#test-fleet-transfer",
+      "authority": "OBSERVED",
+      "test": "tests/mission-fleet.test.cjs"
+    },
+    {
+      "id": "TEST-FLEET-EDIT",
+      "title": "fleet edits preserve local IDs and assignments while mirroring the primary",
+      "source": "specs/observed-tests.md#test-fleet-edit",
+      "authority": "OBSERVED",
+      "test": "tests/mission-fleet.test.cjs"
+    },
+    {
+      "id": "TEST-WORLD-SCALE",
+      "title": "scale measurement and bounding-box scaling are deterministic",
+      "source": "specs/observed-tests.md#test-world-scale",
+      "authority": "OBSERVED",
+      "test": "tests/world-management.test.cjs"
+    },
+    {
+      "id": "TEST-INCLUSION-MEMBERSHIP",
+      "title": "mixed fleet constrains only drones whose own Home is inside an Inclusion box",
+      "source": "specs/observed-tests.md#test-inclusion-membership",
+      "authority": "OBSERVED",
+      "test": "tests/inclusion-drone-isolation.test.cjs"
+    },
+    {
+      "id": "TEST-DEMO-ENTRY",
+      "title": "public demo exit clears the local demo-entry state",
+      "source": "specs/observed-tests.md#test-demo-entry",
+      "authority": "OBSERVED",
+      "test": "tests/public-demo-auth-contract.test.cjs"
+    },
+    {
+      "id": "REQ-WORKSPACE-DELETE-CASCADE-ROLLBACK",
+      "title": "Deleting a non-seed Workspace removes its Project records, Drone profiles, World and map dataset records, AI models, and associated locally stored World/map assets before removing the Workspace registry record. If metadata removal or registry deletion fails, browser storage and deleted assets are restored; failed restoration reports that some data may need checking.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#req-workspace-delete-cascade-rollback"
+    },
+    {
+      "id": "AC-WORKSPACE-DELETE-CASCADE-ROLLBACK",
+      "title": "Successful deletion removes only the selected Workspace and its resources; failure restores the captured storage and removed assets or reports the restoration failure.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#ac-workspace-delete-cascade-rollback"
+    },
+    {
+      "id": "REQ-WORLD-REFERENCE-RESOLUTION-AND-DELETE-GUARD",
+      "title": "World deletion references are searched only among missions in the World\u2019s Workspace. A direct Mission worldId takes precedence, then snapshot worldId; the display label is used only when neither stable ID is present. Referenced missions are listed and disable hard-delete confirmation.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#req-world-reference-resolution-and-delete-guard"
+    },
+    {
+      "id": "AC-WORLD-REFERENCE-RESOLUTION-AND-DELETE-GUARD",
+      "title": "The dialog lists each matching mission from the World\u2019s Workspace only, resolves stable IDs before labels, and blocks hard deletion while any match remains.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#ac-world-reference-resolution-and-delete-guard"
+    },
+    {
+      "id": "REQ-WORLD-ASSET-DELETE-WARNING",
+      "title": "After World metadata is successfully removed, failure to clear its stored GLB asset does not restore the World record; the user receives a warning that the World was deleted but its browser file could not be cleared.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#req-world-asset-delete-warning"
+    },
+    {
+      "id": "AC-WORLD-ASSET-DELETE-WARNING",
+      "title": "The World record disappears and the UI reports the remaining GLB cleanup failure.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#ac-world-asset-delete-warning"
+    },
+    {
+      "id": "REQ-AI-MODEL-ACTION-ACCESS-MATRIX",
+      "title": "SkyTrack-origin models are never manageable; user-upload models are manageable regardless of shared-model permission; Workspace-origin models are manageable only when shared-model editing is enabled and the model has no uploader or is uploaded by the current user. Read-only cards expose no open or menu actions.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#req-ai-model-action-access-matrix"
+    },
+    {
+      "id": "AC-AI-MODEL-ACTION-ACCESS-MATRIX",
+      "title": "Edit and Remove actions and card opening appear only for manageable models; read-only cards cannot open the edit dialog.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#ac-ai-model-action-access-matrix"
+    },
+    {
+      "id": "REQ-REFERENCED-MODEL-REMOVAL-RETAINS-MISSION-REFERENCE",
+      "title": "Removing an editable AI model that is referenced by mission workflows remains confirmable after the dialog identifies the referencing Project/Mission records; successful removal deletes the model record while preserving saved Mission workflow model IDs.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#req-referenced-model-removal-retains-mission-reference"
+    },
+    {
+      "id": "AC-REFERENCED-MODEL-REMOVAL-RETAINS-MISSION-REFERENCE",
+      "title": "The confirmation identifies the affected mission; after confirmation the model is removed and the saved mission retains the original workflow modelId.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#ac-referenced-model-removal-retains-mission-reference"
+    },
+    {
+      "id": "REQ-WORKSPACE-MEMBER-STORAGE-FAILURE-IS-ATOMIC",
+      "title": "Member add, role update, and removal require an Admin and persist the complete next member list in the selected Workspace registry key. Protected Owner/current-user entries cannot be removed or reassigned; storage write failure throws an error and leaves the caller\u2019s current member list unchanged.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#req-workspace-member-storage-failure-is-atomic"
+    },
+    {
+      "id": "AC-WORKSPACE-MEMBER-STORAGE-FAILURE-IS-ATOMIC",
+      "title": "Unauthorized and protected-member changes are rejected; storage failure reports a save error with the pre-edit member list still visible; successful allowed changes persist only under that Workspace ID.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#ac-workspace-member-storage-failure-is-atomic"
+    },
+    {
+      "id": "REQ-AI-MODEL-REMOVAL-STORAGE-FAILURE-KEEPS-CONFIRMATION",
+      "title": "AI model removal is rechecked against current Workspace membership and access permission; if the resource-state save fails, the model remains present and the pending removal ID is not cleared.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#req-ai-model-removal-storage-failure-keeps-confirmation"
+    },
+    {
+      "id": "AC-AI-MODEL-REMOVAL-STORAGE-FAILURE-KEEPS-CONFIRMATION",
+      "title": "Failed persistence leaves the model and confirmation pending; stale, cross-Workspace, or unauthorized removal makes no model-list change.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#ac-ai-model-removal-storage-failure-keeps-confirmation"
+    },
+    {
+      "id": "REQ-PER-DRONE-HOME-WORLD-LINK-SCOPE",
+      "title": "Observed primary and secondary Home edit behavior",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#req-per-drone-home-world-link-scope"
+    },
+    {
+      "id": "AC-PER-DRONE-HOME-WORLD-LINK-SCOPE",
+      "title": "Observed secondary and primary Home edits preserve the stated link behavior",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#ac-per-drone-home-world-link-scope"
+    },
+    {
+      "id": "REQ-REMOVE-DRONE-CLEARS-BLOCK-ASSIGNMENTS",
+      "title": "An attempt to remove the last fleet member or an unknown member leaves the mission unchanged. Removing an existing member from a larger fleet keeps its blocks but clears their assignments.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#req-remove-drone-clears-block-assignments"
+    },
+    {
+      "id": "AC-REMOVE-DRONE-CLEARS-BLOCK-ASSIGNMENTS",
+      "title": "The secondary member is removed, its Route and Area remain present but become unassigned, and the remaining drone is primary. Attempts to remove the last or unknown member leave the mission unchanged.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#ac-remove-drone-clears-block-assignments"
+    },
+    {
+      "id": "REQ-PROMOTE-FLEET-MEMBER-TO-PRIMARY",
+      "title": "Promoting a secondary member mirrors its profile into the legacy vehicle and droneId fields without changing block assignment IDs. Selecting the current primary or an unknown member does nothing.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#req-promote-fleet-member-to-primary"
+    },
+    {
+      "id": "AC-PROMOTE-FLEET-MEMBER-TO-PRIMARY",
+      "title": "The promoted drone is first and supplies vehicle and droneId; the other member and all Route/Area assignment IDs remain unchanged.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#ac-promote-fleet-member-to-primary"
+    },
+    {
+      "id": "REQ-INVALID-BLOCK-ASSIGNMENT-BECOMES-UNASSIGNED",
+      "title": "Assigning a Route or Area to an ID not present in the normalized mission fleet stores a null assignment; an unknown block ID leaves the mission unchanged.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#req-invalid-block-assignment-becomes-unassigned"
+    },
+    {
+      "id": "AC-INVALID-BLOCK-ASSIGNMENT-BECOMES-UNASSIGNED",
+      "title": "Existing blocks become unassigned for the invalid drone ID. A nonexistent Route or Area produces no mission change.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#ac-invalid-block-assignment-becomes-unassigned"
+    },
+    {
+      "id": "REQ-DRONE-LAND-FALLBACK-CHAIN",
+      "title": "A drone's effective Land point resolves in order from its explicit Land, to its individual Home, to mission spawn; clearing explicit Land removes its point and elevation override so fallback applies again.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#req-drone-land-fallback-chain"
+    },
+    {
+      "id": "AC-DRONE-LAND-FALLBACK-CHAIN",
+      "title": "Explicit Land wins while set; clearing it returns to that drone's Home, or mission spawn when no individual Home exists. Land elevation override is cleared with the explicit point.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#ac-drone-land-fallback-chain"
+    },
+    {
+      "id": "REQ-MISSION-SEQUENCE-SKIPS-INVALID-AND-DUPLICATE-ITEMS",
+      "title": "A stored Route/Area sequence keeps only valid first occurrences and appends omitted valid blocks in fallback order; an empty or absent sequence uses Route-first then Area fallback order.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#req-mission-sequence-skips-invalid-and-duplicate-items"
+    },
+    {
+      "id": "AC-MISSION-SEQUENCE-SKIPS-INVALID-AND-DUPLICATE-ITEMS",
+      "title": "Each current Route or Area occurs once. Invalid references disappear, omitted blocks append in fallback order, and legacy missions receive Route-first then Area order.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#ac-mission-sequence-skips-invalid-and-duplicate-items"
+    },
+    {
+      "id": "REQ-SENSOR-PREVIEW-MULTIDRONE-PLAN-BINDING",
+      "title": "With multiple drone plans, each sensor preview view offers drone/feed pairs, validates the selected pair, and renders the selected drone's plan with that view's feed; malformed or stale pairs leave the current view unchanged.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#req-sensor-preview-multidrone-plan-binding"
+    },
+    {
+      "id": "AC-SENSOR-PREVIEW-MULTIDRONE-PLAN-BINDING",
+      "title": "The selector identifies drone and feed together, the rendered view receives the selected drone plan, and invalid selections do not change the view.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#ac-sensor-preview-multidrone-plan-binding"
+    },
+    {
+      "id": "REQ-INSIGHTS-REPLAY-SPEED-AND-END-STATE",
+      "title": "Mission Insights replay advances by elapsed time multiplied by selected playback speed, publishes position updates at a bounded cadence, and stops at the timeline duration.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#req-insights-replay-speed-and-end-state"
+    },
+    {
+      "id": "AC-INSIGHTS-REPLAY-SPEED-AND-END-STATE",
+      "title": "Replay advances according to speed and turns off at the final timeline position.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#ac-insights-replay-speed-and-end-state"
+    },
+    {
+      "id": "REQ-INSIGHTS-REPLAY-MISSING-STATE-FEEDBACK",
+      "title": "When replay position or attitude data is unavailable for the selected replay time, Mission Insights replaces the replay readout with an explicit unavailable state.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#req-insights-replay-missing-state-feedback"
+    },
+    {
+      "id": "AC-INSIGHTS-REPLAY-MISSING-STATE-FEEDBACK",
+      "title": "The replay shows \u201cReplay data is unavailable.\u201d instead of rendering incomplete telemetry.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#ac-insights-replay-missing-state-feedback"
+    },
+    {
+      "id": "REQ-INSIGHTS-PLANNER-EVENT-SEARCH-FILTER-AND-SEEK",
+      "title": "Planner events can be searched across formatted time, level, segment, tag, and message, then filtered by tag, action-status interval, and artifact availability; clicking a result selects it and seeks replay to its timestamp.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#req-insights-planner-event-search-filter-and-seek"
+    },
+    {
+      "id": "AC-INSIGHTS-PLANNER-EVENT-SEARCH-FILTER-AND-SEEK",
+      "title": "Filters intersect and update the count; selecting a result highlights it and seeks replay to its time; no results show a search/filter empty state.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#ac-insights-planner-event-search-filter-and-seek"
+    },
+    {
+      "id": "REQ-INSIGHTS-EVENT-ARTIFACT-DRAWER",
+      "title": "A planner event with available artifacts exposes an artifact-count action that opens a drawer containing the artifacts linked to that event; the drawer can route to the report's media files.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#req-insights-event-artifact-drawer"
+    },
+    {
+      "id": "AC-INSIGHTS-EVENT-ARTIFACT-DRAWER",
+      "title": "Only artifacts referenced by the selected event appear in the drawer, and the media-files action opens the report's file browser.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#ac-insights-event-artifact-drawer"
+    },
+    {
+      "id": "REQ-INSIGHTS-MEDIA-FILE-SEARCH-AND-INSPECTION",
+      "title": "Mission Insights presents report files in an expandable folder tree or a case-insensitive filename-filtered list; selecting a file shows supported JSON or code content plus artifact metadata, while unsupported types retain metadata without a content preview.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#req-insights-media-file-search-and-inspection"
+    },
+    {
+      "id": "AC-INSIGHTS-MEDIA-FILE-SEARCH-AND-INSPECTION",
+      "title": "Search returns matching file names or a no-match state; supported selected files show content and metadata, while unsupported files show details without a content preview.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#ac-insights-media-file-search-and-inspection"
+    },
+    {
+      "id": "REQ-INSIGHTS-DOWNLOAD-JSON-PAYLOAD",
+      "title": "Download report produces formatted JSON containing the selected run, report sample, and replay timeline, with a filename based on the run ID or sample key.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#req-insights-download-json-payload"
+    },
+    {
+      "id": "AC-INSIGHTS-DOWNLOAD-JSON-PAYLOAD",
+      "title": "A mission-insights-<run-id-or-sample-key>.json file contains selectedRun, sample, and replay fields.",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#ac-insights-download-json-payload"
+    },
+    {
+      "id": "TEST-WORKSPACE-REMOVAL",
+      "title": "workspace removal filters scoped records and deletes linked assets before registry removal",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#test-workspace-removal",
+      "test": "tests/workspace-removal-contract.test.cjs"
+    },
+    {
+      "id": "TEST-FAILED-WORKSPACE",
+      "title": "failed workspace persistence restores local records and both asset types",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#test-failed-workspace",
+      "test": "tests/workspace-removal-contract.test.cjs"
+    },
+    {
+      "id": "TEST-WORKSPACE-RECOVERY",
+      "title": "workspace recovery failure reports incomplete restoration",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#test-workspace-recovery",
+      "test": "tests/workspace-removal-contract.test.cjs"
+    },
+    {
+      "id": "TEST-SEQUENCE-LOOKUP",
+      "title": "sequence lookup ignores duplicates and unknown ids, then appends missing blocks",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#test-sequence-lookup",
+      "test": "tests/mission-sequence.test.cjs"
+    },
+    {
+      "id": "TEST-MISSION-INSIGHTS-OMITS",
+      "title": "Mission Insights omits boilerplate sample disclaimers and exports report data",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#test-mission-insights-omits",
+      "test": "tests/mission-insights-disclosure.test.cjs"
+    },
+    {
+      "id": "TEST-BLOCKED-DRONE",
+      "title": "blocked Drone and World deletes make no persistence or close calls",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#test-blocked-drone",
+      "test": "tests/library-resource-editors.test.cjs"
+    },
+    {
+      "id": "REQ-WORLD-CARD-ACTIONS",
+      "title": "World action availability by tab, reconstruction and sync state",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#req-world-card-actions"
+    },
+    {
+      "id": "AC-WORLD-CARD-ACTIONS",
+      "title": "Check personal and shared World menus across job states",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#ac-world-card-actions"
+    },
+    {
+      "id": "TEST-WORLD-CARD-ACTIONS",
+      "title": "World action availability follows sharing, reconstruction and sync state",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#test-world-card-actions",
+      "test": "tests/surface-reconciliation.test.cjs"
+    },
+    {
+      "id": "TEST-WORLD-REFERENCE-RESOLUTION-AND-DELETE-GUARD",
+      "title": "World references prefer direct IDs then snapshot IDs before legacy names within one Workspace",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#test-world-reference-resolution-and-delete-guard",
+      "test": "tests/surface-reconciliation.test.cjs"
+    },
+    {
+      "id": "TEST-AI-MODEL-ACTION-ACCESS-MATRIX",
+      "title": "model management distinguishes catalog origin, shared permission and uploader",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#test-ai-model-action-access-matrix",
+      "test": "tests/surface-reconciliation.test.cjs"
+    },
+    {
+      "id": "TEST-DRONE-LAND-FALLBACK-CHAIN",
+      "title": "Land resolution prefers explicit point then individual Home then mission spawn",
+      "authority": "OBSERVED",
+      "source": "specs/surface-reconciliation.md#test-drone-land-fallback-chain",
+      "test": "tests/surface-reconciliation.test.cjs"
+    },
+    {
+      "id": "TEST-R3A-WORKSPACE-CREATE",
+      "title": "workspace creation trims names, makes slugs unique, and persists active selection",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-r3a-workspace-create",
+      "test": "tests/ontology-r3-a.test.cjs"
+    },
+    {
+      "id": "TEST-R3A-WORKSPACE-RENAME",
+      "title": "workspace rename requires Admin and leaves state unchanged after rejected writes",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-r3a-workspace-rename",
+      "test": "tests/ontology-r3-a.test.cjs"
+    },
+    {
+      "id": "TEST-R3A-WORKSPACE-SWITCH",
+      "title": "versioned stores and preference/workspace records round-trip through their established keys",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-r3a-workspace-switch",
+      "test": "tests/storage-contracts.test.cjs"
+    },
+    {
+      "id": "TEST-R3A-SNAPSHOT-STORE",
+      "title": "mission snapshot save updates the matching record, clone identity, and storage failure result",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-r3a-snapshot-store",
+      "test": "tests/ontology-r3-a.test.cjs"
+    },
+    {
+      "id": "TEST-R3A-MODEL-DELETE-FAILURE",
+      "title": "failed AI model delete keeps the pending ID",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-r3a-model-delete-failure",
+      "test": "tests/library-resource-editors.test.cjs"
+    },
+    {
+      "id": "TEST-R3A-MODEL-IMPORT-PERSIST",
+      "title": "AI model import selects the imported category only after persistence succeeds",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-r3a-model-import-persist",
+      "test": "tests/library-resource-editors.test.cjs"
+    },
+    {
+      "id": "TEST-R3A-MEMBER-ATOMIC",
+      "title": "workspace member writes enforce role and protected-owner rules and fail atomically",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-r3a-member-atomic",
+      "test": "tests/ontology-r3-a.test.cjs"
+    },
+    {
+      "id": "TEST-R3B-REMOVE-DRONE",
+      "title": "removing a drone clears only its block assignments and rejects last or unknown members",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-r3b-remove-drone",
+      "test": "tests/ontology-r3-b.test.cjs"
+    },
+    {
+      "id": "TEST-R3B-PROMOTE-DRONE",
+      "title": "promoting a fleet member changes primary mirrors without rewriting block assignments",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-r3b-promote-drone",
+      "test": "tests/ontology-r3-b.test.cjs"
+    },
+    {
+      "id": "TEST-R3B-INVALID-ASSIGNMENT",
+      "title": "invalid fleet assignments become Unassigned and missing blocks remain unchanged",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-r3b-invalid-assignment",
+      "test": "tests/ontology-r3-b.test.cjs"
+    },
+    {
+      "id": "TEST-R3B-AREA-ORDER",
+      "title": "regeneration keeps authored waypoints and places generated Area points in sequence",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-r3b-area-order",
+      "test": "tests/domain-generation.test.cjs"
+    },
+    {
+      "id": "TEST-R3B-AREA-IDS",
+      "title": "regeneration reuses generated waypoint IDs at unchanged positions",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-r3b-area-ids",
+      "test": "tests/domain-generation.test.cjs"
+    },
+    {
+      "id": "TEST-R3B-MISSION-VALIDATION",
+      "title": "validation distinguishes blocking errors from action warnings",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-r3b-mission-validation",
+      "test": "tests/ontology-r3-b.test.cjs"
+    },
+    {
+      "id": "TEST-R3B-CODE-JSON",
+      "title": "Mission JSON export retains mission geometry and action fields and import rejects invalid JSON",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-r3b-code-json",
+      "test": "tests/ontology-r3-b.test.cjs"
+    },
+    {
+      "id": "TEST-R3B-HOME-2D",
+      "title": "2D Home placement accepts distant finite picks while 3D keeps the per-axis limit",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-r3b-home-2d",
+      "test": "tests/ontology-r3-b.test.cjs"
+    },
+    {
+      "id": "TEST-R3B-ROUTE-2D",
+      "title": "2D Route placement accepts distant finite picks while 3D keeps the per-axis limit",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-r3b-route-2d",
+      "test": "tests/ontology-r3-b.test.cjs"
+    },
+    {
+      "id": "TEST-R3B-EXCLUSION-READINESS",
+      "title": "unresolved recipe stays valid but never becomes ready or falls back to scalar volume",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-r3b-exclusion-readiness",
+      "test": "tests/exclusion-placement-record.test.cjs"
+    },
+    {
+      "id": "TEST-R3C-FLEET-SIMULATION",
+      "title": "fleet plans use independent assigned sequences on one longest-duration clock",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-r3c-fleet-simulation",
+      "test": "tests/simulation-fleet.test.cjs"
+    },
+    {
+      "id": "TEST-R3C-FLEET-FAILURE",
+      "title": "mock fleet failure is scoped to one drone while the longer plan continues",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-r3c-fleet-failure",
+      "test": "tests/simulation-fleet.test.cjs"
+    },
+    {
+      "id": "TEST-R3C-KEYBOARD-CANCEL",
+      "title": "Escape cancels an active edit drag before an unfinished drawing",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-r3c-keyboard-cancel",
+      "test": "tests/escape-priority.test.cjs"
+    },
+    {
+      "id": "TEST-R3C-REPORT-PATH",
+      "title": "report paths keep run-relative files and redact other absolute locations",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-r3c-report-path",
+      "test": "tests/ontology-r3-c.test.cjs"
+    },
+    {
+      "id": "TEST-R3C-REPORT-CAPTURE",
+      "title": "report capture events include recording boundaries and exclude outside captures",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-r3c-report-capture",
+      "test": "tests/ontology-r3-c.test.cjs"
+    },
+    {
+      "id": "TEST-R3C-REPORT-NAVIGATION",
+      "title": "Mission Insights tab URLs preserve run context and restore valid tab selection",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-r3c-report-navigation",
+      "test": "tests/ontology-r3-c.test.cjs"
+    },
+    {
+      "id": "TEST-NAV-ROUTES",
+      "title": "navigation routes resolve Logs, Learn, Download, and both Docs aliases",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-nav-routes",
+      "test": "tests/ontology-navigation.test.cjs"
+    },
+    {
+      "id": "TEST-NAV-FLY",
+      "title": "Fly renders the in-development state without live telemetry controls",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-nav-fly",
+      "test": "tests/ontology-navigation.test.cjs"
+    },
+    {
+      "id": "TEST-NAV-LEARN",
+      "title": "Learn renders both configured resources as new-tab links",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-nav-learn",
+      "test": "tests/ontology-navigation.test.cjs"
+    },
+    {
+      "id": "TEST-NAV-LOGS",
+      "title": "Logs renders its upload analysis content",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-nav-logs",
+      "test": "tests/ontology-navigation.test.cjs"
+    },
+    {
+      "id": "TEST-NAV-DOWNLOAD",
+      "title": "Download target buttons preserve enabled and disabled target states",
+      "authority": "OBSERVED",
+      "source": "specs/observed-tests.md#test-nav-download",
+      "test": "tests/ontology-navigation.test.cjs"
+    },
+    {
+      "id": "ENT-TEMPLATE",
+      "title": "Template",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#ent-template"
+    },
+    {
+      "id": "ENT-FLIGHT-MONITOR",
+      "title": "Flight monitoring surface",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#ent-flight-monitor"
+    },
+    {
+      "id": "ENT-ACCOUNT",
+      "title": "Account preferences",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#ent-account"
+    },
+    {
+      "id": "ENT-LIBRARY-SECTION",
+      "title": "Library section",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#ent-library-section"
+    },
+    {
+      "id": "ENT-DOWNLOAD-TARGET",
+      "title": "Download target",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#ent-download-target"
+    },
+    {
+      "id": "REQ-HOME-SUMMARY",
+      "title": "Home exposes New mission, at most five recent Mission cards, and templ",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#req-home-summary"
+    },
+    {
+      "id": "AC-HOME-SUMMARY",
+      "title": "Home Summary",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#ac-home-summary"
+    },
+    {
+      "id": "REQ-RECENT-FILTER",
+      "title": "Recent Missions can be filtered by Workspace and shared user together;",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#req-recent-filter"
+    },
+    {
+      "id": "AC-RECENT-FILTER",
+      "title": "Recent Filter",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#ac-recent-filter"
+    },
+    {
+      "id": "REQ-TEMPLATE-FLOW",
+      "title": "Template discovery supports search, detail preview, and Use template h",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#req-template-flow"
+    },
+    {
+      "id": "AC-TEMPLATE-FLOW",
+      "title": "Template Flow",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#ac-template-flow"
+    },
+    {
+      "id": "REQ-FLY-PLACEHOLDER",
+      "title": "Selecting Fly displays a static flight-monitoring in-development state",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#req-fly-placeholder"
+    },
+    {
+      "id": "AC-FLY-PLACEHOLDER",
+      "title": "Fly Placeholder",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#ac-fly-placeholder"
+    },
+    {
+      "id": "REQ-STUDIO-REPORT-LIST",
+      "title": "Studio Report lists local sample runs, supports run-name search, and o",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#req-studio-report-list"
+    },
+    {
+      "id": "AC-STUDIO-REPORT-LIST",
+      "title": "Studio Report List",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#ac-studio-report-list"
+    },
+    {
+      "id": "REQ-ACCOUNT-PREFERENCES",
+      "title": "Account settings expose profile and preferences; preference values inc",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#req-account-preferences"
+    },
+    {
+      "id": "AC-ACCOUNT-PREFERENCES",
+      "title": "Account Preferences",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#ac-account-preferences"
+    },
+    {
+      "id": "REQ-LOGS",
+      "title": "Library Logs renders log-analysis content; the Docs route currently fa",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#req-logs"
+    },
+    {
+      "id": "AC-LOGS",
+      "title": "Logs Docs Routes",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#ac-logs"
+    },
+    {
+      "id": "REQ-DOWNLOAD-AVAILABILITY",
+      "title": "Download page exposes configurable platform targets; disabled targets ",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#req-download-availability"
+    },
+    {
+      "id": "AC-DOWNLOAD-AVAILABILITY",
+      "title": "Download Availability",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#ac-download-availability"
+    },
+    {
+      "id": "REQ-DOCS-EMPTY",
+      "title": "The Docs and Documentation routes resolve to a Library Docs section th",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#req-docs-empty"
+    },
+    {
+      "id": "AC-DOCS-EMPTY",
+      "title": "Docs Empty",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#ac-docs-empty"
+    },
+    {
+      "id": "REQ-SHARED-READONLY",
+      "title": "Shared with me lists shared project fixtures with owner, Workspace, mi",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#req-shared-readonly"
+    },
+    {
+      "id": "AC-SHARED-READONLY",
+      "title": "Shared Readonly",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#ac-shared-readonly"
+    },
+    {
+      "id": "REQ-STARRED-FILTER",
+      "title": "Starred lists starred missions across Workspaces and supports mission-",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#req-starred-filter"
+    },
+    {
+      "id": "AC-STARRED-FILTER",
+      "title": "Starred Filter",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#ac-starred-filter"
+    },
+    {
+      "id": "REQ-LEARN-LINKS",
+      "title": "Learn shows two curated resource links that open the SkyTrack help cen",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#req-learn-links"
+    },
+    {
+      "id": "AC-LEARN-LINKS",
+      "title": "Learn Links",
+      "authority": "OBSERVED",
+      "source": "specs/library-and-navigation.md#ac-learn-links"
+    },
+    {
+      "id": "DEC-DRONE-HOME-AND-IDENTITY",
+      "title": "Approve independent per-drone Home and Workspace Drone identity",
+      "authority": "APPROVED",
+      "source": "specs/decision-per-drone-home-and-identity.md#dec-drone-home-and-identity"
+    },
+    {
+      "id": "REQ-DRONE-HOME-POLICY",
+      "title": "Resolve each drone Home independently with Mission Home fallback",
+      "authority": "APPROVED",
+      "source": "specs/decision-per-drone-home-and-identity.md#req-drone-home-policy"
+    },
+    {
+      "id": "AC-DRONE-HOME-POLICY",
+      "title": "Default, independently edit, and persist per-drone Homes",
+      "authority": "APPROVED",
+      "source": "specs/decision-per-drone-home-and-identity.md#ac-drone-home-policy"
+    },
+    {
+      "id": "REQ-DRONE-IDENTITY-SCOPE",
+      "title": "Identify Workspace Drone profiles by Workspace ID and Drone ID",
+      "authority": "APPROVED",
+      "source": "specs/decision-per-drone-home-and-identity.md#req-drone-identity-scope"
+    },
+    {
+      "id": "AC-DRONE-IDENTITY-SCOPE",
+      "title": "Keep same-ID Drone profiles isolated across Workspaces",
+      "authority": "APPROVED",
+      "source": "specs/decision-per-drone-home-and-identity.md#ac-drone-identity-scope"
+    },
+    {
+      "id": "REQ-MISSION-SHARE-LOCAL",
+      "title": "Mission Share dialog local access metadata and clipboard behavior",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#req-mission-share-local"
+    },
+    {
+      "id": "AC-MISSION-SHARE-LOCAL",
+      "title": "Mission Share dialog validation, local access updates and clipboard outcome",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-mission-share-local"
+    },
+    {
+      "id": "REQ-SHARED-MISSION-ACCOUNT-DETAIL",
+      "title": "Shared mission account detail source behavior",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#req-shared-mission-account-detail"
+    },
+    {
+      "id": "AC-SHARED-MISSION-ACCOUNT-DETAIL",
+      "title": "Shared mission account detail route and Back behavior",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-shared-mission-account-detail"
+    },
+    {
+      "id": "REQ-ACCOUNT-SWITCH-PANEL",
+      "title": "Current-only Account Switch panel",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#req-account-switch-panel"
+    },
+    {
+      "id": "AC-ACCOUNT-SWITCH-PANEL",
+      "title": "Account Switch panel current identity only",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-account-switch-panel"
+    },
+    {
+      "id": "REQ-WORLD-RECONSTRUCTION-LOCAL-SIM",
+      "title": "Local metadata-only synthetic World reconstruction lifecycle",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#req-world-reconstruction-local-sim"
+    },
+    {
+      "id": "AC-WORLD-RECONSTRUCTION-LOCAL-SIM",
+      "title": "Local reconstruction job creation, state progression and failure actions",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-world-reconstruction-local-sim"
+    },
+    {
+      "id": "REQ-WORLD-UPGRADE-CONTROL",
+      "title": "World storage Upgrade control has no source handler",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#req-world-upgrade-control"
+    },
+    {
+      "id": "AC-WORLD-UPGRADE-CONTROL",
+      "title": "World Upgrade control no-op source state",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-world-upgrade-control"
+    },
+    {
+      "id": "REQ-DRONE-LIBRARY-FILTER",
+      "title": "Drone category, owner-source and name filtering",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#req-drone-library-filter"
+    },
+    {
+      "id": "AC-DRONE-LIBRARY-FILTER",
+      "title": "Drone filter intersections and card actions",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-drone-library-filter"
+    },
+    {
+      "id": "REQ-WORLD-LIBRARY-FILTER",
+      "title": "World tab and name/code filtering",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#req-world-library-filter"
+    },
+    {
+      "id": "AC-WORLD-LIBRARY-FILTER",
+      "title": "World filter behavior within My and Shared tabs",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-world-library-filter"
+    },
+    {
+      "id": "AC-WORLD-EXPORT-SURFACE-FALLBACK",
+      "title": "World card and detail export missing-asset outcomes",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-world-export-surface-fallback"
+    },
+    {
+      "id": "AC-WORLD-SYNC-SHARE-EFFECT",
+      "title": "World Sync and Share source effects and blockers",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-world-sync-share-effect"
+    },
+    {
+      "id": "AC-WORLD-SHARED-DUPLICATE-FAILURE",
+      "title": "Shared World detail duplicate persistence failure outcome",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-world-shared-duplicate-failure"
+    },
+    {
+      "id": "AC-MODEL-CATEGORY-CONTENTS",
+      "title": "AI model category contents and search availability",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-model-category-contents"
+    },
+    {
+      "id": "AC-MODEL-EDIT-PERSISTENCE",
+      "title": "AI model edit duplicate and persistence failure outcomes",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-model-edit-persistence"
+    },
+    {
+      "id": "AC-MODEL-IMPORT-METADATA-ONLY",
+      "title": "AI model import metadata and package cleanup boundary",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-model-import-metadata-only"
+    },
+    {
+      "id": "AC-MODEL-REMOVAL-EFFECT",
+      "title": "Referenced AI model removal and retained Mission IDs",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-model-removal-effect"
+    },
+    {
+      "id": "AC-MAP-BATCH-DUPLICATE",
+      "title": "Same-batch duplicate map-data selection",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-map-batch-duplicate"
+    },
+    {
+      "id": "REQ-STUDIO-BASEMAP",
+      "title": "Basemap selection",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#req-studio-basemap"
+    },
+    {
+      "id": "AC-STUDIO-BASEMAP-SELECTION",
+      "title": "Basemap selection acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#ac-studio-basemap-selection"
+    },
+    {
+      "id": "REQ-STUDIO-PHOTO-MARKERS",
+      "title": "Photo marker visibility",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#req-studio-photo-markers"
+    },
+    {
+      "id": "AC-STUDIO-PHOTO-MARKER-VISIBILITY",
+      "title": "Photo marker visibility acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#ac-studio-photo-marker-visibility"
+    },
+    {
+      "id": "REQ-STUDIO-CAMERA-FOOTPRINT",
+      "title": "Camera footprint visibility and opacity",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#req-studio-camera-footprint"
+    },
+    {
+      "id": "AC-STUDIO-CAMERA-FOOTPRINT-VISIBILITY-OPACITY",
+      "title": "Camera footprint visibility and opacity acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#ac-studio-camera-footprint-visibility-opacity"
+    },
+    {
+      "id": "REQ-STUDIO-MAP-IMAGE",
+      "title": "Map image download feedback",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#req-studio-map-image"
+    },
+    {
+      "id": "AC-STUDIO-MAP-IMAGE-DOWNLOAD",
+      "title": "Map image download feedback acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#ac-studio-map-image-download"
+    },
+    {
+      "id": "REQ-STUDIO-MISSION-SETTINGS",
+      "title": "Mission settings controls",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#req-studio-mission-settings"
+    },
+    {
+      "id": "AC-STUDIO-MISSION-SETTINGS-CONTROLS",
+      "title": "Mission settings controls acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#ac-studio-mission-settings-controls"
+    },
+    {
+      "id": "REQ-STUDIO-WAYPOINT-ACTIONS",
+      "title": "Waypoint action editing",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#req-studio-waypoint-actions"
+    },
+    {
+      "id": "AC-STUDIO-WAYPOINT-ACTION-EDITING",
+      "title": "Waypoint action editing acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#ac-studio-waypoint-action-editing"
+    },
+    {
+      "id": "REQ-STUDIO-GIMBAL-EDIT",
+      "title": "Gimbal action editing",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#req-studio-gimbal-edit"
+    },
+    {
+      "id": "AC-STUDIO-GIMBAL-ACTION-EDITING",
+      "title": "Gimbal action editing acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#ac-studio-gimbal-action-editing"
+    },
+    {
+      "id": "REQ-STUDIO-PYTHON-DRAFT",
+      "title": "Python Code draft",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#req-studio-python-draft"
+    },
+    {
+      "id": "AC-STUDIO-PYTHON-CODE-DRAFT",
+      "title": "Python Code draft acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#ac-studio-python-code-draft"
+    },
+    {
+      "id": "REQ-STUDIO-SIMULATION-EVENT-FOCUS",
+      "title": "Simulation event focus",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#req-studio-simulation-event-focus"
+    },
+    {
+      "id": "AC-STUDIO-SIMULATION-EVENT-FOCUS",
+      "title": "Simulation event focus acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#ac-studio-simulation-event-focus"
+    },
+    {
+      "id": "REQ-STUDIO-SIMULATION-CONSOLE",
+      "title": "Simulation Console visibility and rows",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#req-studio-simulation-console"
+    },
+    {
+      "id": "AC-STUDIO-SIMULATION-CONSOLE",
+      "title": "Simulation Console visibility and rows acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#ac-studio-simulation-console"
+    },
+    {
+      "id": "REQ-INSIGHTS-TIMELINE-CONTROLS",
+      "title": "Insights replay direct controls",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#req-insights-timeline-controls"
+    },
+    {
+      "id": "AC-INSIGHTS-REPLAY-DIRECT-CONTROLS",
+      "title": "Insights replay direct controls acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#ac-insights-replay-direct-controls"
+    },
+    {
+      "id": "REQ-INSIGHTS-TIMELINE-VIEWS",
+      "title": "Insights Timeline view switching",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#req-insights-timeline-views"
+    },
+    {
+      "id": "AC-INSIGHTS-TIMELINE-VIEW-SWITCHING",
+      "title": "Insights Timeline view switching acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#ac-insights-timeline-view-switching"
+    },
+    {
+      "id": "REQ-INSIGHTS-RAW-JSON",
+      "title": "Insights Raw JSON tab",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#req-insights-raw-json"
+    },
+    {
+      "id": "AC-INSIGHTS-RAW-JSON-VIEW-DOWNLOAD",
+      "title": "Insights Raw JSON tab acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#ac-insights-raw-json-view-download"
+    },
+    {
+      "id": "REQ-INSIGHTS-AI-MODELS",
+      "title": "Insights AI Models tab",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#req-insights-ai-models"
+    },
+    {
+      "id": "AC-INSIGHTS-AI-MODEL-REPORT",
+      "title": "Insights AI Models tab acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#ac-insights-ai-model-report"
+    },
+    {
+      "id": "REQ-INSIGHTS-MISSION-LOGIC",
+      "title": "Insights Mission Logic tab",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#req-insights-mission-logic"
+    },
+    {
+      "id": "AC-INSIGHTS-MISSION-LOGIC-ACTIONS",
+      "title": "Insights Mission Logic tab acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#ac-insights-mission-logic-actions"
+    },
+    {
+      "id": "AC-DRONE-IDENTITY-WORKSPACE-REFERENCE-SCOPE",
+      "title": "Filter Drone project references by selected Workspace",
+      "authority": "APPROVED",
+      "source": "specs/decision-per-drone-home-and-identity.md#ac-drone-identity-workspace-reference-scope"
+    },
+    {
+      "id": "REQ-ACCOUNT-PROFILE-MUTATION",
+      "title": "Account profile editing and avatar persistence",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#req-account-profile-mutation"
+    },
+    {
+      "id": "AC-ACCOUNT-PROFILE-MUTATION",
+      "title": "Account profile editing and avatar persistence acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-account-profile-mutation"
+    },
+    {
+      "id": "REQ-NOTIFICATION-READ-FILTER",
+      "title": "Notification filters and read state",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#req-notification-read-filter"
+    },
+    {
+      "id": "AC-NOTIFICATION-READ-FILTER",
+      "title": "Notification filters and read state acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-notification-read-filter"
+    },
+    {
+      "id": "REQ-RELEASE-NOTES-POPOVER",
+      "title": "Release Notes popover and detail",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#req-release-notes-popover"
+    },
+    {
+      "id": "AC-RELEASE-NOTES-POPOVER",
+      "title": "Release Notes popover and detail acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-release-notes-popover"
+    },
+    {
+      "id": "REQ-WORKSPACE-SETTINGS-SEARCH",
+      "title": "Workspace settings search",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#req-workspace-settings-search"
+    },
+    {
+      "id": "AC-WORKSPACE-SETTINGS-SEARCH",
+      "title": "Workspace settings search acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-workspace-settings-search"
+    },
+    {
+      "id": "REQ-MEMBER-SETTINGS-SEARCH",
+      "title": "Workspace Members settings search",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#req-member-settings-search"
+    },
+    {
+      "id": "AC-MEMBER-SETTINGS-SEARCH",
+      "title": "Workspace Members settings search acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-member-settings-search"
+    },
+    {
+      "id": "REQ-MISSION-STAR-MUTATION",
+      "title": "Mission star and unstar mutation",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#req-mission-star-mutation"
+    },
+    {
+      "id": "AC-MISSION-STAR-MUTATION",
+      "title": "Mission star and unstar mutation acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-mission-star-mutation"
+    },
+    {
+      "id": "REQ-HOME-RECENT-MISSION-OPEN",
+      "title": "Open a recent Mission from Home",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#req-home-recent-mission-open"
+    },
+    {
+      "id": "AC-HOME-RECENT-MISSION-OPEN",
+      "title": "Open a recent Mission from Home acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-home-recent-mission-open"
+    },
+    {
+      "id": "REQ-PROJECT-CARD-OPEN",
+      "title": "Open Project detail from a card",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#req-project-card-open"
+    },
+    {
+      "id": "AC-PROJECT-CARD-OPEN",
+      "title": "Open Project detail from a card acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-project-card-open"
+    },
+    {
+      "id": "REQ-EXISTING-MISSION-CARD-OPEN",
+      "title": "Open an existing Mission from its card",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#req-existing-mission-card-open"
+    },
+    {
+      "id": "AC-EXISTING-MISSION-CARD-OPEN",
+      "title": "Open an existing Mission from its card acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-existing-mission-card-open"
+    },
+    {
+      "id": "REQ-WORLD-GLB-IMPORT-LIFECYCLE",
+      "title": "World GLB import lifecycle",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#req-world-glb-import-lifecycle"
+    },
+    {
+      "id": "AC-WORLD-GLB-IMPORT-LIFECYCLE",
+      "title": "World GLB import lifecycle acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-world-glb-import-lifecycle"
+    },
+    {
+      "id": "REQ-WORLD-THUMBNAIL-PREVIEW",
+      "title": "Ready World thumbnail preview",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#req-world-thumbnail-preview"
+    },
+    {
+      "id": "AC-WORLD-THUMBNAIL-PREVIEW",
+      "title": "Ready World thumbnail preview acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-world-thumbnail-preview"
+    },
+    {
+      "id": "REQ-WORLD-PATH-CLIPBOARD-ACTIONS",
+      "title": "Copy World model and folder paths",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#req-world-path-clipboard-actions"
+    },
+    {
+      "id": "AC-WORLD-PATH-CLIPBOARD-ACTIONS",
+      "title": "Copy World model and folder paths acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-resources.md#ac-world-path-clipboard-actions"
+    },
+    {
+      "id": "REQ-STUDIO-SCENE-VALIDATION-ALERTS",
+      "title": "Studio scene validation alert feedback",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#req-studio-scene-validation-alerts"
+    },
+    {
+      "id": "AC-STUDIO-SCENE-VALIDATION-ALERTS",
+      "title": "Studio scene validation alert acceptance",
+      "authority": "OBSERVED",
+      "source": "specs/actions-studio.md#ac-studio-scene-validation-alerts"
+    },
+    {
+      "id": "TEST-IDENTITY",
+      "title": "Duplicate Workspace Drone IDs stay isolated through selection and mutation",
+      "authority": "OBSERVED",
+      "source": "specs/drone-deletion.md#test-identity",
+      "test": "tests/drone-workspace-identity.test.cjs"
     }
   ],
   "links": [
@@ -1100,6 +3225,2411 @@
       "from": "AC-FLEET-HOME-DEPARTURE",
       "relation": "exercises",
       "to": "REQ-FLEET-HOME-DEPARTURE"
+    },
+    {
+      "from": "F015",
+      "relation": "requires",
+      "to": "REQ-EXCLUSION-SURFACE"
+    },
+    {
+      "from": "DEC-EXCLUSION-SURFACE",
+      "relation": "authorizes",
+      "to": "REQ-EXCLUSION-SURFACE"
+    },
+    {
+      "from": "REQ-EXCLUSION-SURFACE",
+      "relation": "concerns",
+      "to": "ENT-MISSION"
+    },
+    {
+      "from": "AC-EXCLUSION-SURFACE",
+      "relation": "exercises",
+      "to": "REQ-EXCLUSION-SURFACE"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-WORKSPACE-CREATE",
+      "from": "F016"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-WORKSPACE",
+      "from": "REQ-WORKSPACE-CREATE"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-WORKSPACE-CREATE",
+      "from": "AC-WORKSPACE-CREATE"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-WORKSPACE-RENAME",
+      "from": "F017"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-WORKSPACE",
+      "from": "REQ-WORKSPACE-RENAME"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-WORKSPACE-RENAME",
+      "from": "AC-WORKSPACE-RENAME"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-WORKSPACE-SWITCH",
+      "from": "F018"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-WORKSPACE",
+      "from": "REQ-WORKSPACE-SWITCH"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-WORKSPACE-SWITCH",
+      "from": "AC-WORKSPACE-SWITCH"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-WORKSPACE-DELETE",
+      "from": "F019"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-WORKSPACE",
+      "from": "REQ-WORKSPACE-DELETE"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-WORKSPACE-DELETE",
+      "from": "AC-WORKSPACE-DELETE"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-PROJECT-WRITE",
+      "from": "F001"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-PROJECT",
+      "from": "REQ-PROJECT-WRITE"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-PROJECT-WRITE",
+      "from": "AC-PROJECT-WRITE"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-PROJECT-DELETE",
+      "from": "F001"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-PROJECT",
+      "from": "REQ-PROJECT-DELETE"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-PROJECT-DELETE",
+      "from": "AC-PROJECT-DELETE"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-MISSION-CREATE",
+      "from": "F020"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-MISSION",
+      "from": "REQ-MISSION-CREATE"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-MISSION-CREATE",
+      "from": "AC-MISSION-CREATE"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-MISSION-RENAME",
+      "from": "F021"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-MISSION",
+      "from": "REQ-MISSION-RENAME"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-MISSION-RENAME",
+      "from": "AC-MISSION-RENAME"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-MISSION-DELETE",
+      "from": "F022"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-MISSION",
+      "from": "REQ-MISSION-DELETE"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-MISSION-DELETE",
+      "from": "AC-MISSION-DELETE"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-MISSION-CLONE",
+      "from": "F023"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-MISSION",
+      "from": "REQ-MISSION-CLONE"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-MISSION-CLONE",
+      "from": "AC-MISSION-CLONE"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-SNAPSHOT-STORE",
+      "from": "F024"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-MISSION",
+      "from": "REQ-SNAPSHOT-STORE"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-SNAPSHOT-STORE",
+      "from": "AC-SNAPSHOT-STORE"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-DRONE-SENSORS",
+      "from": "F025"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-DRONE",
+      "from": "REQ-DRONE-SENSORS"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-DRONE-SENSORS",
+      "from": "AC-DRONE-SENSORS"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-DRONE-GEOMETRY",
+      "from": "F026"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-DRONE",
+      "from": "REQ-DRONE-GEOMETRY"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-DRONE-GEOMETRY",
+      "from": "AC-DRONE-GEOMETRY"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-DRONE-PRESET",
+      "from": "F027"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-DRONE",
+      "from": "REQ-DRONE-PRESET"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-DRONE-PRESET",
+      "from": "AC-DRONE-PRESET"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-DRONE-TUNING",
+      "from": "F028"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-DRONE",
+      "from": "REQ-DRONE-TUNING"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-DRONE-TUNING",
+      "from": "AC-DRONE-TUNING"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-WORLD-REGISTER",
+      "from": "F002"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-WORLD",
+      "from": "REQ-WORLD-REGISTER"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-WORLD-REGISTER",
+      "from": "AC-WORLD-REGISTER"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-WORLD-DELETE",
+      "from": "F002"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-WORLD",
+      "from": "REQ-WORLD-DELETE"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-WORLD-DELETE",
+      "from": "AC-WORLD-DELETE"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-MODEL-ACCESS",
+      "from": "F003"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-MODEL",
+      "from": "REQ-MODEL-ACCESS"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-MODEL-ACCESS",
+      "from": "AC-MODEL-ACCESS"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-MODEL-IMPORT",
+      "from": "F003"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-MODEL",
+      "from": "REQ-MODEL-IMPORT"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-MODEL-IMPORT",
+      "from": "AC-MODEL-IMPORT"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-MODEL-DELETE",
+      "from": "F003"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-MODEL",
+      "from": "REQ-MODEL-DELETE"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-MODEL-DELETE",
+      "from": "AC-MODEL-DELETE"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-WORKSPACE-MEMBERS",
+      "from": "F029"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-WORKSPACE",
+      "from": "REQ-WORKSPACE-MEMBERS"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-WORKSPACE-MEMBERS",
+      "from": "AC-WORKSPACE-MEMBERS"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-MAP-IMPORT",
+      "from": "F030"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-MAP-DATA",
+      "from": "REQ-MAP-IMPORT"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-MAP-IMPORT",
+      "from": "AC-MAP-IMPORT"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-ADDRESS-SEARCH",
+      "from": "F031"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-MISSION",
+      "from": "REQ-ADDRESS-SEARCH"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-ADDRESS-SEARCH",
+      "from": "AC-ADDRESS-SEARCH"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-ROUTE-NORMALIZE",
+      "from": "F032"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-ROUTE",
+      "from": "REQ-ROUTE-NORMALIZE"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-ROUTE-NORMALIZE",
+      "from": "AC-ROUTE-NORMALIZE"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-WAYPOINT-ADD",
+      "from": "F033"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-WAYPOINT",
+      "from": "REQ-WAYPOINT-ADD"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-WAYPOINT-ADD",
+      "from": "AC-WAYPOINT-ADD"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-WAYPOINT-REORDER",
+      "from": "F034"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-WAYPOINT",
+      "from": "REQ-WAYPOINT-REORDER"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-WAYPOINT-REORDER",
+      "from": "AC-WAYPOINT-REORDER"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-DOCUMENT-HISTORY",
+      "from": "F035"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-MISSION",
+      "from": "REQ-DOCUMENT-HISTORY"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-DOCUMENT-HISTORY",
+      "from": "AC-DOCUMENT-HISTORY"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-AREA-GENERATE",
+      "from": "F036"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-AREA",
+      "from": "REQ-AREA-GENERATE"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-AREA-GENERATE",
+      "from": "AC-AREA-GENERATE"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-AVOID-GENERATE",
+      "from": "F037"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-AVOID",
+      "from": "REQ-AVOID-GENERATE"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-AVOID-GENERATE",
+      "from": "AC-AVOID-GENERATE"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-AREA-ACTIONS",
+      "from": "F038"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-WAYPOINT",
+      "from": "REQ-AREA-ACTIONS"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-AREA-ACTIONS",
+      "from": "AC-AREA-ACTIONS"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-MISSION-VALIDATION",
+      "from": "F039"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-MISSION",
+      "from": "REQ-MISSION-VALIDATION"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-MISSION-VALIDATION",
+      "from": "AC-MISSION-VALIDATION"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-CODE-EXPORT",
+      "from": "F040"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-MISSION",
+      "from": "REQ-CODE-EXPORT"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-CODE-EXPORT",
+      "from": "AC-CODE-EXPORT"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-CODE-APPLY",
+      "from": "F041"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-MISSION",
+      "from": "REQ-CODE-APPLY"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-CODE-APPLY",
+      "from": "AC-CODE-APPLY"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-ZONE-VALIDATION",
+      "from": "F042"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-ZONE",
+      "from": "REQ-ZONE-VALIDATION"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-ZONE-VALIDATION",
+      "from": "AC-ZONE-VALIDATION"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-SNAPSHOT-SAVE",
+      "from": "F043"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-MISSION",
+      "from": "REQ-SNAPSHOT-SAVE"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-SNAPSHOT-SAVE",
+      "from": "AC-SNAPSHOT-SAVE"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-WORLD-STEPS",
+      "from": "F005"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-WORLD-CALIBRATION",
+      "from": "REQ-WORLD-STEPS"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-WORLD-STEPS",
+      "from": "AC-WORLD-STEPS"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-WORLD-ADJUST",
+      "from": "F005"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-WORLD-CALIBRATION",
+      "from": "REQ-WORLD-ADJUST"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-WORLD-ADJUST",
+      "from": "AC-WORLD-ADJUST"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-WORLD-MEASURE",
+      "from": "F005"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-WORLD-CALIBRATION",
+      "from": "REQ-WORLD-MEASURE"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-WORLD-MEASURE",
+      "from": "AC-WORLD-MEASURE"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-WORLD-SAVE",
+      "from": "F005"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-WORLD-REVISION",
+      "from": "REQ-WORLD-SAVE"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-WORLD-SAVE",
+      "from": "AC-WORLD-SAVE"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-SIMULATION-RUN",
+      "from": "F009"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-FLEET-SIMULATION",
+      "from": "REQ-SIMULATION-RUN"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-SIMULATION-RUN",
+      "from": "AC-SIMULATION-RUN"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-WIND-SETTINGS",
+      "from": "F044"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-WIND",
+      "from": "REQ-WIND-SETTINGS"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-WIND-SETTINGS",
+      "from": "AC-WIND-SETTINGS"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-PREVIEW-CONTROLS",
+      "from": "F011"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-MISSION",
+      "from": "REQ-PREVIEW-CONTROLS"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-PREVIEW-CONTROLS",
+      "from": "AC-PREVIEW-CONTROLS"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-REPORT-NAVIGATION",
+      "from": "F045"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-REPORT",
+      "from": "REQ-REPORT-NAVIGATION"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-REPORT-NAVIGATION",
+      "from": "AC-REPORT-NAVIGATION"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-WIND-DISPLAY",
+      "from": "F046"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-WIND",
+      "from": "REQ-WIND-DISPLAY"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-WIND-DISPLAY",
+      "from": "AC-WIND-DISPLAY"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-STUDIO-STAGE",
+      "from": "F047"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-MISSION-VIEW",
+      "from": "REQ-STUDIO-STAGE"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-STUDIO-STAGE",
+      "from": "AC-STUDIO-STAGE"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-DOCUMENT-SAVE",
+      "from": "F035"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-MISSION",
+      "from": "REQ-DOCUMENT-SAVE"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-DOCUMENT-SAVE",
+      "from": "AC-DOCUMENT-SAVE"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-DOCUMENT-PREVIEW",
+      "from": "F035"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-MISSION",
+      "from": "REQ-DOCUMENT-PREVIEW"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-DOCUMENT-PREVIEW",
+      "from": "AC-DOCUMENT-PREVIEW"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-VIEW-PARSE",
+      "from": "F050"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-MISSION-VIEW",
+      "from": "REQ-VIEW-PARSE"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-VIEW-PARSE",
+      "from": "AC-VIEW-PARSE"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-VIEW-QUERY",
+      "from": "F051"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-MISSION-VIEW",
+      "from": "REQ-VIEW-QUERY"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-VIEW-QUERY",
+      "from": "AC-VIEW-QUERY"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-KEYBOARD-CANCEL",
+      "from": "F052"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-MISSION-VIEW",
+      "from": "REQ-KEYBOARD-CANCEL"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-KEYBOARD-CANCEL",
+      "from": "AC-KEYBOARD-CANCEL"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-KEYBOARD-PLAY",
+      "from": "F053"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-MISSION-VIEW",
+      "from": "REQ-KEYBOARD-PLAY"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-KEYBOARD-PLAY",
+      "from": "AC-KEYBOARD-PLAY"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-REPORT-PATH",
+      "from": "F054"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-REPORT-ARTIFACT",
+      "from": "REQ-REPORT-PATH"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-REPORT-PATH",
+      "from": "AC-REPORT-PATH"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-REPORT-CAPTURE",
+      "from": "F055"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-REPORT-ARTIFACT",
+      "from": "REQ-REPORT-CAPTURE"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-REPORT-CAPTURE",
+      "from": "AC-REPORT-CAPTURE"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-INCLUSION-MEMBERSHIP",
+      "from": "F056"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-INCLUSION-ZONE",
+      "from": "REQ-INCLUSION-MEMBERSHIP"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-INCLUSION-MEMBERSHIP",
+      "from": "AC-INCLUSION-MEMBERSHIP"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-LANDING-RESOLVE",
+      "from": "F057"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-LANDING-POINT",
+      "from": "REQ-LANDING-RESOLVE"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-LANDING-RESOLVE",
+      "from": "AC-LANDING-RESOLVE"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-DRONE-HOME",
+      "from": "F058"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-MISSION-DRONE",
+      "from": "REQ-DRONE-HOME"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-DRONE-HOME",
+      "from": "AC-DRONE-HOME"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-WIND-DIRECTION",
+      "from": "F059"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-WIND",
+      "from": "REQ-WIND-DIRECTION"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-WIND-DIRECTION",
+      "from": "AC-WIND-DIRECTION"
+    },
+    {
+      "relation": "requires",
+      "to": "REQ-DEMO-ENTRY",
+      "from": "F060"
+    },
+    {
+      "relation": "concerns",
+      "to": "ENT-DEMO-SESSION",
+      "from": "REQ-DEMO-ENTRY"
+    },
+    {
+      "relation": "exercises",
+      "to": "REQ-DEMO-ENTRY",
+      "from": "AC-DEMO-ENTRY"
+    },
+    {
+      "relation": "contains",
+      "to": "ENT-ROUTE",
+      "from": "ENT-MISSION"
+    },
+    {
+      "relation": "contains",
+      "to": "ENT-WAYPOINT",
+      "from": "ENT-ROUTE"
+    },
+    {
+      "relation": "contains",
+      "to": "ENT-AREA",
+      "from": "ENT-MISSION"
+    },
+    {
+      "relation": "contains",
+      "to": "ENT-REPORT-ARTIFACT",
+      "from": "ENT-REPORT"
+    },
+    {
+      "relation": "contains",
+      "to": "ENT-MAP-DATA",
+      "from": "ENT-WORKSPACE"
+    },
+    {
+      "relation": "affects",
+      "to": "REQ-FLEET-HOME-DEPARTURE",
+      "from": "DEBT-HOME-SCOPE"
+    },
+    {
+      "relation": "affects",
+      "to": "REQ-FLEET-PREVIEW",
+      "from": "DEBT-HOME-SCOPE"
+    },
+    {
+      "relation": "affects",
+      "to": "REQ-DRONE-HOME",
+      "from": "DEBT-HOME-SCOPE"
+    },
+    {
+      "from": "TEST-VIEW-PARSE",
+      "relation": "verifies",
+      "to": "AC-VIEW-PARSE"
+    },
+    {
+      "from": "TEST-VIEW-QUERY",
+      "relation": "verifies",
+      "to": "AC-VIEW-QUERY"
+    },
+    {
+      "from": "TEST-WIND-DIRECTION",
+      "relation": "verifies",
+      "to": "AC-WIND-DIRECTION"
+    },
+    {
+      "from": "TEST-DOCUMENT-SAVE",
+      "relation": "verifies",
+      "to": "AC-DOCUMENT-SAVE"
+    },
+    {
+      "from": "TEST-DOCUMENT-PREVIEW",
+      "relation": "verifies",
+      "to": "AC-DOCUMENT-PREVIEW"
+    },
+    {
+      "from": "TEST-ROUTE-NORMALIZE",
+      "relation": "verifies",
+      "to": "AC-ROUTE-NORMALIZE"
+    },
+    {
+      "from": "TEST-WAYPOINT-REORDER",
+      "relation": "verifies",
+      "to": "AC-WAYPOINT-REORDER"
+    },
+    {
+      "from": "TEST-DRONE-HOME",
+      "relation": "verifies",
+      "to": "AC-DRONE-HOME"
+    },
+    {
+      "from": "TEST-FLEET-PREVIEW",
+      "relation": "verifies",
+      "to": "AC-FLEET-PREVIEW"
+    },
+    {
+      "from": "TEST-FLEET-HOME-DEPARTURE",
+      "relation": "verifies",
+      "to": "AC-FLEET-HOME-DEPARTURE"
+    },
+    {
+      "from": "TEST-FLEET-PERSIST",
+      "relation": "verifies",
+      "to": "AC-FLEET-PERSIST"
+    },
+    {
+      "from": "TEST-FLEET-TRANSFER",
+      "relation": "verifies",
+      "to": "AC-FLEET-TRANSFER"
+    },
+    {
+      "from": "TEST-FLEET-EDIT",
+      "relation": "verifies",
+      "to": "AC-FLEET-EDIT"
+    },
+    {
+      "from": "TEST-WORLD-SCALE",
+      "relation": "verifies",
+      "to": "AC-WORLD-SCALE"
+    },
+    {
+      "from": "TEST-INCLUSION-MEMBERSHIP",
+      "relation": "verifies",
+      "to": "AC-INCLUSION-MEMBERSHIP"
+    },
+    {
+      "from": "TEST-DEMO-ENTRY",
+      "relation": "verifies",
+      "to": "AC-DEMO-ENTRY"
+    },
+    {
+      "from": "F019",
+      "relation": "requires",
+      "to": "REQ-WORKSPACE-DELETE-CASCADE-ROLLBACK"
+    },
+    {
+      "from": "REQ-WORKSPACE-DELETE-CASCADE-ROLLBACK",
+      "relation": "concerns",
+      "to": "ENT-WORKSPACE"
+    },
+    {
+      "from": "AC-WORKSPACE-DELETE-CASCADE-ROLLBACK",
+      "relation": "exercises",
+      "to": "REQ-WORKSPACE-DELETE-CASCADE-ROLLBACK"
+    },
+    {
+      "from": "F002",
+      "relation": "requires",
+      "to": "REQ-WORLD-REFERENCE-RESOLUTION-AND-DELETE-GUARD"
+    },
+    {
+      "from": "REQ-WORLD-REFERENCE-RESOLUTION-AND-DELETE-GUARD",
+      "relation": "concerns",
+      "to": "ENT-WORLD"
+    },
+    {
+      "from": "AC-WORLD-REFERENCE-RESOLUTION-AND-DELETE-GUARD",
+      "relation": "exercises",
+      "to": "REQ-WORLD-REFERENCE-RESOLUTION-AND-DELETE-GUARD"
+    },
+    {
+      "from": "F002",
+      "relation": "requires",
+      "to": "REQ-WORLD-ASSET-DELETE-WARNING"
+    },
+    {
+      "from": "REQ-WORLD-ASSET-DELETE-WARNING",
+      "relation": "concerns",
+      "to": "ENT-WORLD"
+    },
+    {
+      "from": "AC-WORLD-ASSET-DELETE-WARNING",
+      "relation": "exercises",
+      "to": "REQ-WORLD-ASSET-DELETE-WARNING"
+    },
+    {
+      "from": "F003",
+      "relation": "requires",
+      "to": "REQ-AI-MODEL-ACTION-ACCESS-MATRIX"
+    },
+    {
+      "from": "REQ-AI-MODEL-ACTION-ACCESS-MATRIX",
+      "relation": "concerns",
+      "to": "ENT-MODEL"
+    },
+    {
+      "from": "AC-AI-MODEL-ACTION-ACCESS-MATRIX",
+      "relation": "exercises",
+      "to": "REQ-AI-MODEL-ACTION-ACCESS-MATRIX"
+    },
+    {
+      "from": "F003",
+      "relation": "requires",
+      "to": "REQ-REFERENCED-MODEL-REMOVAL-RETAINS-MISSION-REFERENCE"
+    },
+    {
+      "from": "REQ-REFERENCED-MODEL-REMOVAL-RETAINS-MISSION-REFERENCE",
+      "relation": "concerns",
+      "to": "ENT-MODEL"
+    },
+    {
+      "from": "AC-REFERENCED-MODEL-REMOVAL-RETAINS-MISSION-REFERENCE",
+      "relation": "exercises",
+      "to": "REQ-REFERENCED-MODEL-REMOVAL-RETAINS-MISSION-REFERENCE"
+    },
+    {
+      "from": "F029",
+      "relation": "requires",
+      "to": "REQ-WORKSPACE-MEMBER-STORAGE-FAILURE-IS-ATOMIC"
+    },
+    {
+      "from": "REQ-WORKSPACE-MEMBER-STORAGE-FAILURE-IS-ATOMIC",
+      "relation": "concerns",
+      "to": "ENT-WORKSPACE"
+    },
+    {
+      "from": "AC-WORKSPACE-MEMBER-STORAGE-FAILURE-IS-ATOMIC",
+      "relation": "exercises",
+      "to": "REQ-WORKSPACE-MEMBER-STORAGE-FAILURE-IS-ATOMIC"
+    },
+    {
+      "from": "F003",
+      "relation": "requires",
+      "to": "REQ-AI-MODEL-REMOVAL-STORAGE-FAILURE-KEEPS-CONFIRMATION"
+    },
+    {
+      "from": "REQ-AI-MODEL-REMOVAL-STORAGE-FAILURE-KEEPS-CONFIRMATION",
+      "relation": "concerns",
+      "to": "ENT-MODEL"
+    },
+    {
+      "from": "AC-AI-MODEL-REMOVAL-STORAGE-FAILURE-KEEPS-CONFIRMATION",
+      "relation": "exercises",
+      "to": "REQ-AI-MODEL-REMOVAL-STORAGE-FAILURE-KEEPS-CONFIRMATION"
+    },
+    {
+      "from": "F058",
+      "relation": "requires",
+      "to": "REQ-PER-DRONE-HOME-WORLD-LINK-SCOPE"
+    },
+    {
+      "from": "REQ-PER-DRONE-HOME-WORLD-LINK-SCOPE",
+      "relation": "concerns",
+      "to": "ENT-MISSION-DRONE"
+    },
+    {
+      "from": "AC-PER-DRONE-HOME-WORLD-LINK-SCOPE",
+      "relation": "exercises",
+      "to": "REQ-PER-DRONE-HOME-WORLD-LINK-SCOPE"
+    },
+    {
+      "from": "F008",
+      "relation": "requires",
+      "to": "REQ-REMOVE-DRONE-CLEARS-BLOCK-ASSIGNMENTS"
+    },
+    {
+      "from": "REQ-REMOVE-DRONE-CLEARS-BLOCK-ASSIGNMENTS",
+      "relation": "concerns",
+      "to": "ENT-MISSION-DRONE"
+    },
+    {
+      "from": "AC-REMOVE-DRONE-CLEARS-BLOCK-ASSIGNMENTS",
+      "relation": "exercises",
+      "to": "REQ-REMOVE-DRONE-CLEARS-BLOCK-ASSIGNMENTS"
+    },
+    {
+      "from": "F008",
+      "relation": "requires",
+      "to": "REQ-PROMOTE-FLEET-MEMBER-TO-PRIMARY"
+    },
+    {
+      "from": "REQ-PROMOTE-FLEET-MEMBER-TO-PRIMARY",
+      "relation": "concerns",
+      "to": "ENT-MISSION-DRONE"
+    },
+    {
+      "from": "AC-PROMOTE-FLEET-MEMBER-TO-PRIMARY",
+      "relation": "exercises",
+      "to": "REQ-PROMOTE-FLEET-MEMBER-TO-PRIMARY"
+    },
+    {
+      "from": "F008",
+      "relation": "requires",
+      "to": "REQ-INVALID-BLOCK-ASSIGNMENT-BECOMES-UNASSIGNED"
+    },
+    {
+      "from": "REQ-INVALID-BLOCK-ASSIGNMENT-BECOMES-UNASSIGNED",
+      "relation": "concerns",
+      "to": "ENT-BLOCK-ASSIGNMENT"
+    },
+    {
+      "from": "AC-INVALID-BLOCK-ASSIGNMENT-BECOMES-UNASSIGNED",
+      "relation": "exercises",
+      "to": "REQ-INVALID-BLOCK-ASSIGNMENT-BECOMES-UNASSIGNED"
+    },
+    {
+      "from": "F057",
+      "relation": "requires",
+      "to": "REQ-DRONE-LAND-FALLBACK-CHAIN"
+    },
+    {
+      "from": "REQ-DRONE-LAND-FALLBACK-CHAIN",
+      "relation": "concerns",
+      "to": "ENT-LANDING-POINT"
+    },
+    {
+      "from": "AC-DRONE-LAND-FALLBACK-CHAIN",
+      "relation": "exercises",
+      "to": "REQ-DRONE-LAND-FALLBACK-CHAIN"
+    },
+    {
+      "from": "F032",
+      "relation": "requires",
+      "to": "REQ-MISSION-SEQUENCE-SKIPS-INVALID-AND-DUPLICATE-ITEMS"
+    },
+    {
+      "from": "REQ-MISSION-SEQUENCE-SKIPS-INVALID-AND-DUPLICATE-ITEMS",
+      "relation": "concerns",
+      "to": "ENT-MISSION"
+    },
+    {
+      "from": "AC-MISSION-SEQUENCE-SKIPS-INVALID-AND-DUPLICATE-ITEMS",
+      "relation": "exercises",
+      "to": "REQ-MISSION-SEQUENCE-SKIPS-INVALID-AND-DUPLICATE-ITEMS"
+    },
+    {
+      "from": "F007",
+      "relation": "requires",
+      "to": "REQ-SENSOR-PREVIEW-MULTIDRONE-PLAN-BINDING"
+    },
+    {
+      "from": "REQ-SENSOR-PREVIEW-MULTIDRONE-PLAN-BINDING",
+      "relation": "concerns",
+      "to": "ENT-SENSOR-PREVIEW-VIEW"
+    },
+    {
+      "from": "AC-SENSOR-PREVIEW-MULTIDRONE-PLAN-BINDING",
+      "relation": "exercises",
+      "to": "REQ-SENSOR-PREVIEW-MULTIDRONE-PLAN-BINDING"
+    },
+    {
+      "from": "F061",
+      "relation": "requires",
+      "to": "REQ-INSIGHTS-REPLAY-SPEED-AND-END-STATE"
+    },
+    {
+      "from": "REQ-INSIGHTS-REPLAY-SPEED-AND-END-STATE",
+      "relation": "concerns",
+      "to": "ENT-REPORT"
+    },
+    {
+      "from": "AC-INSIGHTS-REPLAY-SPEED-AND-END-STATE",
+      "relation": "exercises",
+      "to": "REQ-INSIGHTS-REPLAY-SPEED-AND-END-STATE"
+    },
+    {
+      "from": "F061",
+      "relation": "requires",
+      "to": "REQ-INSIGHTS-REPLAY-MISSING-STATE-FEEDBACK"
+    },
+    {
+      "from": "REQ-INSIGHTS-REPLAY-MISSING-STATE-FEEDBACK",
+      "relation": "concerns",
+      "to": "ENT-REPORT"
+    },
+    {
+      "from": "AC-INSIGHTS-REPLAY-MISSING-STATE-FEEDBACK",
+      "relation": "exercises",
+      "to": "REQ-INSIGHTS-REPLAY-MISSING-STATE-FEEDBACK"
+    },
+    {
+      "from": "F062",
+      "relation": "requires",
+      "to": "REQ-INSIGHTS-PLANNER-EVENT-SEARCH-FILTER-AND-SEEK"
+    },
+    {
+      "from": "REQ-INSIGHTS-PLANNER-EVENT-SEARCH-FILTER-AND-SEEK",
+      "relation": "concerns",
+      "to": "ENT-REPORT"
+    },
+    {
+      "from": "AC-INSIGHTS-PLANNER-EVENT-SEARCH-FILTER-AND-SEEK",
+      "relation": "exercises",
+      "to": "REQ-INSIGHTS-PLANNER-EVENT-SEARCH-FILTER-AND-SEEK"
+    },
+    {
+      "from": "F062",
+      "relation": "requires",
+      "to": "REQ-INSIGHTS-EVENT-ARTIFACT-DRAWER"
+    },
+    {
+      "from": "REQ-INSIGHTS-EVENT-ARTIFACT-DRAWER",
+      "relation": "concerns",
+      "to": "ENT-REPORT-ARTIFACT"
+    },
+    {
+      "from": "AC-INSIGHTS-EVENT-ARTIFACT-DRAWER",
+      "relation": "exercises",
+      "to": "REQ-INSIGHTS-EVENT-ARTIFACT-DRAWER"
+    },
+    {
+      "from": "F063",
+      "relation": "requires",
+      "to": "REQ-INSIGHTS-MEDIA-FILE-SEARCH-AND-INSPECTION"
+    },
+    {
+      "from": "REQ-INSIGHTS-MEDIA-FILE-SEARCH-AND-INSPECTION",
+      "relation": "concerns",
+      "to": "ENT-REPORT-ARTIFACT"
+    },
+    {
+      "from": "AC-INSIGHTS-MEDIA-FILE-SEARCH-AND-INSPECTION",
+      "relation": "exercises",
+      "to": "REQ-INSIGHTS-MEDIA-FILE-SEARCH-AND-INSPECTION"
+    },
+    {
+      "from": "F064",
+      "relation": "requires",
+      "to": "REQ-INSIGHTS-DOWNLOAD-JSON-PAYLOAD"
+    },
+    {
+      "from": "REQ-INSIGHTS-DOWNLOAD-JSON-PAYLOAD",
+      "relation": "concerns",
+      "to": "ENT-REPORT"
+    },
+    {
+      "from": "AC-INSIGHTS-DOWNLOAD-JSON-PAYLOAD",
+      "relation": "exercises",
+      "to": "REQ-INSIGHTS-DOWNLOAD-JSON-PAYLOAD"
+    },
+    {
+      "from": "DEBT-HOME-SCOPE",
+      "relation": "affects",
+      "to": "REQ-PER-DRONE-HOME-WORLD-LINK-SCOPE"
+    },
+    {
+      "from": "DEBT-HOME-SCOPE",
+      "relation": "affects",
+      "to": "REQ-WORLD-HOME-ALIGN"
+    },
+    {
+      "from": "TEST-WORKSPACE-REMOVAL",
+      "relation": "verifies",
+      "to": "AC-WORKSPACE-DELETE-CASCADE-ROLLBACK"
+    },
+    {
+      "from": "TEST-FAILED-WORKSPACE",
+      "relation": "verifies",
+      "to": "AC-WORKSPACE-DELETE-CASCADE-ROLLBACK"
+    },
+    {
+      "from": "TEST-WORKSPACE-RECOVERY",
+      "relation": "verifies",
+      "to": "AC-WORKSPACE-DELETE-CASCADE-ROLLBACK"
+    },
+    {
+      "from": "TEST-SEQUENCE-LOOKUP",
+      "relation": "verifies",
+      "to": "AC-MISSION-SEQUENCE-SKIPS-INVALID-AND-DUPLICATE-ITEMS"
+    },
+    {
+      "from": "TEST-MISSION-INSIGHTS-OMITS",
+      "relation": "verifies",
+      "to": "AC-INSIGHTS-DOWNLOAD-JSON-PAYLOAD"
+    },
+    {
+      "from": "TEST-BLOCKED-DRONE",
+      "relation": "verifies",
+      "to": "AC-WORLD-REFERENCE-RESOLUTION-AND-DELETE-GUARD"
+    },
+    {
+      "from": "F002",
+      "relation": "requires",
+      "to": "REQ-WORLD-CARD-ACTIONS"
+    },
+    {
+      "from": "REQ-WORLD-CARD-ACTIONS",
+      "relation": "concerns",
+      "to": "ENT-WORLD"
+    },
+    {
+      "from": "AC-WORLD-CARD-ACTIONS",
+      "relation": "exercises",
+      "to": "REQ-WORLD-CARD-ACTIONS"
+    },
+    {
+      "from": "TEST-WORLD-CARD-ACTIONS",
+      "relation": "verifies",
+      "to": "AC-WORLD-CARD-ACTIONS"
+    },
+    {
+      "from": "TEST-WORLD-REFERENCE-RESOLUTION-AND-DELETE-GUARD",
+      "relation": "verifies",
+      "to": "AC-WORLD-REFERENCE-RESOLUTION-AND-DELETE-GUARD"
+    },
+    {
+      "from": "TEST-AI-MODEL-ACTION-ACCESS-MATRIX",
+      "relation": "verifies",
+      "to": "AC-AI-MODEL-ACTION-ACCESS-MATRIX"
+    },
+    {
+      "from": "TEST-DRONE-LAND-FALLBACK-CHAIN",
+      "relation": "verifies",
+      "to": "AC-DRONE-LAND-FALLBACK-CHAIN"
+    },
+    {
+      "from": "TEST-R3A-WORKSPACE-CREATE",
+      "relation": "verifies",
+      "to": "AC-WORKSPACE-CREATE"
+    },
+    {
+      "from": "TEST-R3A-WORKSPACE-RENAME",
+      "relation": "verifies",
+      "to": "AC-WORKSPACE-RENAME"
+    },
+    {
+      "from": "TEST-R3A-WORKSPACE-SWITCH",
+      "relation": "verifies",
+      "to": "AC-WORKSPACE-SWITCH"
+    },
+    {
+      "from": "TEST-R3A-SNAPSHOT-STORE",
+      "relation": "verifies",
+      "to": "AC-SNAPSHOT-STORE"
+    },
+    {
+      "from": "TEST-R3A-SNAPSHOT-STORE",
+      "relation": "verifies",
+      "to": "AC-MISSION-CLONE"
+    },
+    {
+      "from": "TEST-R3A-MODEL-DELETE-FAILURE",
+      "relation": "verifies",
+      "to": "AC-AI-MODEL-REMOVAL-STORAGE-FAILURE-KEEPS-CONFIRMATION"
+    },
+    {
+      "from": "TEST-R3A-MODEL-IMPORT-PERSIST",
+      "relation": "verifies",
+      "to": "AC-MODEL-IMPORT"
+    },
+    {
+      "from": "TEST-R3A-MEMBER-ATOMIC",
+      "relation": "verifies",
+      "to": "AC-WORKSPACE-MEMBER-STORAGE-FAILURE-IS-ATOMIC"
+    },
+    {
+      "from": "TEST-R3B-REMOVE-DRONE",
+      "relation": "verifies",
+      "to": "AC-REMOVE-DRONE-CLEARS-BLOCK-ASSIGNMENTS"
+    },
+    {
+      "from": "TEST-R3B-PROMOTE-DRONE",
+      "relation": "verifies",
+      "to": "AC-PROMOTE-FLEET-MEMBER-TO-PRIMARY"
+    },
+    {
+      "from": "TEST-R3B-INVALID-ASSIGNMENT",
+      "relation": "verifies",
+      "to": "AC-INVALID-BLOCK-ASSIGNMENT-BECOMES-UNASSIGNED"
+    },
+    {
+      "from": "TEST-R3B-AREA-ORDER",
+      "relation": "verifies",
+      "to": "AC-AREA-GENERATE"
+    },
+    {
+      "from": "TEST-R3B-AREA-IDS",
+      "relation": "verifies",
+      "to": "AC-AREA-GENERATE"
+    },
+    {
+      "from": "TEST-R3B-MISSION-VALIDATION",
+      "relation": "verifies",
+      "to": "AC-MISSION-VALIDATION"
+    },
+    {
+      "from": "TEST-R3B-CODE-JSON",
+      "relation": "verifies",
+      "to": "AC-CODE-EXPORT"
+    },
+    {
+      "from": "TEST-R3B-CODE-JSON",
+      "relation": "verifies",
+      "to": "AC-CODE-APPLY"
+    },
+    {
+      "from": "TEST-R3B-HOME-2D",
+      "relation": "verifies",
+      "to": "AC-HOME-2D-UNBOUNDED"
+    },
+    {
+      "from": "TEST-R3B-ROUTE-2D",
+      "relation": "verifies",
+      "to": "AC-2D-GEOMETRY-UNBOUNDED"
+    },
+    {
+      "from": "TEST-R3B-EXCLUSION-READINESS",
+      "relation": "verifies",
+      "to": "AC-ZONE-VALIDATION"
+    },
+    {
+      "from": "TEST-R3C-FLEET-SIMULATION",
+      "relation": "verifies",
+      "to": "AC-FLEET-SIMULATION"
+    },
+    {
+      "from": "TEST-R3C-FLEET-FAILURE",
+      "relation": "verifies",
+      "to": "AC-FLEET-FAILURE"
+    },
+    {
+      "from": "TEST-R3C-KEYBOARD-CANCEL",
+      "relation": "verifies",
+      "to": "AC-KEYBOARD-CANCEL"
+    },
+    {
+      "from": "TEST-R3C-REPORT-PATH",
+      "relation": "verifies",
+      "to": "AC-REPORT-PATH"
+    },
+    {
+      "from": "TEST-R3C-REPORT-CAPTURE",
+      "relation": "verifies",
+      "to": "AC-REPORT-CAPTURE"
+    },
+    {
+      "from": "TEST-R3C-REPORT-NAVIGATION",
+      "relation": "verifies",
+      "to": "AC-REPORT-NAVIGATION"
+    },
+    {
+      "from": "TEST-DRONE-HOME",
+      "relation": "verifies",
+      "to": "AC-PER-DRONE-HOME-WORLD-LINK-SCOPE"
+    },
+    {
+      "from": "TEST-DOCUMENT-SAVE",
+      "relation": "verifies",
+      "to": "AC-DOCUMENT-HISTORY"
+    },
+    {
+      "from": "TEST-WORLD-SCALE",
+      "relation": "verifies",
+      "to": "AC-WORLD-MEASURE"
+    },
+    {
+      "from": "F065",
+      "relation": "requires",
+      "to": "REQ-HOME-SUMMARY"
+    },
+    {
+      "from": "REQ-HOME-SUMMARY",
+      "relation": "concerns",
+      "to": "ENT-MISSION"
+    },
+    {
+      "from": "AC-HOME-SUMMARY",
+      "relation": "exercises",
+      "to": "REQ-HOME-SUMMARY"
+    },
+    {
+      "from": "F066",
+      "relation": "requires",
+      "to": "REQ-RECENT-FILTER"
+    },
+    {
+      "from": "REQ-RECENT-FILTER",
+      "relation": "concerns",
+      "to": "ENT-MISSION"
+    },
+    {
+      "from": "AC-RECENT-FILTER",
+      "relation": "exercises",
+      "to": "REQ-RECENT-FILTER"
+    },
+    {
+      "from": "F067",
+      "relation": "requires",
+      "to": "REQ-TEMPLATE-FLOW"
+    },
+    {
+      "from": "REQ-TEMPLATE-FLOW",
+      "relation": "concerns",
+      "to": "ENT-TEMPLATE"
+    },
+    {
+      "from": "AC-TEMPLATE-FLOW",
+      "relation": "exercises",
+      "to": "REQ-TEMPLATE-FLOW"
+    },
+    {
+      "from": "F068",
+      "relation": "requires",
+      "to": "REQ-FLY-PLACEHOLDER"
+    },
+    {
+      "from": "REQ-FLY-PLACEHOLDER",
+      "relation": "concerns",
+      "to": "ENT-FLIGHT-MONITOR"
+    },
+    {
+      "from": "AC-FLY-PLACEHOLDER",
+      "relation": "exercises",
+      "to": "REQ-FLY-PLACEHOLDER"
+    },
+    {
+      "from": "F069",
+      "relation": "requires",
+      "to": "REQ-STUDIO-REPORT-LIST"
+    },
+    {
+      "from": "REQ-STUDIO-REPORT-LIST",
+      "relation": "concerns",
+      "to": "ENT-REPORT"
+    },
+    {
+      "from": "AC-STUDIO-REPORT-LIST",
+      "relation": "exercises",
+      "to": "REQ-STUDIO-REPORT-LIST"
+    },
+    {
+      "from": "F070",
+      "relation": "requires",
+      "to": "REQ-ACCOUNT-PREFERENCES"
+    },
+    {
+      "from": "REQ-ACCOUNT-PREFERENCES",
+      "relation": "concerns",
+      "to": "ENT-ACCOUNT"
+    },
+    {
+      "from": "AC-ACCOUNT-PREFERENCES",
+      "relation": "exercises",
+      "to": "REQ-ACCOUNT-PREFERENCES"
+    },
+    {
+      "from": "F071",
+      "relation": "requires",
+      "to": "REQ-LOGS"
+    },
+    {
+      "from": "REQ-LOGS",
+      "relation": "concerns",
+      "to": "ENT-LIBRARY-SECTION"
+    },
+    {
+      "from": "AC-LOGS",
+      "relation": "exercises",
+      "to": "REQ-LOGS"
+    },
+    {
+      "from": "F072",
+      "relation": "requires",
+      "to": "REQ-DOWNLOAD-AVAILABILITY"
+    },
+    {
+      "from": "REQ-DOWNLOAD-AVAILABILITY",
+      "relation": "concerns",
+      "to": "ENT-DOWNLOAD-TARGET"
+    },
+    {
+      "from": "AC-DOWNLOAD-AVAILABILITY",
+      "relation": "exercises",
+      "to": "REQ-DOWNLOAD-AVAILABILITY"
+    },
+    {
+      "from": "F076",
+      "relation": "requires",
+      "to": "REQ-DOCS-EMPTY"
+    },
+    {
+      "from": "REQ-DOCS-EMPTY",
+      "relation": "concerns",
+      "to": "ENT-LIBRARY-SECTION"
+    },
+    {
+      "from": "AC-DOCS-EMPTY",
+      "relation": "exercises",
+      "to": "REQ-DOCS-EMPTY"
+    },
+    {
+      "from": "F077",
+      "relation": "requires",
+      "to": "REQ-SHARED-READONLY"
+    },
+    {
+      "from": "REQ-SHARED-READONLY",
+      "relation": "concerns",
+      "to": "ENT-PROJECT"
+    },
+    {
+      "from": "AC-SHARED-READONLY",
+      "relation": "exercises",
+      "to": "REQ-SHARED-READONLY"
+    },
+    {
+      "from": "F078",
+      "relation": "requires",
+      "to": "REQ-STARRED-FILTER"
+    },
+    {
+      "from": "REQ-STARRED-FILTER",
+      "relation": "concerns",
+      "to": "ENT-MISSION"
+    },
+    {
+      "from": "AC-STARRED-FILTER",
+      "relation": "exercises",
+      "to": "REQ-STARRED-FILTER"
+    },
+    {
+      "from": "F079",
+      "relation": "requires",
+      "to": "REQ-LEARN-LINKS"
+    },
+    {
+      "from": "REQ-LEARN-LINKS",
+      "relation": "concerns",
+      "to": "ENT-LIBRARY-SECTION"
+    },
+    {
+      "from": "AC-LEARN-LINKS",
+      "relation": "exercises",
+      "to": "REQ-LEARN-LINKS"
+    },
+    {
+      "from": "TEST-NAV-ROUTES",
+      "relation": "verifies",
+      "to": "AC-DOCS-EMPTY"
+    },
+    {
+      "from": "TEST-NAV-FLY",
+      "relation": "verifies",
+      "to": "AC-FLY-PLACEHOLDER"
+    },
+    {
+      "from": "TEST-NAV-LEARN",
+      "relation": "verifies",
+      "to": "AC-LEARN-LINKS"
+    },
+    {
+      "from": "TEST-NAV-LOGS",
+      "relation": "verifies",
+      "to": "AC-LOGS"
+    },
+    {
+      "from": "TEST-NAV-DOWNLOAD",
+      "relation": "verifies",
+      "to": "AC-DOWNLOAD-AVAILABILITY"
+    },
+    {
+      "from": "DEC-DRONE-HOME-AND-IDENTITY",
+      "relation": "authorizes",
+      "to": "REQ-DRONE-HOME-POLICY"
+    },
+    {
+      "from": "DEC-DRONE-HOME-AND-IDENTITY",
+      "relation": "authorizes",
+      "to": "REQ-DRONE-IDENTITY-SCOPE"
+    },
+    {
+      "from": "DEC-DRONE-HOME-AND-IDENTITY",
+      "relation": "authorizes",
+      "to": "REQ-FLEET-PREVIEW"
+    },
+    {
+      "from": "DEC-DRONE-HOME-AND-IDENTITY",
+      "relation": "authorizes",
+      "to": "REQ-FLEET-HOME-DEPARTURE"
+    },
+    {
+      "from": "F058",
+      "relation": "requires",
+      "to": "REQ-DRONE-HOME-POLICY"
+    },
+    {
+      "from": "REQ-DRONE-HOME-POLICY",
+      "relation": "concerns",
+      "to": "ENT-MISSION-DRONE"
+    },
+    {
+      "from": "REQ-DRONE-IDENTITY-SCOPE",
+      "relation": "concerns",
+      "to": "ENT-DRONE"
+    },
+    {
+      "from": "REQ-DRONE-IDENTITY-SCOPE",
+      "relation": "concerns",
+      "to": "ENT-WORKSPACE"
+    },
+    {
+      "from": "AC-DRONE-HOME-POLICY",
+      "relation": "exercises",
+      "to": "REQ-DRONE-HOME-POLICY"
+    },
+    {
+      "from": "AC-DRONE-IDENTITY-SCOPE",
+      "relation": "exercises",
+      "to": "REQ-DRONE-IDENTITY-SCOPE"
+    },
+    {
+      "from": "DEBT-HOME-SCOPE",
+      "relation": "affects",
+      "to": "REQ-DRONE-HOME-POLICY"
+    },
+    {
+      "from": "DEBT-ID",
+      "relation": "affects",
+      "to": "REQ-DRONE-IDENTITY-SCOPE"
+    },
+    {
+      "from": "REQ-MISSION-SHARE-LOCAL",
+      "relation": "concerns",
+      "to": "ENT-MISSION"
+    },
+    {
+      "from": "AC-MISSION-SHARE-LOCAL",
+      "relation": "exercises",
+      "to": "REQ-MISSION-SHARE-LOCAL"
+    },
+    {
+      "from": "REQ-SHARED-MISSION-ACCOUNT-DETAIL",
+      "relation": "concerns",
+      "to": "ENT-MISSION"
+    },
+    {
+      "from": "AC-SHARED-MISSION-ACCOUNT-DETAIL",
+      "relation": "exercises",
+      "to": "REQ-SHARED-MISSION-ACCOUNT-DETAIL"
+    },
+    {
+      "from": "REQ-ACCOUNT-SWITCH-PANEL",
+      "relation": "concerns",
+      "to": "ENT-ACCOUNT"
+    },
+    {
+      "from": "AC-ACCOUNT-SWITCH-PANEL",
+      "relation": "exercises",
+      "to": "REQ-ACCOUNT-SWITCH-PANEL"
+    },
+    {
+      "from": "REQ-WORLD-RECONSTRUCTION-LOCAL-SIM",
+      "relation": "concerns",
+      "to": "ENT-WORLD"
+    },
+    {
+      "from": "AC-WORLD-RECONSTRUCTION-LOCAL-SIM",
+      "relation": "exercises",
+      "to": "REQ-WORLD-RECONSTRUCTION-LOCAL-SIM"
+    },
+    {
+      "from": "REQ-WORLD-UPGRADE-CONTROL",
+      "relation": "concerns",
+      "to": "ENT-WORLD"
+    },
+    {
+      "from": "AC-WORLD-UPGRADE-CONTROL",
+      "relation": "exercises",
+      "to": "REQ-WORLD-UPGRADE-CONTROL"
+    },
+    {
+      "from": "REQ-DRONE-LIBRARY-FILTER",
+      "relation": "concerns",
+      "to": "ENT-DRONE"
+    },
+    {
+      "from": "AC-DRONE-LIBRARY-FILTER",
+      "relation": "exercises",
+      "to": "REQ-DRONE-LIBRARY-FILTER"
+    },
+    {
+      "from": "REQ-WORLD-LIBRARY-FILTER",
+      "relation": "concerns",
+      "to": "ENT-WORLD"
+    },
+    {
+      "from": "AC-WORLD-LIBRARY-FILTER",
+      "relation": "exercises",
+      "to": "REQ-WORLD-LIBRARY-FILTER"
+    },
+    {
+      "from": "AC-WORLD-EXPORT-SURFACE-FALLBACK",
+      "relation": "exercises",
+      "to": "REQ-WORLD-CARD-ACTIONS"
+    },
+    {
+      "from": "AC-WORLD-SYNC-SHARE-EFFECT",
+      "relation": "exercises",
+      "to": "REQ-WORLD-CARD-ACTIONS"
+    },
+    {
+      "from": "AC-WORLD-SHARED-DUPLICATE-FAILURE",
+      "relation": "exercises",
+      "to": "REQ-WORLD-CARD-ACTIONS"
+    },
+    {
+      "from": "AC-MODEL-CATEGORY-CONTENTS",
+      "relation": "exercises",
+      "to": "REQ-MODEL-ACCESS"
+    },
+    {
+      "from": "AC-MODEL-EDIT-PERSISTENCE",
+      "relation": "exercises",
+      "to": "REQ-MODEL-ACCESS"
+    },
+    {
+      "from": "AC-MODEL-IMPORT-METADATA-ONLY",
+      "relation": "exercises",
+      "to": "REQ-MODEL-IMPORT"
+    },
+    {
+      "from": "AC-MODEL-REMOVAL-EFFECT",
+      "relation": "exercises",
+      "to": "REQ-MODEL-DELETE"
+    },
+    {
+      "from": "AC-MAP-BATCH-DUPLICATE",
+      "relation": "exercises",
+      "to": "REQ-MAP-IMPORT"
+    },
+    {
+      "from": "F080",
+      "relation": "requires",
+      "to": "REQ-MISSION-SHARE-LOCAL"
+    },
+    {
+      "from": "F081",
+      "relation": "requires",
+      "to": "REQ-SHARED-MISSION-ACCOUNT-DETAIL"
+    },
+    {
+      "from": "F082",
+      "relation": "requires",
+      "to": "REQ-ACCOUNT-SWITCH-PANEL"
+    },
+    {
+      "from": "F083",
+      "relation": "requires",
+      "to": "REQ-WORLD-RECONSTRUCTION-LOCAL-SIM"
+    },
+    {
+      "from": "F084",
+      "relation": "requires",
+      "to": "REQ-WORLD-UPGRADE-CONTROL"
+    },
+    {
+      "from": "F085",
+      "relation": "requires",
+      "to": "REQ-DRONE-LIBRARY-FILTER"
+    },
+    {
+      "from": "F086",
+      "relation": "requires",
+      "to": "REQ-WORLD-LIBRARY-FILTER"
+    },
+    {
+      "from": "F087",
+      "relation": "requires",
+      "to": "REQ-DRONE-IDENTITY-SCOPE"
+    },
+    {
+      "from": "REQ-MISSION-SHARE-LOCAL",
+      "relation": "concerns",
+      "to": "ENT-PROJECT"
+    },
+    {
+      "from": "REQ-SHARED-MISSION-ACCOUNT-DETAIL",
+      "relation": "concerns",
+      "to": "ENT-PROJECT"
+    },
+    {
+      "from": "AC-MODEL-REMOVAL-EFFECT",
+      "relation": "exercises",
+      "to": "REQ-REFERENCED-MODEL-REMOVAL-RETAINS-MISSION-REFERENCE"
+    },
+    {
+      "from": "F150",
+      "relation": "requires",
+      "to": "REQ-STUDIO-BASEMAP"
+    },
+    {
+      "from": "REQ-STUDIO-BASEMAP",
+      "relation": "concerns",
+      "to": "ENT-MISSION-VIEW"
+    },
+    {
+      "from": "AC-STUDIO-BASEMAP-SELECTION",
+      "relation": "exercises",
+      "to": "REQ-STUDIO-BASEMAP"
+    },
+    {
+      "from": "F151",
+      "relation": "requires",
+      "to": "REQ-STUDIO-PHOTO-MARKERS"
+    },
+    {
+      "from": "REQ-STUDIO-PHOTO-MARKERS",
+      "relation": "concerns",
+      "to": "ENT-MISSION-VIEW"
+    },
+    {
+      "from": "AC-STUDIO-PHOTO-MARKER-VISIBILITY",
+      "relation": "exercises",
+      "to": "REQ-STUDIO-PHOTO-MARKERS"
+    },
+    {
+      "from": "F152",
+      "relation": "requires",
+      "to": "REQ-STUDIO-CAMERA-FOOTPRINT"
+    },
+    {
+      "from": "REQ-STUDIO-CAMERA-FOOTPRINT",
+      "relation": "concerns",
+      "to": "ENT-MISSION-VIEW"
+    },
+    {
+      "from": "AC-STUDIO-CAMERA-FOOTPRINT-VISIBILITY-OPACITY",
+      "relation": "exercises",
+      "to": "REQ-STUDIO-CAMERA-FOOTPRINT"
+    },
+    {
+      "from": "F153",
+      "relation": "requires",
+      "to": "REQ-STUDIO-MAP-IMAGE"
+    },
+    {
+      "from": "REQ-STUDIO-MAP-IMAGE",
+      "relation": "concerns",
+      "to": "ENT-MISSION-VIEW"
+    },
+    {
+      "from": "AC-STUDIO-MAP-IMAGE-DOWNLOAD",
+      "relation": "exercises",
+      "to": "REQ-STUDIO-MAP-IMAGE"
+    },
+    {
+      "from": "F154",
+      "relation": "requires",
+      "to": "REQ-STUDIO-MISSION-SETTINGS"
+    },
+    {
+      "from": "REQ-STUDIO-MISSION-SETTINGS",
+      "relation": "concerns",
+      "to": "ENT-MISSION"
+    },
+    {
+      "from": "AC-STUDIO-MISSION-SETTINGS-CONTROLS",
+      "relation": "exercises",
+      "to": "REQ-STUDIO-MISSION-SETTINGS"
+    },
+    {
+      "from": "F155",
+      "relation": "requires",
+      "to": "REQ-STUDIO-WAYPOINT-ACTIONS"
+    },
+    {
+      "from": "REQ-STUDIO-WAYPOINT-ACTIONS",
+      "relation": "concerns",
+      "to": "ENT-WAYPOINT"
+    },
+    {
+      "from": "AC-STUDIO-WAYPOINT-ACTION-EDITING",
+      "relation": "exercises",
+      "to": "REQ-STUDIO-WAYPOINT-ACTIONS"
+    },
+    {
+      "from": "F156",
+      "relation": "requires",
+      "to": "REQ-STUDIO-GIMBAL-EDIT"
+    },
+    {
+      "from": "REQ-STUDIO-GIMBAL-EDIT",
+      "relation": "concerns",
+      "to": "ENT-WAYPOINT"
+    },
+    {
+      "from": "AC-STUDIO-GIMBAL-ACTION-EDITING",
+      "relation": "exercises",
+      "to": "REQ-STUDIO-GIMBAL-EDIT"
+    },
+    {
+      "from": "F157",
+      "relation": "requires",
+      "to": "REQ-STUDIO-PYTHON-DRAFT"
+    },
+    {
+      "from": "REQ-STUDIO-PYTHON-DRAFT",
+      "relation": "concerns",
+      "to": "ENT-MISSION-VIEW"
+    },
+    {
+      "from": "AC-STUDIO-PYTHON-CODE-DRAFT",
+      "relation": "exercises",
+      "to": "REQ-STUDIO-PYTHON-DRAFT"
+    },
+    {
+      "from": "F158",
+      "relation": "requires",
+      "to": "REQ-STUDIO-SIMULATION-EVENT-FOCUS"
+    },
+    {
+      "from": "REQ-STUDIO-SIMULATION-EVENT-FOCUS",
+      "relation": "concerns",
+      "to": "ENT-FLEET-SIMULATION"
+    },
+    {
+      "from": "AC-STUDIO-SIMULATION-EVENT-FOCUS",
+      "relation": "exercises",
+      "to": "REQ-STUDIO-SIMULATION-EVENT-FOCUS"
+    },
+    {
+      "from": "F159",
+      "relation": "requires",
+      "to": "REQ-STUDIO-SIMULATION-CONSOLE"
+    },
+    {
+      "from": "REQ-STUDIO-SIMULATION-CONSOLE",
+      "relation": "concerns",
+      "to": "ENT-FLEET-SIMULATION"
+    },
+    {
+      "from": "AC-STUDIO-SIMULATION-CONSOLE",
+      "relation": "exercises",
+      "to": "REQ-STUDIO-SIMULATION-CONSOLE"
+    },
+    {
+      "from": "F160",
+      "relation": "requires",
+      "to": "REQ-INSIGHTS-TIMELINE-CONTROLS"
+    },
+    {
+      "from": "REQ-INSIGHTS-TIMELINE-CONTROLS",
+      "relation": "concerns",
+      "to": "ENT-REPORT"
+    },
+    {
+      "from": "AC-INSIGHTS-REPLAY-DIRECT-CONTROLS",
+      "relation": "exercises",
+      "to": "REQ-INSIGHTS-TIMELINE-CONTROLS"
+    },
+    {
+      "from": "F161",
+      "relation": "requires",
+      "to": "REQ-INSIGHTS-TIMELINE-VIEWS"
+    },
+    {
+      "from": "REQ-INSIGHTS-TIMELINE-VIEWS",
+      "relation": "concerns",
+      "to": "ENT-REPORT"
+    },
+    {
+      "from": "AC-INSIGHTS-TIMELINE-VIEW-SWITCHING",
+      "relation": "exercises",
+      "to": "REQ-INSIGHTS-TIMELINE-VIEWS"
+    },
+    {
+      "from": "F162",
+      "relation": "requires",
+      "to": "REQ-INSIGHTS-RAW-JSON"
+    },
+    {
+      "from": "REQ-INSIGHTS-RAW-JSON",
+      "relation": "concerns",
+      "to": "ENT-REPORT"
+    },
+    {
+      "from": "AC-INSIGHTS-RAW-JSON-VIEW-DOWNLOAD",
+      "relation": "exercises",
+      "to": "REQ-INSIGHTS-RAW-JSON"
+    },
+    {
+      "from": "F163",
+      "relation": "requires",
+      "to": "REQ-INSIGHTS-AI-MODELS"
+    },
+    {
+      "from": "REQ-INSIGHTS-AI-MODELS",
+      "relation": "concerns",
+      "to": "ENT-REPORT"
+    },
+    {
+      "from": "AC-INSIGHTS-AI-MODEL-REPORT",
+      "relation": "exercises",
+      "to": "REQ-INSIGHTS-AI-MODELS"
+    },
+    {
+      "from": "F164",
+      "relation": "requires",
+      "to": "REQ-INSIGHTS-MISSION-LOGIC"
+    },
+    {
+      "from": "REQ-INSIGHTS-MISSION-LOGIC",
+      "relation": "concerns",
+      "to": "ENT-REPORT"
+    },
+    {
+      "from": "AC-INSIGHTS-MISSION-LOGIC-ACTIONS",
+      "relation": "exercises",
+      "to": "REQ-INSIGHTS-MISSION-LOGIC"
+    },
+    {
+      "from": "F004",
+      "relation": "requires",
+      "to": "REQ-DRONE-IDENTITY-SCOPE"
+    },
+    {
+      "from": "F020",
+      "relation": "requires",
+      "to": "REQ-DRONE-IDENTITY-SCOPE"
+    },
+    {
+      "from": "F025",
+      "relation": "requires",
+      "to": "REQ-DRONE-IDENTITY-SCOPE"
+    },
+    {
+      "from": "AC-DRONE-IDENTITY-WORKSPACE-REFERENCE-SCOPE",
+      "relation": "exercises",
+      "to": "REQ-DRONE-IDENTITY-SCOPE"
+    },
+    {
+      "from": "TEST-SCOPE",
+      "relation": "verifies",
+      "to": "AC-DRONE-IDENTITY-WORKSPACE-REFERENCE-SCOPE"
+    },
+    {
+      "from": "F088",
+      "relation": "requires",
+      "to": "REQ-ACCOUNT-PROFILE-MUTATION"
+    },
+    {
+      "from": "REQ-ACCOUNT-PROFILE-MUTATION",
+      "relation": "concerns",
+      "to": "ENT-ACCOUNT"
+    },
+    {
+      "from": "AC-ACCOUNT-PROFILE-MUTATION",
+      "relation": "exercises",
+      "to": "REQ-ACCOUNT-PROFILE-MUTATION"
+    },
+    {
+      "from": "F089",
+      "relation": "requires",
+      "to": "REQ-NOTIFICATION-READ-FILTER"
+    },
+    {
+      "from": "REQ-NOTIFICATION-READ-FILTER",
+      "relation": "concerns",
+      "to": "ENT-ACCOUNT"
+    },
+    {
+      "from": "AC-NOTIFICATION-READ-FILTER",
+      "relation": "exercises",
+      "to": "REQ-NOTIFICATION-READ-FILTER"
+    },
+    {
+      "from": "F090",
+      "relation": "requires",
+      "to": "REQ-RELEASE-NOTES-POPOVER"
+    },
+    {
+      "from": "REQ-RELEASE-NOTES-POPOVER",
+      "relation": "concerns",
+      "to": "ENT-ACCOUNT"
+    },
+    {
+      "from": "AC-RELEASE-NOTES-POPOVER",
+      "relation": "exercises",
+      "to": "REQ-RELEASE-NOTES-POPOVER"
+    },
+    {
+      "from": "F091",
+      "relation": "requires",
+      "to": "REQ-WORKSPACE-SETTINGS-SEARCH"
+    },
+    {
+      "from": "REQ-WORKSPACE-SETTINGS-SEARCH",
+      "relation": "concerns",
+      "to": "ENT-WORKSPACE"
+    },
+    {
+      "from": "AC-WORKSPACE-SETTINGS-SEARCH",
+      "relation": "exercises",
+      "to": "REQ-WORKSPACE-SETTINGS-SEARCH"
+    },
+    {
+      "from": "F092",
+      "relation": "requires",
+      "to": "REQ-MEMBER-SETTINGS-SEARCH"
+    },
+    {
+      "from": "REQ-MEMBER-SETTINGS-SEARCH",
+      "relation": "concerns",
+      "to": "ENT-WORKSPACE"
+    },
+    {
+      "from": "AC-MEMBER-SETTINGS-SEARCH",
+      "relation": "exercises",
+      "to": "REQ-MEMBER-SETTINGS-SEARCH"
+    },
+    {
+      "from": "F093",
+      "relation": "requires",
+      "to": "REQ-MISSION-STAR-MUTATION"
+    },
+    {
+      "from": "REQ-MISSION-STAR-MUTATION",
+      "relation": "concerns",
+      "to": "ENT-MISSION"
+    },
+    {
+      "from": "AC-MISSION-STAR-MUTATION",
+      "relation": "exercises",
+      "to": "REQ-MISSION-STAR-MUTATION"
+    },
+    {
+      "from": "F094",
+      "relation": "requires",
+      "to": "REQ-HOME-RECENT-MISSION-OPEN"
+    },
+    {
+      "from": "REQ-HOME-RECENT-MISSION-OPEN",
+      "relation": "concerns",
+      "to": "ENT-MISSION"
+    },
+    {
+      "from": "AC-HOME-RECENT-MISSION-OPEN",
+      "relation": "exercises",
+      "to": "REQ-HOME-RECENT-MISSION-OPEN"
+    },
+    {
+      "from": "F095",
+      "relation": "requires",
+      "to": "REQ-PROJECT-CARD-OPEN"
+    },
+    {
+      "from": "REQ-PROJECT-CARD-OPEN",
+      "relation": "concerns",
+      "to": "ENT-PROJECT"
+    },
+    {
+      "from": "AC-PROJECT-CARD-OPEN",
+      "relation": "exercises",
+      "to": "REQ-PROJECT-CARD-OPEN"
+    },
+    {
+      "from": "F096",
+      "relation": "requires",
+      "to": "REQ-EXISTING-MISSION-CARD-OPEN"
+    },
+    {
+      "from": "REQ-EXISTING-MISSION-CARD-OPEN",
+      "relation": "concerns",
+      "to": "ENT-MISSION"
+    },
+    {
+      "from": "AC-EXISTING-MISSION-CARD-OPEN",
+      "relation": "exercises",
+      "to": "REQ-EXISTING-MISSION-CARD-OPEN"
+    },
+    {
+      "from": "F097",
+      "relation": "requires",
+      "to": "REQ-WORLD-GLB-IMPORT-LIFECYCLE"
+    },
+    {
+      "from": "REQ-WORLD-GLB-IMPORT-LIFECYCLE",
+      "relation": "concerns",
+      "to": "ENT-WORLD"
+    },
+    {
+      "from": "AC-WORLD-GLB-IMPORT-LIFECYCLE",
+      "relation": "exercises",
+      "to": "REQ-WORLD-GLB-IMPORT-LIFECYCLE"
+    },
+    {
+      "from": "F098",
+      "relation": "requires",
+      "to": "REQ-WORLD-THUMBNAIL-PREVIEW"
+    },
+    {
+      "from": "REQ-WORLD-THUMBNAIL-PREVIEW",
+      "relation": "concerns",
+      "to": "ENT-WORLD"
+    },
+    {
+      "from": "AC-WORLD-THUMBNAIL-PREVIEW",
+      "relation": "exercises",
+      "to": "REQ-WORLD-THUMBNAIL-PREVIEW"
+    },
+    {
+      "from": "F099",
+      "relation": "requires",
+      "to": "REQ-WORLD-PATH-CLIPBOARD-ACTIONS"
+    },
+    {
+      "from": "REQ-WORLD-PATH-CLIPBOARD-ACTIONS",
+      "relation": "concerns",
+      "to": "ENT-WORLD"
+    },
+    {
+      "from": "AC-WORLD-PATH-CLIPBOARD-ACTIONS",
+      "relation": "exercises",
+      "to": "REQ-WORLD-PATH-CLIPBOARD-ACTIONS"
+    },
+    {
+      "from": "F165",
+      "relation": "requires",
+      "to": "REQ-STUDIO-SCENE-VALIDATION-ALERTS"
+    },
+    {
+      "from": "REQ-STUDIO-SCENE-VALIDATION-ALERTS",
+      "relation": "concerns",
+      "to": "ENT-MISSION-VIEW"
+    },
+    {
+      "from": "AC-STUDIO-SCENE-VALIDATION-ALERTS",
+      "relation": "exercises",
+      "to": "REQ-STUDIO-SCENE-VALIDATION-ALERTS"
+    },
+    {
+      "from": "TEST-IDENTITY",
+      "relation": "verifies",
+      "to": "AC-DRONE-IDENTITY-SCOPE"
     }
   ]
 }

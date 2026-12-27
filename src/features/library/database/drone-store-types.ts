@@ -98,6 +98,8 @@ export interface WorkspaceDroneProfile {
   cameraProfiles?: DroneCameraProfile[];
   thumbnailDataUrl?: string;
   appearanceMode?: DroneAppearanceMode;
+  appearanceGlbAssetId?: string;
+  appearanceGlbRotationDegrees?: number;
   appearanceGlbThumbnailDataUrl?: string;
   appearanceGlbFileName?: string;
   geometry?: DroneGeometry;

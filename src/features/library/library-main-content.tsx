@@ -99,7 +99,7 @@ interface LibraryMainContentProps {
   onAnnounce: (message: string) => void;
   onCreateDrone: () => void;
   onEditDrone: (drone: WorkspaceDroneProfile) => void;
-  onDeleteDrone: (droneId: string) => void;
+  onDeleteDrone: (drone: WorkspaceDroneProfile) => void;
   onImportAIModel: () => void;
   onDeleteAIModel: (modelId: string) => void;
   onSaveAIModel: (modelId: string, details: { name: string; description: string }) => boolean;

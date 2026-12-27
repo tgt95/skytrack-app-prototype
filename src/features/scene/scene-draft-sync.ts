@@ -24,6 +24,7 @@ import {
 import {
   checkMarkerImage,
   enuToLngLat,
+  minusMarkerImage,
   plusMarkerImage,
   safeColor,
   themeColor,
@@ -31,10 +32,17 @@ import {
 } from "./mission-scene-helpers";
 import { missionRenderedHeight } from "./mission-ground-elevation";
 import { resolveDroneCameraProfile } from "@/shared/drone-camera";
-import { clearZoneContactSurfaces, ensureZoneContactSurface } from "./zone-contact-surface";
+import { clearZoneContactSurfaces } from "./zone-contact-surface";
 import { beginDraftEntitySync, finishDraftEntitySync, syncDraftEntity } from "./scene-draft-entities";
-import { clearDraftGroundCache, sampleDraftGroundHeights } from "./scene-draft-ground-sampling";
+import { clearDraftGroundCache } from "./scene-draft-ground-sampling";
 import { areaDraftPreview } from "./scene-draft-area-preview";
+import { syncDraftFloor } from "./scene-draft-floor";
+import {
+  renderDraftExclusionVolume,
+  resolveDraftMarkerPosition,
+  type ExclusionDraftPreview,
+} from "./exclusion-volume-mesh";
+import { renderDraftZoneSurface } from "./zone-surface-render";
 
 type CesiumNS = typeof import("cesium");
 
@@ -57,6 +65,9 @@ export function syncDraftOverlay(
   showPlane: boolean,
   worldModelActive = false,
   worldModelSurfaceKey = "",
+  exclusionDraftPreview: ExclusionDraftPreview | null = null,
+  floorPreview: { points: { x: number; y: number }[]; altitudeM: number } | null = null,
+  worldBoundsXY?: { minX: number; minY: number; maxX: number; maxY: number } | null,
 ) {
   let hasPendingContactSurface = false;
   const origin = missionOrigin(missionSnap);
@@ -67,43 +78,30 @@ export function syncDraftOverlay(
   const entitySync = beginDraftEntitySync();
   if (draftPoints.length === 0) clearDraftGroundCache(viewer);
   if (showPlane) {
-    const pts = missionSnap.waypoints.map((w) => ({ x: w.x, y: w.y }));
-    if (pts.length === 0) pts.push({ x: missionSnap.spawn.x, y: missionSnap.spawn.y });
-    for (const a of missionSnap.areas) for (const p of a.points) pts.push(p);
-    for (const a of missionSnap.avoids) for (const p of a.points) pts.push(p);
-    let cx = 0;
-    let cy = 0;
-    for (const p of pts) {
-      cx += p.x;
-      cy += p.y;
-    }
-    if (pts.length > 0) {
-      cx /= pts.length;
-      cy /= pts.length;
-    }
-    const half = 60;
-    const corners = [
-      { x: cx - half, y: cy - half },
-      { x: cx + half, y: cy - half },
-      { x: cx + half, y: cy + half },
-      { x: cx - half, y: cy + half },
-    ];
-    const cornerGeo = corners.map((point) => ({
-      ...enuToLngLat(point.x, point.y, origin),
-      height: renderedHeight({ ...point, z: Math.max(0, rulerAlt) }),
-    }));
-    syncDraftEntity(entitySync, viewer, Cesium, {
-      id: "ms-draw-plane",
-      name: "Drawing plane",
-      polygon: {
-        hierarchy: Cesium.Cartesian3.fromDegreesArrayHeights(cornerGeo.flatMap((g) => [g.lng, g.lat, g.height])),
-        perPositionHeight: true,
-        material: cssColor("--primary", 0.1),
-        outline: true,
-        outlineColor: cssColor("--primary", 0.5),
-        outlineWidth: 2,
-      },
+    syncDraftFloor({
+      viewer,
+      Cesium,
+      mission: missionSnap,
+      cursor,
+      floorPoints: floorPreview?.points ?? draftPoints,
+      rulerAlt: floorPreview?.altitudeM ?? rulerAlt,
+      origin,
+      renderedHeight,
+      color: cssColor,
+      worldBoundsXY,
+      sync: (entity) => syncDraftEntity(entitySync, viewer, Cesium, entity),
     });
+  }
+  if (draftTool === "avoid" && draftPoints.length === 0 && exclusionDraftPreview) {
+    renderDraftExclusionVolume(
+      viewer,
+      Cesium,
+      origin,
+      exclusionDraftPreview,
+      worldModelSurfaceKey,
+      cssColor("--destructive", 0.18),
+      cssColor("--destructive", 1),
+    );
   }
   if (draftPoints.length > 0) {
     const defaultDraftAlt =
@@ -120,12 +118,19 @@ export function syncDraftOverlay(
           : draftTool === "avoid"
             ? "--destructive"
             : "--primary";
+    const zoneCss = safeColor(Cesium, themeColor(zoneColor), zoneColor, 1).toCssColorString();
     draftPoints.forEach((p, index) => {
-      const alt = typeof p.z === "number" ? p.z : defaultDraftAlt;
-      const g = enuToLngLat(p.x, p.y, origin);
       syncDraftEntity(entitySync, viewer, Cesium, {
         id: `ms-pending-${index}`,
-        position: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, renderedHeight({ ...p, z: alt })),
+        position: resolveDraftMarkerPosition(
+          Cesium,
+          origin,
+          p,
+          draftTool,
+          defaultDraftAlt,
+          worldModelActive,
+          renderedHeight,
+        ),
         point:
           draftTool !== "route" && shape === "polygon" && closeAtStart && index === 0
             ? undefined
@@ -145,25 +150,49 @@ export function syncDraftOverlay(
         },
       });
     });
-    if (draftPoints.length >= 2) {
-      const flat: number[] = [];
-      for (const p of draftPoints) {
-        const g = enuToLngLat(p.x, p.y, origin);
-        const alt = typeof p.z === "number" ? p.z : draftOutlineAlt;
-        flat.push(g.lng, g.lat, renderedHeight({ ...p, z: alt }));
+    if (
+      draftPoints.length >= 1 &&
+      !(draftTool !== "route" && shape === "polygon" && closeAtStart && draftPoints.length === 1)
+    ) {
+      const latestPoint = draftPoints[draftPoints.length - 1];
+      const prevRemove = viewer.entities.getById("ms-pending-remove");
+      if (latestPoint) {
+        syncDraftEntity(entitySync, viewer, Cesium, {
+          id: "ms-pending-remove",
+          show: prevRemove ? Boolean(prevRemove.show) : false,
+          position: resolveDraftMarkerPosition(
+            Cesium,
+            origin,
+            latestPoint,
+            draftTool,
+            defaultDraftAlt,
+            worldModelActive,
+            renderedHeight,
+          ),
+          billboard: {
+            image: minusMarkerImage(zoneCss),
+            width: 22,
+            height: 22,
+            disableDepthTestDistance: Number.POSITIVE_INFINITY,
+          },
+        });
       }
+    }
+    if (draftPoints.length >= 2) {
+      const draftPositions = draftPoints.map((point) =>
+        resolveDraftMarkerPosition(Cesium, origin, point, draftTool, defaultDraftAlt, worldModelActive, renderedHeight),
+      );
       syncDraftEntity(entitySync, viewer, Cesium, {
         id: "ms-pending-line",
         polyline: {
-          positions: Cesium.Cartesian3.fromDegreesArrayHeights(flat),
+          positions: draftPositions,
           width: 2,
           material: cssColor(zoneColor, 0.85),
           depthFailMaterial: new Cesium.PolylineDashMaterialProperty({ color: cssColor(zoneColor, 0.85) }),
           arcType: Cesium.ArcType.NONE,
         },
       });
-      if (draftTool === "route") {
-        const plusCss = safeColor(Cesium, themeColor("--primary"), "--primary", 1).toCssColorString();
+      if (draftTool === "route" || shape === "polygon") {
         for (let j = 1; j < draftPoints.length; j += 1) {
           const a = draftPoints[j - 1];
           const b = draftPoints[j];
@@ -175,15 +204,23 @@ export function syncDraftOverlay(
             y: (a.y + b.y) / 2,
             z: (aZ + bZ) / 2,
           };
-          const g = enuToLngLat(mid.x, mid.y, origin);
+          const prevInsert = viewer.entities.getById(`ms-pending-insert-${j}`);
           syncDraftEntity(entitySync, viewer, Cesium, {
             id: `ms-pending-insert-${j}`,
-            show: false,
-            position: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, renderedHeight(mid)),
+            show: prevInsert ? Boolean(prevInsert.show) : false,
+            position: resolveDraftMarkerPosition(
+              Cesium,
+              origin,
+              mid,
+              draftTool,
+              defaultDraftAlt,
+              worldModelActive,
+              renderedHeight,
+            ),
             billboard: {
-              image: plusMarkerImage(plusCss),
-              width: 22,
-              height: 22,
+              image: plusMarkerImage(zoneCss),
+              width: 24,
+              height: 24,
               disableDepthTestDistance: Number.POSITIVE_INFINITY,
             },
           });
@@ -204,10 +241,17 @@ export function syncDraftOverlay(
           ? cursor
           : null;
     if (checkPoint) {
-      const g = enuToLngLat(checkPoint.x, checkPoint.y, origin);
       syncDraftEntity(entitySync, viewer, Cesium, {
         id: "ms-pending-check",
-        position: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, renderedHeight({ ...checkPoint, z: defaultDraftAlt })),
+        position: resolveDraftMarkerPosition(
+          Cesium,
+          origin,
+          checkPoint,
+          draftTool,
+          defaultDraftAlt,
+          worldModelActive,
+          renderedHeight,
+        ),
         billboard: {
           image: checkMarkerImage(checkCss),
           width: 28,
@@ -220,20 +264,25 @@ export function syncDraftOverlay(
     if (draftTool === "area" && shape === "polygon") {
       const preview = areaDraftPreview(draftPoints, cursor, closeAtStart);
       if (preview) {
-        const edgeEntity = (id: string, from: { x: number; y: number }, to: { x: number; y: number }) => {
-          const a = enuToLngLat(from.x, from.y, origin);
-          const b = enuToLngLat(to.x, to.y, origin);
+        const edgeEntity = (
+          id: string,
+          from: { x: number; y: number; z?: number },
+          to: { x: number; y: number; z?: number },
+        ) => {
           syncDraftEntity(entitySync, viewer, Cesium, {
             id,
             polyline: {
-              positions: Cesium.Cartesian3.fromDegreesArrayHeights([
-                a.lng,
-                a.lat,
-                renderedHeight({ x: from.x, y: from.y, z: draftOutlineAlt }),
-                b.lng,
-                b.lat,
-                renderedHeight({ x: to.x, y: to.y, z: draftOutlineAlt }),
-              ]),
+              positions: [from, to].map((point) =>
+                resolveDraftMarkerPosition(
+                  Cesium,
+                  origin,
+                  point,
+                  draftTool,
+                  defaultDraftAlt,
+                  worldModelActive,
+                  renderedHeight,
+                ),
+              ),
               width: 2,
               material: cssColor("--primary", 0.95),
               depthFailMaterial: new Cesium.PolylineDashMaterialProperty({ color: cssColor("--primary", 0.95) }),
@@ -266,19 +315,20 @@ export function syncDraftOverlay(
     } else if (shape === "polygon" && draftPoints.length >= 3 && cursor) {
       const last = draftPoints[draftPoints.length - 1];
       if (last) {
-        const a = enuToLngLat(last.x, last.y, origin);
-        const b = enuToLngLat(cursor.x, cursor.y, origin);
         syncDraftEntity(entitySync, viewer, Cesium, {
           id: "ms-pending-preview-edge",
           polyline: {
-            positions: Cesium.Cartesian3.fromDegreesArrayHeights([
-              a.lng,
-              a.lat,
-              renderedHeight({ x: last.x, y: last.y, z: draftOutlineAlt }),
-              b.lng,
-              b.lat,
-              renderedHeight({ x: cursor.x, y: cursor.y, z: draftOutlineAlt }),
-            ]),
+            positions: [last, cursor].map((point) =>
+              resolveDraftMarkerPosition(
+                Cesium,
+                origin,
+                point,
+                draftTool,
+                defaultDraftAlt,
+                worldModelActive,
+                renderedHeight,
+              ),
+            ),
             width: 2,
             material: cssColor("--primary", 0.95),
             depthFailMaterial: new Cesium.PolylineDashMaterialProperty({ color: cssColor("--primary", 0.95) }),
@@ -324,7 +374,7 @@ export function syncDraftOverlay(
     ) {
       ring = draftPoints.map(({ x, y }) => ({ x, y }));
     } else if (
-      (draftTool === "area" || draftTool === "avoid") &&
+      (draftTool === "area" || draftTool === "avoid" || draftTool === "inclusion") &&
       shape === "cylinder" &&
       draftPoints.length === 1 &&
       cursor
@@ -336,127 +386,22 @@ export function syncDraftOverlay(
       }
     }
     if (ring.length >= 3) {
-      const ringCenter = ring.reduce(
-        (center, point) => ({
-          x: center.x + point.x / ring.length,
-          y: center.y + point.y / ring.length,
-        }),
-        { x: 0, y: 0 },
-      );
-      const activeTerrainRing = worldModelActive
-        ? ring.flatMap((point, index) => {
-            const next = ring[(index + 1) % ring.length];
-            if (!next) return [];
-            const distance = Math.hypot(next.x - point.x, next.y - point.y);
-            const steps = Math.max(1, Math.min(96, Math.ceil(distance / 0.75)));
-            return Array.from({ length: steps }, (_, step) => {
-              const t = step / steps;
-              return { x: point.x + (next.x - point.x) * t, y: point.y + (next.y - point.y) * t };
-            });
-          })
-        : ring;
-      const samplePoints = [ringCenter, ...activeTerrainRing];
-      const worldHeights = sampleDraftGroundHeights(
+      hasPendingContactSurface = renderDraftZoneSurface({
         viewer,
         Cesium,
-        samplePoints,
+        mission: missionSnap,
         origin,
+        ring,
+        draftPoints,
+        draftTool,
+        shape,
+        avoidSettings,
         worldModelActive,
         worldModelSurfaceKey,
-      );
-      const groundHeights = activeTerrainRing.map((point, index) => {
-        const sampled = worldHeights[index + 1];
-        return sampled ?? missionRenderedHeight(viewer, Cesium, missionSnap, origin, { ...point, z: 0 });
+        renderedHeight,
+        cssColor,
+        sync: (entity) => syncDraftEntity(entitySync, viewer, Cesium, entity),
       });
-      const centerGround =
-        worldHeights[0] ?? missionRenderedHeight(viewer, Cesium, missionSnap, origin, { ...ringCenter, z: 0 });
-      const draftSurfaceOffset = worldModelActive ? 0.04 : 0.15;
-      const draftVolume = draftTool === "avoid" || draftTool === "inclusion";
-      const draftHeight = Math.max(1, draftTool === "inclusion" ? 120 : (avoidSettings.heightM ?? 15));
-      const draftTopHeight = centerGround + draftSurfaceOffset + draftHeight;
-      const drapedWall =
-        worldModelActive && draftVolume
-          ? (() => {
-              const positions: number[] = [];
-              const minimumHeights: number[] = [];
-              const maximumHeights: number[] = [];
-              for (let index = 0; index <= activeTerrainRing.length; index += 1) {
-                const ringIndex = index % activeTerrainRing.length;
-                const point = activeTerrainRing[ringIndex];
-                if (!point) continue;
-                const geo = enuToLngLat(point.x, point.y, origin);
-                positions.push(geo.lng, geo.lat);
-                minimumHeights.push((groundHeights[ringIndex] ?? centerGround) + draftSurfaceOffset - 0.25);
-                maximumHeights.push(draftTopHeight);
-              }
-              return {
-                positions: Cesium.Cartesian3.fromDegreesArray(positions),
-                minimumHeights,
-                maximumHeights,
-              };
-            })()
-          : null;
-      const draftZoneAlpha = drapedWall ? 0.18 : 0.1;
-      const draftContactZone = draftTool === "avoid" || draftTool === "inclusion" || draftTool === "noLanding";
-      hasPendingContactSurface =
-        worldModelActive &&
-        draftContactZone &&
-        ensureZoneContactSurface({
-          viewer,
-          Cesium,
-          role: "zone-contact-draft",
-          surfaceId: "pending-zone",
-          worldModelKey: worldModelSurfaceKey,
-          ring,
-          origin,
-          color: cssColor(zoneColor, draftZoneAlpha),
-          sampleWorldBatch: (points) =>
-            sampleDraftGroundHeights(viewer, Cesium, points, origin, worldModelActive, worldModelSurfaceKey),
-        });
-      syncDraftEntity(entitySync, viewer, Cesium, {
-        id: "ms-pending-zone-fill",
-        polygon: {
-          hierarchy: Cesium.Cartesian3.fromDegreesArrayHeights(
-            activeTerrainRing.flatMap((point, index) => {
-              const g = enuToLngLat(point.x, point.y, origin);
-              return [g.lng, g.lat, (groundHeights[index] ?? renderedHeight({ ...point, z: 0 })) + draftSurfaceOffset];
-            }),
-          ),
-          perPositionHeight: true,
-          extrudedHeight: draftVolume && !drapedWall ? draftTopHeight : undefined,
-          // The sampled primitive owns the full contact surface. Keep this
-          // polygon only as the fallback when the World cannot be sampled.
-          material: hasPendingContactSurface ? Cesium.Color.TRANSPARENT : cssColor(zoneColor, draftZoneAlpha),
-          outline: false,
-        },
-        ...(drapedWall
-          ? {
-              wall: {
-                positions: drapedWall.positions,
-                minimumHeights: drapedWall.minimumHeights,
-                maximumHeights: drapedWall.maximumHeights,
-                material: cssColor(zoneColor, draftZoneAlpha),
-                outline: false,
-              },
-            }
-          : {}),
-      });
-      if (drapedWall) {
-        syncDraftEntity(entitySync, viewer, Cesium, {
-          id: "ms-pending-zone-cap",
-          polygon: {
-            hierarchy: Cesium.Cartesian3.fromDegreesArray(
-              ring.flatMap((point) => {
-                const geo = enuToLngLat(point.x, point.y, origin);
-                return [geo.lng, geo.lat];
-              }),
-            ),
-            height: draftTopHeight,
-            material: cssColor(zoneColor, draftZoneAlpha),
-            outline: false,
-          },
-        });
-      }
       if (draftTool === "area") {
         const previewArea = { points: ring, ...areaSettings };
         const lanes = generateAreaScan(

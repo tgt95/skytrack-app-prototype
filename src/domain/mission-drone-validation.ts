@@ -60,7 +60,7 @@ export function validateMissionDroneAssignments(mission: StudioMission): Validat
       issues.push({
         id: `managed-drone-compat-unverified-${drone.id}-${block.id}`,
         level: "warning",
-        message: `Hardware compatibility for ${drone.name} has not been verified; the stored component list is descriptive only.`,
+        message: `Hardware compatibility for ${drone.name} has not been verified.`,
         ...(targetWaypoint ? { target: { kind: "waypoint" as const, id: targetWaypoint.id } } : {}),
       });
     }

@@ -10,7 +10,7 @@ import { safeColor, themeColor } from "./mission-scene-helpers";
 import { createEditGestures, type EditGestureHooks } from "./scene-edit-gestures";
 import { installCameraGestures } from "./scene-camera-gestures";
 import { fitMission } from "./scene-fit-mission";
-import type { SceneReadiness } from "./mission-scene-types";
+import type { MissionDroneVisualSpec, SceneReadiness } from "./mission-scene-types";
 import { loadMissionDroneModel, type MissionDroneModelState } from "./mission-drone-model";
 
 type CesiumNS = typeof import("cesium");
@@ -28,6 +28,8 @@ interface SceneRuntimeArgs {
   followDroneYawRef: MutableRef<boolean>;
   followDroneYawStartRef: MutableRef<boolean>;
   followDroneIdRef: MutableRef<string | null>;
+  primaryDroneVisualRef?: MutableRef<MissionDroneVisualSpec | undefined>;
+  fleetDroneVisualsRef?: MutableRef<Record<string, MissionDroneVisualSpec> | undefined>;
   onManualCameraControl: () => void;
   planRef: MutableRef<SimPlan | null>;
   reducedRef: MutableRef<boolean>;
@@ -67,6 +69,8 @@ export function startMissionSceneRuntime(args: SceneRuntimeArgs): (() => void) |
     followDroneYawRef,
     followDroneYawStartRef,
     followDroneIdRef,
+    primaryDroneVisualRef,
+    fleetDroneVisualsRef,
     onManualCameraControl,
     planRef,
     reducedRef,
@@ -104,6 +108,7 @@ export function startMissionSceneRuntime(args: SceneRuntimeArgs): (() => void) |
   let camCleanup: (() => void) | null = null;
   let droneModel: ReturnType<typeof loadMissionDroneModel> | null = null;
   let droneModelState: MissionDroneModelState = "loading";
+  let droneVisualKey = "";
   // Guard: ignore the LEFT_CLICK that ends a camera drag (Cesium has no
   // click-vs-drag distinction on its own handler).
   const dragState: {
@@ -112,6 +117,7 @@ export function startMissionSceneRuntime(args: SceneRuntimeArgs): (() => void) |
     downY: number;
     dragged: boolean;
     avoidId: string | null;
+    avoidHandleKind: "height" | "base";
     avoidStartY: number;
     avoidStartHeight: number;
     avoidPreviewHeight: number;
@@ -124,6 +130,7 @@ export function startMissionSceneRuntime(args: SceneRuntimeArgs): (() => void) |
     downY: 0,
     dragged: false,
     avoidId: null,
+    avoidHandleKind: "height",
     avoidStartY: 0,
     avoidStartHeight: 0,
     avoidPreviewHeight: 0,
@@ -169,14 +176,26 @@ export function startMissionSceneRuntime(args: SceneRuntimeArgs): (() => void) |
       }
       viewerRef.current = viewer;
       cesiumRef.current = Cesium;
-      droneModel = loadMissionDroneModel({
-        viewer,
-        Cesium,
-        onState: (state) => {
-          droneModelState = state;
-          if (!viewer.isDestroyed()) viewer.scene.requestRender();
-        },
-      });
+      const ensurePrimaryDroneModel = () => {
+        if (!mounted || viewer.isDestroyed()) return droneModel;
+        const nextSpec = primaryDroneVisualRef?.current;
+        const nextKey = nextSpec?.key ?? "fpv";
+        if (droneModel && nextKey === droneVisualKey) return droneModel;
+        droneModel?.destroy();
+        droneVisualKey = nextKey;
+        droneModelState = "loading";
+        droneModel = loadMissionDroneModel({
+          viewer,
+          Cesium,
+          visual: nextSpec,
+          onState: (state) => {
+            droneModelState = state;
+            if (!viewer.isDestroyed()) viewer.scene.requestRender();
+          },
+        });
+        return droneModel;
+      };
+      ensurePrimaryDroneModel();
       /* A recreated Viewer starts with an empty entity collection. Reset
            the preview layer's own bookkeeping so its owner renders the
            overlay again instead of assuming it is still on screen. */
@@ -312,6 +331,7 @@ export function startMissionSceneRuntime(args: SceneRuntimeArgs): (() => void) |
         previewPositionRef,
         previewFleetPositionsRef,
         followDroneIdRef,
+        fleetDroneVisualsRef,
         simActiveRef,
         simulationRunningRef,
         reducedRef,
@@ -322,7 +342,7 @@ export function startMissionSceneRuntime(args: SceneRuntimeArgs): (() => void) |
           const applied = cameraCtl.followDronePose(position, heading, enterChaseView);
           if (enterChaseView && applied) followDroneYawStartRef.current = false;
         },
-        getDroneModel: () => droneModel,
+        getDroneModel: ensurePrimaryDroneModel,
         getDroneModelState: () => droneModelState,
       });
       window.__missionStudio = {

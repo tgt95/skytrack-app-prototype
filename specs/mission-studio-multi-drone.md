@@ -4,9 +4,9 @@
 
 Mission designers can keep one or more Workspace Drone profiles in a mission-local fleet and assign each Route or Area to at most one member. The first member is primary. Fleet entries keep stable mission-local IDs, profile references, display snapshots, and color tokens. Adding, promoting, replacing, or removing a member follows the accepted T-013 contract; removing a member makes its blocks Unassigned. Every block exposes an Assigned drone control, and the Design sequence and map show drone name, glyph, and color. Unassigned or invalid blocks remain editable drafts but prevent Simulation.
 
-Legacy missions without fleet or block assignment fields normalize to one stable primary entry and keep their old geometry, order, calculations, and compatibility fields. Explicit null and invalid assignments remain Unassigned. Fleet and assignment data survive undo/redo, save/reopen, clone, and Code JSON import/export. Workspace profile IDs are references, never mission-local identity keys.
+Legacy missions without fleet or block assignment fields normalize to one stable primary entry and keep their old geometry, order, calculations, and compatibility fields. Explicit null and invalid assignments remain Unassigned. Fleet and assignment data survive undo/redo, save/reopen, clone, and Code JSON import/export. Workspace profile references use the composite identity `(workspaceId, droneId)` and remain distinct from mission-local fleet entry IDs.
 
-Transfers and Avoid validation use each drone's ordered subsequence of Route/Area blocks. Cross-drone adjacency creates no transfer and cannot block either drone's plan. All fleet members use the existing Home and return-home setting.
+Transfers and Avoid validation use each drone's ordered subsequence of Route/Area blocks. Cross-drone adjacency creates no transfer and cannot block either drone's plan. Each fleet member resolves Home from its own optional Home point, falling back to Mission Home. The existing return-home setting remains mission-wide.
 
 Authority: APPROVED by Owner direct request on 2026-12-19 to integrate the frozen behavior contract at the workspace `specs/mission-studio-multi-drone-mission-plan.md` into this standalone app. That plan is the detailed source for compatibility and assignment semantics.
 
@@ -120,13 +120,13 @@ On 2026-12-19, the Owner requested that Flight Preview show every assigned drone
 1. Per-drone Home points are supported: each fleet member may store its own optional ENU `home` (falling back to `mission.spawn`, which stays mirrored to the primary drone). Setting Home in Mission Design lets the designer select which drone's Home to place.
 2. Every active drone in Preview and Simulation renders with the quadrotor drone model (and colored quad-drone billboard fallback while loading) plus its name pill in its identity color — no plain circle dots.
 
-This authorizes local visualization and per-drone Home placement only; it does not add launch scheduling, collision spacing, live telemetry, real aircraft commands, or coordinated real launches.
+The 2026-12-19 request text described shared Home departures; the Owner superseded that Home scope on 2026-12-26 with `DEC-DRONE-HOME-AND-IDENTITY`. This record continues to authorize local visualization and per-drone Home placement; it does not add launch scheduling, collision spacing, live telemetry, real aircraft commands, or coordinated real launches.
 
 ## REQ-FLEET-PREVIEW
 
 Authority: APPROVED
 
-Flight Preview samples every assigned drone's independent mission sub-plan at the same preview time. The mini-map and Mission scene identify each active drone using its stable name and color; each route contains only that drone's assigned blocks. Every plan starts at the shared mission Home and climbs to the shared `takeoffAltM`. A single-drone mission continues to show one drone. A transfer/Avoid failure keeps the preview unavailable instead of displaying a partial fleet.
+Flight Preview samples every assigned drone's independent mission sub-plan at the same preview time. The mini-map and Mission scene identify each active drone using its stable name and color; each route contains only that drone's assigned blocks. Every plan starts at that drone's effective Home (its explicit Home or Mission Home fallback) and climbs to the shared `takeoffAltM`. A single-drone mission continues to show one drone. A transfer/Avoid failure keeps the preview unavailable instead of displaying a partial fleet.
 
 Source: Owner request and `DEC-MULTI-DRONE-PREVIEW`; current fleet-plan contract in `REQ-FLEET-SIMULATION`.
 
@@ -134,15 +134,15 @@ Source: Owner request and `DEC-MULTI-DRONE-PREVIEW`; current fleet-plan contract
 
 Authority: APPROVED
 
-Mission Design keeps one mission Home marker and shared take-off altitude. For every fleet member with an active first Route or Area block, the Design map renders an identity-colored departure connector from Home ground through the shared take-off height to that member's own first assigned block start. The safe landing and return-home behavior remains mission-wide. A single-drone mission retains its existing Home connector.
+Mission Design keeps the Mission Home marker and shared take-off altitude. For every fleet member with an active first Route or Area block, the Design map renders an identity-colored departure connector from that drone's effective Home through the shared take-off height to that member's own first assigned block start. The safe landing and return-home behavior remains mission-wide. A single-drone mission retains its existing Home connector.
 
-Source: Owner request and `DEC-MULTI-DRONE-PREVIEW`; shared Home semantics in F008 and `REQ-FLEET-SIMULATION`.
+Source: Owner request and `DEC-MULTI-DRONE-PREVIEW`; per-drone Home semantics in `DEC-DRONE-HOME-AND-IDENTITY` and `REQ-DRONE-HOME-POLICY`.
 
 ## AC-FLEET-PREVIEW
 
 Authority: APPROVED
 
-Given a valid mission with two assigned drones and distinct Route/Area subsequences, when the designer plays Flight Preview, then two color-coded drone markers move on separate paths from the same Home and take-off altitude on the shared preview clock; waypoint labels/events identify their assigned drone. At the end, each marker is at its own plan endpoint. A legacy single-drone mission still shows one marker. If any required transfer is blocked, Preview reports unavailable and does not omit that drone while animating the rest.
+Given a valid mission with two assigned drones and distinct Route/Area subsequences, when the designer plays Flight Preview, then two color-coded drone markers move on separate paths from their respective effective Homes and the shared take-off altitude on the shared preview clock; waypoint labels/events identify their assigned drone. At the end, each marker is at its own plan endpoint. A legacy single-drone mission still shows one marker. If any required transfer is blocked, Preview reports unavailable and does not omit that drone while animating the rest.
 
 Manual procedure: In Orca Browser, open a disposable two-drone mission with unequal workloads and separate assignments; open Flight Preview, play/scrub, inspect both moving markers and paths at Home/take-off and at each assigned block, then inspect the legacy single-drone preview and a blocked-transfer case.
 
@@ -150,6 +150,6 @@ Manual procedure: In Orca Browser, open a disposable two-drone mission with uneq
 
 Authority: APPROVED
 
-Given a mission with two fleet members assigned different first Route/Area blocks, when Mission Design renders the scene, then it shows one shared Home marker and two distinct color-coded departure connectors that share Home and `takeoffAltM` but end at each drone's own first block start. A single-drone mission still has one connector. Changing the shared Home moves all departure starts together; no mission storage fields are added by rendering these connectors.
+Given a mission with two fleet members assigned different first Route/Area blocks, when Mission Design renders the scene, then it shows two distinct color-coded departure connectors, each starting at that drone's effective Home, sharing `takeoffAltM`, and ending at its own first block start. A single-drone mission still has one connector. Changing one drone's Home moves only that drone's departure start; no mission storage fields are added by rendering these connectors.
 
-Manual procedure: In Orca Browser, inspect the Design map for a valid two-drone mission and a legacy single-drone mission; compare connector colors/endpoints with the assigned fleet and first sequence block, then move shared Home in a disposable mission and confirm all departures follow it.
+Manual procedure: In Orca Browser, inspect the Design map for a valid two-drone mission and a legacy single-drone mission; compare connector colors/endpoints with the assigned fleet and first sequence block, then move one drone Home in a disposable mission and confirm only that drone departure follows it.

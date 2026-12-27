@@ -1,79 +1,23 @@
-import {
-  adjacentPairs,
-  isValidRing,
-  pointInRing,
-  pointOnOrInsideRing,
-  polylineIntersectsRing,
-  ringEdges,
-} from "./area-scan";
-import { avoidBaseM, avoidTopM, isAuthoredWaypoint } from "./avoid-detour";
+import { findTakeoffExclusionConflict } from "./exclusion-takeoff";
 import { getMissionDroneLandingPoint } from "./mission-landing";
+import { getMissionEndForDrone, getMissionStart } from "./geo-math";
+import { isValidRing, pointInRing, polylineIntersectsRing } from "./area-scan";
 import {
-  getMissionRouteWaypoints,
-  getMissionRoutes,
-  getMissionSequence,
-  normalizeMissionRoutes,
-} from "./mission-sequence";
-import {
-  getAreaFlightAltitudeM,
-  zoneKindOf,
-  type AvoidZone,
-  type EnuPoint,
-  type EnuVec,
-  type StudioMission,
-  type ValidationIssue,
-} from "./mission-types";
-
-function segmentCutsAtEdge(a: EnuVec, b: EnuVec, c: EnuPoint, d: EnuPoint): number | null {
-  const rx = b.x - a.x;
-  const ry = b.y - a.y;
-  const sx = d.x - c.x;
-  const sy = d.y - c.y;
-  const denominator = rx * sy - ry * sx;
-  if (Math.abs(denominator) < 1e-9) return null;
-  const t = ((c.x - a.x) * sy - (c.y - a.y) * sx) / denominator;
-  const u = ((c.x - a.x) * ry - (c.y - a.y) * rx) / denominator;
-  return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? t : null;
-}
-
-function pointInInclusionVolume(point: EnuVec, zones: AvoidZone[]): boolean {
-  return zones.some(
-    (zone) =>
-      pointOnOrInsideRing(point, zone.points) &&
-      point.z >= (zone.baseAltM ?? 0) &&
-      point.z <= (zone.baseAltM ?? 0) + (zone.heightM ?? 120),
-  );
-}
-
-function segmentInInclusionVolume(a: EnuVec, b: EnuVec, zone: AvoidZone): boolean {
-  const cuts = [0, 1];
-  for (const { current, next } of ringEdges(zone.points)) {
-    const t = segmentCutsAtEdge(a, b, current, next);
-    if (t !== null) cuts.push(t);
-  }
-  const bottom = zone.baseAltM ?? 0;
-  const top = bottom + (zone.heightM ?? 120);
-  for (const altitude of [bottom, top]) {
-    if (b.z !== a.z) {
-      const t = (altitude - a.z) / (b.z - a.z);
-      if (t > 0 && t < 1) cuts.push(t);
-    }
-  }
-  cuts.sort((left, right) => left - right);
-  const unique = cuts.filter((cut, index) => index === 0 || cut - (cuts[index - 1] ?? cut) > 1e-8);
-  const at = (t: number): EnuVec => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t });
-  return (
-    unique.every((t) => pointInInclusionVolume(at(t), [zone])) &&
-    [...adjacentPairs(unique)].every(([previous, current]) =>
-      pointInInclusionVolume(at((previous + current) / 2), [zone]),
-    )
-  );
-}
+  avoidBaseM,
+  avoidTopM,
+  checkPlacedExclusionReady,
+  exclusionClearanceM,
+  isAuthoredWaypoint,
+  isPointBlockedByExclusion,
+  isSegmentBlockedByExclusion,
+} from "./avoid-detour";
+import { validateInclusionAndNoLandingZones } from "./inclusion-zone-validation";
+import { getMissionRouteWaypoints, getMissionSequence, normalizeMissionRoutes } from "./mission-sequence";
+import { zoneKindOf, type StudioMission, type ValidationIssue } from "./mission-types";
 
 export function validateZoneRules(mission: StudioMission): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const normalized = normalizeMissionRoutes(mission);
-  const routes = getMissionRoutes(normalized);
   const blocks = getMissionSequence(normalized);
   const blockWaypoints = blocks.map((block) => {
     if (block.type === "route") return getMissionRouteWaypoints(normalized, block.id);
@@ -85,8 +29,6 @@ export function validateZoneRules(mission: StudioMission): ValidationIssue[] {
     waypoints.filter((waypoint) => !waypoint.generatedByAvoid),
   );
   const drones = normalized.drones ?? [];
-  const inclusions: AvoidZone[] = [];
-  const noLandings: AvoidZone[] = [];
   for (const zone of normalized.avoids) {
     const kind = zoneKindOf(zone);
     const label = kind === "inclusion" ? "Inclusion zone" : kind === "noLanding" ? "No landing zone" : "Exclusion zone";
@@ -100,12 +42,150 @@ export function validateZoneRules(mission: StudioMission): ValidationIssue[] {
       continue;
     }
     if (kind === "inclusion") {
-      inclusions.push(zone);
       continue;
     }
     if (kind === "noLanding") {
-      noLandings.push(zone);
       continue;
+    }
+    if (zone.placement !== undefined) {
+      const ready = checkPlacedExclusionReady(normalized, zone);
+      if (!ready.ok) {
+        issues.push({
+          id: `avoid-placement-${zone.id}`,
+          level: "error",
+          message: `Exclusion zone “${zone.label}” placement is unavailable (${ready.diagnostic.code}): ${ready.diagnostic.message}`,
+          target: { kind: "avoid", id: zone.id },
+        });
+        continue;
+      }
+      const takeoffConflict = findTakeoffExclusionConflict(normalized, [zone]);
+      if (takeoffConflict) {
+        issues.push({
+          id: `avoid-takeoff-${zone.id}-${takeoffConflict.droneId}`,
+          level: "error",
+          message: `Take-off or climb for ${takeoffConflict.droneId} intersects Exclusion volume “${zone.label}”. Move Take-off or resize the zone.`,
+          target: { kind: "avoid", id: zone.id },
+        });
+      }
+      const clearanceM = exclusionClearanceM(zone);
+      let insideBlocked = false;
+      let queryFailed = false;
+      for (const wp of normalized.waypoints) {
+        if (!isAuthoredWaypoint(wp)) continue;
+        const pointResult = isPointBlockedByExclusion(wp, zone, normalized);
+        if (!pointResult.ok) {
+          issues.push({
+            id: `avoid-placement-${zone.id}`,
+            level: "error",
+            message: `Exclusion zone “${zone.label}” placement check failed (${pointResult.diagnostic.code}): ${pointResult.diagnostic.message}`,
+            target: { kind: "avoid", id: zone.id },
+          });
+          queryFailed = true;
+          break;
+        }
+        if (!pointResult.hit) continue;
+        issues.push({
+          id: `avoid-inside-${zone.id}-${wp.id}`,
+          level: "error",
+          message: `Waypoint ${wp.seq} is inside Exclusion volume “${zone.label}”${clearanceM > 0 ? ` or its ${clearanceM.toFixed(1)} m clearance` : ""}. Move it outside the volume. Authored route preserved.`,
+          target: { kind: "waypoint", id: wp.id },
+        });
+        insideBlocked = true;
+      }
+      if (queryFailed) continue;
+      if (!insideBlocked) {
+        let crossesVolume = false;
+        for (const waypoints of activeBlockWaypoints) {
+          for (const point of waypoints) {
+            const pointResult = isPointBlockedByExclusion(point, zone, normalized);
+            if (!pointResult.ok) {
+              issues.push({
+                id: `avoid-placement-${zone.id}`,
+                level: "error",
+                message: `Exclusion zone “${zone.label}” placement check failed (${pointResult.diagnostic.code}): ${pointResult.diagnostic.message}`,
+                target: { kind: "avoid", id: zone.id },
+              });
+              queryFailed = true;
+              break;
+            }
+            if (pointResult.hit) {
+              crossesVolume = true;
+              break;
+            }
+          }
+          if (queryFailed || crossesVolume) break;
+          for (let index = 1; index < waypoints.length; index += 1) {
+            const previous = waypoints[index - 1];
+            const point = waypoints[index];
+            if (!previous || !point) continue;
+            const segResult = isSegmentBlockedByExclusion(previous, point, zone, normalized);
+            if (!segResult.ok) {
+              issues.push({
+                id: `avoid-placement-${zone.id}`,
+                level: "error",
+                message: `Exclusion zone “${zone.label}” placement check failed (${segResult.diagnostic.code}): ${segResult.diagnostic.message}`,
+                target: { kind: "avoid", id: zone.id },
+              });
+              queryFailed = true;
+              break;
+            }
+            if (segResult.hit) {
+              crossesVolume = true;
+              break;
+            }
+          }
+          if (queryFailed || crossesVolume) break;
+        }
+        if (queryFailed) continue;
+        if (crossesVolume) {
+          issues.push({
+            id: `avoid-x-${zone.id}`,
+            level: "error",
+            message: `Route enters Exclusion volume “${zone.label}” or its ${clearanceM.toFixed(1)} m clearance. Move route or resize zone.`,
+            target: { kind: "avoid", id: zone.id },
+          });
+        }
+      }
+      continue;
+    }
+    const start = getMissionStart(normalized);
+    for (const drone of drones) {
+      const home = drone.home ?? normalized.spawn;
+      const departureBlocked = isSegmentBlockedByExclusion(
+        { ...home, z: Math.max(0, normalized.takeoffAltM) },
+        start,
+        zone,
+        normalized,
+      );
+      if (departureBlocked.ok && departureBlocked.hit)
+        issues.push({
+          id: `avoid-departure-${zone.id}-${drone.id}`,
+          level: "error",
+          message: `Take-off-to-start leg for ${drone.name} crosses Exclusion volume “${zone.label}”.`,
+          target: { kind: "avoid", id: zone.id },
+        });
+      if (normalized.returnHomeOnEnd) {
+        const end = getMissionEndForDrone(normalized, drone.id);
+        if (!end) continue;
+        const landing = getMissionDroneLandingPoint(normalized, drone.id) ?? home;
+        const returnBlocked = isSegmentBlockedByExclusion(end, { ...landing, z: 0 }, zone, normalized);
+        if (returnBlocked.ok && returnBlocked.hit)
+          issues.push({
+            id: `avoid-return-${zone.id}-${drone.id}`,
+            level: "error",
+            message: `Return Home leg for ${drone.name} crosses Exclusion volume “${zone.label}”.`,
+            target: { kind: "avoid", id: zone.id },
+          });
+      }
+    }
+    const takeoffConflict = findTakeoffExclusionConflict(normalized, [zone]);
+    if (takeoffConflict) {
+      issues.push({
+        id: `avoid-takeoff-${zone.id}-${takeoffConflict.droneId}`,
+        level: "error",
+        message: `Take-off or climb for ${takeoffConflict.droneId} intersects Exclusion volume “${zone.label}”. Move Take-off or resize the zone.`,
+        target: { kind: "avoid", id: zone.id },
+      });
     }
     const top = avoidTopM(zone);
     if (top <= 0) continue;
@@ -153,112 +233,6 @@ export function validateZoneRules(mission: StudioMission): ValidationIssue[] {
         target: { kind: "avoid", id: zone.id },
       });
   }
-  if (inclusions.length) {
-    const homeByDrone = new Map(drones.map((drone) => [drone.id, drone.home ?? normalized.spawn]));
-    const membershipsByDrone = new Map(
-      drones.map((drone) => {
-        const home = homeByDrone.get(drone.id) ?? normalized.spawn;
-        return [drone.id, inclusions.filter((zone) => pointOnOrInsideRing(home, zone.points))] as const;
-      }),
-    );
-    const pathsByDrone = new Map(
-      drones.map((drone) => {
-        const home = homeByDrone.get(drone.id) ?? normalized.spawn;
-        return [drone.id, [{ ...home, z: 0 }] as EnuVec[]] as const;
-      }),
-    );
-    blocks.forEach((block, index) => {
-      const assignedDroneId =
-        block.type === "route"
-          ? routes.find((route) => route.id === block.id)?.assignedDroneId
-          : normalized.areas.find((area) => area.id === block.id)?.assignedDroneId;
-      if (!assignedDroneId) return;
-      const path = pathsByDrone.get(assignedDroneId);
-      const routeWaypoints =
-        block.type === "route"
-          ? normalized.waypoints
-              .filter((waypoint) => !waypoint.generatedByArea && waypoint.routeId === block.id)
-              .sort((a, b) => a.seq - b.seq)
-          : (blockWaypoints[index] ?? []);
-      if (path) path.push(...routeWaypoints);
-    });
-    for (const drone of drones) {
-      const memberships = membershipsByDrone.get(drone.id) ?? [];
-      if (!memberships.length) continue;
-      const routePoints = pathsByDrone.get(drone.id) ?? [];
-      const hasAssignedValidArea = normalized.areas.some(
-        (area) => area.assignedDroneId === drone.id && isValidRing(area.points),
-      );
-      const hasFlight = routePoints.length > 1 || hasAssignedValidArea;
-      if (!hasFlight) continue;
-      const home = homeByDrone.get(drone.id) ?? normalized.spawn;
-      routePoints.splice(1, 0, { ...home, z: Math.max(0, normalized.takeoffAltM) });
-      const landing = normalized.returnHomeOnEnd ? getMissionDroneLandingPoint(normalized, drone.id) : null;
-      if (landing) routePoints.push({ ...landing, z: 0 });
-      for (const zone of memberships) {
-        const invalid =
-          routePoints.some((point) => !pointInInclusionVolume(point, [zone])) ||
-          routePoints.slice(1).some((point, index) => {
-            const previous = routePoints[index];
-            return !previous || !segmentInInclusionVolume(previous, point, zone);
-          });
-        if (!invalid) continue;
-        issues.push({
-          id: `inclusion-flight-boundary-${drone.id}-${zone.id}`,
-          level: "error",
-          message: `${drone.name} must keep its route and return landing inside Inclusion box “${zone.label}” and below its height limit.`,
-          target: { kind: "avoid", id: zone.id },
-        });
-      }
-    }
-    for (const area of normalized.areas) {
-      const assignedDroneId = area.assignedDroneId;
-      if (!assignedDroneId) continue;
-      const drone = drones.find((entry) => entry.id === assignedDroneId);
-      if (!drone) continue;
-      const memberships = membershipsByDrone.get(drone.id) ?? [];
-      if (!memberships.length) continue;
-      const altitudeM = getAreaFlightAltitudeM(area, normalized.takeoffAltM, normalized.worldType ?? "3D");
-      const points = area.points.map((point) => ({ ...point, z: altitudeM }));
-      for (const zone of memberships) {
-        if (
-          points.some((point) => !pointInInclusionVolume(point, [zone])) ||
-          [...ringEdges(points)].some(({ current, next }) => !segmentInInclusionVolume(current, next, zone))
-        )
-          issues.push({
-            id: `inclusion-area-boundary-${drone.id}-${area.id}-${zone.id}`,
-            level: "error",
-            message: `${drone.name} must keep scan area “${area.label}” inside Inclusion box “${zone.label}” and below its height limit.`,
-            target: { kind: "avoid", id: zone.id },
-          });
-      }
-    }
-  }
-  const activeDroneIds = new Set<string>();
-  for (const block of blocks) {
-    const assignedDroneId =
-      block.type === "route"
-        ? routes.find((route) => route.id === block.id)?.assignedDroneId
-        : normalized.areas.find((area) => area.id === block.id)?.assignedDroneId;
-    if (assignedDroneId) activeDroneIds.add(assignedDroneId);
-  }
-  if (normalized.returnHomeOnEnd) {
-    for (const droneId of activeDroneIds) {
-      const drone = drones.find((entry) => entry.id === droneId);
-      if (getMissionDroneLandingPoint(normalized, droneId)) continue;
-      const home = drone?.home ?? normalized.spawn;
-      const memberships = inclusions.filter((zone) => pointOnOrInsideRing(home, zone.points));
-      if (!noLandings.length && !memberships.length) continue;
-      const relevantZones = [...memberships, ...noLandings];
-      const zone = relevantZones[0];
-      const zoneNames = relevantZones.map((entry) => `“${entry.label}”`).join(", ");
-      issues.push({
-        id: `no-safe-return-landing-${droneId}`,
-        level: "error",
-        message: `${drone?.name ?? "Drone"} has no safe Return Home landing point that satisfies zone constraints ${zoneNames}.`,
-        target: zone ? { kind: "avoid", id: zone.id } : undefined,
-      });
-    }
-  }
+  issues.push(...validateInclusionAndNoLandingZones(normalized));
   return issues;
 }

@@ -23,7 +23,7 @@ import type { PendingMissionPoint } from "./use-drawing-session";
 import { useStudioWorldOptions } from "./use-studio-world-options";
 import type { LibraryEntry, LibrarySection } from "@/features/library/library-types";
 import { findMissionRecord, loadProjects, seedTemplates } from "@/features/library/database/store";
-import { loadDroneProfiles, type WorkspaceDroneProfile } from "@/features/library/database/drone-store";
+import { DRONE_DB_KEY, loadDroneProfiles, type WorkspaceDroneProfile } from "@/features/library/database/drone-store";
 import { getSharedProject, getWorkspace } from "@/features/library/workspace/workspace-data.ts";
 import { missionStudioRoutePath, parseMissionStudioRoute, type MissionStudioRoute } from "@/features/library/router";
 import { parseMissionViewSearch } from "./mission-view-url";
@@ -94,6 +94,19 @@ export function useStudioRouting({
   const [libraryEntry, setLibraryEntry] = useState<LibraryEntry | null>(null);
   const [shouldInitializeWorldHome, setShouldInitializeWorldHome] = useState(false);
   const [workspaceDroneProfiles, setWorkspaceDroneProfiles] = useState<WorkspaceDroneProfile[]>(loadDroneProfiles);
+
+  useEffect(() => {
+    const refreshProfiles = () => setWorkspaceDroneProfiles(loadDroneProfiles());
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === DRONE_DB_KEY) refreshProfiles();
+    };
+    window.addEventListener("ms-drone-profiles-updated", refreshProfiles);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener("ms-drone-profiles-updated", refreshProfiles);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
   const section: "studio" | "library" = route.kind === "mission" ? "studio" : "library";
   const libNav = libraryRouteState(route);
 
@@ -289,7 +302,10 @@ export function useStudioRouting({
     ...availableDrones.map((profile) => ({
       value: profile.id,
       label: profile.name,
-      thumbnailDataUrl: profile.appearanceGlbThumbnailDataUrl ?? profile.thumbnailDataUrl,
+      thumbnailDataUrl:
+        profile.appearanceMode === "generated-8-bit"
+          ? profile.thumbnailDataUrl
+          : (profile.appearanceGlbThumbnailDataUrl ?? profile.thumbnailDataUrl),
       geometry: profile.geometry,
       sensors: profile.onboarding?.sensors ?? [],
       archetype: profile.profileCode,

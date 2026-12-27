@@ -1,3 +1,4 @@
+import type { ExclusionPlacementRecord } from "./exclusion-placement-record";
 import type {
   EnuPoint,
   GeoOrigin,
@@ -72,6 +73,7 @@ export interface CodeDrone {
 }
 
 export interface CodeAvoid {
+  placement?: ExclusionPlacementRecord;
   id?: string;
   label?: string;
   points?: EnuPoint[];

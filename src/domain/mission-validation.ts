@@ -1,3 +1,4 @@
+import { validPlacementZoneArray } from "./exclusion-placement-record";
 import { stopTurnDuration } from "./mission-action-time";
 import {
   canonicalizeReconSettings,
@@ -17,7 +18,6 @@ import { actionCount, isValidGeoOrigin } from "./geo-math";
 import { generateAreaScan, isValidRing } from "./area-scan";
 import { validateZoneRules } from "./mission-zone-validation";
 import { validateMissionDroneAssignments } from "./mission-drone-validation";
-
 export function validateMission(mission: StudioMission): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const normalized = normalizeMissionRoutes(mission);
@@ -290,8 +290,8 @@ function isSnapshotMission(value: unknown): value is StudioMission {
     return false;
   if (value.aiWorkflows !== undefined && (!Array.isArray(value.aiWorkflows) || !value.aiWorkflows.every(isAIWorkflow)))
     return false;
-  if (value.areas !== undefined && (!Array.isArray(value.areas) || !value.areas.every(isZone))) return false;
-  if (value.avoids !== undefined && (!Array.isArray(value.avoids) || !value.avoids.every(isZone))) return false;
+  if (value.areas !== undefined && !validPlacementZoneArray(value.areas, "area", isZone)) return false;
+  if (value.avoids !== undefined && !validPlacementZoneArray(value.avoids, "avoid", isZone)) return false;
   if (value.mapSceneLayer !== undefined && !isMissionMapSceneLayer(value.mapSceneLayer)) return false;
   return true;
 }

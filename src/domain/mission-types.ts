@@ -220,8 +220,8 @@ export function getAreaFlightAltitudeM(
   }
   return Math.max(baseAltitudeM, takeoffAltitudeM);
 }
-
 export interface AvoidZone extends PolyZone {
+  placement?: import("./exclusion-placement-record").ExclusionPlacementRecord;
   /** Missing legacy value means exclusion. */
   zoneKind?: MissionZoneKind;
   heightM?: number;

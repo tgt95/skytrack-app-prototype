@@ -6,6 +6,13 @@ import { canManageDroneProfile } from "./use-drone-profile-access";
 
 type DroneEditorRoute = { mode: "create" } | { mode: "edit"; droneId: string };
 
+export function isDroneEditorForProfile(
+  editor: LibraryResourceEditor<WorkspaceDroneProfile>,
+  profile: WorkspaceDroneProfile,
+) {
+  return editor?.mode === "edit" && editor.profile.id === profile.id && editor.profile.workspaceId === profile.workspaceId;
+}
+
 export function useDroneProfileRoute({
   route,
   editor,
@@ -33,7 +40,7 @@ export function useDroneProfileRoute({
       return;
     }
     if (route.mode === "create") {
-      if (editor?.mode !== "create") {
+      if (editor?.mode !== "create" || editor.profile.workspaceId !== workspaceId) {
         setEditor({
           mode: "create",
           profile: newDroneProfile(createId(), workspaceId),
@@ -54,7 +61,7 @@ export function useDroneProfileRoute({
       onNavigate();
       return;
     }
-    if (editor?.mode !== "edit" || editor.profile.id !== profile.id) {
+    if (!isDroneEditorForProfile(editor, profile)) {
       setEditor({ mode: "edit", profile });
     }
   }, [createId, currentUserName, editor, onAnnounce, onNavigate, profiles, route, setEditor, workspaceId]);

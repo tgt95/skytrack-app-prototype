@@ -1,8 +1,9 @@
 import type { ComponentProps } from "react";
-import { CheckCircleIcon } from "@phosphor-icons/react";
+import { CheckCircleIcon, WarningCircleIcon, WarningIcon } from "@phosphor-icons/react";
 import {
   ToastClose,
   ToastContent,
+  ToastDescription,
   ToastPortal,
   ToastProvider,
   ToastRoot,
@@ -11,7 +12,9 @@ import {
   useToastManager,
 } from "skytrack-ui/toast";
 
-type ToastHostProps = Pick<ComponentProps<typeof ToastProvider>, "toastManager">;
+type ToastHostProps = Pick<ComponentProps<typeof ToastProvider>, "toastManager"> & {
+  viewportClassName?: string;
+};
 
 function ToastList() {
   const { toasts } = useToastManager();
@@ -20,9 +23,14 @@ function ToastList() {
       <ToastContent>
         {toast.type === "success" ? (
           <CheckCircleIcon className="size-5 shrink-0 text-success" aria-hidden="true" weight="fill" />
+        ) : toast.type === "error" ? (
+          <WarningCircleIcon className="size-5 shrink-0 text-destructive" aria-hidden="true" weight="fill" />
+        ) : toast.type === "warning" ? (
+          <WarningIcon className="size-5 shrink-0 text-warning" aria-hidden="true" weight="fill" />
         ) : null}
         <div className="min-w-0 flex-1">
           <ToastTitle />
+          {toast.description ? <ToastDescription /> : null}
         </div>
         <ToastClose size="icon" variant="ghost" aria-label="Dismiss toast" />
       </ToastContent>
@@ -30,11 +38,14 @@ function ToastList() {
   ));
 }
 
-export function ToastHost({ toastManager }: ToastHostProps) {
+export function ToastHost({
+  toastManager,
+  viewportClassName = "fixed bottom-4 left-4 right-auto mx-0 flex max-w-sm flex-col-reverse",
+}: ToastHostProps) {
   return (
     <ToastProvider toastManager={toastManager}>
       <ToastPortal>
-        <ToastViewport className="fixed bottom-4 left-4 right-auto mx-0 flex max-w-sm flex-col-reverse">
+        <ToastViewport className={viewportClassName}>
           <ToastList />
         </ToastViewport>
       </ToastPortal>

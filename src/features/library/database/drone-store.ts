@@ -122,6 +122,10 @@ function isProfile(value: unknown): value is WorkspaceDroneProfile {
     typeof profile.name === "string" &&
     (profile.appearanceMode === undefined ||
       (DRONE_APPEARANCE_MODES as readonly string[]).includes(profile.appearanceMode)) &&
+    (profile.appearanceGlbAssetId === undefined || typeof profile.appearanceGlbAssetId === "string") &&
+    (profile.appearanceGlbRotationDegrees === undefined ||
+      (typeof profile.appearanceGlbRotationDegrees === "number" &&
+        Number.isFinite(profile.appearanceGlbRotationDegrees))) &&
     isOptionalDroneThumbnail(profile.appearanceGlbThumbnailDataUrl) &&
     (profile.appearanceGlbFileName === undefined || typeof profile.appearanceGlbFileName === "string") &&
     (profile.manufacturer === undefined || typeof profile.manufacturer === "string") &&
@@ -274,11 +278,24 @@ function mergeSeedDroneSeeds(profiles: WorkspaceDroneProfile[]): WorkspaceDroneP
         (candidate.id === profile.id || candidate.name.toLocaleLowerCase() === profile.name.toLocaleLowerCase()),
     );
     if (!seed) return profile;
+    const shouldBackfillBundledAppearance =
+      profile.appearanceMode === undefined &&
+      !profile.appearanceGlbAssetId &&
+      seed.appearanceMode === "imported-glb" &&
+      Boolean(seed.appearanceGlbAssetId);
     return {
       ...profile,
       ...(seed.ownerName && !profile.ownerName ? { ownerName: seed.ownerName } : {}),
       ...(seed.ownerAvatar && !profile.ownerAvatar ? { ownerAvatar: seed.ownerAvatar } : {}),
       ...(seed.thumbnailDataUrl && !profile.thumbnailDataUrl ? { thumbnailDataUrl: seed.thumbnailDataUrl } : {}),
+      ...(shouldBackfillBundledAppearance
+        ? {
+            appearanceMode: seed.appearanceMode,
+            appearanceGlbAssetId: seed.appearanceGlbAssetId,
+            appearanceGlbFileName: seed.appearanceGlbFileName,
+            appearanceGlbRotationDegrees: seed.appearanceGlbRotationDegrees,
+          }
+        : {}),
       ...(seed.cameraProfiles?.length &&
       (normalizeCameraProfiles(profile.cameraProfiles).length === 0 ||
         normalizeCameraProfiles(profile.cameraProfiles).every((item) =>
@@ -338,6 +355,13 @@ export function saveDroneProfiles(profiles: WorkspaceDroneProfile[]): boolean {
   try {
     const shape: DroneDatabaseShape = { version: DRONE_DB_VERSION, profiles };
     localStorage.setItem(DRONE_DB_KEY, JSON.stringify(shape));
+    if (
+      typeof window !== "undefined" &&
+      typeof window.dispatchEvent === "function" &&
+      typeof CustomEvent === "function"
+    ) {
+      window.dispatchEvent(new CustomEvent("ms-drone-profiles-updated"));
+    }
     return true;
   } catch {
     return false;

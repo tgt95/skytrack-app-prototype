@@ -11,7 +11,7 @@ import {
   type DroneSensorProfile,
 } from "@/domain/drone-onboarding";
 import { SelectField, TextField } from "./drone-profile-fields";
-import { DroneAppearanceFields } from "./drone-appearance-fields";
+import { DEFAULT_GLB_ROTATION_DEGREES, DroneAppearanceFields } from "./drone-appearance-fields";
 import type { DroneAppearanceMode } from "@/features/library/database/drone-store";
 
 function DataNumberField({
@@ -137,10 +137,11 @@ export function DroneOnboardingFields({
   appearanceGlbThumbnailDataUrl,
   appearanceGlbFileName,
   appearanceGlbSourceBytes,
-  appearanceGlbRotationDegrees = 90,
+  appearanceGlbRotationDegrees = DEFAULT_GLB_ROTATION_DEGREES,
   onAppearanceModeChange,
   onAppearanceGlbImport,
   onAppearanceGlbRotationChange,
+  onAppearanceGlbThumbnailChange,
 }: {
   section: "sensors" | "calibration" | "appearance";
   data: DroneOnboardingData;
@@ -162,6 +163,7 @@ export function DroneOnboardingFields({
     rotationDegrees: number,
   ) => void;
   onAppearanceGlbRotationChange?: (rotationDegrees: number) => void;
+  onAppearanceGlbThumbnailChange?: (thumbnailDataUrl: string, rotationDegrees: number) => void;
 }) {
   const patchCalibration = (patch: Partial<DroneOnboardingData["calibration"]>) =>
     onPatch({ calibration: { ...data.calibration, ...patch } });
@@ -301,6 +303,9 @@ export function DroneOnboardingFields({
                 onAppearanceGlbImport?.(thumbnailDataUrl, fileName, sourceBytes, rotationDegrees)
               }
               onRotationChange={(rotationDegrees) => onAppearanceGlbRotationChange?.(rotationDegrees)}
+              onThumbnailChange={(thumbnailDataUrl, rotationDegrees) =>
+                onAppearanceGlbThumbnailChange?.(thumbnailDataUrl, rotationDegrees)
+              }
             />
           </CardContent>
         </Card>

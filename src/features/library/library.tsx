@@ -557,7 +557,7 @@ export default function StudioLibrary({
               onAnnounce={onAnnounce}
               onCreateDrone={() => onNavigate("drones", null, { mode: "create" })}
               onEditDrone={(drone) => onNavigate("drones", null, { mode: "edit", droneId: drone.id })}
-              onDeleteDrone={setDeleteDroneId}
+              onDeleteDrone={(drone) => setDeleteDroneId({ id: drone.id, workspaceId: drone.workspaceId })}
               onImportAIModel={() => setImportModelOpen(true)}
               onDeleteAIModel={setDeleteModelId}
               onSaveAIModel={saveAIModelDetails}

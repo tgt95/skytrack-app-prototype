@@ -23,6 +23,7 @@
     "cesium": "^1.119.0",
     "geotiff": "^3.0.5",
     "geotiff-geokeys-to-proj4": "^2026.11.15",
+    "manifold-3d": "4.0.0",
     "proj4": "^2.23.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",

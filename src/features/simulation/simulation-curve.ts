@@ -1,4 +1,7 @@
-import type { EnuVec, StudioMission } from "@/domain/mission-model";
+import { zoneKindOf, type EnuVec, type StudioMission } from "@/domain/mission-model";
+import { missionPointToSurfaceEnu } from "@/domain/exclusion-coordinate-frame";
+import { placedExclusionReady } from "@/domain/exclusion-placement-record";
+import { validateExclusionSolidMesh } from "@/domain/exclusion-solid-query";
 import { planTransferLeg } from "@/domain/transfer-planner";
 import type { SimLeg, SimEventItem } from "./simulation-types";
 
@@ -35,6 +38,64 @@ export function curveSample(leg: SimLeg, fraction: number): { pos: EnuVec; yawDe
   const before = curvePoint(leg, Math.max(0, u - 0.00001)),
     after = curvePoint(leg, Math.min(1, u + 0.00001));
   return { pos: curvePoint(leg, u), yawDeg: (Math.atan2(after.x - before.x, after.y - before.y) * 180) / Math.PI };
+}
+function curveMayTouchExclusion(leg: SimLeg, mission: StudioMission): boolean {
+  const a = point(leg),
+    b = point(leg, true),
+    curve = leg.curve;
+  const controls = curve
+    ? [
+        a,
+        b,
+        { x: a.x + curve.start.x / 3, y: a.y + curve.start.y / 3, z: a.z + curve.start.z / 3 },
+        { x: b.x - curve.end.x / 3, y: b.y - curve.end.y / 3, z: b.z - curve.end.z / 3 },
+      ]
+    : [a, b];
+  const legacyMargin = Math.max(0, ...mission.avoids.map((zone) => zone.clearanceM ?? 0));
+  const legacyMinX = Math.min(...controls.map((p) => p.x)) - legacyMargin,
+    legacyMaxX = Math.max(...controls.map((p) => p.x)) + legacyMargin;
+  const legacyMinY = Math.min(...controls.map((p) => p.y)) - legacyMargin,
+    legacyMaxY = Math.max(...controls.map((p) => p.y)) + legacyMargin;
+  const surfacePoints: EnuVec[] = [];
+  if (mission.avoids.some((zone) => zoneKindOf(zone) === "exclusion" && zone.placement)) {
+    try {
+      for (let i = 0; i <= 128; i++) {
+        const converted = missionPointToSurfaceEnu(mission, curvePoint(leg, i / 128));
+        if (![converted.x, converted.y, converted.z].every(Number.isFinite)) return true;
+        surfacePoints.push(converted);
+      }
+    } catch {
+      return true;
+    }
+  }
+  return mission.avoids.some((zone) => {
+    if (zoneKindOf(zone) !== "exclusion") return false;
+    if (zone.placement) {
+      const ready = placedExclusionReady(zone);
+      if (!ready.ok || !ready.placement.resolved) return true;
+      const validation = validateExclusionSolidMesh(ready.placement.resolved.mesh);
+      if (!validation.ok) return true;
+      if (!surfacePoints.length) return true;
+      const margin = Math.max(0, zone.clearanceM ?? 0);
+      const minX = Math.min(...surfacePoints.map((p) => p.x)) - margin;
+      const maxX = Math.max(...surfacePoints.map((p) => p.x)) + margin;
+      const minY = Math.min(...surfacePoints.map((p) => p.y)) - margin;
+      const maxY = Math.max(...surfacePoints.map((p) => p.y)) + margin;
+      const { min, max } = validation;
+      return minX <= max.x && maxX >= min.x && minY <= max.y && maxY >= min.y;
+    }
+    if (
+      !Array.isArray(zone.points) ||
+      zone.points.length < 3 ||
+      zone.points.some((p) => !Number.isFinite(p.x) || !Number.isFinite(p.y))
+    )
+      return zone.placement !== undefined;
+    const zMinX = Math.min(...zone.points.map((p) => p.x)),
+      zMaxX = Math.max(...zone.points.map((p) => p.x));
+    const zMinY = Math.min(...zone.points.map((p) => p.y)),
+      zMaxY = Math.max(...zone.points.map((p) => p.y));
+    return legacyMinX <= zMaxX && legacyMaxX >= zMinX && legacyMinY <= zMaxY && legacyMaxY >= zMinY;
+  });
 }
 
 /** Curve only authored flight chains; retain transfer and avoidance paths verbatim.
@@ -92,11 +153,12 @@ export function smoothAndRetime(legs: SimLeg[], events: SimEventItem[], mission:
     for (let i = 0; i < legs.length; i++) {
       const l = legs[i];
       if (!l?.curve) continue;
+      if (!curveMayTouchExclusion(l, mission)) continue;
       let prev = point(l),
         safe = true;
       for (let j = 1; j <= 128; j++) {
         const p = curvePoint(l, j / 128);
-        const result = planTransferLeg(prev, p, mission.avoids);
+        const result = planTransferLeg(prev, p, mission.avoids, mission);
         if (result.hasDetour || result.blockedByAvoidId) {
           safe = false;
           break;

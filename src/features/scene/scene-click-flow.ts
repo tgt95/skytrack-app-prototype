@@ -11,12 +11,14 @@ import type { Cartesian2, Viewer } from "cesium";
 import {
   isValidRing,
   missionOrigin,
+  geodeticToSurfaceEnu,
   type SceneSelection,
   type SceneTool,
   type StudioMission,
 } from "@/domain/mission-model";
 import {
   avoidHandleId,
+  avoidBaseHandleId,
   isWaypointGroundGuideEntity,
   lngLatToEnu,
   pendingInsertIndex,
@@ -28,7 +30,7 @@ import {
 } from "./mission-scene-helpers";
 import type { SceneDragPressRecord, ScenePickCallbacks } from "./scene-edit-gestures";
 import type { PendingClickArmState, PendingDownState, WaypointDownState } from "./scene-point-drag";
-import type { SurfacePick } from "./scene-surface-pick";
+import { getExclusionPickRay, type SurfacePick } from "./scene-surface-pick";
 
 type CesiumNS = typeof import("cesium");
 type MutableRef<T> = { current: T };
@@ -87,6 +89,7 @@ export function createClickFlow(deps: ClickFlowDeps): (movement: { position: Car
 
   return (movement) => {
     if (viewer.isDestroyed()) return;
+    if (viewer.canvas?.dataset?.msTargetMove === "1") return;
     if (dragState.dragged) {
       dragState.dragged = false;
       return;
@@ -112,16 +115,18 @@ export function createClickFlow(deps: ClickFlowDeps): (movement: { position: Car
       return;
     }
     const screenPosition = canvasPosition(movement.position);
-    const picked = viewer.scene.drillPick(screenPosition, 12) ?? [];
+    const picked = viewer.scene.drillPick(screenPosition, 16) ?? [];
+    const isSelectTool = toolRef.current === "select" || toolRef.current === undefined;
     for (const candidate of picked) {
-      const raw = candidate?.id?.id;
+      const pickedId = candidate?.id;
+      const raw = typeof pickedId === "string" ? pickedId : pickedId?.id;
       if (raw === "ms-pending-check") {
         pendingClickArmRef.current = null;
         if (!simActiveRef.current) pickRef.current.onClosePending();
         return;
       }
-      const avoidHandle = avoidHandleId(raw);
-      if (avoidHandle) {
+      const avoidHandle = avoidHandleId(raw) ?? avoidBaseHandleId(raw);
+      if (isSelectTool && avoidHandle) {
         pendingClickArmRef.current = null;
         pickRef.current.onPickZone("avoid", avoidHandle);
         return;
@@ -134,7 +139,10 @@ export function createClickFlow(deps: ClickFlowDeps): (movement: { position: Car
         const first = pts[pInsIdx - 1];
         const second = pts[pInsIdx];
         if (first && second) {
-          const defAlt = Math.max(drawAltRef.current, missionRef.current.takeoffAltM, 0.5);
+          const defAlt =
+            toolRef.current === "route"
+              ? Math.max(drawAltRef.current, missionRef.current.takeoffAltM, 0.5)
+              : drawAltRef.current;
           const fz = typeof first.z === "number" ? first.z : defAlt;
           const sz = typeof second.z === "number" ? second.z : defAlt;
           // Pending insert midpoint rounds XY to 0.1 m, Z to 0.01 m.
@@ -147,7 +155,11 @@ export function createClickFlow(deps: ClickFlowDeps): (movement: { position: Car
         }
         return;
       }
-      const pPtIdx = pendingPointIndex(raw);
+      const pPtIdx =
+        pendingPointIndex(raw) ??
+        (raw === "ms-pending-remove" && pendingPointsRef.current.length > 0
+          ? pendingPointsRef.current.length - 1
+          : null);
       if (pPtIdx !== null) {
         if (
           pPtIdx === 0 &&
@@ -162,19 +174,30 @@ export function createClickFlow(deps: ClickFlowDeps): (movement: { position: Car
         }
         const down = pendingDownRef.current;
         pendingDownRef.current = null;
-        if (toolRef.current === "route" && !simActiveRef.current) {
-          const arm = pendingClickArmRef.current;
+        if (!simActiveRef.current) {
           const rect = viewer.canvas.getBoundingClientRect();
           const travel =
             down && down.index === pPtIdx
               ? Math.hypot(rect.left + movement.position.x - down.x, rect.top + movement.position.y - down.y)
-              : Number.POSITIVE_INFINITY;
-          if (arm?.index === pPtIdx && arm.toolRev === toolRevRef.current && down?.tool === "route" && travel <= 4) {
-            pendingClickArmRef.current = null;
-            pickRef.current.onRemovePendingPoint?.(pPtIdx);
+              : 0;
+          if (pPtIdx === pendingPointsRef.current.length - 1) {
+            if (travel <= 4) {
+              pendingClickArmRef.current = null;
+              pickRef.current.onRemovePendingPoint?.(pPtIdx);
+            }
             return;
           }
-          pendingClickArmRef.current = { index: pPtIdx, toolRev: toolRevRef.current };
+          if (toolRef.current === "route") {
+            const arm = pendingClickArmRef.current;
+            if (arm?.index === pPtIdx && arm.toolRev === toolRevRef.current && down?.tool === "route" && travel <= 4) {
+              pendingClickArmRef.current = null;
+              pickRef.current.onRemovePendingPoint?.(pPtIdx);
+              return;
+            }
+            pendingClickArmRef.current = { index: pPtIdx, toolRev: toolRevRef.current };
+          } else {
+            pendingClickArmRef.current = null;
+          }
         } else {
           pendingClickArmRef.current = null;
         }
@@ -185,7 +208,7 @@ export function createClickFlow(deps: ClickFlowDeps): (movement: { position: Car
       // Design only; authored points only — the parent revalidates
       // before committing.
       const insertIndex = routeInsertIndex(raw);
-      if (insertIndex !== null) {
+      if (isSelectTool && insertIndex !== null) {
         pendingClickArmRef.current = null;
         if (simActiveRef.current) return;
         const first = missionRef.current.waypoints[insertIndex - 1];
@@ -214,7 +237,7 @@ export function createClickFlow(deps: ClickFlowDeps): (movement: { position: Car
         waypointId(raw) ??
         (isWaypointGroundGuideEntity(raw) ? hoveredWaypointRef.current : null) ??
         photoWaypointId(raw);
-      if (wp) {
+      if (isSelectTool && wp) {
         pendingClickArmRef.current = null;
         // (T-016) click-again delete: a second click on a still-
         // selected authored waypoint deletes it only when no tool or
@@ -267,7 +290,7 @@ export function createClickFlow(deps: ClickFlowDeps): (movement: { position: Car
         return;
       }
       const zone = zoneId(raw);
-      if (zone) {
+      if (isSelectTool && zone) {
         pendingClickArmRef.current = null;
         pickRef.current.onPickZone(zone.kind, zone.id);
         return;
@@ -278,6 +301,50 @@ export function createClickFlow(deps: ClickFlowDeps): (movement: { position: Car
     const currentTool = toolRef.current;
     if (currentTool === "select" || currentTool === undefined) {
       pickRef.current.onClearSelection();
+      return;
+    }
+    if (
+      (currentTool === "avoid" || currentTool === "inclusion") &&
+      (pendingShapeRef.current === "polygon" || pendingPointsRef.current.length === 0) &&
+      missionRef.current.worldType === "3D" &&
+      missionRef.current.world !== "Blank space"
+    ) {
+      if (pickRef.current.onPickExclusionOffsetPoint) {
+        const cartesian = surface.pickAtDrawingAltitude(canvasPosition(movement.position), currentTool);
+        if (!cartesian) return;
+        const carto = Cesium.Cartographic.fromCartesian(cartesian);
+        const origin = missionOrigin(missionRef.current);
+        const point = geodeticToSurfaceEnu(
+          (carto.longitude * 180) / Math.PI,
+          (carto.latitude * 180) / Math.PI,
+          Number.isFinite(carto.height) ? carto.height : drawAltRef.current,
+          origin,
+        );
+        if ([point.x, point.y, point.z].every(Number.isFinite)) pickRef.current.onPickExclusionOffsetPoint(point);
+        return;
+      }
+      if (pickRef.current.onPickExclusionSurface) {
+        const surfaceRay = getExclusionPickRay(
+          Cesium,
+          missionOrigin(missionRef.current),
+          viewer.camera.getPickRay(canvasPosition(movement.position)),
+        );
+        if (surfaceRay) pickRef.current.onPickExclusionSurface(surfaceRay);
+      }
+      return;
+    }
+    if (
+      currentTool === "noLanding" &&
+      missionRef.current.worldType === "3D" &&
+      missionRef.current.world !== "Blank space" &&
+      pickRef.current.onPickExclusionSurface
+    ) {
+      const ray = getExclusionPickRay(
+        Cesium,
+        missionOrigin(missionRef.current),
+        viewer.camera.getPickRay(canvasPosition(movement.position)),
+      );
+      if (ray) pickRef.current.onPickExclusionSurface(ray);
       return;
     }
     const cartesian = surface.pickAtDrawingAltitude(canvasPosition(movement.position), currentTool);

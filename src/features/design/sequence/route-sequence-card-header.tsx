@@ -38,6 +38,8 @@ export interface RouteSequenceCardHeaderProps {
   collapsed: boolean;
   onToggleCollapsed: () => void;
   onDeleteRoute: (routeId: string) => void;
+  onEditRoute: () => void;
+  onMoveRoute?: () => void;
   onInsertActionAt: (wpId: string, actionIndex: number, kind: CameraActionKind) => void;
 }
 
@@ -53,6 +55,8 @@ export function RouteSequenceCardHeader({
   collapsed,
   onToggleCollapsed,
   onDeleteRoute,
+  onEditRoute,
+  onMoveRoute,
   onInsertActionAt,
 }: RouteSequenceCardHeaderProps) {
   const unitSystem = useMeasurementSystem();
@@ -133,6 +137,8 @@ export function RouteSequenceCardHeader({
                   <MenuItem disabled>Add action</MenuItem>
                 )}
                 <MenuSeparator />
+                <MenuItem onClick={onEditRoute}>Edit route</MenuItem>
+                {onMoveRoute ? <MenuItem onClick={onMoveRoute}>Move route</MenuItem> : null}
                 <MenuItem onClick={() => onDeleteRoute(route.id)}>Delete route</MenuItem>
               </MenuPopup>
             </MenuPositioner>

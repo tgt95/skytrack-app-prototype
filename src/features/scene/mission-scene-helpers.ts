@@ -125,17 +125,22 @@ export function photoWaypointId(raw: unknown): string | null {
 
 export function zoneId(raw: unknown): { kind: "area" | "avoid"; id: string } | null {
   if (typeof raw !== "string") return null;
-  const avoidCap = /^ms-avoid-cap-(.+)$/.exec(raw);
-  if (avoidCap?.[1]) return { kind: "avoid", id: avoidCap[1] };
-  const m = /^ms-(area|avoid)-(.+)$/.exec(raw);
-  const [, kind, id] = m ?? [];
-  if (!id || (kind !== "area" && kind !== "avoid")) return null;
-  return { kind, id };
+  if (/^ms-avoid-(?:height|base)-/.test(raw) || /^ms-area-(?:len|ground-guide)-/.test(raw)) return null;
+  const avoid = /^ms-avoid-(?:cap-|top-outline-|outline-|z-)?(.+)$/.exec(raw);
+  if (avoid?.[1]) return { kind: "avoid", id: avoid[1] };
+  const area = /^ms-area-(?:outline-|scan-)?(.+)$/.exec(raw);
+  return area?.[1] ? { kind: "area", id: area[1] } : null;
 }
 
 export function avoidHandleId(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const m = /^ms-avoid-height-(.+)$/.exec(raw);
+  return m?.[1] ?? null;
+}
+
+export function avoidBaseHandleId(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const m = /^ms-avoid-base-(.+)$/.exec(raw);
   return m?.[1] ?? null;
 }
 
@@ -164,6 +169,12 @@ const plusMarkerCache = new Map<string, string>();
 export function plusMarkerImage(primaryCss: string): string {
   const hit = plusMarkerCache.get(primaryCss);
   if (hit) return hit;
+  if (typeof document === "undefined") {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="#fff" stroke="${primaryCss}" stroke-width="4"/><path d="M14 22h16M22 14v16" fill="none" stroke="${primaryCss}" stroke-width="5" stroke-linecap="round"/></svg>`;
+    const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    plusMarkerCache.set(primaryCss, url);
+    return url;
+  }
   const s = 44;
   const canvas = document.createElement("canvas");
   canvas.width = s;
@@ -190,6 +201,16 @@ export function plusMarkerImage(primaryCss: string): string {
   }
   const url = canvas.toDataURL();
   plusMarkerCache.set(primaryCss, url);
+  return url;
+}
+
+const minusMarkerCache = new Map<string, string>();
+export function minusMarkerImage(accentCss: string): string {
+  const hit = minusMarkerCache.get(accentCss);
+  if (hit) return hit;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="#fff" stroke="${accentCss}" stroke-width="4"/><path d="M14 22h16" fill="none" stroke="${accentCss}" stroke-width="5" stroke-linecap="round"/></svg>`;
+  const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  minusMarkerCache.set(accentCss, url);
   return url;
 }
 

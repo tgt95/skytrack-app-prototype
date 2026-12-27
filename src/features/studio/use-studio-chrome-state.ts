@@ -27,8 +27,13 @@ export function useStudioChromeState(
   }, []);
 
   const [selection, setSelection] = useState<SceneSelection | null>(null);
-  const [announce, setAnnounce] = useState("Mission Studio ready. New empty mission.");
-  const say = useCallback((text: string) => setAnnounce(text), []);
+  const [announce, setAnnounceState] = useState("Mission Studio ready. New empty mission.");
+  const [announceSeq, setAnnounceSeq] = useState(0);
+  const setAnnounce = useCallback((next: string) => {
+    setAnnounceState(next);
+    setAnnounceSeq((prev) => prev + 1);
+  }, []);
+  const say = setAnnounce;
   const [detailEditActive, setDetailEditActive] = useState(false);
   useEffect(() => {
     const restoreMissionView = () => {
@@ -56,6 +61,7 @@ export function useStudioChromeState(
     selection,
     setSelection,
     announce,
+    announceSeq,
     setAnnounce,
     say,
     detailEditActive,

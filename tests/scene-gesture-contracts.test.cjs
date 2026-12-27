@@ -11,15 +11,189 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const Module = require("node:module");
 const { emptyMission, missionOrigin } = require("../src/domain/mission-model.ts");
-const { enuToLngLat } = require("../src/features/scene/mission-scene-helpers.ts");
+const { enuToLngLat, zoneId } = require("../src/features/scene/mission-scene-helpers.ts");
 const { createEditGestures } = require("../src/features/scene/scene-edit-gestures.ts");
 const { installCameraGestures } = require("../src/features/scene/scene-camera-gestures.ts");
+const { createClickFlow } = require("../src/features/scene/scene-click-flow.ts");
+const { createHoverFlow } = require("../src/features/scene/scene-hover-flow.ts");
+const { createNoLandingSurfacePickHandler } = require("../src/features/studio/no-landing-pick.ts");
 
 const PIXEL_ORIGIN = 100;
 const SCREEN_SCALE = 1;
 const START_HEIGHT = 20;
 const WAYPOINT_ID = "wp1";
+
+test("No landing surface picks block unavailable Worker states and announce status", () => {
+  for (const status of ["loading", "error"]) {
+    const pending = [];
+    const announced = [];
+    let queried = 0;
+    const handler = createNoLandingSurfacePickHandler({
+      isReady: () => false,
+      sessionRef: { current: 1 },
+      identityKey: () => "world-a",
+      currentIdentityKey: () => "world-a",
+      currentTool: () => "noLanding",
+      queryRay: async () => {
+        queried += 1;
+        return { ok: true, hit: null };
+      },
+      setPending: (update) => pending.push(...update([])),
+      onUnavailable: () => announced.push(status),
+    });
+
+    handler({ origin: { x: 0, y: 0, z: 0 }, direction: { x: 1, y: 0, z: 0 } });
+    assert.deepEqual(announced, [status]);
+    assert.deepEqual(pending, []);
+    assert.equal(queried, 0);
+  }
+});
+
+test("No landing 3D clicks call surface guard without altitude fallback", () => {
+  const Cesium = require("cesium");
+  const mission = { ...emptyMission(), worldType: "3D", world: "Terrain" };
+  let surfaceCalls = 0;
+  let altitudeCalls = 0;
+  let pointCalls = 0;
+  const pickRef = {
+    current: {
+      onClearSelection() {},
+      onPickExclusionSurface: () => surfaceCalls++,
+      onScenePoint: () => pointCalls++,
+    },
+  };
+  const state = {
+    missionRef: { current: mission },
+    toolRef: { current: "noLanding" },
+    selectionRef: { current: null },
+    simActiveRef: { current: false },
+    pickRef,
+    drawAltRef: { current: 0 },
+    pendingPointsRef: { current: [] },
+    pendingShapeRef: { current: "polygon" },
+    pendingDownRef: { current: null },
+    pendingClickArmRef: { current: null },
+    wpDownRef: { current: null },
+    selectMetaRef: { current: null },
+    toolRevRef: { current: 0 },
+    selRevRef: { current: 0 },
+    hoveredWaypointRef: { current: null },
+  };
+  const ray = new Cesium.Ray(new Cesium.Cartesian3(6378137, 0, 0), new Cesium.Cartesian3(0, 1, 0));
+  const click = createClickFlow({
+    viewer: {
+      isDestroyed: () => false,
+      scene: { drillPick: () => [] },
+      camera: { getPickRay: () => ray },
+    },
+    Cesium,
+    dragState: { dragged: false },
+    state,
+    canvasPosition: (position) => position,
+    surface: {
+      pickAtDrawingAltitude: () => {
+        altitudeCalls += 1;
+        return undefined;
+      },
+      pickVisibleSurface: () => undefined,
+      pickHomeSurface: () => undefined,
+    },
+  });
+
+  click({ position: new Cesium.Cartesian2(20, 30) });
+  assert.equal(surfaceCalls, 1);
+  assert.equal(altitudeCalls, 0);
+  assert.equal(pointCalls, 0);
+});
+
+function createAvoidDragHarness({ kind = "height", onCommit = () => true } = {}) {
+  const id = `race-${kind}`;
+  const zone = {
+    id,
+    zoneKind: "exclusion",
+    shape: "polygon",
+    points: [
+      { x: 0, y: 0 },
+      { x: 10, y: 0 },
+      { x: 10, y: 10 },
+    ],
+    heightM: 10,
+    placement: {
+      mode: "offset",
+      minimumGapM: 0,
+      source: {},
+      anchors: [],
+      resolved: { key: "race", bottomZ: 2, topZ: 12, mesh: { frame: "MISSION_ENU_METERS", vertices: [], indices: [] } },
+    },
+  };
+  const start = kind === "base" ? 2 : 10;
+  const state = { preview: start, restores: 0 };
+  const dragState = {
+    avoidId: null,
+    avoidHandleKind: "height",
+    avoidPosition: null,
+    avoidStartY: 0,
+    avoidStartHeight: 0,
+    avoidPreviewHeight: 0,
+    avoidBaseWorldHeight: null,
+    dragged: false,
+    cameraInputs: true,
+  };
+  const handleId = kind === "base" ? `ms-avoid-base-${id}` : `ms-avoid-height-${id}`;
+  const handle = { position: { getValue: () => ({ x: 1, y: 2, z: start }) } };
+  const viewer = {
+    clock: { currentTime: 0 },
+    canvas: { clientHeight: 100 },
+    camera: { positionCartographic: { height: 100 } },
+    entities: { getById: (entityId) => (entityId === handleId ? handle : undefined) },
+    scene: { screenSpaceCameraController: { enableInputs: true }, requestRender() {} },
+  };
+  const dragModulePath = require.resolve("../src/features/scene/scene-avoid-height-drag.ts");
+  const realLoad = Module._load;
+  const fakeHandles = {
+    previewPlacedAvoidBase: ({ bottomZ }) => {
+      state.preview = bottomZ;
+    },
+    previewPlacedAvoidHeight: ({ heightM }) => {
+      state.preview = heightM;
+    },
+    restorePlacedAvoidHeight: ({ avoid }) => {
+      state.preview = kind === "base" ? avoid.placement.resolved.bottomZ : avoid.heightM;
+      state.restores += 1;
+    },
+  };
+  delete require.cache[dragModulePath];
+  Module._load = function (request, parent, isMain) {
+    if (request === "./exclusion-avoid-handles" && parent?.filename === dragModulePath) return fakeHandles;
+    return realLoad.call(this, request, parent, isMain);
+  };
+  let createAvoidHeightDrag;
+  try {
+    ({ createAvoidHeightDrag } = require(dragModulePath));
+  } finally {
+    Module._load = realLoad;
+    delete require.cache[dragModulePath];
+  }
+  const Cesium = createCesiumMock();
+  const mission = { ...emptyMission(), avoids: [zone] };
+  const pickRef = {
+    current: {
+      onAvoidHeightChange: (zoneId, value, options) => onCommit("height", zoneId, value, options),
+      onAvoidBaseChange: (zoneId, value, options) => onCommit("base", zoneId, value, options),
+    },
+  };
+  const drag = createAvoidHeightDrag({
+    viewer,
+    Cesium,
+    dragState,
+    missionRef: { current: mission },
+    pickRef,
+    canvasPosition: (point) => point,
+  });
+  return { drag, dragState, handle, handleId, state };
+}
 
 /* Cesium is a controlled mock. Cartesian3 stores degrees (x=lng, y=lat,
    z=height) so the real scene math can round-trip through the same
@@ -178,6 +352,12 @@ function createCesiumMock() {
     ScreenSpaceEventType: { MOUSE_MOVE: 0, LEFT_DOWN: 1, LEFT_UP: 2, LEFT_CLICK: 3 },
     Cartesian2,
     Cartesian3,
+    HeadingPitchRange: class HeadingPitchRange {},
+    Matrix4: { IDENTITY: {} },
+    Math: {
+      zeroToTwoPi: (value) => ((value % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI),
+      clamp: (value, minimum, maximum) => Math.max(minimum, Math.min(maximum, value)),
+    },
     Cartographic: {
       fromCartesian: cartographicFromCartesian,
       fromDegrees: (lng, lat, height = 0) => ({
@@ -414,6 +594,8 @@ function createHarness(options = {}) {
     positionWC: { x: 0, y: 0, z: 100 },
     changed: { addEventListener: () => () => undefined },
     positionCartographic: { height: 100 },
+    lookAt() {},
+    lookAtTransform() {},
     getPickRay(position) {
       /* Screen pixels map to local metres: 100 px is the ENU origin, +x is
          east, +y is south. The ray hits the drag plane at the mapped point. */
@@ -438,6 +620,7 @@ function createHarness(options = {}) {
     pickPositionSupported: false,
     globe: {
       ellipsoid: {},
+      pick: () => Cesium.Cartesian3.fromDegrees(0, 0, 0),
       getHeight: () => 0,
     },
     screenSpaceCameraController: { enableInputs: true },
@@ -450,7 +633,7 @@ function createHarness(options = {}) {
     clientHeight: 100,
     clientWidth: 100,
     style: {},
-    getBoundingClientRect: () => ({ left: 0, top: 0 }),
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }),
     setPointerCapture: () => undefined,
     releasePointerCapture: () => undefined,
   });
@@ -549,6 +732,7 @@ function createHarness(options = {}) {
   });
 
   let cameraCtl = null;
+  const gestureModeRef = { current: "none" };
   const installCamera = () => {
     cameraCtl = installCameraGestures({
       viewer,
@@ -559,12 +743,13 @@ function createHarness(options = {}) {
       toolRef: state.toolRef,
       missionRef: state.missionRef,
       reducedRef: { current: true },
-      gestureModeRef: { current: "none" },
+      gestureModeRef,
       setOrientation: () => undefined,
       snapFnRef: { current: () => undefined },
       orbitByRef: { current: () => undefined },
       orbitEndRef: { current: () => undefined },
       topDownRef: { current: () => undefined },
+      onManualCameraControl: () => undefined,
       edit,
     });
     cameraCtl.install();
@@ -580,6 +765,7 @@ function createHarness(options = {}) {
     origin,
     state,
     dragState,
+    gestureModeRef,
     recorder,
     calls,
     entities,
@@ -607,6 +793,22 @@ function createHarness(options = {}) {
 
 function waypointCandidates() {
   return [{ id: { id: `ms-wp-${WAYPOINT_ID}` } }];
+}
+
+function dragOverPick(harness, candidate) {
+  harness.setDrillPick([candidate]);
+  harness.edit.install();
+  harness.installCamera();
+  harness.canvas.dispatch("pointerdown", pointerAt(100, 100));
+  assert.equal(harness.gestureModeRef.current, "orbit");
+  harness.canvas.dispatch("pointermove", pointerAt(114, 100, { buttons: 1 }));
+  assert.equal(harness.gestureModeRef.current, "orbit");
+  assert.equal(
+    harness.canvas.style.cursor,
+    "grabbing",
+    "the camera crossed its drag threshold instead of entering edit mode",
+  );
+  harness.canvas.dispatch("pointerup", pointerAt(114, 100));
 }
 
 test("W13a arbitration: allowlist skips, avoid handles block, waypoint press holds and a sub-threshold release is a no-op", () => {
@@ -664,6 +866,463 @@ test("W13a arbitration: allowlist skips, avoid handles block, waypoint press hol
   } finally {
     harness.cleanup();
   }
+});
+
+test("camera orbits over Exclusion drawing overlays while pending-point click still closes the polygon", () => {
+  const overlays = [
+    "ms-draw-plane",
+    "ms-draw-plane-grid-x-0",
+    "ms-pending-floor-drop",
+    "ms-pending-floor-cursor",
+    "ms-pending-floor-label",
+    "ms-pending-0",
+  ];
+  for (const raw of overlays) {
+    const harness = createHarness();
+    try {
+      harness.state.toolRef.current = "avoid";
+      dragOverPick(harness, { id: { id: raw } });
+    } finally {
+      harness.cleanup();
+    }
+  }
+
+  const harness = createHarness();
+  try {
+    harness.state.toolRef.current = "avoid";
+    harness.state.pendingPointsRef.current = [
+      { x: 0, y: 0 },
+      { x: 4, y: 0 },
+      { x: 0, y: 4 },
+    ];
+    harness.setDrillPick([{ id: { id: "ms-pending-0" } }]);
+    harness.edit.install();
+    harness.installCamera();
+    harness.canvas.dispatch("pointerdown", pointerAt(100, 100));
+    harness.canvas.dispatch("pointerup", pointerAt(101, 100));
+    harness.handler.fire(harness.Cesium.ScreenSpaceEventType.LEFT_CLICK, { position: cartesian2At(101, 100) });
+    assert.equal(harness.recorder.count("onClosePending"), 1);
+  } finally {
+    harness.cleanup();
+  }
+});
+
+test("re-clicking the latest pending point removes it for route and zone drawing", () => {
+  for (const tool of ["route", "avoid", "inclusion", "area", "noLanding"]) {
+    const harness = createHarness();
+    try {
+      harness.state.toolRef.current = tool;
+      harness.state.pendingPointsRef.current = [
+        { x: 0, y: 0 },
+        { x: 4, y: 0 },
+        { x: 4, y: 4 },
+      ];
+      const removed = [];
+      harness.state.pickRef.current.onRemovePendingPoint = (index) => {
+        removed.push(index);
+        harness.state.pendingPointsRef.current.splice(index, 1);
+      };
+      harness.edit.install();
+
+      for (const index of [2, 1]) {
+        harness.state.pendingDownRef.current = { index, x: 100, y: 100, tool };
+        harness.setDrillPick([{ id: { id: `ms-pending-${index}` } }]);
+        harness.handler.fire(harness.Cesium.ScreenSpaceEventType.LEFT_CLICK, {
+          position: cartesian2At(100, 100),
+        });
+      }
+
+      assert.deepEqual(removed, [2, 1], `${tool} removes each current latest point on its first click`);
+      assert.equal(harness.state.pendingPointsRef.current.length, 1);
+    } finally {
+      harness.cleanup();
+    }
+  }
+});
+
+test("pending point removal ignores dragged markers and route clicks over 4 px", () => {
+  const zoneHarness = createHarness();
+  try {
+    zoneHarness.state.toolRef.current = "avoid";
+    zoneHarness.state.pendingPointsRef.current = [
+      { x: 0, y: 0 },
+      { x: 4, y: 0 },
+    ];
+    let zoneRemovals = 0;
+    zoneHarness.state.pickRef.current.onRemovePendingPoint = () => zoneRemovals++;
+    zoneHarness.state.pendingDownRef.current = { index: 1, x: 100, y: 100, tool: "avoid" };
+    zoneHarness.setDrillPick([{ id: { id: "ms-pending-1" } }]);
+    zoneHarness.edit.install();
+    zoneHarness.dragState.dragged = true;
+    zoneHarness.handler.fire(zoneHarness.Cesium.ScreenSpaceEventType.LEFT_CLICK, {
+      position: cartesian2At(100, 100),
+    });
+    assert.equal(zoneRemovals, 0);
+  } finally {
+    zoneHarness.cleanup();
+  }
+
+  const routeHarness = createHarness();
+  try {
+    routeHarness.state.toolRef.current = "route";
+    routeHarness.state.pendingPointsRef.current = [
+      { x: 0, y: 0 },
+      { x: 4, y: 0 },
+    ];
+    let routeRemovals = 0;
+    routeHarness.state.pickRef.current.onRemovePendingPoint = () => routeRemovals++;
+    routeHarness.state.pendingDownRef.current = { index: 1, x: 100, y: 100, tool: "route" };
+    routeHarness.setDrillPick([{ id: { id: "ms-pending-1" } }]);
+    routeHarness.edit.install();
+    routeHarness.handler.fire(routeHarness.Cesium.ScreenSpaceEventType.LEFT_CLICK, {
+      position: cartesian2At(105, 100),
+    });
+    assert.equal(routeRemovals, 0);
+  } finally {
+    routeHarness.cleanup();
+  }
+});
+
+test("re-clicking the only pending route point removes index zero without closing", () => {
+  const harness = createHarness();
+  try {
+    harness.state.toolRef.current = "route";
+    harness.state.pendingPointsRef.current = [{ x: 0, y: 0 }];
+    const removed = [];
+    harness.state.pickRef.current.onRemovePendingPoint = (index) => removed.push(index);
+    harness.state.pendingDownRef.current = { index: 0, x: 100, y: 100, tool: "route" };
+    harness.setDrillPick([{ id: { id: "ms-pending-0" } }]);
+    harness.edit.install();
+    harness.handler.fire(harness.Cesium.ScreenSpaceEventType.LEFT_CLICK, {
+      position: cartesian2At(100, 100),
+    });
+    assert.deepEqual(removed, [0]);
+    assert.equal(harness.recorder.count("onClosePending"), 0);
+  } finally {
+    harness.cleanup();
+  }
+});
+
+test("hovering the latest pending point reveals its remove marker and moving off hides it", () => {
+  const harness = createHarness();
+  try {
+    harness.state.toolRef.current = "route";
+    harness.state.pendingPointsRef.current = [
+      { x: 0, y: 0 },
+      { x: 4, y: 0 },
+      { x: 8, y: 0 },
+    ];
+    harness.entityCollection.add({ id: "ms-pending-remove", show: false });
+    const hover = createHoverFlow({
+      viewer: harness.viewer,
+      Cesium: harness.Cesium,
+      state: harness.state,
+      canvasPosition: (position) => position,
+      surface: { pickAtDrawingAltitude: () => null },
+      hoverGuide: { setPhotoEmphasis() {}, updateWaypointGroundGuide() {} },
+      pointDrag: { isZdragActive: () => false, previewZdrag() {} },
+      avoidHeightDrag: { isActive: () => false, preview() {} },
+    });
+
+    harness.setDrillPick([{ id: { id: "ms-pending-2" } }]);
+    hover({ endPosition: cartesian2At(105, 100) });
+    assert.equal(harness.entities.get("ms-pending-remove").show, true);
+
+    harness.setDrillPick([]);
+    hover({ endPosition: cartesian2At(150, 150) });
+    assert.equal(harness.entities.get("ms-pending-remove").show, false);
+  } finally {
+    harness.cleanup();
+  }
+});
+
+test("clicking the pending remove marker removes the latest pending point", () => {
+  const harness = createHarness();
+  try {
+    harness.state.toolRef.current = "route";
+    harness.state.pendingPointsRef.current = [
+      { x: 0, y: 0 },
+      { x: 4, y: 0 },
+      { x: 8, y: 0 },
+    ];
+    const removed = [];
+    harness.state.pickRef.current.onRemovePendingPoint = (index) => removed.push(index);
+    harness.setDrillPick([{ id: { id: "ms-pending-remove" } }]);
+    harness.edit.install();
+    assert.equal(harness.edit.classifyCandidatePress(pointerAt(100, 100), "ms-pending-remove"), "hold");
+    harness.handler.fire(harness.Cesium.ScreenSpaceEventType.LEFT_CLICK, {
+      position: cartesian2At(100, 100),
+    });
+    assert.deepEqual(removed, [2]);
+  } finally {
+    harness.cleanup();
+  }
+});
+
+test("Area and zone draft midpoint hover and click insert a pending point", () => {
+  for (const tool of ["area", "avoid", "inclusion"]) {
+    const harness = createHarness();
+    try {
+      harness.state.toolRef.current = tool;
+      harness.state.pendingPointsRef.current = [
+        { x: 0, y: 0 },
+        { x: 10, y: 0 },
+      ];
+      harness.entityCollection.add({ id: "ms-pending-insert-1", show: false });
+      harness.edit.install();
+      const hover = createHoverFlow({
+        viewer: harness.viewer,
+        Cesium: harness.Cesium,
+        state: harness.state,
+        canvasPosition: (position) => position,
+        surface: { pickAtDrawingAltitude: () => null },
+        hoverGuide: { setPhotoEmphasis() {}, updateWaypointGroundGuide() {} },
+        pointDrag: { isZdragActive: () => false, previewZdrag() {} },
+        avoidHeightDrag: { isActive: () => false, preview() {} },
+      });
+      hover({ endPosition: cartesian2At(105, 100) });
+      assert.equal(harness.entities.get("ms-pending-insert-1").show, true, `${tool} midpoint becomes visible`);
+      harness.setDrillPick([{ id: { id: "ms-pending-insert-1" } }]);
+      harness.handler.fire(harness.Cesium.ScreenSpaceEventType.LEFT_CLICK, { position: cartesian2At(105, 100) });
+      assert.equal(harness.recorder.count("onInsertPendingPoint"), 1, `${tool} midpoint inserts on click`);
+      assert.equal(harness.recorder.argsOf("onInsertPendingPoint")[0][0], 1);
+    } finally {
+      harness.cleanup();
+    }
+  }
+});
+
+test("authored route segment hover insertion is limited to the select tool", () => {
+  for (const tool of ["avoid", "route", "select"]) {
+    const harness = createHarness();
+    try {
+      harness.state.toolRef.current = tool;
+      harness.mission.waypoints.push({ id: "wp2", x: 10, y: 0, z: START_HEIGHT, action: { kind: "photo" } });
+      harness.entityCollection.add({ id: "ms-route-insert-1", show: false });
+      const hover = createHoverFlow({
+        viewer: harness.viewer,
+        Cesium: harness.Cesium,
+        state: harness.state,
+        canvasPosition: (position) => position,
+        surface: { pickAtDrawingAltitude: () => null },
+        hoverGuide: { setPhotoEmphasis() {}, updateWaypointGroundGuide() {} },
+        pointDrag: { isZdragActive: () => false, previewZdrag() {} },
+        avoidHeightDrag: { isActive: () => false, preview() {} },
+      });
+
+      hover({ endPosition: cartesian2At(105, 100) });
+
+      assert.equal(
+        harness.entities.get("ms-route-insert-1").show,
+        tool === "select",
+        `${tool} authored route midpoint affordance visibility`,
+      );
+    } finally {
+      harness.cleanup();
+    }
+  }
+});
+
+test("committed zone picks pass through drawing tools and remain selectable in select mode", () => {
+  for (const tool of ["route", "area", "avoid", "inclusion"]) {
+    const harness = createHarness();
+    try {
+      harness.state.toolRef.current = tool;
+      harness.setDrillPick([{ id: { id: "ms-avoid-inclusion1" } }]);
+      harness.edit.install();
+      harness.handler.fire(harness.Cesium.ScreenSpaceEventType.LEFT_CLICK, { position: cartesian2At(100, 100) });
+      assert.equal(harness.recorder.count("onPickZone"), 0, `${tool} does not select the committed zone`);
+      assert.ok(
+        harness.recorder.count("onScenePoint") || harness.recorder.count("onPickExclusionSurface"),
+        `${tool} places a draft point through the committed zone`,
+      );
+    } finally {
+      harness.cleanup();
+    }
+  }
+
+  const harness = createHarness();
+  try {
+    harness.state.toolRef.current = "select";
+    harness.setDrillPick([{ id: { id: "ms-avoid-inclusion1" } }]);
+    harness.edit.install();
+    harness.handler.fire(harness.Cesium.ScreenSpaceEventType.LEFT_CLICK, { position: cartesian2At(100, 100) });
+    assert.deepEqual(harness.recorder.argsOf("onPickZone"), [["avoid", "inclusion1"]]);
+  } finally {
+    harness.cleanup();
+  }
+});
+
+test("camera orbits over Exclusion bodies in select and avoid tools, but height/base handles still own their drag", async () => {
+  const bodyIds = [
+    "ms-avoid-avoid1",
+    "ms-avoid-cap-avoid1",
+    "ms-avoid-outline-avoid1",
+    "ms-avoid-top-outline-avoid1",
+    "ms-avoid-z-avoid1",
+  ];
+  for (const tool of ["select", "avoid"]) {
+    for (const [index, raw] of bodyIds.entries()) {
+      const harness = createHarness({ withAvoid: true });
+      try {
+        harness.state.toolRef.current = tool;
+        const candidate = index === 0 ? { id: raw } : { id: { id: raw } };
+        dragOverPick(harness, candidate);
+      } finally {
+        harness.cleanup();
+      }
+    }
+  }
+
+  assert.deepEqual(zoneId("ms-avoid-avoid1"), { kind: "avoid", id: "avoid1" });
+  assert.deepEqual(zoneId("ms-avoid-cap-avoid1"), { kind: "avoid", id: "avoid1" });
+  assert.deepEqual(zoneId("ms-avoid-outline-avoid1"), { kind: "avoid", id: "avoid1" });
+  assert.deepEqual(zoneId("ms-avoid-top-outline-avoid1"), { kind: "avoid", id: "avoid1" });
+  assert.deepEqual(zoneId("ms-avoid-z-avoid1"), { kind: "avoid", id: "avoid1" });
+  for (const raw of [
+    "ms-avoid-height-avoid1",
+    "ms-avoid-base-avoid1",
+    "ms-area-len-area1",
+    "ms-area-ground-guide-area1",
+  ])
+    assert.equal(zoneId(raw), null);
+  assert.deepEqual(zoneId("ms-area-outline-area1"), { kind: "area", id: "area1" });
+  assert.deepEqual(zoneId("ms-area-scan-area1"), { kind: "area", id: "area1" });
+
+  const clickHarness = createHarness({ withAvoid: true });
+  try {
+    clickHarness.state.toolRef.current = "select";
+    clickHarness.setDrillPick([{ id: "ms-avoid-avoid1" }]);
+    clickHarness.edit.install();
+    clickHarness.installCamera();
+    clickHarness.canvas.dispatch("pointerdown", pointerAt(100, 100));
+    clickHarness.canvas.dispatch("pointerup", pointerAt(101, 100));
+    clickHarness.handler.fire(clickHarness.Cesium.ScreenSpaceEventType.LEFT_CLICK, {
+      position: cartesian2At(101, 100),
+    });
+    assert.deepEqual(clickHarness.recorder.argsOf("onPickZone"), [["avoid", "avoid1"]]);
+  } finally {
+    clickHarness.cleanup();
+  }
+
+  for (const handleKind of ["height", "base"]) {
+    const harness = createHarness({ withAvoid: true });
+    try {
+      harness.state.toolRef.current = "avoid";
+      const zone = harness.mission.avoids[0];
+      if (handleKind === "base") {
+        zone.placement = {
+          mode: "offset",
+          minimumGapM: 0,
+          source: {},
+          anchors: [],
+          resolved: { key: "offset", bottomZ: 5, topZ: 15, mesh: { vertices: [], indices: [] } },
+        };
+        harness.entities.set("ms-avoid-base-avoid1", {
+          id: "ms-avoid-base-avoid1",
+          position: harness.avoidHandlePosition,
+        });
+      }
+      const handleId = `ms-avoid-${handleKind}-avoid1`;
+      harness.setDrillPick([{ id: "ms-avoid-avoid1" }, { id: { id: handleId } }]);
+      harness.edit.install();
+      harness.installCamera();
+      harness.canvas.dispatch("pointerdown", pointerAt(100, 100));
+      assert.equal(harness.gestureModeRef.current, "none", `${handleKind} handle blocks camera orbit`);
+      harness.handler.fire(harness.Cesium.ScreenSpaceEventType.LEFT_DOWN, { position: cartesian2At(100, 100) });
+      assert.equal(harness.dragState.avoidId, "avoid1");
+      assert.equal(harness.dragState.avoidHandleKind, handleKind);
+      harness.handler.fire(harness.Cesium.ScreenSpaceEventType.LEFT_UP, { position: cartesian2At(100, 100) });
+      await Promise.resolve();
+    } finally {
+      harness.cleanup();
+    }
+  }
+});
+
+test("Offset base handle hover, press arbitration, and click preserve zone selection", () => {
+  const harness = createHarness({ withAvoid: true });
+  const baseEntity = { id: "ms-avoid-base-avoid1", show: false };
+  const axisEntity = { id: "ms-avoid-z-avoid1", show: false };
+  const topEntity = { id: "ms-avoid-height-avoid1", show: false };
+  harness.entities.set(baseEntity.id, baseEntity);
+  harness.entities.set(axisEntity.id, axisEntity);
+  harness.entities.set(topEntity.id, topEntity);
+  try {
+    harness.setDrillPick([{ id: { id: "ms-avoid-base-avoid1" } }]);
+    harness.installCamera();
+    harness.edit.install();
+    assert.equal(harness.edit.classifyCandidatePress(pointerAt(100, 100), "ms-avoid-base-avoid1"), "blocked");
+    harness.handler.fire(harness.Cesium.ScreenSpaceEventType.MOUSE_MOVE, { endPosition: cartesian2At(100, 100) });
+    assert.equal(harness.canvas.style.cursor, "ns-resize");
+    assert.equal(baseEntity.show, true);
+    assert.equal(axisEntity.show, true);
+    assert.equal(topEntity.show, true);
+    harness.handler.fire(harness.Cesium.ScreenSpaceEventType.LEFT_CLICK, { position: cartesian2At(100, 100) });
+    assert.equal(harness.recorder.count("onPickZone"), 1);
+    assert.equal(harness.recorder.count("onClearSelection"), 0);
+  } finally {
+    harness.cleanup();
+  }
+});
+
+test("a refused or rejected first height/base commit cannot restore over a second live drag", async () => {
+  for (const [kind, settleFirst] of [
+    ["height", (resolve) => resolve(false)],
+    ["base", (_resolve, reject) => reject(new Error("save failed"))],
+  ]) {
+    let settle;
+    let firstSignal;
+    const harness = createAvoidDragHarness({
+      kind,
+      onCommit: (_handleKind, _id, _value, options) => {
+        firstSignal = options.signal;
+        return new Promise((resolve, reject) => {
+          settle = () => settleFirst(resolve, reject);
+        });
+      },
+    });
+    const picked = [{ id: { id: harness.handleId } }];
+    assert.equal(harness.drag.begin({ x: 0, y: 100 }, picked), true);
+    harness.drag.preview({ x: 0, y: 80 });
+    const firstCommit = harness.drag.commit();
+    assert.equal(harness.drag.begin({ x: 0, y: 100 }, picked), true);
+    assert.equal(firstSignal.aborted, true, `${kind} second drag aborts the first callback signal`);
+    harness.drag.preview({ x: 0, y: 70 });
+    const secondPreview = harness.state.preview;
+    settle();
+    await firstCommit;
+    assert.equal(harness.state.preview, secondPreview, `${kind} preview from the second drag remains visible`);
+    assert.equal(harness.state.restores, 0, `${kind} stale completion does not restore the old zone`);
+    harness.drag.cancel();
+  }
+});
+
+test("cancel after pointer release restores immediately and invalidates a pending height commit", async () => {
+  let resolveFirst;
+  let firstSignal;
+  const harness = createAvoidDragHarness({
+    kind: "height",
+    onCommit: (_handleKind, _id, _value, options) => {
+      firstSignal = options.signal;
+      return new Promise((resolve) => {
+        resolveFirst = resolve;
+      });
+    },
+  });
+  const picked = [{ id: { id: harness.handleId } }];
+  assert.equal(harness.drag.begin({ x: 0, y: 100 }, picked), true);
+  harness.drag.preview({ x: 0, y: 80 });
+  const pending = harness.drag.commit();
+  assert.equal(harness.state.preview, 30);
+  harness.drag.cancel();
+  assert.equal(firstSignal.aborted, true, "cancel aborts the resolver callback signal");
+  assert.equal(harness.state.preview, 10, "Escape/blur restores the pre-drag height while save is pending");
+  assert.equal(harness.state.restores, 1);
+  resolveFirst(false);
+  await pending;
+  assert.equal(harness.state.preview, 10, "the invalidated promise cannot restore again later");
+  assert.equal(harness.state.restores, 1);
 });
 
 test("W13a waypoint drag: previews once per move, commits exactly once, and suppresses the release click", () => {
@@ -996,4 +1655,48 @@ test("W13a layer safety: hover only creates the four guide entities and gestures
   } finally {
     harness.cleanup();
   }
+});
+
+test("placed Inclusion gets green height and Offset base handles", () => {
+  const Cesium = require("cesium");
+  const { syncAvoidHeightHandles } = require("../src/features/scene/exclusion-avoid-handles.ts");
+  const added = [];
+  const viewer = {
+    entities: {
+      add: (entity) => {
+        added.push(entity);
+        return entity;
+      },
+      getById: () => undefined,
+    },
+  };
+  const tokens = [];
+  const zone = {
+    id: "included-volume",
+    zoneKind: "inclusion",
+    shape: "polygon",
+    points: [
+      { x: 0, y: 0 },
+      { x: 10, y: 0 },
+      { x: 10, y: 10 },
+    ],
+    heightM: 15,
+    placement: { mode: "offset", resolved: { bottomZ: 3, topZ: 18, mesh: { vertices: [], indices: [] } } },
+  };
+  syncAvoidHeightHandles({
+    viewer,
+    Cesium,
+    mission: { avoids: [zone] },
+    origin: { lat: 34, lng: -117 },
+    selection: { kind: "avoid", id: zone.id },
+    cssColor: (token, alpha) => {
+      tokens.push(token);
+      return new Cesium.Color(0, 1, 0, alpha);
+    },
+    preferences: { unitSystem: "metric" },
+    renderedHeight: () => 0,
+  });
+  assert.ok(added.some((entity) => entity.id === "ms-avoid-height-included-volume"));
+  assert.ok(added.some((entity) => entity.id === "ms-avoid-base-included-volume"));
+  assert.deepEqual(tokens, ["--success", "--success", "--success"]);
 });

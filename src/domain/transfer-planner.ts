@@ -4,19 +4,25 @@
 
 import {
   getAreaFlightAltitudeM,
+  zoneKindOf,
   type AvoidZone,
-  type EnuPoint,
   type EnuVec,
   type MissionRouteMeta,
   type StudioMission,
   type ValidationIssue,
   type Waypoint,
 } from "./mission-types";
-import { getMissionRouteWaypoints, getMissionSequence } from "./mission-sequence";
-import { normalizeMissionRoutes } from "./mission-sequence";
+import { getMissionRouteWaypoints, getMissionSequence, normalizeMissionRoutes } from "./mission-sequence";
 import { dist3 } from "./geo-math";
-import { generateAreaScan, generateAreaTraversal, isValidRing, ringEdges } from "./area-scan";
-import { avoidBaseM, avoidTopM, detourAroundAvoid } from "./avoid-detour";
+import { generateAreaScan, generateAreaTraversal, isValidRing } from "./area-scan";
+import {
+  avoidTopM,
+  checkPlacedExclusionReady,
+  detourAroundAvoid,
+  isPointBlockedByExclusion,
+  isSegmentBlockedByExclusion,
+  isUnreadyPlacedFootprintHit,
+} from "./avoid-detour";
 
 export interface DerivedTransfer {
   id: string;
@@ -37,59 +43,81 @@ export interface DerivedTransfer {
   errorMessage?: string;
 }
 
-function pointInPolygon(p: EnuPoint, ring: EnuPoint[]): boolean {
-  let inside = false;
-  for (const { current: b, next: a } of ringEdges(ring)) {
-    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) {
-      inside = !inside;
-    }
-  }
-  return inside;
-}
-
-function segIntersectsSeg(a: EnuPoint, b: EnuPoint, c: EnuPoint, d: EnuPoint): boolean {
-  const r = { x: b.x - a.x, y: b.y - a.y };
-  const s = { x: d.x - c.x, y: d.y - c.y };
-  const denom = r.x * s.y - r.y * s.x;
-  if (Math.abs(denom) < 1e-9) return false;
-  const t = ((c.x - a.x) * s.y - (c.y - a.y) * s.x) / denom;
-  const u = ((c.x - a.x) * r.y - (c.y - a.y) * r.x) / denom;
-  return t >= 0 && t <= 1 && u >= 0 && u <= 1;
-}
-
-function polylineIntersectsRing(line: EnuPoint[], ring: EnuPoint[]): boolean {
-  if (ring.length < 3) return false;
-  for (const p of line) if (pointInPolygon(p, ring)) return true;
-  for (let i = 1; i < line.length; i += 1) {
-    const previous = line[i - 1];
-    const current = line[i];
-    if (!previous || !current) continue;
-    for (const { current: start, next: end } of ringEdges(ring)) {
-      if (segIntersectsSeg(previous, current, start, end)) return true;
-    }
-  }
-  return false;
-}
-
 interface PlanLegResult {
   points: EnuVec[];
   hasDetour: boolean;
   blockedByAvoidId?: string;
   blockedAvoidLabel?: string;
+  errorMessage?: string;
 }
 
 /** Plan a transfer leg between two 3D positions, detouring around Avoid volumes
-    using detourAroundAvoid where possible. If blocked by an Avoid volume and no
-    clear detour is found, returns blocked info and empty points (never draws a straight
-    line through the Avoid volume). */
-export function planTransferLeg(a: EnuVec, b: EnuVec, avoids: AvoidZone[]): PlanLegResult {
-  const activeAvoids = avoids.filter((o) => isValidRing(o.points) && avoidTopM(o) > 0);
+    using detourAroundAvoid where possible. Placed Exclusion zones use the
+    resolved 3D volume (never falling back to scalar baseAltM/heightM prisms)
+    and unready/stale/unresolved placed zones block conservatively on XY hit.
+    If blocked by an Avoid volume and no clear detour is found, returns blocked
+    info and empty points (never draws a straight line through the Avoid volume). */
+export function planTransferLeg(a: EnuVec, b: EnuVec, avoids: AvoidZone[], mission?: StudioMission): PlanLegResult {
+  const activeAvoids: AvoidZone[] = [];
+  const unreadyPlacedAvoids: AvoidZone[] = [];
+  const unreadyMessageById = new Map<string, string>();
 
-  // 1. Check if either endpoint is inside an Avoid volume
+  for (const avoid of avoids) {
+    if (zoneKindOf(avoid) !== "exclusion") continue;
+    if (avoid.placement !== undefined) {
+      if (!mission) {
+        unreadyPlacedAvoids.push(avoid);
+        unreadyMessageById.set(avoid.id, "Mission context is required to verify placed Exclusion volume.");
+        continue;
+      }
+      const ready = checkPlacedExclusionReady(mission, avoid);
+      if (!ready.ok) {
+        unreadyPlacedAvoids.push(avoid);
+        unreadyMessageById.set(avoid.id, `${ready.diagnostic.code}: ${ready.diagnostic.message}`);
+        continue;
+      }
+      activeAvoids.push(avoid);
+      continue;
+    }
+    if (isValidRing(avoid.points) && avoidTopM(avoid) > 0) activeAvoids.push(avoid);
+  }
+
+  const blockUnready = (avoid: AvoidZone): PlanLegResult => ({
+    points: [],
+    hasDetour: false,
+    blockedByAvoidId: avoid.id,
+    blockedAvoidLabel: avoid.label,
+    errorMessage: unreadyMessageById.get(avoid.id),
+  });
+
+  // 0. Check if direct transfer leg hits any unready/unavailable placed zone footprint
+  for (const avoid of unreadyPlacedAvoids) {
+    if (
+      isUnreadyPlacedFootprintHit(
+        [
+          { x: a.x, y: a.y },
+          { x: b.x, y: b.y },
+        ],
+        avoid,
+      )
+    ) {
+      return blockUnready(avoid);
+    }
+  }
+
+  // 1. Check if either endpoint is inside an active Exclusion volume
   for (const avoid of activeAvoids) {
-    const top = avoidTopM(avoid);
-    const base = avoidBaseM(avoid);
-    if (a.z <= top && a.z >= base && pointInPolygon({ x: a.x, y: a.y }, avoid.points)) {
+    const startCheck = isPointBlockedByExclusion(a, avoid, mission);
+    if (!startCheck.ok) {
+      return {
+        points: [],
+        hasDetour: false,
+        blockedByAvoidId: avoid.id,
+        blockedAvoidLabel: avoid.label,
+        errorMessage: `${startCheck.diagnostic.code}: ${startCheck.diagnostic.message}`,
+      };
+    }
+    if (startCheck.hit) {
       return {
         points: [],
         hasDetour: false,
@@ -97,7 +125,17 @@ export function planTransferLeg(a: EnuVec, b: EnuVec, avoids: AvoidZone[]): Plan
         blockedAvoidLabel: avoid.label,
       };
     }
-    if (b.z <= top && b.z >= base && pointInPolygon({ x: b.x, y: b.y }, avoid.points)) {
+    const endCheck = isPointBlockedByExclusion(b, avoid, mission);
+    if (!endCheck.ok) {
+      return {
+        points: [],
+        hasDetour: false,
+        blockedByAvoidId: avoid.id,
+        blockedAvoidLabel: avoid.label,
+        errorMessage: `${endCheck.diagnostic.code}: ${endCheck.diagnostic.message}`,
+      };
+    }
+    if (endCheck.hit) {
       return {
         points: [],
         hasDetour: false,
@@ -113,30 +151,26 @@ export function planTransferLeg(a: EnuVec, b: EnuVec, avoids: AvoidZone[]): Plan
   for (let pass = 0; pass < 4; pass += 1) {
     let insertedAny = false;
     for (const avoid of activeAvoids) {
-      const top = avoidTopM(avoid);
-      const base = avoidBaseM(avoid);
-      const others = activeAvoids.filter((o) => o.id !== avoid.id);
+      const others = [...activeAvoids.filter((o) => o.id !== avoid.id), ...unreadyPlacedAvoids];
 
       for (let k = 0; k < pts.length - 1; k += 1) {
         const segA = pts[k];
         const segB = pts[k + 1];
         if (!segA || !segB) continue;
-        if (Math.min(segA.z, segB.z) > top) continue;
-        if (Math.max(segA.z, segB.z) < base) continue;
-        if (
-          !polylineIntersectsRing(
-            [
-              { x: segA.x, y: segA.y },
-              { x: segB.x, y: segB.y },
-            ],
-            avoid.points,
-          )
-        )
-          continue;
+        const segCheck = isSegmentBlockedByExclusion(segA, segB, avoid, mission);
+        if (!segCheck.ok) {
+          return {
+            points: [],
+            hasDetour: false,
+            blockedByAvoidId: avoid.id,
+            blockedAvoidLabel: avoid.label,
+            errorMessage: `${segCheck.diagnostic.code}: ${segCheck.diagnostic.message}`,
+          };
+        }
+        if (!segCheck.hit) continue;
 
-        const corners = detourAroundAvoid(segA, segB, avoid, others);
+        const corners = detourAroundAvoid(segA, segB, avoid, others, mission);
         if (!corners) {
-          // Cannot find valid detour around this avoid
           return {
             points: [],
             hasDetour: false,
@@ -161,31 +195,43 @@ export function planTransferLeg(a: EnuVec, b: EnuVec, avoids: AvoidZone[]): Plan
     if (!insertedAny) break;
   }
 
-  // Final check: ensure no remaining segment penetrates any active Avoid volume
-  for (const avoid of activeAvoids) {
-    const top = avoidTopM(avoid);
-    const base = avoidBaseM(avoid);
-    for (let k = 0; k < pts.length - 1; k += 1) {
-      const segA = pts[k];
-      const segB = pts[k + 1];
-      if (!segA || !segB) continue;
-      if (Math.min(segA.z, segB.z) <= top && Math.max(segA.z, segB.z) >= base) {
-        if (
-          polylineIntersectsRing(
-            [
-              { x: segA.x, y: segA.y },
-              { x: segB.x, y: segB.y },
-            ],
-            avoid.points,
-          )
-        ) {
-          return {
-            points: [],
-            hasDetour: false,
-            blockedByAvoidId: avoid.id,
-            blockedAvoidLabel: avoid.label,
-          };
-        }
+  // Final check: ensure no remaining segment penetrates any active Exclusion volume
+  // or unready placed Exclusion zone footprint.
+  for (let k = 0; k < pts.length - 1; k += 1) {
+    const segA = pts[k];
+    const segB = pts[k + 1];
+    if (!segA || !segB) continue;
+    for (const avoid of unreadyPlacedAvoids) {
+      if (
+        isUnreadyPlacedFootprintHit(
+          [
+            { x: segA.x, y: segA.y },
+            { x: segB.x, y: segB.y },
+          ],
+          avoid,
+        )
+      ) {
+        return blockUnready(avoid);
+      }
+    }
+    for (const avoid of activeAvoids) {
+      const segCheck = isSegmentBlockedByExclusion(segA, segB, avoid, mission);
+      if (!segCheck.ok) {
+        return {
+          points: [],
+          hasDetour: false,
+          blockedByAvoidId: avoid.id,
+          blockedAvoidLabel: avoid.label,
+          errorMessage: `${segCheck.diagnostic.code}: ${segCheck.diagnostic.message}`,
+        };
+      }
+      if (segCheck.hit) {
+        return {
+          points: [],
+          hasDetour: false,
+          blockedByAvoidId: avoid.id,
+          blockedAvoidLabel: avoid.label,
+        };
       }
     }
   }
@@ -280,7 +326,7 @@ export function computeDerivedTransfers(mission: StudioMission): DerivedTransfer
       const toPt = endpoint(to, "start");
       if (!fromPt || !toPt) continue;
 
-      const leg = planTransferLeg(fromPt, toPt, avoids);
+      const leg = planTransferLeg(fromPt, toPt, avoids, normalized);
       const dist =
         leg.points.length >= 2
           ? leg.points.slice(1).reduce((acc, point, index) => {
@@ -316,7 +362,9 @@ export function computeDerivedTransfers(mission: StudioMission): DerivedTransfer
         blockedAvoidLabel: leg.blockedAvoidLabel,
       };
       if (leg.blockedByAvoidId) {
-        transfer.errorMessage = `Transfer between ${fromLabel} and ${toLabel} enters Avoid volume “${leg.blockedAvoidLabel ?? "Avoid"}” and cannot be detoured.`;
+        transfer.errorMessage = leg.errorMessage
+          ? `Transfer between ${fromLabel} and ${toLabel} cannot verify Exclusion zone “${leg.blockedAvoidLabel ?? "Avoid"}” (${leg.errorMessage}).`
+          : `Transfer between ${fromLabel} and ${toLabel} enters Avoid volume “${leg.blockedAvoidLabel ?? "Avoid"}” and cannot be detoured.`;
       }
       transfers.push(transfer);
     }

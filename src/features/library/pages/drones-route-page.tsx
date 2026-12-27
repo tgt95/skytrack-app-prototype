@@ -20,7 +20,7 @@ export function DronesRoutePage({
   editor: LibraryResourceEditor<WorkspaceDroneProfile>;
   onCreate: () => void;
   onEdit: (drone: WorkspaceDroneProfile) => void;
-  onDelete: (droneId: string) => void;
+  onDelete: (drone: WorkspaceDroneProfile) => void;
   onCancel: () => void;
   onSave: (profile: WorkspaceDroneProfile) => void;
 }) {

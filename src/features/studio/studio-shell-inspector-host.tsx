@@ -9,6 +9,8 @@ import type { SimEventItem } from "@/features/simulation/simulation";
 import type { StudioMission, WindEnvironmentSettings } from "@/domain/mission-model";
 import type { WindVisualizationMode } from "@/features/simulation/wind-visualization";
 import type { AIModelCardModel } from "@/ui/components/ai-model-card";
+import type { useExclusionPlacementController } from "@/features/studio/use-exclusion-placement-resolver";
+import type { ActiveTargetMoveBridge } from "@/features/design/target-move-bridge";
 
 export function StudioShellInspectorHost({
   mission,
@@ -25,6 +27,8 @@ export function StudioShellInspectorHost({
   commands,
   actions,
   onSelectEvent,
+  exclusionPlacement,
+  onTargetMoveBridgeChange,
 }: {
   mission: StudioMission;
   onWindPreviewChange: (value: WindEnvironmentSettings | null) => void;
@@ -40,10 +44,14 @@ export function StudioShellInspectorHost({
   commands: StudioCommandsModel;
   actions: ReturnType<typeof useStudioActions>;
   onSelectEvent: (event: SimEventItem) => void;
+  exclusionPlacement?: ReturnType<typeof useExclusionPlacementController>;
+  onTargetMoveBridgeChange?: (bridge: ActiveTargetMoveBridge | null) => void;
 }) {
   return (
     <StudioInspectorContainer
       mission={mission}
+      exclusionPlacement={exclusionPlacement}
+      onTargetMoveBridgeChange={onTargetMoveBridgeChange}
       onWindPreviewChange={onWindPreviewChange}
       windVisualization={windVisualization}
       onWindVisualizationChange={onWindVisualizationChange}
@@ -87,6 +95,7 @@ export function StudioShellInspectorHost({
         setPendingShape: drawing.setPendingShape,
         draftCursor: drawing.draftCursor,
         drawingAltM: drawing.drawingAltM,
+        setDrawingAltM: drawing.setDrawingAltM,
         draftAreaSettings: drawing.draftAreaSettings,
         draftAvoidSettings: drawing.draftAvoidSettings,
         setPending: drawing.setPending,

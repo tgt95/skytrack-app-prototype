@@ -1,29 +1,29 @@
 /* scene-edit-gestures.ts — entity picking/edit gesture coordinator (T-217 / W04,
    split by T-224 / W13a). Owns the mission-entity interaction surface of the
    owned Viewer:
-
    - listener registration and disposal (one ScreenSpaceEventHandler, canvas
      mouseleave, Z-hold keys),
    - the shared click-vs-drag record and camera-arbitration hooks consumed by
      scene-camera-gestures.ts,
    - composition of the extracted hover guide, surface picking, point-drag,
      avoid-height-drag, hover-flow and click-flow modules.
-
    The extracted modules own no listeners and read live refs; this coordinator
    installs every listener and removes it in dispose(). dispose() is
    idempotent. Viewer creation/destruction stays with MissionScene. */
-
 import type { Cartesian2, Viewer } from "cesium";
 import {
-  getMissionRoutes,
+  isZoneTool,
   type MissionGroupRef,
   type SceneSelection,
   type SceneTool,
   type StudioMission,
+  type SurfaceRay,
 } from "@/domain/mission-model";
 import {
   avoidHandleId,
+  avoidBaseHandleId,
   isWaypointGroundGuideEntity,
+  pendingInsertIndex,
   pendingPointIndex,
   photoWaypointId,
   waypointId,
@@ -43,18 +43,33 @@ import {
 } from "./scene-point-drag";
 import { createSurfacePick } from "./scene-surface-pick";
 import { SCENE_POINTER_DRAG_THRESHOLD_PX } from "./scene-gesture-thresholds";
-
 type CesiumNS = typeof import("cesium");
-
-/* Shared click-vs-drag record (created once per Viewer by MissionScene and
-   passed to both gesture installers): a camera or entity drag that crossed
-   the click threshold suppresses the release LEFT_CLICK. */
+const isDraftTool = (tool: SceneTool) => tool === "route" || tool === "area" || isZoneTool(tool);
+const BACKGROUND_PICK_IDS = new Set(
+  [
+    "ms-grid-x,ms-grid-y,ms-draw-plane,ms-pending-floor-drop,ms-pending-floor-cursor,ms-pending-floor-label",
+    "ms-pending-line,ms-pending-preview-edge,ms-pending-area-preview-close,ms-pending-area-candidate-fill",
+    "ms-pending-circle-preview,ms-pending-zone-fill,ms-pending-zone-cap,ms-pending-area-traversal",
+  ].flatMap((ids) => ids.split(",")),
+);
+const BACKGROUND_PICK_PREFIXES = [
+  "ms-grid-world-",
+  "ms-transfer",
+  "ms-world-terrain",
+  "ms-world-map-",
+  "ms-draw-plane-grid-",
+  "ms-route-len-",
+  "ms-route-insert-",
+];
+const NON_DRAGGABLE_GEOMETRY_PREFIXES = ["ms-avoid-z-", "ms-area-scan-", "ms-area-len-", "ms-area-ground-guide-"];
+/* Shared click-vs-drag record suppresses release clicks after movement. */
 export interface SceneDragPressRecord {
   activePointerId: number | null;
   downX: number;
   downY: number;
   dragged: boolean;
   avoidId: string | null;
+  avoidHandleKind: "height" | "base";
   avoidStartY: number;
   avoidStartHeight: number;
   avoidPreviewHeight: number;
@@ -62,7 +77,6 @@ export interface SceneDragPressRecord {
   avoidPosition: import("cesium").Cartesian3 | null;
   cameraInputs: boolean;
 }
-
 /* Callbacks into the parent route (mission/index) — the exact
    MissionSceneProps pick callbacks, kept in one place. */
 export interface ScenePickCallbacks {
@@ -70,19 +84,21 @@ export interface ScenePickCallbacks {
   onPickZone: (kind: "area" | "avoid", id: string) => void;
   onClearSelection: () => void;
   onScenePoint: (p: { x: number; y: number; z?: number }) => void;
+  onPickExclusionSurface?: (ray: SurfaceRay) => void;
+  onPickExclusionOffsetPoint?: (point: { x: number; y: number; z: number }) => void;
   onDraftHover: (p: { x: number; y: number } | null, nearStart: boolean) => void;
   onClosePending: () => void;
   onInsertWaypoint: (beforeIndex: number, point: { x: number; y: number }, z: number) => void;
   onRemoveWaypoint: (id: string) => void;
   onWaypointAltitudeChange: (id: string, z: number) => void;
   onWaypointPositionChange: (id: string, x: number, y: number) => void;
-  onAvoidHeightChange: (id: string, heightM: number) => void;
+  onAvoidHeightChange: (id: string, heightM: number, options?: { signal?: AbortSignal }) => void | Promise<boolean>;
+  onAvoidBaseChange?: (id: string, bottomZ: number, options?: { signal?: AbortSignal }) => void | Promise<boolean>;
   onPendingPositionChange?: (index: number, x: number, y: number) => void;
   onPendingAltitudeChange?: (index: number, z: number) => void;
   onInsertPendingPoint?: (index: number, point: { x: number; y: number; z: number }) => void;
   onRemovePendingPoint?: (index: number) => void;
 }
-
 interface SceneEditStateRefs {
   missionRef: { current: StudioMission };
   toolRef: { current: SceneTool };
@@ -226,6 +242,7 @@ export function createEditGestures(deps: {
     },
     surface: surfacePick,
     updateWaypointGroundGuide: hoverGuide.updateWaypointGroundGuide,
+    updatePositionGroundGuide: hoverGuide.updatePositionGroundGuide,
   });
   const avoidHeightDrag = createAvoidHeightDrag({
     viewer,
@@ -240,6 +257,7 @@ export function createEditGestures(deps: {
     Cesium,
     state: {
       missionRef,
+      selectionRef,
       toolRef,
       simActiveRef,
       pickRef,
@@ -329,50 +347,30 @@ export function createEditGestures(deps: {
       pendingDragRef.current !== null ||
       avoidHeightDrag.isActive(),
     classifyCandidatePress: (e, raw) => {
-      // Background-only allowlist: grid, route line,
-      // leg labels and the drawing plane. Every other mission entity
-      // retains priority.
+      // Non-draggable overlays leave the press available to Cesium camera orbit.
+      if (BACKGROUND_PICK_IDS.has(raw) || BACKGROUND_PICK_PREFIXES.some((prefix) => raw.startsWith(prefix)))
+        return "skip";
+      if (avoidHandleId(raw) || avoidBaseHandleId(raw)) return "blocked";
+      const pendingIndex =
+        pendingPointIndex(raw) ??
+        (raw === "ms-pending-remove" && pendingPointsRef.current.length > 0
+          ? pendingPointsRef.current.length - 1
+          : null);
       if (
-        raw === "ms-grid-x" ||
-        raw === "ms-grid-y" ||
-        raw.startsWith("ms-grid-world-") ||
-        raw.startsWith("ms-transfer") ||
-        raw.startsWith("ms-world-terrain") ||
-        raw.startsWith("ms-world-map-") ||
-        raw === "ms-draw-plane" ||
-        raw.startsWith("ms-route-len-") ||
-        raw.startsWith("ms-route-insert-") ||
-        raw === "ms-pending-line"
+        (toolRef.current !== "route" &&
+          (raw === "ms-pending-check" ||
+            pendingInsertIndex(raw) !== null ||
+            (pendingIndex !== null && !isDraftTool(toolRef.current)))) ||
+        groupFromEntity(raw) !== null ||
+        NON_DRAGGABLE_GEOMETRY_PREFIXES.some((prefix) => raw.startsWith(prefix))
       )
         return "skip";
-      // Avoid height handles own their drag flow (they manage
-      // enableInputs themselves); leave them fully untouched.
-      if (avoidHandleId(raw)) return "blocked";
-      const group = groupFromEntity(raw);
-      if (group && !simActiveRef.current && toolRef.current === "select") {
-        if (group.kind === "route") {
-          const routeIndex = getMissionRoutes(missionRef.current).findIndex((route) => route.id === group.id);
-          const member = missionRef.current.waypoints.find(
-            (waypoint) => waypoint.routeId === group.id || (!waypoint.routeId && routeIndex === 0),
-          );
-          if (member) pickRef.current.onPickWaypoint(member.id);
-        } else {
-          pickRef.current.onPickZone(group.kind, group.id);
-        }
-        // Keep group selection, but claim the press so its outline cannot
-        // start a whole-group map drag. Point and height handles own editing.
-        return "hold";
-      }
-      const pendingPressIdx = toolRef.current === "route" ? pendingPointIndex(raw) : null;
+      const pendingPressIdx = isDraftTool(toolRef.current) && raw !== "ms-pending-remove" ? pendingIndex : null;
       if (pendingPressIdx !== null && pendingPointsRef.current[pendingPressIdx]) {
         pointDrag.beginPendingPress(e, pendingPressIdx, pendingPointsRef.current[pendingPressIdx]);
         return "hold";
       }
-      // (T-016) authored-waypoint press: record pointerdown for the
-      // click-again delete travel check, and latch plain (XY, Z
-      // preserved) vs Shift (Z-only, XY preserved) drag mode now —
-      // Shift changes mid-drag never switch axes. Z-held presses stay
-      // on the existing Z-drag flow (LEFT_DOWN handler).
+      // Latch authored-waypoint click-again and plain/Shift/Z drag semantics at press time.
       const wpPress =
         waypointId(raw) ??
         photoWaypointId(raw) ??
@@ -461,6 +459,7 @@ export function createEditGestures(deps: {
       abortPendingDrag();
       abortWpDrag();
       abortZdrag();
+      hoverGuide.updatePositionGroundGuide(null);
       avoidHeightDrag.cancel();
       zHeldRef.current = false;
     },
@@ -468,6 +467,7 @@ export function createEditGestures(deps: {
       abortPendingDrag();
       abortWpDrag();
       abortZdrag();
+      hoverGuide.updatePositionGroundGuide(null);
       avoidHeightDrag.cancel();
       zHeldRef.current = false;
       dragState.activePointerId = null;
@@ -476,6 +476,7 @@ export function createEditGestures(deps: {
       abortPendingDrag();
       abortWpDrag();
       abortZdrag();
+      hoverGuide.updatePositionGroundGuide(null);
       avoidHeightDrag.cancel();
       zHeldRef.current = false;
       dragState.activePointerId = null;
@@ -500,7 +501,7 @@ export function createEditGestures(deps: {
     screenHandler.setInputAction((movement: { position: Cartesian2 }) => {
       if (viewer.isDestroyed()) return;
       const screenPosition = canvasPosition(movement.position);
-      const picked = viewer.scene.drillPick(screenPosition, 8) ?? [];
+      const picked = viewer.scene.drillPick(screenPosition, 16) ?? [];
       if (avoidHeightDrag.begin(screenPosition, picked)) return;
       pointDrag.beginZdrag(screenPosition, picked);
     }, Cesium.ScreenSpaceEventType.LEFT_DOWN);
@@ -510,7 +511,7 @@ export function createEditGestures(deps: {
         pointDrag.endZdrag();
         return;
       }
-      avoidHeightDrag.commit();
+      void avoidHeightDrag.commit();
     }, Cesium.ScreenSpaceEventType.LEFT_UP);
 
     screenHandler.setInputAction(clickFlow, Cesium.ScreenSpaceEventType.LEFT_CLICK);
@@ -534,6 +535,7 @@ export function createEditGestures(deps: {
       () => window.removeEventListener("keydown", onZKeyDown),
       () => window.removeEventListener("keyup", onZKeyUp),
       () => window.removeEventListener("blur", onZBlur),
+      avoidHeightDrag.bindWindowPointerUp(window),
     );
   };
 
@@ -550,7 +552,6 @@ export function createEditGestures(deps: {
       removeWindow.length = 0;
       if (screenHandler && !screenHandler.isDestroyed()) screenHandler.destroy();
       screenHandler = null;
-      /* Stale hover affordances must not outlive the owning Viewer. */
       hoveredPhotoRef.current = null;
       hoverRef.current = { insert: null, pendingInsert: null };
       wpDragRef.current = null;

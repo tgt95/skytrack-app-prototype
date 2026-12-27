@@ -38,13 +38,15 @@ export function DesignSequenceBlocks({
   areaRecon,
   transferFrom,
   isFinalSequenceItem,
-  onToggleRouteRecon,
   onOpenRecon,
   onUpdateMission,
   onPreviewMission,
   onCommitPreview,
   onSelect,
   onDeleteRoute,
+  onEditRoute,
+  onMoveRoute,
+  onMoveArea,
   onDeleteWaypoint,
   onReorderWaypoint,
   onMoveAction,
@@ -80,13 +82,15 @@ export function DesignSequenceBlocks({
   areaRecon: (areaId: string) => ReconFlightSettings;
   transferFrom: (kind: "route" | "area", id: string) => DerivedTransfer | undefined;
   isFinalSequenceItem: (kind: "route" | "area", id: string) => boolean;
-  onToggleRouteRecon: (routeId: string, recon: ReconFlightSettings) => void;
   onOpenRecon: (kind: "route" | "area", id: string, recon: ReconFlightSettings) => void;
   onUpdateMission: (next: StudioMission, label?: string) => void;
   onPreviewMission: (next: StudioMission, options?: { skipRoutingRefresh?: boolean }) => void;
   onCommitPreview: (next: StudioMission, label?: string) => void;
   onSelect: (selection: SceneSelection | null) => void;
   onDeleteRoute: (routeId: string) => void;
+  onEditRoute: (route: MissionRouteMeta) => void;
+  onMoveRoute?: (route: MissionRouteMeta) => void;
+  onMoveArea?: (area: MissionArea) => void;
   onDeleteWaypoint: (id: string) => void;
   onReorderWaypoint: (id: string, toIndex: number) => void;
   onMoveAction: (
@@ -151,12 +155,13 @@ export function DesignSequenceBlocks({
               transfer={transferFrom("route", route.id)}
               isFinalSequenceItem={isFinalSequenceItem("route", route.id)}
               onToggleCollapsed={() => toggleCollapsed(`route:${route.id}`)}
-              onToggleRecon={() => onToggleRouteRecon(route.id, routeRecon(route.id))}
               onOpenRecon={() => onOpenRecon("route", route.id, routeRecon(route.id))}
               onUpdateMission={onUpdateMission}
               onPreviewMission={onPreviewMission}
               onCommitPreview={onCommitPreview}
               onDeleteRoute={onDeleteRoute}
+              onEditRoute={onEditRoute}
+              onMoveRoute={onMoveRoute}
               onInsertActionAt={onInsertActionAt}
               aiModels={aiModels}
               onManageAIModels={onManageAIModels}
@@ -193,6 +198,7 @@ export function DesignSequenceBlocks({
             isFinalSequenceItem={isFinalSequenceItem("area", area.id)}
             transfer={transferFrom("area", area.id)}
             onEdit={() => onStartAreaEdit(area)}
+            onMove={onMoveArea ? () => onMoveArea(area) : undefined}
             onDelete={() => onDeleteZone("area", area.id)}
             onToggleCollapsed={() => toggleCollapsed(`area:${area.id}`)}
             onToggleRecon={() => {

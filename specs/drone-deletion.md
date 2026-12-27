@@ -8,7 +8,7 @@ The **lookup** below is portable and deterministic. The surrounding UI and stora
 
 Authority: APPROVED
 
-On 2026-12-02 the Owner requested AI-model-style access on Drone cards (T-566). SkyTrack and other members' profiles stay read-only. The accepted task covers owner actions and mutation paths. No decision on ID collisions or matching legacy data was recorded there.
+On 2026-12-02 the Owner requested AI-model-style access on Drone cards (T-566). SkyTrack and other members' profiles stay read-only. The accepted task covers owner actions and mutation paths. No decision on ID collisions or matching legacy data was recorded in that 2026-12-02 request; the policy was later approved in DEC-DRONE-HOME-AND-IDENTITY on 2026-12-26.
 
 ## REQ-ACCESS
 
@@ -69,17 +69,19 @@ Source for both lookup rules: `src/features/library/workspace/resource-mission-r
 
 Authority: OBSERVED
 
-- Opening sets a pending ID. `LibraryResourceDeleteDialogs` shows the selection. Cancel or closing clears that ID without deleting. With references, show a warning, count and each Mission with its Project. Disable Delete Drone and direct the user to change those Missions first.
-- `createLibraryResourceEditorActions.deleteDrone` returns on a missing or empty pending ID or any references. The removal callback in `useWorkspaceResources` also rejects references and requires an eligible profile by ID in the active Workspace. These rejections cause no persistence or Mission changes.
-- For a permitted confirmation without references, remove profiles by ID from the list and attempt to save the resulting list. See DEBT-ID for the duplicate-ID risk. `saveDroneProfiles` writes the versioned all-Workspace record under `ms-lib-drone-profiles-v2`. A failed write announces a storage error, retains the in-memory list and leaves the dialog open. Success updates the list, announces deletion and clears the pending ID. Neither path rewrites Project or Mission data.
+- Opening stores a pending composite key. `LibraryResourceDeleteDialogs` shows the selection. Cancel or closing clears that key without deleting. With references, show a warning, count and each Mission with its Project. Disable Delete Drone and direct the user to change those Missions first.
+- `createLibraryResourceEditorActions.deleteDrone` returns on a missing key or any references. The removal callback in `useWorkspaceResources` also rejects references and requires an eligible profile matching both the selected Workspace and Drone ID. These rejections cause no persistence or Mission changes.
+- For a permitted confirmation without references, the current implementation removes only the profile matching `(workspaceId, droneId)` and attempts to save the result. `saveDroneProfiles` writes the versioned all-Workspace record under `ms-lib-drone-profiles-v2`. A failed write announces a storage error, retains the in-memory list and leaves the dialog open. Success updates the list, announces deletion and clears the pending composite key. Neither path rewrites Project or Mission data.
 
 ## DEBT-ID
 
 Authority: UNRESOLVED
 
-At `9765722`, `useWorkspaceResources` finds the first profile by ID across all Workspaces for the warning. It checks the active Workspace and owner for deletion, then filters **every** profile with that ID. `loadDroneProfiles` validates each stored profile individually. This path has no explicit global uniqueness check. On 2026-12-13, an isolated hook test with in-memory storage reproduced the case where Workspace B's duplicate is first and Workspace A is active: the warning resolves B and reports zero references; confirming deletion removes both A and B profiles. A Mission in A did not change the warning count. This is a synthetic hook/storage observation, not evidence that real stored profiles contain a collision.
+Policy resolved: on 2026-12-26, the Owner approved `(workspaceId, droneId)` as Workspace Drone profile identity in [DEC-DRONE-HOME-AND-IDENTITY](decision-per-drone-home-and-identity.md#dec-drone-home-and-identity), with requirement `REQ-DRONE-IDENTITY-SCOPE`. The choice between global uniqueness and Workspace-scoped composite identity is closed; do not ask the Owner to decide it again.
 
-If two Workspaces contain the same ID, the warning can inspect the wrong Workspace and a successful save can remove both profiles. The duplicate case is reproduced in an isolated synthetic test; its occurrence in user data and normal creation flows is unverified. Owner decision needed before changing behavior: enforce global uniqueness with a migration, or scope lookup and removal by Workspace plus ID. Close after the chosen policy is implemented and a disposable duplicate-ID test proves warning accuracy and preservation of unrelated data across reload.
+Disposition, 2026-12-27: Owner-approved identity policy remains `(workspaceId, droneId)`. T-771 deterministic synthetic implementation checks pass for both record orders, including warning selection, edit/delete isolation, stale and mismatched keys, storage failure and reload. G1 independently inspected the repaired handlers and returned only because current F004/action-census documentation was stale; corrected documentation still needs G1 approval before closing this debt. Rendered dialog behavior and Workspace-switch route-effect timing remain separate runtime gaps. Historical evidence at `9765722` found the earlier first-ID selection and ID-only removal; T-770 reproduced it with synthetic hook/storage data. This is historical failure evidence, not current behavior or evidence that real stored profiles contain a collision.
+
+Close this implementation debt only after independent review confirms current lookup, warning, edit and delete paths use both Workspace ID and Drone ID, and duplicate-ID tests prove preservation of the other Workspace profile across reload. No migration is authorized by the decision.
 
 ## Scenarios and evidence
 
@@ -117,6 +119,22 @@ Given the editor action a pending ID and one precomputed reference, invoking Del
 
 The action guard is also covered with World deletion by the existing library editor test mapped in TEST-BLOCK.
 
+## AC-DRONE-IDENTITY-SCOPE
+
+Authority: APPROVED
+
+Given same-ID synthetic profiles in Workspaces A and B, selection, warning, edit and delete use both fields of `(workspaceId, droneId)`. Editing or deleting A leaves B unchanged. A referenced A profile blocks deletion. A stale A action while B is active and any failed storage write leave both records intact. Store reload retains the permitted A edit or B-only remainder after A deletion. Tests exercise both input orders.
+
+These direct hook and versioned-store assertions do not establish rendered confirmation-dialog behavior or Workspace switch route-effect timing. Keep those runtime paths distinct.
+
+## TEST-IDENTITY
+
+Authority: OBSERVED
+
+Test title: `Duplicate Workspace Drone IDs stay isolated through selection and mutation`
+
+`tests/drone-workspace-identity.test.cjs` covers composite selection and warning, reference blocking, edit and delete isolation in both record orders, pending-key mismatch, owner preservation, stale context rejection, storage failure retention and store reload. These are synthetic inputs. Independent review remains pending.
+
 ## AC-CONFIRM
 
 Authority: OBSERVED
@@ -135,13 +153,13 @@ With a pending ID and zero references, a callback returning false receives the I
 
 Authority: OBSERVED
 
-Manual gap. In an isolated test origin use disposable owned and foreign profiles. Check read-only cards and direct routes, then open Delete for a referenced owned profile and verify the alert list, disabled confirmation and unchanged data on Cancel. Reassign its Mission, reopen and simulate a rejected write. Verify warning, retained selection and unchanged profile. Retry successfully and reload. Verify only the targeted non-seed profile is gone and Mission records were untouched by deletion. Do not use live data.
+Manual procedure: Manual gap. In an isolated test origin use disposable owned and foreign profiles. Check read-only cards and direct routes, then open Delete for a referenced owned profile and verify the alert list, disabled confirmation and unchanged data on Cancel. Reassign its Mission, reopen and simulate a rejected write. Verify warning, retained selection and unchanged profile. Retry successfully and reload. Verify only the targeted non-seed profile is gone and Mission records were untouched by deletion. Do not use live data.
 
 ## AC-COLLISION
 
 Authority: OBSERVED
 
-Manual/system gap with a prior synthetic reproduction. Store same-ID profiles for Workspace B then A; make the A profile owned by the active user and give a Mission in A that ID. Open the deletion selection for that ID from Workspace A. At app revision `9765722`, the first-match selection resolves B, so the warning count is zero; the A deletion guard passes and persistence removes both profiles. Reload and verify both are absent. Repeat without an A Mission to confirm the same warning and removal path. This demonstrates current behavior, not the desired policy. Owner must choose global uniqueness with migration or Workspace-plus-ID identity before a fix; then test warning accuracy and preservation of the unrelated profile across reload. The described reproduction used isolated hook logic and in-memory storage; it does not establish that real stored data contains a collision.
+Manual procedure: Manual/system gap with a prior synthetic reproduction. Store same-ID profiles for Workspace B then A; make the A profile owned by the active user and give a Mission in A that ID. Open the deletion selection for that ID from Workspace A. At app revision `9765722`, the first-match selection resolves B, so the warning count is zero; the A deletion guard passes and persistence removes both profiles. Reload and verify both are absent. Repeat without an A Mission to confirm the same warning and removal path. This is historical implementation evidence, not the desired policy. The Owner later selected Workspace-plus-ID identity in DEC-DRONE-HOME-AND-IDENTITY on 2026-12-26. Verify warning accuracy and preservation of the unrelated profile across reload against that approved rule. The described reproduction used isolated hook logic and in-memory storage; it does not establish that real stored data contains a collision.
 
 ## Impact of allowing deletion while referenced
 
@@ -165,7 +183,7 @@ Authority: OBSERVED
 
 Test title: `Drone lookup preserves local order and duplicates without changing inputs`
 
-File: `tests/drone-mission-references.test.cjs`. Covers foreign Workspace exclusion, default Workspace fallback, result ordering and multiplicity, null selection and input immutability.
+File: `tests/drone-mission-references.test.cjs`. Covers foreign Workspace exclusion, default Workspace fallback, result ordering and multiplicity, null selection and input immutability. The foreign-Workspace assertion partially verifies `AC-DRONE-IDENTITY-WORKSPACE-REFERENCE-SCOPE`; it does not test profile lookup or mutation.
 
 ### TEST-ID
 

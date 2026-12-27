@@ -51,6 +51,7 @@ export interface HoverGuide {
   clearPhotoHover(): void;
   hideWaypointGroundGuide(): void;
   updateWaypointGroundGuide(id: string | null): void;
+  updatePositionGroundGuide(point: Cartesian3 | null): void;
   clearWaypointHover(): void;
 }
 
@@ -115,31 +116,11 @@ export function createHoverGuide(deps: HoverGuideDeps): HoverGuide {
     if (label) label.show = false;
     viewer.scene.requestRender();
   };
-  const updateWaypointGroundGuide = (id: string | null) => {
-    if (!id || viewer.isDestroyed()) {
+  const updatePositionGroundGuide = (point: Cartesian3 | null) => {
+    if (!point || viewer.isDestroyed()) {
       hideWaypointGroundGuide();
       return;
     }
-    const waypoint = missionRef.current.waypoints.find((item) => item.id === id);
-    if (!waypoint) {
-      hideWaypointGroundGuide();
-      return;
-    }
-    hoveredWaypointRef.current = id;
-    const marker = viewer.entities.getById(`ms-wp-${id}`);
-    const markerPosition = marker?.position?.getValue(viewer.clock.currentTime) as unknown as Cartesian3 | undefined;
-    const point =
-      markerPosition ??
-      (() => {
-        const mission = missionRef.current;
-        const origin = missionOrigin(mission);
-        const geo = enuToLngLat(waypoint.x, waypoint.y, origin);
-        return Cesium.Cartesian3.fromDegrees(
-          geo.lng,
-          geo.lat,
-          missionRenderedHeight(viewer, Cesium, mission, origin, waypoint),
-        );
-      })();
     const cartographic = Cesium.Cartographic.fromCartesian(point);
     if (
       !cartographic ||
@@ -267,6 +248,28 @@ export function createHoverGuide(deps: HoverGuideDeps): HoverGuide {
     }
     viewer.scene.requestRender();
   };
+  const updateWaypointGroundGuide = (id: string | null) => {
+    if (!id || viewer.isDestroyed()) return hideWaypointGroundGuide();
+    const waypoint = missionRef.current.waypoints.find((item) => item.id === id);
+    if (!waypoint) return hideWaypointGroundGuide();
+    hoveredWaypointRef.current = id;
+    const marker = viewer.entities.getById(`ms-wp-${id}`);
+    const point = marker?.position?.getValue(viewer.clock.currentTime) as unknown as Cartesian3 | undefined;
+    if (point) updatePositionGroundGuide(point);
+    else {
+      const mission = missionRef.current;
+      const origin = missionOrigin(mission);
+      const geo = enuToLngLat(waypoint.x, waypoint.y, origin);
+      updatePositionGroundGuide(
+        Cesium.Cartesian3.fromDegrees(
+          geo.lng,
+          geo.lat,
+          missionRenderedHeight(viewer, Cesium, mission, origin, waypoint),
+        ),
+      );
+    }
+    hoveredWaypointRef.current = id;
+  };
   const clearWaypointHover = () => hideWaypointGroundGuide();
 
   return {
@@ -274,6 +277,7 @@ export function createHoverGuide(deps: HoverGuideDeps): HoverGuide {
     clearPhotoHover,
     hideWaypointGroundGuide,
     updateWaypointGroundGuide,
+    updatePositionGroundGuide,
     clearWaypointHover,
   };
 }

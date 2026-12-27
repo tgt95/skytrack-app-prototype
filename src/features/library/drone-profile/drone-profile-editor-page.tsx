@@ -1,17 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Button } from "skytrack-ui/button";
 import { Tabs } from "skytrack-ui/tabs";
-import {
-  AlertDialog,
-  AlertDialogBackdrop,
-  AlertDialogClose,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogPopup,
-  AlertDialogPortal,
-  AlertDialogTitle,
-} from "skytrack-ui/alert-dialog";
 import {
   DEFAULT_DRONE_GEOMETRY,
   droneGeometryMass,
@@ -26,11 +14,11 @@ import {
   type DroneSensorProfile,
 } from "@/domain/drone-onboarding";
 import { newDroneProfile, type WorkspaceDroneProfile } from "@/features/library/database/drone-store";
+import { useDroneAppearanceGlb } from "./use-drone-appearance-glb";
 import { type DroneSizeClass, type DroneProfileSource } from "./drone-geometry-fields";
 import { applyQuadArchetype, resolveQuadArchetypeShape, type QuadArchetypeId } from "./quad-drone-archetypes";
 import { readDroneProfileImport } from "./drone-profile-import";
-
-import { DroneProfileEditorLayout } from "./drone-profile-editor-layout";
+import { DroneProfileEditorLayout, DroneReplaceDraftDialog } from "./drone-profile-editor-layout";
 import { geometryForBlankClass } from "./drone-profile-class-sizes";
 
 type EditorTab = "geometry" | "payloads" | "calibration" | "appearance" | "flight-tuning" | "manual-pid";
@@ -70,8 +58,16 @@ export default function DroneProfileEditorPage({
   });
   const [tab, setTab] = useState<EditorTab>("geometry");
   const [view, setView] = useState<"isometric" | "top" | "front">("isometric");
-  const [appearanceGlbSourceBytes, setAppearanceGlbSourceBytes] = useState<Uint8Array | null>(null);
-  const [appearanceGlbRotationDegrees, setAppearanceGlbRotationDegrees] = useState(90);
+  const patchDraft = (patch: Partial<WorkspaceDroneProfile>) => {
+    setHasCustomEdits(true);
+    setDraft((current) => (current ? { ...current, ...patch } : current));
+  };
+  const appearanceGlb = useDroneAppearanceGlb(profile, {
+    patchDraft,
+    clearError: () => setFormError(""),
+    bumpResetKey: () => setResetKey((key) => key + 1),
+  });
+  const [isSaving, setIsSaving] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const [formError, setFormError] = useState("");
   const [archetypeId, setArchetypeId] = useState<QuadArchetypeId>(() => {
@@ -91,8 +87,7 @@ export default function DroneProfileEditorPage({
       setLastValidGeometry(nextGeometry);
     }
     setFormError("");
-    setAppearanceGlbSourceBytes(null);
-    setAppearanceGlbRotationDegrees(90);
+    setIsSaving(false);
     setArchetypeId(
       resolveQuadArchetypeShape(profile?.profileCode ?? "") ?? (mode === "create" ? "blank-legacy" : "custom"),
     );
@@ -113,11 +108,6 @@ export default function DroneProfileEditorPage({
   const previewShape = mode === "create" && archetypeId === "blank-legacy" ? "blank-legacy" : archetypeShape;
 
   if (!draft) return null;
-
-  const patchDraft = (patch: Partial<WorkspaceDroneProfile>) => {
-    setHasCustomEdits(true);
-    setDraft((current) => (current ? { ...current, ...patch } : current));
-  };
   const patchOnboarding = (patch: Partial<DroneOnboardingData>) => {
     setHasCustomEdits(true);
     setDraft((current) =>
@@ -180,6 +170,8 @@ export default function DroneProfileEditorPage({
             onboarding: structuredClone(DEFAULT_DRONE_ONBOARDING_DATA),
           };
     nextProfile.appearanceMode = draft.appearanceMode ?? "generated-8-bit";
+    nextProfile.appearanceGlbAssetId = draft.appearanceGlbAssetId;
+    nextProfile.appearanceGlbRotationDegrees = draft.appearanceGlbRotationDegrees;
     nextProfile.appearanceGlbThumbnailDataUrl = draft.appearanceGlbThumbnailDataUrl;
     nextProfile.appearanceGlbFileName = draft.appearanceGlbFileName;
     const nextGeometry = nextProfile.geometry ?? { ...DEFAULT_DRONE_GEOMETRY };
@@ -275,8 +267,14 @@ export default function DroneProfileEditorPage({
     setFormError("");
     setResetKey((key) => key + 1);
   };
-  const submit = () => {
-    if (draft.appearanceMode === "imported-glb" && !draft.appearanceGlbThumbnailDataUrl) {
+  const submit = async () => {
+    if (isSaving) return;
+    if (
+      draft.appearanceMode === "imported-glb" &&
+      !draft.appearanceGlbThumbnailDataUrl &&
+      !draft.appearanceGlbAssetId &&
+      !appearanceGlb.pendingUploadBytes
+    ) {
       setTab("appearance");
       setFormError("Choose a GLB model before saving this appearance.");
       return;
@@ -294,10 +292,31 @@ export default function DroneProfileEditorPage({
       window.requestAnimationFrame(() => document.querySelector<HTMLElement>("[aria-invalid='true']")?.focus());
       return;
     }
+
+    let nextAppearanceGlbAssetId = draft.appearanceGlbAssetId;
+    if (draft.appearanceMode === "imported-glb" && appearanceGlb.pendingUploadBytes) {
+      setIsSaving(true);
+      setFormError("");
+      try {
+        nextAppearanceGlbAssetId = await appearanceGlb.persistPendingUpload(draft);
+      } catch (cause) {
+        setFormError(cause instanceof Error ? cause.message : "Could not save the GLB model in this browser.");
+        setIsSaving(false);
+        return;
+      }
+      setIsSaving(false);
+    }
+
     onSave({
       ...draft,
       name: draft.name.trim(),
       profileCode: draft.profileCode?.trim() ?? "",
+      ...(draft.appearanceMode === "imported-glb"
+        ? {
+            appearanceGlbAssetId: nextAppearanceGlbAssetId,
+            appearanceGlbRotationDegrees: appearanceGlb.rotationDegrees,
+          }
+        : {}),
       geometry,
       onboarding: draft.onboarding ?? DEFAULT_DRONE_ONBOARDING_DATA,
     });
@@ -318,7 +337,7 @@ export default function DroneProfileEditorPage({
         pageTitle={pageTitle}
         formError={formError}
         onCancel={onCancel}
-        onSave={submit}
+        onSave={() => void submit()}
         mode={mode}
         draft={draft}
         geometry={geometry}
@@ -338,10 +357,13 @@ export default function DroneProfileEditorPage({
         patchSensor={patchSensor}
         massKg={massKg}
         setFormError={setFormError}
-        appearanceGlbSourceBytes={appearanceGlbSourceBytes}
-        appearanceGlbRotationDegrees={appearanceGlbRotationDegrees}
-        setAppearanceGlbSourceBytes={setAppearanceGlbSourceBytes}
-        setAppearanceGlbRotationDegrees={setAppearanceGlbRotationDegrees}
+        appearanceGlbSourceBytes={appearanceGlb.sourceBytes}
+        appearanceGlbRotationDegrees={appearanceGlb.rotationDegrees}
+        setAppearanceGlbSourceBytes={appearanceGlb.setSourceBytes}
+        setAppearanceGlbRotationDegrees={appearanceGlb.setRotationDegrees}
+        onAppearanceGlbImport={appearanceGlb.handleImport}
+        onAppearanceGlbRotationChange={appearanceGlb.handleRotationChange}
+        onAppearanceGlbThumbnailChange={appearanceGlb.handleThumbnailChange}
         setResetKey={setResetKey}
         hasCustomEdits={hasCustomEdits}
         previewShape={previewShape}
@@ -354,46 +376,25 @@ export default function DroneProfileEditorPage({
         resetKey={resetKey}
         onboardingRecordId={onboardingRecordId}
       />
-      <AlertDialog
+      <DroneReplaceDraftDialog
         open={pendingArchetypeId !== null}
-        onOpenChange={(open) => {
-          if (!open) {
-            setPendingArchetypeId(null);
-            setPendingProfileSource(null);
-          }
+        onClose={() => {
+          setPendingArchetypeId(null);
+          setPendingProfileSource(null);
         }}
-      >
-        <AlertDialogPortal>
-          <AlertDialogBackdrop />
-          <AlertDialogPopup>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Replace the current draft?</AlertDialogTitle>
-              <AlertDialogDescription>
-                The selected starting profile will replace your current form values.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogClose render={<Button variant="outline" />}>Keep editing</AlertDialogClose>
-              <Button
-                onClick={() => {
-                  if (pendingProfileSource === "class") {
-                    setProfileSource("class");
-                    applyClassSize("large");
-                  } else if (pendingArchetypeId) {
-                    applyStartingProfile(pendingArchetypeId);
-                    if (pendingProfileSource) setProfileSource(pendingProfileSource);
-                  }
-                  if (pendingProfileSource === "custom") setProfileSource(pendingProfileSource);
-                  setPendingArchetypeId(null);
-                  setPendingProfileSource(null);
-                }}
-              >
-                Replace draft
-              </Button>
-            </AlertDialogFooter>
-          </AlertDialogPopup>
-        </AlertDialogPortal>
-      </AlertDialog>
+        onConfirm={() => {
+          if (pendingProfileSource === "class") {
+            setProfileSource("class");
+            applyClassSize("large");
+          } else if (pendingArchetypeId) {
+            applyStartingProfile(pendingArchetypeId);
+            if (pendingProfileSource) setProfileSource(pendingProfileSource);
+          }
+          if (pendingProfileSource === "custom") setProfileSource(pendingProfileSource);
+          setPendingArchetypeId(null);
+          setPendingProfileSource(null);
+        }}
+      />
     </Tabs>
   );
 }

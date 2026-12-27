@@ -22,6 +22,7 @@ export function useStudioUiState() {
     selection: chromeState.selection,
     setSelection: chromeState.setSelection,
     announce: chromeState.announce,
+    announceSeq: chromeState.announceSeq,
     setAnnounce: chromeState.setAnnounce,
     say: chromeState.say,
     detailEditActive: chromeState.detailEditActive,

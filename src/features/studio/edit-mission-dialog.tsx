@@ -11,7 +11,8 @@ import {
   DialogTitle,
 } from "skytrack-ui/dialog";
 import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
-import { Tabs, TabsList, TabsTab } from "skytrack-ui/tabs";
+import { Toggle } from "skytrack-ui/toggle";
+import { ToggleGroup } from "skytrack-ui/toggle-group";
 import { AppSelect } from "@/ui/components/app-select";
 
 interface EditMissionDialogProps {
@@ -69,25 +70,24 @@ export function EditMissionDialog({
           </FieldRoot>
           <FieldRoot>
             <FieldLabel>World type</FieldLabel>
-            <Tabs
-              value={editWorldType}
-              onValueChange={(value) => {
-                if (value === "2D" || value === "3D") {
-                  onWorldTypeChange(value);
-                }
-              }}
-              className="w-full max-w-none"
+            <ToggleGroup
+              variant="segmented"
+              value={[editWorldType]}
+              aria-label="Mission World type"
+              className="w-full"
               data-testid="ms-edit-world-type-tabs"
+              onValueChange={(value) => {
+                const nextValue = value[0];
+                if (nextValue === "2D" || nextValue === "3D") onWorldTypeChange(nextValue);
+              }}
             >
-              <TabsList variant="filled" className="w-full" aria-label="Mission World type">
-                <TabsTab value="2D" variant="filled" data-testid="ms-edit-world-type-2d">
-                  2D
-                </TabsTab>
-                <TabsTab value="3D" variant="filled" data-testid="ms-edit-world-type-3d">
-                  3D
-                </TabsTab>
-              </TabsList>
-            </Tabs>
+              <Toggle value="2D" className="flex-1" data-testid="ms-edit-world-type-2d">
+                2D
+              </Toggle>
+              <Toggle value="3D" className="flex-1" data-testid="ms-edit-world-type-3d">
+                3D
+              </Toggle>
+            </ToggleGroup>
             {editWorldType === "2D" ? (
               <span className="text-sm text-muted-foreground">
                 2D photogrammetry missions use reconnaissance planning.

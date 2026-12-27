@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { isValidRing, type StudioMission, type WindEnvironmentSettings } from "@/domain/mission-model";
+import { nonPlacedExclusionDraftTakeoffMessage } from "./exclusion-draft-takeoff";
 import type { SimEventItem } from "@/features/simulation/simulation";
 import type { StudioCommandsModel } from "./use-mission-commands";
 import type { useDrawingSession } from "./use-drawing-session";
@@ -10,6 +11,10 @@ import type { StudioUiState } from "./use-studio-ui-state";
 import type { WindVisualizationMode } from "@/features/simulation/wind-visualization";
 import StudioInspector from "./studio-inspector";
 import type { AIModelCardModel } from "@/ui/components/ai-model-card";
+import type { useExclusionPlacementController } from "./use-exclusion-placement-resolver";
+import type { EditedAvoidRuler } from "@/features/design/exclusion-edit-ruler";
+import type { ActiveTargetMoveBridge } from "@/features/design/target-move-bridge";
+import { clampSnapRuler } from "@/features/design/drawing/drawing-altitude-utils";
 
 type InspectorUiState = Pick<
   StudioUiState,
@@ -50,6 +55,7 @@ type InspectorDrawingState = Pick<
   | "setPendingShape"
   | "draftCursor"
   | "drawingAltM"
+  | "setDrawingAltM"
   | "draftAreaSettings"
   | "draftAvoidSettings"
   | "setPending"
@@ -110,6 +116,8 @@ interface StudioInspectorContainerProps {
   onImportAIModel: () => void;
   onDeleteAIModel: (modelId: string) => boolean;
   inspectorWidth: number | null;
+  exclusionPlacement?: ReturnType<typeof useExclusionPlacementController>;
+  onTargetMoveBridgeChange?: (bridge: ActiveTargetMoveBridge | null) => void;
 }
 
 export default function StudioInspectorContainer({
@@ -128,6 +136,8 @@ export default function StudioInspectorContainer({
   onImportAIModel,
   onDeleteAIModel,
   inspectorWidth,
+  exclusionPlacement,
+  onTargetMoveBridgeChange,
 }: StudioInspectorContainerProps) {
   const routeDraftActive = ui.appTab === "plan" && ui.stage === "design" && drawing.tool === "route";
   const zoneDraftActive =
@@ -139,6 +149,17 @@ export default function StudioInspectorContainer({
       drawing.tool === "noLanding");
   const routeDraftZ = Math.round(Math.max(drawing.drawingAltM, mission.takeoffAltM) * 10) / 10;
   const pendingCenter = drawing.pending[0];
+  const nonPlacedTakeoffMessage =
+    drawing.tool === "avoid" && !exclusionPlacement?.activeExclusionDraft
+      ? nonPlacedExclusionDraftTakeoffMessage(mission, {
+          points: drawing.pending,
+          shape: drawing.pendingShape,
+          cursor: drawing.draftCursor,
+          heightM: drawing.draftAvoidSettings.heightM,
+          clearanceM: drawing.draftAvoidSettings.clearanceM,
+          baseAltM: Math.round(Math.max(0, drawing.drawingAltM) * 10) / 10,
+        })
+      : null;
   const addWaypointToRoute = useCallback(
     (routeId?: string) => commands.onAddWaypointToRoute(routeId ?? ""),
     [commands.onAddWaypointToRoute],
@@ -169,23 +190,54 @@ export default function StudioInspectorContainer({
             ? drawing.tool
             : "area",
         shape: drawing.pendingShape,
+        placementStatus: nonPlacedTakeoffMessage ? "collision" : undefined,
+        statusMessage: nonPlacedTakeoffMessage,
         onShapeChange: drawing.setPendingShape,
         pointCount: drawing.pending.length,
         canCommit:
-          drawing.pendingShape === "polygon"
-            ? drawing.pending.length >= 3 && isValidRing(drawing.pending)
-            : drawing.pending.length === 1 &&
-              !!drawing.draftCursor &&
-              !!pendingCenter &&
-              Math.hypot(drawing.draftCursor.x - pendingCenter.x, drawing.draftCursor.y - pendingCenter.y) >= 0.5,
+          exclusionPlacement?.activeExclusionDraft && (drawing.tool === "avoid" || drawing.tool === "inclusion")
+            ? exclusionPlacement.commitGate.ok
+            : nonPlacedTakeoffMessage
+              ? false
+              : drawing.pendingShape === "polygon"
+                ? drawing.pending.length >= 3 && isValidRing(drawing.pending)
+                : drawing.pending.length === 1 &&
+                  !!drawing.draftCursor &&
+                  !!pendingCenter &&
+                  Math.hypot(drawing.draftCursor.x - pendingCenter.x, drawing.draftCursor.y - pendingCenter.y) >= 0.5,
         area: drawing.draftAreaSettings,
         avoid: drawing.draftAvoidSettings,
         onAreaChange: drawing.setDraftAreaSettings,
         onAvoidChange: drawing.setDraftAvoidSettings,
-        onCommit: commands.closePendingShape,
+        onCommit:
+          exclusionPlacement?.activeExclusionDraft && (drawing.tool === "avoid" || drawing.tool === "inclusion")
+            ? exclusionPlacement.commitExclusionDraft
+            : commands.closePendingShape,
         onCancel: drawing.cancelPending,
+        exclusionPlacement:
+          exclusionPlacement?.activeExclusionDraft && (drawing.tool === "avoid" || drawing.tool === "inclusion")
+            ? {
+                mode: exclusionPlacement.draft.mode,
+                minimumGapM: exclusionPlacement.draft.minimumGapM,
+                floorAltitudeM: drawing.drawingAltM,
+                status: exclusionPlacement.effectiveStatus,
+                statusMessage: exclusionPlacement.effectiveStatusMessage,
+                disabled:
+                  exclusionPlacement.effectiveStatus === "loading" || !exclusionPlacement.resolver.isWorldActive,
+                onModeChange: exclusionPlacement.onModeChange,
+                onMinimumGapChange: exclusionPlacement.onMinimumGapChange,
+                onFloorAltitudeChange: (meters) => drawing.setDrawingAltM(clampSnapRuler(meters)),
+              }
+            : undefined,
       }}
       design={{
+        onTargetMoveBridgeChange,
+        exclusionResolver: exclusionPlacement?.resolver,
+        onEditedAvoidRulerChange: (
+          exclusionPlacement as typeof exclusionPlacement & {
+            onEditedAvoidRulerChange?: (ruler: EditedAvoidRuler | null) => void;
+          }
+        )?.onEditedAvoidRulerChange,
         mission: {
           mission,
           worldType: mission.worldType ?? "3D",

@@ -3,6 +3,11 @@ const assert = require("node:assert/strict");
 const { emptyMission, normalizeMissionRoutes } = require("../src/domain/mission-model.ts");
 const { validateZoneRules } = require("../src/domain/mission-zone-validation.ts");
 const { getMissionDroneLandingPoint } = require("../src/domain/mission-landing.ts");
+const {
+  findNoLandingConflict,
+  placementInputKey,
+  missionPointToSurfaceEnu,
+} = require("../src/domain/mission-model.ts");
 
 function box(id, minX, minY, maxX, maxY, extra = {}) {
   return {
@@ -47,6 +52,44 @@ function missionWithRoutes({ drones, routes, waypoints = [], areas = [], avoids 
     avoids,
     ...overrides,
   });
+}
+
+function addPlacedBox(zone, mission, heightM = 20) {
+  const source = { worldId: "placed-inclusion-world", revisionId: "1", assetId: "terrain", transformKey: "identity" };
+  const anchors = zone.points.map((point, index) => ({
+    frame: "MISSION_ENU_METERS",
+    identity: { ...source },
+    primitiveId: "ground",
+    triangleIndex: index,
+    position: { x: point.x, y: point.y, z: missionPointToSurfaceEnu(mission, { ...point, z: 0 }).z },
+    normal: { x: 0, y: 0, z: 1 },
+    barycentric: [1, 0, 0],
+    distanceM: 1,
+    side: "front",
+  }));
+  const corners = [
+    [zone.points[0].x, zone.points[0].y, 0],
+    [zone.points[1].x, zone.points[1].y, 0],
+    [zone.points[2].x, zone.points[2].y, 0],
+    [zone.points[3].x, zone.points[3].y, 0],
+    [zone.points[0].x, zone.points[0].y, heightM],
+    [zone.points[1].x, zone.points[1].y, heightM],
+    [zone.points[2].x, zone.points[2].y, heightM],
+    [zone.points[3].x, zone.points[3].y, heightM],
+  ].map(([x, y, z]) => missionPointToSurfaceEnu(mission, { x, y, z }));
+  const indices = [
+    0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7,
+  ];
+  const recipe = { version: 1, mode: "surface", minimumGapM: 0, source, anchors };
+  const resolved = {
+    key: placementInputKey(zone, recipe),
+    mesh: { frame: "MISSION_ENU_METERS", vertices: corners, indices },
+    bottomZ: Math.min(...corners.map((point) => point.z)),
+    topZ: Math.max(...corners.map((point) => point.z)),
+  };
+  zone.placement = { ...recipe, resolved };
+  mission.worldId = source.worldId;
+  return zone;
 }
 
 function inclusionIssues(mission) {
@@ -288,6 +331,104 @@ test("generated Avoid detours retain route ownership and remain inside a bound I
     1,
     "generated detour outside the box is part of the drone's flight path",
   );
+});
+
+test("placed 3D Inclusion constrains route points and segments in resolved surface volume", () => {
+  const containedMission = missionWithRoutes({
+    drones: [drone("inside", { x: 2, y: 2 })],
+    routes: [{ id: "route", label: "Contained route", assignedDroneId: "inside" }],
+    waypoints: [waypoint("contained-a", 1, "route", 5, 5, 5), waypoint("contained-b", 2, "route", 7, 7, 5)],
+    avoids: [box("contained-yard", 0, 0, 10, 10)],
+  });
+  addPlacedBox(containedMission.avoids[0], containedMission);
+  assert.deepEqual(inclusionIssues(containedMission), []);
+
+  const mission = missionWithRoutes({
+    drones: [drone("inside", { x: 2, y: 2 })],
+    routes: [{ id: "route", label: "Placed route", assignedDroneId: "inside" }],
+    waypoints: [waypoint("inside-point", 1, "route", 5, 5, 5), waypoint("outside-point", 2, "route", 12, 5, 5)],
+    avoids: [box("placed-yard", 0, 0, 10, 10)],
+  });
+  addPlacedBox(mission.avoids[0], mission);
+  const issues = inclusionIssues(mission);
+  assert.ok(issues.some((issue) => issue.id === "inclusion-flight-boundary-inside-placed-yard"));
+});
+
+test("surface Inclusion keeps a pit-floor Home, Land, climb, route, and return inside the rim footprint", () => {
+  const createMission = ({ waypointX = 5, waypointZ = 5, landingX = 3, takeoffAltM = 12 } = {}) => {
+    const mission = missionWithRoutes({
+      returnHomeOnEnd: true,
+      takeoffAltM,
+      drones: [
+        {
+          ...drone("pit-drone", { x: 2, y: 2 }, { x: landingX, y: 2 }),
+          homeElevationM: -12,
+          landElevationM: -12,
+        },
+      ],
+      routes: [{ id: "pit-route", label: "Pit route", assignedDroneId: "pit-drone" }],
+      waypoints: [waypoint("pit-point", 1, "pit-route", waypointX, 5, waypointZ)],
+      avoids: [box("pit-yard", 0, 0, 10, 10, { heightM: 20 })],
+    });
+    addPlacedBox(mission.avoids[0], mission, 20);
+    return mission;
+  };
+
+  assert.deepEqual(inclusionIssues(createMission()), []);
+  assert.equal(inclusionIssues(createMission({ waypointX: 12 })).length, 1, "route exits the XY footprint");
+  assert.equal(inclusionIssues(createMission({ waypointZ: 21 })).length, 1, "route exceeds topZ");
+  assert.equal(inclusionIssues(createMission({ landingX: 12 })).length, 1, "explicit Land exits the footprint");
+  assert.equal(inclusionIssues(createMission({ takeoffAltM: 33 })).length, 1, "takeoff exceeds topZ");
+});
+
+test("ground Home and Land pass a base-altitude floor while cruise remains strictly inside the volume", () => {
+  const createMission = ({ takeoffAltM = 12, landingX = 3, waypointZ = 12 } = {}) =>
+    missionWithRoutes({
+      returnHomeOnEnd: true,
+      takeoffAltM,
+      drones: [drone("inside", { x: 2, y: 2 }, { x: landingX, y: 2 })],
+      routes: [{ id: "route", label: "Floor route", assignedDroneId: "inside" }],
+      waypoints: [waypoint("floor-point", 1, "route", 5, 5, waypointZ)],
+      avoids: [box("raised-yard", 0, 0, 10, 10, { baseAltM: 2, heightM: 20 })],
+    });
+
+  assert.deepEqual(inclusionIssues(createMission()), []);
+  assert.equal(inclusionIssues(createMission({ takeoffAltM: 23 })).length, 1, "takeoff exceeds top");
+  assert.equal(inclusionIssues(createMission({ landingX: 12 })).length, 1, "Land exits XY");
+  assert.equal(inclusionIssues(createMission({ waypointZ: 1 })).length, 1, "cruise remains above baseAltM");
+});
+
+test("cylinder Inclusion constrains only Homes inside its circular footprint", () => {
+  const cylinder = box("cylinder-yard", -10, -10, 10, 10, {
+    shape: "cylinder",
+    center: { x: 0, y: 0 },
+    radiusM: 10,
+  });
+  const mission = missionWithRoutes({
+    drones: [drone("inside", { x: 0, y: 0 }), drone("outside", { x: 20, y: 0 })],
+    routes: [
+      { id: "inside-route", label: "Inside cylinder", assignedDroneId: "inside" },
+      { id: "outside-route", label: "Outside cylinder", assignedDroneId: "outside" },
+    ],
+    waypoints: [waypoint("inside-exit", 1, "inside-route", 12, 0), waypoint("outside-cross", 2, "outside-route", 0, 0)],
+    avoids: [cylinder],
+  });
+  const issues = inclusionIssues(mission);
+  assert.equal(issues.length, 1);
+  assert.equal(issues[0].id, "inclusion-flight-boundary-inside-cylinder-yard");
+});
+
+test("No landing zones block Home take-off and explicit Land points", () => {
+  const noLanding = box("pad", 0, 0, 10, 10, { zoneKind: "noLanding" });
+  const takeoffMission = missionWithRoutes({ drones: [drone("pilot", { x: 2, y: 2 })], avoids: [noLanding] });
+  const landMission = missionWithRoutes({
+    drones: [drone("pilot", { x: 20, y: 20 }, { x: 2, y: 2 })],
+    avoids: [noLanding],
+  });
+  assert.deepEqual(findNoLandingConflict(takeoffMission), { zone: noLanding, droneId: "pilot", kind: "takeoff" });
+  assert.deepEqual(findNoLandingConflict(landMission), { zone: noLanding, droneId: "pilot", kind: "land" });
+  assert.ok(validateZoneRules(takeoffMission).some((issue) => issue.id === "no-landing-takeoff-pad-pilot"));
+  assert.ok(validateZoneRules(landMission).some((issue) => issue.id === "no-landing-land-pad-pilot"));
 });
 
 test("return landing is resolved per drone and an explicit Land outside its bound box fails validation", () => {

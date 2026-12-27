@@ -15,6 +15,7 @@ import { MOCK_FOOTPRINT_RENDER_LIFT_M, droneMarkerImage, enuToLngLat } from "./m
 import { missionRenderedHeight } from "./mission-ground-elevation";
 import { removeSceneEntitiesInLayer } from "./scene-entity-ownership";
 import { loadMissionDroneModel, type MissionDroneModelState } from "./mission-drone-model";
+import type { MissionDroneVisualSpec } from "./mission-scene-types";
 
 type CesiumNS = typeof import("cesium");
 type MutableRef<T> = { current: T };
@@ -31,6 +32,7 @@ interface SceneEntityFrameLoopArgs {
   previewPositionRef: MutableRef<{ x: number; y: number; z: number } | null>;
   previewFleetPositionsRef?: MutableRef<PreviewDronePose[]>;
   followDroneIdRef?: MutableRef<string | null>;
+  fleetDroneVisualsRef?: MutableRef<Record<string, MissionDroneVisualSpec> | undefined>;
   simActiveRef: MutableRef<boolean>;
   simulationRunningRef: MutableRef<boolean>;
   reducedRef: MutableRef<boolean>;
@@ -57,6 +59,7 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
     previewPositionRef,
     previewFleetPositionsRef,
     followDroneIdRef,
+    fleetDroneVisualsRef,
     simActiveRef,
     simulationRunningRef,
     reducedRef,
@@ -68,6 +71,7 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
   let raf = 0;
   let droneModelState = getDroneModelState();
   let droneModel = getDroneModel();
+  let lastDroneModel = droneModel;
   let lastVehiclePosition: { x: number; y: number; z: number } | null = null;
   let lastVehicleCartesian: import("cesium").Cartesian3 | null = null;
   let lastVehicleHeading: number | null = null;
@@ -77,6 +81,7 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
   const fleetDroneModels = new Map<
     string,
     {
+      visualKey: string;
       model: ReturnType<typeof loadMissionDroneModel> | null;
       state: MissionDroneModelState;
       lastCartesian: import("cesium").Cartesian3 | null;
@@ -90,6 +95,10 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
     if (viewer.isDestroyed()) return;
     droneModel = getDroneModel();
     droneModelState = getDroneModelState();
+    if (droneModel !== lastDroneModel) {
+      lastDroneModel = droneModel;
+      lastVehicleVisible = false;
+    }
     const simulationRunning = simulationRunningRef.current;
     const holdRotorPosition = simActiveRef.current;
     droneModel?.setPropellersRunning(simulationRunning, clockRef.current, holdRotorPosition);
@@ -135,15 +144,20 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
       }
       const hex = MISSION_DRONE_COLOR_HEX[fleetDrone.colorToken as keyof typeof MISSION_DRONE_COLOR_HEX] ?? "#4285f4";
       const color = Cesium.Color.fromCssColorString(hex);
+      const fleetVisual = fleetDroneVisualsRef?.current?.[fleetDrone.droneId];
+      const fleetVisualKey = fleetVisual?.key ?? "fpv";
       let droneModelEntry = fleetDroneModels.get(fleetDrone.droneId);
-      if (!droneModelEntry) {
+      if (!droneModelEntry || droneModelEntry.visualKey !== fleetVisualKey) {
+        droneModelEntry?.model?.destroy();
         const entry: {
+          visualKey: string;
           state: MissionDroneModelState;
           model: ReturnType<typeof loadMissionDroneModel> | null;
           lastCartesian: import("cesium").Cartesian3 | null;
           lastHeading: number | null;
           lastVisible: boolean;
         } = {
+          visualKey: fleetVisualKey,
           state: "loading",
           model: null,
           lastCartesian: null,
@@ -155,6 +169,7 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
         entry.model = loadMissionDroneModel({
           viewer,
           Cesium,
+          visual: fleetVisual,
           onState: (nextState) => {
             entry.state = nextState;
           },

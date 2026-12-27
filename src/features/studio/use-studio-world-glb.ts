@@ -6,6 +6,7 @@ import { useWorldGlbAsset } from "./use-world-glb-asset";
 import { useWorldGlbImport } from "@/features/library/use-world-glb-import";
 import { worldRevisionFor } from "@/features/library/database/world-management-store";
 import { worldTransformFromRevision } from "@/domain/world-management";
+import { worldTransformKey } from "@/features/scene/exclusion-volume-mesh";
 
 export function useStudioWorldGlb({
   mission,
@@ -67,16 +68,26 @@ export function useStudioWorldGlb({
     onSelectWorld(mission.worldId, true);
   }, [mission.id, mission.worldHome, mission.worldId, mission.worldType, onSelectWorld, shouldInitializeWorldHome]);
 
-  const sceneWorld = useMemo(
-    () => ({
+  const sceneWorld = useMemo(() => {
+    const worldTransform = selectedRevision ? worldTransformFromRevision(selectedRevision.params) : undefined;
+    return {
       assetId: selectedAssetId,
+      worldId: selectedWorld?.id,
+      revisionId: selectedRevision ? String(selectedRevision.revision) : undefined,
+      transformKey: selectedAssetId ? worldTransformKey({ assetId: selectedAssetId, worldTransform }) : undefined,
       blob: worldAsset.asset?.model ?? null,
       error: worldAsset.error,
       loading: worldAsset.loading,
-      worldTransform: selectedRevision ? worldTransformFromRevision(selectedRevision.params) : undefined,
-    }),
-    [selectedAssetId, worldAsset.asset?.model, worldAsset.error, worldAsset.loading, selectedRevision],
-  );
+      worldTransform,
+    };
+  }, [
+    selectedAssetId,
+    selectedRevision,
+    selectedWorld?.id,
+    worldAsset.asset?.model,
+    worldAsset.error,
+    worldAsset.loading,
+  ]);
 
   return {
     onImportWorld,

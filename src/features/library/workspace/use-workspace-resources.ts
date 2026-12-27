@@ -5,6 +5,7 @@ import {
   saveDroneProfiles,
   type WorkspaceDroneProfile,
 } from "@/features/library/database/drone-store";
+import { deleteDroneGlbAsset } from "@/features/library/database/drone-glb-assets";
 import { deleteWorldGlbAsset } from "@/features/library/database/world-glb-assets";
 import {
   loadWorkspaceResources,
@@ -17,6 +18,7 @@ import {
 import { DEFAULT_WORKSPACE_ID } from "./workspace-data.ts";
 import { canManageAIModel } from "./use-ai-model-access";
 import { canManageDroneProfile } from "./use-drone-profile-access";
+import type { WorkspaceDroneKey } from "./use-library-resource-editors";
 import {
   findAIModelMissionReferences,
   findDroneMissionReferences,
@@ -38,7 +40,7 @@ export function useWorkspaceResources({
   workspaceId: string;
   workspaceName: string;
   projects: LibProject[];
-  deleteDroneId: string | null;
+  deleteDroneId: WorkspaceDroneKey | null;
   deleteWorldId: string | null;
   deleteModelId: string | null;
   canEditSharedModels?: boolean;
@@ -102,7 +104,12 @@ export function useWorkspaceResources({
     [projects, workspaceId],
   );
 
-  const droneToDelete = droneProfiles.find((profile) => profile.id === deleteDroneId) ?? null;
+  const droneToDelete =
+    deleteDroneId?.workspaceId === workspaceId
+      ? (droneProfiles.find(
+          (profile) => profile.id === deleteDroneId.id && profile.workspaceId === deleteDroneId.workspaceId,
+        ) ?? null)
+      : null;
   const deleteDroneReferences = findDroneMissionReferences(projects, droneToDelete);
 
   const worldToDelete = workspaceWorlds.find((world) => world.id === deleteWorldId) ?? null;
@@ -140,6 +147,7 @@ export function useWorkspaceResources({
   };
 
   const saveDroneProfile = (profile: WorkspaceDroneProfile, mode: "create" | "edit", originalName?: string) => {
+    if (profile.workspaceId !== workspaceId) return false;
     const existingProfile =
       mode === "edit"
         ? droneProfilesRef.current.find((item) => item.id === profile.id && item.workspaceId === workspaceId)
@@ -164,22 +172,46 @@ export function useWorkspaceResources({
     };
     const next =
       mode === "edit"
-        ? droneProfilesRef.current.map((item) => (item.id === nextProfile.id ? nextProfile : item))
+        ? droneProfilesRef.current.map((item) =>
+            item.id === nextProfile.id && item.workspaceId === nextProfile.workspaceId ? nextProfile : item,
+          )
         : [...droneProfilesRef.current, nextProfile];
     if (!commitDroneProfiles(next)) return false;
+    const replacedAssetId = existingProfile?.appearanceGlbAssetId;
+    if (
+      replacedAssetId &&
+      replacedAssetId !== nextProfile.appearanceGlbAssetId &&
+      !next.some((item) => item.appearanceGlbAssetId === replacedAssetId)
+    ) {
+      void deleteDroneGlbAsset(replacedAssetId).catch(() => {});
+    }
     onAnnounce(mode === "edit" ? `${nextProfile.name} updated.` : `${nextProfile.name} added to ${workspaceName}.`);
     return true;
   };
 
-  const deleteDroneProfile = (id: string) => {
+  const deleteDroneProfile = (key: WorkspaceDroneKey) => {
+    if (
+      key.workspaceId !== workspaceId ||
+      deleteDroneId?.id !== key.id ||
+      deleteDroneId.workspaceId !== key.workspaceId
+    )
+      return false;
     if (deleteDroneReferences.length > 0) return false;
     const deleted = droneProfilesRef.current.find(
       (profile) =>
-        profile.id === id && profile.workspaceId === workspaceId && canManageDroneProfile(profile, currentUserName),
+        profile.id === key.id &&
+        profile.workspaceId === key.workspaceId &&
+        canManageDroneProfile(profile, currentUserName),
     );
     if (!deleted) return false;
-    const next = droneProfilesRef.current.filter((profile) => profile.id !== id);
+    const next = droneProfilesRef.current.filter(
+      (profile) => profile.id !== key.id || profile.workspaceId !== key.workspaceId,
+    );
     if (!commitDroneProfiles(next)) return false;
+    const orphanedAssetId = deleted.appearanceGlbAssetId;
+    if (orphanedAssetId && !next.some((item) => item.appearanceGlbAssetId === orphanedAssetId)) {
+      void deleteDroneGlbAsset(orphanedAssetId).catch(() => {});
+    }
     onAnnounce(`${deleted?.name ?? "Drone"} deleted from ${workspaceName}.`);
     return true;
   };

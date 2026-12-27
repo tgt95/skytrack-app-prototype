@@ -7,9 +7,13 @@ import { resolveQuadArchetypeShape } from "@/features/library/drone-profile/quad
 import { LibraryCardThumbnail } from "@/ui/components/library-card-thumbnail";
 
 export function DroneThumbnail({ drone, compact = false }: { drone: WorkspaceDroneProfile; compact?: boolean }) {
-  const thumbnailDataUrl = drone.appearanceGlbThumbnailDataUrl ?? drone.thumbnailDataUrl;
-  const seedThumbnail =
-    drone.id === "dji-matrice-t300" || drone.name === "DJI Matrice T300"
+  const isGeneratedMode = drone.appearanceMode === "generated-8-bit";
+  const thumbnailDataUrl = isGeneratedMode
+    ? drone.thumbnailDataUrl
+    : (drone.appearanceGlbThumbnailDataUrl ?? drone.thumbnailDataUrl);
+  const seedThumbnail = isGeneratedMode
+    ? null
+    : drone.id === "dji-matrice-t300" || drone.name === "DJI Matrice T300"
       ? djiMatriceT300SeedThumbnail
       : drone.id === "dji-air-2s" || drone.name === "DJI Air 2S"
         ? djiAir2sSeedThumbnail

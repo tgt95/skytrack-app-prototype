@@ -156,3 +156,77 @@ export { getMissionDroneLandingPoint, getMissionLandingPoint } from "./mission-l
 export type { MissionLandingPoint } from "./mission-landing";
 export { translateMissionGroup } from "./mission-group-transform";
 export type { MissionGroupRef } from "./mission-group-transform";
+export type {
+  SurfaceVector3,
+  SurfaceMeshIdentity,
+  SurfaceTriangle,
+  WorldSurfaceMesh,
+  SurfaceMeshErrorCode,
+  SurfaceMeshError,
+  SurfaceMeshResult,
+  SurfaceRay,
+  SurfaceRayOptions,
+  SurfaceHit,
+  SurfaceRayResult,
+} from "./exclusion-surface-types";
+export { queryWorldSurfaceRay } from "./exclusion-surface-query";
+export type {
+  ExclusionSolidMesh,
+  ExclusionSolidBudget,
+  ExclusionSolidDiagnostic,
+  SolidValidationResult,
+  SolidPointResult,
+  SolidSegmentResult,
+} from "./exclusion-solid-query";
+export {
+  validateExclusionSolidMesh,
+  classifyExclusionSolidPoint,
+  intersectExclusionSolidSegment,
+} from "./exclusion-solid-query";
+
+export type {
+  PlacementPoint2,
+  SelectedSurfacePatch,
+  ResolvedNumericMesh,
+  PatchResult,
+  OffsetResult,
+  PlacementDiagnostic,
+} from "./exclusion-placement-types";
+export {
+  selectSurfacePatch,
+  surfaceMeshTopology,
+  sameSurfaceIdentity,
+  triangulatePlacementRing,
+  clipSurfaceToConvex,
+  clipSurfaceHalfSpace,
+  projectedArea,
+  SURFACE_WELD_M,
+} from "./exclusion-surface-patch";
+export { resolveOffsetVolume } from "./exclusion-offset-volume";
+export { closeSelectedRoadPatch, buildPlacementEnvelope } from "./exclusion-road-solid";
+export type { RoadClosureResult, PlacementEnvelopeResult } from "./exclusion-road-solid";
+export {
+  missionPointToSurfaceEnu,
+  geodeticToSurfaceEnu,
+  exclusionTerrainElevation,
+} from "./exclusion-coordinate-frame";
+export type {
+  ExclusionPlacementRecord,
+  ExclusionPlacementZoneInput,
+  ExclusionPlacementRecordDiagnostic,
+  ExclusionPlacementRecordResult,
+  PlacedExclusionQueryOptions,
+} from "./exclusion-placement-record";
+export { isPointInsidePlacedInclusion, isSegmentInsidePlacedInclusion } from "./inclusion-placement-query";
+export type { PlacedPointHitResult, PlacedSegmentHitResult } from "./inclusion-placement-query";
+export {
+  placementInputKey,
+  validateExclusionPlacementRecord,
+  placementSourceMatches,
+  placedExclusionReady,
+  placedExclusionPoint,
+  placedExclusionSegment,
+} from "./exclusion-placement-record";
+
+export { findTakeoffExclusionConflict, findNoLandingConflict } from "./exclusion-takeoff";
+export type { TakeoffExclusionConflict, NoLandingConflict } from "./exclusion-takeoff";

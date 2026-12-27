@@ -7,6 +7,8 @@ import type { AIModelCardModel } from "@/ui/components/ai-model-card";
 import { ReconCaptureSummary } from "@/features/design/panels/reconnaissance-inspector";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
 import {
+  actionLabel,
+  createGimbalAngleAction,
   getMissionRoutes,
   assignMissionBlock,
   dist3,
@@ -15,6 +17,7 @@ import {
   type StudioMission,
   type MissionRouteMeta,
   type CameraActionKind,
+  uid,
 } from "@/domain/mission-model";
 import type { DerivedTransfer } from "@/domain/transfer-planner";
 import { EndMissionControl } from "./sequence-transfer";
@@ -40,12 +43,13 @@ export interface RouteSequenceCardProps {
   transfer?: DerivedTransfer;
   isFinalSequenceItem: boolean;
   onToggleCollapsed: () => void;
-  onToggleRecon: () => void;
   onOpenRecon: () => void;
   onUpdateMission: (next: StudioMission, label?: string) => void;
   onPreviewMission: (next: StudioMission, options?: { skipRoutingRefresh?: boolean }) => void;
   onCommitPreview: (next: StudioMission, label?: string) => void;
   onDeleteRoute: (routeId: string) => void;
+  onEditRoute: (route: MissionRouteMeta) => void;
+  onMoveRoute?: (route: MissionRouteMeta) => void;
   onInsertActionAt: (wpId: string, actionIndex: number, kind: CameraActionKind) => void;
   aiModels: AIModelCardModel[];
   onManageAIModels: () => void;
@@ -81,12 +85,13 @@ export default function RouteSequenceCard({
   transfer,
   isFinalSequenceItem,
   onToggleCollapsed,
-  onToggleRecon,
   onOpenRecon,
   onUpdateMission,
   onPreviewMission,
   onCommitPreview,
   onDeleteRoute,
+  onEditRoute,
+  onMoveRoute,
   onInsertActionAt,
   aiModels,
   onManageAIModels,
@@ -115,6 +120,43 @@ export default function RouteSequenceCard({
   }, 0);
   const routeActions = routeWaypoints.reduce((sum, waypoint) => sum + waypoint.actions.length, 0);
   const latestWaypoint = routeWaypoints.at(-1);
+  const toggleRecon = () => {
+    const enabled = !recon.enabled;
+    const firstRouteId = getMissionRoutes(mission)[0]?.id;
+    const authored = mission.waypoints
+      .filter(
+        (waypoint) =>
+          !waypoint.generatedByArea && !waypoint.generatedByAvoid && (waypoint.routeId ?? firstRouteId) === route.id,
+      )
+      .sort((left, right) => left.seq - right.seq);
+    const firstWaypointId = authored[0]?.id;
+    const waypoints = enabled
+      ? mission.waypoints.map((waypoint) => {
+          const belongs =
+            !waypoint.generatedByArea && !waypoint.generatedByAvoid && (waypoint.routeId ?? firstRouteId) === route.id;
+          if (!belongs) return waypoint;
+          let actions = waypoint.actions;
+          if (waypoint.id === firstWaypointId && !actions.some((action) => action.kind === "gimbal-angle"))
+            actions = [createGimbalAngleAction(uid("act"), recon.gimbalPitchDeg), ...actions];
+          if (actions.some((action) => action.kind === "photo"))
+            return actions === waypoint.actions ? waypoint : { ...waypoint, actions };
+          return {
+            ...waypoint,
+            actions: [...actions, { id: uid("act"), kind: "photo" as const, label: actionLabel("photo") }],
+          };
+        })
+      : mission.waypoints;
+    onUpdateMission(
+      {
+        ...mission,
+        routes: getMissionRoutes(mission).map((item) =>
+          item.id === route.id ? { ...item, reconnaissance: { ...recon, enabled } } : item,
+        ),
+        waypoints,
+      },
+      `${route.label} reconnaissance ${enabled ? "on" : "off"}.`,
+    );
+  };
   const speed = route.targetSpeedMS ?? mission.targetSpeedMS;
   const showAssignedDrone =
     (mission.drones?.length ?? 0) > 1 ||
@@ -192,6 +234,8 @@ export default function RouteSequenceCard({
         collapsed={collapsed}
         onToggleCollapsed={onToggleCollapsed}
         onDeleteRoute={onDeleteRoute}
+        onEditRoute={() => onEditRoute(route)}
+        onMoveRoute={onMoveRoute ? () => onMoveRoute(route) : undefined}
         onInsertActionAt={onInsertActionAt}
       />
       {worldType === "2D" ? (
@@ -221,7 +265,7 @@ export default function RouteSequenceCard({
                   checked={recon.enabled}
                   size="sm"
                   aria-label={`${route.label} reconnaissance flight`}
-                  onCheckedChange={onToggleRecon}
+                  onCheckedChange={toggleRecon}
                 >
                   <SwitchThumb size="sm" />
                 </Switch>

@@ -1,6 +1,4 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
-import { Tabs, TabsPanel } from "skytrack-ui/tabs";
 import type { StudioMission, WindEnvironmentSettings } from "@/domain/mission-model";
 import type { WindVisualizationMode } from "@/features/simulation/wind-visualization";
 import type { useAddressSearch } from "@/features/search/use-address-search";
@@ -24,45 +22,19 @@ import type { useStudioSimulationModel } from "@/features/studio/use-studio-simu
 import type { useStudioSceneSession } from "@/features/studio/use-studio-scene-session";
 import type { StudioCommandsModel } from "@/features/studio/use-mission-commands";
 import { useStudioWorldGlb } from "@/features/studio/use-studio-world-glb";
+import { useExclusionPlacementController } from "@/features/studio/use-exclusion-placement-resolver";
+import { usePlacedAvoidHeight } from "@/features/studio/use-placed-avoid-height";
 import type { useStudioActions } from "@/features/studio/use-studio-actions";
 import type { useStudioStageActions } from "@/features/studio/use-studio-stage-actions";
 import type { SimEventItem } from "@/features/simulation/simulation";
 import type { AIModelCardModel } from "@/ui/components/ai-model-card";
 import type { AccountMenuPanel, AccountMenuProfile } from "@/ui/components/account-menu";
 import type { ThemePreference } from "@/shared/theme-preference";
+import { withEditedAvoidRuler, type EditedAvoidRuler } from "@/features/design/exclusion-edit-ruler";
+import type { ActiveTargetMoveBridge } from "@/features/design/target-move-bridge";
+import { ReportViewTabsShell } from "@/features/studio/report-view-tabs-shell";
 
 type DocumentState = Pick<StudioDocumentModel, "dirty" | "past" | "future">;
-
-function ReportViewTabsShell({
-  active,
-  header,
-  children,
-}: {
-  active: boolean;
-  header: ReactNode;
-  children: ReactNode;
-}) {
-  if (!active)
-    return (
-      <>
-        {header}
-        {children}
-      </>
-    );
-
-  return (
-    <Tabs value="insights" className="min-h-0 flex-[1_1_auto] gap-0" data-testid="ms-report-view-tabs">
-      {header}
-      <TabsPanel
-        value="insights"
-        className="flex min-h-0 flex-[1_1_auto] flex-col p-0"
-        data-testid="ms-report-view-panel"
-      >
-        {children}
-      </TabsPanel>
-    </Tabs>
-  );
-}
 
 export interface MissionWorkbenchProps {
   announce: string;
@@ -113,6 +85,8 @@ export function MissionWorkbench({
   account,
 }: MissionWorkbenchProps) {
   const [windPreview, setWindPreview] = useState<WindEnvironmentSettings | null>(null);
+  const [targetMoveBridge, setTargetMoveBridge] = useState<ActiveTargetMoveBridge | null>(null);
+  const [editedAvoidRuler, setEditedAvoidRuler] = useState<EditedAvoidRuler | null>(null);
   const [windVisualization, setWindVisualization] = useState<WindVisualizationMode>("particle-stream");
   const [reportSubpageOpen, setReportSubpageOpen] = useState(
     () => parseMissionInsightsRoute(window.location.search) !== null,
@@ -172,32 +146,32 @@ export function MissionWorkbench({
     shouldInitializeWorldHome: routing.shouldInitializeWorldHome,
     announce: say,
   });
+  const exclusion = useExclusionPlacementController({
+    mission,
+    sceneWorld: worldGlb.sceneWorld,
+    drawing,
+    commands,
+    ui,
+  });
+  const onPlacedAvoidHeightChange = usePlacedAvoidHeight({ mission, resolver: exclusion.resolver, commands, ui });
   const { gate } = simulation;
   const { onSelectWorld, onSelectWorldType } = commands;
   const { saveLocal, openEdit, saveEdit } = actions;
   const { backToLibrary, openCrumbProject, gotoAppTab, gotoStage, onSelectEvent } = handlers;
-
-  const drawingActive =
-    tool === "route" || tool === "area" || tool === "avoid" || tool === "inclusion" || tool === "noLanding";
-
+  const noLandingPick = tool === "noLanding";
+  const offsetPick = exclusion.draft.mode === "offset";
   const openMissionDesignFromReport = useCallback(() => {
     const params = new URLSearchParams(window.location.search);
-    params.delete("tab");
-    params.delete("report");
-    params.delete("runId");
-    params.delete("stage");
-    params.delete("view");
+    for (const key of ["tab", "report", "runId", "stage", "view"]) params.delete(key);
     const search = params.toString();
     const nextUrl = `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`;
     window.history.pushState(window.history.state, "", nextUrl);
     gotoAppTab("plan");
   }, [gotoAppTab]);
-
   useEffect(() => {
     if (appTab !== "report") setReportSubpageOpen(false);
   }, [appTab]);
   const dialogFocus = useDialogFocusReturn();
-
   const selectWorldRef = useRef(onSelectWorld);
   selectWorldRef.current = onSelectWorld;
   const stableSelectWorld = useCallback((worldId: string) => selectWorldRef.current(worldId), []);
@@ -208,28 +182,6 @@ export function MissionWorkbench({
   saveEditRef.current = saveEdit;
   const stableSaveEdit = useCallback((draft: Parameters<typeof saveEdit>[0]) => saveEditRef.current(draft), []);
   const onRailAppTabChange = useCallback((nextTab: typeof appTab) => gotoAppTab(nextTab), [gotoAppTab]);
-  const onDesignToolChange = useCallback((nextTool: typeof tool) => drawing.setTool(nextTool), [drawing.setTool]);
-  const onDesignZoneModeChange = useCallback(
-    (nextZoneMode: typeof drawing.zoneMode) => drawing.selectZoneMode(nextZoneMode),
-    [drawing.selectZoneMode],
-  );
-  const onDesignClearPending = useCallback(() => draftActions.clearPending(), [draftActions.clearPending]);
-  const onDesignClearDraftCursor = useCallback(() => draftActions.clearCursor(), [draftActions.clearCursor]);
-  const onDesignClearDraftClosure = useCallback(() => draftActions.clearClosure(), [draftActions.clearClosure]);
-  const onDesignSetPolygon = useCallback(() => draftActions.selectPolygon(), [draftActions.selectPolygon]);
-  const onDesignAnnounce = useCallback((message: string) => say(message), [say]);
-  const onHomeTargetDroneChange = useCallback(
-    (droneId: string) => drawing.setHomeTargetDroneId(droneId),
-    [drawing.setHomeTargetDroneId],
-  );
-  const onLandTargetDroneChange = useCallback(
-    (droneId: string) => drawing.setLandTargetDroneId(droneId),
-    [drawing.setLandTargetDroneId],
-  );
-  const onClearDroneLand = useCallback(
-    (droneId: string) => commands.onClearDroneLand(droneId),
-    [commands.onClearDroneLand],
-  );
   const designToolbar =
     appTab !== "report" ? (
       <StudioDesignToolbar
@@ -237,17 +189,17 @@ export function MissionWorkbench({
         zoneMode={drawing.zoneMode}
         drones={mission.drones ?? []}
         homeTargetDroneId={drawing.homeTargetDroneId}
-        onHomeTargetDroneChange={onHomeTargetDroneChange}
+        onHomeTargetDroneChange={drawing.setHomeTargetDroneId}
         landTargetDroneId={drawing.landTargetDroneId}
-        onLandTargetDroneChange={onLandTargetDroneChange}
-        onClearDroneLand={onClearDroneLand}
-        onToolChange={onDesignToolChange}
-        onZoneModeChange={onDesignZoneModeChange}
-        onClearPending={onDesignClearPending}
-        onClearDraftCursor={onDesignClearDraftCursor}
-        onClearDraftClosure={onDesignClearDraftClosure}
-        onSetPolygon={onDesignSetPolygon}
-        onAnnounce={onDesignAnnounce}
+        onLandTargetDroneChange={drawing.setLandTargetDroneId}
+        onClearDroneLand={commands.onClearDroneLand}
+        onToolChange={drawing.setTool}
+        onZoneModeChange={drawing.selectZoneMode}
+        onClearPending={draftActions.clearPending}
+        onClearDraftCursor={draftActions.clearCursor}
+        onClearDraftClosure={draftActions.clearClosure}
+        onSetPolygon={draftActions.selectPolygon}
+        onAnnounce={say}
       />
     ) : null;
   const missionTopbar = (
@@ -266,6 +218,8 @@ export function MissionWorkbench({
     />
   );
   const rail = <StudioLeftRail appTab={appTab} orientation={appTabsOrientation} onAppTabChange={onRailAppTabChange} />;
+  const onRemoveExclusionPending = exclusion.activeExclusionDraft ? exclusion.onRemoveExclusionPendingPoint : undefined;
+  const onInsertExclusionPending = exclusion.activeExclusionDraft ? exclusion.onInsertExclusionPendingPoint : undefined;
   const sceneViewport = (
     <StudioMapOverlays
       appTab={appTab}
@@ -274,7 +228,7 @@ export function MissionWorkbench({
       onOpenMissionDesign={openMissionDesignFromReport}
       stage={stage}
       gate={gate}
-      drawing={drawingActive}
+      drawing={["route", "area", "avoid", "inclusion", "noLanding"].includes(tool)}
       tool={tool}
       pendingCount={pending.length}
       pendingShape={pendingShape}
@@ -283,6 +237,7 @@ export function MissionWorkbench({
       onAnnounce={say}
     >
       <StudioShellSceneViewport
+        targetMoveBridge={stage === "design" ? targetMoveBridge : null}
         mission={mission}
         windPreview={windPreview}
         windVisualization={windVisualization}
@@ -293,7 +248,18 @@ export function MissionWorkbench({
         scene={scene}
         addressSearch={addressSearch}
         commands={commands}
-        worldModel={worldGlb.sceneWorld}
+        {...{ worldModel: worldGlb.sceneWorld, worldBoundsXY: exclusion.resolver.worldBoundsXY }}
+        exclusionDraftPreview={exclusion.draftPreview}
+        editedExclusionRuler={stage === "design" ? editedAvoidRuler : null}
+        exclusionPlacementMode={exclusion.draft.mode}
+        onAvoidHeightChange={onPlacedAvoidHeightChange}
+        onAvoidBaseChange={onPlacedAvoidHeightChange.base}
+        onPickExclusionSurface={noLandingPick ? exclusion.onPickNoLandingSurface : exclusion.onPickExclusionSurface}
+        onPickExclusionOffsetPoint={offsetPick ? exclusion.onPickExclusionOffsetPoint : undefined}
+        onRemoveExclusionPendingPoint={onRemoveExclusionPending}
+        onInsertExclusionPendingPoint={onInsertExclusionPending}
+        onCloseExclusionPending={exclusion.activeExclusionDraft ? exclusion.commitExclusionDraft : undefined}
+        onCommitExclusionCylinder={exclusion.activeExclusionDraft ? exclusion.commitPlacedCylinder : undefined}
         sceneDrawingAltitudeM={sceneDrawingAltitudeM}
         dialogFocus={dialogFocus}
         designToolbar={designToolbar}
@@ -311,6 +277,7 @@ export function MissionWorkbench({
       bodyClassName={modelPickerVisible ? "overflow-hidden" : undefined}
       body={
         <StudioShellInspectorHost
+          onTargetMoveBridgeChange={setTargetMoveBridge}
           mission={mission}
           onWindPreviewChange={setWindPreview}
           windVisualization={windVisualization}
@@ -325,6 +292,7 @@ export function MissionWorkbench({
           commands={commands}
           actions={actions}
           onSelectEvent={onSelectEvent}
+          exclusionPlacement={withEditedAvoidRuler(exclusion, setEditedAvoidRuler)}
         />
       }
     />

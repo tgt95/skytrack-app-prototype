@@ -5,7 +5,8 @@ import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
 import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
 import { Switch } from "skytrack-ui/switch";
-import { Tabs, TabsList, TabsTab } from "skytrack-ui/tabs";
+import { Toggle } from "skytrack-ui/toggle";
+import { ToggleGroup } from "skytrack-ui/toggle-group";
 import {
   computeScaleFromTwoPoints,
   applyUniformScaleToBbox,
@@ -185,12 +186,23 @@ export function WorldEditPanels({
       ) : null}
       {step === "scale" ? (
         <>
-          <Tabs value={scaleMode} onValueChange={(value) => setScaleMode(value as "two" | "factor")}>
-            <TabsList variant="filled">
-              <TabsTab value="two">Two points</TabsTab>
-              <TabsTab value="factor">Factor</TabsTab>
-            </TabsList>
-          </Tabs>
+          <ToggleGroup
+            variant="segmented"
+            value={[scaleMode]}
+            aria-label="Scale method"
+            className="w-full"
+            onValueChange={(values) => {
+              const value = values[0];
+              if (value === "two" || value === "factor") setScaleMode(value);
+            }}
+          >
+            <Toggle value="two" className="flex-1">
+              Two points
+            </Toggle>
+            <Toggle value="factor" className="flex-1">
+              Factor
+            </Toggle>
+          </ToggleGroup>
           {scaleMode === "two" ? (
             <>
               <p className="text-sm text-muted-foreground">Select Point A and Point B in the viewport.</p>

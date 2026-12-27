@@ -17,6 +17,8 @@ import {
   type SceneTool,
   type StudioMission,
   zoneKindForTool,
+  findTakeoffExclusionConflict,
+  findNoLandingConflict,
 } from "@/domain/mission-model";
 import { getMissionRoutes } from "@/domain/mission-model";
 import { readMissionDesignPreferences } from "@/shared/mission-design-preferences";
@@ -92,6 +94,18 @@ export function useMissionDrawingCommands({
         const isPrimary = !targetDrone || targetDrone.id === drones[0]?.id;
         if (isPrimary) cancelPendingWorldHomeSync();
         const nextMission = setMissionDroneHome(mission, targetDrone?.id, { x, y }, p.z);
+        const takeoffConflict = findTakeoffExclusionConflict(nextMission);
+        if (takeoffConflict) {
+          say(`Take-off is inside Exclusion zone “${takeoffConflict.zone.label}”. Move the point or resize the zone.`);
+          return;
+        }
+        const noLandingConflict = findNoLandingConflict(nextMission);
+        if (noLandingConflict) {
+          say(
+            `Take-off is inside No landing zone “${noLandingConflict.zone.label}”. Move the point or resize the zone.`,
+          );
+          return;
+        }
         const unitSystem = readMissionDesignPreferences().unitSystem;
         const coords = `${distanceToDisplay(x, unitSystem).toFixed(1)}, ${distanceToDisplay(y, unitSystem).toFixed(1)} ${distanceUnit(unitSystem)}`;
         commit(
@@ -111,6 +125,12 @@ export function useMissionDrawingCommands({
         const drones = mission.drones ?? [];
         const targetDrone = (landTargetDroneId && drones.find((drone) => drone.id === landTargetDroneId)) || drones[0];
         const nextMission = setMissionDroneLand(mission, targetDrone?.id, { x, y }, p.z);
+        if (findNoLandingConflict(nextMission)) {
+          say(
+            `Land is inside No landing zone “${findNoLandingConflict(nextMission)?.zone.label ?? "No landing zone"}”. Move the point or resize the zone.`,
+          );
+          return;
+        }
         const unitSystem = readMissionDesignPreferences().unitSystem;
         const coords = `${distanceToDisplay(x, unitSystem).toFixed(1)}, ${distanceToDisplay(y, unitSystem).toFixed(1)} ${distanceUnit(unitSystem)}`;
         commit(
@@ -137,6 +157,7 @@ export function useMissionDrawingCommands({
         const point = {
           x: Math.round(p.x * 10) / 10,
           y: Math.round(p.y * 10) / 10,
+          ...(tool === "noLanding" && typeof p.z === "number" ? { z: p.z } : {}),
         };
         if (pendingShape === "cylinder") {
           if (pending.length === 0) {
@@ -316,13 +337,27 @@ export function useMissionDrawingCommands({
             label,
             ...(zoneKind ? { zoneKind } : {}),
             points,
-            shape: zoneKind === "exclusion" ? shape : ("polygon" as const),
-            ...(zoneKind === "exclusion"
+            shape: zoneKind === "exclusion" || zoneKind === "inclusion" ? shape : ("polygon" as const),
+            ...(zoneKind === "exclusion" || zoneKind === "inclusion"
               ? { center: circleCenter, radiusM: circleRadiusM, ...draftAvoidSettings }
               : {}),
-            ...(zoneKind === "inclusion" ? { heightM: 120 } : {}),
+            ...(zoneKind === "inclusion" ? { heightM: draftAvoidSettings.heightM } : {}),
             baseAltM: zoneKind === "exclusion" ? Math.round(Math.max(0, drawingAltM) * 10) / 10 : 0,
           };
+          const takeoffConflict = zoneKind === "exclusion" ? findTakeoffExclusionConflict(mission, [zone]) : null;
+          if (takeoffConflict) {
+            say(`Take-off is inside Exclusion zone “${takeoffConflict.zone.label}”. Move the zone or take-off point.`);
+            return;
+          }
+          if (zoneKind === "noLanding") {
+            const conflict = findNoLandingConflict({ ...mission, avoids: [...mission.avoids, zone] }, [zone]);
+            if (conflict) {
+              say(
+                `A take-off or Land point conflicts with No landing zone “${conflict.zone.label}”. Move the zone or point.`,
+              );
+              return;
+            }
+          }
           const next = refreshAvoidDetours({ ...mission, avoids: [...mission.avoids, zone] }, mission);
           commit(
             next,
@@ -350,7 +385,7 @@ export function useMissionDrawingCommands({
   finishPendingRef.current = finishPending;
 
   const closePendingShape = useCallback(() => {
-    if ((tool === "area" || tool === "avoid") && pendingShape === "cylinder") {
+    if ((tool === "area" || tool === "avoid" || tool === "inclusion") && pendingShape === "cylinder") {
       const center = pending[0];
       if (!center || !draftCursor) return;
       const radiusM = Math.hypot(draftCursor.x - center.x, draftCursor.y - center.y);

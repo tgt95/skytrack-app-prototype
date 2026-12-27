@@ -1,7 +1,12 @@
-import type { ComponentProps, ReactNode, RefObject } from "react";
+import { useEffect, type ComponentProps, type ReactNode, type RefObject } from "react";
 import MissionScene, { type MissionSceneHandle } from "@/features/scene/mission-scene";
 import SensorPreview from "@/features/scene/sensor-preview";
 import { DrawingAltitudeRuler } from "@/features/design/drawing/drawing-altitude-ruler";
+import {
+  clampExclusionFloor,
+  clampSnapRuler,
+  EXCLUSION_FLOOR_MIN,
+} from "@/features/design/drawing/drawing-altitude-utils";
 import type { MissionBasemapStyle } from "@/features/scene/basemaps";
 import type { StudioMission } from "@/domain/mission-model";
 import type { WindEnvironmentSettings } from "@/domain/mission-model";
@@ -14,6 +19,10 @@ import { TelemetryOverlay } from "@/features/simulation/telemetry-overlay";
 import type { useAddressSearch } from "@/features/search/use-address-search";
 import { MissionContextCards, type DroneChoice } from "./mission-context-cards";
 import { StudioMapControls } from "./studio-map-controls";
+import { SceneActionAlert } from "./scene-action-alert";
+import type { EditedAvoidRuler } from "@/features/design/exclusion-edit-ruler";
+import type { ActiveTargetMoveBridge } from "@/features/design/target-move-bridge";
+import { TargetMoveOverlay } from "@/features/studio/target-move-overlay";
 
 type SceneProps = Omit<ComponentProps<typeof MissionScene>, "ref">;
 
@@ -29,6 +38,9 @@ interface StudioSceneViewportProps {
   drawing: boolean;
   stageIsDesign: boolean;
   toolIsArea: boolean;
+  toolIsExclusionPolygon: boolean;
+  hideDrawingRuler?: boolean;
+  exclusionPlacementMode: "surface" | "offset";
   simActive: boolean;
   simulationStatus: SimStatus;
   telemetry: SimDroneTelemetry[];
@@ -38,7 +50,10 @@ interface StudioSceneViewportProps {
   reducedMotion: boolean;
   drawingAltM: number;
   onDrawingAltitudeCommit: (altitudeM: number) => void;
+  editedExclusionRuler?: EditedAvoidRuler | null;
   onAnnounce: (message: string) => void;
+  actionAlert: string;
+  actionAlertSeq?: number;
   droneChoices: DroneChoice[];
   selectedDroneValue: string;
   worldAssetId?: string;
@@ -57,6 +72,7 @@ interface StudioSceneViewportProps {
   onFootprintOpacityChange: (opacity: number) => void;
   basemapStyle: MissionBasemapStyle;
   onBasemapStyleChange: (style: MissionBasemapStyle) => void;
+  targetMoveBridge?: ActiveTargetMoveBridge | null;
 }
 
 export default function StudioSceneViewport({
@@ -71,6 +87,9 @@ export default function StudioSceneViewport({
   drawing,
   stageIsDesign,
   toolIsArea,
+  toolIsExclusionPolygon,
+  hideDrawingRuler = false,
+  exclusionPlacementMode,
   simActive,
   simulationStatus,
   telemetry,
@@ -80,7 +99,10 @@ export default function StudioSceneViewport({
   reducedMotion,
   drawingAltM,
   onDrawingAltitudeCommit,
+  editedExclusionRuler,
   onAnnounce,
+  actionAlert,
+  actionAlertSeq,
   droneChoices,
   selectedDroneValue,
   worldAssetId,
@@ -99,8 +121,18 @@ export default function StudioSceneViewport({
   onFootprintOpacityChange,
   basemapStyle,
   onBasemapStyleChange,
+  targetMoveBridge,
 }: StudioSceneViewportProps) {
-  const rulerActive = drawing && stageIsDesign && !(toolIsArea && mission.worldType === "2D");
+  useEffect(() => {
+    if (stageIsDesign && targetMoveBridge) sceneRef.current?.syncTargetMoveGuides?.();
+  }, [mission, stageIsDesign, targetMoveBridge, sceneRef]);
+  const rulerActive =
+    (stageIsDesign && editedExclusionRuler !== null && editedExclusionRuler !== undefined) ||
+    (drawing &&
+      stageIsDesign &&
+      !hideDrawingRuler &&
+      !(toolIsArea && mission.worldType === "2D") &&
+      !(toolIsExclusionPolygon && mission.worldType === "3D" && exclusionPlacementMode === "surface"));
   return (
     <div
       className={[
@@ -110,6 +142,7 @@ export default function StudioSceneViewport({
         .filter(Boolean)
         .join(" ")}
     >
+      <SceneActionAlert message={actionAlert} seq={actionAlertSeq} />
       {!editModeActive && !hideContextCards ? (
         <div
           className=" absolute inset-0 z-4 pointer-events-none [&_.ms-drone-trigger]:flex-[1_1_auto] [&_.ms-drone-trigger]:min-w-0 [&_.ms-drone-trigger]:w-auto [&_.ms-drone-trigger]:min-h-0 [&_.ms-drone-trigger]:flex [&_.ms-drone-trigger]:items-center [&_.ms-drone-trigger]:gap-1.5 [&_.ms-drone-trigger]:pt-0.5 [&_.ms-drone-trigger]:pr-2 [&_.ms-drone-trigger]:pb-0.5 [&_.ms-drone-trigger]:pl-0.5 [&_.ms-drone-trigger]:[border:0] [&_.ms-drone-trigger]:rounded-(--radius) [&_.ms-drone-trigger]:bg-transparent [&_.ms-drone-trigger]:[box-shadow:none] [&_.ms-drone-trigger]:text-inherit [&_.ms-drone-trigger]:[font:inherit] [&_.ms-drone-trigger]:text-left [&_.ms-drone-trigger]:cursor-pointer [&_.ms-drone-trigger:focus-visible]:outline-2 [&_.ms-drone-trigger:focus-visible]:outline-(--primary) [&_.ms-drone-trigger:focus-visible]:outline-offset-1"
@@ -145,6 +178,13 @@ export default function StudioSceneViewport({
         ) : null}
         <MissionScene ref={sceneRef} {...sceneProps} />
       </div>
+      {stageIsDesign && targetMoveBridge ? (
+        <TargetMoveOverlay
+          bridge={targetMoveBridge}
+          mission={mission}
+          onAttachToScene={(bridge) => sceneRef.current?.setTargetMoveBridge?.(bridge)}
+        />
+      ) : null}
       {showWindVisualization ? (
         <WindParticleOverlay
           mission={mission}
@@ -168,7 +208,20 @@ export default function StudioSceneViewport({
         />
       ) : null}
       {rulerActive ? (
-        <DrawingAltitudeRuler value={drawingAltM} onCommit={onDrawingAltitudeCommit} onAnnounce={onAnnounce} />
+        <DrawingAltitudeRuler
+          value={editedExclusionRuler?.valueM ?? drawingAltM}
+          onCommit={editedExclusionRuler?.onChange ?? onDrawingAltitudeCommit}
+          onAnnounce={onAnnounce}
+          {...(editedExclusionRuler
+            ? {
+                min: editedExclusionRuler.min ?? EXCLUSION_FLOOR_MIN,
+                clampValue:
+                  (editedExclusionRuler.min ?? EXCLUSION_FLOOR_MIN) >= 0 ? clampSnapRuler : clampExclusionFloor,
+              }
+            : toolIsExclusionPolygon && mission.worldType === "3D" && exclusionPlacementMode === "offset"
+              ? { min: EXCLUSION_FLOOR_MIN, clampValue: clampExclusionFloor }
+              : {})}
+        />
       ) : null}
       {stageIsDesign && designToolbar ? (
         <div

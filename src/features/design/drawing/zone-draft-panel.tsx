@@ -1,12 +1,18 @@
 import { useId } from "react";
+import { InfoIcon, PolygonIcon, CylinderIcon } from "@phosphor-icons/react";
+import { Alert, AlertDescription } from "skytrack-ui/alert";
 import { Button } from "skytrack-ui/button";
-import { FieldLabel, FieldRoot } from "skytrack-ui/field";
-import { NumberField, NumberFieldGroup, NumberFieldInput } from "skytrack-ui/number-field";
-import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "skytrack-ui/slider";
-import { Tabs, TabsList, TabsTab } from "skytrack-ui/tabs";
+import { InspectorField } from "@/features/design/controls/inspector-field";
+import { Toggle } from "skytrack-ui/toggle";
+import { ToggleGroup } from "skytrack-ui/toggle-group";
 import { AreaIcon, AvoidZoneIcon } from "@/ui/components/icons";
 import { distanceFromDisplay, distanceToDisplay, distanceUnit, useMeasurementSystem } from "@/shared/measurement-units";
 import { InspectorSubpageFooter, InspectorSubpageLayout } from "@/ui/layout/inspector-subpage-layout";
+import SliderField from "@/features/design/controls/slider-field";
+import {
+  ExclusionZoneFields,
+  type ExclusionZonePlacementStatus,
+} from "@/features/design/controls/exclusion-zone-fields";
 const ZONE_LABELS = {
   area: ["Area", "New area", "area"],
   avoid: ["Exclusion zone", "New exclusion zone", "exclusion zone"],
@@ -14,12 +20,50 @@ const ZONE_LABELS = {
   noLanding: ["No landing zone", "New no landing zone", "no landing zone"],
 } as const;
 
+function FootprintShapeField({
+  labelId,
+  shape,
+  pointCount,
+  onShapeChange,
+}: {
+  labelId: string;
+  shape: "polygon" | "cylinder";
+  pointCount: number;
+  onShapeChange: (shape: "polygon" | "cylinder") => void;
+}) {
+  return (
+    <InspectorField label="Footprint shape" labelId={labelId} orientation="vertical" className="gap-1.5">
+      <ToggleGroup
+        value={[shape]}
+        variant="segmented"
+        aria-labelledby={labelId}
+        className="w-full"
+        onValueChange={(values) => {
+          const value = values[0];
+          if (value === "polygon" || value === "cylinder") onShapeChange(value);
+        }}
+      >
+        <Toggle value="polygon" disabled={pointCount > 0} className="flex-1 gap-1.5">
+          <PolygonIcon className="size-4 shrink-0" aria-hidden="true" />
+          Polygon
+        </Toggle>
+        <Toggle value="cylinder" disabled={pointCount > 0} className="flex-1 gap-1.5">
+          <CylinderIcon className="size-4 shrink-0" aria-hidden="true" />
+          Cylinder
+        </Toggle>
+      </ToggleGroup>
+    </InspectorField>
+  );
+}
+
 export interface ZoneDraftPanelProps {
   className?: string;
   kind: "area" | "avoid" | "inclusion" | "noLanding";
   shape: "polygon" | "cylinder";
   pointCount: number;
   canCommit: boolean;
+  placementStatus?: ExclusionZonePlacementStatus;
+  statusMessage?: string | null;
   area: { lineSpacingM: number; orientationDeg: number; paddingM: number };
   avoid: { type: "obstacle" | "privacy"; heightM: number; clearanceM: number };
   onAreaChange: (next: ZoneDraftPanelProps["area"]) => void;
@@ -27,6 +71,18 @@ export interface ZoneDraftPanelProps {
   onShapeChange: (shape: ZoneDraftPanelProps["shape"]) => void;
   onCommit: () => void;
   onCancel: () => void;
+  /** Optional 3D World surface placement controls (Exclusion polygon in 3D World mode). */
+  exclusionPlacement?: {
+    mode: "surface" | "offset";
+    minimumGapM: number;
+    floorAltitudeM?: number;
+    status: ExclusionZonePlacementStatus;
+    statusMessage?: string | null;
+    disabled?: boolean;
+    onModeChange: (mode: "surface" | "offset") => void;
+    onMinimumGapChange: (meters: number) => void;
+    onFloorAltitudeChange?: (meters: number) => void;
+  };
 }
 
 export function ZoneDraftPanel({
@@ -35,6 +91,8 @@ export function ZoneDraftPanel({
   shape,
   pointCount,
   canCommit,
+  placementStatus,
+  statusMessage,
   area,
   avoid,
   onAreaChange,
@@ -42,14 +100,75 @@ export function ZoneDraftPanel({
   onShapeChange,
   onCommit,
   onCancel,
+  exclusionPlacement,
 }: ZoneDraftPanelProps) {
   const unitSystem = useMeasurementSystem(),
     fieldId = useId();
   const footprintShapeLabelId = `${fieldId}-footprint-shape`;
-  const lineSpacingLabelId = `${fieldId}-line-spacing`;
-  const orientationLabelId = `${fieldId}-orientation`;
-  const scanPaddingLabelId = `${fieldId}-scan-padding`;
-  const distanceFormat: Intl.NumberFormatOptions = { maximumFractionDigits: 2 };
+  const effectiveStatus = placementStatus ?? exclusionPlacement?.status ?? "idle";
+  const placementMessage = statusMessage ?? exclusionPlacement?.statusMessage;
+  const idlePlacementMessage = (() => {
+    if (kind === "area") {
+      if (shape === "cylinder") {
+        return pointCount === 0
+          ? "Click the scene to place center, then move and click check to set radius."
+          : "Move the pointer to set the radius, then click check to add.";
+      }
+      if (pointCount === 0) return "Click the scene to place at least 3 boundary points.";
+      if (pointCount === 1) return "1 point placed — add at least 2 more boundary points.";
+      if (pointCount === 2) return "2 points placed — add at least 1 more boundary point.";
+      return canCommit
+        ? "Area boundary ready — click Add to save."
+        : `${pointCount} points placed — click point 1 to close.`;
+    }
+    if (kind === "avoid" || kind === "inclusion") {
+      const prefix = kind === "inclusion" ? "Drone stays inside this box. " : "";
+      if (shape === "cylinder") {
+        return pointCount === 0
+          ? exclusionPlacement?.mode === "surface"
+            ? `${prefix}Click on the 3D World surface to place center, then move and click check to set radius.`
+            : `${prefix}Click the scene to place center, then move and click check to set radius.`
+          : "Move the pointer to set the radius, then click check or Add to save.";
+      }
+      if (pointCount === 0) {
+        return kind === "inclusion"
+          ? exclusionPlacement?.mode === "surface"
+            ? "Drone stays inside this box. Click on the 3D World surface to place boundary points (min 3)."
+            : "Drone stays inside this box. Click the scene to place at least 3 boundary points."
+          : exclusionPlacement?.mode === "surface"
+            ? "Click on the 3D World surface to place boundary points (min 3)."
+            : "Click the scene to place at least 3 boundary points.";
+      }
+      if (pointCount === 1) return "1 point placed — add at least 2 more boundary points.";
+      if (pointCount === 2) return "2 points placed — add at least 1 more boundary point.";
+      return canCommit
+        ? `${kind === "inclusion" ? "Inclusion" : "Exclusion"} boundary ready — click Add to save.`
+        : `${pointCount} points placed — click point 1 to close.`;
+    }
+    if (shape === "cylinder") {
+      return pointCount === 0
+        ? "Landing and Take-off are blocked inside this zone. Click the scene to place center, then move and click check to set radius."
+        : "Move the pointer to set the radius, then click check to add.";
+    }
+    if (pointCount === 0)
+      return "Landing and Take-off are blocked inside this zone. Click on the 3D surface to mark boundary points (min 3).";
+    if (pointCount === 1) return "1 point placed — add at least 2 more boundary points.";
+    if (pointCount === 2) return "2 points placed — add at least 1 more boundary point.";
+    return canCommit
+      ? "No landing boundary ready — click Add to save."
+      : `${pointCount} points placed — click point 1 to close.`;
+  })();
+  const alertVariant =
+    effectiveStatus === "loading" || effectiveStatus === "resolving"
+      ? "info"
+      : effectiveStatus === "stale"
+        ? "warning"
+        : effectiveStatus === "error" || effectiveStatus === "collision"
+          ? "destructive"
+          : "default";
+  const alertRole =
+    effectiveStatus === "stale" || effectiveStatus === "error" || effectiveStatus === "collision" ? "alert" : "status";
+  const alertMessage = effectiveStatus === "idle" ? idlePlacementMessage : (placementMessage ?? idlePlacementMessage);
   const ZoneIcon = kind === "area" ? AreaIcon : AvoidZoneIcon;
   return (
     <InspectorSubpageLayout
@@ -74,377 +193,113 @@ export function ZoneDraftPanel({
         </InspectorSubpageFooter>
       }
     >
+      <Alert
+        variant={alertVariant}
+        role={alertRole}
+        aria-live={alertRole === "alert" ? "assertive" : effectiveStatus === "idle" ? undefined : "polite"}
+        data-testid={kind === "area" ? undefined : "ms-exclusion-placement-status"}
+      >
+        {effectiveStatus === "idle" ? <InfoIcon className="size-4 shrink-0 mt-0.5" aria-hidden="true" /> : null}
+        <AlertDescription>{alertMessage}</AlertDescription>
+      </Alert>
       {kind === "area" ? (
         <>
-          <p className="ms-hint m-0 text-sm text-muted-foreground leading-[1.5]" role="status" aria-live="polite">
-            {shape === "cylinder"
-              ? pointCount === 0
-                ? "Choose Cylinder, then click the map to place its center."
-                : "Move the pointer to set the radius, then add the area."
-              : pointCount === 0
-                ? "Choose Polygon, then click the map to draw the area outline."
-                : `${pointCount} point${pointCount === 1 ? "" : "s"} placed. Add the area when the outline is valid.`}
-          </p>
-          <FieldRoot className="gap-1.5">
-            <FieldLabel id={footprintShapeLabelId}>Footprint shape</FieldLabel>
-            <Tabs
-              value={shape}
-              onValueChange={(value) => {
-                if (value === "polygon" || value === "cylinder") onShapeChange(value);
-              }}
-              className="w-full"
-            >
-              <TabsList variant="filled" size="sm" width="full" aria-labelledby={footprintShapeLabelId}>
-                <TabsTab value="polygon" disabled={pointCount > 0}>
-                  Polygon
-                </TabsTab>
-                <TabsTab value="cylinder" disabled={pointCount > 0}>
-                  Cylinder
-                </TabsTab>
-              </TabsList>
-            </Tabs>
-          </FieldRoot>
-          <FieldRoot data-testid="ms-slider-field">
-            <FieldLabel id={lineSpacingLabelId} data-testid="ms-slider-label">
-              Line spacing <span className="sr-only">({distanceUnit(unitSystem)})</span>
-            </FieldLabel>
-            <div className="flex w-full items-center gap-2" data-testid="ms-slider-row">
-              <div className="flex-[1_1_auto] flex items-center min-w-0" data-testid="ms-slider-track-wrap">
-                <Slider
-                  value={distanceToDisplay(area.lineSpacingM, unitSystem)}
-                  min={distanceToDisplay(0.25, unitSystem)}
-                  max={distanceToDisplay(20, unitSystem)}
-                  step={unitSystem === "imperial" ? 0.5 : 0.25}
-                  onValueChange={(next) => {
-                    const value = typeof next === "number" ? next : next[0];
-                    if (typeof value === "number") {
-                      onAreaChange({
-                        ...area,
-                        lineSpacingM: distanceFromDisplay(value, unitSystem),
-                      });
-                    }
-                  }}
-                >
-                  <SliderControl>
-                    <SliderTrack>
-                      <SliderIndicator />
-                      <SliderThumb aria-labelledby={lineSpacingLabelId} />
-                    </SliderTrack>
-                  </SliderControl>
-                </Slider>
-              </div>
-              <div className="grow-0 shrink-0 basis-22" data-testid="ms-slider-val-box">
-                <NumberField
-                  format={distanceFormat}
-                  value={distanceToDisplay(area.lineSpacingM, unitSystem)}
-                  min={distanceToDisplay(0.25, unitSystem)}
-                  max={distanceToDisplay(20, unitSystem)}
-                  step={unitSystem === "imperial" ? 0.5 : 0.25}
-                  className="w-full"
-                  onValueChange={(value) => {
-                    if (typeof value === "number" && Number.isFinite(value)) {
-                      onAreaChange({
-                        ...area,
-                        lineSpacingM: distanceFromDisplay(
-                          Math.min(
-                            distanceToDisplay(20, unitSystem),
-                            Math.max(distanceToDisplay(0.25, unitSystem), value),
-                          ),
-                          unitSystem,
-                        ),
-                      });
-                    }
-                  }}
-                >
-                  <NumberFieldGroup
-                    showSteppers={false}
-                    className="items-center gap-1 pr-2.5 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
-                  >
-                    <NumberFieldInput
-                      className="w-full border-0 shadow-none pr-0 focus-visible:!ring-0 focus-visible:border-transparent"
-                      aria-labelledby={lineSpacingLabelId}
-                    />
-                    <span aria-hidden="true" className="shrink-0 select-none text-xs text-muted-foreground">
-                      {distanceUnit(unitSystem)}
-                    </span>
-                  </NumberFieldGroup>
-                </NumberField>
-              </div>
-            </div>
-          </FieldRoot>
-          <FieldRoot data-testid="ms-slider-field">
-            <FieldLabel id={orientationLabelId} data-testid="ms-slider-label">
-              Orientation <span className="sr-only">(degrees)</span>
-            </FieldLabel>
-            <div className="flex w-full items-center gap-2" data-testid="ms-slider-row">
-              <div className="flex-[1_1_auto] flex items-center min-w-0" data-testid="ms-slider-track-wrap">
-                <Slider
-                  value={area.orientationDeg}
-                  min={-180}
-                  max={180}
-                  step={1}
-                  onValueChange={(next) => {
-                    const value = typeof next === "number" ? next : next[0];
-                    if (typeof value === "number") onAreaChange({ ...area, orientationDeg: value });
-                  }}
-                >
-                  <SliderControl>
-                    <SliderTrack>
-                      <SliderIndicator />
-                      <SliderThumb aria-labelledby={orientationLabelId} />
-                    </SliderTrack>
-                  </SliderControl>
-                </Slider>
-              </div>
-              <div className="grow-0 shrink-0 basis-22" data-testid="ms-slider-val-box">
-                <NumberField
-                  value={area.orientationDeg}
-                  min={-180}
-                  max={180}
-                  step={1}
-                  className="w-full"
-                  onValueChange={(value) => {
-                    if (typeof value === "number" && Number.isFinite(value))
-                      onAreaChange({
-                        ...area,
-                        orientationDeg: Math.min(180, Math.max(-180, value)),
-                      });
-                  }}
-                >
-                  <NumberFieldGroup
-                    showSteppers={false}
-                    className="items-center gap-1 pr-2.5 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
-                  >
-                    <NumberFieldInput
-                      className="w-full border-0 shadow-none pr-0 focus-visible:!ring-0 focus-visible:border-transparent"
-                      aria-labelledby={orientationLabelId}
-                    />
-                    <span aria-hidden="true" className="shrink-0 select-none text-xs text-muted-foreground">
-                      °
-                    </span>
-                  </NumberFieldGroup>
-                </NumberField>
-              </div>
-            </div>
-          </FieldRoot>
-          <FieldRoot data-testid="ms-slider-field">
-            <FieldLabel id={scanPaddingLabelId} data-testid="ms-slider-label">
-              Scan padding <span className="sr-only">({distanceUnit(unitSystem)})</span>
-            </FieldLabel>
-            <div className="flex w-full items-center gap-2" data-testid="ms-slider-row">
-              <div className="flex-[1_1_auto] flex items-center min-w-0" data-testid="ms-slider-track-wrap">
-                <Slider
-                  value={distanceToDisplay(area.paddingM, unitSystem)}
-                  min={distanceToDisplay(0, unitSystem)}
-                  max={distanceToDisplay(20, unitSystem)}
-                  step={unitSystem === "imperial" ? 1 : 0.5}
-                  onValueChange={(next) => {
-                    const value = typeof next === "number" ? next : next[0];
-                    if (typeof value === "number")
-                      onAreaChange({
-                        ...area,
-                        paddingM: distanceFromDisplay(value, unitSystem),
-                      });
-                  }}
-                >
-                  <SliderControl>
-                    <SliderTrack>
-                      <SliderIndicator />
-                      <SliderThumb aria-labelledby={scanPaddingLabelId} />
-                    </SliderTrack>
-                  </SliderControl>
-                </Slider>
-              </div>
-              <div className="grow-0 shrink-0 basis-22" data-testid="ms-slider-val-box">
-                <NumberField
-                  format={distanceFormat}
-                  value={distanceToDisplay(area.paddingM, unitSystem)}
-                  min={distanceToDisplay(0, unitSystem)}
-                  max={distanceToDisplay(20, unitSystem)}
-                  step={unitSystem === "imperial" ? 1 : 0.5}
-                  className="w-full"
-                  onValueChange={(value) => {
-                    if (typeof value === "number" && Number.isFinite(value))
-                      onAreaChange({
-                        ...area,
-                        paddingM: distanceFromDisplay(
-                          Math.min(distanceToDisplay(20, unitSystem), Math.max(0, value)),
-                          unitSystem,
-                        ),
-                      });
-                  }}
-                >
-                  <NumberFieldGroup
-                    showSteppers={false}
-                    className="items-center gap-1 pr-2.5 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
-                  >
-                    <NumberFieldInput
-                      className="w-full border-0 shadow-none pr-0 focus-visible:!ring-0 focus-visible:border-transparent"
-                      aria-labelledby={scanPaddingLabelId}
-                    />
-                    <span aria-hidden="true" className="shrink-0 select-none text-xs text-muted-foreground">
-                      {distanceUnit(unitSystem)}
-                    </span>
-                  </NumberFieldGroup>
-                </NumberField>
-              </div>
-            </div>
-          </FieldRoot>
+          <FootprintShapeField
+            labelId={footprintShapeLabelId}
+            shape={shape}
+            pointCount={pointCount}
+            onShapeChange={onShapeChange}
+          />
+          <SliderField
+            label="Line spacing"
+            value={distanceToDisplay(area.lineSpacingM, unitSystem)}
+            min={distanceToDisplay(0.25, unitSystem)}
+            max={distanceToDisplay(20, unitSystem)}
+            step={unitSystem === "imperial" ? 0.5 : 0.25}
+            unit={distanceUnit(unitSystem)}
+            onChange={(value) => onAreaChange({ ...area, lineSpacingM: distanceFromDisplay(value, unitSystem) })}
+          />
+          <SliderField
+            label="Orientation"
+            value={area.orientationDeg}
+            min={-180}
+            max={180}
+            step={1}
+            unit="°"
+            onChange={(orientationDeg) => onAreaChange({ ...area, orientationDeg })}
+          />
+          <SliderField
+            label="Scan padding"
+            value={distanceToDisplay(area.paddingM, unitSystem)}
+            min={distanceToDisplay(0, unitSystem)}
+            max={distanceToDisplay(20, unitSystem)}
+            step={unitSystem === "imperial" ? 1 : 0.5}
+            unit={distanceUnit(unitSystem)}
+            onChange={(value) => onAreaChange({ ...area, paddingM: distanceFromDisplay(value, unitSystem) })}
+          />
         </>
       ) : kind === "avoid" ? (
         <>
-          <Tabs
-            value={avoid.type}
-            onValueChange={(value) => {
-              if (value === "obstacle" || value === "privacy") onAvoidChange({ ...avoid, type: value });
-            }}
-            className="w-full"
-          >
-            <TabsList variant="filled" size="sm" width="full" aria-label="Exclusion zone type">
-              <TabsTab value="obstacle">Obstacle</TabsTab>
-              <TabsTab value="privacy">People / Privacy</TabsTab>
-            </TabsList>
-          </Tabs>
-          <FieldRoot data-testid="ms-slider-field">
-            <FieldLabel id={`${fieldId}-zone-height`} data-testid="ms-slider-label">
-              Zone height <span className="sr-only">({distanceUnit(unitSystem)})</span>
-            </FieldLabel>
-            <div className="flex w-full items-center gap-2" data-testid="ms-slider-row">
-              <div className="flex-[1_1_auto] flex items-center min-w-0" data-testid="ms-slider-track-wrap">
-                <Slider
-                  value={distanceToDisplay(avoid.heightM, unitSystem)}
-                  min={distanceToDisplay(1, unitSystem)}
-                  max={distanceToDisplay(150, unitSystem)}
-                  step={unitSystem === "imperial" ? 1 : 0.5}
-                  onValueChange={(next) => {
-                    const value = typeof next === "number" ? next : next[0];
-                    if (typeof value === "number")
-                      onAvoidChange({
-                        ...avoid,
-                        heightM: Math.max(1, distanceFromDisplay(value, unitSystem)),
-                      });
-                  }}
-                >
-                  <SliderControl>
-                    <SliderTrack>
-                      <SliderIndicator />
-                      <SliderThumb aria-labelledby={`${fieldId}-zone-height`} />
-                    </SliderTrack>
-                  </SliderControl>
-                </Slider>
-              </div>
-              <div className="grow-0 shrink-0 basis-22" data-testid="ms-slider-val-box">
-                <NumberField
-                  format={distanceFormat}
-                  value={distanceToDisplay(avoid.heightM, unitSystem)}
-                  min={distanceToDisplay(1, unitSystem)}
-                  max={distanceToDisplay(150, unitSystem)}
-                  step={unitSystem === "imperial" ? 1 : 0.5}
-                  className="w-full"
-                  onValueChange={(value) => {
-                    if (typeof value === "number" && Number.isFinite(value)) {
-                      onAvoidChange({
-                        ...avoid,
-                        heightM: Math.max(
-                          1,
-                          distanceFromDisplay(
-                            Math.min(
-                              distanceToDisplay(150, unitSystem),
-                              Math.max(distanceToDisplay(1, unitSystem), value),
-                            ),
-                            unitSystem,
-                          ),
-                        ),
-                      });
-                    }
-                  }}
-                >
-                  <NumberFieldGroup
-                    showSteppers={false}
-                    className="items-center gap-1 pr-2.5 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
-                  >
-                    <NumberFieldInput
-                      className="w-full border-0 shadow-none pr-0 text-right focus-visible:!ring-0 focus-visible:border-transparent"
-                      aria-labelledby={`${fieldId}-zone-height`}
-                    />
-                    <span aria-hidden="true" className="shrink-0 select-none text-xs text-muted-foreground">
-                      {distanceUnit(unitSystem)}
-                    </span>
-                  </NumberFieldGroup>
-                </NumberField>
-              </div>
-            </div>
-          </FieldRoot>
-          <FieldRoot data-testid="ms-slider-field">
-            <FieldLabel id={`${fieldId}-flight-clearance`} data-testid="ms-slider-label">
-              Flight clearance <span className="sr-only">({distanceUnit(unitSystem)})</span>
-            </FieldLabel>
-            <div className="flex w-full items-center gap-2" data-testid="ms-slider-row">
-              <div className="flex-[1_1_auto] flex items-center min-w-0" data-testid="ms-slider-track-wrap">
-                <Slider
-                  value={distanceToDisplay(avoid.clearanceM, unitSystem)}
-                  min={distanceToDisplay(0, unitSystem)}
-                  max={distanceToDisplay(50, unitSystem)}
-                  step={unitSystem === "imperial" ? 1 : 0.5}
-                  onValueChange={(next) => {
-                    const value = typeof next === "number" ? next : next[0];
-                    if (typeof value === "number")
-                      onAvoidChange({
-                        ...avoid,
-                        clearanceM: Math.max(0, distanceFromDisplay(value, unitSystem)),
-                      });
-                  }}
-                >
-                  <SliderControl>
-                    <SliderTrack>
-                      <SliderIndicator />
-                      <SliderThumb aria-labelledby={`${fieldId}-flight-clearance`} />
-                    </SliderTrack>
-                  </SliderControl>
-                </Slider>
-              </div>
-              <div className="grow-0 shrink-0 basis-22" data-testid="ms-slider-val-box">
-                <NumberField
-                  format={distanceFormat}
-                  value={distanceToDisplay(avoid.clearanceM, unitSystem)}
-                  min={distanceToDisplay(0, unitSystem)}
-                  max={distanceToDisplay(50, unitSystem)}
-                  step={unitSystem === "imperial" ? 1 : 0.5}
-                  className="w-full"
-                  onValueChange={(value) => {
-                    if (typeof value === "number" && Number.isFinite(value)) {
-                      onAvoidChange({
-                        ...avoid,
-                        clearanceM: Math.max(
-                          0,
-                          distanceFromDisplay(
-                            Math.min(
-                              distanceToDisplay(50, unitSystem),
-                              Math.max(distanceToDisplay(0, unitSystem), value),
-                            ),
-                            unitSystem,
-                          ),
-                        ),
-                      });
-                    }
-                  }}
-                >
-                  <NumberFieldGroup
-                    showSteppers={false}
-                    className="items-center gap-1 pr-2.5 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
-                  >
-                    <NumberFieldInput
-                      className="w-full border-0 shadow-none pr-0 text-right focus-visible:!ring-0 focus-visible:border-transparent"
-                      aria-labelledby={`${fieldId}-flight-clearance`}
-                    />
-                    <span aria-hidden="true" className="shrink-0 select-none text-xs text-muted-foreground">
-                      {distanceUnit(unitSystem)}
-                    </span>
-                  </NumberFieldGroup>
-                </NumberField>
-              </div>
-            </div>
-          </FieldRoot>
+          <FootprintShapeField
+            labelId={footprintShapeLabelId}
+            shape={shape}
+            pointCount={pointCount}
+            onShapeChange={onShapeChange}
+          />
+          <ExclusionZoneFields
+            typeControl="tabs"
+            typeLabel="Exclusion type"
+            showPlacement={Boolean(exclusionPlacement)}
+            placementMode={exclusionPlacement?.mode ?? "surface"}
+            minimumGapM={exclusionPlacement?.minimumGapM ?? 2}
+            floorAltitudeM={exclusionPlacement?.floorAltitudeM}
+            placementDisabled={exclusionPlacement?.disabled}
+            onPlacementModeChange={exclusionPlacement?.onModeChange}
+            onMinimumGapChange={exclusionPlacement?.onMinimumGapChange}
+            onFloorAltitudeChange={exclusionPlacement?.onFloorAltitudeChange}
+            type={avoid.type}
+            heightM={avoid.heightM}
+            clearanceM={avoid.clearanceM}
+            onTypeChange={(type) => onAvoidChange({ ...avoid, type })}
+            onHeightChange={(heightM) => onAvoidChange({ ...avoid, heightM })}
+            onClearanceChange={(clearanceM) => onAvoidChange({ ...avoid, clearanceM })}
+          />
+        </>
+      ) : kind === "inclusion" ? (
+        <>
+          <FootprintShapeField
+            labelId={footprintShapeLabelId}
+            shape={shape}
+            pointCount={pointCount}
+            onShapeChange={onShapeChange}
+          />
+          <ExclusionZoneFields
+            showType={false}
+            showClearance={false}
+            showPlacement={Boolean(exclusionPlacement)}
+            placementMode={exclusionPlacement?.mode ?? "surface"}
+            minimumGapM={exclusionPlacement?.minimumGapM ?? 2}
+            floorAltitudeM={exclusionPlacement?.floorAltitudeM}
+            placementDisabled={exclusionPlacement?.disabled}
+            onPlacementModeChange={exclusionPlacement?.onModeChange}
+            onMinimumGapChange={exclusionPlacement?.onMinimumGapChange}
+            onFloorAltitudeChange={exclusionPlacement?.onFloorAltitudeChange}
+            type={avoid.type}
+            heightM={avoid.heightM}
+            clearanceM={avoid.clearanceM}
+            onTypeChange={(type) => onAvoidChange({ ...avoid, type })}
+            onHeightChange={(heightM) => onAvoidChange({ ...avoid, heightM })}
+            onClearanceChange={(clearanceM) => onAvoidChange({ ...avoid, clearanceM })}
+          />
+        </>
+      ) : kind === "noLanding" ? (
+        <>
+          <FootprintShapeField
+            labelId={footprintShapeLabelId}
+            shape={shape}
+            pointCount={pointCount}
+            onShapeChange={onShapeChange}
+          />
         </>
       ) : (
         <p className="m-0 text-sm text-muted-foreground leading-[1.5]">

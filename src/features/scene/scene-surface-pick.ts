@@ -6,8 +6,15 @@
    the current mission and drawing altitude. Cesium is type-only; the runtime
    namespace arrives as an argument. */
 
-import type { Cartesian2, Cartesian3, Viewer } from "cesium";
-import { getAreaFlightAltitudeM, missionOrigin, type SceneTool, type StudioMission } from "@/domain/mission-model";
+import type { Cartesian2, Cartesian3, Ray, Viewer } from "cesium";
+import {
+  getAreaFlightAltitudeM,
+  missionOrigin,
+  type GeoOrigin,
+  type SceneTool,
+  type StudioMission,
+  type SurfaceRay,
+} from "@/domain/mission-model";
 import { enuToLngLat, lngLatToEnu } from "./mission-scene-helpers";
 import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-elevation";
 
@@ -313,4 +320,28 @@ export function closestSegmentToRay(
     }
   }
   return closest;
+}
+
+/** Convert a Cesium pick ray into mission ENU meters matching createWorldModelFrame. */
+export function getExclusionPickRay(Cesium: CesiumNS, origin: GeoOrigin, ray: Ray | undefined): SurfaceRay | null {
+  if (!ray) return null;
+  const enuOrigin = Cesium.Cartesian3.fromDegrees(origin.lng, origin.lat, 0);
+  const enuFrame = Cesium.Transforms.eastNorthUpToFixedFrame(enuOrigin);
+  const inverseEnu = Cesium.Matrix4.inverse(enuFrame, new Cesium.Matrix4());
+  const localOrigin = Cesium.Matrix4.multiplyByPoint(inverseEnu, ray.origin, new Cesium.Cartesian3());
+  const localDir = Cesium.Matrix4.multiplyByPointAsVector(inverseEnu, ray.direction, new Cesium.Cartesian3());
+  const dirLen = Math.hypot(localDir.x, localDir.y, localDir.z);
+  if (
+    !Number.isFinite(localOrigin.x) ||
+    !Number.isFinite(localOrigin.y) ||
+    !Number.isFinite(localOrigin.z) ||
+    !Number.isFinite(dirLen) ||
+    dirLen <= 1e-12
+  ) {
+    return null;
+  }
+  return {
+    origin: { x: localOrigin.x, y: localOrigin.y, z: localOrigin.z },
+    direction: { x: localDir.x / dirLen, y: localDir.y / dirLen, z: localDir.z / dirLen },
+  };
 }

@@ -106,7 +106,7 @@ export function DronesPage({
   drones: WorkspaceDroneProfile[];
   onCreate: () => void;
   onEdit: (drone: WorkspaceDroneProfile) => void;
-  onDelete: (droneId: string) => void;
+  onDelete: (drone: WorkspaceDroneProfile) => void;
 }) {
   const libraryEmptyStateEnabled = useDevScenarioEnabled(DEV_SCENARIO_IDS.libraryEmptyState);
   const routeNoSearchResultsScenario = useDevRouteScenarioEnabled(DEV_SCENARIO_IDS.dronesNoSearchResults);
@@ -254,7 +254,7 @@ export function DronesPage({
                               label: "Delete",
                               group: "destructive",
                               destructive: true,
-                              onSelect: () => onDelete(drone.id),
+                              onSelect: () => onDelete(drone),
                             },
                           ]
                         : []

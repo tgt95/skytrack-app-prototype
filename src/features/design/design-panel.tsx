@@ -1,6 +1,3 @@
-/* design-panel.tsx — right inspector for the Design stage: route card,
-   waypoint/END sequence, zones, validation, mission props, code view. */
-
 import { memo, useState } from "react";
 import {
   getSelectedAIModels,
@@ -10,7 +7,6 @@ import { DesignPanelTabs } from "@/features/design/panels/design-panel-tabs";
 import {
   zoneKindOf,
   type CameraActionKind,
-  type AvoidZone,
   type SceneSelection,
   type StudioMission,
   type ValidationIssue,
@@ -29,11 +25,14 @@ import { AvoidEditPanel } from "@/features/design/panels/avoid-edit-panel";
 import type { SequenceDropPosition } from "@/features/design/sequence/sequence-drag";
 import useDesignPanelState from "./use-design-panel-state";
 import { AreaEditPanel } from "@/features/design/panels/area-edit-panel";
-import { useAreaEditActions } from "./use-area-edit-actions";
+import { RouteEditPanel } from "@/features/design/panels/route-edit-panel";
+import { MoveTargetPanel } from "@/features/design/panels/move-target-panel";
+import useTargetMoveActions from "./use-target-move-actions";
+import type { MissionMoveTarget } from "@/domain/mission-move";
 import { FlightZoneCard } from "@/features/design/panels/flight-zone-card";
 import { resolveMissionBlockCameraProfile } from "@/shared/drone-camera";
+import type { EditedAvoidRuler } from "./exclusion-edit-ruler";
 export { ZoneDraftPanel } from "@/features/design/drawing/zone-draft-panel";
-
 export interface DesignPanelMissionProps {
   mission: StudioMission;
   worldType: "2D" | "3D";
@@ -41,7 +40,6 @@ export interface DesignPanelMissionProps {
   issues: ValidationIssue[];
   selection: SceneSelection | null;
 }
-
 export interface DesignPanelSequenceProps {
   onSelect: (sel: SceneSelection | null) => void;
   onUpdateMission: (next: StudioMission, label?: string) => void;
@@ -66,7 +64,6 @@ export interface DesignPanelSequenceProps {
   onDeleteZone: (kind: "area" | "avoid", id: string) => void;
   onRenameZone: (kind: "area" | "avoid", id: string, label: string) => void;
 }
-
 export interface DesignPanelCodeProps {
   codeView: boolean;
   previewView: boolean;
@@ -82,7 +79,6 @@ export interface DesignPanelCodeProps {
   onApplyJson: () => void;
   onExportJson: () => void;
 }
-
 export interface DesignPanelAIModelsProps {
   aiModels: AIModelCardModel[];
   aiModelsOpen: boolean;
@@ -92,7 +88,6 @@ export interface DesignPanelAIModelsProps {
   onImportAIModel: () => void;
   onDeleteAIModel: (modelId: string) => boolean;
 }
-
 export interface DesignPanelHandlersProps {
   onDetailEditStateChange: (active: boolean) => void;
   onCollapsePane: () => void;
@@ -101,16 +96,28 @@ export interface DesignPanelHandlersProps {
   previewFleetPositionsRef?: { current: PreviewDronePose[] };
   previewCaptureRef: { current: string | null };
 }
-
 export interface DesignPanelProps {
   mission: DesignPanelMissionProps;
   sequence: DesignPanelSequenceProps;
   code: DesignPanelCodeProps;
   aiModels: DesignPanelAIModelsProps;
   handlers: DesignPanelHandlersProps;
+  exclusionResolver?: import("@/features/studio/use-exclusion-placement-resolver").ExclusionPlacementResolverHandle;
+  onEditedAvoidRulerChange?: (ruler: EditedAvoidRuler | null) => void;
+  onTargetMoveBridgeChange?: (
+    bridge: import("@/features/design/target-move-bridge").ActiveTargetMoveBridge | null,
+  ) => void;
 }
-
-function DesignPanel({ mission: missionProps, sequence, code, aiModels, handlers }: DesignPanelProps) {
+function DesignPanel({
+  mission: missionProps,
+  sequence,
+  code,
+  aiModels,
+  handlers,
+  exclusionResolver,
+  onEditedAvoidRulerChange,
+  onTargetMoveBridgeChange,
+}: DesignPanelProps) {
   const { mission, worldType, issues, selection } = missionProps;
   const {
     codeView,
@@ -133,7 +140,6 @@ function DesignPanel({ mission: missionProps, sequence, code, aiModels, handlers
     onUpdateMission,
     onPreviewMission,
     onCommitPreview,
-    onCancelPreview,
     onDeleteRoute,
     onDeleteWaypoint,
     onReorderWaypoint,
@@ -142,13 +148,11 @@ function DesignPanel({ mission: missionProps, sequence, code, aiModels, handlers
     onDeleteAction,
     onDeleteZone,
   } = sequence;
-  const { onDetailEditStateChange, onAnnounce, previewPositionRef, previewFleetPositionsRef, previewCaptureRef } =
-    handlers;
+  const { onAnnounce, previewPositionRef, previewFleetPositionsRef, previewCaptureRef } = handlers;
   const openAIModelManager = () => requestAIModelManager(aiModelsOpen, onAIModelsOpenChange);
   const availableAIModels = getSelectedAIModels(modelList, selectedAIModelIds);
-  const missionSettingsTooltip =
-    "These settings are packaged into the mission file and sent to the drone. They govern how the drone executes the route autonomously in the field.";
-
+  const settingsTooltip =
+    "These settings are packaged into the mission file and sent to the drone for autonomous execution.";
   const {
     routes,
     missionSequence,
@@ -162,8 +166,18 @@ function DesignPanel({ mission: missionProps, sequence, code, aiModels, handlers
     setEditingAvoidId,
     areaDraft,
     setAreaDraft,
+    startAreaEdit,
+    previewAreaDraft,
+    cancelAreaEdit,
+    commitAreaEdit,
+    routeEdit,
     avoidDraft,
     setAvoidDraft,
+    startAvoidEdit,
+    syncAvoidDraftChange,
+    cancelAvoidEdit,
+    commitAvoidEdit,
+    avoidEditPlacementProps,
     reconTarget,
     reconDraft,
     openReconSettings,
@@ -172,67 +186,36 @@ function DesignPanel({ mission: missionProps, sequence, code, aiModels, handlers
     commitReconSettings,
     routeRecon,
     areaRecon,
-    toggleRouteRecon,
     grabValid,
     orderedWaypoints,
     pickUpWaypoint,
     previewMoveWaypoint,
     dropPreviewWaypoint,
     cancelPreviewWaypoint,
-  } = useDesignPanelState({ mission: missionProps, sequence, handlers });
-  const [settingsOpen, setSettingsOpen] = useState(true);
-  const { startAreaEdit, previewAreaDraft, cancelAreaEdit, commitAreaEdit } = useAreaEditActions({
-    mission,
-    editingAvoidId,
-    onCancelPreview,
-    onDetailEditStateChange,
-    onPreviewMission,
-    onCommitPreview,
-    setEditingAreaId,
-    setEditingAvoidId,
-    setAreaDraft,
-    setAvoidDraft,
+  } = useDesignPanelState({
+    mission: missionProps,
+    sequence,
+    handlers,
+    exclusionResolver,
+    onEditedAvoidRulerChange,
   });
-
-  const startAvoidEdit = (zone: AvoidZone) => {
-    if (editingAreaId !== null) onCancelPreview();
-    setEditingAreaId(null);
-    setAreaDraft(null);
-    onDetailEditStateChange(true);
-    setEditingAvoidId(zone.id);
-    setAvoidDraft({
-      ...zone,
-      type: zone.type ?? "obstacle",
-      heightM: zone.heightM ?? 15,
-      clearanceM: zone.clearanceM ?? 2,
-    });
+  const move = useTargetMoveActions({
+    ...sequence,
+    mission,
+    worldType,
+    onDetailEditStateChange: handlers.onDetailEditStateChange,
+    exclusionResolver,
+    onTargetMoveBridgeChange,
+  });
+  const startMoveTarget = (target: MissionMoveTarget) => {
+    routeEdit.clearRouteEditState();
+    [setEditingAreaId, setAreaDraft, setEditingAvoidId, setAvoidDraft].forEach((clear) => clear(null));
+    move.startMoveTarget(target);
   };
-  const previewAvoidDraft = (nextDraft: AvoidZone) => {
-    setAvoidDraft(nextDraft);
-    onPreviewMission({
-      ...mission,
-      avoids: mission.avoids.map((zone) => (zone.id === nextDraft.id ? nextDraft : zone)),
-    });
-  };
-  const cancelAvoidEdit = () => {
-    onCancelPreview();
-    setEditingAvoidId(null);
-    setAvoidDraft(null);
-    onDetailEditStateChange(false);
-  };
-  const commitAvoidEdit = (nextDraft: AvoidZone) => {
-    onCommitPreview(
-      {
-        ...mission,
-        avoids: mission.avoids.map((zone) => (zone.id === nextDraft.id ? nextDraft : zone)),
-      },
-      "Exclusion zone updated.",
-    );
-    setEditingAvoidId(null);
-    setAvoidDraft(null);
-    onDetailEditStateChange(false);
-  };
-
+  const startMoveZone = (zone: StudioMission["avoids"][number]) =>
+    startMoveTarget({ kind: zoneKindOf(zone) === "noLanding" ? "noLanding" : "inclusion", id: zone.id });
+  const [settingsOpen, setSettingsOpen] = useState(true);
+  if (move.movingTarget) return <MoveTargetPanel mission={mission} move={move} />;
   if (reconTarget !== null) {
     return (
       <>
@@ -260,7 +243,6 @@ function DesignPanel({ mission: missionProps, sequence, code, aiModels, handlers
       </>
     );
   }
-
   if (editingAreaId !== null && areaDraft !== null) {
     return (
       <>
@@ -275,21 +257,32 @@ function DesignPanel({ mission: missionProps, sequence, code, aiModels, handlers
       </>
     );
   }
-
+  if (routeEdit.editingRouteId !== null) {
+    return (
+      <RouteEditPanel
+        routeId={routeEdit.editingRouteId}
+        mission={mission}
+        worldType={worldType}
+        onFloorChange={routeEdit.previewRouteFloor}
+        onCancel={routeEdit.cancelRouteEdit}
+        onCommit={routeEdit.commitRouteEdit}
+      />
+    );
+  }
   if (editingAvoidId !== null && avoidDraft !== null) {
     return (
       <>
         <MissionSettingsToastHost />
         <AvoidEditPanel
           draft={avoidDraft}
-          onDraftChange={previewAvoidDraft}
+          placement={avoidEditPlacementProps}
+          onDraftChange={syncAvoidDraftChange}
           onCancel={cancelAvoidEdit}
           onCommit={() => commitAvoidEdit(avoidDraft)}
         />
       </>
     );
   }
-
   return (
     <>
       <MissionSettingsToastHost />
@@ -303,26 +296,29 @@ function DesignPanel({ mission: missionProps, sequence, code, aiModels, handlers
             <DesignPanelTabs
               codeView={codeView}
               previewView={previewView}
-              canChangeView={editingAreaId === null && editingAvoidId === null}
+              canChangeView={editingAreaId === null && editingAvoidId === null && move.movingTarget === null}
               aiModelsOpen={aiModelsOpen}
               onCodeViewChange={onCodeViewChange}
               onPreviewViewChange={onPreviewViewChange}
               onAIModelsOpenChange={onAIModelsOpenChange}
             />
-            {!codeView && !previewView && editingAreaId === null && editingAvoidId === null && (
-              <MissionSettingsCard
-                mission={mission}
-                open={settingsOpen}
-                tooltip={missionSettingsTooltip}
-                onOpenChange={setSettingsOpen}
-                onUpdateMission={onUpdateMission}
-                onAnnounce={onAnnounce}
-              />
-            )}
+            {!codeView &&
+              !previewView &&
+              editingAreaId === null &&
+              editingAvoidId === null &&
+              move.movingTarget === null && (
+                <MissionSettingsCard
+                  mission={mission}
+                  open={settingsOpen}
+                  tooltip={settingsTooltip}
+                  onOpenChange={setSettingsOpen}
+                  onUpdateMission={onUpdateMission}
+                  onAnnounce={onAnnounce}
+                />
+              )}
           </div>
-
           <div
-            className={`${!codeView ? "p-3 h-full" : "flex flex-1 flex-col"} ${!codeView && !previewView ? "flex flex-col gap-3" : ""} min-h-0 bg-background`}
+            className={`${!codeView ? "p-3 h-full" : "flex flex-1 flex-col"} ${!codeView && !previewView ? "flex flex-col gap-3" : ""} min-h-0`}
           >
             {codeView ? (
               <CodeInspectorPanel
@@ -363,13 +359,15 @@ function DesignPanel({ mission: missionProps, sequence, code, aiModels, handlers
                   areaRecon={areaRecon}
                   transferFrom={transferFrom}
                   isFinalSequenceItem={isFinalSequenceItem}
-                  onToggleRouteRecon={toggleRouteRecon}
                   onOpenRecon={openReconSettings}
                   onUpdateMission={onUpdateMission}
                   onPreviewMission={onPreviewMission}
                   onCommitPreview={onCommitPreview}
                   onSelect={onSelect}
                   onDeleteRoute={onDeleteRoute}
+                  onEditRoute={routeEdit.startRouteEdit}
+                  onMoveRoute={(route) => startMoveTarget({ kind: "route", id: route.id })}
+                  onMoveArea={(area) => startMoveTarget({ kind: "area", id: area.id })}
                   onDeleteWaypoint={onDeleteWaypoint}
                   onReorderWaypoint={onReorderWaypoint}
                   onMoveAction={onMoveAction}
@@ -393,11 +391,18 @@ function DesignPanel({ mission: missionProps, sequence, code, aiModels, handlers
                   .filter((zone) => editingAreaId === null && (editingAvoidId === null || editingAvoidId === zone.id))
                   .map((zone) =>
                     zoneKindOf(zone) !== "exclusion" ? (
-                      <FlightZoneCard key={zone.id} zone={zone} onDelete={() => onDeleteZone("avoid", zone.id)} />
+                      <FlightZoneCard
+                        key={zone.id}
+                        zone={zone}
+                        onMove={() => startMoveZone(zone)}
+                        onDelete={() => onDeleteZone("avoid", zone.id)}
+                        onEdit={zoneKindOf(zone) === "inclusion" ? () => startAvoidEdit(zone) : undefined}
+                      />
                     ) : (
                       <AvoidInspectorCard
                         key={zone.id}
                         zone={zone}
+                        onMove={() => startMoveTarget({ kind: "avoid", id: zone.id })}
                         onEdit={() => startAvoidEdit(zone)}
                         onDelete={() => onDeleteZone("avoid", zone.id)}
                       />
@@ -412,5 +417,4 @@ function DesignPanel({ mission: missionProps, sequence, code, aiModels, handlers
     </>
   );
 }
-
 export default memo(DesignPanel);

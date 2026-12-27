@@ -18,6 +18,8 @@ import {
   type StudioMission,
 } from "@/domain/mission-model";
 import { computeDerivedTransfers, planTransferLeg } from "@/domain/transfer-planner";
+import { findTakeoffExclusionConflict } from "@/domain/exclusion-takeoff";
+import { isSegmentBlockedByExclusion } from "@/domain/avoid-detour";
 import { resolveDroneCameraProfile } from "@/shared/drone-camera";
 import type { SimDronePlan, SimEventItem, SimLeg, SimPlan } from "./simulation-types";
 
@@ -94,6 +96,9 @@ export function buildSimPlan(
   const homeGround = getMissionHome(norm);
   const landingPoint = getMissionLandingPoint(norm) ?? norm.spawn;
   const homeAir: EnuVec = { ...homeGround, z: Math.max(0, norm.takeoffAltM) };
+  if (findTakeoffExclusionConflict(norm)) return null;
+  const departure = planTransferLeg(homeAir, start, norm.avoids, norm);
+  if (departure.blockedByAvoidId || departure.points.length < 2) return null;
 
   events.push({
     t: 0,
@@ -101,7 +106,11 @@ export function buildSimPlan(
     label: `Takeoff — climbing to ${homeAir.z} m at Home`,
   });
   pushLeg(legs, clock, homeGround, homeAir, Math.max(defaultSpeed, 1), null, 0);
-  pushLeg(legs, clock, homeAir, start, defaultSpeed, null, 0);
+  for (let i = 1; i < departure.points.length; i++) {
+    const from = departure.points[i - 1],
+      to = departure.points[i];
+    if (from && to) pushLeg(legs, clock, from, to, defaultSpeed, null, 0);
+  }
 
   let prev: EnuVec = start;
 
@@ -145,7 +154,7 @@ export function buildSimPlan(
       const rWaypoints = getMissionRouteWaypoints(norm, route.id);
       for (const waypoint of rWaypoints) {
         const { dwell, offsets } = waypointActionSchedule(waypoint.actions, options.includePhotoCaptureDwell !== false);
-        const path = planTransferLeg(prev, waypoint, norm.avoids);
+        const path = planTransferLeg(prev, waypoint, norm.avoids, norm);
         if (path.blockedByAvoidId || path.points.length < 2) return null;
         for (let pointIndex = 1; pointIndex < path.points.length; pointIndex++) {
           const from = path.points[pointIndex - 1],
@@ -239,12 +248,25 @@ export function buildSimPlan(
       z: prev.z,
     };
     events.push({ t: clock.t, kind: "rtl", label: "END — Return home" });
-    pushLeg(legs, clock, prev, homeAtCruise, defaultSpeed, null, 0);
+    const returnPath = planTransferLeg(prev, homeAtCruise, norm.avoids, norm);
+    if (returnPath.blockedByAvoidId || returnPath.points.length < 2) return null;
+    for (let i = 1; i < returnPath.points.length; i++) {
+      const from = returnPath.points[i - 1],
+        to = returnPath.points[i];
+      if (from && to) pushLeg(legs, clock, from, to, defaultSpeed, null, 0);
+    }
     prev = homeAtCruise;
   }
   const landPosition: EnuVec = norm.returnHomeOnEnd
     ? { x: landingPoint.x, y: landingPoint.y, z: 0 }
     : { x: prev.x, y: prev.y, z: 0 };
+  if (
+    norm.avoids.some((zone) => {
+      const blocked = isSegmentBlockedByExclusion(prev, landPosition, zone, norm);
+      return !blocked.ok || blocked.hit;
+    })
+  )
+    return null;
   pushLeg(legs, clock, prev, landPosition, Math.max(defaultSpeed, 1), null, 0);
   events.push({
     t: clock.t,
@@ -287,6 +309,7 @@ export function buildFleetSimPlan(
     return null;
   }
   const sequence = getMissionSequence(normalized);
+  let failedDronePlan = false;
   const dronePlans = (normalized.drones ?? []).flatMap((drone) => {
     const assignedSequence = sequence.filter((item) => {
       if (item.type === "route")
@@ -322,7 +345,10 @@ export function buildFleetSimPlan(
       ),
     };
     const plan = buildSimPlan(subMission, options);
-    if (!plan) return [];
+    if (!plan) {
+      failedDronePlan = true;
+      return [];
+    }
     const identifiedEvents = plan.events.map((event) => ({
       ...event,
       droneId: drone.id,
@@ -341,6 +367,7 @@ export function buildFleetSimPlan(
       },
     ];
   });
+  if (failedDronePlan) return null;
   return dronePlans.length > 0 ? aggregateDronePlans(dronePlans) : null;
 }
 

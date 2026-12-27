@@ -22,13 +22,13 @@ function setup(overrides = {}) {
   const actions = createLibraryResourceEditorActions({
     droneEditor: {
       mode: "edit",
-      profile: { id: "drone-1", name: "Old drone" },
+      profile: { id: "drone-1", workspaceId: "workspace-a", name: "Old drone" },
     },
     worldEditor: {
       mode: "create",
       profile: { id: "world-1", name: "New world" },
     },
-    deleteDroneId: "drone-1",
+    deleteDroneId: { id: "drone-1", workspaceId: "workspace-a" },
     deleteWorldId: "world-1",
     deleteModelId: "model-1",
     deleteDroneReferences: [],
@@ -135,7 +135,7 @@ test("successful Drone, World, and AI model deletes clear their pending IDs", ()
   actions.deleteWorld();
   actions.deleteAIModel();
 
-  assert.deepEqual(calls.removeDrone, ["drone-1"]);
+  assert.deepEqual(calls.removeDrone, [{ id: "drone-1", workspaceId: "workspace-a" }]);
   assert.deepEqual(calls.removeWorld, ["world-1"]);
   assert.deepEqual(calls.removeModel, ["model-1"]);
   assert.equal(calls.clearDroneDelete, 1);

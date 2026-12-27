@@ -87,13 +87,13 @@ Authority: OBSERVED from the current World Management source on 2026-12-15; thes
 
 Authority: APPROVED
 
-Open /worlds/:worldId. The viewport shows the selected World with axes and spawn marker. Visual/Collision changes the displayed layer. Inspector displays World metadata, saved location/scale/spawn summary and mission usage that exists in local records. Export, Share/Sync, Edit and revision actions remain usable.
+Manual procedure: Open /worlds/:worldId. The viewport shows the selected World with axes and spawn marker. Visual/Collision changes the displayed layer. Inspector displays World metadata, saved location/scale/spawn summary and mission usage that exists in local records. Export, Share/Sync, Edit and revision actions remain usable.
 
 ### AC-WORLD-GROUND
 
 Authority: APPROVED
 
-Open Ground, change each position or rotation field and drag the World-axis Move/Rotate controls. The viewport and matching field update together. Translation on X/Y/Z preserves the other two coordinates; XY/XZ/YZ movement preserves the omitted coordinate. Rotation on each ring stays around its fixed World axis and compensates position around the model-center pivot. Numeric edits preserve the other two Euler fields. Auto-level returns vertical offset and tilt to the ground plane. Confirm the Z=0 guide and center-pivot compensation; Shift rotation snaps at 15° and quick axis/flip presets update the draft. Plane, Vertical, and Height point modes are available directly. Picking starts only after an explicit Pick action, and Escape exits picking. Height mode grounds one point without changing rotation. Plane mode rejects duplicate or near-collinear points, keeps the plane at Z=0, and anchors P1 unless Move P1 to origin is enabled; reversing point winding with the same camera-facing side yields the same upright plane. Vertical mode makes the selected edge vertical. Dragging a marker updates the preview, and Escape exits picking. Confirm heading stays unchanged by default and changes only when P1→P2 as X axis is enabled.
+Manual procedure: Open Ground, change each position or rotation field and drag the World-axis Move/Rotate controls. The viewport and matching field update together. Translation on X/Y/Z preserves the other two coordinates; XY/XZ/YZ movement preserves the omitted coordinate. Rotation on each ring stays around its fixed World axis and compensates position around the model-center pivot. Numeric edits preserve the other two Euler fields. Auto-level returns vertical offset and tilt to the ground plane. Confirm the Z=0 guide and center-pivot compensation; Shift rotation snaps at 15° and quick axis/flip presets update the draft. Plane, Vertical, and Height point modes are available directly. Picking starts only after an explicit Pick action, and Escape exits picking. Height mode grounds one point without changing rotation. Plane mode rejects duplicate or near-collinear points, keeps the plane at Z=0, and anchors P1 unless Move P1 to origin is enabled; reversing point winding with the same camera-facing side yields the same upright plane. Vertical mode makes the selected edge vertical. Dragging a marker updates the preview, and Escape exits picking. Confirm heading stays unchanged by default and changes only when P1→P2 as X axis is enabled.
 
 ### AC-WORLD-SCALE
 
@@ -105,19 +105,19 @@ Pick two visible mesh points. Their coordinates and Euclidean distance appear. E
 
 Authority: APPROVED
 
-Change latitude, longitude and north offset. The input values, red north wedge/arrow and compass heading update in the same draft. Leave and return to the step without losing unsaved values.
+Manual procedure: Change latitude, longitude and north offset. The input values, red north wedge/arrow and compass heading update in the same draft. Leave and return to the step without losing unsaved values.
 
 ### AC-WORLD-SPAWN
 
 Authority: APPROVED
 
-Click the mesh and enter coordinates directly. The purple spawn marker and values remain synchronized. A mesh hit reports collision-surface height; a point above the surface shows the distance warning.
+Manual procedure: Click the mesh and enter coordinates directly. The purple spawn marker and values remain synchronized. A mesh hit reports collision-surface height; a point above the surface shows the distance warning.
 
 ### AC-WORLD-REVISION
 
 Authority: APPROVED
 
-Edit a field, select another rail item and exercise Cancel, Discard and Save. Reset restores last-saved values. Save appends a revision, clears dirty state, and Overview reflects it after route return and reload. Existing revisions remain readable when new transform fields are absent.
+Manual procedure: Edit a field, select another rail item and exercise Cancel, Discard and Save. Reset restores last-saved values. Save appends a revision, clears dirty state, and Overview reflects it after route return and reload. Existing revisions remain readable when new transform fields are absent.
 
 ## Verification scope
 

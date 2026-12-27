@@ -77,7 +77,7 @@ test("Drone legacy labels match exactly when no usable ID exists", () => {
 test("a rejected Drone removal leaves the pending selection intact", () => {
   const calls = [];
   const actions = createLibraryResourceEditorActions({
-    deleteDroneId: drone.id,
+    deleteDroneId: { id: drone.id, workspaceId: drone.workspaceId },
     deleteDroneReferences: [],
     removeDroneProfile(id) {
       calls.push(id);
@@ -88,5 +88,5 @@ test("a rejected Drone removal leaves the pending selection intact", () => {
     },
   });
   actions.deleteDrone();
-  assert.deepEqual(calls, ["d1"]);
+  assert.deepEqual(calls, [{ id: "d1", workspaceId: "a" }]);
 });

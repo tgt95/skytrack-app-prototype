@@ -1,5 +1,16 @@
 import type { Dispatch, SetStateAction } from "react";
 import { Button } from "skytrack-ui/button";
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogPopup,
+  AlertDialogPortal,
+  AlertDialogTitle,
+} from "skytrack-ui/alert-dialog";
 import { TabsList, TabsPanel, TabsTab } from "skytrack-ui/tabs";
 import { ContentPageHeader, ContentPageLayout } from "@/ui/layout/content-page-layout";
 import {
@@ -54,6 +65,9 @@ export function DroneProfileEditorLayout({
   appearanceGlbRotationDegrees,
   setAppearanceGlbSourceBytes,
   setAppearanceGlbRotationDegrees,
+  onAppearanceGlbImport,
+  onAppearanceGlbRotationChange,
+  onAppearanceGlbThumbnailChange,
   setResetKey,
   hasCustomEdits,
   previewShape,
@@ -93,6 +107,14 @@ export function DroneProfileEditorLayout({
   appearanceGlbRotationDegrees: number;
   setAppearanceGlbSourceBytes: Dispatch<SetStateAction<Uint8Array | null>>;
   setAppearanceGlbRotationDegrees: Dispatch<SetStateAction<number>>;
+  onAppearanceGlbImport?: (
+    thumbnailDataUrl: string,
+    fileName: string,
+    sourceBytes: Uint8Array,
+    rotationDegrees: number,
+  ) => void;
+  onAppearanceGlbRotationChange?: (rotationDegrees: number) => void;
+  onAppearanceGlbThumbnailChange?: (thumbnailDataUrl: string, rotationDegrees: number) => void;
   setResetKey: Dispatch<SetStateAction<number>>;
   hasCustomEdits: boolean;
   previewShape: QuadArchetypeShape | null;
@@ -245,19 +267,34 @@ export function DroneProfileEditorLayout({
               sourceBytes,
               rotationDegrees,
             ) => {
+              if (onAppearanceGlbImport) {
+                onAppearanceGlbImport(
+                  appearanceGlbThumbnailDataUrl,
+                  appearanceGlbFileName,
+                  sourceBytes,
+                  rotationDegrees,
+                );
+                return;
+              }
               setAppearanceGlbSourceBytes(sourceBytes);
               setAppearanceGlbRotationDegrees(rotationDegrees);
               patchDraft({
                 appearanceMode: "imported-glb",
                 appearanceGlbThumbnailDataUrl,
                 appearanceGlbFileName,
+                appearanceGlbRotationDegrees: rotationDegrees,
               });
               setFormError("");
             }}
             onAppearanceGlbRotationChange={(rotationDegrees) => {
+              if (onAppearanceGlbRotationChange) {
+                onAppearanceGlbRotationChange(rotationDegrees);
+                return;
+              }
               setAppearanceGlbRotationDegrees(rotationDegrees);
               setResetKey((key) => key + 1);
             }}
+            onAppearanceGlbThumbnailChange={onAppearanceGlbThumbnailChange}
           />
         </TabsPanel>
         <TabsPanel value="flight-tuning" className="flex flex-col gap-4 p-6">
@@ -288,5 +325,35 @@ export function DroneProfileEditorLayout({
         />
       </DroneArchetypeContext.Provider>
     </ContentPageLayout>
+  );
+}
+
+export function DroneReplaceDraftDialog({
+  open,
+  onClose,
+  onConfirm,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <AlertDialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
+      <AlertDialogPortal>
+        <AlertDialogBackdrop />
+        <AlertDialogPopup>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Replace the current draft?</AlertDialogTitle>
+            <AlertDialogDescription>
+              The selected starting profile will replace your current form values.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogClose render={<Button variant="outline" />}>Keep editing</AlertDialogClose>
+            <Button onClick={onConfirm}>Replace draft</Button>
+          </AlertDialogFooter>
+        </AlertDialogPopup>
+      </AlertDialogPortal>
+    </AlertDialog>
   );
 }

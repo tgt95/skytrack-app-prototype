@@ -18,7 +18,7 @@ When the Home tool is active in a `2D` mission, accept a picked surface position
 
 Authority: APPROVED
 
-Given a Blank space `2D` mission, when the user selects Home and clicks a valid surface point more than 2 km from Mission origin on either axis, the Home marker and mission Home coordinates update to that point. Saving and reopening retains the new Home. In a 3D mission, a Home click outside the existing 2 km per-axis range remains rejected. Land and other map-tool limits are covered by F014.
+Manual procedure: Given a Blank space `2D` mission, when the user selects Home and clicks a valid surface point more than 2 km from Mission origin on either axis, the Home marker and mission Home coordinates update to that point. Saving and reopening retains the new Home. In a 3D mission, a Home click outside the existing 2 km per-axis range remains rejected. Land and other map-tool limits are covered by F014.
 
 ## Verification scope
 

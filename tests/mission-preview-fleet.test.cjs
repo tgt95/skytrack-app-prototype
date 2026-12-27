@@ -359,7 +359,9 @@ test("groupMissionDroneHomes merges coinciding Home points and labels count clea
   assert.equal(fakeCtx.entities.find((e) => e.id === "ms-home-point").label.text, "TAKE-OFF · 3 drones");
 
   const areaSrc = fs.readFileSync("src/features/scene/sync-area-entities.ts", "utf8");
-  assert.match(areaSrc, /sampleHeightSupported/);
+  const zoneSurfaceSrc = fs.readFileSync("src/features/scene/zone-contact-surface.ts", "utf8");
+  assert.match(areaSrc, /sampleZoneWorldHeights/);
+  assert.match(zoneSurfaceSrc, /sampleHeightSupported/);
   assert.match(areaSrc, /subdividedRing/);
 
   const cardSrc = fs.readFileSync("src/features/design/sequence/area-inspector-card.tsx", "utf8");
@@ -414,6 +416,36 @@ test("multi-drone preview keeps separate routes, shared Home/takeoff, and sample
   assert.match(markup, />Drone</);
   assert.match(markup, /Alpha/);
   assert.match(markup, /Bravo/);
+});
+
+test("a blocked assigned drone Take-off rejects the entire fleet plan", () => {
+  const base = twoDroneMission();
+  const mission = {
+    ...base,
+    drones: [
+      { ...base.drones[0], home: { x: 0, y: -18 } },
+      { ...base.drones[1], home: { x: 500, y: 500 } },
+    ],
+    avoids: [
+      {
+        id: "avoid-bravo-takeoff",
+        label: "Blocks Bravo Take-off",
+        zoneKind: "exclusion",
+        points: [
+          { x: 490, y: 490 },
+          { x: 510, y: 490 },
+          { x: 510, y: 510 },
+          { x: 490, y: 510 },
+        ],
+        baseAltM: 0,
+        heightM: 50,
+        clearanceM: 0,
+      },
+    ],
+  };
+  assert.equal(mission.drones.length, 2);
+  assert.ok(mission.drones.every((drone) => mission.routes.some((route) => route.assignedDroneId === drone.id)));
+  assert.equal(buildFleetSimPlan(mission), null);
 });
 
 test("blocked transfer on one fleet drone keeps Preview and fleet plan unavailable (no partial fleet)", () => {

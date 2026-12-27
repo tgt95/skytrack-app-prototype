@@ -10,6 +10,8 @@ export type LibraryResourceEditor<T> = {
   profile: T;
 } | null;
 
+export type WorkspaceDroneKey = Pick<WorkspaceDroneProfile, "id" | "workspaceId">;
+
 type MissionReference = { project: string; mission: string };
 
 type AIModelPackageInput = {
@@ -21,7 +23,7 @@ type AIModelPackageInput = {
 
 export function useLibraryResourceEditors() {
   const [droneEditor, setDroneEditor] = useState<LibraryResourceEditor<WorkspaceDroneProfile>>(null);
-  const [deleteDroneId, setDeleteDroneId] = useState<string | null>(null);
+  const [deleteDroneId, setDeleteDroneId] = useState<WorkspaceDroneKey | null>(null);
   const [worldEditor, setWorldEditor] = useState<LibraryResourceEditor<WorkspaceWorldRecord>>(null);
   const [deleteWorldId, setDeleteWorldId] = useState<string | null>(null);
   const [importModelOpen, setImportModelOpen] = useState(false);
@@ -67,14 +69,14 @@ export function createLibraryResourceEditorActions({
 }: {
   droneEditor: LibraryResourceEditor<WorkspaceDroneProfile>;
   worldEditor: LibraryResourceEditor<WorkspaceWorldRecord>;
-  deleteDroneId: string | null;
+  deleteDroneId: WorkspaceDroneKey | null;
   deleteWorldId: string | null;
   deleteModelId: string | null;
   deleteDroneReferences: readonly MissionReference[];
   deleteWorldReferences: readonly MissionReference[];
   modelToDelete: WorkspaceAIModelRecord | null;
   persistDroneProfile: (profile: WorkspaceDroneProfile, mode: "create" | "edit", originalName?: string) => boolean;
-  removeDroneProfile: (id: string) => boolean;
+  removeDroneProfile: (key: WorkspaceDroneKey) => boolean;
   persistWorldProfile: (profile: WorkspaceWorldRecord, mode: "create" | "edit") => boolean;
   removeWorldProfile: (id: string) => boolean;
   persistAIModel: (model: AIModelPackageInput) => boolean;

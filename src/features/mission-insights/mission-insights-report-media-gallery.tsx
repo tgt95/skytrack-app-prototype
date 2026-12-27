@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { Badge } from "skytrack-ui/badge";
 import { Search } from "skytrack-ui/search";
-import { Tabs, TabsList, TabsTab } from "skytrack-ui/tabs";
+import { Toggle } from "skytrack-ui/toggle";
+import { ToggleGroup } from "skytrack-ui/toggle-group";
 import {
   Sidebar,
   SidebarContent,
@@ -132,16 +133,24 @@ export function MediaFileSearchBar({
       </div>
       <div className="flex items-center justify-end gap-2">
         {showViewMode ? (
-          <Tabs value={viewMode} onValueChange={(value) => onViewModeChange(value as MediaViewMode)} className="w-fit">
-            <TabsList variant="filled" size="sm" showIndicator={false} aria-label="Media view mode">
-              <TabsTab value="grid" aria-label="Grid view" title="Grid view">
-                <SquaresFourIcon aria-hidden="true" />
-              </TabsTab>
-              <TabsTab value="list" aria-label="List view" title="List view">
-                <ListBulletsIcon aria-hidden="true" />
-              </TabsTab>
-            </TabsList>
-          </Tabs>
+          <ToggleGroup
+            variant="segmented"
+            size="sm"
+            value={[viewMode]}
+            aria-label="Media view mode"
+            className="w-fit"
+            onValueChange={(values) => {
+              const value = values[0];
+              if (value === "grid" || value === "list") onViewModeChange(value);
+            }}
+          >
+            <Toggle value="grid" aria-label="Grid view" title="Grid view">
+              <SquaresFourIcon aria-hidden="true" />
+            </Toggle>
+            <Toggle value="list" aria-label="List view" title="List view">
+              <ListBulletsIcon aria-hidden="true" />
+            </Toggle>
+          </ToggleGroup>
         ) : null}
         {trailingFilter}
       </div>

@@ -108,3 +108,18 @@ test("missing anchors, stale titles and missing or disabled test cases fail", ()
     /Missing file tests\/access/,
   );
 });
+
+test("coverage gate rejects disconnected features and missing scenario procedures", () => {
+  const { checkCoverage } = require("../scripts/check-product-contracts.cjs");
+  const catalog = require("../specs/features.json");
+  const graph = require("../specs/ontology.json");
+  assert.deepEqual(checkCoverage(catalog, graph).errors, []);
+  const links = graph.links.filter((link) => link.from !== "F001");
+  const result = checkCoverage(
+    catalog,
+    { ...graph, links },
+    () => "## AC-DIALOG\n\nAuthority: OBSERVED\n\n## AC-OTHER\nManual procedure: unrelated steps",
+  );
+  assert.ok(result.errors.includes("F001: missing requirement link"));
+  assert.ok(result.errors.includes("AC-DIALOG: missing verification method"));
+});

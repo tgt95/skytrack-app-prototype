@@ -157,9 +157,10 @@ export function useDrawingSession({ say, worldType }: UseDrawingSessionArgs) {
         if (index < 0 || index >= prev.length) return prev;
         return prev.filter((_, pointIndex) => pointIndex !== index);
       });
+      setCloseDraftAtStart(false);
       say(`Draft waypoint ${index + 1} removed.`);
     },
-    [say, setPending],
+    [say, setCloseDraftAtStart, setPending],
   );
 
   const onInsertPendingPoint = useCallback(
@@ -168,7 +169,10 @@ export function useDrawingSession({ say, worldType }: UseDrawingSessionArgs) {
         const placedPoint = {
           x: Math.round(clampPendingCoordinate(point.x, worldType) * 10) / 10,
           y: Math.round(clampPendingCoordinate(point.y, worldType) * 10) / 10,
-          z: Math.round(Math.max(0, point.z) * 100) / 100,
+          z:
+            toolRef.current === "route"
+              ? Math.round(Math.max(0, point.z) * 100) / 100
+              : Math.round(point.z * 100) / 100,
         };
         return [...prev.slice(0, index), placedPoint, ...prev.slice(index)];
       });

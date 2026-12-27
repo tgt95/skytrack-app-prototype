@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Toggle } from "skytrack-ui/toggle";
 import { ToggleGroup } from "skytrack-ui/toggle-group";
-import { Toolbar, ToolbarButton, ToolbarGroup } from "skytrack-ui/toolbar";
 import {
   Tooltip,
   TooltipArrow,
@@ -11,7 +10,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "skytrack-ui/tooltip";
-import { AreaIcon } from "@/ui/components/icons";
 import { LibraryEmptyStateThumbnail } from "@/ui/components/library-empty-state-thumbnail";
 import type { SceneTool } from "@/domain/mission-model";
 import SimulationReportTable from "./report-table";
@@ -57,12 +55,7 @@ export default function StudioMapOverlays({
   onOpenMissionDesign,
   stage,
   gate,
-  drawing,
-  tool,
-  pendingCount,
-  pendingShape,
   onStageChange,
-  onPendingShapeChange,
   onAnnounce,
   children,
 }: StudioMapOverlaysProps) {
@@ -205,60 +198,6 @@ export default function StudioMapOverlays({
           )}
         </ToggleGroup>
       </div>
-      {drawing && stage === "design" && (tool === "avoid" || tool === "inclusion" || tool === "noLanding") ? (
-        <div
-          className=" flex-[0_0_auto] flex items-center justify-between gap-2.5 py-1.5 px-3 border-b border-b-border bg-card text-xs"
-          role="status"
-          data-testid="ms-drawbar"
-        >
-          <div className=" flex items-center gap-3 min-w-0 text-muted-foreground" data-testid="ms-drawbar-copy">
-            {tool === "avoid" ? (
-              <Toolbar orientation="horizontal" aria-label="Exclusion-zone footprint shape" className="flex-[0_0_auto]">
-                <ToolbarGroup>
-                  <ToolbarButton
-                    type="button"
-                    size="sm"
-                    isActivated={pendingShape === "polygon"}
-                    aria-pressed={pendingShape === "polygon"}
-                    disabled={pendingCount > 0}
-                    onClick={() => onPendingShapeChange("polygon")}
-                  >
-                    <AreaIcon aria-hidden="true" className="w-4 h-4 fill-[currentColor] stroke-none" /> Polygon
-                  </ToolbarButton>
-                  <ToolbarButton
-                    type="button"
-                    size="sm"
-                    isActivated={pendingShape === "cylinder"}
-                    aria-pressed={pendingShape === "cylinder"}
-                    disabled={pendingCount > 0}
-                    onClick={() => onPendingShapeChange("cylinder")}
-                  >
-                    <svg
-                      className="w-4 h-4 fill-none stroke-[currentColor] stroke-[1.6] [stroke-linecap:round] [stroke-linejoin:round]"
-                      viewBox="0 0 20 20"
-                      aria-hidden="true"
-                    >
-                      <ellipse cx="10" cy="4" rx="6.5" ry="2.5" />
-                      <path d="M3.5 4v11.5c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5V4" />
-                      <path d="M3.5 15.5c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5" />
-                    </svg>{" "}
-                    Cylinder
-                  </ToolbarButton>
-                </ToolbarGroup>
-              </Toolbar>
-            ) : null}
-            <span>
-              {pendingShape === "cylinder"
-                ? pendingCount === 0
-                  ? "Click the scene to place the center; move and click the check to set radius."
-                  : "Move the pointer to set the radius, then click the check to finish."
-                : `${tool === "avoid" ? "Exclusion zone" : tool === "inclusion" ? "Inclusion zone" : "No landing zone"} — ${pendingCount} point${
-                    pendingCount === 1 ? "" : "s"
-                  } placed. Close the outline at point 1.`}
-            </span>
-          </div>
-        </div>
-      ) : null}
       {children}
     </section>
   );

@@ -5,6 +5,7 @@ interface InspectorFieldProps {
   label: ReactNode;
   labelId?: string;
   labelClassName?: string;
+  labelTestId?: string;
   className?: string;
   orientation?: FieldOrientation;
   description?: ReactNode;
@@ -15,14 +16,18 @@ export function InspectorField({
   label,
   labelId,
   labelClassName = "",
+  labelTestId,
   className,
   orientation = "horizontal",
   description,
   children,
 }: InspectorFieldProps) {
   return (
-    <FieldRoot orientation={orientation} className={`grid-cols-2 ${className ?? ""}`}>
-      <FieldLabel className={labelClassName} id={labelId}>
+    <FieldRoot
+      orientation={orientation}
+      className={[orientation === "horizontal" ? "grid-cols-2" : "", className].filter(Boolean).join(" ")}
+    >
+      <FieldLabel className={labelClassName} id={labelId} data-testid={labelTestId}>
         {label}
       </FieldLabel>
       {children}

@@ -5,6 +5,7 @@ import { WorldProfileDialog } from "./workspace-resource-dialogs.tsx";
 import { ImportAIModelDialog } from "./import-ai-model-dialog.tsx";
 import { useWorldGlbImport, type ImportedWorldDetails } from "@/features/library/use-world-glb-import";
 import type { WorkspaceDroneProfile } from "@/features/library/database/drone-store";
+import type { WorkspaceDroneKey } from "@/features/library/workspace/use-library-resource-editors";
 import type {
   WorkspaceAIModelRecord,
   WorkspaceWorldRecord,
@@ -89,8 +90,8 @@ export function LibraryResourceEditorDialogs({
 }
 
 export interface LibraryResourceDeleteDialogsProps {
-  deleteDroneId: string | null;
-  setDeleteDroneId: (id: string | null) => void;
+  deleteDroneId: WorkspaceDroneKey | null;
+  setDeleteDroneId: (key: WorkspaceDroneKey | null) => void;
   workspaceName: string;
   droneToDelete: WorkspaceDroneProfile | null;
   deleteDroneReferences: MissionReference[];
@@ -154,7 +155,7 @@ export function LibraryResourceDeleteDialogs({
             </>
           ) : null
         }
-        confirmDisabled={deleteDroneReferences.length > 0}
+        confirmDisabled={!droneToDelete || deleteDroneReferences.length > 0}
         confirmLabel="Delete Drone"
         onConfirm={deleteDrone}
       />

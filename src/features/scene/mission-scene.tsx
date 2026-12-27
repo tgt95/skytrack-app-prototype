@@ -1,5 +1,4 @@
 /* Route-local Cesium host; authored geometry uses the mission's local ENU anchor. */
-
 import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import type { MissionSceneHandle, MissionSceneProps } from "./mission-scene-types";
@@ -7,6 +6,7 @@ export type { MissionSceneHandle, SceneReadiness } from "./mission-scene-types";
 import type { Viewer } from "cesium";
 import { missionOrigin, type SceneTool, type StudioMission } from "@/domain/mission-model";
 import { clearDraftOverlayCache, syncDraftOverlay } from "./scene-draft-sync";
+import { installDraftOverlayCanvas } from "./scene-draft-overlay-canvas";
 import { syncCommittedMissionEntities } from "./sync-committed-layer";
 import { syncCaptureEntities } from "./sync-capture-layer";
 import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-elevation";
@@ -23,10 +23,9 @@ import { MissionSceneOverlays } from "./mission-scene-overlays";
 import { MissionScaleIndicator } from "./mission-scale-indicator";
 import type { MissionCubeSnap } from "./mission-compass-model";
 import { useAreaVisualVersion } from "@/shared/dev-scenario-state";
-
 type CesiumNS = typeof import("cesium");
-
 import { enuToLngLat, getSelectedPhotoId, lngLatToEnu, syncSearchMarkerEntities } from "./mission-scene-helpers";
+import { worldTransformKey } from "./exclusion-volume-mesh";
 
 const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(function MissionScene(
   {
@@ -46,7 +45,10 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
     footprintOpacity = 42,
     showAreaSurface = false,
     basemap = "satellite",
+    primaryDroneVisual,
+    fleetDroneVisuals,
     worldModel,
+    worldBoundsXY,
     searchMarker = null,
     pendingPoints,
     pendingShape,
@@ -54,12 +56,16 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
     closeDraftAtStart,
     draftAreaSettings,
     draftAvoidSettings,
+    exclusionDraftPreview,
     drawingAltM,
+    floorPreview,
     planeVisible,
     onPickWaypoint,
     onPickZone,
     onClearSelection,
     onScenePoint,
+    onPickExclusionSurface,
+    onPickExclusionOffsetPoint,
     onDraftHover,
     onClosePending,
     onInsertWaypoint,
@@ -67,6 +73,7 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
     onWaypointAltitudeChange,
     onWaypointPositionChange,
     onAvoidHeightChange,
+    onAvoidBaseChange,
     onPendingPositionChange,
     onPendingAltitudeChange,
     onInsertPendingPoint,
@@ -80,6 +87,7 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
   const selectedPhotoWaypointId = getSelectedPhotoId(mission, selection);
   const focusedPhotoWaypointId = showPhotoMarkers ? selectedPhotoWaypointId : null;
   const hostRef = useRef<HTMLDivElement>(null);
+  const draftOverlayCanvasRef = useRef<HTMLCanvasElement>(null);
   const homeCursorRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<Viewer | null>(null);
   const cesiumRef = useRef<CesiumNS | null>(null);
@@ -113,6 +121,10 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
   const followDroneYawRef = useRef(false);
   const followDroneYawStartRef = useRef(false);
   const followDroneIdRef = useRef<string | null>(null);
+  const primaryDroneVisualRef = useRef(primaryDroneVisual);
+  primaryDroneVisualRef.current = primaryDroneVisual;
+  const fleetDroneVisualsRef = useRef(fleetDroneVisuals);
+  fleetDroneVisualsRef.current = fleetDroneVisuals;
   const followDroneYawListenersRef = useRef(new Set<(enabled: boolean) => void>());
   const handleFollowDroneYawChange = useCallback((enabled: boolean) => {
     followDroneYawRef.current = enabled;
@@ -127,11 +139,13 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
   pendingPointsRef.current = pendingPoints;
   const pendingShapeRef = useRef(pendingShape);
   pendingShapeRef.current = pendingShape;
-  const pickRef = useRef({
+  const pickCallbacks = {
     onPickWaypoint,
     onPickZone,
     onClearSelection,
     onScenePoint,
+    onPickExclusionSurface,
+    onPickExclusionOffsetPoint,
     onDraftHover,
     onClosePending,
     onInsertWaypoint,
@@ -139,28 +153,14 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
     onWaypointAltitudeChange,
     onWaypointPositionChange,
     onAvoidHeightChange,
-    onPendingPositionChange,
-    onPendingAltitudeChange,
-    onInsertPendingPoint,
-    onRemovePendingPoint,
-  });
-  pickRef.current = {
-    onPickWaypoint,
-    onPickZone,
-    onClearSelection,
-    onScenePoint,
-    onDraftHover,
-    onClosePending,
-    onInsertWaypoint,
-    onRemoveWaypoint,
-    onWaypointAltitudeChange,
-    onWaypointPositionChange,
-    onAvoidHeightChange,
+    onAvoidBaseChange,
     onPendingPositionChange,
     onPendingAltitudeChange,
     onInsertPendingPoint,
     onRemovePendingPoint,
   };
+  const pickRef = useRef(pickCallbacks);
+  pickRef.current = pickCallbacks;
   const readinessRef = useRef(onReadinessChange);
   readinessRef.current = onReadinessChange;
   /* Keep high-frequency ruler values fresh without re-subscribing Cesium handlers. */
@@ -367,7 +367,6 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
     }
     viewer.scene.requestRender();
   };
-
   /* Selection breaks disarm click-again delete; reselecting starts a fresh first click. */
   const toolRevRef = useRef(0);
   const selRevRef = useRef(0);
@@ -394,7 +393,6 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
       selectMetaRef.current = null;
     }
   }, [selection, tool]);
-
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   useEffect(() => {
     if ((tool === "home" || tool === "land") && status === "ready") {
@@ -445,21 +443,13 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
       [basemap, mission.worldType],
     ),
   });
-  const worldModelSurfaceKey = [
-    worldModel?.assetId ?? "no-world-asset",
-    worldModel?.worldTransform?.groundOffsetX ?? 0,
-    worldModel?.worldTransform?.groundOffsetY ?? 0,
-    worldModel?.worldTransform?.groundOffsetZ ?? 0,
-    worldModel?.worldTransform?.groundRollDeg ?? 0,
-    worldModel?.worldTransform?.groundTiltDeg ?? 0,
-    worldModel?.worldTransform?.groundYawDeg ?? 0,
-    worldModel?.worldTransform?.scale ?? 1,
-    worldModel?.worldTransform?.northDeg ?? 0,
-  ].join(":");
+  const worldModelSurfaceKey = worldTransformKey(worldModel);
   useEffect(() => {
     const viewer = viewerRef.current;
     const Cesium = cesiumRef.current;
     if (!viewer || !Cesium || viewer.isDestroyed() || status !== "ready") return;
+    const canvas = draftOverlayCanvasRef.current;
+    const removeDraftOverlay = canvas ? installDraftOverlayCanvas(viewer, Cesium, canvas) : undefined;
     viewer.resolutionScale = mapRenderResolutionScale(readMissionDesignPreferences().mapRenderQuality);
     viewer.scene.requestRender();
     const syncResolutionScale = () => {
@@ -500,10 +490,10 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
     return () => {
       window.removeEventListener("resize", syncResolutionScale);
       viewer.canvas.removeEventListener("wheel", handleWheel, true);
+      removeDraftOverlay?.();
       if (!viewer.isDestroyed()) controller.enableZoom = priorZoomEnabled;
     };
   }, [status, preferencesRevision]);
-
   useEffect(() => {
     const viewer = viewerRef.current;
     const Cesium = cesiumRef.current;
@@ -555,7 +545,6 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
       abortZdrag: abortZdragLocal,
     }),
   );
-
   /* ------------------------- viewer lifecycle ------------------------- */
   useEffect(
     () =>
@@ -569,6 +558,8 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
         followDroneYawRef,
         followDroneYawStartRef,
         followDroneIdRef,
+        primaryDroneVisualRef,
+        fleetDroneVisualsRef,
         onManualCameraControl: () => handleFollowDroneYawChange(false),
         planRef,
         reducedRef,
@@ -650,10 +641,8 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
       }),
     [retryCount],
   );
-
   /* ------------------------- entity sync ------------------------- */
   /* Draft plane/points sync alone on ruler changes; preview heights match commit rules. */
-
   useEffect(() => {
     const viewer = viewerRef.current;
     const Cesium = cesiumRef.current;
@@ -687,7 +676,6 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
     worldModelSurfaceKey,
     preferencesRevision,
   ]);
-
   /* Draft cursor/ruler changes refresh only draft-owned entities. */
   useEffect(() => {
     const viewer = viewerRef.current;
@@ -708,6 +696,9 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
       planeVisible,
       worldModelScene.active,
       worldModelSurfaceKey,
+      exclusionDraftPreview,
+      floorPreview,
+      worldBoundsXY,
     );
     viewer.scene.requestRender();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -722,12 +713,14 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
     closeDraftAtStart,
     draftAreaSettings,
     draftAvoidSettings,
+    exclusionDraftPreview,
+    floorPreview,
+    worldBoundsXY,
     worldModelScene.active,
     worldModelScene.loading,
     worldModelSurfaceKey,
     status,
   ]);
-
   useEffect(() => {
     const viewer = viewerRef.current;
     const Cesium = cesiumRef.current;
@@ -756,6 +749,12 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
         data-testid="ms-scene-host"
         onPointerMove={handleHomeCursorMove}
         onPointerLeave={hideHomeCursor}
+      />
+      <canvas
+        ref={draftOverlayCanvasRef}
+        className="pointer-events-none absolute inset-0 z-1 size-full"
+        aria-hidden="true"
+        data-testid="ms-draft-overlay-canvas"
       />
       <MissionSceneOverlays
         status={status}

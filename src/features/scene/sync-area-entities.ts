@@ -1,4 +1,10 @@
-import { generateAreaScan, generateAreaTraversal, getAreaFlightAltitudeM, zoneKindOf } from "@/domain/mission-model";
+import {
+  generateAreaScan,
+  generateAreaTraversal,
+  getAreaFlightAltitudeM,
+  missionOrigin,
+  zoneKindOf,
+} from "@/domain/mission-model";
 import {
   enuToLngLat,
   MAX_AREA_DISTANCE_LABELS_PER_AREA,
@@ -9,10 +15,14 @@ import {
 import { resolveMissionBlockCameraProfile } from "@/shared/drone-camera";
 import type { AreaEntityContext } from "./committed-entity-context";
 import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-elevation";
-import { ensureZoneContactSurface, pruneZoneContactSurfaces } from "./zone-contact-surface";
+import { pruneZoneContactSurfaces } from "./zone-contact-surface";
 import { readMissionDesignPreferences } from "@/shared/mission-design-preferences";
-import { distanceToDisplay, distanceUnit, formatDistance } from "@/shared/measurement-units";
+import { formatDistance } from "@/shared/measurement-units";
 import { addAreaWaypointGroundGuides } from "./area-waypoint-ground-guides";
+import { pruneExclusionVolumePrimitives, renderPlacedAvoidVolume } from "./exclusion-volume-mesh";
+import { buildNoLandingCartesians } from "./zone-surface-render";
+import { buildDrapedZoneWall, buildZoneRingPositions, sampleZoneWorldHeights } from "./zone-contact-surface";
+import { syncAvoidHeightHandles } from "./exclusion-avoid-handles";
 
 /** Add Area/zone boundaries, scan lanes, and selected vertical handles. */
 export function addAreaAndAvoidEntities({
@@ -25,7 +35,6 @@ export function addAreaAndAvoidEntities({
   showAreaSurface,
   areaVisualVersion = "current",
   worldModelActive = false,
-  worldModelSurfaceKey = "",
 }: AreaEntityContext): void {
   const preferences = readMissionDesignPreferences();
   const activeContactSurfaceIds = new Set<string>();
@@ -44,6 +53,7 @@ export function addAreaAndAvoidEntities({
     extrudeM?: number,
     baseM?: number,
     zoneKind?: "exclusion" | "inclusion" | "noLanding",
+    shape?: "polygon" | "cylinder",
   ) => {
     if (ring.length < 3) return;
     const deg = ring.flatMap((p) => {
@@ -72,57 +82,19 @@ export function addAreaAndAvoidEntities({
     const base = Math.max(0, baseM ?? 0);
     // Sample terrain directly. Ground-clamped entities can blank the scene
     // when a polygon is committed, so mission surfaces use per-position heights.
-    const followsGround = kind === "avoid" && zoneKind === "noLanding";
+    const followsGround = false;
     // Every zone drawn over a 3D World follows its mesh at the footprint.
     // Keep Area terrain rendering and the No landing special case, while
     // extending terrain sampling to Exclusion and Inclusion volumes.
+    const isCylinder = shape === "cylinder";
+    const noLanding = kind === "avoid" && zoneKind === "noLanding";
     const followsTerrain =
-      kind === "area" || followsGround || (kind === "avoid" && hasVerticalVolume && worldModelActive);
-    const drapedVolume = kind === "avoid" && hasVerticalVolume && worldModelActive;
-    const sampleWorldBatch = (points: { x: number; y: number }[]): (number | null)[] => {
-      if (!worldModelActive || !followsTerrain || !viewer.scene.sampleHeightSupported || points.length === 0) {
-        return points.map(() => null);
-      }
-      const primitives = viewer.scene.primitives as unknown as {
-        length?: number;
-        get?: (index: number) => { _msSurfaceRole?: string; show?: boolean; ready?: boolean } | undefined;
-      };
-      const primitiveCount = typeof primitives?.length === "number" ? primitives.length : 0;
-      let hasReadyWorldModel = false;
-      const hiddenPrimitives: Array<{ primitive: { show?: boolean }; prevShow: boolean }> = [];
-      for (let i = 0; i < primitiveCount; i += 1) {
-        const primitive = primitives.get?.(i);
-        if (!primitive) continue;
-        if (primitive._msSurfaceRole === "world") {
-          if (primitive.ready !== false) hasReadyWorldModel = true;
-        } else if (primitive.show !== false) {
-          hiddenPrimitives.push({ primitive, prevShow: primitive.show ?? true });
-        }
-      }
-      if (!hasReadyWorldModel) return points.map(() => null);
-      const prevGlobeShow = viewer.scene.globe?.show;
-      try {
-        // Temporarily hide all non-world primitives (Entity overlays, waypoints, scan lanes,
-        // drones) and the globe so sampleHeight can only intersect the 3D World GLB surface.
-        for (const entry of hiddenPrimitives) entry.primitive.show = false;
-        if (viewer.scene.globe) viewer.scene.globe.show = false;
-        return points.map((point) => {
-          const geo = enuToLngLat(point.x, point.y, origin);
-          try {
-            const sampled = viewer.scene.sampleHeight(Cesium.Cartographic.fromDegrees(geo.lng, geo.lat));
-            if (typeof sampled === "number" && Number.isFinite(sampled) && Math.abs(sampled) < 10000) {
-              return sampled;
-            }
-          } catch {
-            /* fallback to interpolation / missionGroundElevation */
-          }
-          return null;
-        });
-      } finally {
-        for (const entry of hiddenPrimitives) entry.primitive.show = entry.prevShow;
-        if (viewer.scene.globe && typeof prevGlobeShow === "boolean") viewer.scene.globe.show = prevGlobeShow;
-      }
-    };
+      !isCylinder &&
+      (kind === "area" ||
+        (!noLanding && zoneKind !== "inclusion" && kind === "avoid" && hasVerticalVolume && worldModelActive));
+    const drapedVolume = !isCylinder && kind === "avoid" && hasVerticalVolume && worldModelActive;
+    const sampleWorldBatch = (points: { x: number; y: number }[]) =>
+      sampleZoneWorldHeights(viewer, Cesium, origin, points, worldModelActive && followsTerrain);
     const subdividedRing = (source: { x: number; y: number }[]) => {
       if (!worldModelActive || !followsTerrain) return source;
       const points: { x: number; y: number }[] = [];
@@ -134,7 +106,7 @@ export function addAreaAndAvoidEntities({
         // Per-position polygons are triangulated without Cesium subdividing
         // their heights. Keep the sampled edge dense enough to follow small
         // GLB ridges instead of bridging them with long straight segments.
-        const steps = Math.max(1, Math.min(96, Math.ceil(dist / 0.75)));
+        const steps = Math.max(1, Math.min(24, Math.ceil(dist / 3)));
         for (let s = 0; s < steps; s += 1) {
           const t = s / steps;
           points.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
@@ -150,9 +122,13 @@ export function addAreaAndAvoidEntities({
       { x: 0, y: 0 },
     );
     const activeTerrainRing = followsTerrain ? subdividedRing(ring) : ring;
-    const batchSamples = followsTerrain
-      ? sampleWorldBatch([terrainCenter, ...activeTerrainRing])
-      : [sampleWorldBatch([terrainCenter])[0] ?? null];
+    const batchSamples = noLanding
+      ? [null]
+      : isCylinder
+        ? [sampleWorldBatch([terrainCenter])[0] ?? null]
+        : followsTerrain
+          ? sampleWorldBatch([terrainCenter, ...activeTerrainRing])
+          : [sampleWorldBatch([terrainCenter])[0] ?? null];
     const terrainBase = batchSamples[0] ?? missionGroundElevation(viewer, Cesium, mission, origin, terrainCenter);
     const volumeBase = terrainBase + base;
     // In a 3D World GLB, Area and zone footprints follow the sampled surface
@@ -195,70 +171,52 @@ export function addAreaAndAvoidEntities({
       return point ? missionGroundElevation(viewer, Cesium, mission, origin, point) : terrainBase;
     });
     const terrainBaseOffset = drapedVolume ? 0 : hasVerticalVolume ? base : 0;
-    const terrainRingHeights = (offset: number, close = false) => {
-      const flat = activeTerrainRing.flatMap((point, index) => {
-        const geo = enuToLngLat(point.x, point.y, origin);
-        return [geo.lng, geo.lat, (resolvedHeights[index] ?? terrainBase) + terrainBaseOffset + offset];
-      });
-      if (close) {
-        const first = activeTerrainRing[0];
-        if (first) {
-          const firstGeo = enuToLngLat(first.x, first.y, origin);
-          flat.push(firstGeo.lng, firstGeo.lat, (resolvedHeights[0] ?? terrainBase) + terrainBaseOffset + offset);
-        }
-      }
-      return Cesium.Cartesian3.fromDegreesArrayHeights(flat);
-    };
+    const terrainRingHeights = (offset: number, close = false) =>
+      buildZoneRingPositions(
+        Cesium,
+        origin,
+        activeTerrainRing,
+        activeTerrainRing.map((_, index) => (resolvedHeights[index] ?? terrainBase) + terrainBaseOffset + offset),
+        close,
+      );
     const drapedWall = drapedVolume
-      ? (() => {
-          const positions: number[] = [];
-          const minimumHeights: number[] = [];
-          const maximumHeights: number[] = [];
-          for (let index = 0; index <= activeTerrainRing.length; index += 1) {
-            const ringIndex = index % activeTerrainRing.length;
-            const point = activeTerrainRing[ringIndex];
-            if (!point) continue;
-            const geo = enuToLngLat(point.x, point.y, origin);
-            positions.push(geo.lng, geo.lat);
-            // Let the wall overlap the mesh slightly so sampling precision cannot leave a visible seam.
-            minimumHeights.push((resolvedHeights[ringIndex] ?? terrainBase) + surfaceOffset - 0.25);
-            maximumHeights.push(volumeBase + height);
-          }
-          return {
-            positions: Cesium.Cartesian3.fromDegreesArray(positions),
-            minimumHeights,
-            maximumHeights,
-          };
-        })()
+      ? buildDrapedZoneWall(
+          Cesium,
+          origin,
+          activeTerrainRing,
+          resolvedHeights.map((height) => height ?? terrainBase),
+          terrainBase,
+          surfaceOffset,
+          volumeBase + height,
+        )
       : null;
-    const polygonHierarchy = followsTerrain
-      ? terrainRingHeights(surfaceOffset)
-      : Cesium.Cartesian3.fromDegreesArray(deg);
+    const noLandingPoints = noLanding
+      ? (mission.avoids.find((zone) => zone.id === id)?.points as { x: number; y: number; z?: number }[] | undefined)
+      : undefined;
+    const noLandingCartesians = noLandingPoints
+      ? buildNoLandingCartesians(
+          Cesium,
+          origin,
+          noLandingPoints,
+          (point) => missionRenderedHeight(viewer, Cesium, mission, origin, { ...point, z: 0 }),
+          worldModelActive,
+        )
+      : undefined;
+    const polygonHierarchy = noLandingCartesians
+      ? new Cesium.PolygonHierarchy(noLandingCartesians)
+      : followsTerrain
+        ? terrainRingHeights(surfaceOffset)
+        : Cesium.Cartesian3.fromDegreesArray(deg);
     const zoneMaterial = identityColor
       ? identityColor.withAlpha(selected ? 0.4 : 0.18)
       : cssColor(areaUnassigned ? "--muted-foreground" : colorToken, selected ? 0.4 : 0.18);
-    const hasContactSurface =
-      kind === "avoid" &&
-      worldModelActive &&
-      (hasVerticalVolume || followsGround) &&
-      ensureZoneContactSurface({
-        viewer,
-        Cesium,
-        role: "zone-contact-committed",
-        surfaceId: id,
-        worldModelKey: worldModelSurfaceKey,
-        ring,
-        origin,
-        color: zoneMaterial,
-        sampleWorldBatch,
-      });
-    if (hasContactSurface) activeContactSurfaceIds.add(id);
+    const hasContactSurface = false;
     viewer.entities.add({
       id: `ms-${kind}-${id}`,
       name: label,
       polygon: {
         hierarchy: polygonHierarchy,
-        ...(followsTerrain ? { perPositionHeight: true } : { height: volumeBase }),
+        ...(followsTerrain || noLanding ? { perPositionHeight: true } : { height: volumeBase }),
         // Height 0 means zero height: render a flat footprint, never a
         // positive-volume prism. Saved height stays clamped >= 0.
         extrudedHeight: hasVerticalVolume && height > 0 && !drapedVolume ? volumeBase + height : undefined,
@@ -292,18 +250,14 @@ export function addAreaAndAvoidEntities({
         },
       });
     }
-    const ringHeights = (heightM: number) => {
-      const flat = ring.flatMap((p) => {
-        const g = enuToLngLat(p.x, p.y, origin);
-        return [g.lng, g.lat, heightM];
-      });
-      const first = ring[0];
-      if (first) {
-        const firstGeo = enuToLngLat(first.x, first.y, origin);
-        flat.push(firstGeo.lng, firstGeo.lat, heightM);
-      }
-      return Cesium.Cartesian3.fromDegreesArrayHeights(flat);
-    };
+    const ringHeights = (heightM: number) =>
+      buildZoneRingPositions(
+        Cesium,
+        origin,
+        ring,
+        ring.map(() => heightM),
+        true,
+      );
     const outlineColor = identityColor ?? cssColor(areaUnassigned ? "--muted-foreground" : colorToken, 1);
     const outlineMaterial = areaUnassigned
       ? new Cesium.PolylineDashMaterialProperty({ color: outlineColor })
@@ -311,7 +265,11 @@ export function addAreaAndAvoidEntities({
     viewer.entities.add({
       id: `ms-${kind}-outline-${id}`,
       polyline: {
-        positions: followsTerrain ? terrainRingHeights(surfaceOffset, true) : ringHeights(volumeBase),
+        positions: noLandingCartesians
+          ? [...noLandingCartesians, noLandingCartesians[0]!]
+          : followsTerrain
+            ? terrainRingHeights(surfaceOffset, true)
+            : ringHeights(volumeBase),
         width: selected ? 3 : 1.5,
         material: outlineMaterial,
         depthFailMaterial: new Cesium.PolylineDashMaterialProperty({
@@ -340,10 +298,29 @@ export function addAreaAndAvoidEntities({
     const areaRenderAltitude =
       mission.worldType === "2D" ? getAreaFlightAltitudeM(area, mission.takeoffAltM, "2D") : (area.baseAltM ?? 0);
     if (areaVisualVersion === "legacy" && (mission.worldType !== "2D" || showAreaSurface)) {
-      zoneEntity("area", area.id, area.label, area.points, undefined, areaRenderAltitude);
+      zoneEntity("area", area.id, area.label, area.points, undefined, areaRenderAltitude, undefined, area.shape);
     }
   }
-  for (const avoid of mission.avoids)
+  const activePlacedVolumeIds = new Set<string>();
+  for (const avoid of mission.avoids) {
+    if (avoid.placement) {
+      const color = cssColor(zoneKindOf(avoid) === "inclusion" ? "--success" : "--destructive", 0.8);
+      const outline = color;
+      if (
+        renderPlacedAvoidVolume(
+          viewer,
+          Cesium,
+          missionOrigin(mission),
+          avoid,
+          selection?.kind === "avoid" && selection.id === avoid.id,
+          color,
+          outline,
+          activePlacedVolumeIds,
+        )
+      ) {
+        continue;
+      }
+    }
     zoneEntity(
       "avoid",
       avoid.id,
@@ -352,7 +329,10 @@ export function addAreaAndAvoidEntities({
       avoid.heightM ?? 15,
       avoid.baseAltM ?? 0,
       zoneKindOf(avoid),
+      avoid.shape,
     );
+  }
+  pruneExclusionVolumePrimitives(viewer, "exclusion-volume-committed", activePlacedVolumeIds);
   pruneZoneContactSurfaces(viewer, "zone-contact-committed", activeContactSurfaceIds);
 
   // Render serpentine scan lanes and their generated traversal labels.
@@ -440,70 +420,5 @@ export function addAreaAndAvoidEntities({
     }
   }
 
-  // Exclusion and Inclusion expose a ground-center line and draggable top handle.
-  for (const avoid of mission.avoids) {
-    if (zoneKindOf(avoid) === "noLanding") continue;
-    if (avoid.points.length < 3) continue;
-    const center = avoid.points.reduce(
-      (acc, p) => ({
-        x: acc.x + p.x / avoid.points.length,
-        y: acc.y + p.y / avoid.points.length,
-      }),
-      { x: 0, y: 0 },
-    );
-    const g = enuToLngLat(center.x, center.y, origin);
-    const base = Math.max(0, avoid.baseAltM ?? 0);
-    const height = Math.max(0, avoid.heightM ?? (zoneKindOf(avoid) === "inclusion" ? 120 : 15));
-    const visualTop = Math.max(height, 2);
-    const selected = selection?.kind === "avoid" && selection.id === avoid.id;
-    const heightColor = zoneKindOf(avoid) === "inclusion" ? "--success" : "--destructive";
-    viewer.entities.add({
-      id: `ms-avoid-z-${avoid.id}`,
-      show: selected,
-      polyline: {
-        positions: Cesium.Cartesian3.fromDegreesArrayHeights([
-          g.lng,
-          g.lat,
-          renderedHeight({ x: center.x, y: center.y, z: base + 0.2 }),
-          g.lng,
-          g.lat,
-          renderedHeight({
-            x: center.x,
-            y: center.y,
-            z: base + Math.max(visualTop, 0.2),
-          }),
-        ]),
-        width: 2,
-        material: cssColor(heightColor, 0.9),
-        arcType: Cesium.ArcType.NONE,
-      },
-    });
-    viewer.entities.add({
-      id: `ms-avoid-height-${avoid.id}`,
-      show: selected,
-      position: Cesium.Cartesian3.fromDegrees(
-        g.lng,
-        g.lat,
-        renderedHeight({
-          x: center.x,
-          y: center.y,
-          z: base + Math.max(visualTop, 0.4),
-        }),
-      ),
-      point: {
-        pixelSize: 14,
-        color: cssColor(heightColor, 1),
-        outlineColor: Cesium.Color.WHITE,
-        outlineWidth: 2,
-        disableDepthTestDistance: Number.POSITIVE_INFINITY,
-      },
-      label: {
-        text: `${distanceToDisplay(height, preferences.unitSystem).toFixed(1)} ${distanceUnit(preferences.unitSystem)}`,
-        font: "600 11px sans-serif",
-        fillColor: Cesium.Color.WHITE,
-        pixelOffset: new Cesium.Cartesian2(0, -20),
-        disableDepthTestDistance: Number.POSITIVE_INFINITY,
-      },
-    });
-  }
+  syncAvoidHeightHandles({ viewer, Cesium, mission, origin, selection, cssColor, preferences, renderedHeight });
 }

@@ -4,6 +4,7 @@ import { DEFAULT_WORKSPACE_ID } from "@/features/library/workspace/workspace-dat
 import matrice4eThumbnail from "@/assets/drones/dji-matrice-4e-seed.webp?inline";
 import catalog from "@/shared/data/drones.json";
 import { normalizeCameraProfiles } from "@/domain/drone-camera";
+import { bundledDroneAssetForDroneId } from "./bundled-drone-assets";
 import type { DroneDataSourceType, WorkspaceDroneProfile } from "./drone-store-types";
 
 interface CatalogDrone {
@@ -77,6 +78,7 @@ function toProfile(drone: CatalogDrone): WorkspaceDroneProfile {
     payloads,
   );
   const sourceType = getSourceType(drone);
+  const bundledAppearance = bundledDroneAssetForDroneId(drone.id);
 
   return {
     id: drone.id,
@@ -117,6 +119,14 @@ function toProfile(drone: CatalogDrone): WorkspaceDroneProfile {
     legacyLabels: [],
     components: [],
     cameraProfiles: normalizeCameraProfiles(drone.cameraProfiles),
+    ...(bundledAppearance
+      ? {
+          appearanceMode: "imported-glb" as const,
+          appearanceGlbAssetId: bundledAppearance.id,
+          appearanceGlbFileName: bundledAppearance.fileName,
+          appearanceGlbRotationDegrees: bundledAppearance.defaultRotationDegrees,
+        }
+      : {}),
     geometry,
     onboarding: structuredClone(DEFAULT_DRONE_ONBOARDING_DATA),
   };

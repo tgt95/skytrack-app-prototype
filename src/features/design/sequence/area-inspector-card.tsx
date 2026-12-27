@@ -69,6 +69,7 @@ export interface AreaInspectorCardProps {
   isFinalSequenceItem: boolean;
   transfer?: DerivedTransfer;
   onEdit: () => void;
+  onMove?: () => void;
   onDelete: () => void;
   onToggleCollapsed: () => void;
   onToggleRecon: () => void;
@@ -115,6 +116,7 @@ export default function AreaInspectorCard({
   isFinalSequenceItem,
   transfer,
   onEdit,
+  onMove,
   onDelete,
   onToggleCollapsed,
   onToggleRecon,
@@ -247,6 +249,7 @@ export default function AreaInspectorCard({
                   )}
                   <MenuSeparator />
                   <MenuItem onClick={onEdit}>Edit area</MenuItem>
+                  {onMove ? <MenuItem onClick={onMove}>Move area</MenuItem> : null}
                   <MenuSeparator />
                   <MenuItem onClick={onDelete}>Delete area</MenuItem>
                 </MenuPopup>

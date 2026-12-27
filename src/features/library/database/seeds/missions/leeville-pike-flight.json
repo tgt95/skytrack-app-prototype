@@ -589,7 +589,7 @@
   "avoids": [
     {
       "id": "avoid-mvt9hs99-15",
-      "label": "Avoid 1",
+      "label": "Exclusion zone 1",
       "points": [
         {
           "x": -13.93,

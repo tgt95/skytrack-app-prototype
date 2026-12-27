@@ -120,15 +120,50 @@ function checkContracts({ features }, { version, nodes, links }, load = read) {
   return errors;
 }
 
+// Run after graph integrity checks so every counted edge has valid endpoints.
+function checkCoverage({ features }, { nodes, links }, load = read) {
+  const errors = [];
+  const required = new Set(links.filter((l) => l.relation === "requires").map((l) => l.from));
+  const tested = new Set(links.filter((l) => l.relation === "verifies").map((l) => l.to));
+  const scenarios = nodes.filter((n) => kind(n.id) === "AC");
+  for (const { id, verification } of features) {
+    if (!required.has(id)) errors.push(id + ": missing requirement link");
+    if (!verification?.procedure?.trim() || !verification?.expected?.trim()) {
+      errors.push(id + ": missing verification procedure or expected result");
+    }
+  }
+  let manualOnly = 0;
+  for (const { id, source } of scenarios) {
+    if (tested.has(id)) continue;
+    const section = load(source.split("#")[0])
+      .split(/^#{1,6} +/m)
+      .find((s) => s.split(/\r?\n/)[0].trim() === id);
+    if (!/^Manual procedure:[ \t]+\S/m.test(section ?? "")) errors.push(id + ": missing verification method");
+    else manualOnly++;
+  }
+  return {
+    errors,
+    linked: required.size,
+    features: features.length,
+    scenarios: scenarios.length,
+    testLinked: tested.size,
+    manualOnly,
+  };
+}
+
 if (require.main === module) {
   try {
-    const errors = checkContracts(JSON.parse(read("specs/features.json")), JSON.parse(read("specs/ontology.json")));
+    const catalog = JSON.parse(read("specs/features.json"));
+    const graph = JSON.parse(read("specs/ontology.json"));
+    const errors = checkContracts(catalog, graph);
     if (errors.length) throw new Error(errors.join("\n"));
-    console.log("Product contract links PASS");
+    const result = checkCoverage(catalog, graph);
+    if (result.errors.length) throw new Error(result.errors.join("\n"));
+    console.log("Product contract links PASS", catalog.coverage, result);
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
   }
 }
 
-module.exports = { checkContracts };
+module.exports = { checkContracts, checkCoverage };

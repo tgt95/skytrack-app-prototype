@@ -91,6 +91,7 @@ export interface PointDragDeps {
   };
   surface: Pick<SurfacePick, "wpMetersPerPixel" | "wpXyFromScreen" | "visibleGroundHeightAt">;
   updateWaypointGroundGuide(id: string | null): void;
+  updatePositionGroundGuide(point: Cartesian3 | null): void;
 }
 
 export interface PointDrag {
@@ -98,6 +99,7 @@ export interface PointDrag {
   beginWaypointPress(e: PointerEvent, id: string, waypoint: { x: number; y: number; z: number }): void;
   beginZdrag(screenPosition: Cartesian2, picked: DrillPickCandidate[]): void;
   isZdragActive(): boolean;
+  isPointDragActive(): boolean;
   previewWpDrag(e: PointerEvent): void;
   previewPendingDrag(e: PointerEvent): void;
   previewZdrag(endPosition: Cartesian2): void;
@@ -107,7 +109,7 @@ export interface PointDrag {
 }
 
 export function createPointDrag(deps: PointDragDeps): PointDrag {
-  const { viewer, Cesium, dragState, state, surface, updateWaypointGroundGuide } = deps;
+  const { viewer, Cesium, dragState, state, surface, updateWaypointGroundGuide, updatePositionGroundGuide } = deps;
   const {
     missionRef,
     toolRef,
@@ -236,7 +238,9 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
         const entity = viewer.entities.getById(`ms-wp-${wd.id}`);
         const pos = entity?.position as unknown as { setValue?: (v: Cartesian3) => void } | undefined;
         if (pos && typeof pos.setValue === "function") {
-          pos.setValue(Cesium.Cartesian3.fromDegrees(g.lng, g.lat, renderedHeight({ x: cx, y: cy, z: wd.startZ })));
+          const next = Cesium.Cartesian3.fromDegrees(g.lng, g.lat, renderedHeight({ x: cx, y: cy, z: wd.startZ }));
+          pos.setValue(next);
+          updateWaypointGroundGuide(wd.id);
         }
       }
     }
@@ -248,6 +252,7 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
   const commitWpDrag = (clientX: number, clientY: number) => {
     const wd = wpDragRef.current;
     wpDragRef.current = null;
+    updatePositionGroundGuide(null);
     if (!wd || !wd.moved || viewer.isDestroyed()) return;
     if (wd.mode === "z") {
       const entity = viewer.entities.getById(`ms-wp-${wd.id}`);
@@ -283,9 +288,13 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
       const entity = viewer.entities.getById(`ms-pending-${pd.index}`);
       const pos = entity?.position as unknown as { setValue?: (v: Cartesian3) => void } | undefined;
       if (pos && typeof pos.setValue === "function") {
-        pos.setValue(
-          Cesium.Cartesian3.fromDegrees(g.lng, g.lat, renderedHeight({ x: pd.startX, y: pd.startY, z: previewZ })),
+        const next = Cesium.Cartesian3.fromDegrees(
+          g.lng,
+          g.lat,
+          renderedHeight({ x: pd.startX, y: pd.startY, z: previewZ }),
         );
+        pos.setValue(next);
+        updatePositionGroundGuide(next);
       }
     } else {
       const enu = wpXyFromScreen(e.clientX, e.clientY, renderedHeight({ x: pd.startX, y: pd.startY, z: pd.startZ }));
@@ -299,7 +308,9 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
         const entity = viewer.entities.getById(`ms-pending-${pd.index}`);
         const pos = entity?.position as unknown as { setValue?: (v: Cartesian3) => void } | undefined;
         if (pos && typeof pos.setValue === "function") {
-          pos.setValue(Cesium.Cartesian3.fromDegrees(g.lng, g.lat, renderedHeight({ x: cx, y: cy, z: pd.startZ })));
+          const next = Cesium.Cartesian3.fromDegrees(g.lng, g.lat, renderedHeight({ x: cx, y: cy, z: pd.startZ }));
+          pos.setValue(next);
+          updatePositionGroundGuide(next);
         }
       }
     }
@@ -325,6 +336,7 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
   const commitPendingDrag = (clientX: number, clientY: number) => {
     const pd = pendingDragRef.current;
     pendingDragRef.current = null;
+    updatePositionGroundGuide(null);
     if (!pd || !pd.moved || viewer.isDestroyed()) return;
     hoverRef.current = { insert: null, pendingInsert: null };
     if (pd.mode === "z") {
@@ -376,6 +388,7 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
     const zdrag = zdragRef.current;
     if (!zdrag) return;
     zdragRef.current = null;
+    updatePositionGroundGuide(null);
     zHeldRef.current = false;
     viewer.scene.screenSpaceCameraController.enableInputs = zdragInputsRef.current;
     if (dragState.dragged) {
@@ -410,6 +423,7 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
     beginWaypointPress,
     beginZdrag,
     isZdragActive: () => zdragRef.current !== null,
+    isPointDragActive: () => wpDragRef.current !== null || pendingDragRef.current !== null,
     previewWpDrag,
     previewPendingDrag,
     previewZdrag,
