@@ -5,7 +5,7 @@ type CesiumNS = typeof import("cesium");
 export type EdgeRole = "exclusion-volume-committed" | "exclusion-volume-draft";
 
 /** Extract sharp or boundary edges for fallback meshes without paired prism topology. */
-export function extractExclusionCreaseEdges(mesh: ExclusionSolidMesh): number[] {
+export function extractExclusionCreaseEdges(mesh: ExclusionSolidMesh, omitVerticalEdges = false): number[] {
   const edgeFaces = new Map<string, Array<{ a: number; b: number; nx: number; ny: number; nz: number }>>();
   const add = (a: number, b: number, nx: number, ny: number, nz: number) => {
     const low = Math.min(a, b);
@@ -34,7 +34,15 @@ export function extractExclusionCreaseEdges(mesh: ExclusionSolidMesh): number[] 
     const first = faces[0];
     const second = faces[1];
     if (!first) continue;
-    if (!second || faces.length !== 2 || first.nx * second.nx + first.ny * second.ny + first.nz * second.nz < 0.99985)
+    const a = mesh.vertices[first.a];
+    const b = mesh.vertices[first.b];
+    const edgeLength = a && b ? Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) : 0;
+    const horizontalLength = a && b ? Math.hypot(b.x - a.x, b.y - a.y) : 0;
+    const vertical = edgeLength > 0 && horizontalLength / edgeLength <= 0.01;
+    if (
+      (!omitVerticalEdges || !vertical) &&
+      (!second || faces.length !== 2 || first.nx * second.nx + first.ny * second.ny + first.nz * second.nz < 0.99985)
+    )
       result.push(first.a, first.b);
   }
   return result;
@@ -50,6 +58,7 @@ export function addExclusionVolumeEdges({
   role,
   surfaceId,
   key,
+  omitVerticalEdges = false,
 }: {
   viewer: Viewer;
   Cesium: CesiumNS;
@@ -59,6 +68,7 @@ export function addExclusionVolumeEdges({
   role: EdgeRole;
   surfaceId: string;
   key: string;
+  omitVerticalEdges?: boolean;
 }) {
   const half = mesh.vertices.length / 2;
   const paired = mesh.vertices.length >= 6 && mesh.vertices.length % 2 === 0;
@@ -92,14 +102,16 @@ export function addExclusionVolumeEdges({
         arcType: Cesium.ArcType.NONE,
       });
     };
-    for (let i = 0; i < half; i += 1) addLine([i, i + half], 1, outlineColor.withAlpha(1));
+    if (!omitVerticalEdges) {
+      for (let i = 0; i < half; i += 1) addLine([i, i + half], 1, outlineColor.withAlpha(1));
+    }
     addLine([...Array.from({ length: half }, (_, i) => i + half), half], 1, outlineColor.withAlpha(0.95));
     addLine([...Array.from({ length: half }, (_, i) => i), 0], 1, outlineColor.withAlpha(0.95));
     Object.assign(collection, { _msSurfaceRole: role, _msSurfaceId: surfaceId, _msSurfaceKey: key });
     viewer.scene.primitives.add(collection);
     return;
   }
-  const indices = extractExclusionCreaseEdges(mesh);
+  const indices = extractExclusionCreaseEdges(mesh, omitVerticalEdges);
   if (!indices.length) return;
   const edgeIndices = mesh.vertices.length < 65_536 ? new Uint16Array(indices) : new Uint32Array(indices);
   add(

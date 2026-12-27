@@ -12,9 +12,20 @@ export interface SliderFieldProps {
   unit: string;
   description?: ReactNode;
   onChange: (value: number) => void;
+  onCommit?: () => void;
 }
 
-export default function SliderField({ label, value, min, max, step, unit, description, onChange }: SliderFieldProps) {
+export default function SliderField({
+  label,
+  value,
+  min,
+  max,
+  step,
+  unit,
+  description,
+  onChange,
+  onCommit,
+}: SliderFieldProps) {
   const labelId = useId();
 
   return (
@@ -35,6 +46,7 @@ export default function SliderField({ label, value, min, max, step, unit, descri
               min={min}
               max={max}
               step={step}
+              onValueCommitted={onCommit}
               onValueChange={(next) => {
                 const first = typeof next === "number" ? next : next[0];
                 if (typeof first === "number") onChange(first);
@@ -66,7 +78,8 @@ export default function SliderField({ label, value, min, max, step, unit, descri
                 <NumberFieldInput
                   aria-labelledby={labelId}
                   aria-label={`${label} (${unit})`}
-                  className="w-full border-0 shadow-none pr-0 text-right focus-visible:!ring-0 focus-visible:border-transparent"
+                  className="w-full border-0 shadow-none pr-0 text-right tabular-nums focus-visible:!ring-0 focus-visible:border-transparent"
+                  onBlur={onCommit}
                 />
                 <span aria-hidden="true" className="shrink-0 select-none text-xs text-muted-foreground">
                   {unit}

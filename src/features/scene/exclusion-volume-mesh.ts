@@ -137,7 +137,14 @@ export function extractExclusionMeshPositions<T extends { x: number; y: number; 
   return { positions, indices, vertexCount, triangleCount: Math.floor(indexCount / 3) };
 }
 
-function volumeKey(mesh: ExclusionSolidMesh, origin: GeoOrigin, fill: Color, outline: Color, meshKey?: string): string {
+function volumeKey(
+  mesh: ExclusionSolidMesh,
+  origin: GeoOrigin,
+  fill: Color,
+  outline: Color,
+  meshKey?: string,
+  omitVerticalEdges = false,
+): string {
   const colorPart = [
     fill.red,
     fill.green,
@@ -150,7 +157,7 @@ function volumeKey(mesh: ExclusionSolidMesh, origin: GeoOrigin, fill: Color, out
   ]
     .map((n) => n.toFixed(4))
     .join(",");
-  return `${origin.lat.toFixed(7)},${origin.lng.toFixed(7)}|${colorPart}|${meshKey ?? `${mesh.vertices.length}:${mesh.indices.length}`}`;
+  return `${origin.lat.toFixed(7)},${origin.lng.toFixed(7)}|${colorPart}|${meshKey ?? `${mesh.vertices.length}:${mesh.indices.length}`}|${omitVerticalEdges ? "2rim" : "full"}`;
 }
 
 function volumePrimitives(viewer: Viewer, role: ExclusionVolumeRole): VolumePrimitive[] {
@@ -177,6 +184,7 @@ export function ensureExclusionVolumePrimitive({
   meshKey,
   pickId,
   allowPicking = false,
+  omitVerticalEdges = false,
 }: {
   viewer: Viewer;
   Cesium: CesiumNS;
@@ -189,9 +197,10 @@ export function ensureExclusionVolumePrimitive({
   meshKey?: string;
   pickId?: string;
   allowPicking?: boolean;
+  omitVerticalEdges?: boolean;
 }): boolean {
   if (mesh.vertices.length < 4 || mesh.indices.length < 12) return false;
-  const key = volumeKey(mesh, origin, color, outlineColor, meshKey);
+  const key = volumeKey(mesh, origin, color, outlineColor, meshKey, omitVerticalEdges);
   const matching = volumePrimitives(viewer, role).filter((p) => p._msSurfaceId === surfaceId);
   if (matching.length >= 1 && matching.every((p) => p._msSurfaceKey === key)) return true;
   for (const prev of matching) viewer.scene.primitives.remove(prev);
@@ -245,7 +254,17 @@ export function ensureExclusionVolumePrimitive({
     allowPicking,
     allowPicking && pickId ? { id: pickId } : undefined,
   );
-  addExclusionVolumeEdges({ viewer, Cesium, mesh, positions: buffers.positions, outlineColor, role, surfaceId, key });
+  addExclusionVolumeEdges({
+    viewer,
+    Cesium,
+    mesh,
+    positions: buffers.positions,
+    outlineColor,
+    role,
+    surfaceId,
+    key,
+    omitVerticalEdges,
+  });
   return true;
 }
 
@@ -297,6 +316,7 @@ export function renderPlacedAvoidVolume(
   origin: GeoOrigin,
   avoid: {
     id: string;
+    shape?: "polygon" | "cylinder";
     points?: readonly { x: number; y: number }[];
     baseAltM?: number;
     placement?: { resolved?: { key: string; mesh: ExclusionSolidMesh } };
@@ -321,6 +341,7 @@ export function renderPlacedAvoidVolume(
       meshKey: resolved.key,
       pickId: `ms-avoid-${avoid.id}`,
       allowPicking: true,
+      omitVerticalEdges: avoid.shape === "cylinder",
     });
     if (ok) {
       activeIds.add(avoid.id);
@@ -359,6 +380,7 @@ export function renderDraftExclusionVolume(
   worldModelSurfaceKey: string,
   fill: Color,
   outline: Color,
+  shape?: "polygon" | "cylinder",
 ): boolean {
   if (!preview) return false;
   return ensureExclusionVolumePrimitive({
@@ -372,6 +394,7 @@ export function renderDraftExclusionVolume(
     outlineColor: outline,
     meshKey: draftExclusionMeshKey(preview, worldModelSurfaceKey),
     allowPicking: false,
+    omitVerticalEdges: shape === "cylinder",
   });
 }
 

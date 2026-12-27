@@ -49,12 +49,17 @@ test("invite dialog offers both roles, updates permission copy, resets on open a
   const page = fs.readFileSync(pagePath, "utf8");
   assert.match(dialog, /value: "Admin"/);
   assert.match(dialog, /value: "Member"/);
+  assert.doesNotMatch(dialog, /member-name/);
+  assert.match(dialog, /aria-label="Email"[\s\S]*?placeholder="pilot@company\.com"/);
+  assert.match(dialog, /disabled=\{!email\.trim\(\)\}/);
   assert.match(
     dialog,
     /Can view shared missions, worlds, and fleet resources in this workspace; cannot invite or remove members\./,
   );
   assert.match(dialog, /Full workspace access, including inviting\/removing members and changing member roles\./);
   assert.match(page, /setMemberRole\("Member"\)/);
+  assert.match(page, /split\("@", 1\)[\s\S]*?split\(\/\[._-]\+\/\)[\s\S]*?charAt\(0\)\.toUpperCase\(\)/);
+  assert.match(page, /name: displayNameFromEmail\(normalizedEmail\)/);
   assert.match(
     page,
     /addWorkspaceMember\(activeWorkspace\.id, activeWorkspace\.role, members, newMember, memberRole\)/,

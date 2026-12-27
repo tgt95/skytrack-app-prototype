@@ -684,7 +684,7 @@ test("SSR ZoneDraftPanel follows ui-contract section order, gates Add, hides XYZ
   assert.match(snapHtml, /Resolving surface placement volume\.\.\./);
   assert.match(snapHtml, /data-testid="ms-exclusion-placement-status"/);
   assert.equal((snapHtml.match(/data-testid="ms-exclusion-placement-status"/g) || []).length, 1);
-  assert.ok(snapHtml.indexOf("Resolving surface placement volume") < snapHtml.indexOf("Footprint shape"));
+  assert.ok(snapHtml.indexOf("Resolving surface placement volume") > snapHtml.indexOf("Flight clearance"));
   assert.match(snapHtml, /<button[^>]*disabled=""[^>]*>Add<\/button>/);
   assert.doesNotMatch(snapHtml, /axis="[XYZ]"|prototype|demo|not live/i);
 
@@ -2366,7 +2366,7 @@ test("3D Exclusion ruler and drawing plane follow placement mode, Offset clicks 
   assert.doesNotMatch(zoneDraftPanel, /statusMessage=\{statusMessage \?\? exclusionPlacement\?\.statusMessage/);
 });
 
-test("Exclusion draft alert gives progressive polygon and cylinder guidance before footprint controls", () => {
+test("Exclusion draft alert gives progressive guidance after height controls", () => {
   const { ZoneDraftPanel } = loadTsx("src/features/design/drawing/zone-draft-panel.tsx");
   const renderDraft = (shape, pointCount, canCommit = false, mode) =>
     renderToStaticMarkup(
@@ -2399,7 +2399,7 @@ test("Exclusion draft alert gives progressive polygon and cylinder guidance befo
   for (const [shape, pointCount, canCommit, message] of expected) {
     const markup = renderDraft(shape, pointCount, canCommit);
     assert.match(markup, new RegExp(message.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
-    assert.ok(markup.indexOf(message) < markup.indexOf("Footprint shape"));
+    assert.ok(markup.indexOf(message) > markup.indexOf("Flight clearance"));
     assert.match(markup, /data-testid="ms-exclusion-placement-status"/);
     assert.match(markup, /role="status"/);
   }

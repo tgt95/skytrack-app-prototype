@@ -76,6 +76,16 @@ function joinedAtLabel(joinedAt: string | null): string {
   return `${parts.month} ${parts.day}, ${parts.year} - ${parts.hour}:${parts.minute}`;
 }
 
+function displayNameFromEmail(normalizedEmail: string): string {
+  const emailLocalPart = normalizedEmail.split("@", 1)[0] ?? "";
+  const displayName = emailLocalPart
+    .split(/[._-]+/)
+    .filter(Boolean)
+    .map((word) => `${word.charAt(0).toUpperCase()}${word.slice(1).toLowerCase()}`)
+    .join(" ");
+  return displayName || emailLocalPart || normalizedEmail;
+}
+
 function RoleSelect({ member, onChange }: { member: WorkspaceMember; onChange: (role: EditableMemberRole) => void }) {
   if (member.role === "Owner" || member.isCurrentUser) {
     return <span className="px-0">{member.role}</span>;
@@ -109,7 +119,6 @@ export default function MembersSettingsPage({
     readWorkspaceMembers(activeWorkspace.id, profile, activeWorkspace.role, activeWorkspace.owner?.email),
   );
   const [addOpen, setAddOpen] = useState(false);
-  const [memberName, setMemberName] = useState("");
   const [memberEmail, setMemberEmail] = useState("");
   const [memberRole, setMemberRole] = useState<EditableMemberRole>("Member");
   const [formError, setFormError] = useState<string | null>(null);
@@ -213,14 +222,12 @@ export default function MembersSettingsPage({
 
   const closeAddDialog = () => {
     setAddOpen(false);
-    setMemberName("");
     setMemberEmail("");
     setMemberRole("Member");
     setFormError(null);
   };
 
   const openAddDialog = () => {
-    setMemberName("");
     setMemberEmail("");
     setMemberRole("Member");
     setFormError(null);
@@ -230,10 +237,11 @@ export default function MembersSettingsPage({
   const submitMember = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canManage) return;
+    const normalizedEmail = memberEmail.trim().toLowerCase();
     const newMember: WorkspaceMember = {
       id: `member-${Date.now().toString(36)}`,
-      name: memberName.trim(),
-      email: memberEmail.trim(),
+      name: displayNameFromEmail(normalizedEmail),
+      email: normalizedEmail,
       role: memberRole,
       status: "Pending",
       joinedAt: null,
@@ -301,11 +309,9 @@ export default function MembersSettingsPage({
 
       <AddMemberDialog
         open={addOpen && canManage}
-        name={memberName}
         email={memberEmail}
         role={memberRole}
         error={formError}
-        onNameChange={setMemberName}
         onEmailChange={setMemberEmail}
         onRoleChange={setMemberRole}
         onClose={closeAddDialog}

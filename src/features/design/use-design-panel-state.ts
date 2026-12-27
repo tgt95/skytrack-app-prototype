@@ -18,6 +18,8 @@ import type { AvoidEditPlacementProps } from "@/features/design/panels/avoid-edi
 import type { DesignPanelProps } from "./design-panel";
 import { useAreaEditActions } from "./use-area-edit-actions";
 import { useRouteEditActions } from "./use-route-edit-actions";
+import { useDebouncedTask } from "./use-debounced-task";
+import { editedAvoidStatusMessage, resolveEditedAvoidFloorChange } from "./edited-avoid-floor-change";
 import {
   beginEditedAvoidResolve,
   clearAvoidPlacementResolved,
@@ -26,7 +28,6 @@ import {
   syncExternalAvoidById,
   resolvingEditedPlacementState,
   mergedEditedPlacementState,
-  withEditedAvoidFloor,
   type EditedAvoidRuler,
 } from "./exclusion-edit-ruler";
 export { applyResolvedAvoidPlacement, clearAvoidPlacementResolved } from "./exclusion-edit-ruler";
@@ -49,10 +50,8 @@ export default function useDesignPanelState({
   const { onAnnounce } = handlers;
   const routes = getMissionRoutes(mission);
   const missionSequence = getMissionSequence(mission);
-  const isFinalSequenceItem = (type: "route" | "area", id: string) => {
-    const last = missionSequence[missionSequence.length - 1];
-    return last?.type === type && last.id === id;
-  };
+  const isFinalSequenceItem = (type: "route" | "area", id: string) =>
+    missionSequence.at(-1)?.type === type && missionSequence.at(-1)?.id === id;
   const transferFrom = (fromType: "route" | "area", fromId: string) =>
     transfers.find((transfer) => transfer.fromType === fromType && transfer.fromId === fromId);
   const [grab, setGrab] = useState<GrabPreview | null>(null);
@@ -218,6 +217,7 @@ export default function useDesignPanelState({
     setEditPlacement(initialEditPlacementState(zone));
   };
   const startAvoidEdit = (zone: AvoidZone) => {
+    heightResolve.cancel();
     if (editingAreaId !== null) onCancelPreview();
     setEditingAreaId(null);
     setAreaDraft(null);
@@ -246,7 +246,9 @@ export default function useDesignPanelState({
   }, [editingAvoidId, mission.avoids]);
   const resolveEditedAvoid = (zone: AvoidZone, mode: "surface" | "offset", minimumGapM: number, heightM: number) => {
     const fail = (status: ExclusionEditPlacementState["status"], code: string, message: string, clear = true) => {
-      setEditPlacement({ mode, minimumGapM, status, resolved: null, diagnostic: { code, message } });
+      const failed = { mode, minimumGapM, status, resolved: null, diagnostic: { code, message } };
+      editPlacementRef.current = failed;
+      setEditPlacement(failed);
       if (clear && zone.placement) {
         previewAvoidDraft(
           clearAvoidPlacementResolved({ ...zone, heightM, placement: { ...zone.placement, mode, minimumGapM } }),
@@ -273,9 +275,11 @@ export default function useDesignPanelState({
     }
     const expectedSeq = ++editPlacementSeqRef.current;
     const resolving = beginEditedAvoidResolve(zone, mode, minimumGapM, heightM);
-    setEditPlacement(resolvingEditedPlacementState(mode, minimumGapM, resolving.resolved));
+    const resolvingState = resolvingEditedPlacementState(mode, minimumGapM, resolving.resolved);
+    editPlacementRef.current = resolvingState;
+    setEditPlacement(resolvingState);
     previewAvoidDraft(resolving.zone);
-    void resolveEditedAvoidRequest({
+    return resolveEditedAvoidRequest({
       zone,
       mode,
       minimumGapM,
@@ -288,26 +292,29 @@ export default function useDesignPanelState({
       onFail: () =>
         fail("error", "INVALID_SEED", "All polygon corners must lie over the 3D World surface to attach to surface."),
       onResolved: (merged) => {
-        setEditPlacement(mergedEditedPlacementState(mode, minimumGapM, merged));
+        const resolvedState = mergedEditedPlacementState(mode, minimumGapM, merged);
+        editPlacementRef.current = resolvedState;
+        setEditPlacement(resolvedState);
         previewAvoidDraft(merged.zone);
       },
-    }).catch(() =>
-      fail("error", "INVALID_SEED", "Could not resolve Exclusion zone placement against the 3D World surface."),
-    );
+    }).catch(() => {
+      if (editPlacementSeqRef.current === expectedSeq) {
+        fail("error", "INVALID_SEED", "Could not resolve Exclusion zone placement against the 3D World surface.");
+      }
+    });
   };
+  const heightResolve = useDebouncedTask(
+    (zone: AvoidZone, mode: "surface" | "offset", minimumGapM: number, heightM: number) =>
+      resolveEditedAvoid(zone, mode, minimumGapM, heightM),
+    280,
+  );
   const resolveEditedAvoidRef = useRef(resolveEditedAvoid);
   resolveEditedAvoidRef.current = resolveEditedAvoid;
-  const onEditedAvoidFloorChange = useCallback((floorM: number) => {
-    const latest = avoidDraftRef.current;
-    const placement = editPlacementRef.current;
-    if (!latest || placement?.mode !== "offset") return;
-    resolveEditedAvoidRef.current(
-      withEditedAvoidFloor(latest, floorM),
-      "offset",
-      placement.minimumGapM,
-      latest.heightM ?? 15,
-    );
-  }, []);
+  const onEditedAvoidFloorChange = useCallback(
+    (floorM: number) =>
+      resolveEditedAvoidFloorChange(avoidDraftRef, editPlacementRef, floorM, resolveEditedAvoidRef.current),
+    [],
+  );
   useEffect(() => {
     const active =
       missionProps.worldType === "3D" &&
@@ -338,24 +345,18 @@ export default function useDesignPanelState({
   useEffect(() => () => onEditedAvoidRulerChange?.(null), [onEditedAvoidRulerChange]);
   const syncAvoidDraftChange = (nextDraft: AvoidZone) => {
     const heightChanged = (avoidDraftRef.current?.heightM ?? 15) !== (nextDraft.heightM ?? 15);
-    if (heightChanged && editPlacement?.mode && nextDraft.placement) {
-      resolveEditedAvoid(nextDraft, editPlacement.mode, editPlacement.minimumGapM, nextDraft.heightM ?? 15);
-      return;
-    }
     previewAvoidDraft(nextDraft);
+    if (heightChanged && editPlacement?.mode && nextDraft.placement) {
+      editPlacementSeqRef.current += 1;
+      heightResolve.schedule(nextDraft, editPlacement.mode, editPlacement.minimumGapM, nextDraft.heightM ?? 15);
+    }
   };
   const avoidEditPlacementProps: AvoidEditPlacementProps | undefined =
     avoidDraft && editPlacement
       ? (() => {
           const gate = canSaveEditedAvoidZone(avoidDraft, editPlacement);
           const takeoffBlocked = avoidConflictsWithTakeoff(mission, avoidDraft);
-          const statusMessage =
-            editPlacement.status === "resolving"
-              ? "Resolving updated placement volume..."
-              : (editPlacement.diagnostic?.message ??
-                (editPlacement.mode === null
-                  ? "Legacy zone. Choose a placement mode to switch to 3D surface placement."
-                  : null));
+          const statusMessage = editedAvoidStatusMessage(editPlacement);
           return {
             mode: editPlacement.mode,
             minimumGapM: editPlacement.minimumGapM,
@@ -364,6 +365,7 @@ export default function useDesignPanelState({
               editPlacement.status === "resolving" && editPlacement.mode === "offset",
             ),
             status: editPlacement.status,
+            onHeightCommit: heightResolve.flush,
             statusMessage: takeoffBlocked
               ? "Exclusion overlaps a drone Take-off or climb. Move Take-off or resize the zone."
               : statusMessage,
@@ -382,16 +384,22 @@ export default function useDesignPanelState({
         })()
       : undefined;
   const cancelAvoidEdit = () => {
+    heightResolve.cancel();
     sequence.onCancelPreview();
     clearEditPlacement();
     setEditingAvoidId(null);
     setAvoidDraft(null);
     handlers.onDetailEditStateChange(false);
   };
-  const commitAvoidEdit = (nextDraft: AvoidZone) => {
-    if (avoidEditPlacementProps && !avoidEditPlacementProps.canSave) return;
+  const commitAvoidEdit = async (nextDraft: AvoidZone) => {
+    await heightResolve.flush();
+    const latestDraft = avoidDraftRef.current ?? nextDraft;
+    const latestPlacement = editPlacementRef.current;
+    const gate = latestPlacement ? canSaveEditedAvoidZone(latestDraft, latestPlacement) : null;
+    const takeoffBlocked = avoidConflictsWithTakeoff(mission, latestDraft);
+    if ((gate && !gate.ok) || takeoffBlocked) return;
     sequence.onCommitPreview(
-      { ...mission, avoids: mission.avoids.map((z) => (z.id === nextDraft.id ? nextDraft : z)) },
+      { ...mission, avoids: mission.avoids.map((z) => (z.id === latestDraft.id ? latestDraft : z)) },
       "Exclusion zone updated.",
     );
     clearEditPlacement();

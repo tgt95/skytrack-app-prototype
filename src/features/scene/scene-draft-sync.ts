@@ -103,6 +103,7 @@ export function syncDraftOverlay(
       worldModelSurfaceKey,
       cssColor("--destructive", 0.18),
       cssColor("--destructive", 1),
+      shape,
     );
   }
   if (draftPoints.length > 0) {

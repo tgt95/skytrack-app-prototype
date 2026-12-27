@@ -21,11 +21,9 @@ const ROLE_OPTIONS: ReadonlyArray<{ value: EditableMemberRole; label: string }> 
 
 export function AddMemberDialog({
   open,
-  name,
   email,
   role,
   error,
-  onNameChange,
   onEmailChange,
   onRoleChange,
   onClose,
@@ -33,11 +31,9 @@ export function AddMemberDialog({
   onSubmit,
 }: {
   open: boolean;
-  name: string;
   email: string;
   role: EditableMemberRole;
   error: string | null;
-  onNameChange: (value: string) => void;
   onEmailChange: (value: string) => void;
   onRoleChange: (value: EditableMemberRole) => void;
   onClose: () => void;
@@ -53,23 +49,13 @@ export function AddMemberDialog({
             <DialogTitle>Add member</DialogTitle>
           </DialogHeader>
           <form className="flex flex-col gap-5" onSubmit={onSubmit}>
-            <FieldRoot name="member-name" className="flex flex-col gap-1.5">
-              <FieldLabel>Name</FieldLabel>
-              <FieldControl
-                aria-label="Name"
-                autoFocus
-                maxLength={80}
-                required
-                value={name}
-                onValueChange={onNameChange}
-                className="h-10 rounded-(--radius) border border-input bg-background px-3 text-foreground"
-              />
-            </FieldRoot>
             <FieldRoot name="member-email" className="flex flex-col gap-1.5">
               <FieldLabel>Email</FieldLabel>
               <FieldControl
                 aria-label="Email"
+                autoFocus
                 type="email"
+                placeholder="pilot@company.com"
                 required
                 value={email}
                 onValueChange={onEmailChange}
@@ -100,7 +86,7 @@ export function AddMemberDialog({
               <Button type="button" variant="secondary" onClick={onClose}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={!name.trim() || !email.trim()}>
+              <Button type="submit" disabled={!email.trim()}>
                 Add member
               </Button>
             </DialogFooter>

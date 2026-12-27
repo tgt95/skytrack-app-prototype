@@ -193,15 +193,6 @@ export function ZoneDraftPanel({
         </InspectorSubpageFooter>
       }
     >
-      <Alert
-        variant={alertVariant}
-        role={alertRole}
-        aria-live={alertRole === "alert" ? "assertive" : effectiveStatus === "idle" ? undefined : "polite"}
-        data-testid={kind === "area" ? undefined : "ms-exclusion-placement-status"}
-      >
-        {effectiveStatus === "idle" ? <InfoIcon className="size-4 shrink-0 mt-0.5" aria-hidden="true" /> : null}
-        <AlertDescription>{alertMessage}</AlertDescription>
-      </Alert>
       {kind === "area" ? (
         <>
           <FootprintShapeField
@@ -309,6 +300,15 @@ export function ZoneDraftPanel({
           {pointCount} point{pointCount === 1 ? "" : "s"} placed. Close and commit the polygon when it is valid.
         </p>
       )}
+      <Alert
+        variant={alertVariant}
+        role={alertRole}
+        aria-live={alertRole === "alert" ? "assertive" : effectiveStatus === "idle" ? undefined : "polite"}
+        data-testid={kind === "area" ? undefined : "ms-exclusion-placement-status"}
+      >
+        {effectiveStatus === "idle" ? <InfoIcon className="size-4 shrink-0 mt-0.5" aria-hidden="true" /> : null}
+        <AlertDescription>{alertMessage}</AlertDescription>
+      </Alert>
     </InspectorSubpageLayout>
   );
 }

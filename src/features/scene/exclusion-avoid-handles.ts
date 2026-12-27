@@ -266,6 +266,7 @@ export function previewPlacedAvoidHeight({
     meshKey: `${resolved.key}|height-preview:${heightM}`,
     pickId: `ms-avoid-${avoid.id}`,
     allowPicking: true,
+    omitVerticalEdges: avoid.shape === "cylinder",
   });
   const previewTopZ = Math.max(...mesh.vertices.slice(mesh.vertices.length / 2).map((vertex) => vertex.z));
   setPlacedHandle({ viewer, Cesium, origin, avoid, heightM, unitSystem, previewTopZ });
@@ -308,6 +309,7 @@ export function previewPlacedAvoidBase({
     meshKey: `${resolved.key}|base-preview:${nextBottomZ}`,
     pickId: `ms-avoid-${avoid.id}`,
     allowPicking: true,
+    omitVerticalEdges: avoid.shape === "cylinder",
   });
   setPlacedHandle({
     viewer,
@@ -353,6 +355,7 @@ export function restorePlacedAvoidHeight({
     meshKey: resolved.key,
     pickId: `ms-avoid-${avoid.id}`,
     allowPicking: true,
+    omitVerticalEdges: avoid.shape === "cylinder",
   });
   setPlacedHandle({ viewer, Cesium, origin, avoid, heightM: avoid.heightM ?? 15, unitSystem });
   viewer.scene.requestRender();

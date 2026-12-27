@@ -23,6 +23,7 @@ export interface AvoidEditPlacementProps {
   onModeChange: (mode: "surface" | "offset") => void;
   onMinimumGapChange: (meters: number) => void;
   onFloorAltitudeChange: (meters: number) => void;
+  onHeightCommit: () => void;
 }
 
 interface AvoidEditPanelProps {
@@ -71,32 +72,6 @@ export function AvoidEditPanel({ draft, placement, onDraftChange, onCancel, onCo
         if (!saveDisabled) onCommit();
       }}
     >
-      {placement?.statusMessage ? (
-        <Alert
-          variant={
-            placement.status === "error" || placement.status === "collision"
-              ? "destructive"
-              : placement.status === "stale"
-                ? "warning"
-                : placement.status === "loading" || placement.status === "resolving"
-                  ? "info"
-                  : "default"
-          }
-          role={
-            placement.status === "error" || placement.status === "stale" || placement.status === "collision"
-              ? "alert"
-              : "status"
-          }
-          aria-live={
-            placement.status === "error" || placement.status === "stale" || placement.status === "collision"
-              ? "assertive"
-              : "polite"
-          }
-          data-testid="ms-exclusion-placement-status"
-        >
-          <AlertDescription>{placement.statusMessage}</AlertDescription>
-        </Alert>
-      ) : null}
       {placement ? (
         <ExclusionPlacementFields
           mode={placement.mode}
@@ -141,6 +116,7 @@ export function AvoidEditPanel({ draft, placement, onDraftChange, onCancel, onCo
         max={distanceToDisplay(150, unitSystem)}
         step={unitSystem === "imperial" ? 1 : 0.5}
         unit={distanceUnit(unitSystem)}
+        onCommit={placement?.onHeightCommit}
         onChange={(value) =>
           onDraftChange({
             ...draft,
@@ -163,6 +139,32 @@ export function AvoidEditPanel({ draft, placement, onDraftChange, onCancel, onCo
             })
           }
         />
+      ) : null}
+      {placement?.statusMessage ? (
+        <Alert
+          variant={
+            placement.status === "error" || placement.status === "collision"
+              ? "destructive"
+              : placement.status === "stale"
+                ? "warning"
+                : placement.status === "loading" || placement.status === "resolving"
+                  ? "info"
+                  : "default"
+          }
+          role={
+            placement.status === "error" || placement.status === "stale" || placement.status === "collision"
+              ? "alert"
+              : "status"
+          }
+          aria-live={
+            placement.status === "error" || placement.status === "stale" || placement.status === "collision"
+              ? "assertive"
+              : "polite"
+          }
+          data-testid="ms-exclusion-placement-status"
+        >
+          <AlertDescription>{placement.statusMessage}</AlertDescription>
+        </Alert>
       ) : null}
     </InspectorSubpageLayout>
   );
