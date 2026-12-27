@@ -36,18 +36,20 @@ export default function useTargetMoveActions(input: Inputs) {
   currentRef.current = { ...input, movingTarget, moveOffset };
 
   const applyMoveOffset = (nextOffset: { x: number; y: number }) => {
-    const { movingTarget: target } = currentRef.current;
-    if (!target) return input.mission;
+    const { movingTarget: target, mission, worldType, onPreviewMission } = currentRef.current;
+    if (!target) return mission;
+    resolveSeqRef.current++;
     const base = baseMissionRef.current;
     const zone = isMoveZoneTargetKind(target.kind) ? base.avoids.find((item) => item.id === target.id) : null;
-    const isPlaced3dZone = Boolean(zone?.placement && input.worldType === "3D");
+    const isPlaced3dZone = Boolean(zone?.placement && worldType === "3D");
     const skipRoutingRefresh = Boolean(isPlaced3dZone && draggingRef.current);
     const next = translateMissionTargetXY(base, target, nextOffset.x, nextOffset.y, { skipRoutingRefresh });
-    input.onPreviewMission(next, { skipRoutingRefresh: Boolean(isPlaced3dZone && draggingRef.current) });
+    onPreviewMission(next, { skipRoutingRefresh: Boolean(isPlaced3dZone && draggingRef.current) });
     return next;
   };
 
   const setMoveOffset = (nextOffset: { x: number; y: number }) => {
+    resolveSeqRef.current++;
     currentRef.current.moveOffset = nextOffset;
     setMoveOffsetState(nextOffset);
     pendingOffsetRef.current = nextOffset;
@@ -64,7 +66,11 @@ export default function useTargetMoveActions(input: Inputs) {
     offsetFrameRef.current = null;
     const pending = pendingOffsetRef.current;
     pendingOffsetRef.current = null;
-    return pending ? applyMoveOffset(pending) : input.mission;
+    if (pending) return applyMoveOffset(pending);
+    const { movingTarget: target, mission, moveOffset: currentOffset } = currentRef.current;
+    return target
+      ? translateMissionTargetXY(baseMissionRef.current, target, currentOffset.x, currentOffset.y)
+      : mission;
   };
   const discardMoveOffset = () => {
     if (offsetFrameRef.current !== null) cancelAnimationFrame(offsetFrameRef.current);
@@ -85,15 +91,16 @@ export default function useTargetMoveActions(input: Inputs) {
   );
   const finish = () => (
     setMovingTarget(null),
-    input.onTargetMoveBridgeChange?.(null),
-    input.onDetailEditStateChange(false)
+    currentRef.current.onTargetMoveBridgeChange?.(null),
+    currentRef.current.onDetailEditStateChange(false)
   );
-  const cancelMoveTarget = () => (resolveSeqRef.current++, discardMoveOffset(), input.onCancelPreview(), finish());
+  const cancelPreview = () => currentRef.current.onCancelPreview();
+  const cancelMoveTarget = () => (resolveSeqRef.current++, discardMoveOffset(), cancelPreview(), finish());
 
   const resolveZone = async (mission: StudioMission, target: MissionMoveTarget) => {
-    if (!isMoveZoneTargetKind(target.kind) || input.worldType !== "3D") return { mission, ok: true as const };
+    const { worldType, exclusionResolver: resolver } = currentRef.current;
+    if (!isMoveZoneTargetKind(target.kind) || worldType !== "3D") return { mission, ok: true as const };
     const zone = mission.avoids.find((item) => item.id === target.id);
-    const resolver = input.exclusionResolver;
     if (!zone?.placement) return { mission, ok: true as const };
     if (!resolver?.isWorldActive || !resolver.worldIdentity)
       return { mission, ok: false as const, error: "Load the matching 3D World to resolve this moved zone." };
@@ -126,6 +133,7 @@ export default function useTargetMoveActions(input: Inputs) {
   };
 
   const onDragStart = () => (
+    resolveSeqRef.current++,
     (draggingRef.current = true),
     (dragStartOffsetRef.current = currentRef.current.moveOffset)
   );
@@ -147,7 +155,7 @@ export default function useTargetMoveActions(input: Inputs) {
     void resolveZone(preview, target).then((resolved) => {
       if (resolveSeqRef.current !== seq) return;
       if (!resolved.ok) return setMoveError(resolved.error);
-      input.onPreviewMission(resolved.mission);
+      currentRef.current.onPreviewMission(resolved.mission);
     });
   };
   useEffect(() => {

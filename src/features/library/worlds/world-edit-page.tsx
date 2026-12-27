@@ -248,7 +248,7 @@ export function WorldEditPage({
       <AlertDialog open={confirm} onOpenChange={setConfirm}>
         <AlertDialogPortal>
           <AlertDialogBackdrop />
-          <AlertDialogPopup>
+          <AlertDialogPopup variant="warning">
             <AlertDialogHeader>
               <AlertDialogTitle>Spawn point has no collision surface</AlertDialogTitle>
               <AlertDialogDescription>Save this revision with the current spawn point?</AlertDialogDescription>

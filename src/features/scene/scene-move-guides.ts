@@ -8,6 +8,7 @@ import {
 import type { MissionMoveTarget } from "@/domain/mission-move";
 import { enuToLngLat } from "./mission-scene-helpers";
 import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-elevation";
+import { sampleZoneWorldHeights } from "./zone-contact-surface";
 
 type CesiumNS = typeof import("cesium");
 type EnuHeight = { x: number; y: number; z: number };
@@ -25,39 +26,18 @@ function worldSampleHeights(
   points: readonly EnuHeight[],
   active: boolean,
 ): (number | null)[] {
-  const empty = () => points.map(() => null);
-  if (!active || !viewer.scene.sampleHeightSupported || !points.length || points.length > 25) return empty();
-  const primitives = viewer.scene.primitives as unknown as {
-    length?: number;
-    get?: (index: number) => { _msSurfaceRole?: string; show?: boolean; ready?: boolean } | undefined;
-  };
-  const hidden: { primitive: { show?: boolean }; show: boolean }[] = [];
-  let hasWorld = false;
-  for (let i = 0; i < (primitives.length ?? 0); i += 1) {
-    const primitive = primitives.get?.(i);
-    if (primitive?._msSurfaceRole === "world" && primitive.ready !== false) hasWorld = true;
-    else if (primitive && primitive.show !== false) hidden.push({ primitive, show: primitive.show ?? true });
+  if (!active || !viewer.scene.sampleHeightSupported || !points.length || points.length > 25) {
+    return points.map(() => null);
   }
-  if (!hasWorld) return empty();
-  const globeShow = viewer.scene.globe?.show;
-  try {
-    for (const entry of hidden) entry.primitive.show = false;
-    if (viewer.scene.globe) viewer.scene.globe.show = false;
-    return points.map((point) => {
-      const geo = enuToLngLat(point.x, point.y, missionOrigin(mission));
-      try {
-        const height = viewer.scene.sampleHeight(Cesium.Cartographic.fromDegrees(geo.lng, geo.lat));
-        return typeof height === "number" && Number.isFinite(height) ? height : null;
-      } catch {
-        return null;
-      }
-    });
-  } catch {
-    return empty();
-  } finally {
-    for (const entry of hidden) entry.primitive.show = entry.show;
-    if (viewer.scene.globe && typeof globeShow === "boolean") viewer.scene.globe.show = globeShow;
-  }
+  return sampleZoneWorldHeights(
+    viewer,
+    Cesium,
+    missionOrigin(mission),
+    points,
+    active,
+    `${mission.worldId ?? mission.world ?? "world"}`,
+    mission.worldType ?? "3D",
+  );
 }
 
 export function clearMoveTargetGroundGuides(viewer: Viewer): void {
@@ -72,7 +52,7 @@ export function syncMoveTargetGroundGuides(
   Cesium: CesiumNS,
   mission: StudioMission,
   target: MissionMoveTarget,
-  worldModelActive = false,
+  worldModelActive = mission.worldType === "3D" && mission.world !== "Blank space",
 ): void {
   if (viewer.isDestroyed()) return;
   const origin = missionOrigin(mission);

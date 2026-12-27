@@ -341,7 +341,7 @@ export function DroneReplaceDraftDialog({
     <AlertDialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
       <AlertDialogPortal>
         <AlertDialogBackdrop />
-        <AlertDialogPopup>
+        <AlertDialogPopup variant="warning">
           <AlertDialogHeader>
             <AlertDialogTitle>Replace the current draft?</AlertDialogTitle>
             <AlertDialogDescription>

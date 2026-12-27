@@ -269,13 +269,14 @@ export function addWorkspaceMember(
   actorRole: WorkspaceDefinition["role"],
   currentMembers: WorkspaceMember[],
   member: WorkspaceMember,
+  role: Exclude<WorkspaceMemberRole, "Owner"> = "Member",
 ): WorkspaceMember[] {
   requireWorkspaceAdmin(actorRole);
   const normalizedEmail = member.email.trim().toLocaleLowerCase();
   if (currentMembers.some((existing) => existing.email.toLocaleLowerCase() === normalizedEmail)) {
     throw new Error("This email is already a workspace member.");
   }
-  return commitWorkspaceMembers(workspaceId, actorRole, currentMembers, [...currentMembers, member]);
+  return commitWorkspaceMembers(workspaceId, actorRole, currentMembers, [...currentMembers, { ...member, role }]);
 }
 
 export function updateWorkspaceMemberRole(

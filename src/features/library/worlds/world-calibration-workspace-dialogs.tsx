@@ -108,7 +108,7 @@ export function WorldCalibrationWorkspaceDialogs({
       <AlertDialog open={dirtyOpen} onOpenChange={setDirtyOpen}>
         <AlertDialogPortal>
           <AlertDialogBackdrop />
-          <AlertDialogPopup>
+          <AlertDialogPopup variant="warning">
             <AlertDialogHeader>
               <AlertDialogTitle>Unsaved changes</AlertDialogTitle>
               <AlertDialogDescription>Save your changes before leaving this World?</AlertDialogDescription>
@@ -130,7 +130,7 @@ export function WorldCalibrationWorkspaceDialogs({
       <AlertDialog open={collisionOpen} onOpenChange={setCollisionOpen}>
         <AlertDialogPortal>
           <AlertDialogBackdrop />
-          <AlertDialogPopup>
+          <AlertDialogPopup variant="warning">
             <AlertDialogHeader>
               <AlertDialogTitle>No collision surface at takeoff point</AlertDialogTitle>
               <AlertDialogDescription>

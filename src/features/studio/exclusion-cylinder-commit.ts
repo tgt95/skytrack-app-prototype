@@ -1,6 +1,7 @@
 import {
   circleFootprint,
   findTakeoffExclusionConflict,
+  placementInputKey,
   sameSurfaceIdentity,
   uid,
   validateExclusionPlacementRecord,
@@ -195,17 +196,18 @@ export async function resolveAndCommitPlacedCylinder({
       : resolved.diagnostic;
     return failCommit(diagnostic.code, diagnostic.message);
   }
+  const zoneKind = tool === "inclusion" ? "inclusion" : "exclusion";
+  const key = placementInputKey({ points: ring, heightM }, { mode, minimumGapM, source: identity, anchors });
   const resolvedDraft = {
     ...nextDraft,
     status: "ready" as const,
-    resolved: { key: "", mesh: resolved.mesh, bottomZ: resolved.bottomZ, topZ: resolved.topZ },
+    resolved: { key, mesh: resolved.mesh, bottomZ: resolved.bottomZ, topZ: resolved.topZ },
   };
-  const record = buildExclusionPlacementRecord(ring, heightM, resolvedDraft);
+  const record = buildExclusionPlacementRecord(ring, heightM, resolvedDraft, { shape: "cylinder", zoneKind });
   if (!record.ok || !record.placement.resolved) {
     const message = record.ok ? "Exclusion volume must resolve before adding." : record.diagnostic.message;
     return failCommit("INVALID_PLACEMENT", message);
   }
-  const zoneKind = tool === "inclusion" ? "inclusion" : "exclusion";
   const cylinderPlacement = validateExclusionPlacementRecord(record.placement, {
     points: ring,
     heightM,

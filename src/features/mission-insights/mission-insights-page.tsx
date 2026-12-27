@@ -257,7 +257,7 @@ export function MissionInsightsPage({
       <AlertDialog open={applyOpen} onOpenChange={setApplyOpen}>
         <AlertDialogPortal>
           <AlertDialogBackdrop />
-          <AlertDialogPopup className="sm:max-w-lg">
+          <AlertDialogPopup className="sm:max-w-lg" variant="info">
             <AlertDialogHeader>
               <AlertDialogTitle>Apply mission logic to Mission Design?</AlertDialogTitle>
               <AlertDialogDescription>

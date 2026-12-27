@@ -194,6 +194,7 @@ export function buildExclusionPlacementRecord(
   points: readonly EnuPoint[],
   heightM: number,
   state: Pick<ExclusionPlacementDraftState, "mode" | "minimumGapM" | "source" | "anchors" | "resolved">,
+  options: { shape?: "polygon" | "cylinder"; zoneKind?: "exclusion" | "inclusion" | "noLanding" } = {},
 ): ExclusionPlacementRecordResult {
   if (!state.source) {
     return {
@@ -219,8 +220,8 @@ export function buildExclusionPlacementRecord(
   return validateExclusionPlacementRecord(candidate, {
     points,
     heightM,
-    shape: "polygon",
-    zoneKind: "exclusion",
+    shape: options.shape ?? "polygon",
+    zoneKind: options.zoneKind ?? "exclusion",
   });
 }
 

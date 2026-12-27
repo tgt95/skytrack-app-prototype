@@ -61,7 +61,7 @@ export function WorldsRouteDialogs({
       >
         <AlertDialogPortal>
           <AlertDialogBackdrop />
-          <AlertDialogPopup aria-label="Cancel reconstruction">
+          <AlertDialogPopup aria-label="Cancel reconstruction" variant="warning">
             <AlertDialogHeader>
               <AlertDialogTitle>Cancel reconstruction?</AlertDialogTitle>
               <AlertDialogDescription>This will stop processing for {cancelWorld?.name}.</AlertDialogDescription>

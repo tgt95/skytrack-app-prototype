@@ -15,18 +15,9 @@ import {
 import { Badge } from "skytrack-ui/badge";
 import { Button } from "skytrack-ui/button";
 import { DataTable, type DataTableColumnDef } from "skytrack-ui/data-table";
-import {
-  Dialog,
-  DialogBackdrop,
-  DialogFooter,
-  DialogHeader,
-  DialogPopup,
-  DialogPortal,
-  DialogTitle,
-} from "skytrack-ui/dialog";
-import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
 import { AppSelect } from "@/ui/components/app-select";
 import { SettingsDataTableToolbar } from "./settings-data-table-controls";
+import { AddMemberDialog } from "./add-member-dialog";
 
 import type { AccountProfile } from "@/features/library/account/account-menu-state";
 import type { WorkspaceDefinition } from "@/features/library/workspace/workspace-data";
@@ -120,6 +111,7 @@ export default function MembersSettingsPage({
   const [addOpen, setAddOpen] = useState(false);
   const [memberName, setMemberName] = useState("");
   const [memberEmail, setMemberEmail] = useState("");
+  const [memberRole, setMemberRole] = useState<EditableMemberRole>("Member");
   const [formError, setFormError] = useState<string | null>(null);
   const [memberToRemove, setMemberToRemove] = useState<WorkspaceMember | null>(null);
 
@@ -223,7 +215,16 @@ export default function MembersSettingsPage({
     setAddOpen(false);
     setMemberName("");
     setMemberEmail("");
+    setMemberRole("Member");
     setFormError(null);
+  };
+
+  const openAddDialog = () => {
+    setMemberName("");
+    setMemberEmail("");
+    setMemberRole("Member");
+    setFormError(null);
+    setAddOpen(true);
   };
 
   const submitMember = (event: FormEvent<HTMLFormElement>) => {
@@ -233,12 +234,12 @@ export default function MembersSettingsPage({
       id: `member-${Date.now().toString(36)}`,
       name: memberName.trim(),
       email: memberEmail.trim(),
-      role: "Member",
+      role: memberRole,
       status: "Pending",
       joinedAt: null,
     };
     try {
-      setMembers(addWorkspaceMember(activeWorkspace.id, activeWorkspace.role, members, newMember));
+      setMembers(addWorkspaceMember(activeWorkspace.id, activeWorkspace.role, members, newMember, memberRole));
       onAnnounce(`${newMember.name} added to ${activeWorkspace.name}.`);
       closeAddDialog();
     } catch (error) {
@@ -284,16 +285,7 @@ export default function MembersSettingsPage({
                 ariaLabel="Search members"
                 action={
                   canManage ? (
-                    <Button
-                      type="button"
-                      onClick={() => {
-                        setMemberName("");
-                        setMemberEmail("");
-                        setFormError(null);
-                        setAddOpen(true);
-                      }}
-                      data-testid="ms-members-add"
-                    >
+                    <Button type="button" onClick={openAddDialog} data-testid="ms-members-add">
                       <UserPlusIcon aria-hidden="true" />
                       Member
                     </Button>
@@ -307,54 +299,19 @@ export default function MembersSettingsPage({
         </div>
       </ContentPageLayout>
 
-      <Dialog open={addOpen && canManage} onOpenChange={(open) => (!open ? closeAddDialog() : undefined)}>
-        <DialogPortal>
-          <DialogBackdrop />
-          <DialogPopup aria-label="Add member" data-testid="ms-member-add-dialog">
-            <DialogHeader>
-              <DialogTitle>Add member</DialogTitle>
-            </DialogHeader>
-            <form className="flex flex-col gap-5" onSubmit={submitMember}>
-              <FieldRoot name="member-name" className="flex flex-col gap-1.5">
-                <FieldLabel>Name</FieldLabel>
-                <FieldControl
-                  aria-label="Name"
-                  autoFocus
-                  maxLength={80}
-                  required
-                  value={memberName}
-                  onValueChange={setMemberName}
-                  className="h-10 rounded-(--radius) border border-input bg-background px-3 text-foreground"
-                />
-              </FieldRoot>
-              <FieldRoot name="member-email" className="flex flex-col gap-1.5">
-                <FieldLabel>Email</FieldLabel>
-                <FieldControl
-                  aria-label="Email"
-                  type="email"
-                  required
-                  value={memberEmail}
-                  onValueChange={setMemberEmail}
-                  className="h-10 rounded-(--radius) border border-input bg-background px-3 text-foreground"
-                />
-              </FieldRoot>
-              {formError ? (
-                <p className="m-0 text-sm text-destructive" role="alert">
-                  {formError}
-                </p>
-              ) : null}
-              <DialogFooter>
-                <Button type="button" variant="secondary" onClick={closeAddDialog}>
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={!memberName.trim() || !memberEmail.trim()}>
-                  Add member
-                </Button>
-              </DialogFooter>
-            </form>
-          </DialogPopup>
-        </DialogPortal>
-      </Dialog>
+      <AddMemberDialog
+        open={addOpen && canManage}
+        name={memberName}
+        email={memberEmail}
+        role={memberRole}
+        error={formError}
+        onNameChange={setMemberName}
+        onEmailChange={setMemberEmail}
+        onRoleChange={setMemberRole}
+        onClose={closeAddDialog}
+        onOpen={openAddDialog}
+        onSubmit={submitMember}
+      />
 
       <AlertDialog
         open={memberToRemove !== null && canManage}
@@ -362,7 +319,7 @@ export default function MembersSettingsPage({
       >
         <AlertDialogPortal>
           <AlertDialogBackdrop />
-          <AlertDialogPopup data-testid="ms-member-remove-dialog">
+          <AlertDialogPopup data-testid="ms-member-remove-dialog" variant="destructive">
             <AlertDialogHeader>
               <AlertDialogTitle>Remove member?</AlertDialogTitle>
               <AlertDialogDescription>

@@ -309,7 +309,7 @@ export default function DevScenarioDrawer({ mission }: { mission: StudioMission 
       >
         <AlertDialogPortal container={document.body} className="relative z-[2147483647]">
           <AlertDialogBackdrop className="z-40" />
-          <AlertDialogPopup>
+          <AlertDialogPopup variant="destructive">
             <AlertDialogHeader>
               <AlertDialogTitle>Clear this browser&apos;s app data?</AlertDialogTitle>
               <AlertDialogDescription>

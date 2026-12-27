@@ -302,3 +302,13 @@ test("design panel removes bg-background and stays within 420 lines", () => {
   assert.doesNotMatch(panel, /min-h-0 bg-background/);
   assert.ok(panel.split("\n").length - 1 <= 420);
 });
+test("useTargetMoveActions reads latest ref in move/flush/resolve and invalidates stale async resolutions", () => {
+  const actions = source("features/design/use-target-move-actions.ts");
+  assert.match(actions, /const \{ movingTarget: target, mission, worldType, onPreviewMission \} = currentRef\.current/);
+  assert.match(
+    actions,
+    /translateMissionTargetXY\(baseMissionRef\.current, target, currentOffset\.x, currentOffset\.y\)/,
+  );
+  assert.match(actions, /onDragStart = \(\) => \(\s*resolveSeqRef\.current\+\+/);
+  assert.match(actions, /setMoveOffset = [\s\S]*?resolveSeqRef\.current\+\+/);
+});
