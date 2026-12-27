@@ -4,13 +4,16 @@ import { newDroneProfile } from "@/features/library/database/drone-store";
 import type { LibraryResourceEditor } from "./use-library-resource-editors";
 import { canManageDroneProfile } from "./use-drone-profile-access";
 
-type DroneEditorRoute = { mode: "create" } | { mode: "edit"; droneId: string };
+type DroneEditorRoute = { mode: "create" } | { mode: "edit" | "detail"; droneId: string };
 
 export function isDroneEditorForProfile(
   editor: LibraryResourceEditor<WorkspaceDroneProfile>,
   profile: WorkspaceDroneProfile,
+  mode: "edit" | "detail" = "edit",
 ) {
-  return editor?.mode === "edit" && editor.profile.id === profile.id && editor.profile.workspaceId === profile.workspaceId;
+  return (
+    editor?.mode === mode && editor.profile.id === profile.id && editor.profile.workspaceId === profile.workspaceId
+  );
 }
 
 export function useDroneProfileRoute({
@@ -55,10 +58,15 @@ export function useDroneProfileRoute({
       onNavigate();
       return;
     }
+    if (route.mode === "detail") {
+      if (!isDroneEditorForProfile(editor, profile, "detail")) {
+        setEditor({ mode: "detail", profile });
+      }
+      return;
+    }
     if (!canManageDroneProfile(profile, currentUserName)) {
-      setEditor(null);
+      setEditor({ mode: "detail", profile });
       onAnnounce("This drone is read-only because you do not own it.");
-      onNavigate();
       return;
     }
     if (!isDroneEditorForProfile(editor, profile)) {

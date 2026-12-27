@@ -398,6 +398,7 @@ export default function StudioLibrary({
     worldView !== undefined &&
     workspaceWorlds.some((world) => world.id === worldView.worldId) &&
     (worldView.mode === "detail" || worldView.mode === "edit");
+  const immersiveDroneWorkspace = !libraryEmptyStateEnabled && Boolean(droneEditor);
   return (
     <div
       className="h-full min-h-0 flex-[1_1_auto] flex flex-col overflow-hidden bg-background text-foreground"
@@ -408,7 +409,7 @@ export default function StudioLibrary({
         className="min-h-0 w-full flex-[1_1_auto] flex flex-col overflow-hidden"
         style={{ "--sidebar-width": "18rem" } as CSSProperties}
       >
-        {!immersiveWorldWorkspace ? (
+        {!immersiveWorldWorkspace && !immersiveDroneWorkspace ? (
           <LibraryTopbar
             runEnvironment={runEnvironment}
             canUseCloudSIM={canUseCloudSIM}
@@ -440,7 +441,7 @@ export default function StudioLibrary({
             />
           ) : (
             <LibrarySidebar
-              hidden={immersiveWorldWorkspace || (Boolean(droneEditor) && !libraryEmptyStateEnabled)}
+              hidden={immersiveWorldWorkspace || immersiveDroneWorkspace}
               section={section}
               hasStarredItems={!libraryEmptyStateEnabled && starredMissions.length > 0}
               isSharedAccountsDetail={sharedView !== null}
@@ -557,6 +558,7 @@ export default function StudioLibrary({
               onAnnounce={onAnnounce}
               onCreateDrone={() => onNavigate("drones", null, { mode: "create" })}
               onEditDrone={(drone) => onNavigate("drones", null, { mode: "edit", droneId: drone.id })}
+              onViewDrone={(drone) => onNavigate("drones", null, { mode: "detail", droneId: drone.id })}
               onDeleteDrone={(drone) => setDeleteDroneId({ id: drone.id, workspaceId: drone.workspaceId })}
               onImportAIModel={() => setImportModelOpen(true)}
               onDeleteAIModel={setDeleteModelId}

@@ -20,20 +20,17 @@ import { applyQuadArchetype, resolveQuadArchetypeShape, type QuadArchetypeId } f
 import { readDroneProfileImport } from "./drone-profile-import";
 import { DroneProfileEditorLayout, DroneReplaceDraftDialog } from "./drone-profile-editor-layout";
 import { geometryForBlankClass } from "./drone-profile-class-sizes";
+import type { WorkbenchTopBarAccount } from "@/ui/layout/workbench-chrome";
 
 type EditorTab = "geometry" | "payloads" | "calibration" | "appearance" | "flight-tuning" | "manual-pid";
-const EDITOR_TABS: readonly EditorTab[] = [
+const EDITOR_TABS = new Set<EditorTab>([
   "geometry",
   "payloads",
   "calibration",
   "appearance",
   "flight-tuning",
   "manual-pid",
-];
-
-function isEditorTab(value: string): value is EditorTab {
-  return EDITOR_TABS.includes(value as EditorTab);
-}
+]);
 
 function onboardingRecordId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
@@ -44,11 +41,13 @@ export default function DroneProfileEditorPage({
   profile,
   onCancel,
   onSave,
+  account,
 }: {
-  mode: "create" | "edit";
+  mode: "create" | "edit" | "detail";
   profile: WorkspaceDroneProfile | null;
   onCancel: () => void;
   onSave: (profile: WorkspaceDroneProfile) => void;
+  account?: WorkbenchTopBarAccount;
 }) {
   const [draft, setDraft] = useState<WorkspaceDroneProfile | null>(profile);
   const [geometry, setGeometry] = useState<DroneGeometry>(profile?.geometry ?? DEFAULT_DRONE_GEOMETRY);
@@ -57,6 +56,8 @@ export default function DroneProfileEditorPage({
     return Object.keys(validateDroneGeometry(initial)).length === 0 ? initial : DEFAULT_DRONE_GEOMETRY;
   });
   const [tab, setTab] = useState<EditorTab>("geometry");
+  const [inspectorOpen, setInspectorOpen] = useState(true);
+  const [inspectorWidth, setInspectorWidth] = useState(440);
   const [view, setView] = useState<"isometric" | "top" | "front">("isometric");
   const patchDraft = (patch: Partial<WorkspaceDroneProfile>) => {
     setHasCustomEdits(true);
@@ -83,9 +84,7 @@ export default function DroneProfileEditorPage({
     setDraft(profile);
     const nextGeometry = profile?.geometry ?? { ...DEFAULT_DRONE_GEOMETRY };
     setGeometry(nextGeometry);
-    if (Object.keys(validateDroneGeometry(nextGeometry)).length === 0) {
-      setLastValidGeometry(nextGeometry);
-    }
+    if (Object.keys(validateDroneGeometry(nextGeometry)).length === 0) setLastValidGeometry(nextGeometry);
     setFormError("");
     setIsSaving(false);
     setArchetypeId(
@@ -160,7 +159,6 @@ export default function DroneProfileEditorPage({
       sensors: (draft.onboarding?.sensors ?? []).map((current) => (current.id === sensor.id ? sensor : current)),
     });
   const applyStartingProfile = (nextArchetypeId: QuadArchetypeId) => {
-    if (!draft) return;
     const blank = newDroneProfile(draft.id, draft.workspaceId);
     const nextProfile =
       nextArchetypeId === "custom"
@@ -177,9 +175,7 @@ export default function DroneProfileEditorPage({
     const nextGeometry = nextProfile.geometry ?? { ...DEFAULT_DRONE_GEOMETRY };
     setDraft(nextProfile);
     setGeometry(nextGeometry);
-    if (Object.keys(validateDroneGeometry(nextGeometry)).length === 0) {
-      setLastValidGeometry(nextGeometry);
-    }
+    if (Object.keys(validateDroneGeometry(nextGeometry)).length === 0) setLastValidGeometry(nextGeometry);
     setArchetypeId(nextArchetypeId);
     setHasCustomEdits(false);
     setFormError("");
@@ -194,15 +190,10 @@ export default function DroneProfileEditorPage({
     applyStartingProfile(nextArchetypeId);
   };
   const handleProfileSourceChange = (source: DroneProfileSource) => {
-    if (source === "catalog") {
-      setProfileSource(source);
-      return;
-    }
+    if (source === "catalog") return setProfileSource(source);
     if (source === "custom" && archetypeId === "blank-legacy") {
       setProfileSource(source);
-      if (profileSource === "class" && !hasCustomEdits) {
-        applyStartingProfile("custom");
-      }
+      if (profileSource === "class" && !hasCustomEdits) applyStartingProfile("custom");
       return;
     }
     if (hasCustomEdits) {
@@ -211,11 +202,8 @@ export default function DroneProfileEditorPage({
       return;
     }
     setProfileSource(source);
-    if (source === "class") {
-      applyClassSize("large");
-      return;
-    }
-    applyStartingProfile("blank-legacy");
+    if (source === "class") applyClassSize("large");
+    else applyStartingProfile("blank-legacy");
   };
   function applyClassSize(sizeClass: DroneSizeClass) {
     const classConfiguration = geometryForBlankClass(sizeClass, geometry);
@@ -223,9 +211,7 @@ export default function DroneProfileEditorPage({
     setClassSize(sizeClass);
     setArchetypeId("blank-legacy");
     setGeometry(nextGeometry);
-    if (Object.keys(validateDroneGeometry(nextGeometry)).length === 0) {
-      setLastValidGeometry(nextGeometry);
-    }
+    if (Object.keys(validateDroneGeometry(nextGeometry)).length === 0) setLastValidGeometry(nextGeometry);
     setDraft((current) =>
       current
         ? {
@@ -268,7 +254,7 @@ export default function DroneProfileEditorPage({
     setResetKey((key) => key + 1);
   };
   const submit = async () => {
-    if (isSaving) return;
+    if (mode === "detail" || isSaving) return;
     if (
       draft.appearanceMode === "imported-glb" &&
       !draft.appearanceGlbThumbnailDataUrl &&
@@ -322,19 +308,31 @@ export default function DroneProfileEditorPage({
     });
   };
 
-  const pageTitle = mode === "create" ? "Add drone" : `Edit ${profile?.name ?? draft.name}`;
+  const pageTitle =
+    mode === "create"
+      ? "Add drone"
+      : mode === "detail"
+        ? (profile?.name ?? draft.name)
+        : `Edit ${profile?.name ?? draft.name}`;
 
   return (
     <Tabs
       value={tab}
       onValueChange={(value) => {
         const nextTab = String(value);
-        if (isEditorTab(nextTab)) setTab(nextTab);
+        if (EDITOR_TABS.has(nextTab as EditorTab)) setTab(nextTab as EditorTab);
       }}
-      className="w-full max-w-none gap-0"
+      className="flex h-full min-h-0 w-full max-w-none flex-1 flex-col gap-0 overflow-hidden"
     >
       <DroneProfileEditorLayout
         pageTitle={pageTitle}
+        tab={tab}
+        onTabChange={setTab}
+        account={account}
+        inspectorOpen={inspectorOpen}
+        onToggleInspector={() => setInspectorOpen((open) => !open)}
+        inspectorWidth={inspectorWidth}
+        onInspectorWidthChange={setInspectorWidth}
         formError={formError}
         onCancel={onCancel}
         onSave={() => void submit()}

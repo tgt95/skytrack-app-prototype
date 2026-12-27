@@ -1,12 +1,23 @@
 import { ArrowCounterClockwiseIcon, InfoIcon } from "@phosphor-icons/react";
 import { Alert, AlertDescription } from "skytrack-ui/alert";
-import { Card, CardContent } from "skytrack-ui/card";
 import { Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator } from "skytrack-ui/toolbar";
+import { Toggle } from "skytrack-ui/toggle";
+import { ToggleGroup } from "skytrack-ui/toggle-group";
 import type { DroneGeometry } from "@/domain/drone-geometry";
 import type { DroneSensorProfile } from "@/domain/drone-onboarding";
 import { DronePreview } from "@/features/library/drone-profile/preview/drone-preview";
 import { DroneGlbPreview } from "@/features/library/drone-profile/preview/drone-glb-preview";
 import type { DroneAppearanceMode } from "@/features/library/database/drone-store";
+
+const stageToggleClassName = [
+  "group relative inline-flex items-center gap-2 h-auto py-2.5 px-3.5 rounded-none bg-transparent text-muted-foreground text-sm font-semibold whitespace-nowrap",
+  "hover:bg-transparent hover:text-foreground disabled:opacity-[0.55] aria-disabled:opacity-[0.55] aria-disabled:cursor-not-allowed",
+  "data-[active]:bg-transparent data-[active]:text-primary data-[active]:hover:text-primary aria-pressed:bg-transparent aria-pressed:text-primary",
+  '[&[data-pressed="true"]::after]:[content:""] [&[data-pressed="true"]::after]:absolute [&[data-pressed="true"]::after]:left-2.5 [&[data-pressed="true"]::after]:right-2.5 [&[data-pressed="true"]::after]:-bottom-0.25 [&[data-pressed="true"]::after]:h-0.5 [&[data-pressed="true"]::after]:rounded-(--radius) [&[data-pressed="true"]::after]:bg-(--primary)',
+  '[&[aria-pressed="true"]::after]:[content:""] [&[aria-pressed="true"]::after]:absolute [&[aria-pressed="true"]::after]:left-2.5 [&[aria-pressed="true"]::after]:right-2.5 [&[aria-pressed="true"]::after]:-bottom-0.25 [&[aria-pressed="true"]::after]:h-0.5 [&[aria-pressed="true"]::after]:rounded-(--radius) [&[aria-pressed="true"]::after]:bg-(--primary)',
+  '[&[data-active]::after]:[content:""] [&[data-active]::after]:absolute [&[data-active]::after]:left-2.5 [&[data-active]::after]:right-2.5 [&[data-active]::after]:-bottom-0.25 [&[data-active]::after]:h-0.5 [&[data-active]::after]:rounded-(--radius) [&[data-active]::after]:bg-(--primary)',
+  "[@media_(max-width:_61.25rem)]:py-2 [@media_(max-width:_61.25rem)]:px-2.5 [@media_(max-width:_61.25rem)]:text-sm",
+].join(" ");
 
 function StatTile({ label, value }: { label: string; value: string }) {
   return (
@@ -31,6 +42,8 @@ export function DronePreviewPanel({
   appearanceMode,
   glbSourceBytes,
   glbRotationDegrees,
+  tab = "geometry",
+  onTabChange,
 }: {
   geometry: DroneGeometry;
   sensors: readonly DroneSensorProfile[];
@@ -45,91 +58,129 @@ export function DronePreviewPanel({
   appearanceMode: DroneAppearanceMode;
   glbSourceBytes: Uint8Array | null;
   glbRotationDegrees: number;
+  tab?: string;
+  onTabChange?: (nextTab: "geometry" | "payloads" | "appearance") => void;
 }) {
   const showGlbPreview = appearanceMode === "imported-glb" && Boolean(glbSourceBytes);
   return (
-    <aside
-      className="order-first min-w-0 min-h-0 h-full xl:order-0 xl:col-start-2 xl:row-start-1 xl:sticky xl:top-30 xl:h-[calc(100vh-10.625rem)] xl:self-start"
+    <section
+      className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-canvas"
       aria-label="Live drone preview"
     >
-      <Card
-        as="section"
-        className="h-full min-h-0 overflow-hidden p-0 border-border border-r-0! border-t-0! border-b-0! border-l"
+      <div
+        className="ms-stage-minibar flex-[0_0_auto] flex items-stretch bg-card border-b border-b-border py-0 pl-0 pr-4"
+        data-testid="ms-stage-minibar"
       >
-        <CardContent className="flex h-full min-h-0 flex-col gap-4 p-0">
-          <div className="relative aspect-4/3 min-h-72 flex-1 overflow-hidden xl:aspect-auto xl:min-h-0 xl:max-h-160 p-6">
-            {showGlbPreview && glbSourceBytes ? (
-              <DroneGlbPreview
-                sourceBytes={glbSourceBytes}
-                rotationDegrees={glbRotationDegrees}
-                viewMode={view}
-                resetKey={resetKey}
-              />
-            ) : (
-              <DronePreview profile={geometry} sensors={sensors} viewMode={view} resetKey={resetKey} />
-            )}
-            {!geometryValid && (
-              <div
-                className="absolute bottom-14 right-4 rounded-(--radius) border border-warning bg-background/90 px-2 py-1 text-sm text-warning"
-                role="status"
-              >
-                Preview shows last valid geometry
-              </div>
-            )}
-            <Toolbar aria-label="Drone preview controls" className="absolute top-4 right-4">
-              <ToolbarGroup aria-label="Preview view">
-                {(["isometric", "top", "front"] as const).map((preset) => (
-                  <ToolbarButton
-                    key={preset}
-                    type="button"
-                    onClick={() => {
-                      setView(preset);
-                      setResetKey((key) => key + 1);
-                    }}
-                  >
-                    {preset === "isometric" ? "Isometric" : preset === "top" ? "Top" : "Front"}
-                  </ToolbarButton>
-                ))}
-              </ToolbarGroup>
-              <ToolbarSeparator />
-              <ToolbarGroup>
+        <ToggleGroup
+          className="flex items-stretch gap-0 p-0 [border:0] rounded-none bg-transparent"
+          value={[tab]}
+          onValueChange={(next: string[]) => {
+            const value = next[0];
+            if (value === "geometry" || value === "payloads" || value === "appearance") onTabChange?.(value);
+          }}
+          aria-label="Drone profile sections"
+        >
+          <Toggle
+            className={stageToggleClassName}
+            value="geometry"
+            aria-label="Geometry"
+            data-active={tab === "geometry" ? "" : undefined}
+          >
+            Geometry
+          </Toggle>
+          <Toggle
+            className={stageToggleClassName}
+            value="payloads"
+            aria-label="Payloads and sensors"
+            data-active={tab === "payloads" ? "" : undefined}
+          >
+            Payloads &amp; sensors
+          </Toggle>
+          <Toggle
+            className={stageToggleClassName}
+            value="appearance"
+            aria-label="Appearance"
+            data-active={tab === "appearance" ? "" : undefined}
+          >
+            Appearance
+          </Toggle>
+        </ToggleGroup>
+      </div>
+      <div className="relative flex-1 min-h-0 overflow-hidden">
+        <div className="relative h-full min-h-0 overflow-hidden p-6">
+          {showGlbPreview && glbSourceBytes ? (
+            <DroneGlbPreview
+              sourceBytes={glbSourceBytes}
+              rotationDegrees={glbRotationDegrees}
+              viewMode={view}
+              resetKey={resetKey}
+            />
+          ) : (
+            <DronePreview profile={geometry} sensors={sensors} viewMode={view} resetKey={resetKey} />
+          )}
+          {!geometryValid && (
+            <div
+              className="absolute bottom-14 right-4 rounded-(--radius) border border-warning bg-background/90 px-2 py-1 text-sm text-warning"
+              role="status"
+            >
+              Preview shows last valid geometry
+            </div>
+          )}
+          <Toolbar aria-label="Drone preview controls" className="absolute top-4 right-4">
+            <ToolbarGroup aria-label="Preview view">
+              {(["isometric", "top", "front"] as const).map((preset) => (
                 <ToolbarButton
+                  key={preset}
                   type="button"
-                  size="icon"
-                  aria-label="Reset view"
-                  title="Reset view"
                   onClick={() => {
-                    setView("isometric");
+                    setView(preset);
                     setResetKey((key) => key + 1);
                   }}
                 >
-                  <ArrowCounterClockwiseIcon aria-hidden="true" />
+                  {preset === "isometric" ? "Isometric" : preset === "top" ? "Top" : "Front"}
                 </ToolbarButton>
-              </ToolbarGroup>
-            </Toolbar>
+              ))}
+            </ToolbarGroup>
+            <ToolbarSeparator />
+            <ToolbarGroup>
+              <ToolbarButton
+                type="button"
+                size="icon"
+                aria-label="Reset view"
+                title="Reset view"
+                onClick={() => {
+                  setView("isometric");
+                  setResetKey((key) => key + 1);
+                }}
+              >
+                <ArrowCounterClockwiseIcon aria-hidden="true" />
+              </ToolbarButton>
+            </ToolbarGroup>
+          </Toolbar>
+        </div>
+      </div>
+      <div className="shrink-0 border-t border-border bg-card">
+        {!showGlbPreview && (
+          <Alert variant="default" role="note" className="mx-6 mt-4 w-auto">
+            <InfoIcon className="size-5 shrink-0" aria-hidden="true" />
+            <AlertDescription>
+              This is a generic 3D mock-up for conceptual visualization. Shapes are illustrative and do not represent an
+              actual drone.
+            </AlertDescription>
+          </Alert>
+        )}
+        <div className="flex flex-col gap-4 px-6 py-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <StatTile label="Total mass" value={`${massKg.toFixed(2)} kg`} />
+            <StatTile label="Payload mass" value={`${payloadMassKg.toFixed(2)} kg`} />
+            <StatTile label="Thrust / weight" value={`${thrustRatio.toFixed(2)}×`} />
+            <StatTile
+              label="Thrust reserve"
+              value={`${Math.max(0, Math.min(100, (1 - 1 / thrustRatio) * 100)).toFixed(0)}%`}
+            />
           </div>
-          {!showGlbPreview && (
-            <Alert variant="default" role="note" className="mx-6 w-auto">
-              <InfoIcon className="size-5 shrink-0" aria-hidden="true" />
-              <AlertDescription>
-                This is a generic 3D mock-up for conceptual visualization. Shapes are illustrative and do not represent
-                an actual drone.
-              </AlertDescription>
-            </Alert>
-          )}
-          <div className="flex flex-col gap-4 px-6 pb-4">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <StatTile label="Total mass" value={`${massKg.toFixed(2)} kg`} />
-              <StatTile label="Payload mass" value={`${payloadMassKg.toFixed(2)} kg`} />
-              <StatTile label="Thrust / weight" value={`${thrustRatio.toFixed(2)}×`} />
-              <StatTile
-                label="Thrust reserve"
-                value={`${Math.max(0, Math.min(100, (1 - 1 / thrustRatio) * 100)).toFixed(0)}%`}
-              />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    </aside>
+        </div>
+      </div>
+    </section>
   );
 }

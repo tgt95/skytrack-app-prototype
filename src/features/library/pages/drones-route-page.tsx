@@ -1,5 +1,6 @@
 import type { WorkspaceDroneProfile } from "@/features/library/database/drone-store";
 import type { LibraryResourceEditor } from "@/features/library/workspace/use-library-resource-editors";
+import type { WorkbenchTopBarAccount } from "@/ui/layout/workbench-chrome";
 import { DronesPage } from "./drones-page";
 import DroneProfileEditorPage from "@/features/library/drone-profile/drone-profile-editor-page";
 
@@ -8,8 +9,10 @@ export function DronesRoutePage({
   currentUserName,
   drones,
   editor,
+  account,
   onCreate,
   onEdit,
+  onView,
   onDelete,
   onCancel,
   onSave,
@@ -18,14 +21,24 @@ export function DronesRoutePage({
   currentUserName: string;
   drones: WorkspaceDroneProfile[];
   editor: LibraryResourceEditor<WorkspaceDroneProfile>;
+  account?: WorkbenchTopBarAccount;
   onCreate: () => void;
   onEdit: (drone: WorkspaceDroneProfile) => void;
+  onView: (drone: WorkspaceDroneProfile) => void;
   onDelete: (drone: WorkspaceDroneProfile) => void;
   onCancel: () => void;
   onSave: (profile: WorkspaceDroneProfile) => void;
 }) {
   if (editor) {
-    return <DroneProfileEditorPage mode={editor.mode} profile={editor.profile} onCancel={onCancel} onSave={onSave} />;
+    return (
+      <DroneProfileEditorPage
+        mode={editor.mode}
+        profile={editor.profile}
+        account={account}
+        onCancel={onCancel}
+        onSave={onSave}
+      />
+    );
   }
 
   return (
@@ -35,6 +48,7 @@ export function DronesRoutePage({
       drones={drones}
       onCreate={onCreate}
       onEdit={onEdit}
+      onView={onView}
       onDelete={onDelete}
     />
   );

@@ -112,6 +112,20 @@ test("failed resource saves keep the editor open with the attempted draft", () =
   assert.equal(calls.closeWorld, 0);
 });
 
+test("read-only Drone detail save does not persist or close the editor", () => {
+  const { actions, calls } = setup({
+    droneEditor: {
+      mode: "detail",
+      profile: { id: "drone-1", workspaceId: "workspace-a", name: "Shared drone" },
+    },
+  });
+
+  actions.saveDroneProfile({ id: "drone-1", name: "Changed shared drone" });
+
+  assert.deepEqual(calls.persistDrone, []);
+  assert.equal(calls.closeDrone, 0);
+});
+
 test("blocked Drone and World deletes make no persistence or close calls", () => {
   const reference = { project: "Project A", mission: "Mission A" };
   const { actions, calls } = setup({

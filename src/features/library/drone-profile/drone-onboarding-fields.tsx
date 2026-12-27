@@ -1,8 +1,7 @@
-import { TrashIcon, PlusIcon } from "@phosphor-icons/react";
+import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "skytrack-ui/card";
 import { CheckboxRoot } from "skytrack-ui/checkbox";
-import { FieldControl, FieldLabel, FieldRoot } from "skytrack-ui/field";
+import { FieldLabel, FieldRoot } from "skytrack-ui/field";
 import { LabeledNumberField } from "@/ui/components/labeled-field";
 import {
   DRONE_CAMERA_SLOTS,
@@ -10,9 +9,13 @@ import {
   type DroneOnboardingData,
   type DroneSensorProfile,
 } from "@/domain/drone-onboarding";
+import { DroneDataEntry, DroneDataGrid, DroneInspectorSection } from "./drone-inspector-section";
 import { SelectField, TextField } from "./drone-profile-fields";
 import { DEFAULT_GLB_ROTATION_DEGREES, DroneAppearanceFields } from "./drone-appearance-fields";
 import type { DroneAppearanceMode } from "@/features/library/database/drone-store";
+
+const formatValue = (value: number | null, unit: string) =>
+  value === null ? "Not set" : `${new Intl.NumberFormat("en-US", { maximumFractionDigits: 4 }).format(value)} ${unit}`;
 
 function DataNumberField({
   id,
@@ -32,29 +35,32 @@ function DataNumberField({
   return <LabeledNumberField id={id} label={label} value={value} onValueChange={onChange} unit={unit} step={step} />;
 }
 
-function ReadonlyDataField({ label, value }: { label: string; value: string }) {
-  return (
-    <FieldRoot orientation="vertical" className="ms-field flex flex-col gap-1">
-      <FieldLabel>{label}</FieldLabel>
-      <FieldControl readOnly value={value} />
-    </FieldRoot>
-  );
-}
-
 function SensorRow({
   sensor,
   index,
   onChange,
   onRemove,
+  readOnly,
 }: {
   sensor: DroneSensorProfile;
   index: number;
   onChange: (sensor: DroneSensorProfile) => void;
   onRemove: () => void;
+  readOnly: boolean;
 }) {
   const patch = (values: Partial<DroneSensorProfile>) => onChange({ ...sensor, ...values });
+  const fields = [
+    ["positionX", "Position X", "m"],
+    ["positionY", "Position Y", "m"],
+    ["positionZ", "Position Z", "m"],
+    ["yawDeg", "Yaw", "°"],
+    ["pitchDeg", "Pitch", "°"],
+    ["fovDeg", "FOV", "°"],
+    ["nearM", "Near", "m"],
+    ["farM", "Far", "m"],
+  ] as const;
   return (
-    <section className="grid gap-4 p-4 bg-card-nested rounded-(--radius)">
+    <section className="grid gap-4 rounded-(--radius) bg-card-nested p-4">
       <div className="flex items-center justify-between gap-3">
         <div className="text-base font-medium text-foreground">{sensor.sensorType}</div>
         <Button
@@ -62,65 +68,72 @@ function SensorRow({
           variant="outline"
           size="icon-sm"
           aria-label={`Remove sensor ${index + 1}`}
+          disabled={readOnly}
           onClick={onRemove}
         >
           <TrashIcon />
         </Button>
       </div>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-2 gap-4">
         <SelectField
           label="Sensor type"
           value={sensor.sensorType}
           options={DRONE_SENSOR_TYPES}
+          disabled={readOnly}
           onChange={(sensorType) => patch({ sensorType })}
         />
         <SelectField
           label="Camera slot"
           value={sensor.cameraSlot}
           options={DRONE_CAMERA_SLOTS}
+          disabled={readOnly}
           onChange={(cameraSlot) => patch({ cameraSlot })}
-        />
-        <DataNumberField
-          id={`sensor-${sensor.id}-frequency`}
-          label="Frequency"
-          value={sensor.frequencyHz}
-          unit="Hz"
-          step={1}
-          onChange={(frequencyHz) => frequencyHz !== null && patch({ frequencyHz })}
         />
         <FieldRoot className="flex flex-row items-center gap-2">
           <FieldLabel className="flex items-center gap-2 font-normal">
             <CheckboxRoot
               checked={sensor.enabled}
+              disabled={readOnly}
               onCheckedChange={(checked) => patch({ enabled: checked === true })}
             />
             Sensor on
           </FieldLabel>
         </FieldRoot>
-      </div>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        {(
-          [
-            ["positionX", "Position X", "m"],
-            ["positionY", "Position Y", "m"],
-            ["positionZ", "Position Z", "m"],
-            ["yawDeg", "Yaw", "°"],
-            ["pitchDeg", "Pitch", "°"],
-            ["fovDeg", "FOV", "°"],
-            ["nearM", "Near", "m"],
-            ["farM", "Far", "m"],
-          ] as const
-        ).map(([key, label, unit]) => (
+        {readOnly ? (
+          <DroneDataGrid>
+            <DroneDataEntry label="Frequency" value={formatValue(sensor.frequencyHz, "Hz")} numeric />
+          </DroneDataGrid>
+        ) : (
           <DataNumberField
-            key={key}
-            id={`sensor-${sensor.id}-${key}`}
-            label={label}
-            value={sensor[key]}
-            unit={unit}
-            onChange={(value) => value !== null && patch({ [key]: value })}
+            id={`sensor-${sensor.id}-frequency`}
+            label="Frequency"
+            value={sensor.frequencyHz}
+            unit="Hz"
+            step={1}
+            onChange={(frequencyHz) => frequencyHz !== null && patch({ frequencyHz })}
           />
-        ))}
+        )}
       </div>
+      {readOnly ? (
+        <DroneDataGrid>
+          {fields.map(([key, label, unit]) => (
+            <DroneDataEntry key={key} label={label} value={formatValue(sensor[key], unit)} numeric />
+          ))}
+        </DroneDataGrid>
+      ) : (
+        <div className="grid grid-cols-2 gap-4">
+          {fields.map(([key, label, unit]) => (
+            <DataNumberField
+              key={key}
+              id={`sensor-${sensor.id}-${key}`}
+              label={label}
+              value={sensor[key]}
+              unit={unit}
+              onChange={(value) => value !== null && patch({ [key]: value })}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 }
@@ -142,6 +155,7 @@ export function DroneOnboardingFields({
   onAppearanceGlbImport,
   onAppearanceGlbRotationChange,
   onAppearanceGlbThumbnailChange,
+  readOnly = false,
 }: {
   section: "sensors" | "calibration" | "appearance";
   data: DroneOnboardingData;
@@ -164,101 +178,93 @@ export function DroneOnboardingFields({
   ) => void;
   onAppearanceGlbRotationChange?: (rotationDegrees: number) => void;
   onAppearanceGlbThumbnailChange?: (thumbnailDataUrl: string, rotationDegrees: number) => void;
+  readOnly?: boolean;
 }) {
   const patchCalibration = (patch: Partial<DroneOnboardingData["calibration"]>) =>
     onPatch({ calibration: { ...data.calibration, ...patch } });
   return (
-    <div className="flex flex-col gap-4">
-      {section === "sensors" && (
+    <div className="flex flex-col gap-0">
+      {section === "sensors" ? (
         <>
-          <Card as="section">
-            <CardHeader>
-              <CardTitle>Sensors</CardTitle>
-              <CardDescription className="m-0">
-                Sensor positions and orientation are measured from the unloaded body centre.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4">
-              {data.sensors.map((sensor, index) => (
-                <SensorRow
-                  key={sensor.id}
-                  sensor={sensor}
-                  index={index}
-                  onChange={onPatchSensor}
-                  onRemove={() => onRemoveSensor(sensor.id)}
+          <DroneInspectorSection
+            title="Sensors"
+            description="Sensor positions and orientation are measured from the unloaded body centre."
+          >
+            {data.sensors.length ? (
+              <div className="grid gap-4">
+                {data.sensors.map((sensor, index) => (
+                  <SensorRow
+                    key={sensor.id}
+                    sensor={sensor}
+                    index={index}
+                    readOnly={readOnly}
+                    onChange={onPatchSensor}
+                    onRemove={() => onRemoveSensor(sensor.id)}
+                  />
+                ))}
+              </div>
+            ) : readOnly ? (
+              <p className="m-0 text-sm text-muted-foreground">No sensors configured.</p>
+            ) : null}
+            <Button type="button" variant="outline" disabled={readOnly} onClick={onAddSensor}>
+              <PlusIcon aria-hidden="true" /> Add sensor
+            </Button>
+          </DroneInspectorSection>
+          <DroneInspectorSection title="Sensor noise">
+            {readOnly ? (
+              <DroneDataGrid>
+                <DroneDataEntry
+                  label="IMU noise / bias drift"
+                  value={data.sensorNoise.imuNoiseBiasDrift || "Not set"}
                 />
-              ))}
-              <Button type="button" variant="outline" onClick={onAddSensor}>
-                <PlusIcon aria-hidden="true" /> Add sensor
-              </Button>
-            </CardContent>
-          </Card>
-          <Card as="section">
-            <CardHeader>
-              <CardTitle>Sensor noise</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4">
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <DroneDataEntry label="GPS error margin" value={data.sensorNoise.gpsErrorMargin || "Not set"} />
+                <DroneDataEntry label="System latency" value={data.sensorNoise.systemLatency || "Not set"} />
+              </DroneDataGrid>
+            ) : (
+              <div className="grid grid-cols-2 gap-4">
                 <TextField
                   label="IMU noise / bias drift"
                   value={data.sensorNoise.imuNoiseBiasDrift}
-                  onChange={(imuNoiseBiasDrift) =>
-                    onPatch({
-                      sensorNoise: { ...data.sensorNoise, imuNoiseBiasDrift },
-                    })
-                  }
+                  onChange={(imuNoiseBiasDrift) => onPatch({ sensorNoise: { ...data.sensorNoise, imuNoiseBiasDrift } })}
                   placeholder="Not set"
                 />
                 <TextField
                   label="GPS error margin"
                   value={data.sensorNoise.gpsErrorMargin}
-                  onChange={(gpsErrorMargin) =>
-                    onPatch({
-                      sensorNoise: { ...data.sensorNoise, gpsErrorMargin },
-                    })
-                  }
+                  onChange={(gpsErrorMargin) => onPatch({ sensorNoise: { ...data.sensorNoise, gpsErrorMargin } })}
                   placeholder="Not set"
                 />
                 <TextField
                   label="System latency"
                   value={data.sensorNoise.systemLatency}
-                  onChange={(systemLatency) =>
-                    onPatch({
-                      sensorNoise: { ...data.sensorNoise, systemLatency },
-                    })
-                  }
+                  onChange={(systemLatency) => onPatch({ sensorNoise: { ...data.sensorNoise, systemLatency } })}
                   placeholder="Not set"
                 />
               </div>
-            </CardContent>
-          </Card>
+            )}
+          </DroneInspectorSection>
         </>
-      )}
-      {section === "calibration" && (
-        <Card as="section">
-          <CardHeader>
-            <CardTitle>Calibration</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <SelectField
-              label="Calibration source"
-              value={data.calibration.source}
-              options={["derived", "measured"] as const}
-              formatOption={(value) => (value === "derived" ? "Derived from geometry" : "Measured")}
-              onChange={(source) => patchCalibration({ source })}
-            />
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <ReadonlyDataField label="Takeoff mass with battery and payload" value={`${totalMassKg.toFixed(2)} kg`} />
-              {data.calibration.source === "measured" && (
-                <TextField
-                  label="Measured on"
-                  value={data.calibration.measuredOn}
-                  onChange={(measuredOn) => patchCalibration({ measuredOn })}
-                  type="date"
-                />
-              )}
-            </div>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      ) : null}
+      {section === "calibration" ? (
+        <DroneInspectorSection title="Calibration">
+          <SelectField
+            label="Calibration source"
+            value={data.calibration.source}
+            options={["derived", "measured"] as const}
+            disabled={readOnly}
+            formatOption={(value) => (value === "derived" ? "Derived from geometry" : "Measured")}
+            onChange={(source) => patchCalibration({ source })}
+          />
+          {readOnly ? (
+            <DroneDataGrid>
+              <DroneDataEntry
+                label="Takeoff mass with battery and payload"
+                value={`${totalMassKg.toFixed(2)} kg`}
+                numeric
+              />
+              {data.calibration.source === "measured" ? (
+                <DroneDataEntry label="Measured on" value={data.calibration.measuredOn || "Not set"} />
+              ) : null}
               {(
                 [
                   ["centerOfMassX", "CoG X", "m"],
@@ -268,48 +274,70 @@ export function DroneOnboardingFields({
                   ["iyy", "Iyy", "kg·m²"],
                   ["izz", "Izz", "kg·m²"],
                 ] as const
-              ).map(([key, label, unit]) =>
-                data.calibration.source === "measured" ? (
-                  <DataNumberField
-                    key={key}
-                    id={`calibration-${key}`}
-                    label={label}
-                    value={data.calibration[key]}
-                    unit={unit}
-                    onChange={(value) => patchCalibration({ [key]: value })}
-                  />
-                ) : (
-                  <ReadonlyDataField key={key} label={label} value="—" />
-                ),
-              )}
+              ).map(([key, label, unit]) => (
+                <DroneDataEntry
+                  key={key}
+                  label={label}
+                  value={data.calibration.source === "measured" ? formatValue(data.calibration[key], unit) : "—"}
+                  numeric
+                />
+              ))}
+            </DroneDataGrid>
+          ) : (
+            <div className="grid grid-cols-2 gap-4">
+              <div className="text-sm text-muted-foreground">Takeoff mass with battery and payload</div>
+              <div>{totalMassKg.toFixed(2)} kg</div>
+              {data.calibration.source === "measured" ? (
+                <TextField
+                  label="Measured on"
+                  value={data.calibration.measuredOn}
+                  type="date"
+                  onChange={(measuredOn) => patchCalibration({ measuredOn })}
+                />
+              ) : null}
+              {(
+                [
+                  ["centerOfMassX", "CoG X", "m"],
+                  ["centerOfMassY", "CoG Y", "m"],
+                  ["centerOfMassZ", "CoG Z", "m"],
+                  ["ixx", "Ixx", "kg·m²"],
+                  ["iyy", "Iyy", "kg·m²"],
+                  ["izz", "Izz", "kg·m²"],
+                ] as const
+              ).map(([key, label, unit]) => (
+                <DataNumberField
+                  key={key}
+                  id={`calibration-${key}`}
+                  label={label}
+                  value={data.calibration[key]}
+                  unit={unit}
+                  onChange={(value) => patchCalibration({ [key]: value })}
+                />
+              ))}
             </div>
-          </CardContent>
-        </Card>
-      )}
-      {section === "appearance" && (
-        <Card as="section">
-          <CardHeader>
-            <CardTitle>Appearance</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <DroneAppearanceFields
-              mode={appearanceMode}
-              thumbnailDataUrl={appearanceGlbThumbnailDataUrl}
-              fileName={appearanceGlbFileName}
-              glbSourceBytes={appearanceGlbSourceBytes}
-              rotationDegrees={appearanceGlbRotationDegrees}
-              onModeChange={(mode) => onAppearanceModeChange?.(mode)}
-              onImport={(thumbnailDataUrl, fileName, sourceBytes, rotationDegrees) =>
-                onAppearanceGlbImport?.(thumbnailDataUrl, fileName, sourceBytes, rotationDegrees)
-              }
-              onRotationChange={(rotationDegrees) => onAppearanceGlbRotationChange?.(rotationDegrees)}
-              onThumbnailChange={(thumbnailDataUrl, rotationDegrees) =>
-                onAppearanceGlbThumbnailChange?.(thumbnailDataUrl, rotationDegrees)
-              }
-            />
-          </CardContent>
-        </Card>
-      )}
+          )}
+        </DroneInspectorSection>
+      ) : null}
+      {section === "appearance" ? (
+        <DroneInspectorSection title="Appearance">
+          <DroneAppearanceFields
+            mode={appearanceMode}
+            thumbnailDataUrl={appearanceGlbThumbnailDataUrl}
+            fileName={appearanceGlbFileName}
+            glbSourceBytes={appearanceGlbSourceBytes}
+            rotationDegrees={appearanceGlbRotationDegrees}
+            readOnly={readOnly}
+            onModeChange={(mode) => onAppearanceModeChange?.(mode)}
+            onImport={(thumbnailDataUrl, fileName, sourceBytes, rotationDegrees) =>
+              onAppearanceGlbImport?.(thumbnailDataUrl, fileName, sourceBytes, rotationDegrees)
+            }
+            onRotationChange={(rotationDegrees) => onAppearanceGlbRotationChange?.(rotationDegrees)}
+            onThumbnailChange={(thumbnailDataUrl, rotationDegrees) =>
+              onAppearanceGlbThumbnailChange?.(thumbnailDataUrl, rotationDegrees)
+            }
+          />
+        </DroneInspectorSection>
+      ) : null}
     </div>
   );
 }

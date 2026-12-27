@@ -6,9 +6,10 @@ import type {
 } from "@/features/library/database/workspace-resources-store";
 
 export type LibraryResourceEditor<T> = {
-  mode: "create" | "edit";
+  mode: "create" | "edit" | "detail";
   profile: T;
 } | null;
+type EditableResourceEditor<T> = { mode: "create" | "edit"; profile: T } | null;
 
 export type WorkspaceDroneKey = Pick<WorkspaceDroneProfile, "id" | "workspaceId">;
 
@@ -24,7 +25,7 @@ type AIModelPackageInput = {
 export function useLibraryResourceEditors() {
   const [droneEditor, setDroneEditor] = useState<LibraryResourceEditor<WorkspaceDroneProfile>>(null);
   const [deleteDroneId, setDeleteDroneId] = useState<WorkspaceDroneKey | null>(null);
-  const [worldEditor, setWorldEditor] = useState<LibraryResourceEditor<WorkspaceWorldRecord>>(null);
+  const [worldEditor, setWorldEditor] = useState<EditableResourceEditor<WorkspaceWorldRecord>>(null);
   const [deleteWorldId, setDeleteWorldId] = useState<string | null>(null);
   const [importModelOpen, setImportModelOpen] = useState(false);
   const [deleteModelId, setDeleteModelId] = useState<string | null>(null);
@@ -68,7 +69,7 @@ export function createLibraryResourceEditorActions({
   onAIModelImported,
 }: {
   droneEditor: LibraryResourceEditor<WorkspaceDroneProfile>;
-  worldEditor: LibraryResourceEditor<WorkspaceWorldRecord>;
+  worldEditor: EditableResourceEditor<WorkspaceWorldRecord>;
   deleteDroneId: WorkspaceDroneKey | null;
   deleteWorldId: string | null;
   deleteModelId: string | null;
@@ -89,7 +90,7 @@ export function createLibraryResourceEditorActions({
   onAIModelImported: () => void;
 }) {
   const saveDroneProfile = (profile: WorkspaceDroneProfile) => {
-    if (!droneEditor) return;
+    if (!droneEditor || droneEditor.mode === "detail") return;
     if (persistDroneProfile(profile, droneEditor.mode, droneEditor.profile.name)) closeDroneEditor();
   };
 

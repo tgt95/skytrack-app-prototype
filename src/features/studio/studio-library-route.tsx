@@ -1,23 +1,19 @@
 import StudioLibrary from "@/features/library/library";
 import type { LibraryEntry, LibrarySection } from "@/features/library/library-types";
-import type { SettingsPage, WorldRouteView } from "@/features/library/router";
+import type { DroneProfileEditorRoute, SettingsPage, WorldRouteView } from "@/features/library/router";
 
 export interface StudioLibraryRouteProps {
   announce: string;
   section: LibrarySection;
   workspaceSlug?: string;
   projectId: string | null;
-  droneEditorRoute: { mode: "create" } | { mode: "edit"; droneId: string } | null;
+  droneEditorRoute: DroneProfileEditorRoute | null;
   templateId: string | null;
   sharedMissionId: string | null;
   sharedProjectId: string | null;
   worldView: WorldRouteView | null;
   settingsPage: SettingsPage | null;
-  onNavigate: (
-    section: LibrarySection,
-    projectId: string | null,
-    droneEditor?: { mode: "create" } | { mode: "edit"; droneId: string },
-  ) => void;
+  onNavigate: (section: LibrarySection, projectId: string | null, droneEditor?: DroneProfileEditorRoute) => void;
   onOpenTemplate: (templateId: string | null) => void;
   onOpenSharedAccounts: (missionId: string | null) => void;
   onOpenSharedProject: (projectId: string | null) => void;

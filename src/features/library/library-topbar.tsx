@@ -32,10 +32,11 @@ import type { LibrarySection } from "./library-types";
 import type { WorldRouteView } from "./router";
 
 export function droneEditorBreadcrumbName(
-  editor: { mode: "create" | "edit"; profile: { name: string } } | null,
+  editor: { mode: "create" | "edit" | "detail"; profile: { name: string } } | null,
 ): string | null {
   if (!editor) return null;
-  return editor.mode === "create" ? "Add drone" : `Edit ${editor.profile.name}`;
+  if (editor.mode === "create") return "Add drone";
+  return editor.mode === "detail" ? editor.profile.name : `Edit ${editor.profile.name}`;
 }
 
 export { libraryToastManager } from "./library-toast-manager";

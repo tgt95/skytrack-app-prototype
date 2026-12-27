@@ -15,6 +15,7 @@ export function TextField({
   placeholder,
   onChange,
   type = "text",
+  disabled = false,
 }: {
   id?: string;
   label: string;
@@ -22,6 +23,7 @@ export function TextField({
   placeholder?: string;
   onChange: (value: string) => void;
   type?: string;
+  disabled?: boolean;
 }) {
   return (
     <LabeledTextField
@@ -31,6 +33,7 @@ export function TextField({
       placeholder={placeholder}
       type={type}
       onValueChange={onChange}
+      disabled={disabled}
     />
   );
 }
@@ -41,12 +44,14 @@ export function SelectField<T extends string>({
   options,
   formatOption = (option) => (option === "Unspecified" ? "Not specified" : option),
   onChange,
+  disabled = false,
 }: {
   label: string;
   value: T;
   options: readonly T[];
   formatOption?: (value: T) => string;
   onChange: (value: T) => void;
+  disabled?: boolean;
 }) {
   return (
     <FieldRoot orientation="vertical" className="ms-field flex flex-col gap-1">
@@ -56,6 +61,7 @@ export function SelectField<T extends string>({
         value={value}
         onValueChange={onChange}
         ariaLabel={label}
+        disabled={disabled}
       />
     </FieldRoot>
   );
@@ -66,11 +72,13 @@ export function NumberField({
   value,
   unit,
   onChange,
+  disabled = false,
 }: {
   label: string;
   value: number | null;
   unit: string;
   onChange: (value: number | null) => void;
+  disabled?: boolean;
 }) {
   return (
     <LabeledNumberField
@@ -80,6 +88,7 @@ export function NumberField({
       min={0}
       step={0.000001}
       placeholder="Not specified"
+      disabled={disabled}
       onValueChange={(next) => onChange(next === null ? null : optionalNumber(String(next)))}
     />
   );

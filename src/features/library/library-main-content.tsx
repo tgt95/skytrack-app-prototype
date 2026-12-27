@@ -99,6 +99,7 @@ interface LibraryMainContentProps {
   onAnnounce: (message: string) => void;
   onCreateDrone: () => void;
   onEditDrone: (drone: WorkspaceDroneProfile) => void;
+  onViewDrone: (drone: WorkspaceDroneProfile) => void;
   onDeleteDrone: (drone: WorkspaceDroneProfile) => void;
   onImportAIModel: () => void;
   onDeleteAIModel: (modelId: string) => void;
@@ -150,6 +151,7 @@ export default function LibraryMainContent({
   onAnnounce,
   onCreateDrone,
   onEditDrone,
+  onViewDrone,
   onDeleteDrone,
   onImportAIModel,
   onDeleteAIModel,
@@ -245,8 +247,10 @@ export default function LibraryMainContent({
           currentUserName={currentUserName}
           drones={workspaceDrones}
           editor={droneProfileEditor.editor}
+          account={account}
           onCreate={onCreateDrone}
           onEdit={onEditDrone}
+          onView={onViewDrone}
           onDelete={onDeleteDrone}
           onCancel={droneProfileEditor.onCancel}
           onSave={droneProfileEditor.onSave}

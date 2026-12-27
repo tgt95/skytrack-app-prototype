@@ -1,7 +1,8 @@
 import type { LibrarySection } from "./library-types";
 import { getWorkspaceBySlug } from "@/features/library/workspace/workspace-data";
 
-export type DroneProfileEditorRoute = { mode: "create" } | { mode: "edit"; droneId: string };
+export type DroneProfileEditorRoute =
+  { mode: "create" } | { mode: "edit"; droneId: string } | { mode: "detail"; droneId: string };
 export type WorldRouteView =
   | { mode: "detail"; worldId: string }
   | {
@@ -51,6 +52,7 @@ export function missionStudioRouteKey(route: MissionStudioRoute): string {
   if (route.sharedProjectId) return "library.shared-project";
   if (route.droneEditor?.mode === "create") return "library.drones.create";
   if (route.droneEditor?.mode === "edit") return "library.drones.edit";
+  if (route.droneEditor?.mode === "detail") return "library.drones.detail";
   if (route.kind === "library" && route.worldView) return `library.worlds.${route.worldView.mode}`;
   if (route.templateId) return "library.template-detail";
   if (route.projectId) return "library.project-detail";
@@ -141,6 +143,13 @@ function parseRouteWithoutWorkspace(pathname: string, basePath = "/"): MissionSt
       droneEditor: { mode: "edit", droneId: second },
     };
   }
+  if (first === "drones" && second && !third && segments.length === 2) {
+    return {
+      kind: "library",
+      section: "drones",
+      droneEditor: { mode: "detail", droneId: second },
+    };
+  }
   if (first === "drones" && !second) return { kind: "library", section: "drones" };
   if (first === "download" && !second) return { kind: "library", section: "download" };
   if (first === "starred-missions" && !second) return { kind: "library", section: "starred" };
@@ -196,6 +205,8 @@ function routePathWithoutWorkspace(route: MissionStudioRoute, basePath = "/"): s
   if (route.droneEditor?.mode === "create") return addBasePath("/drones/new", basePath);
   if (route.droneEditor?.mode === "edit")
     return addBasePath(`/drones/${encodeURIComponent(route.droneEditor.droneId)}/edit`, basePath);
+  if (route.droneEditor?.mode === "detail")
+    return addBasePath(`/drones/${encodeURIComponent(route.droneEditor.droneId)}`, basePath);
   if (route.templateId) return addBasePath(`/template/${encodeURIComponent(route.templateId)}`, basePath);
   if (route.section === "projects" && route.projectId) {
     return addBasePath(`/projects/${encodeURIComponent(route.projectId)}`, basePath);

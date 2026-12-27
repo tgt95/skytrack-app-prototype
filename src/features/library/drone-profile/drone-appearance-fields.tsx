@@ -75,6 +75,7 @@ export function DroneAppearanceFields({
   onImport,
   onRotationChange,
   onThumbnailChange,
+  readOnly = false,
 }: {
   mode: DroneAppearanceMode;
   thumbnailDataUrl?: string;
@@ -85,6 +86,7 @@ export function DroneAppearanceFields({
   onImport: (thumbnailDataUrl: string, fileName: string, sourceBytes: Uint8Array, rotationDegrees: number) => void;
   onRotationChange: (rotationDegrees: number) => void;
   onThumbnailChange?: (thumbnailDataUrl: string, rotationDegrees: number) => void;
+  readOnly?: boolean;
 }) {
   const [isRendering, setIsRendering] = useState(false);
   const [error, setError] = useState("");
@@ -166,8 +168,12 @@ export function DroneAppearanceFields({
       className="flex flex-col gap-4"
     >
       <TabsList variant="filled" width="full" aria-label="Drone appearance">
-        <TabsTab value="generated-8-bit">Generated (8 bit)</TabsTab>
-        <TabsTab value="imported-glb">Import GLB model</TabsTab>
+        <TabsTab value="generated-8-bit" disabled={readOnly}>
+          Generated (8 bit)
+        </TabsTab>
+        <TabsTab value="imported-glb" disabled={readOnly}>
+          Import GLB model
+        </TabsTab>
       </TabsList>
       <TabsPanel value="generated-8-bit" className="flex flex-col gap-3">
         <p className="m-0 text-sm text-muted-foreground">Uses the current drone preview as the profile thumbnail.</p>
@@ -176,7 +182,7 @@ export function DroneAppearanceFields({
         <Dropzone
           accept=".glb,model/gltf-binary"
           multiple={false}
-          disabled={isRendering}
+          disabled={readOnly || isRendering}
           buttonLabel={isRendering ? "Rendering thumbnail…" : "Choose GLB model"}
           hint="Select or drop one GLB model to create the profile thumbnail."
           onFilesSelected={importGlb}
@@ -212,7 +218,7 @@ export function DroneAppearanceFields({
                       type="button"
                       variant="outline"
                       size="sm"
-                      disabled={isRendering}
+                      disabled={readOnly || isRendering}
                       aria-label="Rotate preview counterclockwise 45 degrees"
                       onClick={() => void rotatePreview(-GLB_ROTATION_STEP_DEGREES)}
                     >
@@ -222,7 +228,7 @@ export function DroneAppearanceFields({
                       type="button"
                       variant="outline"
                       size="sm"
-                      disabled={isRendering}
+                      disabled={readOnly || isRendering}
                       aria-label="Rotate preview clockwise 45 degrees"
                       onClick={() => void rotatePreview(GLB_ROTATION_STEP_DEGREES)}
                     >
@@ -232,7 +238,7 @@ export function DroneAppearanceFields({
                       type="button"
                       variant="ghost"
                       size="sm"
-                      disabled={isRendering || rotationDegrees === DEFAULT_GLB_ROTATION_DEGREES}
+                      disabled={readOnly || isRendering || rotationDegrees === DEFAULT_GLB_ROTATION_DEGREES}
                       onClick={resetPreviewRotation}
                     >
                       Reset view

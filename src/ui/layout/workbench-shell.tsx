@@ -19,7 +19,7 @@ function isNarrowViewport() {
 
 export interface WorkbenchShellProps {
   topNavigation: ReactNode;
-  leftRail: ReactNode;
+  leftRail?: ReactNode;
   leftRailWidth?: number | string;
   viewportToolbar?: ReactNode;
   viewport: ReactNode;
@@ -110,16 +110,18 @@ export function WorkbenchShell({
         className="flex min-h-0 flex-1 overflow-hidden [@media_(max-width:_61.25rem)]:flex-col [@media_(max-width:_61.25rem)]:overflow-visible"
         data-testid="workbench-body"
       >
-        <div
-          className={[
-            "h-full shrink-0 overflow-hidden [@media_(max-width:_61.25rem)]:h-auto [@media_(max-width:_61.25rem)]:w-full [@media_(max-width:_61.25rem)]:min-w-0 [@media_(max-width:_61.25rem)]:shrink-0",
-            railWidthProps(leftRailWidth, "--workbench-shell-rail-width").widthClass,
-          ].join(" ")}
-          style={railWidthProps(leftRailWidth, "--workbench-shell-rail-width").widthStyle}
-          data-testid="workbench-rail"
-        >
-          {leftRail}
-        </div>
+        {leftRail != null ? (
+          <div
+            className={[
+              "h-full shrink-0 overflow-hidden [@media_(max-width:_61.25rem)]:h-auto [@media_(max-width:_61.25rem)]:w-full [@media_(max-width:_61.25rem)]:min-w-0 [@media_(max-width:_61.25rem)]:shrink-0",
+              railWidthProps(leftRailWidth, "--workbench-shell-rail-width").widthClass,
+            ].join(" ")}
+            style={railWidthProps(leftRailWidth, "--workbench-shell-rail-width").widthStyle}
+            data-testid="workbench-rail"
+          >
+            {leftRail}
+          </div>
+        ) : null}
         {inspector && inspectorOpen ? (
           <ResizablePanelGroup
             orientation={narrowViewport ? "vertical" : "horizontal"}
