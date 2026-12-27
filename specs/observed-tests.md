@@ -380,4 +380,3 @@ Authority: OBSERVED
 Test title: `Download target buttons preserve enabled and disabled target states`
 
 Assertion scope for AC-DOWNLOAD-AVAILABILITY: Server-rendered buttons reflect enabled and disabled targets from checked-in platform data and identify the selected enabled target. No target click or artifact download was attempted. See `tests/ontology-navigation.test.cjs`.
-
