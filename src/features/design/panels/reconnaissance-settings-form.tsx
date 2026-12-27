@@ -1,8 +1,10 @@
-import type { CSSProperties } from "react";
-import { CheckboxIndicator, CheckboxRoot } from "skytrack-ui/checkbox";
-import { Slider, SliderControl, SliderIndicator, SliderLabel, SliderThumb, SliderTrack } from "skytrack-ui/slider";
+import { useId } from "react";
+import { CheckboxRoot } from "skytrack-ui/checkbox";
+import { FieldDescription, FieldGroup, FieldLabel, FieldRoot } from "skytrack-ui/field";
+import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "skytrack-ui/slider";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "skytrack-ui/tabs";
 import { getMockReconGsdCmPerPx, type ReconCameraProfile, type ReconFlightSettings } from "@/domain/mission-model";
+import { InspectorField } from "@/features/design/controls/inspector-field";
 import {
   distanceFromDisplay,
   distanceToDisplay,
@@ -114,74 +116,49 @@ function ReconSlider({
   hint?: string;
   onChange: (value: number) => void;
 }) {
+  const labelId = useId();
   const display = Number.isInteger(value) ? String(value) : value.toFixed(1);
-  const toPct = (mark: number) => ((mark - min) / (max - min)) * 100;
   return (
-    <div className={" grid gap-2 pt-3.5 px-0.5 pb-2.5 border-t border-t-border"} data-testid="ms-recon-slider">
-      <Slider
-        className="w-full"
-        value={value}
-        min={min}
-        max={max}
-        step={step}
-        onValueChange={(next: number | readonly number[]) => {
-          const first = Array.isArray(next) ? next[0] : next;
-          if (typeof first === "number" && Number.isFinite(first)) onChange(first);
-        }}
-      >
-        <div className=" flex items-baseline justify-between gap-2 text-foreground" data-testid="ms-recon-slider-head">
-          <SliderLabel data-testid="ms-recon-slider-label">{label}</SliderLabel>
+    <InspectorField
+      orientation="vertical"
+      labelId={labelId}
+      labelClassName="flex w-full items-baseline justify-between gap-2 mb-2"
+      label={
+        <>
+          <span data-testid="ms-recon-slider-label">{label}</span>
           <span
-            className=" py-0.25 px-2 rounded-(--radius) bg-muted text-foreground text-[0.6875rem] font-semibold [font-variant-numeric:tabular-nums] whitespace-nowrap"
+            aria-hidden="true"
+            className="font-semibold tabular-nums text-foreground whitespace-nowrap"
             data-testid="ms-recon-slider-badge"
           >
             {display}
             {unit}
           </span>
-        </div>
+        </>
+      }
+      description={hint}
+    >
+      <Slider
+        data-testid="ms-recon-slider"
+        value={value}
+        min={min}
+        max={max}
+        step={step}
+        variant={marks && marks.length > 0 ? "marks" : "default"}
+        marks={marks}
+        onValueChange={(next: number | readonly number[]) => {
+          const first = Array.isArray(next) ? next[0] : next;
+          if (typeof first === "number" && Number.isFinite(first)) onChange(first);
+        }}
+      >
         <SliderControl>
-          <SliderTrack className="relative">
+          <SliderTrack>
             <SliderIndicator />
-            {marks?.map((mark) => (
-              <span
-                key={mark}
-                aria-hidden="true"
-                className=" absolute left-(--ms-recon-mark-position) top-[50%] w-px h-2 transform-[translate(-50%,-50%)] bg-foreground opacity-[0.4] pointer-events-none"
-                style={
-                  {
-                    "--ms-recon-mark-position": `${toPct(mark)}%`,
-                  } as CSSProperties
-                }
-                data-testid="ms-recon-mark-tick"
-              />
-            ))}
-            <SliderThumb aria-label={`${label} in ${unit}`} />
+            <SliderThumb aria-labelledby={labelId} aria-valuetext={`${display} ${unit}`} />
           </SliderTrack>
         </SliderControl>
       </Slider>
-      {marks && marks.length > 0 ? (
-        <div data-testid="ms-recon-mark-labels" className="relative h-4 [user-select:none]" aria-hidden="true">
-          {marks.map((mark, index) => (
-            <span
-              key={mark}
-              className={`absolute left-(--ms-recon-mark-position) text-[0.6875rem] text-muted-foreground whitespace-nowrap [font-variant-numeric:tabular-nums] ${index === 0 ? "transform-none" : index === marks.length - 1 ? "transform-[translateX(-100%)]" : "transform-[translateX(-50%)]"}`}
-              style={
-                {
-                  "--ms-recon-mark-position": `${toPct(mark)}%`,
-                } as CSSProperties
-              }
-            >
-              {mark}
-            </span>
-          ))}
-        </div>
-      ) : null}
-      {hint ? (
-        <p className=" m-0 text-muted-foreground text-xs leading-[1.6]" data-testid="ms-recon-slider-hint">
-          {hint}
-        </p>
-      ) : null}
-    </div>
+    </InspectorField>
   );
 }
 
@@ -211,12 +188,7 @@ export function ReconnaissanceSettingsForm({
 
   return (
     <div data-testid="ms-recon-form">
-      {altitudeReference === "AGL" ? (
-        <p className="ms-hint m-0 text-xs text-muted-foreground leading-[1.5]">
-          Altitude AGL uses a flat z=0 reference plane; terrain is not modeled.
-        </p>
-      ) : null}
-      <div className=" pt-4 grid grid-cols-[minmax(0,1fr)] gap-1" data-testid="ms-recon-form-grid">
+      <FieldGroup data-testid="ms-recon-form-grid">
         {numericFields.map(({ key, label, min, max, step, unit, marks, hint }) => {
           const isAltitude = key === "altitudeM";
           const isSpeed = key === "flightSpeedMS";
@@ -267,31 +239,22 @@ export function ReconnaissanceSettingsForm({
         })}
 
         {showFlightPattern ? (
-          <div className=" grid gap-1.25 text-muted-foreground text-xs" data-testid="ms-recon-form-field">
-            <span
-              className="ms-recon-form-label text-sm font-medium text-foreground"
-              id="ms-recon-form-flight-pattern-label"
-            >
-              Flight pattern
-            </span>
-            <Tabs
-              value={value.flightPattern}
-              onValueChange={updatePattern}
-              className=" w-full max-w-none"
-              data-testid="ms-recon-pattern-tabs"
-            >
+          <InspectorField
+            label="Flight pattern"
+            labelId="ms-recon-form-flight-pattern-label"
+            orientation="vertical"
+            description="For Area scans, Front overlap sets photo spacing and Side overlap sets lane spacing using the camera footprint."
+          >
+            <Tabs value={value.flightPattern} onValueChange={updatePattern} data-testid="ms-recon-pattern-tabs">
               <TabsList
                 variant="filled"
-                className=" w-full"
+                width="full"
+                size="sm"
                 aria-labelledby="ms-recon-form-flight-pattern-label"
                 data-testid="ms-recon-pattern-list"
               >
-                <TabsTab value="single" variant="filled" size="sm">
-                  Single grid
-                </TabsTab>
-                <TabsTab value="double" variant="filled" size="sm">
-                  Double grid
-                </TabsTab>
+                <TabsTab value="single">Single grid</TabsTab>
+                <TabsTab value="double">Double grid</TabsTab>
               </TabsList>
               <TabsPanel
                 value="single"
@@ -310,32 +273,21 @@ export function ReconnaissanceSettingsForm({
                 </span>
               </TabsPanel>
             </Tabs>
-          </div>
+          </InspectorField>
         ) : null}
-      </div>
 
-      {showFlightPattern ? (
-        <p className="ms-recon-form-help text-muted-foreground text-xs">
-          For Area scans, Front overlap sets photo spacing and Side overlap sets lane spacing using the camera
-          footprint.
-        </p>
-      ) : null}
-
-      <label className=" flex items-start gap-2 mt-3.5" data-testid="ms-recon-form-toggle">
-        <CheckboxRoot
-          checked={value.terrainAwareness}
-          onCheckedChange={(checked) => updateTerrainAwareness(checked === true)}
-          aria-label="Terrain awareness"
-        >
-          <CheckboxIndicator aria-hidden="true">✓</CheckboxIndicator>
-        </CheckboxRoot>
-        <span className=" grid gap-0.75" data-testid="ms-recon-form-toggle-copy">
-          <span className="ms-recon-form-label">Terrain awareness</span>
-          <span className="ms-recon-form-help text-muted-foreground text-sm">
-            Adjust the route to follow changes in terrain elevation.
-          </span>
-        </span>
-      </label>
+        <FieldRoot orientation="vertical">
+          <FieldLabel className="flex cursor-pointer items-center gap-2" data-testid="ms-recon-form-toggle">
+            <CheckboxRoot
+              checked={value.terrainAwareness}
+              onCheckedChange={(checked) => updateTerrainAwareness(checked === true)}
+              aria-label="Terrain awareness"
+            />
+            <span>Terrain awareness</span>
+          </FieldLabel>
+          <FieldDescription className="pl-6">Adjust the route to follow changes in terrain elevation.</FieldDescription>
+        </FieldRoot>
+      </FieldGroup>
     </div>
   );
 }

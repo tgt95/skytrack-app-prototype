@@ -7,12 +7,12 @@ import {
   missionOrigin,
   projectMockReconFootprintToGround,
 } from "@/domain/mission-model";
-import { samplePlan, type SimPlan } from "@/features/simulation/simulation";
+import { samplePlan, type SimDronePlan, type SimPlan } from "@/features/simulation/simulation";
 import type { PreviewDronePose } from "@/features/simulation/mission-preview-model";
 import { resolveFirstCaptureGimbalAngles } from "./resolve-capture-gimbal-angles";
 import { resolveDroneCameraProfile } from "@/shared/drone-camera";
 import { MOCK_FOOTPRINT_RENDER_LIFT_M, droneMarkerImage, enuToLngLat } from "./mission-scene-helpers";
-import { missionRenderedHeight } from "./mission-ground-elevation";
+import { missionRenderedHeightForSample } from "./mission-leg-elevation";
 import { removeSceneEntitiesInLayer } from "./scene-entity-ownership";
 import { loadMissionDroneModel, type MissionDroneModelState } from "./mission-drone-model";
 import type { MissionDroneVisualSpec } from "./mission-scene-types";
@@ -114,17 +114,38 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
       entry.model?.setPropellersRunning(simulationRunning, clockRef.current, holdRotorPosition);
     });
     const p = planRef.current;
+    const activeMission = missionRef.current;
+    const activeOrigin = missionOrigin(activeMission);
+    const toWorldCartesian = (
+      point: { x: number; y: number; z: number },
+      activePlan?: SimDronePlan | SimPlan | null,
+      simTime = 0,
+    ) => {
+      const geo = enuToLngLat(point.x, point.y, activeOrigin);
+      const heightM = missionRenderedHeightForSample(
+        viewer,
+        Cesium,
+        activeMission,
+        activeOrigin,
+        activePlan,
+        simTime,
+        point,
+      );
+      return Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, heightM);
+    };
     const previewFleetPoses = !simActiveRef.current ? (previewFleetPositionsRef?.current ?? []) : [];
-    const fleetMarkers = simActiveRef.current
+    const fleetMarkers: Array<PreviewDronePose & { plan?: SimDronePlan; simTime?: number }> = simActiveRef.current
       ? (p?.dronePlans ?? []).slice(1).map((dronePlan) => {
           const t = Math.min(clockRef.current, dronePlan.duration);
           const sample = samplePlan(dronePlan, t);
           return {
             droneId: dronePlan.droneId,
             droneName: dronePlan.droneName,
-            colorToken: dronePlan.colorToken,
+            colorToken: dronePlan.colorToken as PreviewDronePose["colorToken"],
             position: sample.pos,
             heading: (sample.yawDeg * Math.PI) / 180,
+            plan: dronePlan,
+            simTime: t,
           };
         })
       : previewFleetPoses.slice(1);
@@ -138,14 +159,10 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
       activeFleetDroneIds.add(fleetDrone.droneId);
       const markerId = `ms-fleet-drone-${fleetDrone.droneId}`;
       nextFleetMarkerIds.add(markerId);
-      const geo = enuToLngLat(fleetDrone.position.x, fleetDrone.position.y, missionOrigin(missionRef.current));
-      const cartesian = Cesium.Cartesian3.fromDegrees(
-        geo.lng,
-        geo.lat,
-        missionRenderedHeight(viewer, Cesium, missionRef.current, missionOrigin(missionRef.current), {
-          ...fleetDrone.position,
-          z: Math.max(fleetDrone.position.z, 0.3),
-        }),
+      const cartesian = toWorldCartesian(
+        { ...fleetDrone.position, z: Math.max(fleetDrone.position.z, 0.3) },
+        fleetDrone.plan,
+        fleetDrone.simTime ?? 0,
       );
       if (simActiveRef.current && targetFollowDroneId && fleetDrone.droneId === targetFollowDroneId) {
         followedSecondary.pose = { cartesian, heading: fleetDrone.heading };
@@ -271,7 +288,6 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
       viewer.scene.requestRender();
     }
     const activeCaptureId = previewCaptureRef.current;
-    const activeMission = missionRef.current;
     /* The preview layer owns the capture-scan overlay and its mission geometry updates. */
     if (activeCaptureId !== renderedPreviewCaptureRef.current || activeMission !== renderedPreviewMissionRef.current) {
       removeSceneEntitiesInLayer(viewer.entities, "preview");
@@ -306,26 +322,8 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
               )
             : null;
           if (groundEnu && groundEnu.length >= 3) {
-            const ground = groundEnu.map((point) => {
-              const geo = enuToLngLat(point.x, point.y, missionOrigin(missionRef.current));
-              return Cesium.Cartesian3.fromDegrees(
-                geo.lng,
-                geo.lat,
-                missionRenderedHeight(viewer, Cesium, missionRef.current, missionOrigin(missionRef.current), {
-                  ...point,
-                  z: MOCK_FOOTPRINT_RENDER_LIFT_M,
-                }),
-              );
-            });
-            const originGeo = enuToLngLat(waypoint.x, waypoint.y, missionOrigin(missionRef.current));
-            const origin = Cesium.Cartesian3.fromDegrees(
-              originGeo.lng,
-              originGeo.lat,
-              missionRenderedHeight(viewer, Cesium, missionRef.current, missionOrigin(missionRef.current), {
-                ...waypoint,
-                z: Math.max(0.5, waypoint.z),
-              }),
-            );
+            const ground = groundEnu.map((point) => toWorldCartesian({ ...point, z: MOCK_FOOTPRINT_RENDER_LIFT_M }));
+            const origin = toWorldCartesian({ ...waypoint, z: Math.max(0.5, waypoint.z) });
             const scanColor = Cesium.Color.fromCssColorString("#ea4335");
             ground.forEach((corner, cornerIndex) => {
               const nextCorner = ground[(cornerIndex + 1) % ground.length];
@@ -412,20 +410,19 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
     }
     let position = previewPosition;
     let heading = lastVehicleHeading ?? 0;
+    let simT = 0;
     if (simActiveRef.current && p) {
-      const t = reducedRef.current ? Math.floor(clockRef.current) : clockRef.current;
-      const sample = samplePlan(p, t);
+      simT = reducedRef.current ? Math.floor(clockRef.current) : clockRef.current;
+      const sample = samplePlan(p, simT);
       position = sample.pos;
-      if (sample.targetSeq !== null) {
-        heading = (sample.yawDeg * Math.PI) / 180;
-      }
+      heading = (sample.yawDeg * Math.PI) / 180;
     } else if (previewPosition) {
       const primaryPreviewHeading = previewFleetPoses[0]?.heading;
       if (typeof primaryPreviewHeading === "number" && Number.isFinite(primaryPreviewHeading)) {
         heading = primaryPreviewHeading;
       } else {
-        const route = getMissionRoutes(missionRef.current)[0];
-        const waypoints = route ? getMissionRouteWaypoints(missionRef.current, route.id) : [];
+        const route = getMissionRoutes(activeMission)[0];
+        const waypoints = route ? getMissionRouteWaypoints(activeMission, route.id) : [];
         if (waypoints.length > 1) {
           const first = waypoints[0];
           const second = waypoints[1];
@@ -434,14 +431,10 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
       }
     }
     if (!position) return;
-    const g = enuToLngLat(position.x, position.y, missionOrigin(missionRef.current));
-    const cartesian = Cesium.Cartesian3.fromDegrees(
-      g.lng,
-      g.lat,
-      missionRenderedHeight(viewer, Cesium, missionRef.current, missionOrigin(missionRef.current), {
-        ...position,
-        z: Math.max(position.z, 0.3),
-      }),
+    const cartesian = toWorldCartesian(
+      { ...position, z: Math.max(position.z, 0.3) },
+      simActiveRef.current ? p : null,
+      simT,
     );
     if (simActiveRef.current && p) {
       if (followedSecondary.pose) {

@@ -1,9 +1,9 @@
 import type { FormEvent, KeyboardEvent, ReactNode } from "react";
 
 const INSPECTOR_CLASS = "ms-inspector box-border flex h-full min-h-0 w-full min-w-0 flex-col gap-0 overflow-hidden";
-const HEADER_CLASS = "sticky top-0 z-2 w-full min-w-0 border-b border-border bg-card p-4";
+const HEADER_CLASS = "shrink-0 z-2 w-full min-w-0 border-b border-border bg-card p-4";
 const BODY_CLASS = "flex min-h-0 w-full min-w-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto p-4";
-const FOOTER_CLASS = "sticky bottom-0 flex w-full min-w-0 justify-end gap-2 border-t border-border bg-card p-3";
+const FOOTER_CLASS = "shrink-0 flex w-full min-w-0 justify-end gap-2 border-t border-border bg-card p-3";
 
 interface InspectorSubpageBaseProps {
   title?: ReactNode;

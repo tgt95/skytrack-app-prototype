@@ -143,9 +143,7 @@
       "id": "F005",
       "behavior": "Users inspect and calibrate a Workspace World in a 3D workspace: review its overview, adjust ground transform, compute uniform scale from two picked points, set GPS origin and true north, place a collision-aware spawn point, and save revisions with dirty-state protection.",
       "source": "APPROVED by Owner's direct request, 2026-12-15; contract and acceptance cases: specs/world-calibration.md.",
-      "depends_on": [
-        "F002"
-      ],
+      "depends_on": ["F002"],
       "verification": {
         "kind": "INSPECTION",
         "procedure": "In a desktop browser, inspect a World Overview and each calibration step, then apply Ground, Scale, Location and Spawn edits, exercise dirty-step Save/Discard/Cancel and Reset, save, and reload.",
@@ -281,9 +279,7 @@
       "id": "F009",
       "behavior": "Mission Studio simulates each assigned drone's ordered work on a shared local mock clock with independent map position, telemetry, progress, landing, and failure state.",
       "source": "APPROVED by Owner direct request, 2026-12-19; detailed contract: specs/mission-studio-multi-drone.md.",
-      "depends_on": [
-        "F008"
-      ],
+      "depends_on": ["F008"],
       "verification": {
         "kind": "INSPECTION",
         "procedure": "In Orca's built-in browser, play a valid two-drone mission with unequal workloads, inspect each drone's map marker and telemetry tab, inject a mock failure, and abort a separate run.",
@@ -317,9 +313,7 @@
       "id": "F010",
       "behavior": "Mission Home uses the selected World revision's calibrated Take off point through the rendered GLB transform, while retaining independent take-off altitude and manual Home overrides.",
       "source": "APPROVED by Owner direct request, 2026-12-19; detailed contract: specs/world-spawn-mission-home.md.",
-      "depends_on": [
-        "F005"
-      ],
+      "depends_on": ["F005"],
       "verification": {
         "kind": "INSPECTION",
         "procedure": "In Orca Browser, create a mission with a World selected, compare Mission Home with that revision's transformed Take off point, preserve take-off altitude, save/reopen, manually move Home, and inspect a legacy mission.",
@@ -353,11 +347,7 @@
       "id": "F011",
       "behavior": "Flight Preview animates each assigned drone along its own colored route from that drone's effective Home (its explicit Home or Mission Home fallback) at the shared take-off altitude on one preview clock.",
       "source": "APPROVED by Owner decision DEC-DRONE-HOME-AND-IDENTITY, 2026-12-26; detailed contracts: specs/mission-studio-multi-drone.md#req-fleet-preview and specs/decision-per-drone-home-and-identity.md#req-drone-home-policy.",
-      "depends_on": [
-        "F008",
-        "F009",
-        "F010"
-      ],
+      "depends_on": ["F008", "F009", "F010"],
       "verification": {
         "kind": "INSPECTION",
         "procedure": "In Orca Browser, play/scrub a valid two-drone mission with distinct assignments and inspect the preview mini-map and Mission scene; then inspect a legacy single-drone and blocked-transfer case.",
@@ -391,10 +381,7 @@
       "id": "F012",
       "behavior": "Mission Design renders one identity-colored departure connector from each assigned drone’s effective Home to its first assigned Route or Area start, at shared take-off altitude.",
       "source": "APPROVED by Owner decision DEC-DRONE-HOME-AND-IDENTITY, 2026-12-26; detailed contracts: specs/mission-studio-multi-drone.md#req-fleet-home-departure and specs/decision-per-drone-home-and-identity.md#req-drone-home-policy.",
-      "depends_on": [
-        "F008",
-        "F010"
-      ],
+      "depends_on": ["F008", "F010"],
       "verification": {
         "kind": "INSPECTION",
         "procedure": "In Orca Browser, compare Design-scene Home departure connectors with the assigned fleet and first sequence blocks; move each drone Home independently in a disposable mission; then inspect a legacy single-drone mission.",
@@ -428,9 +415,7 @@
       "id": "F013",
       "behavior": "Mission designers can place Home anywhere on a Blank space 2D map, while the 3D Home limit remains in force; other map tools follow F014.",
       "source": "APPROVED by Owner direct request, 2026-12-20; detailed contract: specs/home-placement-2d.md#req-home-2d-unbounded.",
-      "depends_on": [
-        "F010"
-      ],
+      "depends_on": ["F010"],
       "verification": {
         "kind": "INSPECTION",
         "procedure": "In the active Mission Studio route, use a Blank space 2D mission, select Home and click a surface point more than 2 km from Mission origin; then inspect out-of-range Home in 3D and Land placement in both world types.",
@@ -464,9 +449,7 @@
       "id": "F014",
       "behavior": "Mission designers can place and edit Land, Route, Area, Avoid and waypoint coordinates without distance limits in 2D, while 3D coordinate bounds remain unchanged.",
       "source": "APPROVED by Owner direct request, 2026-12-20; detailed contract: specs/geometry-placement-2d.md#req-2d-geometry-unbounded.",
-      "depends_on": [
-        "F013"
-      ],
+      "depends_on": ["F013"],
       "verification": {
         "kind": "INSPECTION",
         "procedure": "In the active Mission Studio route, use a Blank space 2D mission to draw Area/Route, place Land/Avoid, insert a pending point and move a Route waypoint beyond 2 km from Mission origin; then compare 3D bounds.",
@@ -500,9 +483,7 @@
       "id": "F015",
       "behavior": "Mission designers create Exclusion polygons that conform to the selected World surface or use a flat base above it, preserving layer identity and blocking Offset collisions.",
       "source": "APPROVED by Owner direct request, 2026-12-25; specs/exclusion-surface-placement.md#req-exclusion-surface.",
-      "depends_on": [
-        "F014"
-      ],
+      "depends_on": ["F014"],
       "verification": {
         "kind": "INSPECTION",
         "procedure": "Draw and edit both placement modes over road/tunnel World surfaces, orbit, commit, undo/redo, save/reopen, roundtrip Code and compare route constraints.",
@@ -672,9 +653,7 @@
       "id": "F020",
       "behavior": "The create wizard creates a local Mission in its selected Project with title, World/type, vehicle and Drone ID metadata, then opens the new Mission; optional World and map layer IDs are retained.",
       "source": "specs/observed-library.md#req-mission-create",
-      "depends_on": [
-        "F001"
-      ],
+      "depends_on": ["F001"],
       "verification": {
         "kind": "INSPECTION",
         "procedure": "Create a Mission from a Project using the wizard and inspect its Library record and opened route.",
@@ -776,9 +755,7 @@
       "id": "F023",
       "behavior": "Cloning a Mission lets the user choose a target Project, creates a new Mission ID and matching snapshot identity, appends a copy suffix, and clears starred/shared flags.",
       "source": "specs/observed-library.md#req-mission-clone",
-      "depends_on": [
-        "F001"
-      ],
+      "depends_on": ["F001"],
       "verification": {
         "kind": "INSPECTION",
         "procedure": "Clone a disposable Mission to another Project and inspect both records and the copied snapshot identity.",
@@ -1288,9 +1265,7 @@
       "id": "F038",
       "behavior": "Waypoint actions are included in generated Area point retention; photo actions are added or removed according to capture-point status and enabled 2D reconnaissance, while a default gimbal setup is created at the first capture waypoint when absent.",
       "source": "specs/observed-planning.md#req-area-actions",
-      "depends_on": [
-        "F036"
-      ],
+      "depends_on": ["F036"],
       "verification": {
         "kind": "INSPECTION",
         "procedure": "Generate a 2D reconnaissance Area, edit a generated capture point's action list, then regenerate with capture settings changed.",
@@ -1460,9 +1435,7 @@
       "id": "F043",
       "behavior": "Saving updates only the matching local Library mission record with serialized mission data and metadata, reports missing record or storage failure, and marks the saved baseline only after storage succeeds.",
       "source": "specs/observed-library.md#req-snapshot-save",
-      "depends_on": [
-        "F024"
-      ],
+      "depends_on": ["F024"],
       "verification": {
         "kind": "INSPECTION",
         "procedure": "Save an edited mission with a matching Library record, then inspect a storage failure and an unlinked mission state.",
@@ -1564,9 +1537,7 @@
       "id": "F046",
       "behavior": "The scene can show a wind particle overlay when enabled; the overlay uses mission or transient preview settings and does not draw when wind is disabled, hidden or at zero speed.",
       "source": "specs/observed-playback.md#req-wind-display",
-      "depends_on": [
-        "F044"
-      ],
+      "depends_on": ["F044"],
       "verification": {
         "kind": "INSPECTION",
         "procedure": "Enable wind visualization in the scene, compare enabled wind with wind disabled and zero speed, then change camera orientation while the preview is open.",
@@ -1736,9 +1707,7 @@
       "id": "F053",
       "behavior": "With a simulation plan, Space starts, aborts or restarts playback and P toggles running and paused.",
       "source": "specs/observed-navigation.md#req-keyboard-play",
-      "depends_on": [
-        "F009"
-      ],
+      "depends_on": ["F009"],
       "verification": {
         "kind": "INSPECTION",
         "procedure": "With an idle plan press Space, P, P, Space and Space again outside inputs.",
@@ -1806,9 +1775,7 @@
       "id": "F055",
       "behavior": "Replay capture events exclude offsets outside the recording interval.",
       "source": "specs/observed-navigation.md#req-report-capture",
-      "depends_on": [
-        "F045"
-      ],
+      "depends_on": ["F045"],
       "verification": {
         "kind": "INSPECTION",
         "procedure": "Supply captures before, at both endpoints and after a known recording interval to buildCaptureEvents.",
@@ -1910,9 +1877,7 @@
       "id": "F058",
       "behavior": "Each mission drone has an independent optional Home that defaults to Mission Home; editing a secondary Home preserves the World link.",
       "source": "APPROVED policy: specs/decision-per-drone-home-and-identity.md#req-drone-home-policy; observed implementation: specs/observed-playback.md#req-drone-home and src/domain/mission-fleet.ts:178.",
-      "depends_on": [
-        "F008"
-      ],
+      "depends_on": ["F008"],
       "verification": {
         "kind": "INSPECTION",
         "procedure": "Set distinct Homes for two linked mission drones, change the secondary Home and round-trip through Code.",
@@ -2048,9 +2013,7 @@
       "id": "F062",
       "behavior": "Planner events can be searched across formatted time, level, segment, tag, and message, then filtered by tag, action-status interval, and artifact availability; clicking a result selects it and seeks replay to its timestamp.",
       "source": "specs/surface-reconciliation.md#req-insights-planner-event-search-filter-and-seek",
-      "depends_on": [
-        "F061"
-      ],
+      "depends_on": ["F061"],
       "verification": {
         "kind": "INSPECTION",
         "procedure": "Search for event text, combine a tag/status/artifact filter, click a remaining event, and inspect the replay time and no-match state.",

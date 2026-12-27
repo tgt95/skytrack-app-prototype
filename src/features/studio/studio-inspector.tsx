@@ -74,7 +74,7 @@ export default function StudioInspector({
         />
       ) : null}
       <div
-        className={`ms-inspector-wrap${stageIsDesign && codeView && !routeDraftActive ? " is-code-view" : ""} relative min-h-0 min-w-0 flex-1 bg-card ${stageIsDesign && codeView && !routeDraftActive ? "overflow-hidden" : modelPickerVisible ? "overflow-x-hidden overflow-y-auto" : "overflow-visible"} [@media_(max-width:_61.25rem)]:h-auto`}
+        className={`ms-inspector-wrap${stageIsDesign && codeView && !routeDraftActive ? " is-code-view" : ""} relative flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-card`}
         style={{ flexBasis: `${currentInspectorWidth}px` }}
         aria-label="Inspector content"
       >

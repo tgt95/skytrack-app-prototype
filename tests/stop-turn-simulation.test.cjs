@@ -4,8 +4,27 @@ const { emptyMission } = require("../src/domain/mission-model.ts");
 const { buildFleetSimPlan, buildSimPlan, samplePlan } = require("../src/features/simulation/simulation-model.ts");
 const { smoothAndRetime, curvePoint } = require("../src/features/simulation/simulation-curve.ts");
 const { waypointActionSchedule } = require("../src/domain/mission-action-time.ts");
+const riceFieldMission = require("../src/features/library/database/seeds/missions/rice-field.json");
+const leevilleMission = require("../src/features/library/database/seeds/missions/leeville-pike-flight.json");
 const close = (a, b, e = 1e-5) => assert.ok(Math.abs(a - b) < e, `${a} != ${b}`);
 const angle = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+function straightMissionDist(m) {
+  const home = m.spawn;
+  const first = m.waypoints[0];
+  let total = m.takeoffAltM + Math.hypot(first.x - home.x, first.y - home.y, first.z - m.takeoffAltM);
+  for (let i = 1; i < m.waypoints.length; i++) {
+    const a = m.waypoints[i - 1],
+      b = m.waypoints[i];
+    total += Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+  }
+  const last = m.waypoints.at(-1);
+  if (m.returnHomeOnEnd) {
+    total += Math.hypot(home.x - last.x, home.y - last.y) + last.z;
+  } else {
+    total += last.z;
+  }
+  return total;
+}
 function mission() {
   return {
     ...emptyMission(),
@@ -39,23 +58,55 @@ function assertContinuous(plan, id) {
   close(after.speedMS, 2);
   assert.equal(after.moving, true);
 }
-test("curves pass exact 3D nodes with continuous heading and arc-length speed", () => {
+test("inside-corner fillets stay inside corners, save distance, and keep continuous heading and speed", () => {
   const m = mission(),
     plan = buildSimPlan(m);
   for (const id of ["w2", "w3", "w4"]) assertContinuous(plan, id);
-  for (const w of m.waypoints) {
-    const s = samplePlan(plan, arrival(plan, w.id));
+  // Start and end waypoints keep exact node coordinates; intermediate turns cut cleanly inside corners.
+  for (const id of ["w1", "w5"]) {
+    const w = m.waypoints.find((item) => item.id === id);
+    const s = samplePlan(plan, arrival(plan, id));
     close(s.pos.x, w.x);
     close(s.pos.y, w.y);
     close(s.pos.z, w.z);
   }
-  const leg = plan.legs.find((l) => l.seq === 3);
-  assert.ok(leg.curve);
+  const w2 = samplePlan(plan, arrival(plan, "w2")).pos;
+  assert.ok(w2.x < 10 && w2.y > 0 && w2.x > 5 && w2.y < 5, `w2 apex must cut inside corner: ${JSON.stringify(w2)}`);
+  const w3 = samplePlan(plan, arrival(plan, "w3")).pos;
+  assert.ok(w3.x > 10 && w3.y < 10 && w3.x < 15 && w3.y > 5, `w3 apex must cut inside corner: ${JSON.stringify(w3)}`);
+  assert.ok(plan.totalDist < straightMissionDist(m), `filleted totalDist ${plan.totalDist} must save distance`);
+  const leg = plan.legs.find((l) => l.seq === 3 && l.curve);
+  assert.ok(leg);
   assert.ok(leg.len > Math.hypot(leg.bx - leg.ax, leg.by - leg.ay, leg.bz - leg.az));
   close((leg.t1 - leg.t0) * 2, leg.len);
   const p = samplePlan(plan, leg.t0 + (leg.t1 - leg.t0) * 0.5),
     q = samplePlan(plan, leg.t0 + (leg.t1 - leg.t0) * 0.5 + 0.01);
   close(Math.hypot(q.pos.x - p.pos.x, q.pos.y - p.pos.y, q.pos.z - p.pos.z) / 0.01, 2, 0.01);
+});
+
+test("Rice Field and Leeville Pike Flight U-turns cut strictly inside corners and never overshoot", () => {
+  const ricePlan = buildSimPlan(riceFieldMission);
+  assert.ok(ricePlan);
+  assert.ok(ricePlan.totalDist < straightMissionDist(riceFieldMission));
+  const wp5 = riceFieldMission.waypoints[4];
+  const wp6 = riceFieldMission.waypoints[5];
+  const wp7 = riceFieldMission.waypoints[6];
+  const wp8 = riceFieldMission.waypoints[7];
+  const t5 = arrival(ricePlan, wp5.id);
+  const t8 = arrival(ricePlan, wp8.id);
+  const maxTurnX = Math.max(wp6.x, wp7.x);
+  for (let t = t5; t <= t8; t += 0.1) {
+    const s = samplePlan(ricePlan, t);
+    assert.ok(s.pos.x <= maxTurnX + 1e-6, `Rice Field WP6->WP7 overshot boundary: x=${s.pos.x} > ${maxTurnX}`);
+  }
+  assertContinuous(ricePlan, wp6.id);
+  assertContinuous(ricePlan, wp7.id);
+
+  const leevillePlan = buildSimPlan(leevilleMission);
+  assert.ok(leevillePlan);
+  assert.ok(leevillePlan.totalDist < straightMissionDist(leevilleMission));
+  assertContinuous(leevillePlan, leevilleMission.waypoints[1].id);
+  assertContinuous(leevillePlan, leevilleMission.waypoints[2].id);
 });
 test("Stop & Turn between WP1/WP2 stops only WP1; later joins remain smooth", () => {
   const m = mission();
@@ -133,10 +184,10 @@ test("avoidance rejects only unsafe curve joins and transfer geometry remains st
       id: "zone",
       label: "Zone",
       points: [
-        { x: 10.1, y: 1 },
-        { x: 11, y: 1 },
-        { x: 11, y: 8 },
-        { x: 10.1, y: 8 },
+        { x: 7.5, y: 0.5 },
+        { x: 9.5, y: 0.5 },
+        { x: 9.5, y: 3 },
+        { x: 7.5, y: 3 },
       ],
       heightM: 20,
       baseAltM: 0,
@@ -151,7 +202,15 @@ test("avoidance rejects only unsafe curve joins and transfer geometry remains st
   }
   smoothAndRetime(legs, [], m);
   assert.equal(legs[0].curve, undefined, "unsafe first corner becomes original straight path");
-  assert.ok(legs[3].curve, "unaffected later route still curved");
+  assert.deepEqual(
+    { x: legs[0].bx, y: legs[0].by },
+    { x: 10, y: 0 },
+    "rejected first corner retains sharp vertex (10, 0)",
+  );
+  assert.ok(
+    legs.some((l) => l.curve && l.ax >= 10 && l.ay >= 5),
+    "unaffected later route still curved",
+  );
   const transfer = [leg(0, 0, 10, 0, undefined), leg(10, 0, 10, 10, undefined)];
   for (const l of transfer) delete l.curveGroup;
   smoothAndRetime(transfer, [], m);
@@ -159,7 +218,7 @@ test("avoidance rejects only unsafe curve joins and transfer geometry remains st
   for (const l of legs)
     for (let i = 0; i <= 128; i++) {
       const p = curvePoint(l, i / 128);
-      assert.ok(!(p.x > 10.1 && p.x < 11 && p.y > 1 && p.y < 8));
+      assert.ok(!(p.x > 7.5 && p.x < 9.5 && p.y > 0.5 && p.y < 3));
     }
 });
 

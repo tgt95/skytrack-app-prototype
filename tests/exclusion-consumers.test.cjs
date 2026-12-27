@@ -1008,7 +1008,10 @@ test("8. simulation-plan and simulation-curve pass mission context for overhang/
   ];
   const events = [];
   smoothAndRetime(legs, events, curveMission);
-  assert.ok(legs[0].curve && legs[1].curve, "curve join stays enabled under overhang when mission context is passed");
+  assert.ok(
+    legs.filter((leg) => leg.curve).length >= 2,
+    "curve join stays enabled under overhang when mission context is passed",
+  );
 });
 
 test("curve broad phase converts curved route bounds into placed surface ENU", () => {

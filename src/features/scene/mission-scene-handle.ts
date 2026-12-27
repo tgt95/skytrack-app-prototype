@@ -4,6 +4,7 @@ import { getMissionStart, missionOrigin, type StudioMission } from "@/domain/mis
 import { samplePlan, type SimPlan } from "@/features/simulation/simulation";
 import { enuToLngLat, lngLatToEnu } from "./mission-scene-helpers";
 import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-elevation";
+import { missionRenderedHeightForSample } from "./mission-leg-elevation";
 import { fitMission } from "./scene-fit-mission";
 import { zoomSceneCameraSafely } from "./scene-camera-zoom";
 import { installTargetMoveCanvasController } from "./scene-target-move";
@@ -320,12 +321,14 @@ export function createMissionSceneHandle({
       const Cesium = cesiumRef.current;
       if (!viewer || !Cesium || viewer.isDestroyed()) return;
       const p = planRef.current;
+      const origin = missionOrigin(missionRef.current);
       let gx: number;
       let gy: number;
       let gz: number;
+      let simT = 0;
       if (p) {
-        const t = reducedRef.current ? Math.floor(clockRef.current) : clockRef.current;
-        const s = samplePlan(p, t);
+        simT = reducedRef.current ? Math.floor(clockRef.current) : clockRef.current;
+        const s = samplePlan(p, simT);
         gx = s.pos.x;
         gy = s.pos.y;
         gz = s.pos.z;
@@ -335,13 +338,12 @@ export function createMissionSceneHandle({
         gy = start.y;
         gz = Math.max(start.z, 0.5);
       }
-      const g = enuToLngLat(gx, gy, missionOrigin(missionRef.current));
-      const origin = missionOrigin(missionRef.current);
+      const g = enuToLngLat(gx, gy, origin);
       viewer.camera.flyTo({
         destination: Cesium.Cartesian3.fromDegrees(
           g.lng,
           g.lat,
-          missionRenderedHeight(viewer, Cesium, missionRef.current, origin, {
+          missionRenderedHeightForSample(viewer, Cesium, missionRef.current, origin, p, simT, {
             x: gx,
             y: gy,
             z: gz + 55,

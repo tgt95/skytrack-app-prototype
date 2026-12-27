@@ -284,9 +284,25 @@ test("preview uses the same pass-through position while photo flash remains time
   assert.equal(previewPhotoCaptureAt(goldenMission, 7.5, true), null);
   assert.equal(previewPhotoCaptureAt(goldenMission, 6, false), null);
 });
-test("Area follows curved exact-node motion without implicit photo or LiDAR hover", () => {
+test("Area follows inside-corner fillets without implicit photo or LiDAR hover", () => {
   const plan = buildSimPlan(areaOnlyMission);
-  assertWaypointArrivals(areaOnlyMission, plan);
+  const arrivals = Object.fromEntries(
+    plan.events.filter((event) => event.kind === "waypoint").map((event) => [event.waypointId, event.t]),
+  );
+  // Start and end Area waypoints hit exact node coordinates; intermediate 90-degree turns cut cleanly inside.
+  for (const id of ["aw-1", "aw-4"]) {
+    const wp = areaOnlyMission.waypoints.find((item) => item.id === id);
+    const pose = samplePlan(plan, arrivals[id]).pos;
+    close(pose.x, wp.x);
+    close(pose.y, wp.y);
+    close(pose.z, wp.z);
+  }
+  const aw2Pose = samplePlan(plan, arrivals["aw-2"]).pos;
+  const aw3Pose = samplePlan(plan, arrivals["aw-3"]).pos;
+  assert.ok(aw2Pose.x < 20 && aw2Pose.y > -2 && aw2Pose.y < 0);
+  assert.ok(aw3Pose.x < 20 && aw3Pose.y > 0 && aw3Pose.y < 2);
+  const straightAreaDist = 10 + Math.hypot(10, -2, 0) + 10 + 4 + 10 + 10;
+  assert.ok(plan.totalDist < straightAreaDist);
   assert.ok(plan.legs.some((leg) => leg.curve));
   assert.ok(plan.legs.every((leg) => leg.dwell === 0));
   const preview = buildPreview(areaOnlyMission, true);

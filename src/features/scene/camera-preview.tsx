@@ -5,7 +5,8 @@ import { samplePlan, type SimPlan } from "@/features/simulation/simulation";
 import { BASEMAPS, type MissionBasemapStyle } from "./basemaps";
 import { loadWorldGlbModel } from "./load-world-glb-model";
 import { enuToLngLat } from "./mission-scene-helpers";
-import { sampleMissionTerrainElevation, syncMapSpaceTerrainProvider } from "./mapspace-terrain-provider";
+import { syncMapSpaceTerrainProvider } from "./mapspace-terrain-provider";
+import { missionGroundElevationForSample } from "./mission-leg-elevation";
 import type { MissionWorldModelSource } from "./mission-scene-types";
 
 type CesiumNS = typeof import("cesium");
@@ -181,13 +182,14 @@ export default function CameraPreview({
       const eastOffset = input.camera.positionX * Math.cos(yaw) + input.camera.positionY * Math.sin(yaw);
       const northOffset = -input.camera.positionX * Math.sin(yaw) + input.camera.positionY * Math.cos(yaw);
       const geo = enuToLngLat(sample.pos.x + eastOffset, sample.pos.y + northOffset, origin);
-      const terrainHeight = input.mission.terrainLayer
-        ? sampleMissionTerrainElevation(Cesium, input.mission.terrainLayer, geo.lng, geo.lat)
-        : (viewer.scene.globe.getHeight(Cesium.Cartographic.fromDegrees(geo.lng, geo.lat)) ?? 0);
+      const terrainHeight = missionGroundElevationForSample(viewer, Cesium, input.mission, origin, input.plan, t, {
+        x: sample.pos.x + eastOffset,
+        y: sample.pos.y + northOffset,
+      });
       const position = Cesium.Cartesian3.fromDegrees(
         geo.lng,
         geo.lat,
-        Math.max(1, terrainHeight + sample.pos.z + input.camera.positionZ),
+        Math.max(terrainHeight + 0.3, terrainHeight + sample.pos.z + input.camera.positionZ),
       );
       const frustum = viewer.camera.frustum;
       if (frustum instanceof Cesium.PerspectiveFrustum) {

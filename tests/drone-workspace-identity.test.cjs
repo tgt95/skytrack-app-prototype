@@ -9,7 +9,9 @@ const {
   newDroneProfile,
 } = require("../src/features/library/database/drone-store.ts");
 const { useWorkspaceResources } = require("../src/features/library/workspace/use-workspace-resources.ts");
-const { createLibraryResourceEditorActions } = require("../src/features/library/workspace/use-library-resource-editors.ts");
+const {
+  createLibraryResourceEditorActions,
+} = require("../src/features/library/workspace/use-library-resource-editors.ts");
 const { isDroneEditorForProfile } = require("../src/features/library/workspace/use-drone-profile-route.ts");
 
 const DRONE_ID = "same-drone-id";
@@ -69,11 +71,13 @@ function withWorkspaceResources({ profiles, workspaceId, projects = [], failWrit
 }
 
 function projectWithDroneReference() {
-  return [{
-    workspaceId: "workspace-a",
-    name: "Alpha project",
-    missions: [{ name: "Alpha mission", droneId: DRONE_ID, missionData: "" }],
-  }];
+  return [
+    {
+      workspaceId: "workspace-a",
+      name: "Alpha project",
+      missions: [{ name: "Alpha mission", droneId: DRONE_ID, missionData: "" }],
+    },
+  ];
 }
 
 function deleteActions(resources, key, onCleared = () => undefined) {
@@ -123,8 +127,10 @@ for (const profiles of [
     });
     assert.equal(result.value, "Alpha");
     assert.equal(cleared, 0, "blocked reference keeps delete dialog open");
-    assert.deepEqual(result.getStored().map(({ workspaceId, name }) => [workspaceId, name]),
-      profiles.map(({ workspaceId, name }) => [workspaceId, name]));
+    assert.deepEqual(
+      result.getStored().map(({ workspaceId, name }) => [workspaceId, name]),
+      profiles.map(({ workspaceId, name }) => [workspaceId, name]),
+    );
   });
 
   test(`Drone edit updates only matching Workspace and survives store reload (${order})`, () => {
@@ -138,8 +144,16 @@ for (const profiles of [
       },
     });
     assert.equal(result.value, true);
-    assert.deepEqual(result.reloaded.filter(({ id }) => id === DRONE_ID).map(({ workspaceId, name, ownerName }) => [workspaceId, name, ownerName]),
-      profiles.map(({ workspaceId, name }) => [workspaceId, workspaceId === "workspace-a" ? "Edited Alpha" : name, "Alex"]));
+    assert.deepEqual(
+      result.reloaded
+        .filter(({ id }) => id === DRONE_ID)
+        .map(({ workspaceId, name, ownerName }) => [workspaceId, name, ownerName]),
+      profiles.map(({ workspaceId, name }) => [
+        workspaceId,
+        workspaceId === "workspace-a" ? "Edited Alpha" : name,
+        "Alex",
+      ]),
+    );
   });
 
   test(`permitted Drone delete removes only matching Workspace (${order})`, () => {
@@ -152,7 +166,10 @@ for (const profiles of [
       },
     });
     assert.equal(result.value, true);
-    assert.deepEqual(result.reloaded.filter(({ id }) => id === DRONE_ID).map(({ workspaceId, id }) => [workspaceId, id]), [["workspace-b", DRONE_ID]]);
+    assert.deepEqual(
+      result.reloaded.filter(({ id }) => id === DRONE_ID).map(({ workspaceId, id }) => [workspaceId, id]),
+      [["workspace-b", DRONE_ID]],
+    );
   });
 }
 
@@ -174,7 +191,10 @@ test("Duplicate Workspace Drone IDs stay isolated through selection and mutation
       },
     });
     assert.deepEqual(
-      edited.getStored().filter(({ id }) => id === DRONE_ID).map(({ workspaceId, name }) => [workspaceId, name]),
+      edited
+        .getStored()
+        .filter(({ id }) => id === DRONE_ID)
+        .map(({ workspaceId, name }) => [workspaceId, name]),
       profiles.map(({ workspaceId, name }) => [workspaceId, workspaceId === "workspace-a" ? "Edited Alpha" : name]),
     );
 
@@ -185,9 +205,10 @@ test("Duplicate Workspace Drone IDs stay isolated through selection and mutation
         assert.equal(resources.deleteDroneProfile(KEY_A), true);
       },
     });
-    assert.deepEqual(deleted.reloaded.filter(({ id }) => id === DRONE_ID).map(({ workspaceId, name }) => [workspaceId, name]), [
-      ["workspace-b", "Beta"],
-    ]);
+    assert.deepEqual(
+      deleted.reloaded.filter(({ id }) => id === DRONE_ID).map(({ workspaceId, name }) => [workspaceId, name]),
+      [["workspace-b", "Beta"]],
+    );
   }
 });
 
@@ -208,10 +229,13 @@ test("stale Workspace A edit/delete contexts fail closed while Workspace B is ac
   });
   assert.equal(result.value, true);
   assert.equal(cleared, 0);
-  assert.deepEqual(result.getStored().map(({ workspaceId, name }) => [workspaceId, name]), [
-    ["workspace-a", "Alpha"],
-    ["workspace-b", "Beta"],
-  ]);
+  assert.deepEqual(
+    result.getStored().map(({ workspaceId, name }) => [workspaceId, name]),
+    [
+      ["workspace-a", "Alpha"],
+      ["workspace-b", "Beta"],
+    ],
+  );
 });
 
 test("Drone delete callback rejects a profile different from pending composite key", () => {
@@ -227,11 +251,14 @@ test("Drone delete callback rejects a profile different from pending composite k
     },
   });
   assert.equal(result.value, true);
-  assert.deepEqual(result.getStored().map(({ id, workspaceId }) => [id, workspaceId]), [
-    [DRONE_ID, "workspace-a"],
-    ["other-drone-id", "workspace-a"],
-    [DRONE_ID, "workspace-b"],
-  ]);
+  assert.deepEqual(
+    result.getStored().map(({ id, workspaceId }) => [id, workspaceId]),
+    [
+      [DRONE_ID, "workspace-a"],
+      ["other-drone-id", "workspace-a"],
+      [DRONE_ID, "workspace-b"],
+    ],
+  );
 });
 
 test("Drone editor context resets when same ID resolves in another Workspace", () => {
@@ -255,8 +282,11 @@ test("Drone storage failure keeps both Workspace records intact", () => {
     },
   });
   assert.equal(result.value, true);
-  assert.deepEqual(result.getStored().map(({ workspaceId, name }) => [workspaceId, name]), [
-    ["workspace-a", "Alpha"],
-    ["workspace-b", "Beta"],
-  ]);
+  assert.deepEqual(
+    result.getStored().map(({ workspaceId, name }) => [workspaceId, name]),
+    [
+      ["workspace-a", "Alpha"],
+      ["workspace-b", "Beta"],
+    ],
+  );
 });

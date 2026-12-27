@@ -287,12 +287,12 @@ function DesignPanel({
     <>
       <MissionSettingsToastHost />
       <div
-        className={`ms-inspector flex flex-col ${codeView ? "gap-0 ms-inspector-code h-full min-h-0 box-border" : "gap-3"}`}
+        className={`ms-inspector box-border flex h-full min-h-0 flex-col gap-0 overflow-hidden${codeView ? " ms-inspector-code" : ""}`}
         data-testid="ms-design-panel"
       >
         <div className="ms-inspector-main flex min-h-0 flex-1 flex-col">
           {/* Pane tabs: Design, Code and the photogrammetry route Preview. */}
-          <div className="ms-pane-head sticky top-0 bg-card z-2 in-[.ms-inspector]:bg-card">
+          <div className="ms-pane-head shrink-0 bg-card z-2 in-[.ms-inspector]:bg-card">
             <DesignPanelTabs
               codeView={codeView}
               previewView={previewView}
@@ -318,7 +318,7 @@ function DesignPanel({
               )}
           </div>
           <div
-            className={`${!codeView ? "p-3 h-full" : "flex flex-1 flex-col"} ${!codeView && !previewView ? "flex flex-col gap-3" : ""} min-h-0`}
+            className={`${codeView ? "flex flex-1 flex-col overflow-hidden" : previewView ? "flex-1 overflow-y-auto p-3" : "flex flex-1 flex-col gap-3 overflow-y-auto p-3"} min-h-0`}
           >
             {codeView ? (
               <CodeInspectorPanel

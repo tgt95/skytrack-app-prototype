@@ -61,9 +61,6 @@ export function ReconSettingsPage({
         </InspectorSubpageFooter>
       }
     >
-      <p className="ms-hint m-0 text-sm text-muted-foreground leading-[1.5]">
-        Configure capture settings for this mission.
-      </p>
       <ReconnaissanceSettingsForm
         value={value}
         cameraProfile={cameraProfile}

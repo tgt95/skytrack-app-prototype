@@ -274,7 +274,7 @@ export function MissionWorkbench({
   const inspector = (
     <WorkbenchInspectorFrame
       header={null}
-      bodyClassName={modelPickerVisible ? "overflow-hidden" : undefined}
+      bodyClassName="overflow-hidden"
       body={
         <StudioShellInspectorHost
           onTargetMoveBridgeChange={setTargetMoveBridge}

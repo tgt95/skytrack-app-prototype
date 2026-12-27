@@ -2,7 +2,22 @@ import { curveSample } from "./simulation-curve";
 /* simulation-sampling.ts — deterministic plan sampling and telemetry. */
 
 import type { EnuVec } from "@/domain/mission-model";
-import type { SimDroneStatus, SimPlan, SimStatus, Telemetry } from "./simulation-types";
+import type { SimDroneStatus, SimLeg, SimPlan, SimStatus, Telemetry } from "./simulation-types";
+
+function legHasHorizontalMotion(leg: SimLeg): boolean {
+  if (Math.hypot(leg.bx - leg.ax, leg.by - leg.ay) >= 1e-6) return true;
+  if (!leg.curve) return false;
+  return (
+    Math.hypot(leg.curve.start.x, leg.curve.start.y) >= 1e-6 || Math.hypot(leg.curve.end.x, leg.curve.end.y) >= 1e-6
+  );
+}
+
+function fallbackHorizontalYaw(legs: readonly SimLeg[], beforeIndex: number, afterStartIndex: number): number {
+  const previousHorizontal = legs.slice(0, beforeIndex).findLast(legHasHorizontalMotion);
+  if (previousHorizontal) return curveSample(previousHorizontal, 1).yawDeg;
+  const nextHorizontal = legs.slice(afterStartIndex).find(legHasHorizontalMotion);
+  return nextHorizontal ? curveSample(nextHorizontal, 0).yawDeg : 0;
+}
 
 export function samplePlan(
   plan: SimPlan,
@@ -21,15 +36,23 @@ export function samplePlan(
     if (clamped < leg.t1) {
       const span = leg.t1 - leg.t0;
       const k = span > 1e-9 ? (clamped - leg.t0) / span : 1;
-      const { pos, yawDeg } = curveSample(leg, k);
+      const { pos, yawDeg: rawYawDeg } = curveSample(leg, k);
+      const yawDeg = legHasHorizontalMotion(leg) ? rawYawDeg : fallbackHorizontalYaw(plan.legs, index, index + 1);
       const speedMS = span > 1e-9 ? leg.len / span : 0;
       return { pos, yawDeg, moving: true, targetSeq: leg.seq, speedMS };
     }
     if (leg.dwell > 0 && clamped < leg.t1 + leg.dwell) {
       const previous = plan.legs.slice(0, index).findLast((candidate) => candidate.len > 1e-8 || candidate.dwell > 0);
-      const next = plan.legs.slice(index + 1).find((candidate) => candidate.len > 1e-8);
-      const arrivalYaw = curveSample(leg.len > 1e-8 ? leg : (previous ?? leg), 1).yawDeg;
-      const outgoing = next ? curveSample(next, 0).yawDeg : arrivalYaw;
+      const previousHorizontal = plan.legs
+        .slice(0, legHasHorizontalMotion(leg) ? index + 1 : index)
+        .findLast(legHasHorizontalMotion);
+      const nextHorizontal = plan.legs.slice(index + 1).find(legHasHorizontalMotion);
+      const arrivalYaw = previousHorizontal
+        ? curveSample(previousHorizontal, 1).yawDeg
+        : nextHorizontal
+          ? curveSample(nextHorizontal, 0).yawDeg
+          : 0;
+      const outgoing = nextHorizontal ? curveSample(nextHorizontal, 0).yawDeg : arrivalYaw;
       // A second hold at a duplicate point begins after the preceding hold has
       // already completed its turn. Do not snap back to the incoming heading.
       const incoming = leg.len < 1e-8 && (previous?.dwell ?? 0) > 0 ? outgoing : arrivalYaw;
@@ -45,9 +68,10 @@ export function samplePlan(
     }
   }
   const last = plan.legs[plan.legs.length - 1];
+  const lastHorizontal = plan.legs.findLast(legHasHorizontalMotion);
   return {
     pos: last ? { x: last.bx, y: last.by, z: last.bz } : { x: 0, y: 0, z: 0 },
-    yawDeg: 0,
+    yawDeg: lastHorizontal ? curveSample(lastHorizontal, 1).yawDeg : 0,
     moving: false,
     targetSeq: null,
     speedMS: 0,

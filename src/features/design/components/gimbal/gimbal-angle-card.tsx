@@ -61,11 +61,12 @@ export function GimbalAngleCard({
               label={axis.label}
               labelId={`${inputId}-${axis.key}`}
               orientation="vertical"
-              labelClassName="col-span-2 text-sm font-medium text-muted-foreground"
-              className="flex flex-col gap-1.5 max-sm:gap-0.5"
+              labelClassName="text-muted-foreground"
+              className="gap-1.5 max-sm:gap-0.5"
             >
-              <div className="flex flex-row items-center gap-3">
+              <div className="flex w-full min-w-0 flex-row items-center gap-3">
                 <Slider
+                  className="min-w-0 flex-1"
                   value={draft[axis.key]}
                   min={axis.min}
                   max={axis.max}
