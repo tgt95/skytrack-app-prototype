@@ -295,7 +295,7 @@ export function useMissionDrawingCommands({
           return;
         }
         if (tool === "area") {
-          const baseAltM = mission.worldType === "2D" ? 0 : Math.round(Math.max(0, drawingAltM) * 10) / 10;
+          const baseAltM = Math.round(Math.max(0, drawingAltM) * 10) / 10;
           const area: MissionArea = {
             id: uid("area"),
             label,

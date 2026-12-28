@@ -8,7 +8,6 @@
 
 import type { Cartesian2, Cartesian3, Ray, Viewer } from "cesium";
 import {
-  getAreaFlightAltitudeM,
   missionOrigin,
   type GeoOrigin,
   type SceneTool,
@@ -16,7 +15,8 @@ import {
   type SurfaceRay,
 } from "@/domain/mission-model";
 import { enuToLngLat, lngLatToEnu } from "./mission-scene-helpers";
-import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-elevation";
+import { missionGroundElevation } from "./mission-ground-elevation";
+import { solveRayAtDrawingAltitude } from "./scene-drawing-plane-pick";
 
 type CesiumNS = typeof import("cesium");
 type MutableRef<T> = { current: T };
@@ -231,33 +231,19 @@ export function createSurfacePick(deps: SurfacePickDeps): SurfacePick {
   const drawingPlaneAltitude = (activeTool: SceneTool): number => {
     const currentMission = missionRef.current;
     if (activeTool === "route") return Math.max(drawAltRef.current, currentMission.takeoffAltM, 0.5);
-    if (activeTool === "area") {
-      if (currentMission.worldType === "2D")
-        return getAreaFlightAltitudeM({ baseAltM: 0 }, currentMission.takeoffAltM, "2D");
-      return Math.max(0, drawAltRef.current);
-    }
-    if (activeTool === "avoid") return Math.max(0, drawAltRef.current);
+    if (activeTool === "area") return Math.max(0, drawAltRef.current);
+    if (activeTool === "avoid" || activeTool === "inclusion") return Math.max(0, drawAltRef.current);
     return 0;
   };
-  const pickAtDrawingAltitude = (position: Cartesian2, activeTool: SceneTool): Cartesian3 | undefined => {
-    const ray = viewer.camera.getPickRay(position);
-    if (!ray) return undefined;
-    const originGeo = missionOrigin(missionRef.current);
-    const mission = missionRef.current;
-    const planePoint = Cesium.Cartesian3.fromDegrees(
-      originGeo.lng,
-      originGeo.lat,
-      missionRenderedHeight(viewer, Cesium, mission, originGeo, {
-        x: 0,
-        y: 0,
-        z: drawingPlaneAltitude(activeTool),
-      }),
-    );
-    const normal = Cesium.Ellipsoid.WGS84.geodeticSurfaceNormal(planePoint, new Cesium.Cartesian3());
-    const plane = new Cesium.Plane(normal, -Cesium.Cartesian3.dot(normal, planePoint));
-    const hit = Cesium.IntersectionTests.rayPlane(ray, plane, new Cesium.Cartesian3());
-    return hit && Number.isFinite(hit.x) && Number.isFinite(hit.y) && Number.isFinite(hit.z) ? hit : undefined;
-  };
+  const pickAtDrawingAltitude = (position: Cartesian2, activeTool: SceneTool): Cartesian3 | undefined =>
+    solveRayAtDrawingAltitude({
+      viewer,
+      Cesium,
+      mission: missionRef.current,
+      position,
+      planeAlt: drawingPlaneAltitude(activeTool),
+      pickVisibleSurface,
+    });
   const visibleGroundHeightAt = (point: Cartesian3): number => {
     const cartographic = Cesium.Cartographic.fromCartesian(point);
     if (!cartographic || !Number.isFinite(cartographic.longitude) || !Number.isFinite(cartographic.latitude)) return 0;

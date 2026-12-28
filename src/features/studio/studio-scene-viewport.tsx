@@ -37,7 +37,6 @@ interface StudioSceneViewportProps {
   editModeActive: boolean;
   drawing: boolean;
   stageIsDesign: boolean;
-  toolIsArea: boolean;
   toolIsExclusionPolygon: boolean;
   hideDrawingRuler?: boolean;
   exclusionPlacementMode: "surface" | "offset";
@@ -86,7 +85,6 @@ export default function StudioSceneViewport({
   editModeActive,
   drawing,
   stageIsDesign,
-  toolIsArea,
   toolIsExclusionPolygon,
   hideDrawingRuler = false,
   exclusionPlacementMode,
@@ -133,7 +131,6 @@ export default function StudioSceneViewport({
     (drawing &&
       stageIsDesign &&
       !hideDrawingRuler &&
-      !(toolIsArea && mission.worldType === "2D") &&
       !(toolIsExclusionPolygon && mission.worldType === "3D" && exclusionPlacementMode === "surface"));
   return (
     <div

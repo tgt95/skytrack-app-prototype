@@ -95,6 +95,7 @@ export function createHoverFlow(deps: HoverFlowDeps): HoverFlow {
     if (viewer.canvas?.dataset?.msTargetMove === "1") return;
     const endPosition = canvasPosition(movement.endPosition);
     const drawTool = toolRef.current;
+    let nearStart = false;
     if ((drawTool === "area" || isZoneTool(drawTool)) && !simActiveRef.current) {
       const cartesian = surface.pickAtDrawingAltitude(endPosition, drawTool);
       if (cartesian) {
@@ -105,13 +106,20 @@ export function createHoverFlow(deps: HoverFlowDeps): HoverFlow {
           missionOrigin(missionRef.current),
         );
         const points = pendingPointsRef.current;
-        let nearStart = false;
         if (pendingShapeRef.current === "polygon" && points.length >= 3) {
           const first = points[0];
-          // Use the same ellipsoid → ENU coordinates as placed points.
-          // This avoids viewport/canvas origin differences in Cesium's
-          // worldToWindowCoordinates across device scale factors.
-          if (first) nearStart = Math.hypot(point.x - first.x, point.y - first.y) <= 2;
+          if (first) {
+            nearStart = Math.hypot(point.x - first.x, point.y - first.y) <= 2;
+            if (!nearStart && typeof Cesium.SceneTransforms?.worldToWindowCoordinates === "function") {
+              const firstPos = viewer.entities.getById("ms-pending-0")?.position?.getValue(viewer.clock?.currentTime);
+              const firstWin = firstPos
+                ? Cesium.SceneTransforms.worldToWindowCoordinates(viewer.scene, firstPos)
+                : undefined;
+              if (firstWin && Math.hypot(endPosition.x - firstWin.x, endPosition.y - firstWin.y) <= 14) {
+                nearStart = true;
+              }
+            }
+          }
         }
         pickRef.current.onDraftHover(point, nearStart);
       } else {
@@ -242,7 +250,8 @@ export function createHoverFlow(deps: HoverFlowDeps): HoverFlow {
         supportsPendingInsert &&
         pendingPointsRef.current.length >= 2 &&
         hoverPendingInsert === null &&
-        !hoveredPendingPoint
+        !hoveredPendingPoint &&
+        !nearStart
       ) {
         const ray = viewer.camera.getPickRay(endPosition);
         if (ray) {

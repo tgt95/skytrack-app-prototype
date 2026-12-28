@@ -248,7 +248,6 @@ export function StudioShellSceneViewport({
       editModeActive={editModeActive}
       drawing={drawingActive}
       stageIsDesign={stage === "design"}
-      toolIsArea={tool === "area"}
       toolIsExclusionPolygon={tool === "avoid" || tool === "inclusion"}
       hideDrawingRuler={tool === "noLanding" && mission.worldType === "3D" && mission.world !== "Blank space"}
       exclusionPlacementMode={exclusionPlacementMode}

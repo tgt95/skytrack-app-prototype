@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAddressSearch } from "@/features/search/use-address-search";
 import { PYTHON_SAMPLE } from "@/features/design/panels/python-editor";
-import { DEFAULT_RECON_FLIGHT_SETTINGS, type StudioMission } from "@/domain/mission-model";
+import type { StudioMission } from "@/domain/mission-model";
 import { useMissionHistoryActions, useStudioDocumentState } from "@/features/studio/use-studio-document";
 import { useMissionKeyboard } from "@/features/studio/use-mission-keyboard";
 import { useDrawingSession } from "@/features/studio/use-drawing-session";
@@ -110,10 +110,7 @@ export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
   /* Draft drawing altitude (m) for the ruler: 0–50 in 0.5 steps, starts at
      2.0. Draft-only state — moving it never mutates the saved mission; only
      finishPending reads it for newly drawn geometry. */
-  const photogrammetryAreaAltitudeM =
-    mission.worldType === "2D" ? DEFAULT_RECON_FLIGHT_SETTINGS.altitudeM : drawingAltM;
-  const sceneDrawingAltitudeM =
-    tool === "area" && mission.worldType === "2D" ? photogrammetryAreaAltitudeM : drawingAltM;
+  const sceneDrawingAltitudeM = drawingAltM;
   const panelPreviewBaseRef = useRef<StudioMission | null>(null);
   const simResetRef = useRef<{ reset: () => void } | null>(null);
   const routing = useStudioRouting({
