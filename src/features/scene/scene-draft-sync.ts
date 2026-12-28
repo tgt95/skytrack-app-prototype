@@ -46,9 +46,12 @@ import { renderDraftZoneSurface } from "./zone-surface-render";
 
 type CesiumNS = typeof import("cesium");
 
+const lastPendingPointCount = new WeakMap<Viewer, number>();
+
 export function clearDraftOverlayCache(viewer: Viewer): void {
   clearDraftGroundCache(viewer);
   clearDraftFloorCache(viewer);
+  lastPendingPointCount.delete(viewer);
 }
 
 export function syncDraftOverlay(
@@ -77,6 +80,9 @@ export function syncDraftOverlay(
   const cssColor = (varName: SceneToken, alpha: number): import("cesium").Color =>
     safeColor(Cesium, themeColor(varName), varName, alpha);
   const entitySync = beginDraftEntitySync();
+  const prevCount = lastPendingPointCount.get(viewer);
+  const preserveInsertHover = prevCount === draftPoints.length;
+  lastPendingPointCount.set(viewer, draftPoints.length);
   if (draftPoints.length === 0) clearDraftGroundCache(viewer);
   if (showPlane) {
     syncDraftFloor({
@@ -207,7 +213,7 @@ export function syncDraftOverlay(
             y: (a.y + b.y) / 2,
             z: (aZ + bZ) / 2,
           };
-          const prevInsert = viewer.entities.getById(`ms-pending-insert-${j}`);
+          const prevInsert = preserveInsertHover ? viewer.entities.getById(`ms-pending-insert-${j}`) : undefined;
           syncDraftEntity(entitySync, viewer, Cesium, {
             id: `ms-pending-insert-${j}`,
             show: prevInsert ? Boolean(prevInsert.show) : false,

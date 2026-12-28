@@ -1123,6 +1123,67 @@ test("authored route segment hover insertion is limited to the select tool", () 
   }
 });
 
+test("WP(+) midpoint marker stays hidden near endpoints and away from the edge, showing only on interior edge hover", () => {
+  const harness = createHarness();
+  try {
+    harness.state.toolRef.current = "avoid";
+    harness.state.pendingPointsRef.current = [
+      { x: 0, y: 0 },
+      { x: 10, y: 0 },
+    ];
+    harness.entityCollection.add({ id: "ms-pending-insert-1", show: false });
+    harness.edit.install();
+    const hover = createHoverFlow({
+      viewer: harness.viewer,
+      Cesium: harness.Cesium,
+      state: harness.state,
+      canvasPosition: (position) => position,
+      surface: { pickAtDrawingAltitude: () => null },
+      hoverGuide: { setPhotoEmphasis() {}, updateWaypointGroundGuide() {} },
+      pointDrag: { isZdragActive: () => false, previewZdrag() {} },
+      avoidHeightDrag: { isActive: () => false, preview() {} },
+    });
+
+    hover({ endPosition: cartesian2At(100, 100) });
+    assert.equal(harness.entities.get("ms-pending-insert-1").show, false, "endpoint WP1 keeps (+) hidden");
+
+    hover({ endPosition: cartesian2At(110.5, 100) });
+    assert.equal(harness.entities.get("ms-pending-insert-1").show, false, "past endpoint WP2 keeps (+) hidden");
+
+    hover({ endPosition: cartesian2At(100.5, 100) });
+    assert.equal(harness.entities.get("ms-pending-insert-1").show, false, "within 12% of WP1 keeps (+) hidden");
+
+    hover({ endPosition: cartesian2At(105, 100) });
+    assert.equal(harness.entities.get("ms-pending-insert-1").show, true, "interior edge hover reveals (+)");
+
+    // Switch to select mode with SceneTransforms screen projection (100px long edge: A=(100,100), B=(200,100))
+    harness.state.toolRef.current = "select";
+    harness.mission.waypoints.push({ id: "wp2", x: 10, y: 0, z: START_HEIGHT, action: { kind: "photo" } });
+    harness.entityCollection.add({ id: "ms-route-insert-1", show: false });
+    const origin = missionOrigin(harness.mission);
+    const left = enuToLngLat(0, 0, origin);
+    const right = enuToLngLat(10, 0, origin);
+    harness.Cesium.SceneTransforms = {
+      worldToWindowCoordinates: (_scene, point) => {
+        if (Math.abs(point.x - left.lng) < 1e-9) return { x: 100, y: 100 };
+        if (Math.abs(point.x - right.lng) < 1e-9) return { x: 200, y: 100 };
+        return undefined;
+      },
+    };
+
+    hover({ endPosition: cartesian2At(150, 118) });
+    assert.equal(harness.entities.get("ms-route-insert-1").show, false, "18 px away from edge keeps (+) hidden");
+
+    hover({ endPosition: cartesian2At(108, 100) });
+    assert.equal(harness.entities.get("ms-route-insert-1").show, false, "8 px from WP1 dot keeps (+) hidden");
+
+    hover({ endPosition: cartesian2At(150, 104) });
+    assert.equal(harness.entities.get("ms-route-insert-1").show, true, "4 px onto interior edge shows (+)");
+  } finally {
+    harness.cleanup();
+  }
+});
+
 test("committed zone picks pass through drawing tools and remain selectable in select mode", () => {
   for (const tool of ["route", "area", "avoid", "inclusion"]) {
     const harness = createHarness();

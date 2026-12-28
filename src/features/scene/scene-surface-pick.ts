@@ -383,16 +383,26 @@ export function createSurfacePick(deps: SurfacePickDeps): SurfacePick {
   };
 }
 
-/* Closest approach between a pick ray and segment j of a polyline
-   (Ericson 5.1.9, clamped to the segment). Callers own the endpoint filter,
-   scan length and execution order; this helper preserves the original
-   strict `d < best` comparison and initial threshold. */
+/* Closest approach between a pick ray and interior segment j of a polyline
+   (Ericson 5.1.9, restricted to interior parameter bounds so endpoints never
+   trigger edge-hover). When Cesium SceneTransforms is available and `screen`
+   context is provided, enforces screen-pixel accuracy along the edge too. */
+export interface SegmentHoverScreenOptions {
+  scene: Viewer["scene"];
+  cursor: { x: number; y: number };
+  maxDistancePx?: number;
+  endpointClearancePx?: number;
+  minSegmentPx?: number;
+  interiorPadding?: number;
+}
+
 export function closestSegmentToRay(
   Cesium: CesiumNS,
   ray: { origin: Cartesian3; direction: Cartesian3 },
   count: number,
   endpoint: (index: number) => Cartesian3 | null,
   thresholdMeters: number,
+  screen?: SegmentHoverScreenOptions,
 ): number | null {
   const o = ray.origin;
   const u = new Cesium.Cartesian3();
@@ -402,12 +412,39 @@ export function closestSegmentToRay(
   const pSeg = new Cesium.Cartesian3();
   const scaled = new Cesium.Cartesian3();
   Cesium.Cartesian3.normalize(ray.direction, u);
-  let best = thresholdMeters;
+  const interiorPadding = screen?.interiorPadding ?? 0.12;
+  const worldToWindow = screen ? Cesium.SceneTransforms?.worldToWindowCoordinates : undefined;
+  const useScreen = typeof worldToWindow === "function" && screen != null;
+  const maxDistancePx = screen?.maxDistancePx ?? 10;
+  const endpointClearancePx = screen?.endpointClearancePx ?? 14;
+  const minSegmentPx = screen?.minSegmentPx ?? 28;
+  let best = useScreen ? maxDistancePx : thresholdMeters;
   let closest: number | null = null;
   for (let j = 1; j < count; j += 1) {
     const A = endpoint(j - 1);
     const B = endpoint(j);
     if (!A || !B) continue;
+    if (useScreen && screen) {
+      const pA = worldToWindow(screen.scene, A);
+      const pB = worldToWindow(screen.scene, B);
+      if (!pA || !pB) continue;
+      const segDx = pB.x - pA.x;
+      const segDy = pB.y - pA.y;
+      const segLenPx = Math.hypot(segDx, segDy);
+      if (segLenPx < minSegmentPx) continue;
+      const mx = screen.cursor.x;
+      const my = screen.cursor.y;
+      if (Math.hypot(mx - pA.x, my - pA.y) < endpointClearancePx) continue;
+      if (Math.hypot(mx - pB.x, my - pB.y) < endpointClearancePx) continue;
+      const tScreen = ((mx - pA.x) * segDx + (my - pA.y) * segDy) / (segLenPx * segLenPx);
+      if (tScreen < interiorPadding || tScreen > 1 - interiorPadding) continue;
+      const perpPx = Math.abs((mx - pA.x) * segDy - (my - pA.y) * segDx) / segLenPx;
+      if (perpPx < best) {
+        best = perpPx;
+        closest = j;
+      }
+      continue;
+    }
     Cesium.Cartesian3.subtract(B, A, v);
     Cesium.Cartesian3.subtract(o, A, w0);
     const a11 = Cesium.Cartesian3.dot(u, u);
@@ -417,16 +454,9 @@ export function closestSegmentToRay(
     const b2 = Cesium.Cartesian3.dot(v, w0);
     const det = a11 * a22 - a12 * a12;
     if (Math.abs(det) < 1e-12 || a22 < 1e-12) continue;
-    let s = (b1 * a22 - b2 * a12) / det;
-    let t = (a11 * b2 - a12 * b1) / det;
-    if (s < 0) s = 0;
-    if (t < 0) {
-      t = 0;
-      s = Math.max(0, b1 / a11);
-    } else if (t > 1) {
-      t = 1;
-      s = Math.max(0, (b1 - a12) / a11);
-    }
+    const s = (b1 * a22 - b2 * a12) / det;
+    const t = (a11 * b2 - a12 * b1) / det;
+    if (s < 0 || t <= interiorPadding || t >= 1 - interiorPadding) continue;
     Cesium.Cartesian3.multiplyByScalar(u, s, scaled);
     Cesium.Cartesian3.add(o, scaled, pRay);
     Cesium.Cartesian3.multiplyByScalar(v, t, scaled);

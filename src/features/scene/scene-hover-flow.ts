@@ -238,7 +238,12 @@ export function createHoverFlow(deps: HoverFlowDeps): HoverFlow {
       const supportsPendingInsert =
         pendingTool === "route" ||
         ((pendingTool === "area" || isZoneTool(pendingTool)) && pendingShapeRef.current === "polygon");
-      if (supportsPendingInsert && pendingPointsRef.current.length >= 2 && hoverPendingInsert === null) {
+      if (
+        supportsPendingInsert &&
+        pendingPointsRef.current.length >= 2 &&
+        hoverPendingInsert === null &&
+        !hoveredPendingPoint
+      ) {
         const ray = viewer.camera.getPickRay(endPosition);
         if (ray) {
           const pts = pendingPointsRef.current;
@@ -279,10 +284,11 @@ export function createHoverFlow(deps: HoverFlowDeps): HoverFlow {
               return point ? segPoint(point) : null;
             },
             3,
+            { scene: viewer.scene, cursor: endPosition },
           );
         }
       }
-      if (isSelectTool && hoverInsert === null) {
+      if (isSelectTool && hoverInsert === null && !hoveredAuthoredWp && hoveredPhoto === null) {
         const ray = viewer.camera.getPickRay(endPosition);
         if (ray) {
           const wps = missionRef.current.waypoints;
@@ -308,6 +314,7 @@ export function createHoverFlow(deps: HoverFlowDeps): HoverFlow {
               return segPoint(w);
             },
             3,
+            { scene: viewer.scene, cursor: endPosition },
           );
         }
       }

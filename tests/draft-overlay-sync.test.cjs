@@ -754,6 +754,26 @@ test("draft overlay sync preserves hovered pending marker visibility across curs
 
   assert.equal(viewer.entities.getById("ms-pending-insert-1").show, true);
   assert.equal(viewer.entities.getById("ms-pending-remove").show, true);
+
+  syncDraftOverlay(
+    viewer,
+    Cesium,
+    mission,
+    [...points, { x: 0, y: 10 }],
+    "route",
+    "polygon",
+    { x: 0, y: 10 },
+    false,
+    { lineSpacingM: 8, orientationDeg: 0, paddingM: 0 },
+    { type: "all", heightM: 15, clearanceM: 0 },
+    0,
+    false,
+  );
+  assert.equal(
+    viewer.entities.getById("ms-pending-insert-1").show,
+    false,
+    "adding a point resets previous midpoint (+) visibility",
+  );
 });
 
 test("draft floor static grid is reused across cursor moves and rebuilt after cache clear", () => {
