@@ -9,6 +9,7 @@ import {
   DEFAULT_RECON_FLIGHT_SETTINGS,
   WORLDS,
   actionLabel,
+  emptyMission,
   normalizeWindEnvironment,
   reconSettingsFrom,
   round2,
@@ -26,7 +27,7 @@ import {
 } from "./mission-types";
 import { getMissionRoutes, getMissionSequence, normalizeMissionRoutes, renumber } from "./mission-sequence";
 import { isValidGeoOrigin } from "./geo-math";
-import { generateAreaCapturePath, generateAreaScan } from "./area-scan";
+import { generateAreaCapturePath, generateAreaScan, type ReconCameraProfile } from "./area-scan";
 import { withAvoidDetours } from "./avoid-detour";
 import { codeIdentityKey, exportMissionDroneFleet, importMissionDroneFleet } from "./mission-code-fleet";
 import type { CodeArea, CodeAvoid, CodeMission, CodeRoute, CodeSequenceItem, CodeWaypoint } from "./mission-code-types";
@@ -185,8 +186,13 @@ export function missionToCode(mission: StudioMission): string {
 
 export function missionFromCode(
   text: string,
-  base: StudioMission,
+  currentMission?: StudioMission,
+  options?: {
+    cameraProfile?: ReconCameraProfile;
+    cameraProfileForArea?: (area: MissionArea) => ReconCameraProfile;
+  },
 ): { mission: StudioMission | null; error: string | null } {
+  const base = currentMission ?? emptyMission();
   let parsed: unknown;
   try {
     parsed = JSON.parse(text) as unknown;
@@ -268,6 +274,7 @@ export function missionFromCode(
   const seenAreaKeys = new Set<string>();
   const areas: MissionArea[] = [];
   const rawAreas = Array.isArray(code.areas) ? code.areas : [];
+  const cameraProfileForArea = options?.cameraProfileForArea ?? (() => options?.cameraProfile);
   for (let i = 0; i < rawAreas.length; i += 1) {
     const z = rawAreas[i];
     const rawKey = codeIdentityKey((z as CodeArea | null)?.id);
@@ -312,7 +319,7 @@ export function missionFromCode(
         ) ?? (importedWorldType === "2D" ? { ...DEFAULT_AREA_RECON_FLIGHT_SETTINGS } : undefined),
     };
     area.baseAltM = safeNonNegative((z as CodeArea | null)?.baseAltM, 0);
-    area.scanLines = generateAreaScan(area);
+    area.scanLines = generateAreaScan(area, cameraProfileForArea(area));
     areas.push(area);
   }
   const sequenceOrder: MissionSequenceItem[] = [];
@@ -333,7 +340,10 @@ export function missionFromCode(
   const areaTraversalById = new Map(
     areas.map((area) => [
       area.id,
-      generateAreaCapturePath(area).map((point) => ({ x: round2(point.x), y: round2(point.y) })),
+      generateAreaCapturePath(area, area.scanLines, cameraProfileForArea(area)).map((point) => ({
+        x: round2(point.x),
+        y: round2(point.y),
+      })),
     ]),
   );
   const avoidKeyToId = new Map<string, string>();

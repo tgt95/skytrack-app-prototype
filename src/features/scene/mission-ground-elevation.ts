@@ -1,5 +1,5 @@
 import type { Viewer } from "cesium";
-import type { StudioMission } from "@/domain/mission-model";
+import type { MissionArea, StudioMission, Waypoint } from "@/domain/mission-model";
 import { enuToLngLat } from "./mission-scene-helpers";
 import { sampleMissionTerrainElevation } from "./mapspace-terrain-provider";
 
@@ -54,4 +54,75 @@ export function missionRenderedHeight(
   point: { x: number; y: number; z: number },
 ): number {
   return missionGroundElevation(viewer, Cesium, mission, origin, point) + point.z;
+}
+
+/** Resolve a flat Area's shared terrain reference, or null when terrain awareness is enabled. */
+export function missionAreaReferenceGroundElevation(
+  viewer: Viewer,
+  Cesium: CesiumNS,
+  mission: StudioMission,
+  origin: { lat: number; lng: number },
+  area: MissionArea,
+): number | null {
+  if (area.reconnaissance?.terrainAwareness === true) return null;
+  const points = [...area.points, ...(area.center ? [area.center] : []), ...(area.scanLines?.flat() ?? [])];
+  if (area.points.length > 0) {
+    points.push({
+      x: area.points.reduce((sum, point) => sum + point.x, 0) / area.points.length,
+      y: area.points.reduce((sum, point) => sum + point.y, 0) / area.points.length,
+    });
+  }
+  const unique = new Map<string, { x: number; y: number }>();
+  for (const point of points) {
+    if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) continue;
+    unique.set(`${point.x},${point.y}`, point);
+  }
+  let maxGround: number | null = null;
+  for (const point of unique.values()) {
+    const ground = missionGroundElevation(viewer, Cesium, mission, origin, point);
+    if (Number.isFinite(ground)) maxGround = maxGround === null ? ground : Math.max(maxGround, ground);
+  }
+  return maxGround ?? 0;
+}
+
+/** Convert an Area-relative altitude using its shared flat plane when enabled. */
+export function missionAreaRenderedHeight(
+  viewer: Viewer,
+  Cesium: CesiumNS,
+  mission: StudioMission,
+  origin: { lat: number; lng: number },
+  area: MissionArea,
+  point: { x: number; y: number; z: number },
+): number {
+  return (
+    (missionAreaReferenceGroundElevation(viewer, Cesium, mission, origin, area) ??
+      missionGroundElevation(viewer, Cesium, mission, origin, point)) + point.z
+  );
+}
+
+/** Resolve waypoint ground from its owning Area when it is generated there. */
+export function missionWaypointGroundElevation(
+  viewer: Viewer,
+  Cesium: CesiumNS,
+  mission: StudioMission,
+  origin: { lat: number; lng: number },
+  waypoint: Pick<Waypoint, "x" | "y" | "generatedByArea">,
+): number {
+  const area = waypoint.generatedByArea
+    ? mission.areas.find((candidate) => candidate.id === waypoint.generatedByArea)
+    : undefined;
+  return area
+    ? (missionAreaReferenceGroundElevation(viewer, Cesium, mission, origin, area) ??
+        missionGroundElevation(viewer, Cesium, mission, origin, waypoint))
+    : missionGroundElevation(viewer, Cesium, mission, origin, waypoint);
+}
+
+export function missionWaypointRenderedHeight(
+  viewer: Viewer,
+  Cesium: CesiumNS,
+  mission: StudioMission,
+  origin: { lat: number; lng: number },
+  waypoint: Pick<Waypoint, "x" | "y" | "z" | "generatedByArea">,
+): number {
+  return missionWaypointGroundElevation(viewer, Cesium, mission, origin, waypoint) + waypoint.z;
 }

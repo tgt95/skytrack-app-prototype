@@ -9,7 +9,11 @@ import {
 } from "@/domain/mission-model";
 import { enuToLngLat, missionDroneIdentityColor } from "./mission-scene-helpers";
 import type { CommittedEntityContext } from "./committed-entity-context";
-import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-elevation";
+import {
+  missionGroundElevation,
+  missionRenderedHeight,
+  missionWaypointRenderedHeight,
+} from "./mission-ground-elevation";
 
 /** Add Take-off point(s) and departure/return connectors. */
 export function addHomeConnectorEntities({ viewer, Cesium, mission, origin, cssColor }: CommittedEntityContext): void {
@@ -20,6 +24,14 @@ export function addHomeConnectorEntities({ viewer, Cesium, mission, origin, cssC
   const landingGeo = enuToLngLat(landing.x, landing.y, origin);
   const renderedHeight = (point: { x: number; y: number; z: number }) =>
     missionRenderedHeight(viewer, Cesium, mission, origin, point);
+  const renderedMissionPoint = (point: { x: number; y: number; z: number }) => {
+    const waypoint = mission.waypoints.find(
+      (candidate) => candidate.generatedByArea && Math.hypot(candidate.x - point.x, candidate.y - point.y) <= 0.05,
+    );
+    return waypoint
+      ? missionWaypointRenderedHeight(viewer, Cesium, mission, origin, { ...waypoint, z: point.z })
+      : renderedHeight(point);
+  };
 
   const addHomeMarker = (
     id: string,
@@ -82,7 +94,8 @@ export function addHomeConnectorEntities({ viewer, Cesium, mission, origin, cssC
       };
       const departurePoints = [depGround, depLaunch, departure.start].flatMap((point) => {
         const geo = enuToLngLat(point.x, point.y, origin);
-        return [geo.lng, geo.lat, renderedHeight(point)];
+        const height = point === departure.start ? renderedMissionPoint(point) : renderedHeight(point);
+        return [geo.lng, geo.lat, height];
       });
       const departureColor =
         missionDroneIdentityColor(Cesium, mission, departure.droneId, 0.88) ?? cssColor("--primary", 0.72);
@@ -112,7 +125,8 @@ export function addHomeConnectorEntities({ viewer, Cesium, mission, origin, cssC
     const missionStart = singleDeparture?.start ?? getMissionStart(mission);
     const departurePoints = [homeGround, homeLaunch, missionStart].flatMap((point) => {
       const geo = enuToLngLat(point.x, point.y, origin);
-      return [geo.lng, geo.lat, renderedHeight(point)];
+      const height = point === missionStart ? renderedMissionPoint(point) : renderedHeight(point);
+      return [geo.lng, geo.lat, height];
     });
     const departureColor =
       (singleDeparture && missionDroneIdentityColor(Cesium, mission, singleDeparture.droneId, 0.82)) ||
@@ -185,13 +199,15 @@ export function addHomeConnectorEntities({ viewer, Cesium, mission, origin, cssC
   if (returns.length > 1 || (isMultiDrone && returns.length > 0)) {
     returns.forEach((ret) => {
       if (!shouldRenderReturn(ret.hasCustomLand)) return;
+      const endHeight = renderedMissionPoint(ret.end);
       const returnPoints = [
         ret.end,
         { x: ret.landing.x, y: ret.landing.y, z: ret.end.z },
         { x: ret.landing.x, y: ret.landing.y, z: 0 },
-      ].flatMap((point) => {
+      ].flatMap((point, index) => {
         const geo = enuToLngLat(point.x, point.y, origin);
-        return [geo.lng, geo.lat, renderedHeight(point)];
+        const height = index < 2 ? endHeight : renderedHeight(point);
+        return [geo.lng, geo.lat, height];
       });
       const returnColor =
         missionDroneIdentityColor(Cesium, mission, ret.droneId, 0.78) ??
@@ -240,13 +256,14 @@ export function addHomeConnectorEntities({ viewer, Cesium, mission, origin, cssC
       });
     }
     const returnLanding = returns[0]?.landing ?? landing;
+    const endHeight = renderedMissionPoint(lastMissionPoint);
     const homeReturn = [
       { x: lastMissionPoint.x, y: lastMissionPoint.y, z: lastMissionPoint.z },
       { x: returnLanding.x, y: returnLanding.y, z: lastMissionPoint.z },
       { x: returnLanding.x, y: returnLanding.y, z: 0 },
-    ].flatMap((point) => {
+    ].flatMap((point, index) => {
       const geo = enuToLngLat(point.x, point.y, origin);
-      return [geo.lng, geo.lat, renderedHeight(point)];
+      return [geo.lng, geo.lat, index < 2 ? endHeight : renderedHeight(point)];
     });
     viewer.entities.add({
       id: "ms-home-return",

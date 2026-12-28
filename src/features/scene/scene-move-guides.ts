@@ -7,7 +7,7 @@ import {
 } from "@/domain/mission-model";
 import type { MissionMoveTarget } from "@/domain/mission-move";
 import { enuToLngLat } from "./mission-scene-helpers";
-import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-elevation";
+import { missionAreaRenderedHeight, missionGroundElevation, missionRenderedHeight } from "./mission-ground-elevation";
 import { sampleZoneWorldHeights } from "./zone-contact-surface";
 
 type CesiumNS = typeof import("cesium");
@@ -104,7 +104,10 @@ export function syncMoveTargetGroundGuides(
   });
   points.forEach((point, index) => {
     const geo = enuToLngLat(point.x, point.y, origin);
-    const top = missionRenderedHeight(viewer, Cesium, mission, origin, point);
+    const area = target.kind === "area" ? mission.areas.find((item) => item.id === target.id) : undefined;
+    const top = area
+      ? missionAreaRenderedHeight(viewer, Cesium, mission, origin, area, point)
+      : missionRenderedHeight(viewer, Cesium, mission, origin, point);
     let surface = sampled[index];
     if (surface === null || surface === undefined)
       surface = missionGroundElevation(viewer, Cesium, mission, origin, point);

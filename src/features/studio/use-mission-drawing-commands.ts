@@ -24,7 +24,7 @@ import { getMissionRoutes } from "@/domain/mission-model";
 import { readMissionDesignPreferences } from "@/shared/mission-design-preferences";
 import { distanceToDisplay, distanceUnit, formatDistance, formatMeasurementText } from "@/shared/measurement-units";
 import { recomputeGeneratedMission, refreshAvoidDetours } from "@/domain/mission-generation";
-import { resolveDroneCameraProfile } from "@/shared/drone-camera";
+import { resolveMissionBlockCameraProfile } from "@/shared/drone-camera";
 import type {
   DraftAreaSettings,
   DraftAvoidSettings,
@@ -268,6 +268,9 @@ export function useMissionDrawingCommands({
             waypoints: renumber([...mission.waypoints, ...added]),
           },
           mission,
+          {
+            cameraProfileForArea: (area) => resolveMissionBlockCameraProfile(mission, area.assignedDroneId),
+          },
         );
         commit(out, `${routeLabel} committed: ${added.length} waypoints.${detourNote(out)}`);
         const firstAdded = added[0];
@@ -311,7 +314,7 @@ export function useMissionDrawingCommands({
               : {}),
             baseAltM,
           };
-          const cameraProfile = resolveDroneCameraProfile(mission.droneId, mission.vehicle);
+          const cameraProfile = resolveMissionBlockCameraProfile(mission, area.assignedDroneId);
           area.scanLines = generateAreaScan(area, cameraProfile);
           if (area.scanLines.length === 0) {
             say("Area created no scan lanes. Make area larger or reduce spacing/padding.");
@@ -327,7 +330,10 @@ export function useMissionDrawingCommands({
               }),
             },
             mission,
-            { cameraProfile },
+            {
+              cameraProfileForArea: (candidateArea) =>
+                resolveMissionBlockCameraProfile(mission, candidateArea.assignedDroneId),
+            },
           );
           commit(next, `${label} committed with ${area.scanLines.length} scan lanes.${detourNote(next)}`);
           setSelection({ kind: "area", id: area.id });

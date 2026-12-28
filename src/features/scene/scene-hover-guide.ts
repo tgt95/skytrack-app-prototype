@@ -19,7 +19,7 @@ import {
   WAYPOINT_GROUND_GUIDE_ID,
   WAYPOINT_GROUND_LABEL_ID,
 } from "./mission-scene-helpers";
-import { missionRenderedHeight } from "./mission-ground-elevation";
+import { missionWaypointRenderedHeight } from "./mission-ground-elevation";
 
 type CesiumNS = typeof import("cesium");
 type MutableRef<T> = { current: T };
@@ -73,6 +73,10 @@ export function createHoverGuide(deps: HoverGuideDeps): HoverGuide {
     const hoverFootprint = viewer.entities.getById(`ms-photo-hover-footprint-${wpid}`);
     if (hoverFootprint) {
       hoverFootprint.show = emphasized || selectedPhotoRef.current === wpid;
+    }
+    const hoverFootprintOutline = viewer.entities.getById(`ms-photo-hover-footprint-outline-${wpid}`);
+    if (hoverFootprintOutline) {
+      hoverFootprintOutline.show = emphasized || selectedPhotoRef.current === wpid;
     }
     const geom = frustumGeomRef.current.get(wpid);
     const base = viewer.entities.getById(`ms-photo-base-${wpid}`);
@@ -272,7 +276,7 @@ export function createHoverGuide(deps: HoverGuideDeps): HoverGuide {
         Cesium.Cartesian3.fromDegrees(
           geo.lng,
           geo.lat,
-          missionRenderedHeight(viewer, Cesium, mission, origin, waypoint),
+          missionWaypointRenderedHeight(viewer, Cesium, mission, origin, waypoint),
         ),
       );
     }

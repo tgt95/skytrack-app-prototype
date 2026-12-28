@@ -13,7 +13,7 @@ import { seedMission } from "@/domain/mission-data";
 import { createBlankMissionWithDefaults } from "./mission-defaults";
 import { missionWithWorldHome } from "./world-home-link";
 import { saveMissionSnapshot } from "@/features/library/database/store";
-import { resolveDroneCameraProfile } from "@/shared/drone-camera";
+import { resolveMissionBlockCameraProfile } from "@/shared/drone-camera";
 import type { LibraryEntry } from "@/features/library/library-types";
 import type { MissionWorldOption } from "./studio-dialogs";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
@@ -110,14 +110,21 @@ export function useStudioActions({
   }, [mission, say, setJsonDraft, setJsonError]);
 
   const handleApplyJson = useCallback(() => {
-    const { mission: next, error } = missionFromCode(jsonDraft, mission);
+    const { mission: next, error } = missionFromCode(jsonDraft, mission, {
+      cameraProfileForArea: (area) => resolveMissionBlockCameraProfile(mission, area.assignedDroneId),
+    });
     if (!next || error) {
       setJsonError(error ?? "Mission JSON could not be applied.");
       say(`Mission JSON not applied. ${error ?? "Fix the JSON and try again."}`);
       return;
     }
     setJsonError(null);
-    const resolved = next.worldType === "2D" ? recomputeGeneratedMission(next, next) : next;
+    const resolved =
+      next.worldType === "2D"
+        ? recomputeGeneratedMission(next, next, {
+            cameraProfileForArea: (area) => resolveMissionBlockCameraProfile(next, area.assignedDroneId),
+          })
+        : next;
     commit(resolved, "Mission JSON applied to the visual mission.");
   }, [commit, jsonDraft, mission, say, setJsonError]);
 
@@ -156,7 +163,12 @@ export function useStudioActions({
 
   const resetToSeed = useCallback(() => {
     const seed = seedMission();
-    commit(recomputeGeneratedMission(seed, seed), "Seed mission restored: Building Facade Inspection.");
+    commit(
+      recomputeGeneratedMission(seed, seed, {
+        cameraProfileForArea: (area) => resolveMissionBlockCameraProfile(seed, area.assignedDroneId),
+      }),
+      "Seed mission restored: Building Facade Inspection.",
+    );
     sim.reset();
     setStage("design");
     setPending([]);
@@ -256,7 +268,7 @@ export function useStudioActions({
           draft.worldType !== (mission.worldType ?? "3D") ||
           (updatedMission.worldType === "2D" && droneChanged && updatedMission.areas.length > 0)
             ? recomputeGeneratedMission(next, mission, {
-                cameraProfile: resolveDroneCameraProfile(updatedMission.droneId, updatedMission.vehicle),
+                cameraProfileForArea: (area) => resolveMissionBlockCameraProfile(updatedMission, area.assignedDroneId),
               })
             : next;
         commit(nextMission, "Mission properties saved locally.");

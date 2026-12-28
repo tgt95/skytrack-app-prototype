@@ -22,10 +22,10 @@ test("p1 seeds the restorable Leeville Pike mission", () => {
   assert.equal(mission.name, "Leeville Pike Flight");
   assert.equal(mission.worldType, "3D");
   assert.equal(mission.world, "Leeville Pike roof assessment");
-  assert.equal(mission.waypoints.length, 26);
-  assert.equal(mission.areas.length, 2);
+  assert.equal(mission.waypoints.length, 14);
+  assert.equal(mission.areas.length, 1);
   assert.equal(mission.avoids.length, 1);
-  assert.equal(mission.aiWorkflows.length, 2);
+  assert.equal(mission.aiWorkflows.length, 1);
   assert.equal(
     resolveMissionWorldAssetId(mission, [
       {
@@ -54,7 +54,7 @@ test("p1 seeds the current construction and farm missions with bundled Worlds", 
       world: "Hartmann construction progress Lebanon TN 3 25",
       worldId: "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
       assetId: "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
-      waypointCount: 135,
+      waypointCount: 58,
       areaCount: 2,
     },
     {

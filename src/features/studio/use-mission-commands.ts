@@ -26,6 +26,7 @@ import { useMissionDrawingCommands } from "./use-mission-drawing-commands";
 import type { StudioMissionDocumentAction } from "./mission-document";
 import { missionWithWorldHome } from "./world-home-link";
 import { clearMissionGeometry } from "@/domain/mission-site-change";
+import { resolveMissionBlockCameraProfile } from "@/shared/drone-camera";
 
 interface UseMissionCommandsArgs {
   mission: StudioMission;
@@ -173,6 +174,7 @@ export function useMissionCommands({
             waypoints: mission.waypoints.filter((wp) => wp.generatedByArea !== selection.id),
           },
           mission,
+          { cameraProfileForArea: (area) => resolveMissionBlockCameraProfile(mission, area.assignedDroneId) },
         ),
         "Area and generated scan waypoints deleted. Avoid detours recomputed.",
       );
@@ -249,7 +251,9 @@ export function useMissionCommands({
           world,
         );
         if (request !== worldHomeSyncRequestRef.current) return;
-        const nextMission = recomputeGeneratedMission(aligned, mission);
+        const nextMission = recomputeGeneratedMission(aligned, mission, {
+          cameraProfileForArea: (area) => resolveMissionBlockCameraProfile(aligned, area.assignedDroneId),
+        });
         updateMissionFromPanel(
           nextMission,
           `World set to ${world.name}; Mission Home aligned to its calibrated Take off point.`,
@@ -350,6 +354,7 @@ export function useMissionCommands({
               waypoints: mission.waypoints.filter((waypoint) => waypoint.generatedByArea !== id),
             },
             mission,
+            { cameraProfileForArea: (area) => resolveMissionBlockCameraProfile(mission, area.assignedDroneId) },
           ),
           "Area and generated scan waypoints deleted. Avoid detours recomputed.",
         );

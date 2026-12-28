@@ -3,10 +3,10 @@
   "name": "Construction inspection",
   "world": "Hartmann construction progress Lebanon TN 3 25",
   "worldType": "3D",
-  "vehicle": "Drone x500 Livox Mid 360",
+  "vehicle": "Mini-Pro",
   "spawn": {
-    "x": 77,
-    "y": 171.72
+    "x": -246.44,
+    "y": 33.31
   },
   "takeoffAltM": 12,
   "targetSpeedMS": 2,
@@ -23,1511 +23,2689 @@
   "routes": [],
   "waypoints": [
     {
-      "id": "wp-mxvjp4h5-7",
+      "id": "wp-my648ib0-5",
       "seq": 1,
-      "x": 23.23,
-      "y": -97.1,
-      "z": 12,
+      "x": -264.29,
+      "y": -86.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-8",
+      "id": "wp-my648ib0-6",
       "seq": 2,
-      "x": 64.86,
-      "y": -97.1,
-      "z": 12,
+      "x": -257.95,
+      "y": -86.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-9",
+      "id": "wp-my648ib0-7",
       "seq": 3,
-      "x": 65.04,
-      "y": -91.1,
-      "z": 12,
+      "x": -253.85,
+      "y": -80.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-10",
+      "id": "wp-my648ib0-8",
       "seq": 4,
-      "x": 23.09,
-      "y": -91.1,
-      "z": 12,
+      "x": -272.88,
+      "y": -80.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-11",
+      "id": "wp-my648ib0-9",
       "seq": 5,
-      "x": 22.95,
-      "y": -85.1,
-      "z": 12,
+      "x": -275.67,
+      "y": -74.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-12",
+      "id": "wp-my648ib0-10",
       "seq": 6,
-      "x": 65.22,
-      "y": -85.1,
-      "z": 12,
+      "x": -249.75,
+      "y": -74.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-13",
+      "id": "wp-my648ib0-11",
       "seq": 7,
-      "x": 65.39,
-      "y": -79.1,
-      "z": 12,
+      "x": -245.65,
+      "y": -68.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-14",
+      "id": "wp-my648ib0-12",
       "seq": 8,
-      "x": 22.8,
-      "y": -79.1,
-      "z": 12,
+      "x": -275.77,
+      "y": -68.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-15",
+      "id": "wp-my648ib0-13",
       "seq": 9,
-      "x": 22.66,
-      "y": -73.1,
-      "z": 12,
+      "x": -275.87,
+      "y": -62.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-16",
+      "id": "wp-my648ib0-14",
       "seq": 10,
-      "x": 65.57,
-      "y": -73.1,
-      "z": 12,
+      "x": -242.4,
+      "y": -62.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-17",
+      "id": "wp-my648ib0-15",
       "seq": 11,
-      "x": 65.75,
-      "y": -67.1,
-      "z": 12,
+      "x": -240.19,
+      "y": -56.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-18",
+      "id": "wp-my648ib0-16",
       "seq": 12,
-      "x": 22.52,
-      "y": -67.1,
-      "z": 12,
+      "x": -275.97,
+      "y": -56.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-19",
+      "id": "wp-my648ib0-17",
       "seq": 13,
-      "x": 22.38,
-      "y": -61.1,
-      "z": 12,
+      "x": -276.07,
+      "y": -50.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-20",
+      "id": "wp-my648ib0-18",
       "seq": 14,
-      "x": 65.93,
-      "y": -61.1,
-      "z": 12,
+      "x": -237.98,
+      "y": -50.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-21",
+      "id": "wp-my648ib0-19",
       "seq": 15,
-      "x": 66.11,
-      "y": -55.1,
-      "z": 12,
+      "x": -235.76,
+      "y": -44.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-22",
+      "id": "wp-my648ib0-20",
       "seq": 16,
-      "x": 22.24,
-      "y": -55.1,
-      "z": 12,
+      "x": -274.37,
+      "y": -44.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-23",
+      "id": "wp-my648ib0-21",
       "seq": 17,
-      "x": 22.09,
-      "y": -49.1,
-      "z": 12,
+      "x": -271.83,
+      "y": -38.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-24",
+      "id": "wp-my648ib0-22",
       "seq": 18,
-      "x": 66.29,
-      "y": -49.1,
-      "z": 12,
+      "x": -233.55,
+      "y": -38.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-25",
+      "id": "wp-my648ib1-23",
       "seq": 19,
-      "x": 65.71,
-      "y": -43.1,
-      "z": 12,
+      "x": -231.34,
+      "y": -32.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-26",
+      "id": "wp-my648ib1-24",
       "seq": 20,
-      "x": 21.95,
-      "y": -43.1,
-      "z": 12,
+      "x": -269.29,
+      "y": -32.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-27",
+      "id": "wp-my648ib1-25",
       "seq": 21,
-      "x": 21.81,
-      "y": -37.1,
-      "z": 12,
+      "x": -266.75,
+      "y": -26.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-28",
+      "id": "wp-my648ib1-26",
       "seq": 22,
-      "x": 65.08,
-      "y": -37.1,
-      "z": 12,
+      "x": -229.12,
+      "y": -26.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-29",
+      "id": "wp-my648ib1-27",
       "seq": 23,
-      "x": 64.45,
-      "y": -31.1,
-      "z": 12,
+      "x": -226.91,
+      "y": -20.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-30",
+      "id": "wp-my648ib1-28",
       "seq": 24,
-      "x": 21.67,
-      "y": -31.1,
-      "z": 12,
+      "x": -264.22,
+      "y": -20.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-31",
+      "id": "wp-my648ib1-29",
       "seq": 25,
-      "x": 21.53,
-      "y": -25.1,
-      "z": 12,
+      "x": -261.68,
+      "y": -14.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-32",
+      "id": "wp-my648ib1-30",
       "seq": 26,
-      "x": 63.83,
-      "y": -25.1,
-      "z": 12,
+      "x": -224.7,
+      "y": -14.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-33",
+      "id": "wp-my648ib1-31",
       "seq": 27,
-      "x": 63.2,
-      "y": -19.1,
-      "z": 12,
+      "x": -222.48,
+      "y": -8.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-34",
+      "id": "wp-my648ib1-32",
       "seq": 28,
-      "x": 21.38,
-      "y": -19.1,
-      "z": 12,
+      "x": -259.14,
+      "y": -8.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-35",
+      "id": "wp-my648ib1-33",
       "seq": 29,
-      "x": 21.24,
-      "y": -13.1,
-      "z": 12,
+      "x": -256.6,
+      "y": -2.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-36",
+      "id": "wp-my648ib1-34",
       "seq": 30,
-      "x": 62.58,
-      "y": -13.1,
-      "z": 12,
+      "x": -220.27,
+      "y": -2.9,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-37",
+      "id": "wp-my648ib1-35",
       "seq": 31,
-      "x": 61.95,
-      "y": -7.1,
-      "z": 12,
+      "x": -218.06,
+      "y": 3.1,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-38",
+      "id": "wp-my648ib1-36",
       "seq": 32,
-      "x": 21.1,
-      "y": -7.1,
-      "z": 12,
+      "x": -254.07,
+      "y": 3.1,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-39",
+      "id": "wp-my648ib1-37",
       "seq": 33,
-      "x": 20.96,
-      "y": -1.1,
-      "z": 12,
+      "x": -251.53,
+      "y": 9.1,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-40",
+      "id": "wp-my648ib1-38",
       "seq": 34,
-      "x": 61.33,
-      "y": -1.1,
-      "z": 12,
+      "x": -215.85,
+      "y": 9.1,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-41",
+      "id": "wp-my648ib1-39",
       "seq": 35,
-      "x": 60.7,
-      "y": 4.9,
-      "z": 12,
+      "x": -213.63,
+      "y": 15.1,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-42",
+      "id": "wp-my648ib1-40",
       "seq": 36,
-      "x": 19.68,
-      "y": 4.9,
-      "z": 12,
+      "x": -248.99,
+      "y": 15.1,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-43",
+      "id": "wp-my648ib1-41",
       "seq": 37,
-      "x": 17.59,
-      "y": 10.9,
-      "z": 12,
+      "x": -244.03,
+      "y": 21.1,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h5-44",
+      "id": "wp-my648ib1-42",
       "seq": 38,
-      "x": 60.08,
-      "y": 10.9,
-      "z": 12,
+      "x": -223.94,
+      "y": 21.1,
+      "z": 50,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my648ib0-4"
     },
     {
-      "id": "wp-mxvjp4h6-45",
+      "id": "wp-my654qk5-50",
       "seq": 39,
-      "x": 59.45,
-      "y": 16.9,
+      "x": -142.72,
+      "y": -46.5,
       "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "actions": [
+        {
+          "id": "act-my6561oz-70",
+          "kind": "stop-turn",
+          "label": "Stop & Turn",
+          "durationS": 2
+        }
+      ],
+      "generatedByArea": "area-my654qk4-49"
     },
     {
-      "id": "wp-mxvjp4h6-46",
+      "id": "wp-my654qk5-51",
       "seq": 40,
-      "x": 15.5,
-      "y": 16.9,
+      "x": -135.84,
+      "y": -46.5,
       "z": 12,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my654qk4-49"
     },
     {
-      "id": "wp-mxvjp4h6-47",
+      "id": "wp-my654qk5-52",
       "seq": 41,
-      "x": 13.4,
-      "y": 22.9,
+      "x": -124.11,
+      "y": -40.5,
       "z": 12,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my654qk4-49"
     },
     {
-      "id": "wp-mxvjp4h6-48",
+      "id": "wp-my654qk5-53",
       "seq": 42,
-      "x": 58.83,
-      "y": 22.9,
+      "x": -144.75,
+      "y": -40.5,
       "z": 12,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my654qk4-49"
     },
     {
-      "id": "wp-mxvjp4h6-49",
+      "id": "wp-my654qk5-54",
       "seq": 43,
-      "x": 58.2,
-      "y": 28.9,
+      "x": -146.79,
+      "y": -34.5,
       "z": 12,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my654qk4-49"
     },
     {
-      "id": "wp-mxvjp4h6-50",
+      "id": "wp-my654qk5-55",
       "seq": 44,
-      "x": 11.31,
-      "y": 28.9,
+      "x": -112.3,
+      "y": -34.5,
       "z": 12,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my654qk4-49"
     },
     {
-      "id": "wp-mxvjp4h6-51",
+      "id": "wp-my654qk5-56",
       "seq": 45,
-      "x": 9.22,
-      "y": 34.9,
+      "x": -100.3,
+      "y": -28.5,
       "z": 12,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my654qk4-49"
     },
     {
-      "id": "wp-mxvjp4h6-52",
+      "id": "wp-my654qk5-57",
       "seq": 46,
-      "x": 56.19,
-      "y": 34.9,
+      "x": -148.35,
+      "y": -28.5,
       "z": 12,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my654qk4-49"
     },
     {
-      "id": "wp-mxvjp4h6-53",
+      "id": "wp-my654qk5-58",
       "seq": 47,
-      "x": 54.19,
-      "y": 40.9,
+      "x": -149.61,
+      "y": -22.5,
       "z": 12,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my654qk4-49"
     },
     {
-      "id": "wp-mxvjp4h6-54",
+      "id": "wp-my654qk5-59",
       "seq": 48,
-      "x": 7.13,
-      "y": 40.9,
+      "x": -91.59,
+      "y": -22.5,
       "z": 12,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my654qk4-49"
     },
     {
-      "id": "wp-mxvjp4h6-55",
+      "id": "wp-my654qk5-60",
       "seq": 49,
-      "x": 5.03,
-      "y": 46.9,
+      "x": -94.77,
+      "y": -16.5,
       "z": 12,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my654qk4-49"
     },
     {
-      "id": "wp-mxvjp4h6-56",
+      "id": "wp-my654qk5-61",
       "seq": 50,
-      "x": 52.18,
-      "y": 46.9,
+      "x": -150.87,
+      "y": -16.5,
       "z": 12,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my654qk4-49"
     },
     {
-      "id": "wp-mxvjp4h6-57",
+      "id": "wp-my654qk5-62",
       "seq": 51,
-      "x": 50.18,
-      "y": 52.9,
+      "x": -149.12,
+      "y": -10.5,
       "z": 12,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my654qk4-49"
     },
     {
-      "id": "wp-mxvjp4h6-58",
+      "id": "wp-my654qk5-63",
       "seq": 52,
-      "x": 2.94,
-      "y": 52.9,
+      "x": -97.94,
+      "y": -10.5,
       "z": 12,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my654qk4-49"
     },
     {
-      "id": "wp-mxvjp4h6-59",
+      "id": "wp-my654qk5-64",
       "seq": 53,
-      "x": 0.85,
-      "y": 58.9,
+      "x": -101.12,
+      "y": -4.5,
       "z": 12,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my654qk4-49"
     },
     {
-      "id": "wp-mxvjp4h6-60",
+      "id": "wp-my654qk5-65",
       "seq": 54,
-      "x": 48.17,
-      "y": 58.9,
+      "x": -143.17,
+      "y": -4.5,
       "z": 12,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my654qk4-49"
     },
     {
-      "id": "wp-mxvjp4h6-61",
+      "id": "wp-my654qk5-66",
       "seq": 55,
-      "x": 46.16,
-      "y": 64.9,
+      "x": -135.18,
+      "y": 1.5,
       "z": 12,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my654qk4-49"
     },
     {
-      "id": "wp-mxvjp4h6-62",
+      "id": "wp-my654qk5-67",
       "seq": 56,
-      "x": -1.24,
-      "y": 64.9,
+      "x": -104.3,
+      "y": 1.5,
       "z": 12,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my654qk4-49"
     },
     {
-      "id": "wp-mxvjp4h6-63",
+      "id": "wp-my654qk5-68",
       "seq": 57,
-      "x": -3.33,
-      "y": 70.9,
+      "x": -107.48,
+      "y": 7.5,
       "z": 12,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
+      "generatedByArea": "area-my654qk4-49"
     },
     {
-      "id": "wp-mxvjp4h6-64",
+      "id": "wp-my654qk5-69",
       "seq": 58,
-      "x": 44.16,
-      "y": 70.9,
+      "x": -122.78,
+      "y": 7.5,
       "z": 12,
       "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-65",
-      "seq": 59,
-      "x": 42.15,
-      "y": 76.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-66",
-      "seq": 60,
-      "x": -5.43,
-      "y": 76.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-67",
-      "seq": 61,
-      "x": -7.1,
-      "y": 81.7,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-68",
-      "seq": 62,
-      "x": -7.89,
-      "y": 82.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-69",
-      "seq": 63,
-      "x": 40.15,
-      "y": 82.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-70",
-      "seq": 64,
-      "x": 38.14,
-      "y": 88.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-71",
-      "seq": 65,
-      "x": -11.83,
-      "y": 88.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-72",
-      "seq": 66,
-      "x": -15.77,
-      "y": 94.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-73",
-      "seq": 67,
-      "x": 36.13,
-      "y": 94.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-74",
-      "seq": 68,
-      "x": 32.57,
-      "y": 100.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-75",
-      "seq": 69,
-      "x": -19.71,
-      "y": 100.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-76",
-      "seq": 70,
-      "x": -23.65,
-      "y": 106.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-77",
-      "seq": 71,
-      "x": 28.45,
-      "y": 106.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-78",
-      "seq": 72,
-      "x": 24.32,
-      "y": 112.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-79",
-      "seq": 73,
-      "x": -27.59,
-      "y": 112.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-80",
-      "seq": 74,
-      "x": -31.53,
-      "y": 118.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-81",
-      "seq": 75,
-      "x": 20.2,
-      "y": 118.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-82",
-      "seq": 76,
-      "x": 16.07,
-      "y": 124.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-83",
-      "seq": 77,
-      "x": -35.47,
-      "y": 124.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-84",
-      "seq": 78,
-      "x": -39.4,
-      "y": 130.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-85",
-      "seq": 79,
-      "x": 11.95,
-      "y": 130.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-86",
-      "seq": 80,
-      "x": 7.82,
-      "y": 136.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-87",
-      "seq": 81,
-      "x": -36.32,
-      "y": 136.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-88",
-      "seq": 82,
-      "x": -21.12,
-      "y": 142.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-89",
-      "seq": 83,
-      "x": 3.69,
-      "y": 142.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-90",
-      "seq": 84,
-      "x": -0.43,
-      "y": 148.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjp4h6-91",
-      "seq": 85,
-      "x": -5.91,
-      "y": 148.9,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjp4h2-6"
-    },
-    {
-      "id": "wp-mxvjpvgh-93",
-      "seq": 86,
-      "x": -17.83,
-      "y": 196.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-94",
-      "seq": 87,
-      "x": 23.23,
-      "y": 196.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-95",
-      "seq": 88,
-      "x": 37.81,
-      "y": 202.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-96",
-      "seq": 89,
-      "x": -32.41,
-      "y": 202.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-97",
-      "seq": 90,
-      "x": -41.86,
-      "y": 208.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-98",
-      "seq": 91,
-      "x": 47.26,
-      "y": 208.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-99",
-      "seq": 92,
-      "x": 54.19,
-      "y": 214.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-100",
-      "seq": 93,
-      "x": -48.79,
-      "y": 214.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-101",
-      "seq": 94,
-      "x": -54.22,
-      "y": 220.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-102",
-      "seq": 95,
-      "x": 59.62,
-      "y": 220.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-103",
-      "seq": 96,
-      "x": 64.02,
-      "y": 226.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-104",
-      "seq": 97,
-      "x": -58.62,
-      "y": 226.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-105",
-      "seq": 98,
-      "x": -62.26,
-      "y": 232.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-106",
-      "seq": 99,
-      "x": 67.66,
-      "y": 232.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-107",
-      "seq": 100,
-      "x": 70.62,
-      "y": 238.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-108",
-      "seq": 101,
-      "x": -65.22,
-      "y": 238.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-109",
-      "seq": 102,
-      "x": -67.35,
-      "y": 244.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-110",
-      "seq": 103,
-      "x": 72.75,
-      "y": 244.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-111",
-      "seq": 104,
-      "x": 74.46,
-      "y": 250.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-112",
-      "seq": 105,
-      "x": -69.06,
-      "y": 250.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-113",
-      "seq": 106,
-      "x": -70.26,
-      "y": 256.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-114",
-      "seq": 107,
-      "x": 75.66,
-      "y": 256.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-115",
-      "seq": 108,
-      "x": 76.21,
-      "y": 262.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-116",
-      "seq": 109,
-      "x": -70.81,
-      "y": 262.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-117",
-      "seq": 110,
-      "x": -71.05,
-      "y": 268.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-118",
-      "seq": 111,
-      "x": 76.45,
-      "y": 268.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-119",
-      "seq": 112,
-      "x": 76.06,
-      "y": 274.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-120",
-      "seq": 113,
-      "x": -70.66,
-      "y": 274.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-121",
-      "seq": 114,
-      "x": -69.79,
-      "y": 280.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-122",
-      "seq": 115,
-      "x": 75.19,
-      "y": 280.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-123",
-      "seq": 116,
-      "x": 73.99,
-      "y": 286.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-124",
-      "seq": 117,
-      "x": -68.59,
-      "y": 286.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-125",
-      "seq": 118,
-      "x": -66.55,
-      "y": 292.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-126",
-      "seq": 119,
-      "x": 71.95,
-      "y": 292.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-127",
-      "seq": 120,
-      "x": 69.47,
-      "y": 298.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-128",
-      "seq": 121,
-      "x": -64.07,
-      "y": 298.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-129",
-      "seq": 122,
-      "x": -61.06,
-      "y": 304.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-130",
-      "seq": 123,
-      "x": 66.46,
-      "y": 304.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-131",
-      "seq": 124,
-      "x": 62.45,
-      "y": 310.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-132",
-      "seq": 125,
-      "x": -57.05,
-      "y": 310.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-133",
-      "seq": 126,
-      "x": -52.16,
-      "y": 316.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-134",
-      "seq": 127,
-      "x": 57.56,
-      "y": 316.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-135",
-      "seq": 128,
-      "x": 51.51,
-      "y": 322.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-136",
-      "seq": 129,
-      "x": -46.11,
-      "y": 322.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-137",
-      "seq": 130,
-      "x": -38.34,
-      "y": 328.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-138",
-      "seq": 131,
-      "x": 43.74,
-      "y": 328.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-139",
-      "seq": 132,
-      "x": 33.04,
-      "y": 334.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-140",
-      "seq": 133,
-      "x": -27.64,
-      "y": 334.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-141",
-      "seq": 134,
-      "x": -7.04,
-      "y": 340.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
-    },
-    {
-      "id": "wp-mxvjpvgh-142",
-      "seq": 135,
-      "x": 12.44,
-      "y": 340.97,
-      "z": 12,
-      "actions": [],
-      "generatedByArea": "area-mxvjpvgf-92"
+      "generatedByArea": "area-my654qk4-49"
     }
   ],
   "areas": [
     {
-      "id": "area-mxvjp4h2-6",
+      "id": "area-my648ib0-4",
       "label": "Area 1",
       "points": [
         {
-          "x": -41.9,
-          "y": 134.7
+          "x": -275.6,
+          "y": -79
         },
         {
-          "x": -1.6,
-          "y": 150.6
+          "x": -260,
+          "y": -89.9
         },
         {
-          "x": 35.6,
-          "y": 96.5
+          "x": -243.4,
+          "y": -65.6
         },
         {
-          "x": 58.2,
-          "y": 28.9
+          "x": -213.3,
+          "y": 16
         },
         {
-          "x": 66.3,
-          "y": -48.8
+          "x": -235.2,
+          "y": 26.5
         },
         {
-          "x": 64.8,
-          "y": -99
+          "x": -247.3,
+          "y": 19.1
         },
         {
-          "x": 23.3,
-          "y": -100.1
-        },
-        {
-          "x": 20.9,
-          "y": 1.4
-        },
-        {
-          "x": -7.1,
-          "y": 81.7
+          "x": -276.1,
+          "y": -49
         }
       ],
       "shape": "polygon",
-      "baseAltM": 2,
-      "assignedDroneId": "legacy-m-local-mxvjnpdu-101"
+      "baseAltM": 50,
+      "assignedDroneId": "drone-mxvjqc0c-143",
+      "lineSpacingM": 6,
+      "orientationDeg": 0,
+      "paddingM": 0,
+      "scanLines": [
+        [
+          {
+            "x": -264.29357798165137,
+            "y": -86.9
+          },
+          {
+            "x": -257.95061728395063,
+            "y": -86.9
+          }
+        ],
+        [
+          {
+            "x": -253.85185185185185,
+            "y": -80.9
+          },
+          {
+            "x": -272.88073394495416,
+            "y": -80.9
+          }
+        ],
+        [
+          {
+            "x": -275.66833333333335,
+            "y": -74.9
+          },
+          {
+            "x": -249.7530864197531,
+            "y": -74.9
+          }
+        ],
+        [
+          {
+            "x": -245.65432098765433,
+            "y": -68.9
+          },
+          {
+            "x": -275.7683333333334,
+            "y": -68.9
+          }
+        ],
+        [
+          {
+            "x": -275.86833333333334,
+            "y": -62.900000000000006
+          },
+          {
+            "x": -242.40404411764706,
+            "y": -62.900000000000006
+          }
+        ],
+        [
+          {
+            "x": -240.19080882352944,
+            "y": -56.900000000000006
+          },
+          {
+            "x": -275.96833333333336,
+            "y": -56.900000000000006
+          }
+        ],
+        [
+          {
+            "x": -276.0683333333334,
+            "y": -50.900000000000006
+          },
+          {
+            "x": -237.97757352941179,
+            "y": -50.900000000000006
+          }
+        ],
+        [
+          {
+            "x": -235.76433823529413,
+            "y": -44.900000000000006
+          },
+          {
+            "x": -274.36607929515424,
+            "y": -44.900000000000006
+          }
+        ],
+        [
+          {
+            "x": -271.8286343612335,
+            "y": -38.900000000000006
+          },
+          {
+            "x": -233.55110294117648,
+            "y": -38.900000000000006
+          }
+        ],
+        [
+          {
+            "x": -231.33786764705883,
+            "y": -32.900000000000006
+          },
+          {
+            "x": -269.2911894273128,
+            "y": -32.900000000000006
+          }
+        ],
+        [
+          {
+            "x": -266.7537444933921,
+            "y": -26.900000000000006
+          },
+          {
+            "x": -229.12463235294118,
+            "y": -26.900000000000006
+          }
+        ],
+        [
+          {
+            "x": -226.91139705882355,
+            "y": -20.900000000000006
+          },
+          {
+            "x": -264.2162995594714,
+            "y": -20.900000000000006
+          }
+        ],
+        [
+          {
+            "x": -261.6788546255507,
+            "y": -14.900000000000006
+          },
+          {
+            "x": -224.6981617647059,
+            "y": -14.900000000000006
+          }
+        ],
+        [
+          {
+            "x": -222.48492647058825,
+            "y": -8.900000000000006
+          },
+          {
+            "x": -259.14140969163,
+            "y": -8.900000000000006
+          }
+        ],
+        [
+          {
+            "x": -256.60396475770926,
+            "y": -2.9000000000000057
+          },
+          {
+            "x": -220.2716911764706,
+            "y": -2.9000000000000057
+          }
+        ],
+        [
+          {
+            "x": -218.05845588235294,
+            "y": 3.0999999999999943
+          },
+          {
+            "x": -254.06651982378855,
+            "y": 3.0999999999999943
+          }
+        ],
+        [
+          {
+            "x": -251.52907488986787,
+            "y": 9.099999999999994
+          },
+          {
+            "x": -215.8452205882353,
+            "y": 9.099999999999994
+          }
+        ],
+        [
+          {
+            "x": -213.63198529411767,
+            "y": 15.099999999999994
+          },
+          {
+            "x": -248.99162995594716,
+            "y": 15.099999999999994
+          }
+        ],
+        [
+          {
+            "x": -244.02972972972975,
+            "y": 21.099999999999994
+          },
+          {
+            "x": -223.93714285714285,
+            "y": 21.099999999999994
+          }
+        ]
+      ]
     },
     {
-      "id": "area-mxvjpvgf-92",
+      "id": "area-my654qk4-49",
       "label": "Area 2",
       "points": [
         {
-          "x": 76.526,
-          "y": 267.8
+          "x": -141.7,
+          "y": -49.5
         },
         {
-          "x": 75.894,
-          "y": 277.436
+          "x": -147.6,
+          "y": -32.1
         },
         {
-          "x": 74.01,
-          "y": 286.908
+          "x": -151.6,
+          "y": -13
         },
         {
-          "x": 70.906,
-          "y": 296.052
+          "x": -139.1,
+          "y": -0.4
         },
         {
-          "x": 66.635,
-          "y": 304.713
+          "x": -110.6,
+          "y": 13.4
         },
         {
-          "x": 61.27,
-          "y": 312.742
+          "x": -90.9,
+          "y": -23.8
         },
         {
-          "x": 54.903,
-          "y": 320.003
-        },
-        {
-          "x": 47.642,
-          "y": 326.37
-        },
-        {
-          "x": 39.613,
-          "y": 331.735
-        },
-        {
-          "x": 30.952,
-          "y": 336.006
-        },
-        {
-          "x": 21.808,
-          "y": 339.11
-        },
-        {
-          "x": 12.336,
-          "y": 340.994
-        },
-        {
-          "x": 2.7,
-          "y": 341.626
-        },
-        {
-          "x": -6.936,
-          "y": 340.994
-        },
-        {
-          "x": -16.408,
-          "y": 339.11
-        },
-        {
-          "x": -25.552,
-          "y": 336.006
-        },
-        {
-          "x": -34.213,
-          "y": 331.735
-        },
-        {
-          "x": -42.242,
-          "y": 326.37
-        },
-        {
-          "x": -49.503,
-          "y": 320.003
-        },
-        {
-          "x": -55.87,
-          "y": 312.742
-        },
-        {
-          "x": -61.235,
-          "y": 304.713
-        },
-        {
-          "x": -65.506,
-          "y": 296.052
-        },
-        {
-          "x": -68.61,
-          "y": 286.908
-        },
-        {
-          "x": -70.494,
-          "y": 277.436
-        },
-        {
-          "x": -71.126,
-          "y": 267.8
-        },
-        {
-          "x": -70.494,
-          "y": 258.164
-        },
-        {
-          "x": -68.61,
-          "y": 248.692
-        },
-        {
-          "x": -65.506,
-          "y": 239.548
-        },
-        {
-          "x": -61.235,
-          "y": 230.887
-        },
-        {
-          "x": -55.87,
-          "y": 222.858
-        },
-        {
-          "x": -49.503,
-          "y": 215.597
-        },
-        {
-          "x": -42.242,
-          "y": 209.23
-        },
-        {
-          "x": -34.213,
-          "y": 203.865
-        },
-        {
-          "x": -25.552,
-          "y": 199.594
-        },
-        {
-          "x": -16.408,
-          "y": 196.49
-        },
-        {
-          "x": -6.936,
-          "y": 194.606
-        },
-        {
-          "x": 2.7,
-          "y": 193.974
-        },
-        {
-          "x": 12.336,
-          "y": 194.606
-        },
-        {
-          "x": 21.808,
-          "y": 196.49
-        },
-        {
-          "x": 30.952,
-          "y": 199.594
-        },
-        {
-          "x": 39.613,
-          "y": 203.865
-        },
-        {
-          "x": 47.642,
-          "y": 209.23
-        },
-        {
-          "x": 54.903,
-          "y": 215.597
-        },
-        {
-          "x": 61.27,
-          "y": 222.858
-        },
-        {
-          "x": 66.635,
-          "y": 230.887
-        },
-        {
-          "x": 70.906,
-          "y": 239.548
-        },
-        {
-          "x": 74.01,
-          "y": 248.692
-        },
-        {
-          "x": 75.894,
-          "y": 258.164
+          "x": -115.9,
+          "y": -36.3
         }
       ],
-      "shape": "cylinder",
-      "center": {
-        "x": 2.7,
-        "y": 267.8
-      },
-      "radiusM": 73.82587622236527,
+      "shape": "polygon",
+      "lineSpacingM": 6,
+      "orientationDeg": 0,
+      "paddingM": 0,
       "baseAltM": 2,
-      "assignedDroneId": "drone-mxvjqc0c-143"
+      "scanLines": [
+        [
+          {
+            "x": -142.71724137931034,
+            "y": -46.5
+          },
+          {
+            "x": -135.83636363636364,
+            "y": -46.5
+          }
+        ],
+        [
+          {
+            "x": -124.10909090909091,
+            "y": -40.5
+          },
+          {
+            "x": -144.75172413793103,
+            "y": -40.5
+          }
+        ],
+        [
+          {
+            "x": -146.78620689655173,
+            "y": -34.5
+          },
+          {
+            "x": -112.30000000000001,
+            "y": -34.5
+          }
+        ],
+        [
+          {
+            "x": -100.30000000000001,
+            "y": -28.5
+          },
+          {
+            "x": -148.35392670157069,
+            "y": -28.5
+          }
+        ],
+        [
+          {
+            "x": -149.61047120418849,
+            "y": -22.5
+          },
+          {
+            "x": -91.58844086021506,
+            "y": -22.5
+          }
+        ],
+        [
+          {
+            "x": -94.76586021505376,
+            "y": -16.5
+          },
+          {
+            "x": -150.86701570680628,
+            "y": -16.5
+          }
+        ],
+        [
+          {
+            "x": -149.11984126984126,
+            "y": -10.5
+          },
+          {
+            "x": -97.94327956989247,
+            "y": -10.5
+          }
+        ],
+        [
+          {
+            "x": -101.12069892473119,
+            "y": -4.5
+          },
+          {
+            "x": -143.16746031746032,
+            "y": -4.5
+          }
+        ],
+        [
+          {
+            "x": -135.17608695652174,
+            "y": 1.5
+          },
+          {
+            "x": -104.29811827956989,
+            "y": 1.5
+          }
+        ],
+        [
+          {
+            "x": -107.4755376344086,
+            "y": 7.5
+          },
+          {
+            "x": -122.78478260869565,
+            "y": 7.5
+          }
+        ]
+      ],
+      "assignedDroneId": "drone-my653q7p-48"
     }
   ],
-  "avoids": [],
-  "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
-  "droneId": "x500-livox",
-  "drones": [
+  "avoids": [
     {
-      "id": "legacy-m-local-mxvjnpdu-101",
-      "profileId": "x500-livox",
-      "name": "Drone x500 Livox Mid 360",
-      "airframe": "multirotor",
-      "colorToken": "blue",
-      "home": {
-        "x": 77,
-        "y": 171.72
+      "id": "avoid-my646v0l-3",
+      "label": "Inclusion zone 1",
+      "zoneKind": "inclusion",
+      "shape": "polygon",
+      "points": [
+        {
+          "x": -281.70982252096235,
+          "y": -119.70299524461848
+        },
+        {
+          "x": -269.68885442298284,
+          "y": -121.10369880538528
+        },
+        {
+          "x": -173.20194720528832,
+          "y": -69.06644952311132
+        },
+        {
+          "x": -171.5482932515432,
+          "y": -55.79267680987502
+        },
+        {
+          "x": -187.03211834642957,
+          "y": -26.17660403681954
+        },
+        {
+          "x": -194.63692155963963,
+          "y": 31.037280666611338
+        },
+        {
+          "x": -192.5373389657472,
+          "y": 79.69119846661428
+        },
+        {
+          "x": -201.26957473405992,
+          "y": 91.73963986348507
+        },
+        {
+          "x": -222.25428112182365,
+          "y": 99.10351620642604
+        },
+        {
+          "x": -313.520328453903,
+          "y": 109.80034225526413
+        },
+        {
+          "x": -310.7651299433721,
+          "y": 59.51471167586915
+        },
+        {
+          "x": -310.7293083503038,
+          "y": 41.30626086183685
+        },
+        {
+          "x": -289.4423672506063,
+          "y": 20.669057286026316
+        },
+        {
+          "x": -285.40235780738686,
+          "y": -7.168997685275008
+        },
+        {
+          "x": -299.4040315795296,
+          "y": -37.650804469396796
+        },
+        {
+          "x": -302.9604159108438,
+          "y": -80.62459449291507
+        },
+        {
+          "x": -298.21295073323597,
+          "y": -114.7299010281591
+        }
+      ],
+      "type": "obstacle",
+      "heightM": 100,
+      "baseAltM": -8.65812767082421,
+      "placement": {
+        "version": 1,
+        "mode": "surface",
+        "minimumGapM": 2,
+        "source": {
+          "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+          "revisionId": "1",
+          "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+          "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+        },
+        "anchors": [
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/12",
+            "triangleIndex": 36929,
+            "position": {
+              "x": -281.70982252096235,
+              "y": -119.70299524461848,
+              "z": -5.463171222428278
+            },
+            "normal": {
+              "x": 0.02556732879246289,
+              "y": 0.02000077386100776,
+              "z": 0.9994730015079842
+            },
+            "barycentric": [0.0012530613652719236, 0.9120737350173282, 0.08667320361739989],
+            "distanceM": 260.3184059911319,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/12",
+            "triangleIndex": 35889,
+            "position": {
+              "x": -269.68885442298284,
+              "y": -121.10369880538528,
+              "z": -5.507200893525313
+            },
+            "normal": {
+              "x": 0.09795489191153865,
+              "y": -0.11985484735220851,
+              "z": 0.9879471922713164
+            },
+            "barycentric": [0.3744382935638365, 0.3809751869624628, 0.24458651947370072],
+            "distanceM": 259.7285662747171,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/13",
+            "triangleIndex": 35621,
+            "position": {
+              "x": -173.20194720528832,
+              "y": -69.06644952311132,
+              "z": -6.3758773047892525
+            },
+            "normal": {
+              "x": -0.0008379636750868829,
+              "y": -0.012987519380930176,
+              "z": 0.999915307492194
+            },
+            "barycentric": [0.5594390267376741, 0.266643379115084, 0.17391759414724187],
+            "distanceM": 260.0400664271503,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/13",
+            "triangleIndex": 37901,
+            "position": {
+              "x": -171.5482932515432,
+              "y": -55.79267680987502,
+              "z": -6.306493398280006
+            },
+            "normal": {
+              "x": -0.01048869380917358,
+              "y": 0.03156906039148535,
+              "z": 0.9994465377038314
+            },
+            "barycentric": [0.365417825363921, 0.5991724856469947, 0.03540968898908433],
+            "distanceM": 259.1104955640034,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/4",
+            "triangleIndex": 28294,
+            "position": {
+              "x": -187.03211834642957,
+              "y": -26.17660403681954,
+              "z": -6.570926047169967
+            },
+            "normal": {
+              "x": 0.017525047351287827,
+              "y": 0.012631823526986823,
+              "z": 0.9997666276435307
+            },
+            "barycentric": [0.2503537478459581, 0.0702687101356315, 0.6793775420184104],
+            "distanceM": 292.8312236245291,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/0",
+            "triangleIndex": 17826,
+            "position": {
+              "x": -194.63692155963963,
+              "y": 31.037280666611338,
+              "z": -7.306142208969783
+            },
+            "normal": {
+              "x": 0.012635942955710728,
+              "y": 0.01797827426069744,
+              "z": 0.9997585281457853
+            },
+            "barycentric": [0.5304143882448165, 0.10291714189752257, 0.36666846985766105],
+            "distanceM": 294.3623274663912,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/5",
+            "triangleIndex": 8898,
+            "position": {
+              "x": -192.5373389657472,
+              "y": 79.69119846661428,
+              "z": -7.9736461526269276
+            },
+            "normal": {
+              "x": -0.03851514142581922,
+              "y": 0.011163337843893815,
+              "z": 0.9991956584018629
+            },
+            "barycentric": [0.5857354547770437, 0.016117318905835277, 0.398147226317121],
+            "distanceM": 306.2346988652534,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/3",
+            "triangleIndex": 55783,
+            "position": {
+              "x": -201.26957473405992,
+              "y": 91.73963986348507,
+              "z": -8.05336353447835
+            },
+            "normal": {
+              "x": -0.016676067239580476,
+              "y": 0.023206748515665065,
+              "z": 0.9995915944048107
+            },
+            "barycentric": [0.24767987256026303, 0.5441118700325298, 0.2082082574072072],
+            "distanceM": 308.2843013249435,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/5",
+            "triangleIndex": 9311,
+            "position": {
+              "x": -222.25428112182365,
+              "y": 99.10351620642604,
+              "z": -8.294479356195934
+            },
+            "normal": {
+              "x": 0.018528505378978214,
+              "y": 0.054393576949891075,
+              "z": 0.998347651509742
+            },
+            "barycentric": [0.18517133035540867, 0.019240278610050517, 0.7955883910345408],
+            "distanceM": 304.2816261999188,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/14",
+            "triangleIndex": 21880,
+            "position": {
+              "x": -313.520328453903,
+              "y": 109.80034225526413,
+              "z": -8.65812767082421
+            },
+            "normal": {
+              "x": -0.16187555967624656,
+              "y": 0.19592137216167518,
+              "z": 0.9671665415582719
+            },
+            "barycentric": [0.014361282169585862, 0.051026788743373644, 0.9346119290870405],
+            "distanceM": 299.20743041011747,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/12",
+            "triangleIndex": 31269,
+            "position": {
+              "x": -310.7651299433721,
+              "y": 59.51471167586915,
+              "z": -8.0912502078367
+            },
+            "normal": {
+              "x": -0.1711581719790297,
+              "y": 0.11058620817303784,
+              "z": 0.9790176559831321
+            },
+            "barycentric": [0.034774427437023275, 0.20342989333875341, 0.7617956792242233],
+            "distanceM": 287.51361582293754,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/6",
+            "triangleIndex": 68227,
+            "position": {
+              "x": -310.7293083503038,
+              "y": 41.30626086183685,
+              "z": -6.76966400706629
+            },
+            "normal": {
+              "x": -0.003106947220712292,
+              "y": 0.0368874070999782,
+              "z": 0.9993145981503563
+            },
+            "barycentric": [0.39460574104768487, 0.5871921640035633, 0.018202094948751798],
+            "distanceM": 284.29826934111117,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/8",
+            "triangleIndex": 29453,
+            "position": {
+              "x": -289.4423672506063,
+              "y": 20.669057286026316,
+              "z": -6.37387403340227
+            },
+            "normal": {
+              "x": 0.28556865057401265,
+              "y": 0.09697164070429408,
+              "z": 0.9534395873407264
+            },
+            "barycentric": [0.13038569692754898, 0.08485845786254331, 0.7847558452099077],
+            "distanceM": 289.5585578727923,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/11",
+            "triangleIndex": 8291,
+            "position": {
+              "x": -285.40235780738686,
+              "y": -7.168997685275008,
+              "z": -5.980204962818165
+            },
+            "normal": {
+              "x": 0.03420440049417779,
+              "y": 0.003031362801410908,
+              "z": 0.9994102610171661
+            },
+            "barycentric": [0.32064501690839486, 0.02327819121639387, 0.6560767918752113],
+            "distanceM": 284.43034561708043,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/13",
+            "triangleIndex": 29970,
+            "position": {
+              "x": -299.4040315795296,
+              "y": -37.650804469396796,
+              "z": -5.090893471334089
+            },
+            "normal": {
+              "x": 0.1750994538072823,
+              "y": -0.04402228713094321,
+              "z": 0.9835660727740422
+            },
+            "barycentric": [0.645859328266299, 0.16502045087098155, 0.18912022086271946],
+            "distanceM": 282.0051229933426,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/10",
+            "triangleIndex": 106097,
+            "position": {
+              "x": -302.9604159108438,
+              "y": -80.62459449291507,
+              "z": -5.461728884463197
+            },
+            "normal": {
+              "x": 0.018660981103403102,
+              "y": -0.0005832572113885275,
+              "z": 0.9998256986071542
+            },
+            "barycentric": [0.7630401970027628, 0.17108503944771314, 0.06587476354952398],
+            "distanceM": 285.30154395543894,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/10",
+            "triangleIndex": 105196,
+            "position": {
+              "x": -298.21295073323597,
+              "y": -114.7299010281591,
+              "z": -5.1740294722913704
+            },
+            "normal": {
+              "x": 0.05008239442102355,
+              "y": 0.004909298236026067,
+              "z": 0.9987330236654273
+            },
+            "barycentric": [0.40690574445097216, 0.18214482659364994, 0.41094942895537795],
+            "distanceM": 291.37835499904287,
+            "side": "front"
+          }
+        ],
+        "resolved": {
+          "key": "exclusion-placement:v1:[[[-281.70982252096235,-119.70299524461848],[-269.68885442298284,-121.10369880538528],[-173.20194720528832,-69.06644952311132],[-171.5482932515432,-55.79267680987502],[-187.03211834642957,-26.17660403681954],[-194.63692155963963,31.037280666611338],[-192.5373389657472,79.69119846661428],[-201.26957473405992,91.73963986348507],[-222.25428112182365,99.10351620642604],[-313.520328453903,109.80034225526413],[-310.7651299433721,59.51471167586915],[-310.7293083503038,41.30626086183685],[-289.4423672506063,20.669057286026316],[-285.40235780738686,-7.168997685275008],[-299.4040315795296,-37.650804469396796],[-302.9604159108438,-80.62459449291507],[-298.21295073323597,-114.7299010281591]],100,\"surface\",2,[\"sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25\",\"1\",\"bundled-world-hartmann-construction-progress-lebanon-tn-3-25\",\"bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0\"],[[\"root/0/0/0/0/12\",36929,[-281.70982252096235,-119.70299524461848,-5.463171222428278],[0.02556732879246289,0.02000077386100776,0.9994730015079842],[0.0012530613652719236,0.9120737350173282,0.08667320361739989],260.3184059911319,\"front\"],[\"root/0/0/0/0/12\",35889,[-269.68885442298284,-121.10369880538528,-5.507200893525313],[0.09795489191153865,-0.11985484735220851,0.9879471922713164],[0.3744382935638365,0.3809751869624628,0.24458651947370072],259.7285662747171,\"front\"],[\"root/0/0/0/0/13\",35621,[-173.20194720528832,-69.06644952311132,-6.3758773047892525],[-0.0008379636750868829,-0.012987519380930176,0.999915307492194],[0.5594390267376741,0.266643379115084,0.17391759414724187],260.0400664271503,\"front\"],[\"root/0/0/0/0/13\",37901,[-171.5482932515432,-55.79267680987502,-6.306493398280006],[-0.01048869380917358,0.03156906039148535,0.9994465377038314],[0.365417825363921,0.5991724856469947,0.03540968898908433],259.1104955640034,\"front\"],[\"root/0/0/0/0/4\",28294,[-187.03211834642957,-26.17660403681954,-6.570926047169967],[0.017525047351287827,0.012631823526986823,0.9997666276435307],[0.2503537478459581,0.0702687101356315,0.6793775420184104],292.8312236245291,\"front\"],[\"root/0/0/0/0/0\",17826,[-194.63692155963963,31.037280666611338,-7.306142208969783],[0.012635942955710728,0.01797827426069744,0.9997585281457853],[0.5304143882448165,0.10291714189752257,0.36666846985766105],294.3623274663912,\"front\"],[\"root/0/0/0/0/5\",8898,[-192.5373389657472,79.69119846661428,-7.9736461526269276],[-0.03851514142581922,0.011163337843893815,0.9991956584018629],[0.5857354547770437,0.016117318905835277,0.398147226317121],306.2346988652534,\"front\"],[\"root/0/0/0/0/3\",55783,[-201.26957473405992,91.73963986348507,-8.05336353447835],[-0.016676067239580476,0.023206748515665065,0.9995915944048107],[0.24767987256026303,0.5441118700325298,0.2082082574072072],308.2843013249435,\"front\"],[\"root/0/0/0/0/5\",9311,[-222.25428112182365,99.10351620642604,-8.294479356195934],[0.018528505378978214,0.054393576949891075,0.998347651509742],[0.18517133035540867,0.019240278610050517,0.7955883910345408],304.2816261999188,\"front\"],[\"root/0/0/0/0/14\",21880,[-313.520328453903,109.80034225526413,-8.65812767082421],[-0.16187555967624656,0.19592137216167518,0.9671665415582719],[0.014361282169585862,0.051026788743373644,0.9346119290870405],299.20743041011747,\"front\"],[\"root/0/0/0/0/12\",31269,[-310.7651299433721,59.51471167586915,-8.0912502078367],[-0.1711581719790297,0.11058620817303784,0.9790176559831321],[0.034774427437023275,0.20342989333875341,0.7617956792242233],287.51361582293754,\"front\"],[\"root/0/0/0/0/6\",68227,[-310.7293083503038,41.30626086183685,-6.76966400706629],[-0.003106947220712292,0.0368874070999782,0.9993145981503563],[0.39460574104768487,0.5871921640035633,0.018202094948751798],284.29826934111117,\"front\"],[\"root/0/0/0/0/8\",29453,[-289.4423672506063,20.669057286026316,-6.37387403340227],[0.28556865057401265,0.09697164070429408,0.9534395873407264],[0.13038569692754898,0.08485845786254331,0.7847558452099077],289.5585578727923,\"front\"],[\"root/0/0/0/0/11\",8291,[-285.40235780738686,-7.168997685275008,-5.980204962818165],[0.03420440049417779,0.003031362801410908,0.9994102610171661],[0.32064501690839486,0.02327819121639387,0.6560767918752113],284.43034561708043,\"front\"],[\"root/0/0/0/0/13\",29970,[-299.4040315795296,-37.650804469396796,-5.090893471334089],[0.1750994538072823,-0.04402228713094321,0.9835660727740422],[0.645859328266299,0.16502045087098155,0.18912022086271946],282.0051229933426,\"front\"],[\"root/0/0/0/0/10\",106097,[-302.9604159108438,-80.62459449291507,-5.461728884463197],[0.018660981103403102,-0.0005832572113885275,0.9998256986071542],[0.7630401970027628,0.17108503944771314,0.06587476354952398],285.30154395543894,\"front\"],[\"root/0/0/0/0/10\",105196,[-298.21295073323597,-114.7299010281591,-5.1740294722913704],[0.05008239442102355,0.004909298236026067,0.9987330236654273],[0.40690574445097216,0.18214482659364994,0.41094942895537795],291.37835499904287,\"front\"]]]",
+          "mesh": {
+            "frame": "MISSION_ENU_METERS",
+            "vertices": [
+              {
+                "x": -281.70982252096235,
+                "y": -119.70299524461848,
+                "z": -5.463171222428278
+              },
+              {
+                "x": -269.68885442298284,
+                "y": -121.10369880538528,
+                "z": -5.507200893525313
+              },
+              {
+                "x": -173.20194720528832,
+                "y": -69.06644952311132,
+                "z": -6.3758773047892525
+              },
+              {
+                "x": -171.5482932515432,
+                "y": -55.79267680987502,
+                "z": -6.306493398280006
+              },
+              {
+                "x": -187.03211834642957,
+                "y": -26.17660403681954,
+                "z": -6.570926047169967
+              },
+              {
+                "x": -194.63692155963963,
+                "y": 31.037280666611338,
+                "z": -7.306142208969783
+              },
+              {
+                "x": -192.5373389657472,
+                "y": 79.69119846661428,
+                "z": -7.9736461526269276
+              },
+              {
+                "x": -201.26957473405992,
+                "y": 91.73963986348507,
+                "z": -8.05336353447835
+              },
+              {
+                "x": -222.25428112182365,
+                "y": 99.10351620642604,
+                "z": -8.294479356195934
+              },
+              {
+                "x": -313.520328453903,
+                "y": 109.80034225526413,
+                "z": -8.65812767082421
+              },
+              {
+                "x": -310.7651299433721,
+                "y": 59.51471167586915,
+                "z": -8.0912502078367
+              },
+              {
+                "x": -310.7293083503038,
+                "y": 41.30626086183685,
+                "z": -6.76966400706629
+              },
+              {
+                "x": -289.4423672506063,
+                "y": 20.669057286026316,
+                "z": -6.37387403340227
+              },
+              {
+                "x": -285.40235780738686,
+                "y": -7.168997685275008,
+                "z": -5.980204962818165
+              },
+              {
+                "x": -299.4040315795296,
+                "y": -37.650804469396796,
+                "z": -5.090893471334089
+              },
+              {
+                "x": -302.9604159108438,
+                "y": -80.62459449291507,
+                "z": -5.461728884463197
+              },
+              {
+                "x": -298.21295073323597,
+                "y": -114.7299010281591,
+                "z": -5.1740294722913704
+              },
+              {
+                "x": -281.70982252096235,
+                "y": -119.70299524461848,
+                "z": 94.90910652866592
+              },
+              {
+                "x": -269.68885442298284,
+                "y": -121.10369880538528,
+                "z": 94.90910652866592
+              },
+              {
+                "x": -173.20194720528832,
+                "y": -69.06644952311132,
+                "z": 94.90910652866592
+              },
+              {
+                "x": -171.5482932515432,
+                "y": -55.79267680987502,
+                "z": 94.90910652866592
+              },
+              {
+                "x": -187.03211834642957,
+                "y": -26.17660403681954,
+                "z": 94.90910652866592
+              },
+              {
+                "x": -194.63692155963963,
+                "y": 31.037280666611338,
+                "z": 94.90910652866592
+              },
+              {
+                "x": -192.5373389657472,
+                "y": 79.69119846661428,
+                "z": 94.90910652866592
+              },
+              {
+                "x": -201.26957473405992,
+                "y": 91.73963986348507,
+                "z": 94.90910652866592
+              },
+              {
+                "x": -222.25428112182365,
+                "y": 99.10351620642604,
+                "z": 94.90910652866592
+              },
+              {
+                "x": -313.520328453903,
+                "y": 109.80034225526413,
+                "z": 94.90910652866592
+              },
+              {
+                "x": -310.7651299433721,
+                "y": 59.51471167586915,
+                "z": 94.90910652866592
+              },
+              {
+                "x": -310.7293083503038,
+                "y": 41.30626086183685,
+                "z": 94.90910652866592
+              },
+              {
+                "x": -289.4423672506063,
+                "y": 20.669057286026316,
+                "z": 94.90910652866592
+              },
+              {
+                "x": -285.40235780738686,
+                "y": -7.168997685275008,
+                "z": 94.90910652866592
+              },
+              {
+                "x": -299.4040315795296,
+                "y": -37.650804469396796,
+                "z": 94.90910652866592
+              },
+              {
+                "x": -302.9604159108438,
+                "y": -80.62459449291507,
+                "z": 94.90910652866592
+              },
+              {
+                "x": -298.21295073323597,
+                "y": -114.7299010281591,
+                "z": 94.90910652866592
+              }
+            ],
+            "indices": [
+              33, 17, 18, 1, 0, 16, 33, 18, 19, 2, 1, 16, 33, 19, 20, 3, 2, 16, 33, 20, 21, 4, 3, 16, 33, 21, 22, 5, 4,
+              16, 33, 22, 23, 6, 5, 16, 33, 23, 24, 7, 6, 16, 33, 24, 25, 8, 7, 16, 25, 26, 27, 10, 9, 8, 25, 27, 28,
+              11, 10, 8, 25, 28, 29, 12, 11, 8, 25, 29, 30, 13, 12, 8, 33, 25, 30, 13, 8, 16, 33, 30, 31, 14, 13, 16,
+              31, 32, 33, 16, 15, 14, 16, 0, 17, 16, 17, 33, 0, 1, 18, 0, 18, 17, 1, 2, 19, 1, 19, 18, 2, 3, 20, 2, 20,
+              19, 3, 4, 21, 3, 21, 20, 4, 5, 22, 4, 22, 21, 5, 6, 23, 5, 23, 22, 6, 7, 24, 6, 24, 23, 7, 8, 25, 7, 25,
+              24, 8, 9, 26, 8, 26, 25, 9, 10, 27, 9, 27, 26, 10, 11, 28, 10, 28, 27, 11, 12, 29, 11, 29, 28, 12, 13, 30,
+              12, 30, 29, 13, 14, 31, 13, 31, 30, 14, 15, 32, 14, 32, 31, 15, 16, 33, 15, 33, 32
+            ]
+          },
+          "bottomZ": -8.65812767082421,
+          "topZ": 94.90910652866592
+        }
       },
-      "homeElevationM": -1.59,
-      "land": {
-        "x": 97.84,
-        "y": 189.16
-      },
-      "landElevationM": -1.01
+      "clearanceM": 2
     },
+    {
+      "id": "avoid-my649ln8-43",
+      "label": "No landing zone 2",
+      "zoneKind": "noLanding",
+      "points": [
+        {
+          "x": -44.6,
+          "y": 184.6,
+          "z": -9.038187959528981
+        },
+        {
+          "x": -88.3,
+          "y": 199.9,
+          "z": -9.349933773633463
+        },
+        {
+          "x": -111,
+          "y": 211.7,
+          "z": -9.659497009319603
+        },
+        {
+          "x": -110.5,
+          "y": 241.4,
+          "z": -10.178884065148925
+        },
+        {
+          "x": -108.2,
+          "y": 256.4,
+          "z": -10.464737107946648
+        },
+        {
+          "x": -83.4,
+          "y": 258.7,
+          "z": -10.40930815521462
+        },
+        {
+          "x": -69.3,
+          "y": 253.6,
+          "z": -10.241140661957518
+        },
+        {
+          "x": -48,
+          "y": 253,
+          "z": -10.304339118698026
+        },
+        {
+          "x": -31.9,
+          "y": 239.6,
+          "z": -9.916964340005752
+        },
+        {
+          "x": -33.4,
+          "y": 223,
+          "z": -9.612016952199745
+        },
+        {
+          "x": -23.1,
+          "y": 209,
+          "z": -9.658635917098445
+        },
+        {
+          "x": -24.8,
+          "y": 188.9,
+          "z": -9.339980185366839
+        }
+      ],
+      "shape": "polygon",
+      "heightM": 15,
+      "clearanceM": 2,
+      "baseAltM": 0
+    },
+    {
+      "id": "avoid-my64asgr-45",
+      "label": "No landing zone 3",
+      "zoneKind": "noLanding",
+      "points": [
+        {
+          "x": -96.9,
+          "y": 290.3,
+          "z": -11.023538425579101
+        },
+        {
+          "x": -88.3,
+          "y": 274,
+          "z": -10.483290382621545
+        },
+        {
+          "x": -66.5,
+          "y": 261.1,
+          "z": -10.417554615159204
+        },
+        {
+          "x": -40.8,
+          "y": 255.1,
+          "z": -10.336999831899293
+        },
+        {
+          "x": -33.9,
+          "y": 261.8,
+          "z": -10.56085376301128
+        },
+        {
+          "x": -26.7,
+          "y": 279.7,
+          "z": -11.005752022575576
+        },
+        {
+          "x": -51.7,
+          "y": 308.2,
+          "z": -11.392571109967953
+        },
+        {
+          "x": -68.7,
+          "y": 311.6,
+          "z": -11.151091749964174
+        },
+        {
+          "x": -81.3,
+          "y": 305.9,
+          "z": -11.017223905053251
+        }
+      ],
+      "shape": "polygon",
+      "baseAltM": 0
+    },
+    {
+      "id": "avoid-my64bhqq-46",
+      "label": "Exclusion zone 4",
+      "zoneKind": "exclusion",
+      "shape": "polygon",
+      "points": [
+        {
+          "x": -55.92366013741811,
+          "y": 122.49981352145691
+        },
+        {
+          "x": -62.187196879634435,
+          "y": 123.23955951469401
+        },
+        {
+          "x": -62.417506320127956,
+          "y": 125.59388856792074
+        },
+        {
+          "x": -65.77779492705564,
+          "y": 126.56801997388214
+        },
+        {
+          "x": -66.76561329607047,
+          "y": 127.48659947633273
+        },
+        {
+          "x": -66.483989855721,
+          "y": 130.84137512468487
+        },
+        {
+          "x": -65.03433738892326,
+          "y": 138.21209344082888
+        },
+        {
+          "x": -63.72719353222536,
+          "y": 140.13036850151715
+        },
+        {
+          "x": -46.9828945951069,
+          "y": 137.67850951641705
+        },
+        {
+          "x": -41.79975017793395,
+          "y": 136.45566985139766
+        },
+        {
+          "x": -40.98479474118485,
+          "y": 134.2606498115292
+        },
+        {
+          "x": -41.83401826209693,
+          "y": 131.1282359772994
+        },
+        {
+          "x": -45.59208977282961,
+          "y": 131.50507864840276
+        },
+        {
+          "x": -46.98521768876715,
+          "y": 124.16714392146191
+        },
+        {
+          "x": -48.87638031195737,
+          "y": 123.42311328852502
+        },
+        {
+          "x": -52.97710005184291,
+          "y": 124.13773172571774
+        }
+      ],
+      "type": "obstacle",
+      "heightM": 5.6,
+      "clearanceM": 2,
+      "baseAltM": -8.49150117003605,
+      "placement": {
+        "version": 1,
+        "mode": "surface",
+        "minimumGapM": 2,
+        "source": {
+          "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+          "revisionId": "1",
+          "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+          "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+        },
+        "anchors": [
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/9",
+            "triangleIndex": 72372,
+            "position": {
+              "x": -55.92366013741811,
+              "y": 122.49981352145691,
+              "z": -8.23293059028236
+            },
+            "normal": {
+              "x": -0.0008384683256114122,
+              "y": 0.03919935801632786,
+              "z": 0.9992310580150993
+            },
+            "barycentric": [0.11711313713185391, 0.1243228231166159, 0.7585640397515302],
+            "distanceM": 84.13943400282724,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/9",
+            "triangleIndex": 71585,
+            "position": {
+              "x": -62.187196879634435,
+              "y": 123.23955951469401,
+              "z": -8.238347159462032
+            },
+            "normal": {
+              "x": -0.0024055136449563437,
+              "y": 0.010940260398670392,
+              "z": 0.9999372601351112
+            },
+            "barycentric": [0.016614139992013777, 0.46578692773528063, 0.5175989322727056],
+            "distanceM": 85.13457495001624,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/9",
+            "triangleIndex": 71586,
+            "position": {
+              "x": -62.417506320127956,
+              "y": 125.59388856792074,
+              "z": -8.28725892470586
+            },
+            "normal": {
+              "x": -0.009950826417782749,
+              "y": 0.03445763406943547,
+              "z": 0.9993566192845976
+            },
+            "barycentric": [0.3051637417487072, 0.5522092137907579, 0.14262704446053487],
+            "distanceM": 85.01921072556064,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/9",
+            "triangleIndex": 71604,
+            "position": {
+              "x": -65.77779492705564,
+              "y": 126.56801997388214,
+              "z": -8.330105449291544
+            },
+            "normal": {
+              "x": 0.019407072786494246,
+              "y": -0.01728759443152978,
+              "z": 0.9996621952462895
+            },
+            "barycentric": [0.2676514499148761, 0.7036182596928808, 0.028730290392243025],
+            "distanceM": 85.76023145745481,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/9",
+            "triangleIndex": 71603,
+            "position": {
+              "x": -66.76561329607047,
+              "y": 127.48659947633273,
+              "z": -8.320145910025595
+            },
+            "normal": {
+              "x": 0.0028637738223525927,
+              "y": 0.0023306050966764467,
+              "z": 0.9999931835164567
+            },
+            "barycentric": [0.14383765173946483, 0.5724636595281529, 0.2836986887323822],
+            "distanceM": 85.94637626195595,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/9",
+            "triangleIndex": 71984,
+            "position": {
+              "x": -66.483989855721,
+              "y": 130.84137512468487,
+              "z": -8.360212742136392
+            },
+            "normal": {
+              "x": 0.00977069534416547,
+              "y": 0.02622055133681539,
+              "z": 0.9996084314370727
+            },
+            "barycentric": [0.43148964542650614, 0.02175938653702602, 0.5467509680364678],
+            "distanceM": 85.79990252556502,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/9",
+            "triangleIndex": 71953,
+            "position": {
+              "x": -65.03433738892326,
+              "y": 138.21209344082888,
+              "z": -8.464392589788723
+            },
+            "normal": {
+              "x": 0.005422169408901821,
+              "y": 0.006516845681620179,
+              "z": 0.9999640647549606
+            },
+            "barycentric": [0.09856878874664665, 0.7514946690361457, 0.14993654221720767],
+            "distanceM": 85.76328767252176,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/5",
+            "triangleIndex": 3661,
+            "position": {
+              "x": -63.72719353222536,
+              "y": 140.13036850151715,
+              "z": -8.49150117003605
+            },
+            "normal": {
+              "x": -0.021589793146050893,
+              "y": 0.016290217878338255,
+              "z": 0.9996341879074501
+            },
+            "barycentric": [0.4277778530194522, 0.2791436785674753, 0.29307846841307245],
+            "distanceM": 85.64911926795718,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/9",
+            "triangleIndex": 72287,
+            "position": {
+              "x": -46.9828945951069,
+              "y": 137.67850951641705,
+              "z": -7.770479034303128
+            },
+            "normal": {
+              "x": -0.5524676610480396,
+              "y": 0.5171913667434055,
+              "z": 0.6536761994001284
+            },
+            "barycentric": [0.36245730828105405, 0.49918056919171605, 0.13836212252722987],
+            "distanceM": 82.59596930263393,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/6",
+            "triangleIndex": 117129,
+            "position": {
+              "x": -41.79975017793395,
+              "y": 136.45566985139766,
+              "z": -8.032839235797958
+            },
+            "normal": {
+              "x": -0.22852450431853455,
+              "y": 0.26199931811224925,
+              "z": 0.9376208765992172
+            },
+            "barycentric": [0.12981640927318827, 0.4283392733628809, 0.4418443173639308],
+            "distanceM": 82.79496997247146,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/6",
+            "triangleIndex": 117114,
+            "position": {
+              "x": -40.98479474118485,
+              "y": 134.2606498115292,
+              "z": -8.195987549372724
+            },
+            "normal": {
+              "x": 0.061279556756631645,
+              "y": -0.047504243010094364,
+              "z": 0.996989550005289
+            },
+            "barycentric": [0.352340086559185, 0.29575919266324574, 0.3519007207775693],
+            "distanceM": 82.89940389374058,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/6",
+            "triangleIndex": 117099,
+            "position": {
+              "x": -41.83401826209693,
+              "y": 131.1282359772994,
+              "z": -8.187238666544596
+            },
+            "normal": {
+              "x": 0.02911248884934214,
+              "y": -0.043338947855409,
+              "z": 0.9986361692787734
+            },
+            "barycentric": [0.4087505410626442, 0.22977158671264705, 0.3614778722247087],
+            "distanceM": 82.8303896191338,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/6",
+            "triangleIndex": 117092,
+            "position": {
+              "x": -45.59208977282961,
+              "y": 131.50507864840276,
+              "z": -8.194625521979924
+            },
+            "normal": {
+              "x": -0.014661577547223643,
+              "y": -0.04669194031749779,
+              "z": 0.9988017325041111
+            },
+            "barycentric": [0.02998985591993031, 0.6180872668429154, 0.35192287723715426],
+            "distanceM": 82.79482192636695,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/6",
+            "triangleIndex": 117037,
+            "position": {
+              "x": -46.98521768876715,
+              "y": 124.16714392146191,
+              "z": -8.127803508216793
+            },
+            "normal": {
+              "x": -0.00916818574680423,
+              "y": 0.035067657612563245,
+              "z": 0.9993428859804226
+            },
+            "barycentric": [0.623524138377215, 0.3534150705382429, 0.023060791084542048],
+            "distanceM": 83.12169374439613,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/9",
+            "triangleIndex": 73096,
+            "position": {
+              "x": -48.87638031195737,
+              "y": 123.42311328852502,
+              "z": -8.16132627285331
+            },
+            "normal": {
+              "x": -0.0352491586479625,
+              "y": 0.00605870975665854,
+              "z": 0.9993601897467675
+            },
+            "barycentric": [0.6370578992596327, 0.2739542575558378, 0.0889878431845294],
+            "distanceM": 83.3038804594984,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/9",
+            "triangleIndex": 73094,
+            "position": {
+              "x": -52.97710005184291,
+              "y": 124.13773172571774,
+              "z": -8.252238867627106
+            },
+            "normal": {
+              "x": -0.010939683227953906,
+              "y": 0.04831638941661648,
+              "z": 0.9987721711404529
+            },
+            "barycentric": [0.20311135744660383, 0.08833236671439179, 0.7085562758390044],
+            "distanceM": 83.63508850533047,
+            "side": "front"
+          }
+        ],
+        "resolved": {
+          "key": "exclusion-placement:v1:[[[-55.92366013741811,122.49981352145691],[-62.187196879634435,123.23955951469401],[-62.417506320127956,125.59388856792074],[-65.77779492705564,126.56801997388214],[-66.76561329607047,127.48659947633273],[-66.483989855721,130.84137512468487],[-65.03433738892326,138.21209344082888],[-63.72719353222536,140.13036850151715],[-46.9828945951069,137.67850951641705],[-41.79975017793395,136.45566985139766],[-40.98479474118485,134.2606498115292],[-41.83401826209693,131.1282359772994],[-45.59208977282961,131.50507864840276],[-46.98521768876715,124.16714392146191],[-48.87638031195737,123.42311328852502],[-52.97710005184291,124.13773172571774]],5.6,\"surface\",2,[\"sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25\",\"1\",\"bundled-world-hartmann-construction-progress-lebanon-tn-3-25\",\"bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0\"],[[\"root/0/0/0/0/9\",72372,[-55.92366013741811,122.49981352145691,-8.23293059028236],[-0.0008384683256114122,0.03919935801632786,0.9992310580150993],[0.11711313713185391,0.1243228231166159,0.7585640397515302],84.13943400282724,\"front\"],[\"root/0/0/0/0/9\",71585,[-62.187196879634435,123.23955951469401,-8.238347159462032],[-0.0024055136449563437,0.010940260398670392,0.9999372601351112],[0.016614139992013777,0.46578692773528063,0.5175989322727056],85.13457495001624,\"front\"],[\"root/0/0/0/0/9\",71586,[-62.417506320127956,125.59388856792074,-8.28725892470586],[-0.009950826417782749,0.03445763406943547,0.9993566192845976],[0.3051637417487072,0.5522092137907579,0.14262704446053487],85.01921072556064,\"front\"],[\"root/0/0/0/0/9\",71604,[-65.77779492705564,126.56801997388214,-8.330105449291544],[0.019407072786494246,-0.01728759443152978,0.9996621952462895],[0.2676514499148761,0.7036182596928808,0.028730290392243025],85.76023145745481,\"front\"],[\"root/0/0/0/0/9\",71603,[-66.76561329607047,127.48659947633273,-8.320145910025595],[0.0028637738223525927,0.0023306050966764467,0.9999931835164567],[0.14383765173946483,0.5724636595281529,0.2836986887323822],85.94637626195595,\"front\"],[\"root/0/0/0/0/9\",71984,[-66.483989855721,130.84137512468487,-8.360212742136392],[0.00977069534416547,0.02622055133681539,0.9996084314370727],[0.43148964542650614,0.02175938653702602,0.5467509680364678],85.79990252556502,\"front\"],[\"root/0/0/0/0/9\",71953,[-65.03433738892326,138.21209344082888,-8.464392589788723],[0.005422169408901821,0.006516845681620179,0.9999640647549606],[0.09856878874664665,0.7514946690361457,0.14993654221720767],85.76328767252176,\"front\"],[\"root/0/0/0/0/5\",3661,[-63.72719353222536,140.13036850151715,-8.49150117003605],[-0.021589793146050893,0.016290217878338255,0.9996341879074501],[0.4277778530194522,0.2791436785674753,0.29307846841307245],85.64911926795718,\"front\"],[\"root/0/0/0/0/9\",72287,[-46.9828945951069,137.67850951641705,-7.770479034303128],[-0.5524676610480396,0.5171913667434055,0.6536761994001284],[0.36245730828105405,0.49918056919171605,0.13836212252722987],82.59596930263393,\"front\"],[\"root/0/0/0/0/6\",117129,[-41.79975017793395,136.45566985139766,-8.032839235797958],[-0.22852450431853455,0.26199931811224925,0.9376208765992172],[0.12981640927318827,0.4283392733628809,0.4418443173639308],82.79496997247146,\"front\"],[\"root/0/0/0/0/6\",117114,[-40.98479474118485,134.2606498115292,-8.195987549372724],[0.061279556756631645,-0.047504243010094364,0.996989550005289],[0.352340086559185,0.29575919266324574,0.3519007207775693],82.89940389374058,\"front\"],[\"root/0/0/0/0/6\",117099,[-41.83401826209693,131.1282359772994,-8.187238666544596],[0.02911248884934214,-0.043338947855409,0.9986361692787734],[0.4087505410626442,0.22977158671264705,0.3614778722247087],82.8303896191338,\"front\"],[\"root/0/0/0/0/6\",117092,[-45.59208977282961,131.50507864840276,-8.194625521979924],[-0.014661577547223643,-0.04669194031749779,0.9988017325041111],[0.02998985591993031,0.6180872668429154,0.35192287723715426],82.79482192636695,\"front\"],[\"root/0/0/0/0/6\",117037,[-46.98521768876715,124.16714392146191,-8.127803508216793],[-0.00916818574680423,0.035067657612563245,0.9993428859804226],[0.623524138377215,0.3534150705382429,0.023060791084542048],83.12169374439613,\"front\"],[\"root/0/0/0/0/9\",73096,[-48.87638031195737,123.42311328852502,-8.16132627285331],[-0.0352491586479625,0.00605870975665854,0.9993601897467675],[0.6370578992596327,0.2739542575558378,0.0889878431845294],83.3038804594984,\"front\"],[\"root/0/0/0/0/9\",73094,[-52.97710005184291,124.13773172571774,-8.252238867627106],[-0.010939683227953906,0.04831638941661648,0.9987721711404529],[0.20311135744660383,0.08833236671439179,0.7085562758390044],83.63508850533047,\"front\"]]]",
+          "mesh": {
+            "frame": "MISSION_ENU_METERS",
+            "vertices": [
+              {
+                "x": -52.97710005184291,
+                "y": 124.13773172571774,
+                "z": -8.252238867627106
+              },
+              {
+                "x": -48.87638031195737,
+                "y": 123.42311328852502,
+                "z": -8.16132627285331
+              },
+              {
+                "x": -46.98521768876715,
+                "y": 124.16714392146191,
+                "z": -8.127803508216793
+              },
+              {
+                "x": -45.59208977282961,
+                "y": 131.50507864840276,
+                "z": -8.194625521979924
+              },
+              {
+                "x": -41.83401826209693,
+                "y": 131.1282359772994,
+                "z": -8.187238666544596
+              },
+              {
+                "x": -40.98479474118485,
+                "y": 134.2606498115292,
+                "z": -8.195987549372724
+              },
+              {
+                "x": -41.79975017793395,
+                "y": 136.45566985139766,
+                "z": -8.032839235797958
+              },
+              {
+                "x": -46.9828945951069,
+                "y": 137.67850951641705,
+                "z": -7.770479034303128
+              },
+              {
+                "x": -63.72719353222536,
+                "y": 140.13036850151715,
+                "z": -8.49150117003605
+              },
+              {
+                "x": -65.03433738892326,
+                "y": 138.21209344082888,
+                "z": -8.464392589788723
+              },
+              {
+                "x": -66.483989855721,
+                "y": 130.84137512468487,
+                "z": -8.360212742136392
+              },
+              {
+                "x": -66.76561329607047,
+                "y": 127.48659947633273,
+                "z": -8.320145910025595
+              },
+              {
+                "x": -65.77779492705564,
+                "y": 126.56801997388214,
+                "z": -8.330105449291544
+              },
+              {
+                "x": -62.417506320127956,
+                "y": 125.59388856792074,
+                "z": -8.28725892470586
+              },
+              {
+                "x": -62.187196879634435,
+                "y": 123.23955951469401,
+                "z": -8.238347159462032
+              },
+              {
+                "x": -55.92366013741811,
+                "y": 122.49981352145691,
+                "z": -8.23293059028236
+              },
+              {
+                "x": -52.97710005184291,
+                "y": 124.13773172571774,
+                "z": -2.1704790343031286
+              },
+              {
+                "x": -48.87638031195737,
+                "y": 123.42311328852502,
+                "z": -2.1704790343031286
+              },
+              {
+                "x": -46.98521768876715,
+                "y": 124.16714392146191,
+                "z": -2.1704790343031286
+              },
+              {
+                "x": -45.59208977282961,
+                "y": 131.50507864840276,
+                "z": -2.1704790343031286
+              },
+              {
+                "x": -41.83401826209693,
+                "y": 131.1282359772994,
+                "z": -2.1704790343031286
+              },
+              {
+                "x": -40.98479474118485,
+                "y": 134.2606498115292,
+                "z": -2.1704790343031286
+              },
+              {
+                "x": -41.79975017793395,
+                "y": 136.45566985139766,
+                "z": -2.1704790343031286
+              },
+              {
+                "x": -46.9828945951069,
+                "y": 137.67850951641705,
+                "z": -2.1704790343031286
+              },
+              {
+                "x": -63.72719353222536,
+                "y": 140.13036850151715,
+                "z": -2.1704790343031286
+              },
+              {
+                "x": -65.03433738892326,
+                "y": 138.21209344082888,
+                "z": -2.1704790343031286
+              },
+              {
+                "x": -66.483989855721,
+                "y": 130.84137512468487,
+                "z": -2.1704790343031286
+              },
+              {
+                "x": -66.76561329607047,
+                "y": 127.48659947633273,
+                "z": -2.1704790343031286
+              },
+              {
+                "x": -65.77779492705564,
+                "y": 126.56801997388214,
+                "z": -2.1704790343031286
+              },
+              {
+                "x": -62.417506320127956,
+                "y": 125.59388856792074,
+                "z": -2.1704790343031286
+              },
+              {
+                "x": -62.187196879634435,
+                "y": 123.23955951469401,
+                "z": -2.1704790343031286
+              },
+              {
+                "x": -55.92366013741811,
+                "y": 122.49981352145691,
+                "z": -2.1704790343031286
+              }
+            ],
+            "indices": [
+              16, 17, 18, 2, 1, 0, 16, 18, 19, 3, 2, 0, 31, 16, 19, 3, 0, 15, 19, 20, 21, 5, 4, 3, 19, 21, 22, 6, 5, 3,
+              31, 19, 22, 6, 3, 15, 31, 22, 23, 7, 6, 15, 31, 23, 24, 8, 7, 15, 31, 24, 25, 9, 8, 15, 31, 25, 26, 10, 9,
+              15, 26, 27, 28, 12, 11, 10, 26, 28, 29, 13, 12, 10, 31, 26, 29, 13, 10, 15, 29, 30, 31, 15, 14, 13, 0, 1,
+              17, 0, 17, 16, 1, 2, 18, 1, 18, 17, 2, 3, 19, 2, 19, 18, 15, 0, 16, 15, 16, 31, 3, 4, 20, 3, 20, 19, 4, 5,
+              21, 4, 21, 20, 5, 6, 22, 5, 22, 21, 6, 7, 23, 6, 23, 22, 7, 8, 24, 7, 24, 23, 8, 9, 25, 8, 25, 24, 9, 10,
+              26, 9, 26, 25, 10, 11, 27, 10, 27, 26, 11, 12, 28, 11, 28, 27, 12, 13, 29, 12, 29, 28, 13, 14, 30, 13, 30,
+              29, 14, 15, 31, 14, 31, 30
+            ]
+          },
+          "bottomZ": -8.49150117003605,
+          "topZ": -2.1704790343031286
+        }
+      }
+    },
+    {
+      "id": "avoid-my64bpnj-47",
+      "label": "Exclusion zone 5",
+      "zoneKind": "exclusion",
+      "shape": "polygon",
+      "points": [
+        {
+          "x": -55.007181736807496,
+          "y": 150.2949184431716
+        },
+        {
+          "x": -61.44846157321548,
+          "y": 150.95291952703462
+        },
+        {
+          "x": -62.90875985367064,
+          "y": 154.86250353907855
+        },
+        {
+          "x": -60.777169237823784,
+          "y": 156.57890001920896
+        },
+        {
+          "x": -54.9348615741588,
+          "y": 155.32353705172025
+        },
+        {
+          "x": -52.53579585916463,
+          "y": 153.83946933243368
+        }
+      ],
+      "type": "obstacle",
+      "heightM": 8.8,
+      "clearanceM": 2,
+      "baseAltM": -8.66330850902536,
+      "placement": {
+        "version": 1,
+        "mode": "surface",
+        "minimumGapM": 2,
+        "source": {
+          "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+          "revisionId": "1",
+          "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+          "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+        },
+        "anchors": [
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/5",
+            "triangleIndex": 4044,
+            "position": {
+              "x": -55.007181736807496,
+              "y": 150.2949184431716,
+              "z": -8.567386976003124
+            },
+            "normal": {
+              "x": -0.06366036657634574,
+              "y": -0.08197475310402286,
+              "z": 0.9945991642771976
+            },
+            "barycentric": [0.21051540174478958, 0.2035437889972179, 0.5859408092579925],
+            "distanceM": 84.25885281690444,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/5",
+            "triangleIndex": 3894,
+            "position": {
+              "x": -61.44846157321548,
+              "y": 150.95291952703462,
+              "z": -8.588100065683594
+            },
+            "normal": {
+              "x": 0.007096324730401859,
+              "y": 0.012320290052696654,
+              "z": 0.9998989212057077
+            },
+            "barycentric": [0.3665391855464787, 0.3870403435031812, 0.2464204709503402],
+            "distanceM": 85.29473320341202,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/0",
+            "triangleIndex": 80918,
+            "position": {
+              "x": -62.90875985367064,
+              "y": 154.86250353907855,
+              "z": -8.66330850902536
+            },
+            "normal": {
+              "x": -0.004570749222757514,
+              "y": -0.15205854309256422,
+              "z": 0.988360919767728
+            },
+            "barycentric": [0.08618128207800746, 0.20502270325249816, 0.7087960146694944],
+            "distanceM": 86.22277148170882,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/0",
+            "triangleIndex": 80928,
+            "position": {
+              "x": -60.777169237823784,
+              "y": 156.57890001920896,
+              "z": -8.660680272413218
+            },
+            "normal": {
+              "x": 0.11431116680343115,
+              "y": 0.030581680483115468,
+              "z": 0.9929741778932959
+            },
+            "barycentric": [0.04812677081398553, 0.5181463642396399, 0.4337268649463745],
+            "distanceM": 86.13515000640786,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/5",
+            "triangleIndex": 4560,
+            "position": {
+              "x": -54.9348615741588,
+              "y": 155.32353705172025,
+              "z": -8.63866271464271
+            },
+            "normal": {
+              "x": -0.011911850405425221,
+              "y": 0.007144921665566584,
+              "z": 0.9999035243033758
+            },
+            "barycentric": [0.5379572086462514, 0.13113344179237, 0.33090934956137863],
+            "distanceM": 85.068728951608,
+            "side": "front"
+          },
+          {
+            "frame": "MISSION_ENU_METERS",
+            "identity": {
+              "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+              "revisionId": "1",
+              "assetId": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25",
+              "transformKey": "bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0"
+            },
+            "primitiveId": "root/0/0/0/0/1",
+            "triangleIndex": 96660,
+            "position": {
+              "x": -52.53579585916463,
+              "y": 153.83946933243368,
+              "z": -8.520692820097754
+            },
+            "normal": {
+              "x": -0.15108718149366315,
+              "y": -0.0012872760731874088,
+              "z": 0.9885196035024354
+            },
+            "barycentric": [0.09468513656427269, 0.5458721192308066, 0.3594427442049207],
+            "distanceM": 84.48057329474392,
+            "side": "front"
+          }
+        ],
+        "resolved": {
+          "key": "exclusion-placement:v1:[[[-55.007181736807496,150.2949184431716],[-61.44846157321548,150.95291952703462],[-62.90875985367064,154.86250353907855],[-60.777169237823784,156.57890001920896],[-54.9348615741588,155.32353705172025],[-52.53579585916463,153.83946933243368]],8.8,\"surface\",2,[\"sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25\",\"1\",\"bundled-world-hartmann-construction-progress-lebanon-tn-3-25\",\"bundled-world-hartmann-construction-progress-lebanon-tn-3-25:0:0:0:0:0:0:1:0\"],[[\"root/0/0/0/0/5\",4044,[-55.007181736807496,150.2949184431716,-8.567386976003124],[-0.06366036657634574,-0.08197475310402286,0.9945991642771976],[0.21051540174478958,0.2035437889972179,0.5859408092579925],84.25885281690444,\"front\"],[\"root/0/0/0/0/5\",3894,[-61.44846157321548,150.95291952703462,-8.588100065683594],[0.007096324730401859,0.012320290052696654,0.9998989212057077],[0.3665391855464787,0.3870403435031812,0.2464204709503402],85.29473320341202,\"front\"],[\"root/0/0/0/0/0\",80918,[-62.90875985367064,154.86250353907855,-8.66330850902536],[-0.004570749222757514,-0.15205854309256422,0.988360919767728],[0.08618128207800746,0.20502270325249816,0.7087960146694944],86.22277148170882,\"front\"],[\"root/0/0/0/0/0\",80928,[-60.777169237823784,156.57890001920896,-8.660680272413218],[0.11431116680343115,0.030581680483115468,0.9929741778932959],[0.04812677081398553,0.5181463642396399,0.4337268649463745],86.13515000640786,\"front\"],[\"root/0/0/0/0/5\",4560,[-54.9348615741588,155.32353705172025,-8.63866271464271],[-0.011911850405425221,0.007144921665566584,0.9999035243033758],[0.5379572086462514,0.13113344179237,0.33090934956137863],85.068728951608,\"front\"],[\"root/0/0/0/0/1\",96660,[-52.53579585916463,153.83946933243368,-8.520692820097754],[-0.15108718149366315,-0.0012872760731874088,0.9885196035024354],[0.09468513656427269,0.5458721192308066,0.3594427442049207],84.48057329474392,\"front\"]]]",
+          "mesh": {
+            "frame": "MISSION_ENU_METERS",
+            "vertices": [
+              {
+                "x": -52.53579585916463,
+                "y": 153.83946933243368,
+                "z": -8.520692820097754
+              },
+              {
+                "x": -54.9348615741588,
+                "y": 155.32353705172025,
+                "z": -8.63866271464271
+              },
+              {
+                "x": -60.777169237823784,
+                "y": 156.57890001920896,
+                "z": -8.660680272413218
+              },
+              {
+                "x": -62.90875985367064,
+                "y": 154.86250353907855,
+                "z": -8.66330850902536
+              },
+              {
+                "x": -61.44846157321548,
+                "y": 150.95291952703462,
+                "z": -8.588100065683594
+              },
+              {
+                "x": -55.007181736807496,
+                "y": 150.2949184431716,
+                "z": -8.567386976003124
+              },
+              {
+                "x": -52.53579585916463,
+                "y": 153.83946933243368,
+                "z": 0.27930717990224707
+              },
+              {
+                "x": -54.9348615741588,
+                "y": 155.32353705172025,
+                "z": 0.27930717990224707
+              },
+              {
+                "x": -60.777169237823784,
+                "y": 156.57890001920896,
+                "z": 0.27930717990224707
+              },
+              {
+                "x": -62.90875985367064,
+                "y": 154.86250353907855,
+                "z": 0.27930717990224707
+              },
+              {
+                "x": -61.44846157321548,
+                "y": 150.95291952703462,
+                "z": 0.27930717990224707
+              },
+              {
+                "x": -55.007181736807496,
+                "y": 150.2949184431716,
+                "z": 0.27930717990224707
+              }
+            ],
+            "indices": [
+              11, 6, 7, 1, 0, 5, 11, 7, 8, 2, 1, 5, 11, 8, 9, 3, 2, 5, 9, 10, 11, 5, 4, 3, 5, 0, 6, 5, 6, 11, 0, 1, 7,
+              0, 7, 6, 1, 2, 8, 1, 8, 7, 2, 3, 9, 2, 9, 8, 3, 4, 10, 3, 10, 9, 4, 5, 11, 4, 11, 10
+            ]
+          },
+          "bottomZ": -8.66330850902536,
+          "topZ": 0.27930717990224707
+        }
+      }
+    }
+  ],
+  "worldId": "sample-world-tuan-workspace-hartmann-construction-progress-lebanon-tn-3-25",
+  "droneId": "mini-pro-v6",
+  "drones": [
     {
       "id": "drone-mxvjqc0c-143",
       "profileId": "mini-pro-v6",
       "name": "Mini-Pro",
       "airframe": "F450 or X450 frame",
-      "colorToken": "orange"
+      "colorToken": "orange",
+      "home": {
+        "x": -246.44,
+        "y": 33.31
+      },
+      "homeElevationM": -3.89,
+      "land": {
+        "x": -246.85,
+        "y": -91.33
+      },
+      "landElevationM": -5.25
+    },
+    {
+      "id": "drone-my653q7p-48",
+      "profileId": "dji-air-2s",
+      "name": "DJI Air 2S",
+      "airframe": "multirotor",
+      "colorToken": "green",
+      "home": {
+        "x": -110.24,
+        "y": 13.44
+      },
+      "homeElevationM": -6.83
     }
   ],
   "sequenceOrder": [
     {
       "type": "area",
-      "id": "area-mxvjp4h2-6"
+      "id": "area-my648ib0-4"
     },
     {
       "type": "area",
-      "id": "area-mxvjpvgf-92"
+      "id": "area-my654qk4-49"
     }
-  ]
+  ],
+  "aiWorkflows": []
 }

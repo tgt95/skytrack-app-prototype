@@ -3,7 +3,11 @@ import type { MissionSceneHandle, SceneTargetMoveBridge } from "./mission-scene-
 import { getMissionStart, missionOrigin, type StudioMission } from "@/domain/mission-model";
 import { samplePlan, type SimPlan } from "@/features/simulation/simulation";
 import { enuToLngLat, lngLatToEnu } from "./mission-scene-helpers";
-import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-elevation";
+import {
+  missionGroundElevation,
+  missionRenderedHeight,
+  missionWaypointRenderedHeight,
+} from "./mission-ground-elevation";
 import { missionRenderedHeightForSample } from "./mission-leg-elevation";
 import { fitMission } from "./scene-fit-mission";
 import { zoomSceneCameraSafely } from "./scene-camera-zoom";
@@ -164,18 +168,9 @@ export function createMissionSceneHandle({
 
       const mission = missionRef.current;
       const origin = missionOrigin(mission);
-      const points = mission.waypoints.length > 0 ? mission.waypoints : [mission.spawn];
-      const projected = points.flatMap((point) => {
-        const geo = enuToLngLat(point.x, point.y, origin);
-        const world = Cesium.Cartesian3.fromDegrees(
-          geo.lng,
-          geo.lat,
-          missionRenderedHeight(viewer, Cesium, mission, origin, {
-            x: point.x,
-            y: point.y,
-            z: "z" in point && typeof point.z === "number" ? point.z : 0,
-          }),
-        );
+      const project = (x: number, y: number, heightM: number) => {
+        const geo = enuToLngLat(x, y, origin);
+        const world = Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, heightM);
         const screen = viewer.scene.cartesianToCanvasCoordinates(world);
         return screen &&
           Number.isFinite(screen.x) &&
@@ -186,7 +181,21 @@ export function createMissionSceneHandle({
           screen.y <= viewer.canvas.clientHeight
           ? [screen]
           : [];
-      });
+      };
+      const projected =
+        mission.waypoints.length > 0
+          ? mission.waypoints.flatMap((wp) =>
+              project(wp.x, wp.y, missionWaypointRenderedHeight(viewer, Cesium, mission, origin, wp)),
+            )
+          : project(
+              mission.spawn.x,
+              mission.spawn.y,
+              missionRenderedHeight(viewer, Cesium, mission, origin, {
+                x: mission.spawn.x,
+                y: mission.spawn.y,
+                z: 0,
+              }),
+            );
       if (projected.length === 0) return null;
 
       return {

@@ -97,7 +97,8 @@
         "sharedWith": [],
         "world": "Blank space",
         "worldType": "2D",
-        "vehicle": "Drone x500 Livox Mid 360"
+        "vehicle": "DJI Matrice 4 Series",
+        "droneId": "matrice-4e"
       }
     ]
   }

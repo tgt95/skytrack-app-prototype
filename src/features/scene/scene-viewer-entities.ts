@@ -1,18 +1,16 @@
 import type { Viewer } from "cesium";
 import type { StudioMission } from "@/domain/mission-model";
 import { MISSION_DRONE_COLOR_HEX } from "@/domain/mission-model";
-import {
-  getMissionRouteWaypoints,
-  getMissionRoutes,
-  missionOrigin,
-  projectMockReconFootprintToGround,
-} from "@/domain/mission-model";
+import { getMissionRouteWaypoints, getMissionRoutes, missionOrigin } from "@/domain/mission-model";
+import { computeCameraBeamTanHalfFov } from "@/domain/drone-camera";
 import { samplePlan, type SimDronePlan, type SimPlan } from "@/features/simulation/simulation";
 import type { PreviewDronePose } from "@/features/simulation/mission-preview-model";
 import { resolveFirstCaptureGimbalAngles } from "./resolve-capture-gimbal-angles";
 import { resolveDroneCameraProfile } from "@/shared/drone-camera";
 import { MOCK_FOOTPRINT_RENDER_LIFT_M, droneMarkerImage, enuToLngLat } from "./mission-scene-helpers";
 import { missionRenderedHeightForSample } from "./mission-leg-elevation";
+import { missionGroundElevation, missionWaypointGroundElevation } from "./mission-ground-elevation";
+import { projectTerrainFootprintLoop, resolveCameraRaysEnu } from "./beam-frustum-clipper";
 import { removeSceneEntitiesInLayer } from "./scene-entity-ownership";
 import { loadMissionDroneModel, type MissionDroneModelState } from "./mission-drone-model";
 import type { MissionDroneVisualSpec } from "./mission-scene-types";
@@ -311,25 +309,35 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
           const dy = next ? next.y - waypoint.y : prior ? waypoint.y - prior.y : 1;
           const length = Math.max(0.001, Math.hypot(dx, dy));
           const gimbalAngles = resolveFirstCaptureGimbalAngles(currentMission, waypoint);
-          const groundEnu = gimbalAngles
-            ? projectMockReconFootprintToGround(
-                waypoint,
+          const camProfile = resolveDroneCameraProfile(currentMission.droneId, currentMission.vehicle);
+          const gH = missionWaypointGroundElevation(viewer, Cesium, currentMission, activeOrigin, waypoint);
+          const originWorld = { x: waypoint.x, y: waypoint.y, z: gH + Math.max(0.5, waypoint.z) };
+          const surfaceZAt = (x: number, y: number) =>
+            missionGroundElevation(viewer, Cesium, currentMission, activeOrigin, { x, y }) +
+            MOCK_FOOTPRINT_RENDER_LIFT_M;
+          const rays = gimbalAngles
+            ? resolveCameraRaysEnu(
                 { x: dx / length, y: dy / length },
-                gimbalAngles.pitch,
-                0,
-                { rollDeg: gimbalAngles.roll, yawDeg: gimbalAngles.yaw },
-                resolveDroneCameraProfile(currentMission.droneId, currentMission.vehicle),
+                gimbalAngles,
+                computeCameraBeamTanHalfFov(camProfile),
               )
             : null;
-          if (groundEnu && groundEnu.length >= 3) {
-            const ground = groundEnu.map((point) => toWorldCartesian({ ...point, z: MOCK_FOOTPRINT_RENDER_LIFT_M }));
-            const origin = toWorldCartesian({ ...waypoint, z: Math.max(0.5, waypoint.z) });
+          const footprint =
+            rays && projectTerrainFootprintLoop(originWorld, rays.cornerRays, rays.boresightHoriz, 800, surfaceZAt);
+          if (footprint && footprint.corners.length >= 3) {
+            const toCart = (p: { x: number; y: number; z: number }) => {
+              const geo = enuToLngLat(p.x, p.y, activeOrigin);
+              return Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, p.z);
+            };
+            const origin = toCart(originWorld);
+            const corners = footprint.corners.map(toCart);
+            const loop = footprint.loop.map(toCart);
             const scanColor = Cesium.Color.fromCssColorString("#ea4335");
-            ground.forEach((corner, cornerIndex) => {
-              const nextCorner = ground[(cornerIndex + 1) % ground.length];
-              if (!nextCorner) return;
+            const useTerrain = footprint.hasRelief && Cesium.ClassificationType?.TERRAIN !== undefined;
+            corners.forEach((corner, i) => {
+              const edgePts = footprint.edges[i]?.map(toCart) ?? [];
               viewer.entities.add({
-                id: `ms-preview-scan-ray-${cornerIndex}`,
+                id: `ms-preview-scan-ray-${i}`,
                 polyline: {
                   positions: [origin, corner],
                   width: 2.8,
@@ -338,20 +346,19 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
                 },
               });
               viewer.entities.add({
-                id: `ms-preview-scan-face-${cornerIndex}`,
+                id: `ms-preview-scan-face-${i}`,
                 polygon: {
-                  hierarchy: new Cesium.PolygonHierarchy([origin, corner, nextCorner]),
+                  hierarchy: new Cesium.PolygonHierarchy([origin, ...edgePts]),
                   perPositionHeight: true,
                   material: scanColor.withAlpha(0.2),
                 },
               });
             });
-            const firstGround = ground[0];
-            if (firstGround) {
+            if (loop[0]) {
               viewer.entities.add({
                 id: "ms-preview-scan-ground-outline",
                 polyline: {
-                  positions: [...ground, firstGround],
+                  positions: [...loop, loop[0]],
                   width: 3,
                   material: scanColor,
                   arcType: Cesium.ArcType.NONE,
@@ -361,11 +368,11 @@ export function installSceneEntityFrameLoop(args: SceneEntityFrameLoopArgs): () 
             viewer.entities.add({
               id: "ms-preview-scan-ground-fill",
               polygon: {
-                hierarchy: new Cesium.PolygonHierarchy(ground),
-                perPositionHeight: true,
+                hierarchy: new Cesium.PolygonHierarchy(loop),
                 material: scanColor.withAlpha(0.28),
-                outline: true,
-                outlineColor: scanColor,
+                ...(useTerrain
+                  ? { classificationType: Cesium.ClassificationType.TERRAIN }
+                  : { perPositionHeight: true, outline: true, outlineColor: scanColor }),
               },
             });
           }

@@ -3,7 +3,6 @@ import {
   getEffectiveGimbalAnglesByAction,
   getMissionRouteWaypoints,
   getMissionRoutes,
-  getMockCameraRayEnu,
   missionOrigin,
   projectMockReconFootprintToGround,
   type EnuPoint,
@@ -14,8 +13,16 @@ import {
 import { computeCameraBeamTanHalfFov, type DroneCameraProfile } from "@/domain/drone-camera";
 import { resolveDroneCameraProfile } from "@/shared/drone-camera";
 import { MOCK_FOOTPRINT_RENDER_LIFT_M, enuToLngLat } from "./mission-scene-helpers";
-import { missionRenderedHeight } from "./mission-ground-elevation";
-import { clipRayEndpoint, computeClippedSweepEnu, normalizeRay3D, type Enu3D } from "./beam-frustum-clipper";
+import { missionGroundElevation, missionWaypointGroundElevation } from "./mission-ground-elevation";
+import {
+  clipRayEndpoint,
+  computeTerrainSweepWorldEnu,
+  hasZRelief,
+  intersectRayWithTerrain,
+  projectTerrainFootprintLoop,
+  resolveCameraRaysEnu,
+  type Enu3D,
+} from "./beam-frustum-clipper";
 import { resolveCaptureGimbalAngles, resolveWaypointPreviewGimbalAngles } from "./resolve-capture-gimbal-angles";
 import { removeSceneEntitiesInLayer } from "./scene-entity-ownership";
 
@@ -41,100 +48,124 @@ interface SyncCaptureEntitiesParams {
   footprintOpacity: number;
 }
 
-const IMAGE_CORNERS = [
-  { right: -1, imageUp: -1 },
-  { right: 1, imageUp: -1 },
-  { right: 1, imageUp: 1 },
-  { right: -1, imageUp: 1 },
-] as const;
-
 /** Minimum downward boresight Z-component (~-3 deg pitch) to sweep beam onto ground surface. */
 const SURFACE_SWEEP_MIN_DOWNWARD = 0.05;
 
+function toWorldCartesian(Cesium: CesiumNS, geoOrigin: ReturnType<typeof missionOrigin>, point: Enu3D) {
+  const pos = enuToLngLat(point.x, point.y, geoOrigin);
+  return Cesium.Cartesian3.fromDegrees(pos.lng, pos.lat, point.z);
+}
+
 function toCartesian(
-  viewer: Viewer,
   Cesium: CesiumNS,
-  mission: StudioMission,
   geoOrigin: ReturnType<typeof missionOrigin>,
+  baseGroundElevation: number,
   point: Enu3D,
 ) {
-  const pos = enuToLngLat(point.x, point.y, geoOrigin);
-  return Cesium.Cartesian3.fromDegrees(
-    pos.lng,
-    pos.lat,
-    missionRenderedHeight(viewer, Cesium, mission, geoOrigin, point),
-  );
+  return toWorldCartesian(Cesium, geoOrigin, { x: point.x, y: point.y, z: baseGroundElevation + point.z });
+}
+
+function addFootprintEntity(
+  viewer: Viewer,
+  Cesium: CesiumNS,
+  id: string,
+  outlineId: string,
+  positions: import("cesium").Cartesian3[],
+  fillColor: import("cesium").Color,
+  outlineColor: import("cesium").Color,
+  show: boolean,
+  draped: boolean,
+) {
+  const useTerrain = draped && Cesium.ClassificationType?.TERRAIN !== undefined;
+  const polygon = useTerrain
+    ? {
+        hierarchy: new Cesium.PolygonHierarchy(positions),
+        classificationType: Cesium.ClassificationType.TERRAIN,
+        material: fillColor,
+      }
+    : {
+        hierarchy: new Cesium.PolygonHierarchy(positions),
+        perPositionHeight: true,
+        material: fillColor,
+        outline: true,
+        outlineColor,
+      };
+  viewer.entities.add({ id, show, polygon });
+  if (useTerrain) {
+    const first = positions[0];
+    viewer.entities.add({
+      id: outlineId,
+      show,
+      polyline: {
+        positions: first ? [...positions, first] : [],
+        width: 2,
+        material: outlineColor,
+        arcType: Cesium.ArcType.NONE,
+      },
+    });
+  }
+}
+
+interface BeamBuildCtx {
+  Cesium: CesiumNS;
+  geoOrigin: ReturnType<typeof missionOrigin>;
+  baseGroundElevation: number;
+  surfaceZAt: (x: number, y: number) => number;
+  waypoint: Waypoint;
+  centerRay: Enu3D | null;
+  boresightHoriz: EnuPoint;
+  cornerRays: Enu3D[];
 }
 
 function buildBeamGeometry(
-  viewer: Viewer,
-  Cesium: CesiumNS,
-  mission: StudioMission,
-  geoOrigin: ReturnType<typeof missionOrigin>,
-  waypoint: Waypoint,
-  forward: EnuPoint,
-  gimbalAngles: GimbalAngles,
-  beamFov: { tanHalfHfov: number; tanHalfVfov: number },
+  ctx: BeamBuildCtx,
   maxGroundLengthM: number | null,
   airborneLengthM = maxGroundLengthM ?? 2.4,
 ) {
-  const geo = enuToLngLat(waypoint.x, waypoint.y, geoOrigin);
+  const { Cesium, geoOrigin, baseGroundElevation, surfaceZAt, waypoint, centerRay, boresightHoriz, cornerRays } = ctx;
   const originEnu: Enu3D = { x: waypoint.x, y: waypoint.y, z: waypoint.z };
-  const origin = Cesium.Cartesian3.fromDegrees(
-    geo.lng,
-    geo.lat,
-    missionRenderedHeight(viewer, Cesium, mission, geoOrigin, waypoint),
-  );
-  const groundZ = MOCK_FOOTPRINT_RENDER_LIFT_M;
-  const gimbalRot = { rollDeg: gimbalAngles.roll, yawDeg: gimbalAngles.yaw };
-  const rawCenterRay = getMockCameraRayEnu(forward, gimbalAngles.pitch, 0, 0, gimbalRot);
-  const centerRay = rawCenterRay ? normalizeRay3D(rawCenterRay) : null;
-  const boresightHorizLen = centerRay ? Math.hypot(centerRay.x, centerRay.y) : 0;
-  const boresightHoriz =
-    centerRay && boresightHorizLen > 1e-4
-      ? { x: centerRay.x / boresightHorizLen, y: centerRay.y / boresightHorizLen }
-      : forward;
+  const originWorld: Enu3D = { x: waypoint.x, y: waypoint.y, z: baseGroundElevation + waypoint.z };
+  const origin = toWorldCartesian(Cesium, geoOrigin, originWorld);
   const sweepToGround =
     maxGroundLengthM !== null &&
-    waypoint.z > groundZ &&
+    originWorld.z > surfaceZAt(waypoint.x, waypoint.y) &&
     centerRay !== null &&
     -centerRay.z >= SURFACE_SWEEP_MIN_DOWNWARD;
-
-  const cornerRays: Enu3D[] = [];
-  for (const corner of IMAGE_CORNERS) {
-    const ray = getMockCameraRayEnu(
-      forward,
-      gimbalAngles.pitch,
-      corner.right * beamFov.tanHalfHfov,
-      corner.imageUp * beamFov.tanHalfVfov,
-      gimbalRot,
-    );
-    if (ray) cornerRays.push(normalizeRay3D(ray));
-  }
 
   let base: import("cesium").Cartesian3[] = [];
   let faces: import("cesium").Cartesian3[][] = [];
   let rayEnds: import("cesium").Cartesian3[] = [];
   let groundFootprint: import("cesium").Cartesian3[] = [];
   let farCap: import("cesium").Cartesian3[] = [];
+  let groundDraped = false;
+  let hasTerrainRelief = false;
 
   if (cornerRays.length === 4) {
     if (sweepToGround && maxGroundLengthM !== null) {
-      const clipped = computeClippedSweepEnu(originEnu, cornerRays, boresightHoriz, groundZ, maxGroundLengthM);
-      rayEnds = clipped.rayEnds.map((pt) => toCartesian(viewer, Cesium, mission, geoOrigin, pt));
+      const clipped = computeTerrainSweepWorldEnu(
+        originWorld,
+        cornerRays,
+        boresightHoriz,
+        maxGroundLengthM,
+        surfaceZAt,
+      );
+      hasTerrainRelief = clipped.hasTerrainRelief;
+      groundDraped = hasZRelief(clipped.groundFootprint);
+      rayEnds = clipped.rayEnds.map((pt) => toWorldCartesian(Cesium, geoOrigin, pt));
       base = rayEnds;
-      faces = clipped.faces.map((face) => face.map((pt) => toCartesian(viewer, Cesium, mission, geoOrigin, pt)));
-      groundFootprint = clipped.groundFootprint.map((pt) => toCartesian(viewer, Cesium, mission, geoOrigin, pt));
-      farCap = clipped.farCap.map((pt) => toCartesian(viewer, Cesium, mission, geoOrigin, pt));
+      faces = clipped.faces.map((face) => face.map((pt) => toWorldCartesian(Cesium, geoOrigin, pt)));
+      groundFootprint = clipped.groundFootprint.map((pt) => toWorldCartesian(Cesium, geoOrigin, pt));
+      farCap = clipped.farCap.map((pt) => toWorldCartesian(Cesium, geoOrigin, pt));
     } else {
       const dist =
         maxGroundLengthM === null ? Math.max(1.2, Math.min(4.5, Math.abs(waypoint.z) * 0.035)) : airborneLengthM;
-      const baseEnu = cornerRays.map((ray) => ({
-        x: waypoint.x + ray.x * dist,
-        y: waypoint.y + ray.y * dist,
-        z: Math.max(0.5, waypoint.z + ray.z * dist),
-      }));
-      base = baseEnu.map((pt) => toCartesian(viewer, Cesium, mission, geoOrigin, pt));
+      base = cornerRays.map((ray) =>
+        toCartesian(Cesium, geoOrigin, baseGroundElevation, {
+          x: originEnu.x + ray.x * dist,
+          y: originEnu.y + ray.y * dist,
+          z: Math.max(0.5, originEnu.z + ray.z * dist),
+        }),
+      );
       rayEnds = base;
       faces = base.flatMap((corner, face) => {
         const next = base[(face + 1) % base.length];
@@ -147,44 +178,43 @@ function buildBeamGeometry(
   let centerAxisStart: import("cesium").Cartesian3 | null = null;
   let centerAxisEnd: import("cesium").Cartesian3 | null = null;
   if (centerRay && maxGroundLengthM !== null) {
-    const endEnu = sweepToGround
-      ? clipRayEndpoint(originEnu, centerRay, boresightHoriz, groundZ, maxGroundLengthM)
+    const endWorld = sweepToGround
+      ? hasTerrainRelief
+        ? intersectRayWithTerrain(originWorld, centerRay, boresightHoriz, maxGroundLengthM, surfaceZAt).point
+        : clipRayEndpoint(
+            originWorld,
+            centerRay,
+            boresightHoriz,
+            surfaceZAt(originWorld.x, originWorld.y),
+            maxGroundLengthM,
+          )
       : {
-          x: waypoint.x + centerRay.x * airborneLengthM,
-          y: waypoint.y + centerRay.y * airborneLengthM,
-          z: Math.max(0.5, waypoint.z + centerRay.z * airborneLengthM),
+          x: originWorld.x + centerRay.x * airborneLengthM,
+          y: originWorld.y + centerRay.y * airborneLengthM,
+          z: Math.max(baseGroundElevation + 0.5, originWorld.z + centerRay.z * airborneLengthM),
         };
-    const dx = endEnu.x - waypoint.x;
-    const dy = endEnu.y - waypoint.y;
-    const dz = endEnu.z - waypoint.z;
+    const dx = endWorld.x - originWorld.x;
+    const dy = endWorld.y - originWorld.y;
+    const dz = endWorld.z - originWorld.z;
     const segLen = Math.hypot(dx, dy, dz);
     const arrowLen = Math.min(18, segLen * 0.22);
     const splitT = segLen > 0.5 ? Math.max(0.5, 1 - arrowLen / segLen) : 0.8;
-    const splitGeo = enuToLngLat(waypoint.x + dx * splitT, waypoint.y + dy * splitT, geoOrigin);
-    const endGeo = enuToLngLat(endEnu.x, endEnu.y, geoOrigin);
-    centerAxisStart = Cesium.Cartesian3.fromDegrees(
-      splitGeo.lng,
-      splitGeo.lat,
-      missionRenderedHeight(viewer, Cesium, mission, geoOrigin, {
-        x: waypoint.x + dx * splitT,
-        y: waypoint.y + dy * splitT,
-        z: waypoint.z + dz * splitT,
-      }),
-    );
-    centerAxisEnd = Cesium.Cartesian3.fromDegrees(
-      endGeo.lng,
-      endGeo.lat,
-      missionRenderedHeight(viewer, Cesium, mission, geoOrigin, endEnu),
-    );
+    centerAxisStart = toWorldCartesian(Cesium, geoOrigin, {
+      x: originWorld.x + dx * splitT,
+      y: originWorld.y + dy * splitT,
+      z: originWorld.z + dz * splitT,
+    });
+    centerAxisEnd = toWorldCartesian(Cesium, geoOrigin, endWorld);
   }
 
   return {
     origin,
     base,
     rayEnds,
-    rays: rayEnds.flatMap((corner) => [origin, corner]),
+    rays: rayEnds.flatMap((c) => [origin, c]),
     faces,
     groundFootprint,
+    groundDraped,
     farCap,
     centerAxisStart,
     centerAxisEnd,
@@ -255,48 +285,55 @@ export function syncCaptureEntities({
       { rollDeg: gimbalAngles.roll, yawDeg: gimbalAngles.yaw },
       resolvedCameraProfile,
     );
-    const footprintGround =
-      footprintEnu?.map((point) => {
-        const ground = enuToLngLat(point.x, point.y, geoOrigin);
-        return Cesium.Cartesian3.fromDegrees(
-          ground.lng,
-          ground.lat,
-          missionRenderedHeight(viewer, Cesium, mission, geoOrigin, {
-            ...point,
-            z: MOCK_FOOTPRINT_RENDER_LIFT_M,
-          }),
-        );
-      }) ?? null;
-
+    const baseGroundElevation = missionWaypointGroundElevation(viewer, Cesium, mission, geoOrigin, waypoint);
+    const surfaceZAt = (x: number, y: number) =>
+      missionGroundElevation(viewer, Cesium, mission, geoOrigin, { x, y }) + MOCK_FOOTPRINT_RENDER_LIFT_M;
+    const { centerRay, boresightHoriz, cornerRays } = resolveCameraRaysEnu(forward, gimbalAngles, beamFov);
+    const originWorld: Enu3D = { x: waypoint.x, y: waypoint.y, z: baseGroundElevation + waypoint.z };
     const beamLengthM = Math.max(100, Math.min(420, Math.max(waypoint.z, 25) * 3.5));
+    const areaHasRelief =
+      Math.abs(surfaceZAt(waypoint.x, waypoint.y) - (baseGroundElevation + MOCK_FOOTPRINT_RENDER_LIFT_M)) > 0.1;
+    const terrainFp = showCameraFootprint
+      ? projectTerrainFootprintLoop(originWorld, cornerRays, boresightHoriz, beamLengthM, surfaceZAt)
+      : null;
+    const useTerrainFp = Boolean(terrainFp && (terrainFp.hasRelief || areaHasRelief));
+    const footprintGround =
+      useTerrainFp && terrainFp
+        ? terrainFp.loop.map((pt) => toWorldCartesian(Cesium, geoOrigin, pt))
+        : !areaHasRelief && footprintEnu
+          ? footprintEnu.map((point) =>
+              toCartesian(Cesium, geoOrigin, baseGroundElevation, { ...point, z: MOCK_FOOTPRINT_RENDER_LIFT_M }),
+            )
+          : null;
+    const footprintDraped = Boolean(useTerrainFp && terrainFp?.hasRelief);
+
+    const beamCtx: BeamBuildCtx = {
+      Cesium,
+      geoOrigin,
+      baseGroundElevation,
+      surfaceZAt,
+      waypoint,
+      centerRay,
+      boresightHoriz,
+      cornerRays,
+    };
 
     if (selectedCapture) {
-      const beam = buildBeamGeometry(
-        viewer,
-        Cesium,
-        mission,
-        geoOrigin,
-        waypoint,
-        forward,
-        gimbalAngles,
-        beamFov,
-        beamLengthM,
-        beamLengthM,
-      );
+      const beam = buildBeamGeometry(beamCtx, beamLengthM, beamLengthM);
       const beamColor = Cesium.Color.fromCssColorString("#25d885");
       if (beam.rayEnds.length === 4) {
         if (beam.groundFootprint.length >= 3) {
-          viewer.entities.add({
-            id: `ms-photo-hover-footprint-${waypoint.id}`,
-            show: true,
-            polygon: {
-              hierarchy: new Cesium.PolygonHierarchy(beam.groundFootprint),
-              perPositionHeight: true,
-              material: beamColor.withAlpha(0.28),
-              outline: true,
-              outlineColor: beamColor.withAlpha(0.92),
-            },
-          });
+          addFootprintEntity(
+            viewer,
+            Cesium,
+            `ms-photo-hover-footprint-${waypoint.id}`,
+            `ms-photo-hover-footprint-outline-${waypoint.id}`,
+            beam.groundFootprint,
+            beamColor.withAlpha(0.28),
+            beamColor.withAlpha(0.92),
+            true,
+            beam.groundDraped,
+          );
         }
         const firstFarCap = beam.farCap[0];
         if (beam.farCap.length >= 3 && firstFarCap) {
@@ -373,42 +410,21 @@ export function syncCaptureEntities({
         expandedFaces: [],
       });
     } else if (showThisPhotoMarker) {
-      const compact = buildBeamGeometry(
-        viewer,
-        Cesium,
-        mission,
-        geoOrigin,
-        waypoint,
-        forward,
-        gimbalAngles,
-        beamFov,
-        null,
-      );
-      const expanded = buildBeamGeometry(
-        viewer,
-        Cesium,
-        mission,
-        geoOrigin,
-        waypoint,
-        forward,
-        gimbalAngles,
-        beamFov,
-        beamLengthM,
-        beamLengthM,
-      );
+      const compact = buildBeamGeometry(beamCtx, null);
+      const expanded = buildBeamGeometry(beamCtx, beamLengthM, beamLengthM);
       if (expanded.groundFootprint.length >= 3) {
         const hoverColor = Cesium.Color.fromCssColorString("#25d885");
-        viewer.entities.add({
-          id: `ms-photo-hover-footprint-${waypoint.id}`,
-          show: false,
-          polygon: {
-            hierarchy: new Cesium.PolygonHierarchy(expanded.groundFootprint),
-            perPositionHeight: true,
-            material: hoverColor.withAlpha(0.32),
-            outline: true,
-            outlineColor: hoverColor.withAlpha(0.92),
-          },
-        });
+        addFootprintEntity(
+          viewer,
+          Cesium,
+          `ms-photo-hover-footprint-${waypoint.id}`,
+          `ms-photo-hover-footprint-outline-${waypoint.id}`,
+          expanded.groundFootprint,
+          hoverColor.withAlpha(0.32),
+          hoverColor.withAlpha(0.92),
+          false,
+          expanded.groundDraped,
+        );
       }
       const compactFirst = compact.base[0];
       const compactLoop = compact.base.length >= 3 && compactFirst ? [...compact.base, compactFirst] : [];
@@ -462,18 +478,17 @@ export function syncCaptureEntities({
     }
 
     if (!showCameraFootprint || !footprintGround || photos.length === 0) continue;
-    viewer.entities.add({
-      id: `ms-camera-footprint-${waypoint.id}`,
-      polygon: {
-        hierarchy: new Cesium.PolygonHierarchy(footprintGround),
-        perPositionHeight: true,
-        material: Cesium.Color.fromCssColorString("#25d885").withAlpha(
-          Math.max(0, Math.min(100, footprintOpacity)) / 100,
-        ),
-        outline: true,
-        outlineColor: Cesium.Color.fromCssColorString("#16a96c"),
-      },
-    });
+    addFootprintEntity(
+      viewer,
+      Cesium,
+      `ms-camera-footprint-${waypoint.id}`,
+      `ms-camera-footprint-outline-${waypoint.id}`,
+      footprintGround,
+      Cesium.Color.fromCssColorString("#25d885").withAlpha(Math.max(0, Math.min(100, footprintOpacity)) / 100),
+      Cesium.Color.fromCssColorString("#16a96c"),
+      true,
+      footprintDraped,
+    );
   }
   return frustumGeomMap;
 }

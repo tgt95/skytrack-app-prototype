@@ -30,7 +30,7 @@ import {
   themeColor,
   type SceneToken,
 } from "./mission-scene-helpers";
-import { missionRenderedHeight } from "./mission-ground-elevation";
+import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-elevation";
 import { resolveDroneCameraProfile } from "@/shared/drone-camera";
 import { clearZoneContactSurfaces } from "./zone-contact-surface";
 import { beginDraftEntitySync, finishDraftEntitySync, syncDraftEntity } from "./scene-draft-entities";
@@ -419,9 +419,15 @@ export function syncDraftOverlay(
         );
         const traversal = generateAreaTraversal(previewArea, lanes);
         if (traversal.length >= 2) {
+          const areaGround = Math.max(
+            0,
+            ...[...ring, ...traversal].map((point) =>
+              missionGroundElevation(viewer, Cesium, missionSnap, origin, point),
+            ),
+          );
           const flat = traversal.flatMap((point) => {
             const g = enuToLngLat(point.x, point.y, origin);
-            return [g.lng, g.lat, renderedHeight({ ...point, z: draftOutlineAlt + 0.1 })];
+            return [g.lng, g.lat, areaGround + draftOutlineAlt + 0.1];
           });
           syncDraftEntity(entitySync, viewer, Cesium, {
             id: "ms-pending-area-traversal",

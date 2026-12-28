@@ -1,7 +1,11 @@
 import type { Viewer } from "cesium";
 import { missionOrigin, type StudioMission } from "@/domain/mission-model";
 import { enuToLngLat } from "./mission-scene-helpers";
-import { missionRenderedHeight } from "./mission-ground-elevation";
+import {
+  missionAreaRenderedHeight,
+  missionRenderedHeight,
+  missionWaypointRenderedHeight,
+} from "./mission-ground-elevation";
 import { DEFAULT_3D_CAMERA_HEADING_RAD, DEFAULT_3D_CAMERA_PITCH_RAD } from "@/shared/scene-camera";
 
 type CesiumNS = typeof import("cesium");
@@ -9,20 +13,31 @@ type CesiumNS = typeof import("cesium");
 /** Frames all authored mission geometry in the current scene viewport. */
 export function fitMission(viewer: Viewer, Cesium: CesiumNS, missionSnap: StudioMission) {
   const snapOrigin = missionOrigin(missionSnap);
-  const missionPoints = [
-    ...missionSnap.waypoints,
-    ...missionSnap.areas.flatMap((area) => area.points),
-    ...missionSnap.avoids.flatMap((zone) => zone.points),
-  ];
-  const pts = missionPoints.map((point) => {
+  const toCartesian = (point: { x: number; y: number; z?: number }, height: number) => {
     const geo = enuToLngLat(point.x, point.y, snapOrigin);
-    const height = missionRenderedHeight(viewer, Cesium, missionSnap, snapOrigin, {
-      x: point.x,
-      y: point.y,
-      z: "z" in point && typeof point.z === "number" ? point.z : 0,
-    });
     return Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, height);
-  });
+  };
+  const pts = [
+    ...missionSnap.waypoints.map((point) =>
+      toCartesian(point, missionWaypointRenderedHeight(viewer, Cesium, missionSnap, snapOrigin, point)),
+    ),
+    ...missionSnap.areas.flatMap((area) =>
+      area.points.map((point) =>
+        toCartesian(
+          point,
+          missionAreaRenderedHeight(viewer, Cesium, missionSnap, snapOrigin, area, {
+            ...point,
+            z: 0,
+          }),
+        ),
+      ),
+    ),
+    ...missionSnap.avoids.flatMap((zone) =>
+      zone.points.map((point) =>
+        toCartesian(point, missionRenderedHeight(viewer, Cesium, missionSnap, snapOrigin, { ...point, z: 0 })),
+      ),
+    ),
+  ];
 
   if (pts.length === 0 && missionSnap.mapSceneLayer) {
     const layer = missionSnap.mapSceneLayer;

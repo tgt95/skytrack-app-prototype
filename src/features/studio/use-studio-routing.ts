@@ -10,6 +10,7 @@ import {
 import { flushSync } from "react-dom";
 import {
   ensureAreaReconGimbalAction,
+  generateAreaScan,
   missionFromSnapshot,
   normalizeMissionMapSceneLayer,
   type SceneSelection,
@@ -31,6 +32,7 @@ import { parseMissionViewSearch } from "./mission-view-url";
 import type { AppTab } from "./studio-left-rail";
 import type { MissionBasemapStyle } from "@/shared/map-tiles";
 import { createLibraryNavigate, libraryRouteState } from "./library-route-navigation";
+import { resolveMissionBlockCameraProfile } from "@/shared/drone-camera";
 
 const PAGE_TITLES: Record<LibrarySection, string> = {
   home: "Home",
@@ -194,7 +196,17 @@ export function useStudioRouting({
     let snapshotWarning = "";
     try {
       restored = record.mission.missionData
-        ? missionFromSnapshot(record.mission.missionData)
+        ? missionFromSnapshot(record.mission.missionData, {
+            cameraProfileForArea: (area, restoredMission) =>
+              resolveMissionBlockCameraProfile(
+                {
+                  ...restoredMission,
+                  ...(record.mission.vehicle ? { vehicle: record.mission.vehicle } : {}),
+                  ...(record.mission.droneId ? { droneId: record.mission.droneId } : {}),
+                },
+                area.assignedDroneId,
+              ),
+          })
         : createBlankMissionWithDefaults();
     } catch {
       restored = createBlankMissionWithDefaults();
@@ -230,6 +242,18 @@ export function useStudioRouting({
             },
           }
         : {}),
+    };
+
+    restored = {
+      ...restored,
+      areas: restored.areas.map((area) =>
+        area.reconnaissance?.enabled || !area.scanLines?.length
+          ? {
+              ...area,
+              scanLines: generateAreaScan(area, resolveMissionBlockCameraProfile(restored, area.assignedDroneId)),
+            }
+          : area,
+      ),
     };
 
     restored = restored.areas.reduce(

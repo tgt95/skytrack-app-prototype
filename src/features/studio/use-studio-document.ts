@@ -22,6 +22,7 @@ import {
   type StudioMissionDocumentAction,
 } from "./mission-document";
 import type { SimApi } from "@/features/simulation/simulation";
+import { resolveMissionBlockCameraProfile } from "@/shared/drone-camera";
 
 export function useStudioDocumentState() {
   const [doc, dispatchDocument] = useReducer(studioMissionReducer, undefined, emptyStudioMissionDocument);
@@ -83,7 +84,11 @@ export function useMissionHistoryActions({
     let restored: StudioMission | null = null;
     const snapshot = past[past.length - 1];
     try {
-      if (snapshot !== undefined) restored = missionFromSnapshot(snapshot);
+      if (snapshot !== undefined)
+        restored = missionFromSnapshot(snapshot, {
+          cameraProfileForArea: (area, restoredMission) =>
+            resolveMissionBlockCameraProfile(restoredMission, area.assignedDroneId),
+        });
     } catch {
       /* keep current */
     }
@@ -107,7 +112,10 @@ export function useMissionHistoryActions({
     if (!next) return;
     let restored: StudioMission | null = null;
     try {
-      restored = missionFromSnapshot(next);
+      restored = missionFromSnapshot(next, {
+        cameraProfileForArea: (area, restoredMission) =>
+          resolveMissionBlockCameraProfile(restoredMission, area.assignedDroneId),
+      });
     } catch {
       /* keep current */
     }

@@ -15,7 +15,12 @@ import {
 import type { RouteEntityContext } from "./committed-entity-context";
 import { readMissionDesignPreferences } from "@/shared/mission-design-preferences";
 import { formatDistance } from "@/shared/measurement-units";
-import { missionRenderedHeight } from "./mission-ground-elevation";
+import {
+  missionAreaReferenceGroundElevation,
+  missionGroundElevation,
+  missionRenderedHeight,
+  missionWaypointRenderedHeight,
+} from "./mission-ground-elevation";
 
 /** Add Route lines, derived transfers, waypoints, labels, insert markers, and vehicle. */
 export function addRouteEntities({
@@ -76,11 +81,31 @@ export function addRouteEntities({
     if (transfer.points.length >= 2) {
       const transferColor =
         missionDroneIdentityColor(Cesium, mission, transfer.droneId, 1) ?? cssColor("--muted-foreground", 1);
+      const fromArea =
+        transfer.fromType === "area" ? mission.areas.find((area) => area.id === transfer.fromId) : undefined;
+      const toArea = transfer.toType === "area" ? mission.areas.find((area) => area.id === transfer.toId) : undefined;
+      const startGround = fromArea
+        ? (missionAreaReferenceGroundElevation(viewer, Cesium, mission, origin, fromArea) ??
+          missionGroundElevation(viewer, Cesium, mission, origin, transfer.fromPoint))
+        : missionGroundElevation(viewer, Cesium, mission, origin, transfer.fromPoint);
+      const endGround = toArea
+        ? (missionAreaReferenceGroundElevation(viewer, Cesium, mission, origin, toArea) ??
+          missionGroundElevation(viewer, Cesium, mission, origin, transfer.toPoint))
+        : missionGroundElevation(viewer, Cesium, mission, origin, transfer.toPoint);
+      const flatAreaTransfer = Boolean(
+        (fromArea && fromArea.reconnaissance?.terrainAwareness !== true) ||
+        (toArea && toArea.reconnaissance?.terrainAwareness !== true),
+      );
+      const transferRenderedHeight = (point: { x: number; y: number; z: number }, index: number) => {
+        if (!flatAreaTransfer) return renderedHeight(point);
+        const u = transfer.points.length > 1 ? index / (transfer.points.length - 1) : 0;
+        return startGround + (endGround - startGround) * u + point.z;
+      };
       const flat: number[] = [];
-      for (const p of transfer.points) {
+      transfer.points.forEach((p, index) => {
         const g = enuToLngLat(p.x, p.y, origin);
-        flat.push(g.lng, g.lat, renderedHeight(p));
-      }
+        flat.push(g.lng, g.lat, transferRenderedHeight(p, index));
+      });
       viewer.entities.add({
         id: `ms-transfer-${transfer.id}`,
         polyline: {
@@ -106,7 +131,11 @@ export function addRouteEntities({
       const g = enuToLngLat(mid.x, mid.y, origin);
       viewer.entities.add({
         id: `ms-transfer-len-${transfer.id}`,
-        position: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, renderedHeight(mid)),
+        position: Cesium.Cartesian3.fromDegrees(
+          g.lng,
+          g.lat,
+          flatAreaTransfer ? (startGround + endGround) / 2 + mid.z : renderedHeight(mid),
+        ),
         label: {
           ...legLabelStyle,
           text: `${formatDistance(transfer.distanceM, preferences.unitSystem)} · Transfer`,
@@ -162,7 +191,11 @@ export function addRouteEntities({
       id: `ms-wp-${wp.id}`,
       name: isDetour ? `Generated detour ${wp.seq}` : `Waypoint ${wp.seq}`,
       show: !isHiddenPhotoWaypoint,
-      position: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, renderedHeight(wp)),
+      position: Cesium.Cartesian3.fromDegrees(
+        g.lng,
+        g.lat,
+        missionWaypointRenderedHeight(viewer, Cesium, mission, origin, wp),
+      ),
       point: {
         pixelSize: selected ? 16 : 11,
         color: selected ? Cesium.Color.WHITE : isDetour ? cssColor("--destructive", 1) : identityColor,

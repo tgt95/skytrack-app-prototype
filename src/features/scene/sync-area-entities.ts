@@ -14,7 +14,7 @@ import {
 } from "./mission-scene-helpers";
 import { resolveMissionBlockCameraProfile } from "@/shared/drone-camera";
 import type { AreaEntityContext } from "./committed-entity-context";
-import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-elevation";
+import { missionAreaRenderedHeight, missionGroundElevation, missionRenderedHeight } from "./mission-ground-elevation";
 import { pruneZoneContactSurfaces } from "./zone-contact-surface";
 import { readMissionDesignPreferences } from "@/shared/mission-design-preferences";
 import { formatDistance } from "@/shared/measurement-units";
@@ -348,7 +348,13 @@ export function addAreaAndAvoidEntities({
   for (const area of mission.areas) {
     const cameraProfile = resolveMissionBlockCameraProfile(mission, area.assignedDroneId);
     const stored = area.scanLines;
-    const lanes = stored && stored.length > 0 ? stored : generateAreaScan(area, cameraProfile);
+    const lanes = area.reconnaissance?.enabled
+      ? generateAreaScan(area, cameraProfile)
+      : stored && stored.length > 0
+        ? stored
+        : generateAreaScan(area, cameraProfile);
+    const areaRenderedHeight = (point: { x: number; y: number; z: number }) =>
+      missionAreaRenderedHeight(viewer, Cesium, mission, origin, area, point);
     const assignedDrone = missionDroneForAssignment(mission, area.assignedDroneId);
     const areaUnassigned = area.assignedDroneId === null || (area.assignedDroneId !== undefined && !assignedDrone);
     const laneColor =
@@ -366,24 +372,23 @@ export function addAreaAndAvoidEntities({
         origin,
         area,
         worldModelActive,
-        renderedHeight,
+        renderedHeight: areaRenderedHeight,
       });
     }
     const laneAlt = areaWaypoints[0]?.z ?? getAreaFlightAltitudeM(area, mission.takeoffAltM, mission.worldType ?? "3D");
     const traversal = generateAreaTraversal(area, lanes);
     if (preferences.showAreaScanLanes && traversal.length >= 2) {
       const flat: number[] = [];
-      for (let pointIndex = 0; pointIndex < traversal.length; pointIndex += 1) {
-        const p = traversal[pointIndex];
+      for (const p of traversal) {
         if (!p) continue;
         const g = enuToLngLat(p.x, p.y, origin);
         flat.push(
           g.lng,
           g.lat,
-          renderedHeight({
+          areaRenderedHeight({
             x: p.x,
             y: p.y,
-            z: areaWaypoints[pointIndex]?.z ?? laneAlt,
+            z: areaWaypoints.find((waypoint) => Math.hypot(waypoint.x - p.x, waypoint.y - p.y) <= 0.05)?.z ?? laneAlt,
           }),
         );
       }
@@ -411,10 +416,13 @@ export function addAreaAndAvoidEntities({
         const lengthM = Math.hypot(b.x - a.x, b.y - a.y);
         const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
         const g = enuToLngLat(mid.x, mid.y, origin);
-        const labelAlt = ((areaWaypoints[i - 1]?.z ?? laneAlt) + (areaWaypoints[i]?.z ?? laneAlt)) / 2;
+        const altitudeAt = (point: { x: number; y: number }) =>
+          areaWaypoints.find((waypoint) => Math.hypot(waypoint.x - point.x, waypoint.y - point.y) <= 0.05)?.z ??
+          laneAlt;
+        const labelAlt = (altitudeAt(a) + altitudeAt(b)) / 2;
         viewer.entities.add({
           id: `ms-area-len-${area.id}-${i}`,
-          position: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, renderedHeight({ ...mid, z: labelAlt })),
+          position: Cesium.Cartesian3.fromDegrees(g.lng, g.lat, areaRenderedHeight({ ...mid, z: labelAlt })),
           label: {
             ...areaLabelStyle,
             text: formatDistance(lengthM, preferences.unitSystem),

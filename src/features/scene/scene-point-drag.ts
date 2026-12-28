@@ -8,7 +8,7 @@
 import type { Cartesian2, Cartesian3, Viewer } from "cesium";
 import { missionOrigin, type SceneTool, type StudioMission } from "@/domain/mission-model";
 import { enuToLngLat, isWaypointGroundGuideEntity, photoWaypointId, waypointId } from "./mission-scene-helpers";
-import { missionGroundElevation } from "./mission-ground-elevation";
+import { missionGroundElevation, missionWaypointGroundElevation } from "./mission-ground-elevation";
 import type { SceneDragPressRecord, ScenePickCallbacks } from "./scene-edit-gestures";
 import type { SurfacePick } from "./scene-surface-pick";
 
@@ -131,11 +131,12 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
   const { wpMetersPerPixel, wpXyFromScreen, visibleGroundHeightAt } = surface;
   const clampToMissionRange = (value: number) =>
     missionRef.current.worldType === "2D" ? value : Math.max(-2000, Math.min(2000, value));
-  const groundElevation = (point: { x: number; y: number }) => {
+  const groundElevation = (point: { x: number; y: number }, waypointId?: string) => {
     const mission = missionRef.current;
-    if (mission.terrainLayer) {
-      return missionGroundElevation(viewer, Cesium, mission, missionOrigin(mission), point);
-    }
+    const waypoint = waypointId ? mission.waypoints.find((candidate) => candidate.id === waypointId) : undefined;
+    if (waypoint?.generatedByArea)
+      return missionWaypointGroundElevation(viewer, Cesium, mission, missionOrigin(mission), waypoint);
+    if (mission.terrainLayer) return missionGroundElevation(viewer, Cesium, mission, missionOrigin(mission), point);
     const geo = enuToLngLat(point.x, point.y, missionOrigin(mission));
     const worldPoint = Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, 0);
     return visibleGroundHeightAt(worldPoint);
@@ -261,7 +262,7 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
       if (pos) {
         const carto = Cesium.Cartographic.fromCartesian(pos);
         if (Number.isFinite(carto.height)) {
-          z = Math.max(0, carto.height - groundElevation({ x: wd.startX, y: wd.startY }));
+          z = Math.max(0, carto.height - groundElevation({ x: wd.startX, y: wd.startY }, wd.id));
         }
       }
       hoverRef.current = { insert: null, pendingInsert: null };
@@ -399,7 +400,7 @@ export function createPointDrag(deps: PointDragDeps): PointDrag {
         const carto = Cesium.Cartographic.fromCartesian(pos);
         const waypoint = missionRef.current.waypoints.find((w) => w.id === zdrag.id);
         if (Number.isFinite(carto.height) && waypoint) {
-          z = Math.max(0, carto.height - groundElevation({ x: waypoint.x, y: waypoint.y }));
+          z = Math.max(0, carto.height - groundElevation({ x: waypoint.x, y: waypoint.y }, waypoint.id));
         }
       }
       hoverRef.current = { insert: null, pendingInsert: null };

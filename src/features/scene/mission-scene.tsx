@@ -9,7 +9,11 @@ import { clearDraftOverlayCache, syncDraftOverlay } from "./scene-draft-sync";
 import { installDraftOverlayCanvas } from "./scene-draft-overlay-canvas";
 import { syncCommittedMissionEntities } from "./sync-committed-layer";
 import { syncCaptureEntities } from "./sync-capture-layer";
-import { missionGroundElevation, missionRenderedHeight } from "./mission-ground-elevation";
+import {
+  missionGroundElevation,
+  missionRenderedHeight,
+  missionWaypointRenderedHeight,
+} from "./mission-ground-elevation";
 import { createMissionSceneHandle } from "./mission-scene-handle";
 import { startMissionSceneRuntime } from "./scene-viewer-runtime";
 import { fitMission } from "./scene-fit-mission";
@@ -268,21 +272,17 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
     if (!viewer || !Cesium || viewer.isDestroyed() || !zdrag) return;
     const wp = missionRef.current.waypoints.find((w) => w.id === zdrag.id);
     if (wp) {
-      const g = enuToLngLat(wp.x, wp.y, missionOrigin(missionRef.current));
+      const m = missionRef.current;
+      const g = enuToLngLat(wp.x, wp.y, missionOrigin(m));
       const entity = viewer.entities.getById(`ms-wp-${zdrag.id}`);
       const pos = entity?.position as unknown as { setValue?: (v: import("cesium").Cartesian3) => void } | undefined;
-      if (pos && typeof pos.setValue === "function") {
-        pos.setValue(
-          Cesium.Cartesian3.fromDegrees(
-            g.lng,
-            g.lat,
-            missionRenderedHeight(viewer, Cesium, missionRef.current, missionOrigin(missionRef.current), {
-              ...wp,
-              z: wp.z,
-            }),
-          ),
-        );
-      }
+      pos?.setValue?.(
+        Cesium.Cartesian3.fromDegrees(
+          g.lng,
+          g.lat,
+          missionWaypointRenderedHeight(viewer, Cesium, m, missionOrigin(m), wp),
+        ),
+      );
     }
     hoverRef.current = { insert: null, pendingInsert: null };
     viewer.scene.screenSpaceCameraController.enableInputs = zdragInputsRef.current;
@@ -301,17 +301,15 @@ const ForwardedMissionScene = forwardRef<MissionSceneHandle, MissionSceneProps>(
     const entity = viewer.entities.getById(`ms-wp-${wd.id}`);
     const pos = entity?.position as unknown as { setValue?: (v: import("cesium").Cartesian3) => void } | undefined;
     if (pos && typeof pos.setValue === "function") {
-      pos.setValue(
-        Cesium.Cartesian3.fromDegrees(
-          g.lng,
-          g.lat,
-          missionRenderedHeight(viewer, Cesium, missionRef.current, missionOrigin(missionRef.current), {
-            x: wd.startX,
-            y: wd.startY,
-            z: wd.startZ,
-          }),
-        ),
-      );
+      const m = missionRef.current;
+      const generatedByArea = m.waypoints.find((item) => item.id === wd.id)?.generatedByArea;
+      const h = missionWaypointRenderedHeight(viewer, Cesium, m, missionOrigin(m), {
+        x: wd.startX,
+        y: wd.startY,
+        z: wd.startZ,
+        generatedByArea,
+      });
+      pos.setValue(Cesium.Cartesian3.fromDegrees(g.lng, g.lat, h));
     }
     viewer.scene.requestRender();
   };

@@ -15,9 +15,13 @@ import {
 } from "./mission-types";
 import { normalizeMissionRoutes } from "./mission-sequence";
 import { actionCount, isValidGeoOrigin } from "./geo-math";
-import { generateAreaScan, isValidRing } from "./area-scan";
+import { generateAreaScan, isValidRing, type ReconCameraProfile } from "./area-scan";
 import { validateZoneRules } from "./mission-zone-validation";
 import { validateMissionDroneAssignments } from "./mission-drone-validation";
+
+type SnapshotCameraProfileResolver = (area: MissionArea, mission: StudioMission) => ReconCameraProfile;
+type SnapshotOptions = { cameraProfile?: ReconCameraProfile; cameraProfileForArea?: SnapshotCameraProfileResolver };
+
 export function validateMission(mission: StudioMission): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const normalized = normalizeMissionRoutes(mission);
@@ -73,9 +77,8 @@ export function simGate(mission: StudioMission): { ok: boolean; reason: string |
 }
 
 export function snapshotOf(mission: StudioMission): string {
-  // Scan lines are deterministic output from the Area geometry/settings. They
-  // are hydrated by missionFromSnapshot, so omitting them here keeps history
-  // snapshots canonical and makes undo-to-seed compare equal to saved state.
+  // Scan lines are deterministic Area output, hydrated on restore and omitted from canonical snapshots.
+  // This keeps undo-to-seed equal to saved state.
   const normalized = normalizeMissionRoutes(mission);
   const areas = normalized.areas.map((area) => {
     const snapshotArea = canonicalizeReconSettings(area);
@@ -421,7 +424,7 @@ export function normalizeMissionMapSceneLayer(value: unknown): MissionMapSceneLa
   } as unknown as MissionMapSceneLayer;
 }
 
-export function missionFromSnapshot(raw: string): StudioMission {
+export function missionFromSnapshot(raw: string, options?: SnapshotOptions): StudioMission {
   const parsed: unknown = JSON.parse(raw) as unknown;
   if (isRecord(parsed) && parsed.mapSceneLayer !== undefined) {
     const normalized = normalizeMissionMapSceneLayer(parsed.mapSceneLayer);
@@ -436,21 +439,16 @@ export function missionFromSnapshot(raw: string): StudioMission {
       }
     }
   }
-  if (!isSnapshotMission(parsed)) {
-    throw new TypeError("Saved mission data has an invalid shape.");
-  }
+  if (!isSnapshotMission(parsed)) throw new TypeError("Saved mission data has an invalid shape.");
   const mission = parsed;
-  if (mission.windEnvironment !== undefined) {
+  if (mission.windEnvironment !== undefined)
     mission.windEnvironment = normalizeWindEnvironment(mission.windEnvironment);
-  }
   if (typeof mission.droneId !== "string" || mission.droneId.length > 128) delete mission.droneId;
   if (typeof mission.worldId !== "string" || mission.worldId.length > 128) delete mission.worldId;
-  // Per-mission origin survives save/load/undo as part of the snapshot.
-  // Legacy snapshots without one stay undefined (default applies at use).
-  // Invalid stored values fall back to undefined rather than poison geometry.
-  if (mission.origin !== undefined && !isValidGeoOrigin(mission.origin)) {
-    delete mission.origin;
-  }
+  // Origin survives save/load/undo; legacy omission and invalid values fall back to undefined.
+  if (mission.origin !== undefined && !isValidGeoOrigin(mission.origin)) delete mission.origin;
+  const cameraProfileForArea = options?.cameraProfileForArea ?? (() => options?.cameraProfile);
+  const hasCameraProfile = options?.cameraProfile !== undefined || options?.cameraProfileForArea !== undefined;
   mission.areas = (mission.areas ?? []).map((area) => {
     const next: MissionArea = {
       ...area,
@@ -459,7 +457,10 @@ export function missionFromSnapshot(raw: string): StudioMission {
       paddingM: area.paddingM ?? 0,
       baseAltM: area.baseAltM ?? 0,
     };
-    next.scanLines = next.scanLines ?? generateAreaScan(next);
+    next.scanLines =
+      hasCameraProfile && next.reconnaissance?.enabled
+        ? generateAreaScan(next, cameraProfileForArea(next, mission))
+        : (next.scanLines ?? generateAreaScan(next, cameraProfileForArea(next, mission)));
     return next;
   });
   mission.avoids = (mission.avoids ?? []).map((avoid) => ({

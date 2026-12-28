@@ -20,7 +20,7 @@ import {
 import { computeDerivedTransfers, planTransferLeg } from "@/domain/transfer-planner";
 import { findTakeoffExclusionConflict } from "@/domain/exclusion-takeoff";
 import { isSegmentBlockedByExclusion } from "@/domain/avoid-detour";
-import { resolveDroneCameraProfile } from "@/shared/drone-camera";
+import { resolveMissionBlockCameraProfile } from "@/shared/drone-camera";
 import type { SimDronePlan, SimEventItem, SimLeg, SimPlan } from "./simulation-types";
 
 function pushLeg(
@@ -75,10 +75,17 @@ export function buildSimPlan(
   }
 
   const authored = norm.waypoints.filter((w) => !w.generatedByArea && !w.generatedByAvoid);
-  const cameraProfile = resolveDroneCameraProfile(norm.droneId, norm.vehicle);
   const areas = (norm.areas ?? [])
+    .map((area) => {
+      const areaCameraProfile = resolveMissionBlockCameraProfile(norm, area.assignedDroneId);
+      return area.reconnaissance?.enabled ? { ...area, scanLines: generateAreaScan(area, areaCameraProfile) } : area;
+    })
     .filter((a) => isValidRing(a.points))
-    .filter((area) => (area.scanLines ?? generateAreaScan(area, cameraProfile)).flat().length > 0);
+    .filter(
+      (area) =>
+        (area.scanLines ?? generateAreaScan(area, resolveMissionBlockCameraProfile(norm, area.assignedDroneId))).flat()
+          .length > 0,
+    );
   const routeById = new Map(routes.map((route) => [route.id, route]));
   const areaById = new Map(areas.map((area) => [area.id, area]));
   const activeSequence = getMissionSequence(norm).filter((item) =>
@@ -196,7 +203,10 @@ export function buildSimPlan(
     }
 
     if (area) {
-      const scanPoints = generateAreaTraversal(area, area.scanLines ?? generateAreaScan(area, cameraProfile));
+      const scanPoints = generateAreaTraversal(
+        area,
+        area.scanLines ?? generateAreaScan(area, resolveMissionBlockCameraProfile(norm, area.assignedDroneId)),
+      );
       if (scanPoints.length === 0) continue;
       const generatedWaypoints = norm.waypoints
         .filter((waypoint) => waypoint.generatedByArea === area.id)
