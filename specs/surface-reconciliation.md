@@ -306,6 +306,52 @@ Manual procedure: Open report media files, expand and collapse folders, search f
 
 Expected: Search returns matching file names or a no-match state; supported selected files show content and metadata, while unsupported files show details without a content preview.
 
+## DEC-INSIGHTS-IMAGE-DETECTION-EVIDENCE
+
+Authority: APPROVED
+
+Decision record: [DR-055](../../../../decisions/DR-055-mission-insights-image-detection-evidence.md). Scope: one class/confidence row per resolved object in selected image Evidence.
+
+## REQ-INSIGHTS-IMAGE-DETECTION-EVIDENCE
+
+Authority: APPROVED
+
+Owner source: T-795 request, 2026-12-29. Scope: per-object details for a selected image in Mission Insights. Decision record: [DR-055](../../../../decisions/DR-055-mission-insights-image-detection-evidence.md).
+
+For a selected image with available object detections, the Evidence panel shows one row per detected object with class and confidence to two decimal places. Displayed class uses the same uppercase casing as the image preview label. Rows use the same resolved detection data as the image preview and preserve the actual linked-artifact or supported recording-frame source. Missing detections must not be fabricated, and recording-frame annotations must not be presented as a separate still-image invocation.
+
+Source: `src/features/mission-insights/mission-insights-report-media-metadata.tsx` · F063
+
+## AC-INSIGHTS-IMAGE-DETECTION-EVIDENCE
+
+Authority: APPROVED
+
+Manual procedure: Open `capture-007.jpg`, `capture-001.jpg`, and the AI snapshot in the target Leeville Mission Insights report. Compare the Evidence Detections table with each preview label and count. Inspect a zero-detection image and a non-target run sharing the mission ID.
+
+Expected: Each detected image shows one Class/Confidence row per preview detection with matching uppercase class and confidence rounded to two decimals. Capture007 shows BUILDING 0.92 and 0.94; capture001 shows BUILDING 0.91, 0.94 and 0.83; the AI snapshot shows BUILDING 0.94, 0.86 and 0.90. A zero-detection image has no fabricated rows, and the non-target run receives no Leeville sidecar detections.
+
+## DEC-INSIGHTS-VIDEO-AREA-COUNT
+
+Authority: APPROVED
+
+Decision record: [DR-056](../../../../decisions/DR-056-mission-insights-video-area-count.md). Owner evidence (2026-12-29): “Ẩn số Area đến khi có mapping detection-to-Area”. No reason was supplied.
+
+## REQ-INSIGHTS-VIDEO-AREA-SUMMARY
+
+Authority: APPROVED
+
+For Mission Insights video summaries, preserve the existing detection-event count. Omit the Areas count when detections have no explicit Area mapping. Planned `field.areas` and object-track count are not substitutes.
+
+Source: `src/features/mission-insights/mission-insights-report-media-metadata.tsx` · F063
+
+## AC-INSIGHTS-VIDEO-AREA-SUMMARY
+
+Authority: APPROVED
+
+Manual procedure: Open the target Leeville recording in Mission Insights and inspect its video summary while sidecar detections have no `area_id` mappings.
+
+Expected: The existing detection-event count remains visible and no Areas count is shown. Do not derive an Areas count from planned `field.areas` or object-track count.
+
 ## REQ-INSIGHTS-DOWNLOAD-JSON-PAYLOAD
 
 Authority: OBSERVED

@@ -56,6 +56,7 @@ export interface LibraryMissionSetupDialogsProps {
     workspaceId: string;
     persistWorldProfile: (profile: WorkspaceWorldRecord, mode: "create" | "edit") => boolean;
   };
+  onAnnounce: (message: string) => void;
   submitWizard: (result: WizardResult) => void;
   projectDlg: ProjectDlg;
   setProjectDlg: (next: ProjectDlg) => void;
@@ -77,6 +78,7 @@ export function LibraryMissionSetupDialogs({
   mapDatasets,
   onImportMapData,
   worldImport,
+  onAnnounce,
   submitWizard,
   projectDlg,
   setProjectDlg,
@@ -100,6 +102,7 @@ export function LibraryMissionSetupDialogs({
         onImportMapData={onImportMapData}
         workspaceId={worldImport.workspaceId}
         persistWorld={(world, mode) => worldImport.persistWorldProfile(world, mode)}
+        onAnnounce={onAnnounce}
         onClose={() => setWizardOpen(false)}
         onSubmit={submitWizard}
       />

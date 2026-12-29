@@ -352,8 +352,7 @@ export function placedExclusionReady(
   if (!validated.ok) return validated;
   if (expectedSource && !placementSourceMatches(validated.placement, expectedSource))
     return failure("STALE_WORLD", "Placement geometry belongs to a different World revision or transform.");
-  if (!validated.placement.resolved)
-    return failure("UNRESOLVED_PLACEMENT", "Placement geometry must be resolved before use.");
+  if (!validated.placement.resolved) return failure("UNRESOLVED_PLACEMENT", "Placement must be resolved before use.");
   return validated;
 }
 function queryInput(mission: StudioMission, zone: AvoidZone, options: PlacedExclusionQueryOptions) {
@@ -361,7 +360,11 @@ function queryInput(mission: StudioMission, zone: AvoidZone, options: PlacedExcl
     return failure("INVALID_QUERY", "Geometric clearance must be finite and nonnegative.");
   const ready = placedExclusionReady(zone, options.expectedSource);
   if (!ready.ok) return ready;
-  if (mission.worldId !== undefined && mission.worldId !== ready.placement.source.worldId)
+  if (
+    ready.placement.source.worldId === "mission-2d-ground"
+      ? mission.worldType !== "2D"
+      : mission.worldId !== undefined && mission.worldId !== ready.placement.source.worldId
+  )
     return failure("STALE_WORLD", "Placement belongs to a different mission World.");
   const resolved = ready.placement.resolved;
   if (!resolved) return failure("UNRESOLVED_PLACEMENT", "Placement geometry is unresolved.");

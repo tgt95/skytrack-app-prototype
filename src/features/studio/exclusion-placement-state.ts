@@ -2,16 +2,113 @@ import {
   placementInputKey,
   sameSurfaceIdentity,
   validateExclusionPlacementRecord,
+  enuToLngLat,
+  exclusionTerrainElevation,
+  geodeticToSurfaceEnu,
+  missionOrigin,
   type AvoidZone,
   type EnuPoint,
   type ExclusionPlacementRecord,
   type ExclusionPlacementRecordResult,
   type SurfaceHit,
   type SurfaceMeshIdentity,
+  type StudioMission,
+  type SurfaceRay,
+  type SurfaceRayResult,
 } from "@/domain/mission-model";
 
 export const EXCLUSION_DEFAULT_MODE = "surface" as const;
 export const EXCLUSION_DEFAULT_MINIMUM_GAP_M = 2;
+
+export function seedOffsetPointAbove2dGround(
+  mission: Pick<StudioMission, "worldType" | "terrainLayer" | "origin">,
+  point: { x: number; y: number; z: number },
+  drawingAltM: number,
+): { point: { x: number; y: number; z: number }; drawingAltM: number | null } {
+  if (mission.worldType !== "2D" || !mission.terrainLayer) return { point, drawingAltM: null };
+  const origin = missionOrigin(mission);
+  const geo = enuToLngLat(point.x, point.y, origin);
+  const ground = geodeticToSurfaceEnu(
+    geo.lng,
+    geo.lat,
+    exclusionTerrainElevation(mission.terrainLayer, geo.lng, geo.lat),
+    origin,
+  );
+  if (!Number.isFinite(ground.z) || drawingAltM >= ground.z) return { point, drawingAltM: null };
+  const seededZ = Math.min(500, Math.max(-100, Math.ceil(ground.z * 10) / 10));
+  return { point: { ...point, z: seededZ }, drawingAltM: seededZ };
+}
+
+export async function handleExclusionSurfacePick(input: {
+  ray: SurfaceRay;
+  active: boolean;
+  expectedSession: number;
+  getSession: () => number;
+  expectedLive: { active: boolean; tool: string; shape: string; idKey: string };
+  getLive: () => { active: boolean; tool: string; shape: string; idKey: string };
+  resolver: {
+    isWorldActive: boolean;
+    workerStatus: string;
+    workerError: string | null;
+    worldIdentity: SurfaceMeshIdentity | null;
+    queryRay: (ray: SurfaceRay) => Promise<SurfaceRayResult>;
+  };
+  draftRef: { current: ExclusionPlacementDraftState };
+  setDraft: (
+    state: ExclusionPlacementDraftState | ((prev: ExclusionPlacementDraftState) => ExclusionPlacementDraftState),
+  ) => void;
+  tool: string;
+  setPending: (
+    updater: (points: { x: number; y: number; z?: number }[]) => { x: number; y: number; z?: number }[],
+  ) => void;
+  announce: (message: string) => void;
+}): Promise<void> {
+  if (!input.active) return;
+  const failPick = (status: ExclusionPlacementStatus, code: string, message: string) => {
+    input.setDraft((prev) => ({ ...prev, status, diagnostic: { code, message } }));
+    input.announce(message);
+  };
+  if (!input.resolver.isWorldActive || input.resolver.workerStatus !== "ready" || !input.resolver.worldIdentity) {
+    const loading = input.resolver.workerStatus === "loading";
+    return failPick(
+      loading ? "loading" : "error",
+      "NOT_READY",
+      loading
+        ? "Loading surface…"
+        : (input.resolver.workerError ??
+            "Surface unavailable; reload the mission ground before adding Exclusion zones."),
+    );
+  }
+  const result = await input.resolver.queryRay(input.ray);
+  const now = input.getLive();
+  if (
+    !now.active ||
+    input.getSession() !== input.expectedSession ||
+    now.idKey !== input.expectedLive.idKey ||
+    now.tool !== input.expectedLive.tool ||
+    now.shape !== input.expectedLive.shape
+  )
+    return;
+  if (!result.ok)
+    return failPick(
+      "error",
+      result.error,
+      "Could not pick a point on the active surface. Try again after the surface finishes loading.",
+    );
+  if (!result.hit)
+    return failPick(
+      input.draftRef.current.status,
+      "INVALID_SEED",
+      `Click directly on the ground surface to place an ${input.tool === "inclusion" ? "Inclusion" : "Exclusion"} boundary point.`,
+    );
+  const appended = appendExclusionDraftAnchor(input.draftRef.current, result.hit, input.resolver.worldIdentity);
+  input.draftRef.current = appended.state;
+  input.setDraft(appended.state);
+  if (!appended.ok)
+    return void (appended.state.diagnostic?.message && input.announce(appended.state.diagnostic.message));
+  const { x, y, z } = result.hit.position;
+  input.setPending((prev) => [...prev, { x, y, z }]);
+}
 
 export type ExclusionPlacementStatus = "idle" | "loading" | "resolving" | "ready" | "error" | "stale" | "collision";
 export type ExclusionWorkerStatus = "inactive" | "loading" | "ready" | "error";
@@ -44,8 +141,8 @@ export interface ExclusionCommitGate {
   readonly reason: string | null;
 }
 
-const WORLD_UNAVAILABLE_MSG = "World surface unavailable; reload World before adding Exclusion zones.";
-const WORLD_LOADING_MSG = "Loading World surface…";
+const WORLD_UNAVAILABLE_MSG = "Ground surface unavailable; reload the mission ground before adding Exclusion zones.";
+const WORLD_LOADING_MSG = "Loading surface…";
 
 export function resolveEffectiveExclusionDraftStatus(input: {
   is3dWorldMission: boolean;
@@ -172,7 +269,7 @@ export function syncExclusionDraftSource(
       status: "stale",
       diagnostic: {
         code: "STALE_WORLD",
-        message: "The active 3D World is unavailable. Restore it or cancel this exclusion draft.",
+        message: "The active ground surface is unavailable. Restore it or cancel this exclusion draft.",
       },
     };
   }
@@ -183,7 +280,8 @@ export function syncExclusionDraftSource(
       status: "stale",
       diagnostic: {
         code: "STALE_WORLD",
-        message: "The active 3D World changed after points were placed. Cancel and redraw on the current World.",
+        message:
+          "The active ground surface changed after points were placed. Cancel and redraw on the current surface.",
       },
     };
   }
@@ -199,7 +297,7 @@ export function buildExclusionPlacementRecord(
   if (!state.source) {
     return {
       ok: false,
-      diagnostic: { code: "INVALID_PLACEMENT", message: "No active 3D World identity is available." },
+      diagnostic: { code: "INVALID_PLACEMENT", message: "No active ground surface identity is available." },
     };
   }
   const baseRecipe = {
@@ -234,7 +332,7 @@ export function canCommitExclusionPlacement(
     return validRing ? { ok: true, reason: null } : { ok: false, reason: null };
   }
   if (state.status === "loading") {
-    return { ok: false, reason: "Loading 3D World geometry before placement can resolve." };
+    return { ok: false, reason: "Loading ground/World surface geometry before placement can resolve." };
   }
   if (state.status === "stale") {
     return {
@@ -260,7 +358,7 @@ export function canCommitExclusionPlacement(
     return { ok: false, reason: "Resolving surface placement volume..." };
   }
   if (state.anchors.length < 3 || !validRing) {
-    return { ok: false, reason: "Place at least 3 valid boundary points on the 3D World surface." };
+    return { ok: false, reason: "Place at least 3 valid boundary points on the ground/World surface." };
   }
   if (!state.source || !state.resolved || state.status !== "ready") {
     return { ok: false, reason: "Surface placement volume is not ready yet." };
@@ -299,7 +397,7 @@ export function canSaveEditedAvoidZone(
   }
   const active = editState ?? initialEditPlacementState(zone);
   if (active.status === "loading") {
-    return { ok: false, reason: "Loading 3D World geometry before placement can resolve." };
+    return { ok: false, reason: "Loading ground/World surface geometry before placement can resolve." };
   }
   if (active.status === "resolving") {
     return { ok: false, reason: "Resolving updated placement volume..." };
@@ -325,7 +423,7 @@ export function canSaveEditedAvoidZone(
     };
   }
   if (!active.resolved || active.status !== "ready") {
-    return { ok: false, reason: "Select a supported 3D World surface and wait for resolution before saving." };
+    return { ok: false, reason: "Select a supported ground/World surface and wait for resolution before saving." };
   }
   return { ok: true, reason: null };
 }

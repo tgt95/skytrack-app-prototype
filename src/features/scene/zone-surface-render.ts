@@ -19,6 +19,7 @@ type RenderDraftZoneOptions = {
   shape: "polygon" | "cylinder";
   avoidSettings: Pick<AvoidZone, "heightM">;
   worldModelActive: boolean;
+  surfaceEnuActive?: boolean;
   worldModelSurfaceKey: string;
   renderedHeight: (point: Point & { z: number }) => number;
   cssColor: (token: SceneToken, alpha: number) => Color;
@@ -62,6 +63,7 @@ export function renderDraftZoneSurface(options: RenderDraftZoneOptions): boolean
     shape,
     avoidSettings,
     worldModelActive,
+    surfaceEnuActive = worldModelActive,
     worldModelSurfaceKey,
     renderedHeight,
     cssColor,
@@ -83,12 +85,12 @@ export function renderDraftZoneSurface(options: RenderDraftZoneOptions): boolean
   const draftVolume = draftTool === "avoid" || draftTool === "inclusion";
   const pickedPolygonDraft =
     shape === "polygon" &&
-    worldModelActive &&
+    surfaceEnuActive &&
     draftPoints.length === ring.length &&
     draftPoints.every((point) => typeof point.z === "number" && Number.isFinite(point.z));
   const surfaceCylinderDraft =
     shape === "cylinder" &&
-    worldModelActive &&
+    surfaceEnuActive &&
     draftVolume &&
     typeof draftPoints[0]?.z === "number" &&
     Number.isFinite(draftPoints[0].z);
@@ -118,7 +120,7 @@ export function renderDraftZoneSurface(options: RenderDraftZoneOptions): boolean
             centerGround)
           : centerGround,
       );
-  const surfaceOffset = worldModelActive ? 0.04 : 0.15;
+  const surfaceOffset = surfaceEnuActive ? 0.04 : 0.15;
   const height = Math.max(1, avoidSettings.heightM ?? 15);
   const cylinderBaseHeight = surfaceCylinderDraft ? (draftPoints[0]?.z ?? 0) + surfaceOffset : null;
   const topHeight =
@@ -126,7 +128,7 @@ export function renderDraftZoneSurface(options: RenderDraftZoneOptions): boolean
       ? maxGround + surfaceOffset + height
       : (cylinderBaseHeight ?? centerGround + surfaceOffset) + height;
   const wall =
-    worldModelActive && draftVolume
+    surfaceEnuActive && draftVolume
       ? buildDrapedZoneWall(Cesium, origin, activeRing, groundHeights, centerGround, surfaceOffset, topHeight)
       : null;
   const alpha = wall ? 0.18 : 0.1;

@@ -189,7 +189,11 @@ export function useLibraryProjects({
       worldType: result.worldType,
       ...(result.worldId ? { worldId: result.worldId } : {}),
       ...(result.worldId ? { worldHomePending: true } : {}),
-      ...(result.terrainLayer ? { terrainLayer: result.terrainLayer } : {}),
+      ...(result.coverageTerrainId
+        ? { coverageTerrainId: result.coverageTerrainId }
+        : result.terrainLayer
+          ? { terrainLayer: result.terrainLayer }
+          : {}),
       ...(result.mapSceneLayer ? { mapSceneLayer: result.mapSceneLayer } : {}),
       vehicle: result.vehicle,
       droneId: result.droneId,

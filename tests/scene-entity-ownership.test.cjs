@@ -19,6 +19,7 @@ test("mission entity IDs map to their declared scene layer", () => {
     ["ms-transfer-t1", "committed"],
     ["ms-wp-wp1", "committed"],
     ["ms-vehicle", "committed"],
+    ["ms-terrain-coverage", "committed"],
     ["ms-draw-plane", "draft"],
     ["ms-pending-point", "draft"],
     ["ms-photo-rays-wp1", "capture"],
@@ -65,5 +66,38 @@ test("replacing one layer removes only its entities and snapshots the collection
   assert.deepEqual(
     entities.map(({ id }) => id),
     ["ms-pending-point", "ms-photo-rays-wp1", "ms-search-result", "unrelated-widget"],
+  );
+});
+
+test("repeated committed cleanup removes and rebuilds terrain coverage without duplicates", () => {
+  const entities = [];
+  const collection = {
+    get values() {
+      return entities;
+    },
+    add(entity) {
+      if (entities.some((existing) => existing.id === entity.id)) {
+        throw new Error(`An entity with id ${entity.id} already exists in this collection`);
+      }
+      entities.push(entity);
+      return entity;
+    },
+    remove(entity) {
+      const index = entities.indexOf(entity);
+      if (index < 0) return false;
+      entities.splice(index, 1);
+      return true;
+    },
+  };
+
+  collection.add({ id: "ms-terrain-coverage" });
+  assert.deepEqual(removeSceneEntitiesInLayer(collection, "committed"), ["ms-terrain-coverage"]);
+  collection.add({ id: "ms-terrain-coverage" });
+  assert.deepEqual(removeSceneEntitiesInLayer(collection, "committed"), ["ms-terrain-coverage"]);
+  collection.add({ id: "ms-terrain-coverage" });
+
+  assert.deepEqual(
+    entities.map(({ id }) => id),
+    ["ms-terrain-coverage"],
   );
 });

@@ -20,9 +20,11 @@ import {
 import { createBlankMissionWithDefaults } from "./mission-defaults";
 import type { StudioMissionDocumentAction } from "./mission-document";
 import type { Stage } from "./studio-map-overlays";
+import { restoreMissionWorldLayers } from "@/domain/terrain-coverage";
 import type { PendingMissionPoint } from "./use-drawing-session";
 import { useStudioWorldOptions } from "./use-studio-world-options";
 import type { LibraryEntry, LibrarySection } from "@/features/library/library-types";
+import { loadCoverageTerrain } from "@/features/library/database/world-map-data-store";
 import { findMissionRecord, loadProjects, seedTemplates } from "@/features/library/database/store";
 import { resolveDroneProfileThumbnail } from "@/features/library/database/bundled-drone-assets";
 import { DRONE_DB_KEY, loadDroneProfiles, type WorkspaceDroneProfile } from "@/features/library/database/drone-store";
@@ -33,6 +35,7 @@ import type { AppTab } from "./studio-left-rail";
 import type { MissionBasemapStyle } from "@/shared/map-tiles";
 import { createLibraryNavigate, libraryRouteState } from "./library-route-navigation";
 import { resolveMissionBlockCameraProfile } from "@/shared/drone-camera";
+import { useMissingCoverageFeedback } from "./missing-coverage-feedback";
 
 const PAGE_TITLES: Record<LibrarySection, string> = {
   home: "Home",
@@ -97,7 +100,7 @@ export function useStudioRouting({
   const [libraryEntry, setLibraryEntry] = useState<LibraryEntry | null>(null);
   const [shouldInitializeWorldHome, setShouldInitializeWorldHome] = useState(false);
   const [workspaceDroneProfiles, setWorkspaceDroneProfiles] = useState<WorkspaceDroneProfile[]>(loadDroneProfiles);
-
+  const missingCoverageFeedback = useMissingCoverageFeedback(say);
   useEffect(() => {
     const refreshProfiles = () => setWorkspaceDroneProfiles(loadDroneProfiles());
     const onStorage = (event: StorageEvent) => {
@@ -112,7 +115,6 @@ export function useStudioRouting({
   }, []);
   const section: "studio" | "library" = route.kind === "mission" ? "studio" : "library";
   const libNav = libraryRouteState(route);
-
   const updateRoute = useCallback((nextRoute: MissionStudioRoute, updateHistory?: () => void, animate = true) => {
     if (animate && typeof document.startViewTransition === "function") {
       const transition = document.startViewTransition(() => {
@@ -122,7 +124,6 @@ export function useStudioRouting({
       void transition.ready.catch(() => {});
       return;
     }
-
     updateHistory?.();
     setRoute(nextRoute);
   }, []);
@@ -135,12 +136,10 @@ export function useStudioRouting({
         if (replace) window.history.replaceState({}, "", nextPath);
         else window.history.pushState({}, "", nextPath);
       };
-
       updateRoute(nextRoute, updateHistory, pathChanged && !replace && animate);
     },
     [updateRoute],
   );
-
   useEffect(() => {
     const onPopState = () => {
       const nextRoute = parseMissionStudioRoute(window.location.pathname, import.meta.env.BASE_URL);
@@ -154,7 +153,9 @@ export function useStudioRouting({
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, [updateRoute]);
-
+  useEffect(() => {
+    missingCoverageFeedback.deliverPendingToast(route.kind === "mission");
+  }, [missingCoverageFeedback.deliverPendingToast, route]);
   useEffect(() => {
     if (route.kind === "not-found") return;
     const canonicalPath = missionStudioRoutePath(route, import.meta.env.BASE_URL);
@@ -162,12 +163,8 @@ export function useStudioRouting({
       window.history.replaceState({}, "", `${canonicalPath}${window.location.search}${window.location.hash}`);
     }
   }, [route]);
-
   useEffect(() => {
-    if (route.kind !== "mission") {
-      setShouldInitializeWorldHome(false);
-      return;
-    }
+    if (route.kind !== "mission") return setShouldInitializeWorldHome(false);
     const record = findMissionRecord(loadProjects(), route.missionId);
     if (!record) {
       setLibraryEntry(null);
@@ -177,115 +174,119 @@ export function useStudioRouting({
       return;
     }
 
-    setShouldInitializeWorldHome(record.mission.worldHomePending === true && Boolean(record.mission.worldId));
+    let cancelled = false;
+    const restore = async () => {
+      const coverageId = record.mission.coverageTerrainId;
+      let terrainLayer = record.mission.terrainLayer;
+      if (coverageId) {
+        try {
+          terrainLayer = await loadCoverageTerrain(coverageId);
+        } catch {
+          if (cancelled) return;
+          missingCoverageFeedback.reportMissingCoverage(record.mission.id);
+          navigateRoute({ kind: "library", section: "home" }, true);
+          return;
+        }
+        if (cancelled) return;
+      }
+      setShouldInitializeWorldHome(record.mission.worldHomePending === true && Boolean(record.mission.worldId));
 
-    const entry: LibraryEntry = {
-      missionId: record.mission.id,
-      projectId: record.project.id,
-      project: record.project.name,
-      mission: record.mission.name,
-      world: record.mission.world,
-      worldType: record.mission.worldType,
-      worldId: record.mission.worldId,
-      vehicle: record.mission.vehicle,
-      droneId: record.mission.droneId,
-      basemapStyle: record.mission.basemapStyle,
-      workspaceId: record.project.workspaceId ?? "tuan-workspace",
+      const entry: LibraryEntry = {
+        missionId: record.mission.id,
+        projectId: record.project.id,
+        project: record.project.name,
+        mission: record.mission.name,
+        world: record.mission.world,
+        worldType: record.mission.worldType,
+        worldId: record.mission.worldId,
+        vehicle: record.mission.vehicle,
+        droneId: record.mission.droneId,
+        basemapStyle: record.mission.basemapStyle,
+        workspaceId: record.project.workspaceId ?? "tuan-workspace",
+      };
+      let restored: StudioMission;
+      let snapshotWarning = "";
+      try {
+        restored = record.mission.missionData
+          ? missionFromSnapshot(record.mission.missionData, {
+              cameraProfileForArea: (area, restoredMission) =>
+                resolveMissionBlockCameraProfile(
+                  {
+                    ...restoredMission,
+                    ...(record.mission.vehicle ? { vehicle: record.mission.vehicle } : {}),
+                    ...(record.mission.droneId ? { droneId: record.mission.droneId } : {}),
+                  },
+                  area.assignedDroneId,
+                ),
+            })
+          : createBlankMissionWithDefaults();
+      } catch {
+        restored = createBlankMissionWithDefaults();
+        snapshotWarning = " Saved mission data could not be read; a blank mission is open.";
+      }
+      const mapSceneLayer = normalizeMissionMapSceneLayer(record.mission.mapSceneLayer);
+      const preserveSavedOrigin = Boolean(coverageId && record.mission.missionData && !snapshotWarning);
+      restored = restoreMissionWorldLayers(
+        {
+          ...restored,
+          id: record.mission.id,
+          name: record.mission.name,
+          ...(record.mission.world ? { world: record.mission.world } : {}),
+          ...(record.mission.worldType ? { worldType: record.mission.worldType } : {}),
+          ...(record.mission.worldId ? { worldId: record.mission.worldId } : {}),
+          ...(record.mission.vehicle ? { vehicle: record.mission.vehicle } : {}),
+          ...(record.mission.droneId ? { droneId: record.mission.droneId } : {}),
+        },
+        { terrainLayer, mapSceneLayer: mapSceneLayer ?? undefined, preserveOrigin: preserveSavedOrigin },
+      );
+
+      restored = {
+        ...restored,
+        areas: restored.areas.map((area) =>
+          area.reconnaissance?.enabled || !area.scanLines?.length
+            ? {
+                ...area,
+                scanLines: generateAreaScan(area, resolveMissionBlockCameraProfile(restored, area.assignedDroneId)),
+              }
+            : area,
+        ),
+      };
+
+      restored = restored.areas.reduce(
+        (mission, area) =>
+          area.reconnaissance?.enabled
+            ? ensureAreaReconGimbalAction(mission, area.id, area.reconnaissance.gimbalPitchDeg)
+            : mission,
+        restored,
+      );
+
+      setLibraryEntry(entry);
+      if (record.mission.basemapStyle) {
+        setBasemapStyle(record.mission.basemapStyle);
+      } else if (mapSceneLayer) {
+        setBasemapStyle("basic");
+      }
+      setWorkspaceDroneProfiles(loadDroneProfiles().filter((profile) => profile.workspaceId === entry.workspaceId));
+      dispatchDocument({ type: "load", restored });
+      setSelection(null);
+      setPending([]);
+      setTool("select");
+      const viewState = parseMissionViewSearch(window.location.search);
+      setAppTab(viewState.appTab);
+      setStage(viewState.stage);
+      setCodeView(viewState.panelView === "code");
+      setPreviewView(viewState.panelView === "preview");
+      setCodeDraft(pythonSample);
+      setJsonError(null);
+      setSimSettingsOpen(false);
+      setSimTab("details");
+      simResetRef.current?.reset();
+      say(`Mission ${record.mission.name} opened from ${record.project.name}.${snapshotWarning}`);
     };
-    let restored: StudioMission;
-    let snapshotWarning = "";
-    try {
-      restored = record.mission.missionData
-        ? missionFromSnapshot(record.mission.missionData, {
-            cameraProfileForArea: (area, restoredMission) =>
-              resolveMissionBlockCameraProfile(
-                {
-                  ...restoredMission,
-                  ...(record.mission.vehicle ? { vehicle: record.mission.vehicle } : {}),
-                  ...(record.mission.droneId ? { droneId: record.mission.droneId } : {}),
-                },
-                area.assignedDroneId,
-              ),
-          })
-        : createBlankMissionWithDefaults();
-    } catch {
-      restored = createBlankMissionWithDefaults();
-      snapshotWarning = " Saved mission data could not be read; a blank mission is open.";
-    }
-    const mapSceneLayer = normalizeMissionMapSceneLayer(record.mission.mapSceneLayer);
-    restored = {
-      ...restored,
-      id: record.mission.id,
-      name: record.mission.name,
-      ...(record.mission.world ? { world: record.mission.world } : {}),
-      ...(record.mission.worldType ? { worldType: record.mission.worldType } : {}),
-      ...(record.mission.worldId ? { worldId: record.mission.worldId } : {}),
-      ...(record.mission.vehicle ? { vehicle: record.mission.vehicle } : {}),
-      ...(record.mission.droneId ? { droneId: record.mission.droneId } : {}),
-      ...(record.mission.terrainLayer
-        ? {
-            terrainLayer: record.mission.terrainLayer,
-            origin: {
-              ...restored.origin,
-              lat: record.mission.terrainLayer.center.lat,
-              lng: record.mission.terrainLayer.center.lon,
-            },
-          }
-        : {}),
-      ...(mapSceneLayer
-        ? {
-            mapSceneLayer,
-            origin: {
-              ...restored.origin,
-              lat: mapSceneLayer.center.lat,
-              lng: mapSceneLayer.center.lon,
-            },
-          }
-        : {}),
+    void restore();
+    return () => {
+      cancelled = true;
     };
-
-    restored = {
-      ...restored,
-      areas: restored.areas.map((area) =>
-        area.reconnaissance?.enabled || !area.scanLines?.length
-          ? {
-              ...area,
-              scanLines: generateAreaScan(area, resolveMissionBlockCameraProfile(restored, area.assignedDroneId)),
-            }
-          : area,
-      ),
-    };
-
-    restored = restored.areas.reduce(
-      (mission, area) =>
-        area.reconnaissance?.enabled
-          ? ensureAreaReconGimbalAction(mission, area.id, area.reconnaissance.gimbalPitchDeg)
-          : mission,
-      restored,
-    );
-
-    setLibraryEntry(entry);
-    if (record.mission.basemapStyle) {
-      setBasemapStyle(record.mission.basemapStyle);
-    } else if (mapSceneLayer) {
-      setBasemapStyle("basic");
-    }
-    setWorkspaceDroneProfiles(loadDroneProfiles().filter((profile) => profile.workspaceId === entry.workspaceId));
-    dispatchDocument({ type: "load", restored });
-    setSelection(null);
-    setPending([]);
-    setTool("select");
-    const viewState = parseMissionViewSearch(window.location.search);
-    setAppTab(viewState.appTab);
-    setStage(viewState.stage);
-    setCodeView(viewState.panelView === "code");
-    setPreviewView(viewState.panelView === "preview");
-    setCodeDraft(pythonSample);
-    setJsonError(null);
-    setSimSettingsOpen(false);
-    setSimTab("details");
-    simResetRef.current?.reset();
-    say(`Mission ${record.mission.name} opened from ${record.project.name}.${snapshotWarning}`);
   }, [
     dispatchDocument,
     navigateRoute,
@@ -306,7 +307,6 @@ export function useStudioRouting({
     setTool,
     simResetRef,
   ]);
-
   const { selectableMissionWorlds, missionWorldOptions, persistImportedWorld } = useStudioWorldOptions({
     mission,
     workspaceId: libraryEntry?.workspaceId ?? "tuan-workspace",

@@ -27,6 +27,7 @@ export interface GeoAttribution {
 }
 /** Elevation grid used to shape the globe inside its georeferenced coverage. */
 export interface MissionTerrainLayer {
+  coverageRadiusM?: number;
   sourceFileName: string;
   center: { lat: number; lon: number };
   bbox: [west: number, south: number, east: number, north: number];
@@ -88,7 +89,6 @@ export interface MissionMapSceneLayer {
   landmarks: MissionMapLandmark[];
   trees?: MissionMapTree[];
 }
-
 /** Legacy fixed demo site (Redlands, California). Default origin for missions without one. */
 export const DEFAULT_MISSION_ORIGIN: GeoOrigin = {
   lat: 34.0511,

@@ -17,11 +17,12 @@ import type { useDrawingSession } from "./use-drawing-session";
 import type { StudioCommandsModel } from "./use-mission-commands";
 import type { StudioUiState } from "./use-studio-ui-state";
 import {
-  appendExclusionDraftAnchor,
   buildExclusionPlacementRecord,
   canCommitExclusionPlacement,
   createInitialExclusionDraft,
+  handleExclusionSurfacePick,
   resolveEffectiveExclusionDraftStatus,
+  seedOffsetPointAbove2dGround,
   syncExclusionDraftSource,
   type ExclusionPlacementDraftState,
 } from "./exclusion-placement-state";
@@ -66,7 +67,7 @@ export function useExclusionPlacementController({
     pickSessionRef = useRef(0),
     cylinderCommitSeqRef = useRef(0);
   const prevShapeRef = useRef(drawing.pendingShape);
-  const active = ui.stage === "design" && ["avoid", "inclusion"].includes(drawing.tool) && resolver.is3dWorldMission;
+  const active = ui.stage === "design" && ["avoid", "inclusion"].includes(drawing.tool) && resolver.isPlacementMission;
   const idKey = identityKeyOf(resolver.worldIdentity);
   const liveRef = useRef({ active, tool: drawing.tool, shape: drawing.pendingShape, idKey });
   liveRef.current = { active, tool: drawing.tool, shape: drawing.pendingShape, idKey };
@@ -183,62 +184,41 @@ export function useExclusionPlacementController({
   }, [active, draft.mode, drawing.drawingAltM, drawing.setPending]);
   const onPickExclusionSurface = useCallback(
     async (ray: SurfaceRay) => {
-      if (!active) return;
-      const failPick = (status: ExclusionPlacementDraftState["status"], code: string, message: string) => {
-        setDraft((prev) => ({ ...prev, status, diagnostic: { code, message } }));
-        ui.say(message);
-      };
-      if (!resolver.isWorldActive || resolver.workerStatus !== "ready" || !resolver.worldIdentity) {
-        const loading = resolver.workerStatus === "loading";
-        return failPick(
-          loading ? "loading" : "error",
-          "NOT_READY",
-          loading
-            ? "Loading World surface…"
-            : (resolver.workerError ?? "World surface unavailable; reload World before adding Exclusion zones."),
-        );
-      }
       const expectedSession = pickSessionRef.current;
       const expected = { ...liveRef.current };
-      const result = await resolver.queryRay(ray);
-      const now = liveRef.current;
-      if (
-        !now.active ||
-        pickSessionRef.current !== expectedSession ||
-        now.idKey !== expected.idKey ||
-        now.tool !== expected.tool ||
-        now.shape !== expected.shape
-      ) {
-        return;
-      }
-      if (!result.ok)
-        return failPick(
-          "error",
-          result.error,
-          "Could not pick a point on the 3D World surface. Try again after the model finishes loading.",
-        );
-      if (!result.hit)
-        return failPick(
-          draftRef.current.status,
-          "INVALID_SEED",
-          `Click directly on a 3D World surface to place an ${drawing.tool === "inclusion" ? "Inclusion" : "Exclusion"} boundary point.`,
-        );
-      const appended = appendExclusionDraftAnchor(draftRef.current, result.hit, resolver.worldIdentity);
-      draftRef.current = appended.state;
-      setDraft(appended.state);
-      if (!appended.ok) return void (appended.state.diagnostic?.message && ui.say(appended.state.diagnostic.message));
-      const { x, y, z } = result.hit.position;
-      drawing.setPending((prev) => [...prev, { x, y, z }]);
+      return handleExclusionSurfacePick({
+        ray,
+        active,
+        expectedSession,
+        getSession: () => pickSessionRef.current,
+        expectedLive: expected,
+        getLive: () => liveRef.current,
+        resolver,
+        draftRef,
+        setDraft,
+        tool: drawing.tool,
+        setPending: drawing.setPending,
+        announce: ui.say,
+      });
     },
     [active, drawing, resolver, ui],
   );
-  const onPickExclusionOffsetPoint = createExclusionOffsetPickHandler(
+  const appendOffsetPoint = createExclusionOffsetPickHandler(
     active,
     resolver.worldIdentity,
     draftRef,
     setDraft,
     drawing,
     ui.say,
+  );
+  const onPickExclusionOffsetPoint = useCallback(
+    (point: { x: number; y: number; z: number }) => {
+      if (draft.mode !== "offset" || drawing.pending.length > 0) return appendOffsetPoint(point);
+      const seeded = seedOffsetPointAbove2dGround(mission, point, drawing.drawingAltM);
+      if (seeded.drawingAltM !== null) drawing.setDrawingAltM(seeded.drawingAltM);
+      appendOffsetPoint(seeded.point);
+    },
+    [appendOffsetPoint, drawing, draft.mode, mission],
   );
   const pendingRemovalStateRef = useRef({ requestSeqRef, pickSessionRef, draftRef, setDraft });
   const onRemoveExclusionPendingPoint = (index: number) => {

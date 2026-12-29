@@ -584,6 +584,7 @@ export default function StudioLibrary({
           mapDatasets: workspaceMapDatasets,
           onImportMapData: mapDataImport.importDataset,
           worldImport: { workspaceId: activeWorkspace.id, persistWorldProfile },
+          onAnnounce,
           submitWizard,
           projectDlg,
           setProjectDlg,

@@ -36,15 +36,15 @@ export default function useTargetMoveActions(input: Inputs) {
   currentRef.current = { ...input, movingTarget, moveOffset };
 
   const applyMoveOffset = (nextOffset: { x: number; y: number }) => {
-    const { movingTarget: target, mission, worldType, onPreviewMission } = currentRef.current;
+    const { movingTarget: target, mission, onPreviewMission } = currentRef.current;
     if (!target) return mission;
     resolveSeqRef.current++;
     const base = baseMissionRef.current;
     const zone = isMoveZoneTargetKind(target.kind) ? base.avoids.find((item) => item.id === target.id) : null;
-    const isPlaced3dZone = Boolean(zone?.placement && worldType === "3D");
-    const skipRoutingRefresh = Boolean(isPlaced3dZone && draggingRef.current);
+    const isPlacedZone = Boolean(zone?.placement);
+    const skipRoutingRefresh = Boolean(isPlacedZone && draggingRef.current);
     const next = translateMissionTargetXY(base, target, nextOffset.x, nextOffset.y, { skipRoutingRefresh });
-    onPreviewMission(next, { skipRoutingRefresh: Boolean(isPlaced3dZone && draggingRef.current) });
+    onPreviewMission(next, { skipRoutingRefresh: Boolean(isPlacedZone && draggingRef.current) });
     return next;
   };
 
@@ -98,12 +98,16 @@ export default function useTargetMoveActions(input: Inputs) {
   const cancelMoveTarget = () => (resolveSeqRef.current++, discardMoveOffset(), cancelPreview(), finish());
 
   const resolveZone = async (mission: StudioMission, target: MissionMoveTarget) => {
-    const { worldType, exclusionResolver: resolver } = currentRef.current;
-    if (!isMoveZoneTargetKind(target.kind) || worldType !== "3D") return { mission, ok: true as const };
+    const { exclusionResolver: resolver } = currentRef.current;
+    if (!isMoveZoneTargetKind(target.kind)) return { mission, ok: true as const };
     const zone = mission.avoids.find((item) => item.id === target.id);
     if (!zone?.placement) return { mission, ok: true as const };
     if (!resolver?.isWorldActive || !resolver.worldIdentity)
-      return { mission, ok: false as const, error: "Load the matching 3D World to resolve this moved zone." };
+      return {
+        mission,
+        ok: false as const,
+        error: "Load the matching ground/World surface to resolve this moved zone.",
+      };
     const placement = zone.placement;
     const expectedSeq = resolveSeqRef.current;
     return new Promise<ResolveMoveResult>((resolve) => {
@@ -117,8 +121,9 @@ export default function useTargetMoveActions(input: Inputs) {
         getLatest: () => zone,
         queryRay: (ray) => resolver.queryRay(ray),
         resolvePlacement: (request) => resolver.resolvePlacement(request),
+        forceResnapSurface: true,
         onFail: () =>
-          resolve({ mission, ok: false as const, error: "Some zone corners fall outside the 3D World surface." }),
+          resolve({ mission, ok: false as const, error: "Some zone corners fall outside the ground/World surface." }),
         onResolved: (result) => {
           if (!result.ok) return resolve({ mission, ok: false as const, error: result.diagnostic.message });
           const next = { ...mission, avoids: mission.avoids.map((item) => (item.id === zone.id ? result.zone : item)) };

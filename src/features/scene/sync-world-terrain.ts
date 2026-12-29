@@ -1,5 +1,6 @@
 import type { Viewer } from "cesium";
 import type { StudioMission } from "@/domain/mission-model";
+import { terrainCoverage } from "@/domain/terrain-coverage";
 import { missionOrigin } from "@/domain/mission-model";
 import { enuToLngLat, safeColor, themeColor, type SceneToken } from "./mission-scene-helpers";
 import { sampleMissionTerrainElevation, syncMapSpaceTerrainProvider } from "./mapspace-terrain-provider";
@@ -141,6 +142,27 @@ export function syncWorldTerrain(
   // scenes fall back to zero. This keeps synthetic relief above the visible
   // ground without installing or requesting a terrain provider.
   if (mission.terrainLayer) {
+    const coverage = terrainCoverage(mission);
+    if (coverage) {
+      const positions = Array.from({ length: 129 }, (_, index) => {
+        const angle = (index * Math.PI) / 64;
+        const geo = enuToLngLat(
+          coverage.center.x + coverage.radius * Math.cos(angle),
+          coverage.center.y + coverage.radius * Math.sin(angle),
+          origin,
+        );
+        return Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat);
+      });
+      viewer.entities.add({
+        id: "ms-terrain-coverage",
+        polyline: {
+          positions,
+          clampToGround: true,
+          width: 2,
+          material: cssColor(coverage.exceeded ? "--destructive" : "--primary", 0.86),
+        },
+      });
+    }
     worldTerrainTriangles.push(...drawImportedTerrain(Cesium, mission));
   } else if (!worldModelActive && mission.worldType !== "2D" && mission.world !== "Blank space") {
     const terrain = WORLD_TERRAIN_FIXTURES[mission.world];

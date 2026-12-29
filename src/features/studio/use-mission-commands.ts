@@ -301,9 +301,14 @@ export function useMissionCommands({
         }
       }
       if (request !== worldHomeSyncRequestRef.current) return;
+      const stalePlacedCount = resetGeometry ? 0 : nextMission.avoids.filter((zone) => zone.placement).length;
       commit(
         nextMission,
-        `Mission mode set to ${worldType}${selectedRecord ? `; Home aligned to ${selectedRecord.name}` : ""}.`,
+        `Mission mode set to ${worldType}${selectedRecord ? `; Home aligned to ${selectedRecord.name}` : ""}.${
+          stalePlacedCount > 0
+            ? ` ${stalePlacedCount} placed zone${stalePlacedCount === 1 ? "" : "s"} kept as stale; redraw or delete them on the new world.`
+            : ""
+        }`,
       );
       setWorldPickerOpen(false);
     },

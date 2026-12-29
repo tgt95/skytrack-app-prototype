@@ -47,7 +47,7 @@ type CesiumNS = typeof import("cesium");
 const isDraftTool = (tool: SceneTool) => tool === "route" || tool === "area" || isZoneTool(tool);
 const BACKGROUND_PICK_IDS = new Set(
   [
-    "ms-grid-x,ms-grid-y,ms-draw-plane,ms-pending-floor-drop,ms-pending-floor-cursor,ms-pending-floor-label",
+    "ms-grid-x,ms-grid-y,ms-terrain-coverage,ms-draw-plane,ms-pending-floor-drop,ms-pending-floor-cursor,ms-pending-floor-label",
     "ms-pending-line,ms-pending-preview-edge,ms-pending-area-preview-close,ms-pending-area-candidate-fill",
     "ms-pending-circle-preview,ms-pending-zone-fill,ms-pending-zone-cap,ms-pending-area-traversal",
   ].flatMap((ids) => ids.split(",")),

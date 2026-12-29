@@ -43,6 +43,7 @@ import {
   type ExclusionDraftPreview,
 } from "./exclusion-volume-mesh";
 import { renderDraftZoneSurface } from "./zone-surface-render";
+import { surfaceEnuToCartesian } from "./exclusion-volume-mesh";
 
 type CesiumNS = typeof import("cesium");
 
@@ -77,6 +78,11 @@ export function syncDraftOverlay(
   const origin = missionOrigin(missionSnap);
   const renderedHeight = (point: { x: number; y: number; z: number }) =>
     missionRenderedHeight(viewer, Cesium, missionSnap, origin, point);
+  const surfaceEnuActive =
+    worldModelActive ||
+    (missionSnap.worldType === "2D" &&
+      (draftTool === "avoid" || draftTool === "inclusion") &&
+      draftPoints.some((point) => typeof point.z === "number" && Number.isFinite(point.z)));
   const cssColor = (varName: SceneToken, alpha: number): import("cesium").Color =>
     safeColor(Cesium, themeColor(varName), varName, alpha);
   const entitySync = beginDraftEntitySync();
@@ -137,7 +143,7 @@ export function syncDraftOverlay(
           p,
           draftTool,
           defaultDraftAlt,
-          worldModelActive,
+          surfaceEnuActive,
           renderedHeight,
         ),
         point:
@@ -175,7 +181,7 @@ export function syncDraftOverlay(
             latestPoint,
             draftTool,
             defaultDraftAlt,
-            worldModelActive,
+            surfaceEnuActive,
             renderedHeight,
           ),
           billboard: {
@@ -189,7 +195,7 @@ export function syncDraftOverlay(
     }
     if (draftPoints.length >= 2) {
       const draftPositions = draftPoints.map((point) =>
-        resolveDraftMarkerPosition(Cesium, origin, point, draftTool, defaultDraftAlt, worldModelActive, renderedHeight),
+        resolveDraftMarkerPosition(Cesium, origin, point, draftTool, defaultDraftAlt, surfaceEnuActive, renderedHeight),
       );
       syncDraftEntity(entitySync, viewer, Cesium, {
         id: "ms-pending-line",
@@ -223,7 +229,7 @@ export function syncDraftOverlay(
               mid,
               draftTool,
               defaultDraftAlt,
-              worldModelActive,
+              surfaceEnuActive,
               renderedHeight,
             ),
             billboard: {
@@ -258,7 +264,7 @@ export function syncDraftOverlay(
           checkPoint,
           draftTool,
           defaultDraftAlt,
-          worldModelActive,
+          surfaceEnuActive,
           renderedHeight,
         ),
         billboard: {
@@ -288,7 +294,7 @@ export function syncDraftOverlay(
                   point,
                   draftTool,
                   defaultDraftAlt,
-                  worldModelActive,
+                  surfaceEnuActive,
                   renderedHeight,
                 ),
               ),
@@ -334,7 +340,7 @@ export function syncDraftOverlay(
                 point,
                 draftTool,
                 defaultDraftAlt,
-                worldModelActive,
+                surfaceEnuActive,
                 renderedHeight,
               ),
             ),
@@ -359,10 +365,16 @@ export function syncDraftOverlay(
           if (first) {
             const fg = enuToLngLat(first.x, first.y, origin);
             flat.push(fg.lng, fg.lat, renderedHeight({ ...first, z: draftOutlineAlt }));
+            const centerPoint = draftPoints[0];
+            const cylinderRing =
+              surfaceEnuActive && centerPoint && typeof centerPoint.z === "number" && Number.isFinite(centerPoint.z)
+                ? ring.map((point) => surfaceEnuToCartesian(Cesium, origin, { ...point, z: centerPoint.z! + 0.04 }))
+                : null;
+            if (cylinderRing?.[0]) cylinderRing.push(cylinderRing[0]);
             syncDraftEntity(entitySync, viewer, Cesium, {
               id: "ms-pending-circle-preview",
               polyline: {
-                positions: Cesium.Cartesian3.fromDegreesArrayHeights(flat),
+                positions: cylinderRing ?? Cesium.Cartesian3.fromDegreesArrayHeights(flat),
                 width: 2,
                 material: cssColor("--primary", 0.95),
                 depthFailMaterial: new Cesium.PolylineDashMaterialProperty({ color: cssColor("--primary", 0.95) }),
@@ -407,6 +419,7 @@ export function syncDraftOverlay(
         avoidSettings,
         worldModelActive,
         worldModelSurfaceKey,
+        surfaceEnuActive,
         renderedHeight,
         cssColor,
         sync: (entity) => syncDraftEntity(entitySync, viewer, Cesium, entity),

@@ -481,13 +481,13 @@
     },
     {
       "id": "F015",
-      "behavior": "Mission designers create Exclusion polygons that conform to the selected World surface or use a flat base above it, preserving layer identity and blocking Offset collisions.",
-      "source": "APPROVED by Owner direct request, 2026-12-25; specs/exclusion-surface-placement.md#req-exclusion-surface.",
+      "behavior": "Mission designers create Exclusion polygons that conform to selected 3D World surfaces or 2D mission ground, or use the existing flat-base mode, preserving surface identity and blocking Offset collisions and invalid commits.",
+      "source": "APPROVED by Owner direct requests, 2026-12-25 and 2026-12-29; DR-054; DR-057; specs/exclusion-surface-placement.md#req-exclusion-surface.",
       "depends_on": ["F014"],
       "verification": {
         "kind": "INSPECTION",
-        "procedure": "Draw and edit both placement modes over road/tunnel World surfaces, orbit, commit, undo/redo, save/reopen, roundtrip Code and compare route constraints.",
-        "expected": "Selected layer and resolved geometry persist; marker/line endpoints align; Offset collision blocks Add/Save; legacy behavior remains."
+        "procedure": "Draw and edit both placement modes over road/tunnel World surfaces and over 2D ground with and without imported DTM; change 2D ground identity during a draft; commit, undo/redo, save/reopen, roundtrip Code and compare route constraints.",
+        "expected": "Selected 3D layer or 2D ground and resolved geometry persist; changed ground makes a pending draft stale; marker/line endpoints align; invalid commits are blocked; legacy behavior remains."
       },
       "checks": {
         "STATIC": {
@@ -510,7 +510,7 @@
         }
       },
       "status": "IN_PROGRESS",
-      "task": "T-767",
+      "task": "T-806",
       "evidence": null
     },
     {
@@ -2045,31 +2045,31 @@
     },
     {
       "id": "F063",
-      "behavior": "Mission Insights presents report files in an expandable folder tree or a case-insensitive filename-filtered list; selecting a file shows supported JSON or code content plus artifact metadata, while unsupported types retain metadata without a content preview.",
+      "behavior": "Mission Insights presents report files in an expandable folder tree or a case-insensitive filename-filtered list; selecting a file shows supported JSON or code content plus artifact metadata, image detections show per-object class and confidence in Evidence, and unsupported types retain metadata without a content preview. Video summaries preserve detection-event counts and omit Areas counts when detections lack explicit Area mappings.",
       "source": "specs/surface-reconciliation.md#req-insights-media-file-search-and-inspection",
       "depends_on": [],
       "verification": {
         "kind": "INSPECTION",
-        "procedure": "Open report media files, expand and collapse folders, search for a filename, and inspect JSON, code, and unsupported file types.",
-        "expected": "Search returns matching file names or a no-match state; supported selected files show content and metadata, while unsupported files show details without a content preview."
+        "procedure": "Open report media files, expand and collapse folders, search for a filename, and inspect JSON, code, unsupported file types, and detected images with linked or recording-frame detections.",
+        "expected": "Search returns matching file names or a no-match state; supported selected files show content and metadata; detected images show one Class/Confidence row per preview detection with matching uppercase class text and two-decimal confidence; unsupported files show details without a content preview; video summaries preserve detection-event counts and omit Areas counts until detections have explicit Area mappings."
       },
       "checks": {
         "STATIC": {
           "applicability": "REQUIRED",
-          "procedure": "Inspect src/features/mission-insights/mission-insights-report-media-files.tsx:189 and run node scripts/check-product-contracts.cjs.",
-          "expected": "Mission Insights presents report files in an expandable folder tree or a case-insensitive filename-filtered list; selecting a file shows supported JSON or code content plus artifact metadata, while unsupported types retain metadata without a content preview.",
+          "procedure": "Inspect src/features/mission-insights/mission-insights-report-media-files.tsx and mission-insights-report-media-metadata.tsx; run node scripts/check-product-contracts.cjs.",
+          "expected": "Mission Insights presents report files in an expandable folder tree or a case-insensitive filename-filtered list; selected detected images show per-object class and two-decimal confidence from the same source as their preview; unsupported types retain metadata without a content preview.",
           "reason": "Check source and graph together."
         },
         "RUNTIME": {
           "applicability": "REQUIRED",
-          "procedure": "Open report media files, expand and collapse folders, search for a filename, and inspect JSON, code, and unsupported file types.",
-          "expected": "Search returns matching file names or a no-match state; supported selected files show content and metadata, while unsupported files show details without a content preview.",
+          "procedure": "Open report media files, search for a filename, then inspect detected images with linked artifact and recording-frame detections plus a zero-detection image.",
+          "expected": "Each detected image shows one Class/Confidence row per visible preview detection with matching uppercase class text and two-decimal confidence; zero-detection images show no fabricated rows; when detections have no explicit Area mapping, the video summary keeps its detection-event count and omits its Areas count.",
           "reason": "Inspect the report controls."
         },
         "SYSTEM": {
           "applicability": "REQUIRED",
           "procedure": "Compare the selected file and metadata with the source report.",
-          "expected": "The selected record matches its source and unsupported data has no fabricated preview.",
+          "expected": "The selected image's detection rows match its source report and preview; recording-frame annotations are not represented as a separate still-image invocation.",
           "reason": "Compare across the report data and presentation boundary."
         }
       },

@@ -304,7 +304,7 @@ test("design panel removes bg-background and stays within 420 lines", () => {
 });
 test("useTargetMoveActions reads latest ref in move/flush/resolve and invalidates stale async resolutions", () => {
   const actions = source("features/design/use-target-move-actions.ts");
-  assert.match(actions, /const \{ movingTarget: target, mission, worldType, onPreviewMission \} = currentRef\.current/);
+  assert.match(actions, /const \{ movingTarget: target, mission, onPreviewMission \} = currentRef\.current/);
   assert.match(
     actions,
     /translateMissionTargetXY\(baseMissionRef\.current, target, currentOffset\.x, currentOffset\.y\)/,

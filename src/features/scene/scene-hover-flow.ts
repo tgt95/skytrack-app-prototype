@@ -265,8 +265,8 @@ export function createHoverFlow(deps: HoverFlowDeps): HoverFlow {
           const segPoint = (p: { x: number; y: number; z?: number }): Cartesian3 => {
             if (
               (pendingTool === "avoid" || pendingTool === "inclusion" || pendingTool === "noLanding") &&
-              mission.worldType === "3D" &&
-              mission.world !== "Blank space" &&
+              ((mission.worldType === "2D" && (pendingTool === "avoid" || pendingTool === "inclusion")) ||
+                (mission.worldType === "3D" && mission.world !== "Blank space")) &&
               typeof p.z === "number" &&
               Number.isFinite(p.z)
             ) {

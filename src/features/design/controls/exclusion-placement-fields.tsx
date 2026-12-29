@@ -45,10 +45,10 @@ export function ExclusionPlacementFields({
         </FieldLabel>
         <FieldDescription className="pl-6">
           {mode === "surface"
-            ? "Base follows 3D ground, roofs, or trees."
+            ? "Base follows the ground surface."
             : mode === "offset"
               ? "Flat base at the floor altitude below or set on the ruler."
-              : "Legacy zone. Check to attach to 3D surfaces, or uncheck to set a flat floor altitude."}
+              : "Legacy zone. Check to attach to the ground surface, or uncheck to set a flat floor altitude."}
         </FieldDescription>
       </FieldRoot>
       {mode === "offset" && onFloorAltitudeChange ? (

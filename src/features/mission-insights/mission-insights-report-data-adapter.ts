@@ -234,13 +234,6 @@ export function sampleMedia(sample: MissionInsightSample): InsightMedia[] {
           isLeevilleTarget && artifact.artifact_id === "art_leeville_recording_001"
             ? asRecords(leevilleVideoAnnotations.tracks).length
             : recordingDetectionInvocations.length,
-        detectedAreasDuringRecording:
-          isLeevilleTarget && artifact.artifact_id === "art_leeville_recording_001"
-            ? asRecords(leevilleVideoAnnotations.tracks).length
-            : recordingDetectionInvocations.reduce(
-                (total, invocation) => total + (numberValue(invocation.result_count) ?? 0),
-                0,
-              ),
         processingError: failedInvocation ? textValue(asRecord(failedInvocation.error).code, "Invocation failed") : "",
       } satisfies InsightMedia;
     });

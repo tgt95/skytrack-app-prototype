@@ -66,7 +66,7 @@ const LAYER_RULES: readonly LayerRule[] = [
      and `ms-avoid-` the height affordances. */
   {
     layer: "committed",
-    exact: ["ms-vehicle"],
+    exact: ["ms-vehicle", "ms-terrain-coverage"],
     prefix: [
       "ms-home-",
       "ms-land-",

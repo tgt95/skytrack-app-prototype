@@ -51,12 +51,15 @@ function sampleHeight(
   const southHeight = southWest * (1 - columnWeight) + southEast * columnWeight;
   const relativeHeight = northHeight * (1 - rowWeight) + southHeight * rowWeight;
   const metersPerDegreeLongitude = 111_320 * Math.cos((latitude * Math.PI) / 180);
-  const edgeDistanceM = Math.min(
-    (longitude - west) * metersPerDegreeLongitude,
-    (east - longitude) * metersPerDegreeLongitude,
-    (latitude - south) * 111_320,
-    (north - latitude) * 111_320,
-  );
+  // Cesium rectangles and sample coordinates are radians, while scales are metres per degree.
+  const edgeDistanceM =
+    (180 / Math.PI) *
+    Math.min(
+      (longitude - west) * metersPerDegreeLongitude,
+      (east - longitude) * metersPerDegreeLongitude,
+      (latitude - south) * 111_320,
+      (north - latitude) * 111_320,
+    );
   const gridSpacingM = layer.widthM / (layer.gridSize - 1);
   const fadeDistanceM = Math.max(1, layer.sourceResolutionM ?? gridSpacingM);
   const edgeRatio = Math.max(0, Math.min(1, edgeDistanceM / fadeDistanceM));

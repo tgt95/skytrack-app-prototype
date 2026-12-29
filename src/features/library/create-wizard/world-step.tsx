@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "skytrack-ui/tabs";
 import { FieldLabel, FieldRoot } from "skytrack-ui/field";
 import type {
@@ -16,10 +16,47 @@ import { ElevationSelection } from "./world-step-elevation";
 import { WorldImportDialog } from "@/features/library/worlds/world-import-dialog";
 import { MapDatasetSelection } from "./world-step-map-dataset";
 import { World3DSelection } from "./world-step-world-3d";
+import { WorldStepCoverage } from "./world-step-coverage";
 
 type WorldType = "2D" | "3D";
+type TerrainSource = "" | "gedtm30" | "existing";
+
+export function resolveSelectedMapDataTerrain(
+  datasetTerrain: MapTerrainLayer | null,
+  sceneTerrain: MapTerrainLayer | null,
+) {
+  return sceneTerrain ?? datasetTerrain;
+}
+
+export function isCurrentMapDatasetLoad(requestGeneration: number, currentGeneration: number) {
+  return requestGeneration === currentGeneration;
+}
+
+export function canUseGedtm30ForMapData(isLoading: boolean, selectedMapDataTerrain: MapTerrainLayer | null) {
+  return !isLoading && !selectedMapDataTerrain;
+}
+
+export function selectCoverageTerrainWhenAllowed<Terrain extends MapTerrainLayer>(
+  isLoading: boolean,
+  selectedMapDataTerrain: MapTerrainLayer | null,
+  terrain: Terrain | null,
+  onSelect: (terrain: Terrain | null) => void,
+) {
+  if (!canUseGedtm30ForMapData(isLoading, selectedMapDataTerrain)) return false;
+  onSelect(terrain);
+  return true;
+}
+
+function isGedtm30Coverage(layer: MapTerrainLayer | null) {
+  return Boolean(
+    layer?.coverageRadiusM &&
+    layer.sourceName === "GEDTM30 v20250611" &&
+    /^gedtm30-.+\.tif$/i.test(layer.sourceFileName),
+  );
+}
 
 type WorldStepProps = {
+  wizardStep: 1 | 2 | 3;
   worldType: WorldType;
   onWorldTypeChange: (worldType: WorldType) => void;
   worlds: WorkspaceWorldRecord[];
@@ -33,11 +70,16 @@ type WorldStepProps = {
   terrainLayer: MapTerrainLayer | null;
   mapSceneLayer: MissionMapSceneLayer | null;
   onMapDatasetSelect: (layer: MissionMapSceneLayer | null, terrain: MapTerrainLayer | null) => void;
+  onCoverageTerrainSelect: (terrain: MapTerrainLayer | null) => void;
+  onCoverageBusyChange: (busy: boolean) => void;
+  onCoverageBlockingChange: (blocked: boolean) => void;
+  onAnnounce: (message: string) => void;
   mapDatasets: WorkspaceMapDatasetRecord[];
   onImportMapData: (name: string, files: MapDataFileRecord[]) => Promise<WorkspaceMapDatasetRecord>;
 };
 
 export function WorldStep({
+  wizardStep,
   worldType,
   onWorldTypeChange,
   worlds,
@@ -51,37 +93,75 @@ export function WorldStep({
   terrainLayer,
   mapSceneLayer,
   onMapDatasetSelect,
+  onCoverageTerrainSelect,
+  onCoverageBusyChange,
+  onCoverageBlockingChange,
+  onAnnounce,
   mapDatasets,
   onImportMapData,
 }: WorldStepProps) {
   const [importOpen, setImportOpen] = useState(false);
   const [terrainError, setTerrainError] = useState("");
   const [terrainFileName, setTerrainFileName] = useState("");
-  const [selectedDatasetTerrain, setSelectedDatasetTerrain] = useState<MapTerrainLayer | null>(null);
+  const [selectedMapDataTerrain, setSelectedMapDataTerrain] = useState<MapTerrainLayer | null>(null);
+  const [mapDatasetTerrain, setMapDatasetTerrain] = useState<MapTerrainLayer | null>(null);
+  const [terrainSource, setTerrainSource] = useState<TerrainSource>("");
+  const [coverageResetId, setCoverageResetId] = useState(0);
   const [mapDatasetId, setMapDatasetId] = useState("");
   const [mapDataImportOpen, setMapDataImportOpen] = useState(false);
   const [mapSceneFiles, setMapSceneFiles] = useState<MapDataFileRecord[]>([]);
   const [selectedMapSceneId, setSelectedMapSceneId] = useState("");
   const [mapDatasetError, setMapDatasetError] = useState("");
   const [loadingMapDataset, setLoadingMapDataset] = useState(false);
+  const mapDatasetLoadGeneration = useRef(0);
+  const datasetTerrainContextRef = useRef(false);
+  datasetTerrainContextRef.current = loadingMapDataset || Boolean(selectedMapDataTerrain);
+
+  const resetCoverageSource = (blocked = true) => {
+    setTerrainSource("");
+    setCoverageResetId((current) => current + 1);
+    onCoverageBlockingChange(blocked);
+    if (!selectedMapDataTerrain && isGedtm30Coverage(terrainLayer)) onCoverageTerrainSelect(null);
+  };
+
+  const handleCoveragePrepared = (terrain: MapTerrainLayer | null) => {
+    selectCoverageTerrainWhenAllowed(
+      datasetTerrainContextRef.current,
+      selectedMapDataTerrain,
+      terrain,
+      onCoverageTerrainSelect,
+    );
+  };
 
   const selectMapDataset = async (datasetId: string, datasetOverride?: WorkspaceMapDatasetRecord) => {
-    const retainedTerrain = selectedDatasetTerrain ? null : terrainLayer;
+    const generation = ++mapDatasetLoadGeneration.current;
+    const retainedTerrain = selectedMapDataTerrain || isGedtm30Coverage(terrainLayer) ? null : terrainLayer;
+    datasetTerrainContextRef.current = true;
+    setLoadingMapDataset(false);
+    resetCoverageSource();
     setMapDatasetId(datasetId);
     setMapDatasetError("");
     setTerrainError("");
-    setSelectedDatasetTerrain(null);
+    setSelectedMapDataTerrain(null);
+    setMapDatasetTerrain(null);
     if (!datasetId) {
       onMapDatasetSelect(null, retainedTerrain);
       if (!retainedTerrain) setTerrainFileName("");
       setMapSceneFiles([]);
       setSelectedMapSceneId("");
+      if (isCurrentMapDatasetLoad(generation, mapDatasetLoadGeneration.current))
+        datasetTerrainContextRef.current = false;
       return;
     }
     setMapSceneFiles([]);
     setSelectedMapSceneId("");
     const dataset = datasetOverride ?? mapDatasets.find((item) => item.id === datasetId);
-    if (!dataset?.mapDataAssetId) return;
+    if (!dataset?.mapDataAssetId) {
+      onMapDatasetSelect(mapSceneLayer, retainedTerrain);
+      if (isCurrentMapDatasetLoad(generation, mapDatasetLoadGeneration.current))
+        datasetTerrainContextRef.current = false;
+      return;
+    }
     setLoadingMapDataset(true);
     try {
       const asset = await loadMapDataAsset(dataset.mapDataAssetId);
@@ -92,21 +172,38 @@ export function WorldStep({
         parseMapTerrainLayer,
         retainedTerrain,
       );
-      onMapDatasetSelect(selection.layer, selection.terrain);
-      setSelectedDatasetTerrain(selection.datasetTerrain);
+      if (!isCurrentMapDatasetLoad(generation, mapDatasetLoadGeneration.current)) return;
+      const datasetTerrain =
+        files
+          .filter((file) => file.type !== "scene")
+          .map((file) => parseMapTerrainLayer(file.content, file.name))
+          .find((terrain): terrain is MapTerrainLayer => terrain !== null) ?? null;
+      const sceneTerrain = selection.sceneFile
+        ? parseMapTerrainLayer(selection.sceneFile.content, selection.sceneFile.name)
+        : null;
+      const selectedTerrain = resolveSelectedMapDataTerrain(datasetTerrain, sceneTerrain);
+      if (selectedTerrain) onCoverageTerrainSelect(null);
+      onMapDatasetSelect(selection.layer, selectedTerrain ?? retainedTerrain);
+      setMapDatasetTerrain(datasetTerrain);
+      setSelectedMapDataTerrain(selectedTerrain);
       setMapSceneFiles(selection.sceneFiles);
       setSelectedMapSceneId(selection.sceneFile?.id ?? "");
-      if (selection.datasetTerrain) setTerrainFileName(selection.datasetTerrain.sourceFileName);
+      if (selectedTerrain) setTerrainFileName(selectedTerrain.sourceFileName);
       else if (!retainedTerrain) setTerrainFileName("");
     } catch (error) {
+      if (!isCurrentMapDatasetLoad(generation, mapDatasetLoadGeneration.current)) return;
       setMapDatasetId("");
-      setSelectedDatasetTerrain(null);
+      setSelectedMapDataTerrain(null);
+      setMapDatasetTerrain(null);
       setMapSceneFiles([]);
       setSelectedMapSceneId("");
       onMapDatasetSelect(null, null);
       setMapDatasetError(error instanceof Error ? error.message : "Map data could not be loaded.");
     } finally {
-      setLoadingMapDataset(false);
+      if (isCurrentMapDatasetLoad(generation, mapDatasetLoadGeneration.current)) {
+        datasetTerrainContextRef.current = false;
+        setLoadingMapDataset(false);
+      }
     }
   };
 
@@ -117,24 +214,36 @@ export function WorldStep({
   };
 
   const selectMapScene = async (sceneId: string) => {
-    const retainedTerrain = selectedDatasetTerrain ? null : terrainLayer;
+    const generation = ++mapDatasetLoadGeneration.current;
+    const retainedTerrain = selectedMapDataTerrain || isGedtm30Coverage(terrainLayer) ? null : terrainLayer;
+    datasetTerrainContextRef.current = true;
+    resetCoverageSource();
     setSelectedMapSceneId(sceneId);
     const sceneFile = mapSceneFiles.find((item) => item.id === sceneId);
-    if (!sceneFile) return;
+    if (!sceneFile) {
+      datasetTerrainContextRef.current = false;
+      return;
+    }
     setMapDatasetError("");
     setLoadingMapDataset(true);
     try {
       const layer = parseMapSceneLayer(sceneFile.content, sceneFile.name);
       if (!layer) throw new Error("This scene has no supported map geometry.");
       const sceneTerrain = parseMapTerrainLayer(sceneFile.content, sceneFile.name);
-      onMapDatasetSelect(layer, sceneTerrain ?? selectedDatasetTerrain ?? retainedTerrain);
+      const activeDatasetTerrain = resolveSelectedMapDataTerrain(mapDatasetTerrain, sceneTerrain);
+      if (activeDatasetTerrain) onCoverageTerrainSelect(null);
+      onMapDatasetSelect(layer, activeDatasetTerrain ?? retainedTerrain);
+      setSelectedMapDataTerrain(activeDatasetTerrain);
       if (sceneTerrain) setTerrainFileName(sceneTerrain.sourceFileName);
-      else if (selectedDatasetTerrain) setTerrainFileName(selectedDatasetTerrain.sourceFileName);
+      else if (mapDatasetTerrain) setTerrainFileName(mapDatasetTerrain.sourceFileName);
       else if (!retainedTerrain) setTerrainFileName("");
     } catch (error) {
       setMapDatasetError(error instanceof Error ? error.message : "Map scene could not be loaded.");
     } finally {
-      setLoadingMapDataset(false);
+      if (isCurrentMapDatasetLoad(generation, mapDatasetLoadGeneration.current)) {
+        datasetTerrainContextRef.current = false;
+        setLoadingMapDataset(false);
+      }
     }
   };
 
@@ -167,6 +276,7 @@ export function WorldStep({
             value={worldType}
             onValueChange={(value) => {
               if (value === "2D" || value === "3D") {
+                if (value !== worldType) resetCoverageSource(value === "2D");
                 onWorldTypeChange(value);
               }
             }}
@@ -194,30 +304,50 @@ export function WorldStep({
             </TabsPanel>
           </Tabs>
         </FieldRoot>
-        <div className="flex flex-col gap-4">
+        <div
+          className={
+            worldType === "2D" ? "grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start" : "flex flex-col gap-4"
+          }
+        >
           {worldType === "2D" ? (
-            <MapDatasetSelection
-              mapDatasets={mapDatasets}
-              mapDatasetId={mapDatasetId}
-              onSelectMapDataset={(datasetId) => void selectMapDataset(datasetId)}
-              onOpenImport={() => setMapDataImportOpen(true)}
-              loadingMapDataset={loadingMapDataset}
-              mapSceneFiles={mapSceneFiles}
-              selectedMapSceneId={selectedMapSceneId}
-              onSelectMapScene={(sceneId) => void selectMapScene(sceneId)}
-              mapDatasetError={mapDatasetError}
-              mapSceneLayer={mapSceneLayer}
+            <WorldStepCoverage
+              key={`${coverageResetId}:${mapDatasetId}:${selectedMapSceneId}`}
+              terrainSource={terrainSource}
+              onTerrainSourceChange={setTerrainSource}
+              datasetTerrainActive={Boolean(selectedMapDataTerrain)}
+              disabled={loadingMapDataset}
+              onPrepared={handleCoveragePrepared}
+              onBusyChange={onCoverageBusyChange}
+              onBlockingChange={onCoverageBlockingChange}
+              active={wizardStep === 2}
+              onAnnounce={onAnnounce}
             />
           ) : null}
           {worldType === "2D" ? (
-            <ElevationSelection
-              worldType={worldType}
-              terrainError={terrainError}
-              selectedDatasetTerrain={selectedDatasetTerrain}
-              terrainFileName={terrainFileName}
-              onFilesSelected={selectElevationFiles}
-              terrainLayer={terrainLayer}
-            />
+            <div className="flex min-w-0 flex-col gap-4">
+              <MapDatasetSelection
+                mapDatasets={mapDatasets}
+                mapDatasetId={mapDatasetId}
+                onSelectMapDataset={(datasetId) => void selectMapDataset(datasetId)}
+                onOpenImport={() => setMapDataImportOpen(true)}
+                loadingMapDataset={loadingMapDataset}
+                mapSceneFiles={mapSceneFiles}
+                selectedMapSceneId={selectedMapSceneId}
+                onSelectMapScene={(sceneId) => void selectMapScene(sceneId)}
+                mapDatasetError={mapDatasetError}
+                mapSceneLayer={mapSceneLayer}
+              />
+              {selectedMapDataTerrain || (!loadingMapDataset && terrainSource !== "gedtm30") ? (
+                <ElevationSelection
+                  worldType={worldType}
+                  terrainError={terrainError}
+                  selectedDatasetTerrain={selectedMapDataTerrain}
+                  terrainFileName={terrainFileName}
+                  onFilesSelected={selectElevationFiles}
+                  terrainLayer={terrainLayer}
+                />
+              ) : null}
+            </div>
           ) : null}
         </div>
       </TabsPanel>

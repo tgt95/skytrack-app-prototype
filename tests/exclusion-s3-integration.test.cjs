@@ -676,7 +676,7 @@ test("SSR ZoneDraftPanel follows ui-contract section order, gates Add, hides XYZ
   assert.match(snapHtml, /aria-pressed="true"/);
   assert.match(snapHtml, /aria-pressed="false"/);
   assert.match(snapHtml, /Attach to surface/);
-  assert.match(snapHtml, /Base follows 3D ground, roofs, or trees\./);
+  assert.match(snapHtml, /Base follows the ground surface\./);
   assert.doesNotMatch(snapHtml, /Floor altitude/);
   assert.match(snapHtml, /Exclusion type/);
   assert.match(snapHtml, /data-slot="field"/);
@@ -1036,7 +1036,7 @@ test("R17 #1: World GLB loading/error states block canCommit with actionable sta
   });
   assert.equal(loadingState.status, "loading");
   assert.equal(loadingState.canCommit, false);
-  assert.match(loadingState.statusMessage, /Loading World surface/);
+  assert.match(loadingState.statusMessage, /Loading surface…/);
 
   const errorState = resolveEffectiveExclusionDraftStatus({
     is3dWorldMission: true,
@@ -1064,7 +1064,7 @@ test("R17 #1: World GLB loading/error states block canCommit with actionable sta
   });
   assert.equal(unavailableState.status, "error");
   assert.equal(unavailableState.canCommit, false);
-  assert.match(unavailableState.statusMessage, /World surface unavailable/);
+  assert.match(unavailableState.statusMessage, /Ground surface unavailable/);
 
   const nonWorldState = resolveEffectiveExclusionDraftStatus({
     is3dWorldMission: false,
@@ -2033,7 +2033,7 @@ test("R30: Offset edit ruler starts at resolved floor, updates anchors and base,
 
   const panelState = fs.readFileSync("src/features/design/use-design-panel-state.ts", "utf8");
   const viewport = fs.readFileSync("src/features/studio/studio-scene-viewport.tsx", "utf8");
-  assert.match(panelState, /missionProps\.worldType === "3D"[\s\S]*editPlacement\?\.mode === "offset"/);
+  assert.match(panelState, /avoidDraft\.placement !== undefined[\s\S]*editPlacement\?\.mode === "offset"/);
   assert.match(panelState, /onEditedAvoidRulerChange\?\.\(null\)/);
   assert.match(
     viewport,
@@ -2404,11 +2404,11 @@ test("Exclusion draft alert gives progressive guidance after height controls", (
     assert.match(markup, /role="status"/);
   }
   const surfaceMarkup = renderDraft("polygon", 0, false, "surface");
-  assert.match(surfaceMarkup, /Click on the 3D World surface to place boundary points \(min 3\)\./);
+  assert.match(surfaceMarkup, /Click on the ground surface to place boundary points \(min 3\)\./);
   const cylinderSurfaceMarkup = renderDraft("cylinder", 0, false, "surface");
   assert.match(
     cylinderSurfaceMarkup,
-    /Click on the 3D World surface to place center, then move and click check to set radius\./,
+    /Click on the ground surface to place center, then move and click check to set radius\./,
   );
 });
 

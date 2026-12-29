@@ -46,6 +46,7 @@ export interface LibMission {
   missionData?: string;
   /** Imported elevation grid used to shape the globe in its coverage area. */
   terrainLayer?: MissionTerrainLayer;
+  coverageTerrainId?: string;
   mapSceneLayer?: MissionMapSceneLayer;
 }
 
@@ -125,6 +126,8 @@ function isMissionFields(value: unknown): value is Record<string, unknown> {
       (typeof m.basemapStyle === "string" &&
         ["satellite", "openstreetmap", "basic", "light", "dark", "daybreak", "overcast"].includes(m.basemapStyle))) &&
     (m.missionData === undefined || typeof m.missionData === "string") &&
+    (m.coverageTerrainId === undefined ||
+      (typeof m.coverageTerrainId === "string" && m.coverageTerrainId.startsWith("gedtm30-"))) &&
     (m.terrainLayer === undefined || isMissionTerrainLayer(m.terrainLayer)) &&
     (m.mapSceneLayer === undefined || isMissionMapSceneLayer(m.mapSceneLayer))
   );

@@ -1,14 +1,14 @@
-import leevilleVideoAnnotations from "../../../public/demo-assets/leeville/flight-recording-001.annotations.json";
 import { LaptopIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { Alert, AlertDescription } from "skytrack-ui/alert";
 import { FieldRoot } from "skytrack-ui/field";
 import { Switch, SwitchThumb } from "skytrack-ui/switch";
 import type { MissionInsightsReportTab } from "@/shared/mission-report-url";
 import type { InsightMedia, JsonRecord } from "./mission-insights-report-data";
-import { asRecord, asRecords, numberValue, textValue } from "./mission-insights-report-data";
+import { asRecord, numberValue, textValue } from "./mission-insights-report-data";
 import { coordinatePairs } from "./mission-insights-report-flight-path";
 import { SurveyContactSheetFrame } from "./mission-insights-report-shared";
 import { VideoPreview } from "./mission-insights-report-video-preview";
+import { resolveImageDetections } from "./mission-insights-report-image-detections";
 
 export function MediaPreviewHeader({
   selected,
@@ -54,43 +54,7 @@ export function MediaPreview({
   failedInvocation: boolean;
   onNavigate: (tab: MissionInsightsReportTab) => void;
 }) {
-  const isLeevilleTarget =
-    textValue(asRecord(report.run).run_id) === "sim_leeville_pike_flight_2" &&
-    textValue(report.report_id) === "rpt_m-local-mwgqzezc-101_simulated";
-  const leevilleFrameRows =
-    isLeevilleTarget &&
-    (selected.id.startsWith("art_leeville_capture_") || selected.id.startsWith("art_leeville_ai_snapshot_"))
-      ? asRecords(
-          asRecord(leevilleVideoAnnotations.embedded_detections_by_frame)[
-            String(
-              Math.max(
-                0,
-                Math.min(
-                  1857,
-                  Math.round(
-                    ((selected.captureTime ?? 0) - (leevilleVideoAnnotations.recording_start_time_s ?? 0)) * 30,
-                  ),
-                ),
-              ),
-            )
-          ],
-        )
-      : [];
-  const previewDetections = detectionObjects.length
-    ? detectionObjects
-    : leevilleFrameRows.map((row) => ({
-        class: "BUILDING",
-        confidence: row.confidence,
-        polygon: [
-          [(numberValue(row.x) ?? 0) / 960, (numberValue(row.y) ?? 0) / 540],
-          [((numberValue(row.x) ?? 0) + (numberValue(row.width) ?? 0)) / 960, (numberValue(row.y) ?? 0) / 540],
-          [
-            ((numberValue(row.x) ?? 0) + (numberValue(row.width) ?? 0)) / 960,
-            ((numberValue(row.y) ?? 0) + (numberValue(row.height) ?? 0)) / 540,
-          ],
-          [(numberValue(row.x) ?? 0) / 960, ((numberValue(row.y) ?? 0) + (numberValue(row.height) ?? 0)) / 540],
-        ],
-      }));
+  const previewDetections = resolveImageDetections(selected, report, detectionObjects);
   const chipPlacements: Array<{ x: number; y: number; width: number; height: number }> = [];
   for (const item of previewDetections) {
     const polygon = coordinatePairs(item.polygon);

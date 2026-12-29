@@ -50,6 +50,7 @@ export interface SurfacePick {
   pickHomeSurface(position: Cartesian2): Cartesian3 | undefined;
   drawingPlaneAltitude(activeTool: SceneTool): number;
   pickAtDrawingAltitude(position: Cartesian2, activeTool: SceneTool): Cartesian3 | undefined;
+  pickAtFlatEnuAltitude(position: Cartesian2, altitudeM: number): Cartesian3 | undefined;
   visibleGroundHeightAt(point: Cartesian3): number;
   wpMetersPerPixel(): number;
   wpXyFromScreen(clientX: number, clientY: number, planeZ: number): { x: number; y: number } | null;
@@ -244,6 +245,22 @@ export function createSurfacePick(deps: SurfacePickDeps): SurfacePick {
       planeAlt: drawingPlaneAltitude(activeTool),
       pickVisibleSurface,
     });
+  const pickAtFlatEnuAltitude = (position: Cartesian2, altitudeM: number): Cartesian3 | undefined => {
+    const ray = viewer.camera.getPickRay(position);
+    if (!ray || !Number.isFinite(altitudeM)) return undefined;
+    const origin = missionOrigin(missionRef.current);
+    const originCartesian = Cesium.Cartesian3.fromDegrees(origin.lng, origin.lat, 0);
+    const frame = Cesium.Transforms.eastNorthUpToFixedFrame(originCartesian);
+    const point = Cesium.Matrix4.multiplyByPoint(
+      frame,
+      new Cesium.Cartesian3(0, 0, altitudeM),
+      new Cesium.Cartesian3(),
+    );
+    const normal = Cesium.Ellipsoid.WGS84.geodeticSurfaceNormal(originCartesian, new Cesium.Cartesian3());
+    const plane = new Cesium.Plane(normal, -Cesium.Cartesian3.dot(normal, point));
+    const hit = Cesium.IntersectionTests.rayPlane(ray, plane, new Cesium.Cartesian3());
+    return hit && [hit.x, hit.y, hit.z].every(Number.isFinite) ? hit : undefined;
+  };
   const visibleGroundHeightAt = (point: Cartesian3): number => {
     const cartographic = Cesium.Cartographic.fromCartesian(point);
     if (!cartographic || !Number.isFinite(cartographic.longitude) || !Number.isFinite(cartographic.latitude)) return 0;
@@ -363,6 +380,7 @@ export function createSurfacePick(deps: SurfacePickDeps): SurfacePick {
     pickHomeSurface,
     drawingPlaneAltitude,
     pickAtDrawingAltitude,
+    pickAtFlatEnuAltitude,
     visibleGroundHeightAt,
     wpMetersPerPixel,
     wpXyFromScreen,

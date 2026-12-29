@@ -131,7 +131,7 @@ export default function StudioSceneViewport({
     (drawing &&
       stageIsDesign &&
       !hideDrawingRuler &&
-      !(toolIsExclusionPolygon && mission.worldType === "3D" && exclusionPlacementMode === "surface"));
+      !(toolIsExclusionPolygon && exclusionPlacementMode === "surface"));
   return (
     <div
       className={[
@@ -218,7 +218,7 @@ export default function StudioSceneViewport({
                 clampValue:
                   (editedExclusionRuler.min ?? EXCLUSION_FLOOR_MIN) >= 0 ? clampSnapRuler : clampExclusionFloor,
               }
-            : toolIsExclusionPolygon && mission.worldType === "3D" && exclusionPlacementMode === "offset"
+            : toolIsExclusionPolygon && exclusionPlacementMode === "offset"
               ? { min: EXCLUSION_FLOOR_MIN, clampValue: clampExclusionFloor }
               : {})}
         />

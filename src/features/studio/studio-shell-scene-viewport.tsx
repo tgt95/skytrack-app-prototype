@@ -13,7 +13,7 @@ import type { StudioUiState } from "./use-studio-ui-state";
 import type { useDrawingSession } from "./use-drawing-session";
 import type { EditedAvoidRuler } from "@/features/design/exclusion-edit-ruler";
 import type { ActiveTargetMoveBridge } from "@/features/design/target-move-bridge";
-import { clampSnapRuler } from "@/features/design/drawing/drawing-altitude-utils";
+import { clampExclusionFloor, clampSnapRuler } from "@/features/design/drawing/drawing-altitude-utils";
 import { useDialogFocusReturn } from "./use-dialog-focus-return";
 import { useStableCallback } from "@/shared/use-stable-callback";
 import { resolveMissionDroneVisuals } from "./resolve-mission-drone-visual";
@@ -220,11 +220,7 @@ export function StudioShellSceneViewport({
           (drawingActive || Boolean(editedExclusionRuler)) &&
           stage === "design" &&
           !(tool === "noLanding" && mission.worldType === "3D" && mission.world !== "Blank space") &&
-          !(
-            (tool === "avoid" || tool === "inclusion") &&
-            mission.worldType === "3D" &&
-            exclusionPlacementMode === "surface"
-          ),
+          !((tool === "avoid" || tool === "inclusion") && exclusionPlacementMode === "surface"),
         onPickWaypoint,
         onPickZone,
         onClearSelection,
@@ -261,10 +257,8 @@ export function StudioShellSceneViewport({
       drawingAltM={drawingAltM}
       onDrawingAltitudeCommit={(value) =>
         drawing.setDrawingAltM(
-          (tool === "avoid" || tool === "inclusion") &&
-            mission.worldType === "3D" &&
-            exclusionPlacementMode === "offset"
-            ? Math.min(500, Math.max(-100, Math.round(value * 10) / 10))
+          (tool === "avoid" || tool === "inclusion") && exclusionPlacementMode === "offset"
+            ? clampExclusionFloor(value)
             : clampSnapRuler(value),
         )
       }

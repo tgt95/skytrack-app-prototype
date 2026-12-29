@@ -9,6 +9,20 @@ npm ci
 npm run dev
 ```
 
+`npm run dev` starts Vite and the local GEDTM30 terrain API together when it finds a Python
+environment with the required packages. To enable terrain preparation, create a project-local
+environment and install the pinned requirements once:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r scripts/terrain/requirements.txt
+```
+
+On Windows, use `.venv\Scripts\python.exe` in place of `.venv/bin/python`. Set
+`GEDTM30_PYTHON` to select a different interpreter. If the terrain environment is missing or
+incomplete, Vite still starts and the terminal shows the setup command. See
+[`scripts/terrain/README.md`](./scripts/terrain/README.md) for service configuration and checks.
+
 This is a public demo; no password or runtime environment variables are required. Select **Open public demo** to enter. Mission and project data stays in this browser and does not sync to a server. The prototype does not connect to or control a drone. The entry choice is stored in `localStorage` until you exit the demo or clear site data.
 
 `npm run typecheck` runs the standard TypeScript checks, then checks all of `src/` with `noUncheckedIndexedAccess`. Only the second pass ignores diagnostics inside the pinned `vendor/3d-model-studio/` submodule. Errors in app code that imports the submodule still fail the check. CI runs the same command.

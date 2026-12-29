@@ -169,7 +169,9 @@ export default defineConfig({
   },
   plugins: [react(), tailwindcss(), cesiumPlugin(), ...(singlesEntry ? [viteSingleFile()] : [])],
   server: {
-    port: 5183,
+    proxy: {
+      "/api/terrain/prepare": "http://127.0.0.1:8794",
+    },
   },
   build: singlesEntry
     ? {

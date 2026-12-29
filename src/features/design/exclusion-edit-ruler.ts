@@ -131,6 +131,7 @@ export async function resolveEditedAvoidRequest(input: {
     direction: { x: number; y: number; z: number };
   }) => Promise<SurfaceRayResult>;
   resolvePlacement: (request: ExclusionPlacementRequest) => Promise<ExclusionPlacementResult>;
+  forceResnapSurface?: boolean;
   onFail: () => void;
   onResolved: (merged: ResolveMerge) => void;
 }) {
@@ -138,7 +139,9 @@ export async function resolveEditedAvoidRequest(input: {
   let anchors = zone.placement!.anchors;
   if (
     mode === "surface" &&
-    (zone.placement!.mode !== "surface" || anchors.some((a) => a.primitiveId === "offset-ruler-floor"))
+    (input.forceResnapSurface === true ||
+      zone.placement!.mode !== "surface" ||
+      anchors.some((a) => a.primitiveId === "offset-ruler-floor"))
   ) {
     const snapped = await queryEditedAvoidSurfaceAnchors(zone.points, input.queryRay, zone.shape);
     if (getSeq() !== expectedSeq || getLatest()?.id !== zone.id) return;

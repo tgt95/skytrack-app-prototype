@@ -4,6 +4,15 @@ Read this file before changing this standalone project. Also read
 [`coding-practices.md`](./coding-practices.md) and
 [`reference/architecture.md`](./reference/architecture.md).
 
+## Mission Insights Compare
+
+For implementation, coordination or review of Mission Insights Compare, start with
+[the Compare plan router](../docs/mission-insights-compare-plan.md). Follow the assigned
+work item's document route, including the UI design, package and review contracts for UI
+work. A child document or a worker's self-report cannot authorize implementation or
+acceptance. The Coordinator must verify the current opening and closing receipts and
+independent review before advancing dependent work. This rule is scoped to Compare.
+
 ## Source of truth and protected copy
 
 - The active standalone source is `../src/`; this app has no nested prototype source directory.

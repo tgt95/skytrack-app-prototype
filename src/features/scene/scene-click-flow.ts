@@ -64,7 +64,10 @@ export interface ClickFlowDeps {
     hoveredWaypointRef: MutableRef<string | null>;
   };
   canvasPosition: (position: Cartesian2) => Cartesian2;
-  surface: Pick<SurfacePick, "pickVisibleSurface" | "pickAtDrawingAltitude" | "pickHomeSurface">;
+  surface: Pick<
+    SurfacePick,
+    "pickVisibleSurface" | "pickAtDrawingAltitude" | "pickAtFlatEnuAltitude" | "pickHomeSurface"
+  >;
 }
 
 export function createClickFlow(deps: ClickFlowDeps): (movement: { position: Cartesian2 }) => void {
@@ -306,20 +309,24 @@ export function createClickFlow(deps: ClickFlowDeps): (movement: { position: Car
     if (
       (currentTool === "avoid" || currentTool === "inclusion") &&
       (pendingShapeRef.current === "polygon" || pendingPointsRef.current.length === 0) &&
-      missionRef.current.worldType === "3D" &&
-      missionRef.current.world !== "Blank space"
+      (missionRef.current.worldType === "2D" ||
+        (missionRef.current.worldType === "3D" && missionRef.current.world !== "Blank space"))
     ) {
       if (pickRef.current.onPickExclusionOffsetPoint) {
-        const cartesian = surface.pickAtDrawingAltitude(canvasPosition(movement.position), currentTool);
+        const is2dOffset = missionRef.current.worldType === "2D";
+        const cartesian = is2dOffset
+          ? surface.pickAtFlatEnuAltitude(canvasPosition(movement.position), drawAltRef.current)
+          : surface.pickAtDrawingAltitude(canvasPosition(movement.position), currentTool);
         if (!cartesian) return;
         const carto = Cesium.Cartographic.fromCartesian(cartesian);
         const origin = missionOrigin(missionRef.current);
-        const point = geodeticToSurfaceEnu(
+        const converted = geodeticToSurfaceEnu(
           (carto.longitude * 180) / Math.PI,
           (carto.latitude * 180) / Math.PI,
           Number.isFinite(carto.height) ? carto.height : drawAltRef.current,
           origin,
         );
+        const point = is2dOffset ? { ...converted, z: drawAltRef.current } : converted;
         if ([point.x, point.y, point.z].every(Number.isFinite)) pickRef.current.onPickExclusionOffsetPoint(point);
         return;
       }

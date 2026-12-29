@@ -38,6 +38,7 @@ export interface WizardResult {
   vehicle: string;
   droneId: string;
   terrainLayer?: MapTerrainLayer;
+  coverageTerrainId?: string;
   mapSceneLayer?: MissionMapSceneLayer;
 }
 
@@ -90,6 +91,7 @@ export default function CreateMissionWizard({
   initialTitle,
   workspaceId,
   persistWorld,
+  onAnnounce,
   onClose,
   onSubmit,
 }: {
@@ -103,6 +105,7 @@ export default function CreateMissionWizard({
   initialTitle: string;
   workspaceId: string;
   persistWorld: (world: WorkspaceWorldRecord, mode: "create" | "edit") => boolean;
+  onAnnounce: (message: string) => void;
   onClose: () => void;
   onSubmit: (result: WizardResult) => void;
 }) {
@@ -111,6 +114,9 @@ export default function CreateMissionWizard({
   const [projectId, setProjectId] = useState(initialProjectId);
   const [worldType, setWorldType] = useState<"2D" | "3D">("2D");
   const [terrainLayer, setTerrainLayer] = useState<MapTerrainLayer | null>(null);
+  const [coverageTerrainId, setCoverageTerrainId] = useState<string | null>(null);
+  const [coverageBusy, setCoverageBusy] = useState(false);
+  const [coverageBlocked, setCoverageBlocked] = useState(true);
   const [mapSceneLayer, setMapSceneLayer] = useState<MissionMapSceneLayer | null>(null);
   const [importingWorld] = useState(false);
   const [worldImportMessage, setWorldImportMessage] = useState<string | null>(null);
@@ -127,7 +133,7 @@ export default function CreateMissionWizard({
       (worldProfile.status === "Draft" && Boolean(worldProfile.glbAssetId)),
   );
   const canNext = title.trim() !== "" && projectId !== "";
-  const canLeaveWorld = !importingWorld && (worldType === "2D" || worldId !== "");
+  const canLeaveWorld = !importingWorld && !coverageBusy && !coverageBlocked && (worldType === "2D" || worldId !== "");
   const goNext = () => {
     if (step === 1 && canNext) setStep(2);
     else if (step === 2 && canLeaveWorld) setStep(3);
@@ -139,10 +145,16 @@ export default function CreateMissionWizard({
   const pickWorldType = (t: "2D" | "3D") => {
     setWorldType(t);
     if (t === "2D") {
+      setCoverageBlocked(true);
       setWorld(WORLDS[0]);
       setWorldId("");
       return;
     }
+    if (coverageTerrainId) {
+      setCoverageTerrainId(null);
+      setTerrainLayer(null);
+    }
+    setCoverageBlocked(false);
     const selected = worldsForType.find((item) => item.id === worldId) ?? worldsForType[0];
     setWorld(selected?.name ?? "");
     setWorldId(selected?.id ?? "");
@@ -163,6 +175,7 @@ export default function CreateMissionWizard({
       vehicle: selectedDrone.name,
       droneId: selectedDrone.id,
       ...(worldType === "2D" && terrainLayer ? { terrainLayer } : {}),
+      ...(worldType === "2D" && coverageTerrainId ? { coverageTerrainId } : {}),
       ...(worldType === "2D" && mapSceneLayer ? { mapSceneLayer } : {}),
     });
   };
@@ -176,7 +189,10 @@ export default function CreateMissionWizard({
     >
       <DialogPortal>
         <DialogBackdrop />
-        <DialogPopup aria-label="Create mission" className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden">
+        <DialogPopup
+          aria-label="Create mission"
+          className={`flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden ${step === 2 && worldType === "2D" ? "sm:max-w-5xl" : ""}`}
+        >
           <DialogHeader className="shrink-0">
             <DialogTitle>Create mission</DialogTitle>
           </DialogHeader>
@@ -203,6 +219,7 @@ export default function CreateMissionWizard({
               onProjectChange={setProjectId}
             />
             <WorldStep
+              wizardStep={step}
               worldType={worldType}
               onWorldTypeChange={pickWorldType}
               worlds={worldsForType}
@@ -215,6 +232,11 @@ export default function CreateMissionWizard({
                 setWorld(imported.name);
                 setWorldId(imported.id);
                 setWorldImportMessage(`${imported.name} imported and selected.`);
+                setCoverageBlocked(false);
+                if (coverageTerrainId) {
+                  setCoverageTerrainId(null);
+                  setTerrainLayer(null);
+                }
               }}
               importingWorld={importingWorld}
               worldImportMessage={worldImportMessage}
@@ -222,8 +244,16 @@ export default function CreateMissionWizard({
               mapSceneLayer={mapSceneLayer}
               onMapDatasetSelect={(sceneLayer, terrain) => {
                 setMapSceneLayer(sceneLayer);
-                setTerrainLayer(terrain);
+                setTerrainLayer(coverageTerrainId && terrain === terrainLayer ? null : terrain);
+                setCoverageTerrainId(null);
               }}
+              onCoverageTerrainSelect={(terrain) => {
+                setTerrainLayer(terrain);
+                setCoverageTerrainId(terrain?.sourceFileName ?? null);
+              }}
+              onCoverageBusyChange={setCoverageBusy}
+              onCoverageBlockingChange={setCoverageBlocked}
+              onAnnounce={onAnnounce}
               mapDatasets={mapDatasets}
               onImportMapData={onImportMapData}
             />

@@ -16,7 +16,6 @@ export type InsightMedia = {
   imageUrl: string | null;
   detectionCount: number;
   detectionEventsDuringRecording: number;
-  detectedAreasDuringRecording: number;
   processingError: string;
   syntheticPreview?: boolean;
   previewFrameIndex?: number;

@@ -1,10 +1,5 @@
-import {
-  type PointerEvent as ReactPointerEvent,
-  type WheelEvent as ReactWheelEvent,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import type * as React from "react";
+import { useEffect, useRef, useState } from "react";
 import { MagnifyingGlassIcon, MapPinIcon, MinusIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
 import { Button } from "skytrack-ui/button";
 import { Input } from "skytrack-ui/input";
@@ -23,10 +18,12 @@ import {
 const MIN_ZOOM = 2;
 const MAX_ZOOM = 18;
 const DEFAULT_CENTER = { lat: 10.762622, lon: 106.660172 };
-
+type MapDrag = { pointerId: number; startX: number; startY: number; lastX: number; lastY: number; moved: boolean };
 export function WorldOriginMapPicker({
   lat,
   lon,
+  coverageRadiusM,
+  onAnnounce = () => {},
   appliedGeo,
   basemapStyle = "openstreetmap",
   onSelect,
@@ -34,27 +31,27 @@ export function WorldOriginMapPicker({
 }: {
   lat: number;
   lon: number;
+  coverageRadiusM?: number;
+  onAnnounce?: (message: string) => void;
   appliedGeo?: { lat: number; lon: number } | null;
   basemapStyle?: MissionBasemapStyle;
   onSelect: (nextLat: number, nextLon: number) => void;
   onApply?: (geo: { lat: number; lon: number } | null) => void;
 }) {
-  const hasOrigin = Math.abs(lat) > 1e-6 || Math.abs(lon) > 1e-6;
+  const hasOrigin = !!coverageRadiusM || Math.abs(lat) > 1e-6 || Math.abs(lon) > 1e-6;
+  // Local Web Mercator scale at the marker, in metres per pixel at zoom zero.
+  const scale = (2 * Math.PI * 6378137 * Math.cos((lat * Math.PI) / 180)) / 256;
+  const fitZoom = coverageRadiusM
+    ? Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.floor(Math.log2((scale * 88) / coverageRadiusM))))
+    : null;
   const [center, setCenter] = useState(() => (hasOrigin ? { lat, lon } : DEFAULT_CENTER));
-  const [zoom, setZoom] = useState(() => (hasOrigin ? 16 : 13));
+  const [zoom, setZoom] = useState(() => fitZoom ?? (hasOrigin ? 16 : 13));
   const [mapSize, setMapSize] = useState({ width: 320, height: 220 });
-
+  const [tileLoadError, setTileLoadError] = useState(false);
+  const tileFailureAnnouncedRef = useRef(false);
   const mapRef = useRef<HTMLDivElement>(null);
   const lastEmittedRef = useRef<{ lat: number; lon: number } | null>(null);
-  const dragRef = useRef<{
-    pointerId: number;
-    startX: number;
-    startY: number;
-    lastX: number;
-    lastY: number;
-    moved: boolean;
-  } | null>(null);
-
+  const dragRef = useRef<MapDrag | null>(null);
   useEffect(() => {
     const el = mapRef.current;
     if (!el) return;
@@ -64,7 +61,6 @@ export function WorldOriginMapPicker({
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-
   const {
     query,
     setQuery,
@@ -87,13 +83,12 @@ export function WorldOriginMapPicker({
       const lon6 = roundGeoCoord(result.lon);
       lastEmittedRef.current = { lat: lat6, lon: lon6 };
       setCenter({ lat: lat6, lon: lon6 });
-      setZoom((prev) => result.zoom ?? Math.max(prev, 17));
+      setZoom((prev) => fitZoom ?? result.zoom ?? Math.max(prev, 17));
       onSelect(lat6, lon6);
     },
   });
-
   useEffect(() => {
-    if (Math.abs(lat) <= 1e-6 && Math.abs(lon) <= 1e-6) return;
+    if (!coverageRadiusM && Math.abs(lat) <= 1e-6 && Math.abs(lon) <= 1e-6) return;
     setCenter({ lat, lon });
     const emitted = lastEmittedRef.current;
     const fromSelf = emitted && Math.abs(emitted.lat - lat) < 1e-6 && Math.abs(emitted.lon - lon) < 1e-6;
@@ -101,11 +96,13 @@ export function WorldOriginMapPicker({
       lastEmittedRef.current = null;
       return;
     }
-    setZoom((prev) => (prev < 15 ? 16 : prev));
+    setZoom((prev) => fitZoom ?? (prev < 15 ? 16 : prev));
     clearSearch();
     setStatus("");
   }, [lat, lon]);
-
+  useEffect(() => {
+    if (fitZoom !== null) setZoom(fitZoom);
+  }, [fitZoom]);
   const effectiveMaxZoom = BASEMAPS[basemapStyle].maxNativeZoom ?? MAX_ZOOM;
   const clampedZoom = Math.min(zoom, effectiveMaxZoom);
   const { tiles, centerWx, centerWy, halfW, halfH } = buildVisibleOsmTiles(
@@ -115,15 +112,15 @@ export function WorldOriginMapPicker({
     mapSize.height,
     basemapStyle,
   );
-
-  const pinLeft = hasOrigin
-    ? lonToWorldX(lat === 0 && lon === 0 ? center.lon : lon, clampedZoom) - centerWx + halfW
-    : halfW;
-  const pinTop = hasOrigin
-    ? latToWorldY(lat === 0 && lon === 0 ? center.lat : lat, clampedZoom) - centerWy + halfH
-    : halfH;
-
-  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+  const tileSetKey = tiles.map((tile) => tile.key).join("|");
+  useEffect(() => {
+    setTileLoadError(false);
+    tileFailureAnnouncedRef.current = false;
+  }, [tileSetKey]);
+  const pinLeft = hasOrigin ? lonToWorldX(lon, clampedZoom) - centerWx + halfW : halfW;
+  const pinTop = hasOrigin ? latToWorldY(lat, clampedZoom) - centerWy + halfH : halfH;
+  const diameter = coverageRadiusM ? (2 * coverageRadiusM * 2 ** clampedZoom) / scale : 0;
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
     dragRef.current = {
       pointerId: event.pointerId,
@@ -139,8 +136,7 @@ export function WorldOriginMapPicker({
       /* ignore */
     }
   };
-
-  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
     const dx = event.clientX - drag.lastX;
@@ -156,8 +152,7 @@ export function WorldOriginMapPicker({
       lon: worldXToLon(lonToWorldX(prev.lon, clampedZoom) - dx, clampedZoom),
     }));
   };
-
-  const handlePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+  const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
     dragRef.current = null;
@@ -179,15 +174,12 @@ export function WorldOriginMapPicker({
     onSelect(nextLat, nextLon);
     setStatus("Origin updated from 2D map.");
   };
-
-  const handleWheel = (event: ReactWheelEvent<HTMLDivElement>) => {
+  const handleWheel = (event: React.WheelEvent<HTMLDivElement>) => {
     event.preventDefault();
     setZoom((prev) => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, prev + (event.deltaY < 0 ? 1 : -1))));
   };
-
   const basemapMeta = BASEMAPS[basemapStyle];
   const credit = { label: basemapMeta.creditLabel, href: basemapMeta.creditHref };
-
   return (
     <div className="flex flex-col gap-2 border-t border-border p-4" data-testid="world-origin-map-picker">
       <div className="relative">
@@ -271,7 +263,6 @@ export function WorldOriginMapPicker({
           </div>
         ) : null}
       </div>
-
       <div
         ref={mapRef}
         role="application"
@@ -291,8 +282,22 @@ export function WorldOriginMapPicker({
             draggable={false}
             className="pointer-events-none absolute size-64 max-w-none select-none"
             style={{ left: `${tile.left}px`, top: `${tile.top}px` }}
+            onError={() => {
+              setTileLoadError(true);
+              if (tileFailureAnnouncedRef.current) return;
+              tileFailureAnnouncedRef.current = true;
+              onAnnounce("Map tiles failed to load. Enter coordinates or pan/zoom to retry.");
+            }}
           />
         ))}
+        {diameter > 0 && (
+          <div
+            data-testid="terrain-coverage-circle"
+            aria-hidden="true"
+            className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary bg-primary/15"
+            style={{ left: pinLeft, top: pinTop, width: diameter, height: diameter }}
+          />
+        )}
         {hasOrigin ? (
           <div
             aria-hidden="true"
@@ -348,10 +353,11 @@ export function WorldOriginMapPicker({
           {credit.label}
         </a>
       </div>
-
       <div className="flex flex-col justify-between gap-2">
-        <p className="m-0 min-w-0 flex-1 text-xs text-muted-foreground">
-          {status || "Drag to pan · Scroll to zoom · Click map or paste a Google Maps URL."}
+        <p className={`m-0 min-w-0 flex-1 text-xs ${tileLoadError ? "text-warning" : "text-muted-foreground"}`}>
+          {tileLoadError
+            ? "Map tiles failed to load. Enter coordinates below or pan/zoom to retry."
+            : status || "Drag to pan · Scroll to zoom · Click map or paste a Google Maps URL."}
         </p>
         {onApply ? (
           <div className="flex shrink-0 items-center gap-2 min-w-0 w-full">

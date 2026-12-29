@@ -508,7 +508,7 @@
     },
     {
       "id": "AC-EXCLUSION-SURFACE",
-      "title": "Road/tunnel mode and persistence scenarios",
+      "title": "2D DTM ground, 3D road/tunnel modes, and persistence scenarios",
       "authority": "APPROVED",
       "source": "specs/exclusion-surface-placement.md#ac-exclusion-surface"
     },
@@ -1643,6 +1643,42 @@
       "title": "Search returns matching file names or a no-match state; supported selected files show content and metadata, while unsupported files show details without a content preview.",
       "authority": "OBSERVED",
       "source": "specs/surface-reconciliation.md#ac-insights-media-file-search-and-inspection"
+    },
+    {
+      "id": "DEC-INSIGHTS-IMAGE-DETECTION-EVIDENCE",
+      "title": "Mission Insights image Evidence rows use the same resolved detection objects as the preview.",
+      "authority": "APPROVED",
+      "source": "specs/surface-reconciliation.md#dec-insights-image-detection-evidence"
+    },
+    {
+      "id": "REQ-INSIGHTS-IMAGE-DETECTION-EVIDENCE",
+      "title": "For a selected image with available detections, Evidence shows one uppercase class and two-decimal confidence row per object using the same resolved detection data as the preview.",
+      "authority": "APPROVED",
+      "source": "specs/surface-reconciliation.md#req-insights-image-detection-evidence"
+    },
+    {
+      "id": "AC-INSIGHTS-IMAGE-DETECTION-EVIDENCE",
+      "title": "Detected images show one uppercase Class/Confidence row per preview detection; zero-detection images and non-target runs receive no fabricated Leeville rows.",
+      "authority": "APPROVED",
+      "source": "specs/surface-reconciliation.md#ac-insights-image-detection-evidence"
+    },
+    {
+      "id": "DEC-INSIGHTS-VIDEO-AREA-COUNT",
+      "title": "Mission Insights omits video Areas counts until detections have explicit Area mappings.",
+      "authority": "APPROVED",
+      "source": "specs/surface-reconciliation.md#dec-insights-video-area-count"
+    },
+    {
+      "id": "REQ-INSIGHTS-VIDEO-AREA-SUMMARY",
+      "title": "Video summaries preserve detection-event counts and omit Areas counts when detections lack explicit Area mappings.",
+      "authority": "APPROVED",
+      "source": "specs/surface-reconciliation.md#req-insights-video-area-summary"
+    },
+    {
+      "id": "AC-INSIGHTS-VIDEO-AREA-SUMMARY",
+      "title": "With no detection-to-Area mappings, video summaries retain the detection-event count and show no Areas count.",
+      "authority": "APPROVED",
+      "source": "specs/surface-reconciliation.md#ac-insights-video-area-summary"
     },
     {
       "id": "REQ-INSIGHTS-DOWNLOAD-JSON-PAYLOAD",
@@ -4512,7 +4548,32 @@
       "to": "REQ-INSIGHTS-MEDIA-FILE-SEARCH-AND-INSPECTION"
     },
     {
+      "from": "F063",
+      "relation": "requires",
+      "to": "REQ-INSIGHTS-IMAGE-DETECTION-EVIDENCE"
+    },
+    {
+      "from": "F063",
+      "relation": "requires",
+      "to": "REQ-INSIGHTS-VIDEO-AREA-SUMMARY"
+    },
+    {
+      "from": "DEC-INSIGHTS-IMAGE-DETECTION-EVIDENCE",
+      "relation": "authorizes",
+      "to": "REQ-INSIGHTS-IMAGE-DETECTION-EVIDENCE"
+    },
+    {
+      "from": "DEC-INSIGHTS-VIDEO-AREA-COUNT",
+      "relation": "authorizes",
+      "to": "REQ-INSIGHTS-VIDEO-AREA-SUMMARY"
+    },
+    {
       "from": "REQ-INSIGHTS-MEDIA-FILE-SEARCH-AND-INSPECTION",
+      "relation": "concerns",
+      "to": "ENT-REPORT-ARTIFACT"
+    },
+    {
+      "from": "REQ-INSIGHTS-IMAGE-DETECTION-EVIDENCE",
       "relation": "concerns",
       "to": "ENT-REPORT-ARTIFACT"
     },
@@ -4520,6 +4581,21 @@
       "from": "AC-INSIGHTS-MEDIA-FILE-SEARCH-AND-INSPECTION",
       "relation": "exercises",
       "to": "REQ-INSIGHTS-MEDIA-FILE-SEARCH-AND-INSPECTION"
+    },
+    {
+      "from": "AC-INSIGHTS-IMAGE-DETECTION-EVIDENCE",
+      "relation": "exercises",
+      "to": "REQ-INSIGHTS-IMAGE-DETECTION-EVIDENCE"
+    },
+    {
+      "from": "REQ-INSIGHTS-VIDEO-AREA-SUMMARY",
+      "relation": "concerns",
+      "to": "ENT-REPORT-ARTIFACT"
+    },
+    {
+      "from": "AC-INSIGHTS-VIDEO-AREA-SUMMARY",
+      "relation": "exercises",
+      "to": "REQ-INSIGHTS-VIDEO-AREA-SUMMARY"
     },
     {
       "from": "F064",

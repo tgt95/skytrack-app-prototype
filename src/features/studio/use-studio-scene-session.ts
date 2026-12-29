@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, type Dispatch, type SetStateAction } from "react";
+import { terrainCoverage } from "@/domain/terrain-coverage";
 import { missionOrigin, type StudioMission } from "@/domain/mission-model";
+import { notifySceneValidation } from "./scene-action-alert";
 import type { MissionSceneHandle, SceneReadiness } from "@/features/scene/mission-scene";
 import type { SimApi } from "@/features/simulation/simulation";
 import type { PreviewDronePose } from "@/features/simulation/mission-preview-model";
@@ -26,6 +28,18 @@ export function useStudioSceneSession({
   sim,
   say,
 }: UseStudioSceneSessionArgs) {
+  const outsideCoverage = terrainCoverage(mission)?.exceeded ?? false;
+  const outsideCoverageAnnouncementRef = useRef<{ missionId: string; outside: boolean } | null>(null);
+  useEffect(() => {
+    const previous = outsideCoverageAnnouncementRef.current;
+    const transitioned = !previous || previous.missionId !== mission.id || previous.outside !== outsideCoverage;
+    outsideCoverageAnnouncementRef.current = { missionId: mission.id, outside: outsideCoverage };
+    if (!outsideCoverage || !transitioned) return;
+    const message = "Part of the mission is outside GEDTM30 coverage. Check the route and area boundaries.";
+    say(message);
+    notifySceneValidation(message, "warning");
+  }, [outsideCoverage, mission.id, say]);
+
   const sceneRef = useRef<MissionSceneHandle>(null);
   const synchronizedOriginRef = useRef(missionOrigin(mission));
   const fittedMissionIdRef = useRef(mission.id);

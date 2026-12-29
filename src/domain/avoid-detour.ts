@@ -37,7 +37,11 @@ export function exclusionClearanceM(avoid: AvoidZone): number {
 export function checkPlacedExclusionReady(mission: StudioMission, avoid: AvoidZone): ExclusionPlacementRecordResult {
   const ready = placedExclusionReady(avoid);
   if (!ready.ok) return ready;
-  if (mission.worldId !== undefined && mission.worldId !== ready.placement.source.worldId) {
+  const sourceWorldId = ready.placement.source.worldId;
+  if (
+    (sourceWorldId === "mission-2d-ground" && mission.worldType !== "2D") ||
+    (sourceWorldId !== "mission-2d-ground" && mission.worldId !== undefined && mission.worldId !== sourceWorldId)
+  ) {
     return {
       ok: false,
       diagnostic: { code: "STALE_WORLD", message: "Placement belongs to a different mission World." },

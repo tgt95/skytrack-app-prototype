@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createMissionGroundSurface } from "@/domain/mission-model";
 import type {
   SurfaceMeshIdentity,
   SurfaceRay,
@@ -9,11 +10,13 @@ import type {
 import { createBrowserExclusionSurfaceClient } from "@/shared/exclusion-surface-client-browser";
 import type { ExclusionSurfaceClient } from "@/shared/exclusion-surface-client";
 import type { ExclusionPlacementRequest, ExclusionPlacementResult } from "@/shared/exclusion-placement-resolver";
+import { resolveWorldExclusionPlacement } from "@/shared/exclusion-placement-resolver";
 import type { MissionWorldModelSource } from "@/features/scene/mission-scene-types";
 import type { ExclusionWorkerStatus } from "./exclusion-placement-state";
 
 export interface ExclusionPlacementResolverHandle {
   readonly is3dWorldMission: boolean;
+  readonly isPlacementMission: boolean;
   readonly isWorldActive: boolean;
   readonly workerStatus: ExclusionWorkerStatus;
   readonly workerError: string | null;
@@ -31,22 +34,32 @@ const NOT_READY_ERROR: ExclusionPlacementResult = {
   requestKey: "",
 };
 
-/** Owns the browser geometry Worker lifecycle per active 3D World identity and blob. */
+/** Owns 3D World Worker lifecycle and the synchronous 2D ground surface adapter. */
 export function useExclusionPlacementResolver({
   mission,
   sceneWorld: w,
 }: {
-  mission: Pick<StudioMission, "worldType" | "world">;
+  mission: Pick<StudioMission, "worldType" | "world" | "origin" | "terrainLayer">;
   sceneWorld: MissionWorldModelSource;
 }): ExclusionPlacementResolverHandle {
   const is3dWorldMission = mission.worldType === "3D" && mission.world !== "Blank space";
-  const isWorldActive = is3dWorldMission && Boolean(w.blob && w.assetId && w.worldId && w.revisionId && w.transformKey);
+  const is2dMission = mission.worldType === "2D";
+  const isPlacementMission = is3dWorldMission || is2dMission;
+  const groundSurface = useMemo(
+    () => (is2dMission ? createMissionGroundSurface(mission) : null),
+    [is2dMission, mission.origin?.lat, mission.origin?.lng, mission.terrainLayer],
+  );
+  const isWorldActive = is2dMission
+    ? Boolean(groundSurface?.ready)
+    : is3dWorldMission && Boolean(w.blob && w.assetId && w.worldId && w.revisionId && w.transformKey);
   const worldIdentity = useMemo<SurfaceMeshIdentity | null>(
     () =>
-      isWorldActive && w.worldId && w.revisionId && w.assetId && w.transformKey
-        ? { worldId: w.worldId, revisionId: w.revisionId, assetId: w.assetId, transformKey: w.transformKey }
-        : null,
-    [isWorldActive, w.assetId, w.revisionId, w.transformKey, w.worldId],
+      is2dMission && groundSurface?.ready
+        ? groundSurface.identity
+        : isWorldActive && w.worldId && w.revisionId && w.assetId && w.transformKey
+          ? { worldId: w.worldId, revisionId: w.revisionId, assetId: w.assetId, transformKey: w.transformKey }
+          : null,
+    [groundSurface, is2dMission, isWorldActive, w.assetId, w.revisionId, w.transformKey, w.worldId],
   );
   const identityKey = identityKeyOf(worldIdentity);
   const clientRef = useRef<ExclusionSurfaceClient | null>(null);
@@ -54,6 +67,14 @@ export function useExclusionPlacementResolver({
   const [workerStatus, setWorkerStatus] = useState<ExclusionWorkerStatus>("inactive");
   const [workerError, setWorkerError] = useState<string | null>(null);
   useEffect(() => {
+    if (is2dMission) {
+      clientRef.current?.dispose();
+      clientRef.current = null;
+      generationRef.current += 1;
+      setWorkerStatus(groundSurface?.ready ? "ready" : "error");
+      setWorkerError(groundSurface?.error ?? null);
+      return;
+    }
     if (!isWorldActive || !w.blob || !worldIdentity) {
       clientRef.current?.dispose();
       clientRef.current = null;
@@ -92,24 +113,29 @@ export function useExclusionPlacementResolver({
       client?.dispose();
       if (clientRef.current === client) clientRef.current = null;
     };
-  }, [isWorldActive, w.blob, w.error, w.loading, identityKey]);
-  const queryRay = useCallback(async (ray: SurfaceRay, options?: SurfaceRayOptions): Promise<SurfaceRayResult> => {
-    const client = clientRef.current;
-    if (!client) return { ok: false, error: "INVALID_MESH" };
-    const generation = generationRef.current;
-    try {
-      const result = await client.queryRay(ray, options);
-      return generation === generationRef.current ? result : { ok: false, error: "INVALID_MESH" };
-    } catch (error) {
-      const code =
-        typeof error === "object" && error !== null && "code" in error && typeof error.code === "string"
-          ? error.code
-          : "WORKER_ERROR";
-      return { ok: false, error: code as Extract<SurfaceRayResult, { ok: false }>["error"] };
-    }
-  }, []);
+  }, [groundSurface, is2dMission, isWorldActive, w.blob, w.error, w.loading, identityKey]);
+  const queryRay = useCallback(
+    async (ray: SurfaceRay, options?: SurfaceRayOptions): Promise<SurfaceRayResult> => {
+      if (is2dMission && groundSurface) return groundSurface.queryRay(ray, options);
+      const client = clientRef.current;
+      if (!client) return { ok: false, error: "INVALID_MESH" };
+      const generation = generationRef.current;
+      try {
+        const result = await client.queryRay(ray, options);
+        return generation === generationRef.current ? result : { ok: false, error: "INVALID_MESH" };
+      } catch (error) {
+        const code =
+          typeof error === "object" && error !== null && "code" in error && typeof error.code === "string"
+            ? error.code
+            : "WORKER_ERROR";
+        return { ok: false, error: code as Extract<SurfaceRayResult, { ok: false }>["error"] };
+      }
+    },
+    [groundSurface, is2dMission],
+  );
   const resolvePlacement = useCallback(
     async (request: ExclusionPlacementRequest): Promise<ExclusionPlacementResult> => {
+      if (is2dMission && worldIdentity) return resolveWorldExclusionPlacement({ identity: worldIdentity }, request);
       const client = clientRef.current;
       if (!client) return { ...NOT_READY_ERROR, requestKey: request.requestKey };
       const generation = generationRef.current;
@@ -137,27 +163,42 @@ export function useExclusionPlacementResolver({
         };
       }
     },
-    [],
+    [is2dMission, worldIdentity],
   );
-  const effStatus: ExclusionWorkerStatus = isWorldActive
-    ? workerStatus
-    : w.loading
-      ? "loading"
-      : w.error
-        ? "error"
-        : "inactive";
-  const effError = !isWorldActive ? (w.error ?? null) : workerError;
+  const effStatus: ExclusionWorkerStatus = is2dMission
+    ? groundSurface?.ready
+      ? "ready"
+      : "error"
+    : isWorldActive
+      ? workerStatus
+      : w.loading
+        ? "loading"
+        : w.error
+          ? "error"
+          : "inactive";
+  const effError = is2dMission ? (groundSurface?.error ?? null) : !isWorldActive ? (w.error ?? null) : workerError;
   return useMemo(
     () => ({
       is3dWorldMission,
+      isPlacementMission,
       isWorldActive,
       workerStatus: effStatus,
       workerError: effError,
       worldIdentity,
-      worldBoundsXY: clientRef.current?.getWorldBounds?.() ?? null,
+      worldBoundsXY: is2dMission ? null : (clientRef.current?.getWorldBounds?.() ?? null),
       queryRay,
       resolvePlacement,
     }),
-    [effError, effStatus, is3dWorldMission, isWorldActive, queryRay, resolvePlacement, worldIdentity],
+    [
+      effError,
+      effStatus,
+      is2dMission,
+      is3dWorldMission,
+      isPlacementMission,
+      isWorldActive,
+      queryRay,
+      resolvePlacement,
+      worldIdentity,
+    ],
   );
 }

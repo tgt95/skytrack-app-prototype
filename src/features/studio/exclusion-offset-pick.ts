@@ -12,7 +12,8 @@ export function createExclusionOffsetPickHandler(
 ): (point: SurfaceVector3) => void {
   return (point) => {
     if (!active) return;
-    if (!identity) return announce("World surface is unavailable; reload the World before adding Exclusion zones.");
+    if (!identity)
+      return announce("Ground surface is unavailable; reload the mission ground before adding Exclusion zones.");
     const hit: SurfaceHit = {
       frame: "MISSION_ENU_METERS",
       identity,

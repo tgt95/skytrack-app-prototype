@@ -210,6 +210,8 @@ export {
   geodeticToSurfaceEnu,
   exclusionTerrainElevation,
 } from "./exclusion-coordinate-frame";
+export { createMissionGroundSurface } from "./mission-ground-surface";
+export type { MissionGroundSurface } from "./mission-ground-surface";
 export type {
   ExclusionPlacementRecord,
   ExclusionPlacementZoneInput,

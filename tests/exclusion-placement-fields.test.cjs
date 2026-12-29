@@ -81,14 +81,17 @@ test("surface checkbox is checked and legacy checkbox is indeterminate", () => {
   const offset = render(Component, { mode: "offset", floorAltitudeM: 7, onFloorAltitudeChange() {} });
   const legacy = render(Component, { mode: null });
   assert.match(surface, /Attach to surface/);
-  assert.match(surface, /Base follows 3D ground, roofs, or trees\./);
+  assert.match(surface, /Base follows the ground surface\./);
   assert.match(surface, /aria-checked="true"/);
   assert.doesNotMatch(surface, /Floor altitude/);
   assert.match(offset, /aria-checked="false"/);
   assert.match(offset, /Floor altitude/);
   assert.match(offset, /Flat base at the floor altitude below or set on the ruler\./);
   assert.match(legacy, /aria-checked="mixed"/);
-  assert.match(legacy, /Legacy zone\. Check to attach to 3D surfaces, or uncheck to set a flat floor altitude\./);
+  assert.match(
+    legacy,
+    /Legacy zone\. Check to attach to the ground surface, or uncheck to set a flat floor altitude\./,
+  );
   for (const markup of [surface, legacy]) {
     assert.doesNotMatch(markup, /Minimum gap|Pending waypoint|axis="[XYZ]"/);
   }

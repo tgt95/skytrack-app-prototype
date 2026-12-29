@@ -209,9 +209,9 @@ const fail = (code: string, message: string): ExclusionPlacementResult => ({
   diagnostic: { code, message },
 });
 
-/** Runs in the dedicated geometry Worker; no public mission record or scene state is read. */
+/** Shared numeric resolver; reads only the surface identity and picked boundary anchors. */
 export async function resolveWorldExclusionPlacement(
-  asset: WorldSurfaceAsset,
+  asset: Pick<WorldSurfaceAsset, "identity">,
   request: ExclusionPlacementRequest,
   _options: { kernel?: ManifoldToplevel } = {},
 ): Promise<ExclusionPlacementResult> {

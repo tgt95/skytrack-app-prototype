@@ -17,6 +17,7 @@ import { capturePoseSummary } from "./mission-insights-report-flight-path";
 import type { MissionInsightsReportTab } from "@/shared/mission-report-url";
 import { formatByteCount } from "@/shared/file-size";
 import leevilleVideoAnnotations from "../../../public/demo-assets/leeville/flight-recording-001.annotations.json";
+import { resolveImageDetections } from "./mission-insights-report-image-detections";
 export type MetadataRow = readonly [label: string, value: ReactNode];
 
 export function MetadataSection({
@@ -63,6 +64,7 @@ export function MediaMetadataPanel({
   failedInvocation: boolean;
   onNavigate: (tab: MissionInsightsReportTab) => void;
 }) {
+  const resolvedDetections = resolveImageDetections(selected, report, detectionObjects);
   const metadata = asRecord(selected.artifact.metadata);
   const file = asRecord(metadata.file);
   const video = selected.kind === "video";
@@ -283,7 +285,7 @@ export function MediaMetadataPanel({
         "Not recorded"
       ),
     ],
-    ...(detectionObjects.length
+    ...(resolvedDetections.length
       ? [
           [
             "Detections",
@@ -292,9 +294,9 @@ export function MediaMetadataPanel({
                 <span>Class</span>
                 <span>Confidence</span>
               </div>
-              {detectionObjects.map((item, index) => (
+              {resolvedDetections.map((item, index) => (
                 <div key={`${item.class}-${index}`} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
-                  <span className="min-w-0 break-words">{textValue(item.class)}</span>
+                  <span className="min-w-0 break-words">{textValue(item.class).toUpperCase()}</span>
                   <span className="tabular-nums">{numberValue(item.confidence)?.toFixed(2) ?? "—"}</span>
                 </div>
               ))}
@@ -302,12 +304,7 @@ export function MediaMetadataPanel({
           ] as const,
         ]
       : selected.kind === "video" && selected.detectionEventsDuringRecording > 0
-        ? [
-            [
-              "Detections",
-              `${selected.detectionEventsDuringRecording} events · ${selected.detectedAreasDuringRecording} areas found during recording`,
-            ] as const,
-          ]
+        ? [["Detections", `${selected.detectionEventsDuringRecording} detection events during recording`] as const]
         : failedInvocation
           ? [["Detections", "No successful detection result for this capture."] as const]
           : []),

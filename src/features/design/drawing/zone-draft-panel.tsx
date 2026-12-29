@@ -126,17 +126,17 @@ export function ZoneDraftPanel({
       if (shape === "cylinder") {
         return pointCount === 0
           ? exclusionPlacement?.mode === "surface"
-            ? `${prefix}Click on the 3D World surface to place center, then move and click check to set radius.`
+            ? `${prefix}Click on the ground surface to place center, then move and click check to set radius.`
             : `${prefix}Click the scene to place center, then move and click check to set radius.`
           : "Move the pointer to set the radius, then click check or Add to save.";
       }
       if (pointCount === 0) {
         return kind === "inclusion"
           ? exclusionPlacement?.mode === "surface"
-            ? "Drone stays inside this box. Click on the 3D World surface to place boundary points (min 3)."
+            ? "Drone stays inside this box. Click on the ground surface to place boundary points (min 3)."
             : "Drone stays inside this box. Click the scene to place at least 3 boundary points."
           : exclusionPlacement?.mode === "surface"
-            ? "Click on the 3D World surface to place boundary points (min 3)."
+            ? "Click on the ground surface to place boundary points (min 3)."
             : "Click the scene to place at least 3 boundary points.";
       }
       if (pointCount === 1) return "1 point placed — add at least 2 more boundary points.";

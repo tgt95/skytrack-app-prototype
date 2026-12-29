@@ -259,12 +259,12 @@ export default function useDesignPanelState({
       return fail(
         "error",
         "UNSUPPORTED_PLACEMENT",
-        "This legacy zone has no 3D surface anchors. Redraw it on the 3D World to enable surface placement.",
+        "This legacy zone has no surface anchors. Redraw it on the ground/World surface to enable surface placement.",
         false,
       );
     }
     if (!exclusionResolver?.isWorldActive || !exclusionResolver.worldIdentity) {
-      return fail("error", "NOT_READY", "Load the matching 3D World to recompute surface placement.");
+      return fail("error", "NOT_READY", "Load the matching ground/World surface to recompute surface placement.");
     }
     if (!sameSurfaceIdentity(zone.placement.source, exclusionResolver.worldIdentity)) {
       return fail(
@@ -290,7 +290,11 @@ export default function useDesignPanelState({
       queryRay: (ray) => exclusionResolver.queryRay(ray),
       resolvePlacement: (request) => exclusionResolver.resolvePlacement(request),
       onFail: () =>
-        fail("error", "INVALID_SEED", "All polygon corners must lie over the 3D World surface to attach to surface."),
+        fail(
+          "error",
+          "INVALID_SEED",
+          "All polygon corners must lie over the ground/World surface to attach to surface.",
+        ),
       onResolved: (merged) => {
         const resolvedState = mergedEditedPlacementState(mode, minimumGapM, merged);
         editPlacementRef.current = resolvedState;
@@ -299,7 +303,7 @@ export default function useDesignPanelState({
       },
     }).catch(() => {
       if (editPlacementSeqRef.current === expectedSeq) {
-        fail("error", "INVALID_SEED", "Could not resolve Exclusion zone placement against the 3D World surface.");
+        fail("error", "INVALID_SEED", "Could not resolve Exclusion zone placement against the ground/World surface.");
       }
     });
   };
@@ -317,9 +321,9 @@ export default function useDesignPanelState({
   );
   useEffect(() => {
     const active =
-      missionProps.worldType === "3D" &&
       editingAvoidId !== null &&
       avoidDraft !== null &&
+      avoidDraft.placement !== undefined &&
       editPlacement?.mode === "offset";
     if (!active || !avoidDraft || !onEditedAvoidRulerChange) {
       onEditedAvoidRulerChange?.(null);
@@ -334,14 +338,7 @@ export default function useDesignPanelState({
       onChange: onEditedAvoidFloorChange,
     };
     onEditedAvoidRulerChange(bridge);
-  }, [
-    missionProps.worldType,
-    editingAvoidId,
-    avoidDraft,
-    editPlacement?.mode,
-    onEditedAvoidRulerChange,
-    onEditedAvoidFloorChange,
-  ]);
+  }, [editingAvoidId, avoidDraft, editPlacement?.mode, onEditedAvoidRulerChange, onEditedAvoidFloorChange]);
   useEffect(() => () => onEditedAvoidRulerChange?.(null), [onEditedAvoidRulerChange]);
   const syncAvoidDraftChange = (nextDraft: AvoidZone) => {
     const heightChanged = (avoidDraftRef.current?.heightM ?? 15) !== (nextDraft.heightM ?? 15);

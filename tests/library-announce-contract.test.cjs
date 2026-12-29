@@ -109,6 +109,70 @@ test("Library route forwards its announce value into exactly one retained region
   assert.equal(jsxElements(routePath, "p").length, 0);
 });
 
+test("World origin tile failures use the library announcement adapter and retain inline feedback", () => {
+  const sourceRoot = path.resolve(__dirname, "../src/features/library");
+  const library = fs.readFileSync(path.join(sourceRoot, "library.tsx"), "utf8");
+  const dialogs = fs.readFileSync(path.join(sourceRoot, "dialogs/library-mission-dialogs.tsx"), "utf8");
+  const wizard = fs.readFileSync(path.join(sourceRoot, "create-wizard.tsx"), "utf8");
+  const worldStep = fs.readFileSync(path.join(sourceRoot, "create-wizard/world-step.tsx"), "utf8");
+  const coverage = fs.readFileSync(path.join(sourceRoot, "create-wizard/world-step-coverage.tsx"), "utf8");
+  const mapPicker = fs.readFileSync(path.join(sourceRoot, "worlds/world-origin-map-picker.tsx"), "utf8");
+
+  assert.match(library, /missionSetup=\{\{[\s\S]*?\bonAnnounce,[\s\S]*?submitWizard,/);
+  assert.match(dialogs, /interface LibraryMissionSetupDialogsProps[\s\S]*?onAnnounce: \(message: string\) => void;/);
+  assert.match(dialogs, /<CreateMissionWizard[\s\S]*?onAnnounce=\{onAnnounce\}/);
+  assert.match(wizard, /<WorldStep[\s\S]*?onAnnounce=\{onAnnounce\}/);
+  assert.match(worldStep, /<WorldStepCoverage[\s\S]*?onAnnounce=\{onAnnounce\}/);
+  assert.match(
+    coverage,
+    /onBlockingChange\(\s*datasetTerrainActive \? false : disabled \|\| !terrainSource \|\| \(terrainSource === ["']gedtm30["'] && !ready\),?\s*\)/,
+  );
+  assert.match(coverage, /<WorldOriginMapPicker[\s\S]*?onAnnounce=\{onAnnounce\}/);
+  assert.match(mapPicker, /onError=\{\(\) => \{[\s\S]*?tileFailureAnnouncedRef\.current = true;[\s\S]*?onAnnounce\(/);
+  assert.match(mapPicker, /tileLoadError\s*\?\s*"Map tiles failed to load\./);
+  assert.equal(jsxStatusElements(path.join(sourceRoot, "worlds/world-origin-map-picker.tsx")).length, 0);
+});
+
+test("GEDTM30 restore and boundary warnings use existing visible toast hosts without adding live regions", () => {
+  const studioDirectory = path.resolve(__dirname, "../src/features/studio");
+  const routingPath = path.join(studioDirectory, "use-studio-routing.ts");
+  const sceneSessionPath = path.join(studioDirectory, "use-studio-scene-session.ts");
+  const missingCoveragePath = path.join(studioDirectory, "missing-coverage-feedback.ts");
+  const viewportPath = path.join(studioDirectory, "studio-scene-viewport.tsx");
+  const sceneAlertPath = path.join(studioDirectory, "scene-action-alert.tsx");
+  const libraryTopbarPath = path.resolve(__dirname, "../src/features/library/library-topbar.tsx");
+  const routing = fs.readFileSync(routingPath, "utf8");
+  const sceneSession = fs.readFileSync(sceneSessionPath, "utf8");
+  const missingCoverage = fs.readFileSync(missingCoveragePath, "utf8");
+  const sceneAlert = fs.readFileSync(sceneAlertPath, "utf8");
+  const libraryTopbar = fs.readFileSync(libraryTopbarPath, "utf8");
+
+  assert.match(routing, /missingCoverageFeedback\.deliverPendingToast\(route\.kind === "mission"\)/);
+  assert.match(routing, /missingCoverageFeedback\.reportMissingCoverage\(record\.mission\.id\)/);
+  assert.match(missingCoverage, /announcedMissionIdsRef\s*=\s*useRef\(new Set<string>\(\)\)/);
+  assert.match(
+    missingCoverage,
+    /pendingToastRef\.current = MISSING_COVERAGE_MESSAGE;[\s\S]*?say\(MISSING_COVERAGE_MESSAGE\)/,
+  );
+  assert.match(
+    missingCoverage,
+    /if \(stillInMission \|\| !pendingToastRef\.current\) return;[\s\S]*?libraryToastManager\.add\(\{\s*title: message, type: "error"\s*\}\)/,
+  );
+  assert.match(missingCoverage, /Terrain unavailable on this device\. Restore the mission’s site data and reopen\./);
+  assert.match(libraryTopbar, /<ToastHost toastManager=\{libraryToastManager\} \/>/);
+
+  assert.match(sceneSession, /outsideCoverageAnnouncementRef\s*=\s*useRef/);
+  assert.match(
+    sceneSession,
+    /if \(!outsideCoverage \|\| !transitioned\) return;[\s\S]*?say\(message\);[\s\S]*?notifySceneValidation\(message, ["']warning["']\)/,
+  );
+  assert.match(sceneSession, /Part of the mission is outside GEDTM30 coverage\. Check the route and area boundaries\./);
+  assert.equal(jsxStatusElements(routingPath).length, 0);
+  assert.equal(jsxStatusElements(sceneSessionPath).length, 0);
+  assert.equal(jsxElements(viewportPath, "SceneActionAlert").length, 1);
+  assert.match(sceneAlert, /<ToastHost[\s\S]*?toastManager=\{sceneValidationToastManager\}/);
+});
+
 test("Library source has one status region and keeps account flow feedback", () => {
   const libraryDirectory = path.resolve(__dirname, "../src/features/library");
   const statusSources = sourceFiles(libraryDirectory).flatMap((sourcePath) =>

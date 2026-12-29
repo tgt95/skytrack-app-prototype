@@ -9,6 +9,7 @@ import type { MissionMoveTarget } from "@/domain/mission-move";
 import { enuToLngLat } from "./mission-scene-helpers";
 import { missionAreaRenderedHeight, missionGroundElevation, missionRenderedHeight } from "./mission-ground-elevation";
 import { sampleZoneWorldHeights } from "./zone-contact-surface";
+import { surfaceEnuToCartesian } from "./exclusion-volume-mesh";
 
 type CesiumNS = typeof import("cesium");
 type EnuHeight = { x: number; y: number; z: number };
@@ -97,6 +98,11 @@ export function syncMoveTargetGroundGuides(
   }
   points = points.filter((point) => [point.x, point.y, point.z].every(Number.isFinite)).slice(0, 25);
   const sampled = worldSampleHeights(viewer, Cesium, mission, points, worldModelActive);
+  const placed2dZone =
+    (target.kind === "avoid" || target.kind === "inclusion") && mission.worldType === "2D"
+      ? mission.avoids.find((item) => item.id === target.id)
+      : undefined;
+  const placed2dResolution = placed2dZone?.placement?.resolved;
   const color = Cesium.Color.WHITE.withAlpha(0.74);
   const occludedMaterial = new Cesium.PolylineDashMaterialProperty({
     color: Cesium.Color.WHITE.withAlpha(0.28),
@@ -112,7 +118,21 @@ export function syncMoveTargetGroundGuides(
     if (surface === null || surface === undefined)
       surface = missionGroundElevation(viewer, Cesium, mission, origin, point);
     if (![geo.lng, geo.lat, top, surface].every(Number.isFinite)) return;
-    const linePositions = Cesium.Cartesian3.fromDegreesArrayHeights([geo.lng, geo.lat, top, geo.lng, geo.lat, surface]);
+    const placedTop = placed2dResolution
+      ? surfaceEnuToCartesian(Cesium, origin, { x: point.x, y: point.y, z: point.z })
+      : null;
+    const placedBottom =
+      placed2dResolution && placed2dZone?.placement
+        ? surfaceEnuToCartesian(Cesium, origin, {
+            x: point.x,
+            y: point.y,
+            z: placed2dZone.placement.anchors[index]?.position.z ?? placed2dResolution.bottomZ,
+          })
+        : null;
+    const linePositions =
+      placedTop && placedBottom
+        ? [placedTop, placedBottom]
+        : Cesium.Cartesian3.fromDegreesArrayHeights([geo.lng, geo.lat, top, geo.lng, geo.lat, surface]);
     const lineId = `${PREFIX}line-${index}`;
     const dotId = `${PREFIX}dot-${index}`;
     const getEntity = (id: string) =>
@@ -136,7 +156,7 @@ export function syncMoveTargetGroundGuides(
       });
     }
     const dot = getEntity(dotId);
-    const position = Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, surface + 0.04);
+    const position = placedBottom ?? Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat, surface + 0.04);
     if (dot?.point) {
       dot.position = position as never;
       dot.show = true;

@@ -1,3 +1,5 @@
+import type { MissionTerrainLayer } from "@/domain/mission-model";
+import { isMissionTerrainLayer } from "./mission-layer-validation";
 import type { MapDataFileRecord } from "@/features/map-data/map-data";
 
 const DATABASE_NAME = "skytrack-mission-studio-world-map-data-v1";
@@ -59,4 +61,21 @@ export async function loadMapDataAsset(id: string): Promise<MapDataAsset | null>
 
 export async function deleteMapDataAsset(id: string): Promise<void> {
   await withAssetStore("readwrite", (store) => store.delete(id));
+}
+
+export async function saveCoverageTerrain(layer: MissionTerrainLayer): Promise<void> {
+  if (!isMissionTerrainLayer(layer) || !layer.sourceFileName.startsWith("gedtm30-")) {
+    throw new Error("Invalid GEDTM30 coverage.");
+  }
+  await withAssetStore("readwrite", (store) => store.put({ id: "coverage:" + layer.sourceFileName, layer }));
+}
+
+export async function loadCoverageTerrain(key: string): Promise<MissionTerrainLayer> {
+  const asset = await withAssetStore<{ layer?: unknown } | undefined>("readonly", (store) =>
+    store.get("coverage:" + key),
+  );
+  if (!isMissionTerrainLayer(asset?.layer) || asset.layer.sourceFileName !== key) {
+    throw new Error("Terrain unavailable on this device.");
+  }
+  return { ...asset.layer, coverageRadiusM: asset.layer.widthM / 2 };
 }
