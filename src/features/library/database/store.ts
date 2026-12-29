@@ -21,7 +21,8 @@ import templatesSeed from "./seeds/templates.json";
 import { getWorkspace } from "@/features/library/workspace/workspace-data.ts";
 import { STORAGE_KEYS, STORAGE_VERSIONS } from "@/shared/storage-keys";
 import type { MissionBasemapStyle } from "@/shared/map-tiles";
-import type { MissionMapSceneLayer, MissionTerrainLayer } from "@/domain/mission-model";
+import type { GeoOrigin, MissionMapSceneLayer, MissionTerrainLayer } from "@/domain/mission-model";
+import { isValidWorld2DOrigin } from "@/domain/world-2d-setup";
 import { isMissionMapSceneLayer, isMissionTerrainLayer } from "./mission-layer-validation";
 
 export interface LibMission {
@@ -46,6 +47,8 @@ export interface LibMission {
   missionData?: string;
   /** Imported elevation grid used to shape the globe in its coverage area. */
   terrainLayer?: MissionTerrainLayer;
+  /** Optional canonical World 2D origin used when restoring legacy snapshots. */
+  origin?: GeoOrigin;
   coverageTerrainId?: string;
   mapSceneLayer?: MissionMapSceneLayer;
 }
@@ -257,6 +260,7 @@ function normalizeProjects(projects: LibProject[]): LibProject[] {
         editedAgo?: string;
       };
       delete cleanMission.editedAgo;
+      if (cleanMission.origin !== undefined && !isValidWorld2DOrigin(cleanMission.origin)) delete cleanMission.origin;
       return {
         ...cleanMission,
         updatedAt: isValidTimestamp(mission.updatedAt) ? mission.updatedAt : null,
@@ -342,8 +346,16 @@ export function saveProjects(projects: LibProject[]): boolean {
 export function saveMissionSnapshot(
   missionId: string,
   missionData: string,
-  metadata: Pick<LibMission, "name" | "world" | "worldType" | "worldId" | "vehicle" | "droneId" | "basemapStyle">,
+  metadata: Pick<LibMission, "name" | "world" | "worldType" | "worldId" | "vehicle" | "droneId" | "basemapStyle"> & {
+    /** When provided, updates persisted 2D world layers (use undefined values to explicitly clear). */
+    world2DLayers?: {
+      coverageTerrainId?: string;
+      terrainLayer?: MissionTerrainLayer;
+      mapSceneLayer?: MissionMapSceneLayer;
+    };
+  },
 ): boolean {
+  const { world2DLayers, ...baseMetadata } = metadata;
   const projects = loadProjects();
   let found = false;
   const next = projects.map((project) => ({
@@ -351,9 +363,26 @@ export function saveMissionSnapshot(
     missions: project.missions.map((mission) => {
       if (mission.id !== missionId) return mission;
       found = true;
+      const snapshot = parseSnapshotMetadata(missionData);
+      const savedOrigin =
+        snapshot?.worldType === "2D" && isValidWorld2DOrigin(snapshot.origin) ? snapshot.origin : null;
       return {
         ...mission,
-        ...metadata,
+        ...baseMetadata,
+        ...(world2DLayers
+          ? {
+              ...(world2DLayers.coverageTerrainId !== undefined
+                ? { coverageTerrainId: world2DLayers.coverageTerrainId }
+                : { coverageTerrainId: undefined }),
+              ...(world2DLayers.terrainLayer
+                ? { terrainLayer: world2DLayers.terrainLayer }
+                : { terrainLayer: undefined }),
+              ...(world2DLayers.mapSceneLayer
+                ? { mapSceneLayer: world2DLayers.mapSceneLayer }
+                : { mapSceneLayer: undefined }),
+            }
+          : {}),
+        ...(savedOrigin ? { origin: savedOrigin } : {}),
         worldHomePending: undefined,
         missionData,
         updatedAt: new Date().toISOString(),

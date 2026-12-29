@@ -38,6 +38,36 @@ test("world picker and mission editor remain controlled leaf views", () => {
   for (const source of [world, edit]) assert.doesNotMatch(source, /from ["']\.\/studio-dialogs["']/);
 });
 
+test("world picker reuses the 2D wizard panel and locks the dialog during map import", () => {
+  const wizardHook = read("src/features/library/create-wizard/use-world-2d-wizard.ts");
+  const world2DPanel = read("src/features/library/create-wizard/world-2d-panel.tsx");
+
+  assert.match(
+    world,
+    /import\s+\{\s*World2DPanel[\s\S]*?from ["']@\/features\/library\/create-wizard\/world-2d-panel["']/,
+  );
+  assert.match(
+    world,
+    /import\s+\{\s*useWorld2DWizard\s*\}[\s\S]*?from ["']@\/features\/library\/create-wizard\/use-world-2d-wizard["']/,
+  );
+  assert.match(world, /world2D\.hydrateDraft\(/);
+  assert.match(wizardHook, /hydrateDraft/);
+  assert.match(world, /<World2DPanel[\s\S]*?active=\{worldPickerOpen && stagedWorldType === "2D"\}/);
+  assert.match(world, /if \(!open && world2D\.draft\.importMode\) return/);
+  assert.equal((world.match(/<TabsTab[\s\S]*?disabled=\{world2D\.draft\.importMode\}/g) ?? []).length, 2);
+  assert.match(world2DPanel, /disabled=\{draft\.datasetPending \|\| importOpen\}/);
+});
+
+test("mission snapshot storage clears omitted 2D layers when layer updates are supplied", () => {
+  const store = read("src/features/library/database/store.ts");
+
+  assert.match(store, /const \{ world2DLayers, \.\.\.baseMetadata \} = metadata/);
+  assert.match(
+    store,
+    /\.\.\.\(world2DLayers[\s\S]*?coverageTerrainId: undefined[\s\S]*?terrainLayer: undefined[\s\S]*?mapSceneLayer: undefined[\s\S]*?\)/,
+  );
+});
+
 test("shortcuts dialog preserves its accessible labels and groups", () => {
   assert.match(shortcuts, /aria-label="Keyboard shortcuts"/);
   assert.match(shortcuts, /data-testid="ms-shortcut-groups"/);

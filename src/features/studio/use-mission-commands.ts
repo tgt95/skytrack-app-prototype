@@ -5,6 +5,9 @@ import {
   selectMissionPrimaryDrone,
   removeMissionSequenceItem,
   type EnuPoint,
+  type GeoOrigin,
+  type MissionMapSceneLayer,
+  type MissionTerrainLayer,
   type SceneSelection,
   type SceneTool,
   type StudioMission,
@@ -55,6 +58,17 @@ interface UseMissionCommandsArgs {
   missionWorldOptions: MissionWorldOption[];
   selectableMissionWorlds: WorkspaceWorldRecord[];
   setWorldPickerOpen: Dispatch<SetStateAction<boolean>>;
+}
+
+export interface ApplyWorldSelectionOptions {
+  worldType: "2D" | "3D";
+  worldId?: string;
+  resetGeometry: boolean;
+  world2D?: {
+    origin: GeoOrigin;
+    terrainLayer?: MissionTerrainLayer;
+    mapSceneLayer?: MissionMapSceneLayer;
+  };
 }
 
 export function useMissionCommands({
@@ -270,15 +284,7 @@ export function useMissionCommands({
   );
 
   const onApplyWorldSelection = useCallback(
-    async ({
-      worldType,
-      worldId,
-      resetGeometry,
-    }: {
-      worldType: "2D" | "3D";
-      worldId?: string;
-      resetGeometry: boolean;
-    }) => {
+    async ({ worldType, worldId, resetGeometry, world2D }: ApplyWorldSelectionOptions) => {
       const selectedRecord =
         worldType === "3D"
           ? (selectableMissionWorlds.find((world) => world.id === worldId) ?? selectableMissionWorlds[0])
@@ -290,6 +296,14 @@ export function useMissionCommands({
         world: nextWorld,
         worldId: selectedRecord?.id,
         worldHome: undefined,
+        ...(worldType === "2D" && world2D
+          ? {
+              origin: world2D.origin,
+              terrainLayer: world2D.terrainLayer,
+              mapSceneLayer: world2D.mapSceneLayer,
+            }
+          : {}),
+        ...(worldType === "3D" ? { terrainLayer: undefined, mapSceneLayer: undefined } : {}),
       };
       const request = ++worldHomeSyncRequestRef.current;
       let nextMission: StudioMission = base;

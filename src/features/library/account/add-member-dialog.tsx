@@ -83,7 +83,7 @@ export function AddMemberDialog({
               </p>
             ) : null}
             <DialogFooter>
-              <Button type="button" variant="secondary" onClick={onClose}>
+              <Button type="button" variant="outline" onClick={onClose}>
                 Cancel
               </Button>
               <Button type="submit" disabled={!email.trim()}>

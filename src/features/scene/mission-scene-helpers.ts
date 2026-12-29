@@ -209,7 +209,31 @@ export function minusMarkerImage(accentCss: string): string {
   const hit = minusMarkerCache.get(accentCss);
   if (hit) return hit;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="#fff" stroke="${accentCss}" stroke-width="4"/><path d="M14 22h16" fill="none" stroke="${accentCss}" stroke-width="5" stroke-linecap="round"/></svg>`;
-  const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  if (typeof document === "undefined") {
+    const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    minusMarkerCache.set(accentCss, url);
+    return url;
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 44;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.beginPath();
+    ctx.arc(22, 22, 19, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = accentCss;
+    ctx.stroke();
+    ctx.lineWidth = 5;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = accentCss;
+    ctx.beginPath();
+    ctx.moveTo(14, 22);
+    ctx.lineTo(30, 22);
+    ctx.stroke();
+  }
+  const url = canvas.toDataURL();
   minusMarkerCache.set(accentCss, url);
   return url;
 }
@@ -249,7 +273,48 @@ export function droneMarkerImage(accentCss: string): string {
   const hit = droneMarkerCache.get(accentCss);
   if (hit) return hit;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#171923" stroke="${accentCss}" stroke-width="3"/><g fill="none" stroke="${accentCss}" stroke-width="3" stroke-linecap="round"><path d="M18 18l12 12M30 18L18 30"/><circle cx="16" cy="16" r="4"/><circle cx="32" cy="16" r="4"/><circle cx="16" cy="32" r="4"/><circle cx="32" cy="32" r="4"/></g><circle cx="24" cy="24" r="3" fill="${accentCss}"/></svg>`;
-  const image = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  if (typeof document === "undefined") {
+    const image = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    droneMarkerCache.set(accentCss, image);
+    return image;
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 48;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.beginPath();
+    ctx.arc(24, 24, 21, 0, Math.PI * 2);
+    ctx.fillStyle = "#171923";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = accentCss;
+    ctx.stroke();
+    ctx.strokeStyle = accentCss;
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(18, 18);
+    ctx.lineTo(30, 30);
+    ctx.moveTo(30, 18);
+    ctx.lineTo(18, 30);
+    ctx.stroke();
+    const markerCorners: readonly (readonly [number, number])[] = [
+      [16, 16],
+      [32, 16],
+      [16, 32],
+      [32, 32],
+    ];
+    for (const [x, y] of markerCorners) {
+      ctx.beginPath();
+      ctx.arc(x, y, 4, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(24, 24, 3, 0, Math.PI * 2);
+    ctx.fillStyle = accentCss;
+    ctx.fill();
+  }
+  const image = canvas.toDataURL();
   droneMarkerCache.set(accentCss, image);
   return image;
 }

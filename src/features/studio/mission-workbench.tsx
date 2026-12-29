@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { StudioMission, WindEnvironmentSettings } from "@/domain/mission-model";
 import type { WindVisualizationMode } from "@/features/simulation/wind-visualization";
 import type { useAddressSearch } from "@/features/search/use-address-search";
@@ -33,6 +33,13 @@ import type { ThemePreference } from "@/shared/theme-preference";
 import { withEditedAvoidRuler, type EditedAvoidRuler } from "@/features/design/exclusion-edit-ruler";
 import type { ActiveTargetMoveBridge } from "@/features/design/target-move-bridge";
 import { ReportViewTabsShell } from "@/features/studio/report-view-tabs-shell";
+import { useMapDataImport } from "@/features/library/use-map-data-import";
+import {
+  loadWorkspaceResources,
+  saveWorkspaceResources,
+  type WorkspaceMapDatasetRecord,
+  type WorkspaceResourceState,
+} from "@/features/library/database/workspace-resources-store";
 
 type DocumentState = Pick<StudioDocumentModel, "dirty" | "past" | "future">;
 
@@ -136,6 +143,23 @@ export function MissionWorkbench({
   const { tool, pending, pendingShape, setPendingShape } = drawing;
   const draftActions = drawing.draftActions;
   const { libraryEntry, missionWorldOptions, availableDrones } = routing;
+  const [mapDatasetsRevision, setMapDatasetsRevision] = useState(0);
+  const workspaceId = libraryEntry?.workspaceId ?? "tuan-workspace";
+  const mapDatasets = useMemo(
+    () => loadWorkspaceResources().mapDatasets.filter((dataset) => dataset.workspaceId === workspaceId),
+    [mapDatasetsRevision, workspaceId],
+  );
+  const persistMapDataset = useCallback((dataset: WorkspaceMapDatasetRecord) => {
+    const current: WorkspaceResourceState = loadWorkspaceResources();
+    const next: WorkspaceResourceState = {
+      ...current,
+      mapDatasets: [...current.mapDatasets.filter((item) => item.id !== dataset.id), dataset],
+    };
+    if (!saveWorkspaceResources(next)) return false;
+    setMapDatasetsRevision((revision) => revision + 1);
+    return true;
+  }, []);
+  const mapDataImport = useMapDataImport({ workspaceId, persistMapDataset });
   const worldGlb = useStudioWorldGlb({
     mission,
     worldOptions: missionWorldOptions,
@@ -366,6 +390,9 @@ export function MissionWorkbench({
         onSelectWorldType={stableSelectWorldType}
         onApplyWorldSelection={onApplyWorldSelection}
         onImportWorld={worldGlb.onImportWorld}
+        mapDatasets={mapDatasets}
+        onImportMapData={mapDataImport.importDataset}
+        onAnnounce={say}
         onSaveEdit={stableSaveEdit}
       />
     </div>

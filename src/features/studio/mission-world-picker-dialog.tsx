@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "skytrack-ui/button";
 import {
   Dialog,
@@ -16,7 +16,12 @@ import { Dropzone } from "skytrack-ui/dropzone";
 import { RadioGroup, RadioRoot } from "skytrack-ui/radio";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "skytrack-ui/tabs";
 import type { StudioMission } from "@/domain/mission-model";
+import { resolveWorld2DTerrainState } from "@/domain/world-2d-setup";
+import type { WorkspaceMapDatasetRecord } from "@/features/library/database/workspace-resources-store";
+import { World2DPanel, type MapDataImportHandler } from "@/features/library/create-wizard/world-2d-panel";
+import { useWorld2DWizard } from "@/features/library/create-wizard/use-world-2d-wizard";
 import { describeSiteChangeImpact } from "@/domain/mission-site-change";
+import type { ApplyWorldSelectionOptions } from "./use-mission-commands";
 import { AppSelect } from "@/ui/components/app-select";
 
 interface MissionWorldPickerDialogProps {
@@ -34,8 +39,21 @@ interface MissionWorldPickerDialogProps {
   onWorldPickerOpenChange: (open: boolean) => void;
   onSelectWorld: (worldId: string) => void;
   onSelectWorldType: (worldType: "2D" | "3D") => void;
-  onApplyWorldSelection?: (options: { worldType: "2D" | "3D"; worldId?: string; resetGeometry: boolean }) => void;
+  onApplyWorldSelection?: (options: ApplyWorldSelectionOptions) => void;
   onImportWorld: (file: File) => Promise<void>;
+  mapDatasets: WorkspaceMapDatasetRecord[];
+  onImportMapData: MapDataImportHandler;
+  onAnnounce: (message: string) => void;
+}
+
+function sameTerrainLayer(a: StudioMission["terrainLayer"], b: StudioMission["terrainLayer"]) {
+  if (a === b) return true;
+  return (
+    !!a &&
+    !!b &&
+    JSON.stringify([a.sourceFileName, a.sourceName, a.widthM, a.gridSize, a.center, a.bbox]) ===
+      JSON.stringify([b.sourceFileName, b.sourceName, b.widthM, b.gridSize, b.center, b.bbox])
+  );
 }
 
 export function MissionWorldPickerDialog({
@@ -50,13 +68,28 @@ export function MissionWorldPickerDialog({
   onSelectWorldType,
   onApplyWorldSelection,
   onImportWorld,
+  mapDatasets,
+  onImportMapData,
+  onAnnounce,
 }: MissionWorldPickerDialogProps) {
   const [isImporting, setIsImporting] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
   const [stagedWorldType, setStagedWorldType] = useState<"2D" | "3D">(mission.worldType ?? "3D");
+  const world2D = useWorld2DWizard({ wizardStep: worldPickerOpen ? 2 : 1, worldType: stagedWorldType, mapDatasets });
+  const wasOpenRef = useRef(false);
   const [stagedWorldId, setStagedWorldId] = useState(mission.worldId ?? "");
   const [resetGeometry, setResetGeometry] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
+  useEffect(() => {
+    if (worldPickerOpen && !wasOpenRef.current) {
+      world2D.hydrateDraft({
+        origin: mission.worldType === "2D" ? (mission.origin ?? null) : null,
+        terrainLayer: mission.worldType === "2D" ? mission.terrainLayer : undefined,
+        mapSceneLayer: mission.worldType === "2D" ? mission.mapSceneLayer : undefined,
+      });
+    }
+    wasOpenRef.current = worldPickerOpen;
+  }, [mission, worldPickerOpen, world2D.hydrateDraft]);
   useEffect(() => {
     if (!worldPickerOpen) {
       setReviewOpen(false);
@@ -71,15 +104,57 @@ export function MissionWorldPickerDialog({
     worldOptions.find((world) => world.id === mission.worldId) ??
     worldOptions.find((world) => world.name === mission.world);
   const stagedWorld = worldOptions.find((world) => world.id === stagedWorldId);
+  const terrainState = world2D.draft.origin
+    ? resolveWorld2DTerrainState(
+        world2D.draft.selectedMapDem,
+        world2D.draft.independentTerrain,
+        world2D.draft.origin,
+        world2D.draft.radiusM,
+      )
+    : null;
+  const terrainLayer =
+    terrainState?.active.source === "map-dem" ||
+    terrainState?.active.source === "upload" ||
+    terrainState?.active.source === "gedtm30"
+      ? terrainState.active.layer
+      : undefined;
+  const mapSceneLayer = world2D.draft.mapSceneLayer ?? undefined;
+  const previousOrigin = mission.origin;
+  const terrainChanged = !sameTerrainLayer(terrainLayer, mission.terrainLayer);
+  const previousSceneLayer = mission.mapSceneLayer;
+  const sceneChanged =
+    Boolean(mapSceneLayer) !== Boolean(previousSceneLayer) ||
+    (mapSceneLayer &&
+      previousSceneLayer &&
+      (mapSceneLayer !== previousSceneLayer || mapSceneLayer.sourceFileName !== previousSceneLayer.sourceFileName));
+  const world2DChanged =
+    stagedWorldType === "2D" &&
+    (mission.worldType !== "2D" ||
+      Boolean(world2D.draft.origin) !== Boolean(previousOrigin) ||
+      Boolean(
+        world2D.draft.origin &&
+        previousOrigin &&
+        (Math.abs(world2D.draft.origin.lat - previousOrigin.lat) >= 1e-6 ||
+          Math.abs(world2D.draft.origin.lng - previousOrigin.lng) >= 1e-6),
+      ) ||
+      terrainChanged ||
+      sceneChanged);
   const selectionChanged =
-    stagedWorldType !== (mission.worldType ?? "3D") ||
-    (stagedWorldType === "3D" && stagedWorldId !== (mission.worldId ?? ""));
+    stagedWorldType === "3D" ? mission.worldType !== "3D" || stagedWorldId !== (mission.worldId ?? "") : world2DChanged;
+  const canApply = world2D.draft.importMode
+    ? false
+    : stagedWorldType === "2D"
+      ? selectionChanged && world2D.eligible
+      : selectionChanged;
   const commitSelection = (nextResetGeometry: boolean) => {
     if (onApplyWorldSelection) {
       onApplyWorldSelection({
         worldType: stagedWorldType,
         worldId: stagedWorldType === "3D" ? stagedWorldId || stagedWorld?.id : undefined,
         resetGeometry: nextResetGeometry,
+        ...(stagedWorldType === "2D"
+          ? { world2D: { origin: world2D.draft.origin!, terrainLayer, mapSceneLayer } }
+          : {}),
       });
     } else {
       if (stagedWorldType !== (mission.worldType ?? "3D")) onSelectWorldType(stagedWorldType);
@@ -110,19 +185,30 @@ export function MissionWorldPickerDialog({
   };
 
   return (
-    <Dialog open={worldPickerOpen} onOpenChange={onWorldPickerOpenChange}>
+    <Dialog
+      open={worldPickerOpen}
+      onOpenChange={(open) => {
+        if (!open && world2D.draft.importMode) return;
+        onWorldPickerOpenChange(open);
+      }}
+    >
       <DialogPortal>
         <DialogBackdrop />
         <DialogPopup
           aria-label={mission.worldType === "2D" ? "Choose mission type" : "Choose mission type and world"}
           finalFocus={restoreDialogFocus}
           data-testid="ms-world-picker"
+          className={`transition-[top,scale,opacity,max-width,height] duration-200 ease-out motion-reduce:transition-none ${
+            stagedWorldType === "2D"
+              ? "flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden sm:max-w-5xl lg:h-[min(92dvh,56rem)]"
+              : ""
+          }`}
         >
-          <DialogHeader>
+          <DialogHeader className="shrink-0">
             <DialogTitle className="heading">Choose world</DialogTitle>
           </DialogHeader>
-          <FieldRoot>
-            <FieldLabel>Mission mode</FieldLabel>
+          <FieldRoot className={stagedWorldType === "2D" ? "flex min-h-0 flex-1 flex-col overflow-hidden" : undefined}>
+            <FieldLabel className={stagedWorldType === "2D" ? "shrink-0" : undefined}>World type</FieldLabel>
             <Tabs
               value={stagedWorldType}
               onValueChange={(value) => {
@@ -132,27 +218,40 @@ export function MissionWorldPickerDialog({
                   else if (!stagedWorldId) setStagedWorldId(worldOptions[0]?.id ?? "");
                 }
               }}
-              className="max-w-none"
+              className={
+                stagedWorldType === "2D" ? "flex min-h-0 flex-1 flex-col overflow-hidden max-w-none" : "max-w-none"
+              }
               data-testid="ms-world-type-tabs"
             >
-              <TabsList variant="filled" className=" w-full" aria-label="Mission type">
-                <TabsTab value="2D" variant="filled" className="ms-world-type-tab flex-[1_1_0] justify-center">
+              <TabsList variant="filled" className=" w-full" aria-label="World type">
+                <TabsTab
+                  value="2D"
+                  disabled={world2D.draft.importMode}
+                  variant="filled"
+                  className="ms-world-type-tab flex-[1_1_0] justify-center"
+                >
                   2D
                 </TabsTab>
-                <TabsTab value="3D" variant="filled" className="ms-world-type-tab flex-[1_1_0] justify-center">
+                <TabsTab
+                  value="3D"
+                  disabled={world2D.draft.importMode}
+                  variant="filled"
+                  className="ms-world-type-tab flex-[1_1_0] justify-center"
+                >
                   3D
                 </TabsTab>
               </TabsList>
               <TabsPanel
                 value="2D"
-                className="ms-world-type-panel w-full [border:0] rounded-none bg-transparent p-0 text-inherit"
+                className="ms-world-type-panel min-h-0 flex-1 overflow-y-auto overscroll-contain lg:flex lg:flex-col lg:overflow-hidden w-full [border:0] rounded-none bg-transparent p-0 text-inherit"
               >
-                <span className="text-sm text-muted-foreground">
-                  2D photogrammetry missions use reconnaissance planning
-                </span>
-                <span className="ms-sr absolute w-px h-px overflow-hidden [clip:rect(0_0_0_0)] whitespace-nowrap">
-                  2D photogrammetry does not require selecting a World.
-                </span>
+                <World2DPanel
+                  active={worldPickerOpen && stagedWorldType === "2D"}
+                  mapDatasets={mapDatasets}
+                  onImportMapData={onImportMapData}
+                  world2D={world2D}
+                  onAnnounce={onAnnounce}
+                />
               </TabsPanel>
               <TabsPanel
                 value="3D"
@@ -196,26 +295,28 @@ export function MissionWorldPickerDialog({
               </TabsPanel>
             </Tabs>
           </FieldRoot>
-          <DialogFooter className="flex-row flex-wrap items-center justify-end">
-            <DialogClose className="w-auto flex-[0_0_auto]" size="default">
-              Cancel
-            </DialogClose>
-            <Button
-              type="button"
-              variant="default"
-              size="default"
-              className="w-auto flex-[0_0_auto]"
-              disabled={!selectionChanged}
-              onClick={() => {
-                if (selectionChanged && (impact.total > 0 || simActive)) {
-                  setReviewOpen(true);
-                  return;
-                }
-                commitSelection(false);
-              }}
-            >
-              {selectionChanged ? "Apply changes" : "Done"}
-            </Button>
+          <DialogFooter className="shrink-0 flex-row flex-wrap items-center justify-end">
+            {!world2D.draft.importMode ? (
+              <>
+                <DialogClose className="w-auto flex-[0_0_auto]">Cancel</DialogClose>
+                <Button
+                  type="button"
+                  variant="default"
+                  size="default"
+                  className="w-auto flex-[0_0_auto]"
+                  disabled={!canApply}
+                  onClick={() => {
+                    if (selectionChanged && (impact.total > 0 || simActive)) {
+                      setReviewOpen(true);
+                      return;
+                    }
+                    commitSelection(false);
+                  }}
+                >
+                  {selectionChanged ? "Apply changes" : "Done"}
+                </Button>
+              </>
+            ) : null}
           </DialogFooter>
           <Dialog open={reviewOpen} onOpenChange={setReviewOpen}>
             <DialogPortal>
@@ -261,9 +362,7 @@ export function MissionWorldPickerDialog({
                   </RadioGroup>
                 </FieldRoot>
                 <DialogFooter className="flex-row flex-wrap items-center justify-end">
-                  <DialogClose className="w-auto flex-[0_0_auto]" size="default">
-                    Cancel
-                  </DialogClose>
+                  <DialogClose className="w-auto flex-[0_0_auto]">Cancel</DialogClose>
                   <Button
                     type="button"
                     variant="default"

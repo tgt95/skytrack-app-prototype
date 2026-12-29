@@ -24,8 +24,9 @@ const mission = { terrainLayer: layer, origin: { lat: 0, lng: 0 }, waypoints: []
 
 test("coverage applies only to picked terrain and includes the radius boundary", () => {
   assert.equal(terrainCoverage({ ...mission, terrainLayer: undefined }), null);
-  assert.equal(terrainCoverage({ ...mission, waypoints: [{ x: 300, y: 400 }] }).exceeded, false);
-  assert.equal(terrainCoverage({ ...mission, waypoints: [{ x: 400, y: 400 }] }).exceeded, true);
+  assert.equal(terrainCoverage({ ...mission, waypoints: [{ x: 500, y: 500 }] }).exceeded, false);
+  assert.equal(terrainCoverage({ ...mission, waypoints: [{ x: 501, y: 0 }] }).exceeded, true);
+  assert.equal(terrainCoverage({ ...mission, waypoints: [{ x: 0, y: -501 }] }).exceeded, true);
 });
 
 test("coverage includes Exclusion polygon corners and cylinder perimeter", () => {
@@ -33,13 +34,13 @@ test("coverage includes Exclusion polygon corners and cylinder perimeter", () =>
     id: "p",
     points: [
       { x: 0, y: 0 },
-      { x: 300, y: 0 },
-      { x: 0, y: 300 },
+      { x: 500, y: 0 },
+      { x: 0, y: 500 },
     ],
   };
   assert.equal(terrainCoverage({ ...mission, avoids: [polygon] }).exceeded, false);
   assert.equal(
-    terrainCoverage({ ...mission, avoids: [{ ...polygon, points: [...polygon.points, { x: 400, y: 400 }] }] }).exceeded,
+    terrainCoverage({ ...mission, avoids: [{ ...polygon, points: [...polygon.points, { x: 501, y: 0 }] }] }).exceeded,
     true,
   );
   const cylinder = { id: "c", shape: "cylinder", points: [], center: { x: 490, y: 0 }, radiusM: 20 };
@@ -59,6 +60,45 @@ test("cached terrain restoration preserves saved origin and local geometry", () 
   assert.deepEqual(restored.origin, saved.origin);
   assert.deepEqual(restored.waypoints, saved.waypoints);
   assert.equal(restored.terrainLayer, layer);
+});
+
+test("validated 2D origin wins during layer attachment while legacy and 3D origins keep existing behavior", () => {
+  const world2d = { ...mission, worldType: "2D", origin: { lat: 12, lng: 34 } };
+  const world2dRestored = restoreMissionWorldLayers(world2d, { terrainLayer: layer, preserveOrigin: false });
+  assert.deepEqual(world2dRestored.origin, world2d.origin);
+
+  const libraryOrigin = { lat: 22, lng: 33 };
+  const restoredFromLibrary = restoreMissionWorldLayers(
+    { ...mission, worldType: "2D", origin: undefined },
+    { terrainLayer: layer, libraryOrigin, preserveOrigin: false },
+  );
+  assert.deepEqual(restoredFromLibrary.origin, libraryOrigin);
+
+  const sceneCenter = { lat: 8, lon: 9 };
+  const restoredFromLegacyScene = restoreMissionWorldLayers(
+    { ...mission, worldType: "2D", origin: undefined },
+    {
+      mapSceneLayer: { center: sceneCenter },
+      libraryOrigin: { lat: 95, lng: 200 },
+      preserveOrigin: false,
+    },
+  );
+  assert.deepEqual(restoredFromLegacyScene.origin, { lat: 8, lng: 9 });
+
+  const snapshotSceneCenter = { lat: -4, lon: 17 };
+  const restoredFromSnapshotScene = restoreMissionWorldLayers(
+    { ...mission, worldType: "2D", origin: undefined, mapSceneLayer: { center: snapshotSceneCenter } },
+    { preserveOrigin: false },
+  );
+  assert.deepEqual(restoredFromSnapshotScene.origin, { lat: -4, lng: 17 });
+
+  const legacy = { ...mission, worldType: "2D", origin: { lat: 95, lng: 200 } };
+  const legacyRestored = restoreMissionWorldLayers(legacy, { terrainLayer: layer, preserveOrigin: false });
+  assert.deepEqual(legacyRestored.origin, { lat: 0, lng: 0 });
+
+  const world3d = { ...mission, worldType: "3D", origin: { lat: 12, lng: 34 } };
+  const world3dRestored = restoreMissionWorldLayers(world3d, { terrainLayer: layer, preserveOrigin: false });
+  assert.deepEqual(world3dRestored.origin, { lat: 0, lng: 0 });
 });
 
 test("coverage cache stores the grid by ID and reports a missing local cache", async (t) => {
@@ -150,6 +190,73 @@ test("Library localStorage persists the coverage ID without embedding the grid",
   assert.equal(Object.hasOwn(serializedMission, "terrainLayer"), false);
   const restored = findMissionRecord(loadProjects(), mission.id);
   assert.equal(restored?.mission.coverageTerrainId, layer.sourceFileName);
+});
+
+test("Library stores validated World 2D origins and drops invalid optional origins without losing missions", (t) => {
+  const previousStorage = Object.getOwnPropertyDescriptor(global, "localStorage");
+  const values = new Map();
+  global.localStorage = {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: (key) => values.delete(key),
+  };
+  t.after(() => {
+    if (previousStorage) Object.defineProperty(global, "localStorage", previousStorage);
+    else delete global.localStorage;
+  });
+
+  const {
+    DB_KEY,
+    loadProjects,
+    saveMissionSnapshot,
+    saveProjects,
+    findMissionRecord,
+  } = require("../src/features/library/database/store.ts");
+  const base = {
+    id: "origin-persist-check",
+    name: "Origin persist check",
+    updatedAt: new Date().toISOString(),
+    starred: false,
+    shared: false,
+    viewOnly: false,
+    world: "Blank space",
+    worldType: "2D",
+    vehicle: "Test drone",
+    droneId: "test-drone",
+  };
+  const validOrigin = { lat: 10, lng: 20, attribution: { label: "Search", href: "https://example.test" } };
+  const invalidOrigin = { lat: 95, lng: 20 };
+  assert.equal(
+    saveProjects([
+      {
+        id: "origin-project",
+        name: "Origin",
+        missions: [
+          { ...base, origin: validOrigin },
+          { ...base, id: "invalid-origin-check", origin: invalidOrigin },
+        ],
+      },
+    ]),
+    true,
+  );
+  const serialized = JSON.parse(values.get(DB_KEY));
+  const persisted = serialized.projects[0].missions;
+  assert.deepEqual(persisted.find((item) => item.id === base.id).origin, validOrigin);
+  assert.equal(
+    Object.hasOwn(
+      persisted.find((item) => item.id === "invalid-origin-check"),
+      "origin",
+    ),
+    false,
+  );
+  assert.ok(findMissionRecord(loadProjects(), "invalid-origin-check"));
+
+  const snapshotOrigin = { lat: -12, lng: 44 };
+  assert.equal(
+    saveMissionSnapshot(base.id, JSON.stringify({ worldType: "2D", origin: snapshotOrigin }), { name: base.name }),
+    true,
+  );
+  assert.deepEqual(findMissionRecord(loadProjects(), base.id)?.mission.origin, snapshotOrigin);
 });
 
 test("Cesium sampling adds the base once and reads the north row first", () => {

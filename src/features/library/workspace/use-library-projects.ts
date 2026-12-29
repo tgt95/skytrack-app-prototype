@@ -195,6 +195,7 @@ export function useLibraryProjects({
           ? { terrainLayer: result.terrainLayer }
           : {}),
       ...(result.mapSceneLayer ? { mapSceneLayer: result.mapSceneLayer } : {}),
+      ...(result.worldType === "2D" && result.origin ? { origin: result.origin } : {}),
       vehicle: result.vehicle,
       droneId: result.droneId,
     };

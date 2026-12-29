@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import type { GeoAttribution } from "@/domain/mission-types";
 import { searchGeocoder, suggestGeocoder, type GeocodeResult } from "@/shared/geocoder";
 import { parseWorldOriginQuery } from "./world-origin-map-math";
 
-export type WorldOriginPickResult = GeocodeResult & { zoom?: number };
+export type WorldOriginPickResult = GeocodeResult & { zoom?: number; attribution?: GeoAttribution };
 
 const SHORT_LINK_NOTICE =
   "Short Google Maps links can't be resolved offline. Paste the full google.com/maps URL or lat, lon coordinates.";
@@ -143,13 +144,13 @@ export function useWorldOriginSearch({
     setStatus("Searching address…");
     setSuggestionsOpen(false);
     try {
-      const { results } = await searchGeocoder(trimmed, { signal: controller.signal });
+      const { results, attribution } = await searchGeocoder(trimmed, { signal: controller.signal });
       if (controller.signal.aborted) return;
       if (!results[0]) {
         setStatus("No matching address found.");
         return;
       }
-      applyResult(results[0]);
+      applyResult({ ...results[0], attribution });
     } catch (error) {
       if (controller.signal.aborted) return;
       setStatus(error instanceof Error ? error.message : "Address search unavailable.");

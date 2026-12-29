@@ -1,7 +1,7 @@
-import { Button } from "skytrack-ui/button";
-import { Attachment, AttachmentContent, AttachmentDescription, AttachmentTitle } from "skytrack-ui/attachment";
+import { CaretRightIcon } from "@phosphor-icons/react";
+import { Button, buttonVariants } from "skytrack-ui/button";
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "skytrack-ui/collapsible";
 import { FieldDescription, FieldError, FieldLabel, FieldRoot } from "skytrack-ui/field";
-import { RadioGroup, RadioRoot } from "skytrack-ui/radio";
 import { AppSelect } from "@/ui/components/app-select";
 import type { WorkspaceMapDatasetRecord } from "@/features/library/database/workspace-resources-store";
 import type { MapDataFileRecord } from "@/features/map-data/map-data";
@@ -48,6 +48,24 @@ function buildingHeightSummary(layer: MissionMapSceneLayer) {
   return `Height data available for ${withHeightData} of ${buildingCount} buildings; others use default heights.`;
 }
 
+function formatDatasetSummary(
+  dataset: WorkspaceMapDatasetRecord | null,
+  layer: MissionMapSceneLayer | null,
+  fallbackId: string,
+) {
+  const parts: string[] = [dataset?.name ?? fallbackId];
+  const layerFeatureCount = layer ? layer.buildings.length + (layer.trees ?? []).length + layer.landmarks.length : 0;
+  const featureCount =
+    (dataset?.mapDataFeatureCount ?? 0) > 0 ? (dataset?.mapDataFeatureCount ?? 0) : layerFeatureCount;
+  if (featureCount > 0) {
+    parts.push(`${featureCount} ${featureCount === 1 ? "feature" : "features"}`);
+  }
+  if (dataset?.mapDataHasTerrain) {
+    parts.push("Elevation included");
+  }
+  return parts.join(" · ");
+}
+
 export function MapDatasetSelection({
   mapDatasets,
   mapDatasetId,
@@ -60,84 +78,102 @@ export function MapDatasetSelection({
   mapDatasetError,
   mapSceneLayer,
 }: MapDatasetSelectionProps) {
+  const selectedDataset = mapDatasets.find((dataset) => dataset.id === mapDatasetId) ?? null;
+  const datasetItems = [
+    { value: "none", label: "No dataset" },
+    ...mapDatasets.map((dataset) => ({ value: dataset.id, label: dataset.name })),
+  ];
+  const summaryText = mapDatasetId ? formatDatasetSummary(selectedDataset, mapSceneLayer, mapDatasetId) : "";
+  const heightSummary = mapSceneLayer ? buildingHeightSummary(mapSceneLayer) : "";
+
   return (
-    <FieldRoot>
-      <div className="min-w-0 w-full flex items-center justify-between gap-3">
-        <FieldLabel id="ms-wizard-mapdata-label">Map data (Optional)</FieldLabel>
-        <Button type="button" size="sm" variant="link" onClick={onOpenImport} data-testid="ms-wizard-import-map-data">
-          Import map data
-        </Button>
-      </div>
-      <RadioGroup
-        value={mapDatasetId || "none"}
-        onValueChange={(value: unknown) => onSelectMapDataset(String(value) === "none" ? "" : String(value))}
-        aria-labelledby="ms-wizard-mapdata-label"
-        className="w-full"
-      >
-        <label className="block w-full cursor-pointer">
-          <Attachment
-            data-selected={!mapDatasetId}
-            className="w-full gap-2.5 px-3 py-2.5 transition-colors hover:border-primary/60 data-[selected=true]:border-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
+    <div className="flex w-full min-w-0 flex-col gap-3">
+      <FieldRoot name="mission-map-dataset" invalid={Boolean(mapDatasetError)} className="gap-1.5">
+        <FieldLabel id="ms-wizard-mapdata-label">Dataset</FieldLabel>
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-2">
+          <AppSelect
+            items={datasetItems}
+            value={mapDatasetId || "none"}
+            onValueChange={(next) => onSelectMapDataset(next === "none" ? "" : next)}
+            ariaLabel="Dataset"
+            placeholder="No dataset"
+            size="sm"
+            disabled={loadingMapDataset}
+            className="min-w-0 flex-1"
+            triggerTestId="ms-wizard-dataset-select"
+          />
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            onClick={onOpenImport}
+            data-testid="ms-wizard-import-map-data"
           >
-            <AttachmentContent className="gap-1">
-              <AttachmentTitle>No map dataset</AttachmentTitle>
-              <AttachmentDescription>Start with a basemap</AttachmentDescription>
-            </AttachmentContent>
-            <RadioRoot value="none" aria-label="No map dataset" />
-          </Attachment>
-        </label>
-        {mapDatasets.map((dataset) => (
-          <label key={dataset.id} className="block w-full cursor-pointer">
-            <Attachment
-              data-selected={dataset.id === mapDatasetId}
-              className="w-full gap-2.5 px-3 py-2.5 transition-colors hover:border-primary/60 data-[selected=true]:border-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
-            >
-              <AttachmentContent className="gap-1">
-                <AttachmentTitle>{dataset.name}</AttachmentTitle>
-                <AttachmentDescription>
-                  {(dataset.mapDataFeatureCount ?? 0) > 0
-                    ? `${dataset.mapDataFeatureCount} map features`
-                    : "Map features"}
-                  {dataset.mapDataHasTerrain ? " · elevation data included" : ""}
-                </AttachmentDescription>
-              </AttachmentContent>
-              <RadioRoot value={dataset.id} aria-label={`${dataset.name} map dataset`} />
-            </Attachment>
-          </label>
-        ))}
-      </RadioGroup>
-      <FieldDescription>
-        Map features provide building, tree, and landmark context and center the mission on their coverage.
-        OpenStreetMap is selected as the basemap by default. Choose Satellite in the map controls for aerial imagery.
-      </FieldDescription>
-      {loadingMapDataset ? <FieldDescription role="status">Loading map data…</FieldDescription> : null}
+            Import map data
+          </Button>
+        </div>
+        {loadingMapDataset ? <FieldDescription role="status">Loading map data…</FieldDescription> : null}
+        {mapDatasetError ? (
+          <FieldError match={true} role="alert">
+            {mapDatasetError}
+          </FieldError>
+        ) : null}
+        {mapDatasets.length === 0 ? (
+          <FieldDescription>Import a map dataset to add local buildings, trees, or elevation.</FieldDescription>
+        ) : null}
+        {mapDatasetId ? (
+          <Collapsible className="w-full min-w-0 pt-1">
+            <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2">
+              <p className="m-0 min-w-0 flex-1 truncate text-sm text-foreground" title={summaryText}>
+                {summaryText}
+              </p>
+              <div className="flex shrink-0 items-center gap-1">
+                <CollapsibleTrigger
+                  type="button"
+                  className={`group ${buttonVariants({ variant: "ghost", size: "sm" })}`}
+                >
+                  <CaretRightIcon
+                    aria-hidden="true"
+                    className="size-3.5 shrink-0 transition-transform group-data-panel-open:rotate-90"
+                  />
+                  <span>View details</span>
+                </CollapsibleTrigger>
+                <Button type="button" variant="ghost" size="sm" onClick={() => onSelectMapDataset("")}>
+                  Remove
+                </Button>
+              </div>
+            </div>
+            <CollapsiblePanel className="gap-1 pt-2">
+              {mapSceneLayer ? (
+                <FieldDescription role="status">
+                  {mapSceneLayer.buildings.length} building footprints · {(mapSceneLayer.trees ?? []).length} trees ·{" "}
+                  {mapSceneLayer.landmarks.length} landmark models
+                  {heightSummary ? ` · ${heightSummary}` : ""}
+                  {selectedDataset?.mapDataHasTerrain ? " · Elevation included" : ""}
+                </FieldDescription>
+              ) : selectedDataset?.mapDataHasTerrain ? (
+                <FieldDescription>Elevation included</FieldDescription>
+              ) : (
+                <FieldDescription>No scene details available yet.</FieldDescription>
+              )}
+            </CollapsiblePanel>
+          </Collapsible>
+        ) : null}
+      </FieldRoot>
       {mapSceneFiles.length > 1 ? (
-        <FieldRoot name="mission-map-scene">
-          <FieldLabel id="ms-wizard-map-scene-label">Map area</FieldLabel>
+        <FieldRoot name="mission-map-scene" className="gap-1.5">
+          <FieldLabel id="ms-wizard-map-scene-label">Scene</FieldLabel>
           <AppSelect
             items={mapSceneFiles.map((item) => ({ value: item.id, label: mapSceneLabel(item) }))}
             value={selectedMapSceneId}
             onValueChange={onSelectMapScene}
-            ariaLabel="Map area"
+            ariaLabel="Scene"
             placeholder="Choose a scene"
+            size="sm"
+            triggerClassName="w-full"
           />
         </FieldRoot>
       ) : null}
-      {mapDatasetError ? (
-        <FieldError match={true} role="alert">
-          {mapDatasetError}
-        </FieldError>
-      ) : null}
-      {mapSceneLayer ? (
-        <FieldDescription role="status">
-          {mapSceneLayer.buildings.length} building footprints · {(mapSceneLayer.trees ?? []).length} trees ·{" "}
-          {mapSceneLayer.landmarks.length} landmark models
-          {buildingHeightSummary(mapSceneLayer) ? ` · ${buildingHeightSummary(mapSceneLayer)}` : ""}
-        </FieldDescription>
-      ) : null}
-      {mapDatasets.length === 0 ? (
-        <FieldDescription>Import a map dataset to add local building, tree and elevation layers.</FieldDescription>
-      ) : null}
-    </FieldRoot>
+    </div>
   );
 }

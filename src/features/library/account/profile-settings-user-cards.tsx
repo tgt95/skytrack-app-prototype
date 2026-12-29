@@ -228,7 +228,7 @@ export function ProfileUserInformationCard({
               <DialogFooter>
                 <Button
                   type="button"
-                  variant="secondary"
+                  variant="outline"
                   onClick={() => setEditOpen(false)}
                   data-testid="ms-profile-edit-cancel"
                 >

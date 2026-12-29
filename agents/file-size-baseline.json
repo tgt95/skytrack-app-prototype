@@ -93,11 +93,6 @@
       "why": "Core mission, map-scene, and terrain data contracts remain grouped at the domain boundary; hold this exact ceiling until a focused type-module split preserves public exports."
     },
     {
-      "path": "src/features/library/dialogs/map-data-import-drawer.tsx",
-      "maxLines": 536,
-      "why": "Map-data file selection, inspection, pairing, and import feedback form one user flow; retain the exact current ceiling until a focused step extraction preserves dataset association."
-    },
-    {
       "path": "src/features/map-data/map-data.ts",
       "maxLines": 617,
       "why": "Map and elevation parsing share coordinate transforms, validation, and scene-layer normalization; hold this ceiling until a focused parser split preserves GeoJSON/GeoPackage/GeoTIFF contracts."

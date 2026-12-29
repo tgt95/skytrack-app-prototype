@@ -41,6 +41,7 @@ export function useSceneBasemap({
 
     let cancelled = false;
     let removeTileListener: (() => void) | undefined;
+    let removeProviderErrorListener: (() => void) | undefined;
     let settleTimer: number | undefined;
     let cachedTilesTimer: number | undefined;
     const safetyTimer = window.setTimeout(() => onLoadingChange?.(false), 12000);
@@ -61,11 +62,15 @@ export function useSceneBasemap({
               credit: new Cesium.Credit(OPENSTREETMAP_TILE_ATTRIBUTION, true),
               maximumLevel: 19,
             })
-          : await Cesium.ArcGisMapServerImageryProvider.fromUrl(imageryUrl, {
-              enablePickFeatures: false,
-            });
+          : BASEMAPS[basemap].maxNativeZoom !== undefined
+            ? new Cesium.UrlTemplateImageryProvider({
+                url: BASEMAPS[basemap].url,
+                credit: new Cesium.Credit(BASEMAPS[basemap].attribution, true),
+                maximumLevel: BASEMAPS[basemap].maxNativeZoom,
+              })
+            : await Cesium.ArcGisMapServerImageryProvider.fromUrl(imageryUrl, { enablePickFeatures: false });
         if (cancelled || viewer.isDestroyed()) return;
-        if (useOsmTiles) {
+        if (worldType === "2D" && basemap !== "dark") {
           /* The transparent 2D globe leaks the page background through tiles
              that are still loading during an orbit. Match the active OSM land
              color so those temporary gaps read as continuous map surface. */
@@ -73,6 +78,9 @@ export function useSceneBasemap({
           globe.baseColor = fallbackColor;
           viewer.scene.backgroundColor = fallbackColor;
         }
+        removeProviderErrorListener = provider.errorEvent.addEventListener(() => {
+          onLoadingChange?.(false);
+        });
         viewer.imageryLayers.removeAll();
         removeTileListener = globe.tileLoadProgressEvent.addEventListener((pendingTiles: number) => {
           if (pendingTiles > 0) {
@@ -99,6 +107,7 @@ export function useSceneBasemap({
       if (cachedTilesTimer !== undefined) window.clearTimeout(cachedTilesTimer);
       if (settleTimer !== undefined) window.clearTimeout(settleTimer);
       removeTileListener?.();
+      removeProviderErrorListener?.();
       onLoadingChange?.(false);
       if (!viewer.isDestroyed()) {
         globe.baseColor = originalGlobeBaseColor;

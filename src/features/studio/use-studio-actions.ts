@@ -23,6 +23,23 @@ import type { Stage } from "./studio-map-overlays";
 import type { SimApi } from "@/features/simulation/simulation";
 import type { MissionBasemapStyle } from "@/shared/map-tiles";
 
+function deriveWorld2DLayersForSave(mission: StudioMission) {
+  if (mission.worldType !== "2D") return {};
+  if (
+    mission.terrainLayer?.sourceName === "GEDTM30 v20250611" &&
+    /^gedtm30-.+\.tif$/iu.test(mission.terrainLayer.sourceFileName)
+  ) {
+    return {
+      coverageTerrainId: mission.terrainLayer.sourceFileName,
+      ...(mission.mapSceneLayer ? { mapSceneLayer: mission.mapSceneLayer } : {}),
+    };
+  }
+  return {
+    ...(mission.terrainLayer ? { terrainLayer: mission.terrainLayer } : {}),
+    ...(mission.mapSceneLayer ? { mapSceneLayer: mission.mapSceneLayer } : {}),
+  };
+}
+
 interface UseStudioActionsArgs {
   mission: StudioMission;
   basemapStyle: MissionBasemapStyle;
@@ -134,7 +151,10 @@ export function useStudioActions({
       return;
     }
     const savedMission = { ...mission, id: libraryEntry.missionId };
-    const stored = saveMissionSnapshot(libraryEntry.missionId, snapshotOf(savedMission), {
+    const world2DLayers = deriveWorld2DLayersForSave(savedMission);
+    const snapshotMission =
+      "coverageTerrainId" in world2DLayers ? { ...savedMission, terrainLayer: undefined } : savedMission;
+    const stored = saveMissionSnapshot(libraryEntry.missionId, snapshotOf(snapshotMission), {
       name: savedMission.name,
       world: savedMission.world,
       worldType: savedMission.worldType,
@@ -142,6 +162,7 @@ export function useStudioActions({
       vehicle: savedMission.vehicle,
       droneId: savedMission.droneId,
       basemapStyle,
+      world2DLayers,
     });
     if (!stored) {
       say("Mission could not be saved. Check browser storage and try again.");

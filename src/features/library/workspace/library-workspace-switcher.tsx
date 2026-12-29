@@ -421,7 +421,7 @@ export function LibraryWorkspaceSwitcher({
                 </p>
               ) : null}
               <DialogFooter className="flex-row justify-end gap-2">
-                <Button type="button" variant="secondary" onClick={() => setCreateDialogOpen(false)}>
+                <Button type="button" variant="outline" onClick={() => setCreateDialogOpen(false)}>
                   Cancel
                 </Button>
                 <Button type="submit" disabled={!workspaceName.trim()} data-testid="ms-lib-create-workspace-submit">
@@ -470,7 +470,7 @@ export function LibraryWorkspaceSwitcher({
                 </p>
               ) : null}
               <DialogFooter className="flex-row justify-end gap-2">
-                <Button type="button" variant="secondary" onClick={() => setEditingWorkspace(null)}>
+                <Button type="button" variant="outline" onClick={() => setEditingWorkspace(null)}>
                   Cancel
                 </Button>
                 <Button

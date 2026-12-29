@@ -4,7 +4,7 @@ import { MissionCardSummary } from "./mission-card-summary";
 import MissionThumbnail from "./mission-thumbnail.tsx";
 import MissionMapThumbnail from "./mission-map-thumbnail.tsx";
 import type { LibMission } from "@/features/library/database/store";
-import { missionFromSnapshot, missionOrigin } from "@/domain/mission-model";
+import { isValidGeoOrigin, missionFromSnapshot, missionOrigin } from "@/domain/mission-model";
 import type { MapTileOrigin } from "@/shared/map-tiles";
 import { AvatarLabel } from "@/ui/components/avatar-label";
 import { SkyTooltip } from "@/ui/components/sky-tooltip";
@@ -26,7 +26,8 @@ interface MissionThumbnailRecord {
 function missionThumbnailOrigin(mission: MissionThumbnailRecord): MapTileOrigin {
   if (mission.missionData) {
     try {
-      return missionOrigin(missionFromSnapshot(mission.missionData));
+      const snapshot = missionFromSnapshot(mission.missionData);
+      if (isValidGeoOrigin(snapshot.origin)) return { lat: snapshot.origin.lat, lng: snapshot.origin.lng };
     } catch {
       // Legacy and shared mission cards can lack a saved design snapshot.
     }

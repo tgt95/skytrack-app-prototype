@@ -197,7 +197,7 @@ test("AI model references and map dataset selection are Workspace-scoped and rej
   const selected = resolveMapDataDatasetSelection(
     [
       { id: "map", name: "map.json", type: "scene", content: '{"features":true,"id":"map-layer"}' },
-      { id: "terrain", name: "terrain.json", type: "scene", content: '{"terrain":true}' },
+      { id: "terrain", name: "terrain.json", type: "boundary", content: '{"terrain":true}' },
     ],
     parseScene,
     parseTerrain,
@@ -205,6 +205,8 @@ test("AI model references and map dataset selection are Workspace-scoped and rej
   );
   assert.equal(selected.layer.id, "map-layer");
   assert.equal(selected.terrain.sourceFileName, "terrain.json");
+  assert.equal(selected.datasetTerrain.sourceFileName, "terrain.json");
+  assert.equal(selected.sceneTerrain, null);
   assert.throws(
     () => resolveMapDataDatasetSelection([], parseScene, parseTerrain, null),
     /no supported map feature layer/,

@@ -2,6 +2,9 @@ import { memo, useEffect, useState } from "react";
 import { WORLDS, type StudioMission } from "@/domain/mission-model";
 import type { WorkspaceWorldRecord } from "@/features/library/database/workspace-resources-store";
 import type { WorkspaceDroneProfile } from "@/features/library/database/drone-store";
+import type { WorkspaceMapDatasetRecord } from "@/features/library/database/workspace-resources-store";
+import type { MapDataImportHandler } from "@/features/library/create-wizard/world-2d-panel";
+import type { ApplyWorldSelectionOptions } from "./use-mission-commands";
 import { EditMissionDialog } from "./edit-mission-dialog";
 import { MissionWorldPickerDialog } from "./mission-world-picker-dialog";
 import { ShortcutsDialog } from "./shortcuts-dialog";
@@ -33,8 +36,11 @@ interface StudioDialogsProps {
   onShortcutsOpenChange: (open: boolean) => void;
   onSelectWorld: (worldId: string) => void;
   onSelectWorldType: (worldType: "2D" | "3D") => void;
-  onApplyWorldSelection?: (options: { worldType: "2D" | "3D"; worldId?: string; resetGeometry: boolean }) => void;
+  onApplyWorldSelection?: (options: ApplyWorldSelectionOptions) => void;
   onImportWorld: (file: File) => Promise<void>;
+  mapDatasets: WorkspaceMapDatasetRecord[];
+  onImportMapData: MapDataImportHandler;
+  onAnnounce: (message: string) => void;
   onSaveEdit: (draft: EditMissionDraft) => void;
 }
 
@@ -54,6 +60,9 @@ function StudioDialogs({
   onSelectWorldType,
   onApplyWorldSelection,
   onImportWorld,
+  mapDatasets,
+  onImportMapData,
+  onAnnounce,
   onSaveEdit,
 }: StudioDialogsProps) {
   const [editName, setEditName] = useState(mission.name);
@@ -147,6 +156,9 @@ function StudioDialogs({
         onSelectWorldType={onSelectWorldType}
         onApplyWorldSelection={onApplyWorldSelection}
         onImportWorld={onImportWorld}
+        mapDatasets={mapDatasets}
+        onImportMapData={onImportMapData}
+        onAnnounce={onAnnounce}
       />
       <EditMissionDialog
         restoreDialogFocus={restoreDialogFocus}

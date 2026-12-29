@@ -18,7 +18,7 @@ function cesiumPlugin(): Plugin {
   let resolvedBase = "/";
   let outDir = "dist";
 
-  function createCesiumMiddleware(): import("vite").Connect.NextHandleFunction {
+  function createCesiumMiddleware(preferBuildDir: boolean): import("vite").Connect.NextHandleFunction {
     return (req, res, next) => {
       const url = req.url ? req.url.split("?")[0] : "";
       const baseNorm = resolvedBase.endsWith("/") ? resolvedBase : resolvedBase + "/";
@@ -32,9 +32,17 @@ function cesiumPlugin(): Plugin {
         relativePath = url.slice(altPrefix.length);
       }
 
-      const cesiumRoot = existsSync(resolve(process.cwd(), outDir, "cesium"))
-        ? resolve(process.cwd(), outDir, "cesium")
-        : resolve(process.cwd(), "node_modules/cesium/Build/Cesium");
+      const outCesiumRoot = resolve(process.cwd(), outDir, "cesium");
+      const buildCesiumRoot = resolve(process.cwd(), "node_modules/cesium/Build/Cesium");
+      const outCesiumIsComplete =
+        existsSync(resolve(outCesiumRoot, "Workers")) && existsSync(resolve(outCesiumRoot, "Assets"));
+      const cesiumRoot = preferBuildDir
+        ? existsSync(buildCesiumRoot)
+          ? buildCesiumRoot
+          : outCesiumRoot
+        : outCesiumIsComplete
+          ? outCesiumRoot
+          : buildCesiumRoot;
       const fixtureRoot = resolve(process.cwd(), outDir, "fixtures/3dtiles");
 
       function safeResolveInRoot(
@@ -84,6 +92,9 @@ function cesiumPlugin(): Plugin {
           res.end(readFileSync(filePath));
           return;
         }
+        res.statusCode = 404;
+        res.end("Not Found");
+        return;
       }
 
       // Fixture serving
@@ -122,10 +133,10 @@ function cesiumPlugin(): Plugin {
       outDir = config.build.outDir || "dist";
     },
     configureServer(server) {
-      server.middlewares.use(createCesiumMiddleware());
+      server.middlewares.use(createCesiumMiddleware(true));
     },
     configurePreviewServer(server) {
-      server.middlewares.use(createCesiumMiddleware());
+      server.middlewares.use(createCesiumMiddleware(false));
     },
     closeBundle() {
       if (!singlesEntry) {

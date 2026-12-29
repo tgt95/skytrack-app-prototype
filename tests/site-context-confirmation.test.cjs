@@ -42,7 +42,7 @@ test("world picker stages mode and world edits until apply and offers keep or cl
   assert.match(source, /RadioRoot/);
   assert.match(source, /reviewOpen/);
   assert.match(source, /<Button/);
-  assert.match(source, /Mission mode/);
+  assert.match(source, /World type/);
   assert.match(source, /Cancel/);
   assert.match(source, /Apply changes/);
 });

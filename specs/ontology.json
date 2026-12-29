@@ -490,7 +490,7 @@
     },
     {
       "id": "AC-FLEET-HOME-DEPARTURE",
-      "title": "Show each drone\u2019s color-coded Home departure to its first block",
+      "title": "Show each drone’s color-coded Home departure to its first block",
       "authority": "APPROVED",
       "source": "specs/mission-studio-multi-drone.md#ac-fleet-home-departure"
     },
@@ -1430,13 +1430,13 @@
     },
     {
       "id": "REQ-WORLD-REFERENCE-RESOLUTION-AND-DELETE-GUARD",
-      "title": "World deletion references are searched only among missions in the World\u2019s Workspace. A direct Mission worldId takes precedence, then snapshot worldId; the display label is used only when neither stable ID is present. Referenced missions are listed and disable hard-delete confirmation.",
+      "title": "World deletion references are searched only among missions in the World’s Workspace. A direct Mission worldId takes precedence, then snapshot worldId; the display label is used only when neither stable ID is present. Referenced missions are listed and disable hard-delete confirmation.",
       "authority": "OBSERVED",
       "source": "specs/surface-reconciliation.md#req-world-reference-resolution-and-delete-guard"
     },
     {
       "id": "AC-WORLD-REFERENCE-RESOLUTION-AND-DELETE-GUARD",
-      "title": "The dialog lists each matching mission from the World\u2019s Workspace only, resolves stable IDs before labels, and blocks hard deletion while any match remains.",
+      "title": "The dialog lists each matching mission from the World’s Workspace only, resolves stable IDs before labels, and blocks hard deletion while any match remains.",
       "authority": "OBSERVED",
       "source": "specs/surface-reconciliation.md#ac-world-reference-resolution-and-delete-guard"
     },
@@ -1478,7 +1478,7 @@
     },
     {
       "id": "REQ-WORKSPACE-MEMBER-STORAGE-FAILURE-IS-ATOMIC",
-      "title": "Member add, role update, and removal require an Admin and persist the complete next member list in the selected Workspace registry key. Protected Owner/current-user entries cannot be removed or reassigned; storage write failure throws an error and leaves the caller\u2019s current member list unchanged.",
+      "title": "Member add, role update, and removal require an Admin and persist the complete next member list in the selected Workspace registry key. Protected Owner/current-user entries cannot be removed or reassigned; storage write failure throws an error and leaves the caller’s current member list unchanged.",
       "authority": "OBSERVED",
       "source": "specs/surface-reconciliation.md#req-workspace-member-storage-failure-is-atomic"
     },
@@ -1604,7 +1604,7 @@
     },
     {
       "id": "AC-INSIGHTS-REPLAY-MISSING-STATE-FEEDBACK",
-      "title": "The replay shows \u201cReplay data is unavailable.\u201d instead of rendering incomplete telemetry.",
+      "title": "The replay shows “Replay data is unavailable.” instead of rendering incomplete telemetry.",
       "authority": "OBSERVED",
       "source": "specs/surface-reconciliation.md#ac-insights-replay-missing-state-feedback"
     },
@@ -2654,6 +2654,78 @@
       "authority": "OBSERVED",
       "source": "specs/drone-deletion.md#test-identity",
       "test": "tests/drone-workspace-identity.test.cjs"
+    },
+    {
+      "id": "DEC-WORLD-2D-IMPLEMENTATION",
+      "title": "Owner authorizes implementation of the approved World 2D UX plan within its stated scope.",
+      "authority": "APPROVED",
+      "source": "specs/world-2d-setup.md#dec-world-2d-implementation"
+    },
+    {
+      "id": "REQ-WORLD-2D-LOCATION",
+      "title": "World 2D uses one explicit WGS84 origin across location controls, terrain, mission creation and reopen, with stable origin precedence.",
+      "authority": "APPROVED",
+      "source": "specs/world-2d-setup.md#req-world-2d-location"
+    },
+    {
+      "id": "REQ-WORLD-2D-TERRAIN",
+      "title": "World 2D allows exactly one eligible active terrain state, resolves a selected map DEM by scene and dataset precedence, and blocks stale or uncovered terrain.",
+      "authority": "APPROVED",
+      "source": "specs/world-2d-setup.md#req-world-2d-terrain"
+    },
+    {
+      "id": "REQ-WORLD-2D-IMPORT",
+      "title": "World 2D imports named map data in the existing wizard dialog with existing limits, required feature content, snapshot restore, and idempotent save/reload recovery.",
+      "authority": "APPROVED",
+      "source": "specs/world-2d-setup.md#req-world-2d-import"
+    },
+    {
+      "id": "AC-WORLD-2D-LOCATION",
+      "title": "Explicit location selections synchronize map and fields; invalid drafts block; Flat mission origin persists and reopens.",
+      "authority": "APPROVED",
+      "source": "specs/world-2d-setup.md#ac-world-2d-location"
+    },
+    {
+      "id": "AC-WORLD-2D-GEDTM30",
+      "title": "GEDTM30 prepares only the current center and radius; changes invalidate old readiness; saved origin and matching coverage reopen.",
+      "authority": "APPROVED",
+      "source": "specs/world-2d-setup.md#ac-world-2d-gedtm30"
+    },
+    {
+      "id": "AC-WORLD-2D-STALE-REQUEST",
+      "title": "Failed and out-of-order terrain requests remain recoverable without enabling Next or overwriting current intent.",
+      "authority": "APPROVED",
+      "source": "specs/world-2d-setup.md#ac-world-2d-stale-request"
+    },
+    {
+      "id": "AC-WORLD-2D-UPLOAD",
+      "title": "Uploaded terrain eligibility, bounds and provenance match the selected file; invalid data blocks; removing it clears the active layer.",
+      "authority": "APPROVED",
+      "source": "specs/world-2d-setup.md#ac-world-2d-upload"
+    },
+    {
+      "id": "AC-WORLD-2D-MAP-DEM",
+      "title": "Selected scene DEM wins over shared DEM; other scenes never supply a fallback; map DEM mode hides independent terrain controls.",
+      "authority": "APPROVED",
+      "source": "specs/world-2d-setup.md#ac-world-2d-map-dem"
+    },
+    {
+      "id": "AC-WORLD-2D-IMPORT",
+      "title": "Wizard import keeps one dialog and map, enforces current limits and feature requirement, restores on cancel, retries by saved ID and leaves Library Drawer import available.",
+      "authority": "APPROVED",
+      "source": "specs/world-2d-setup.md#ac-world-2d-import"
+    },
+    {
+      "id": "AC-WORLD-2D-RESTORE",
+      "title": "Saved origin survives layer changes and reopen; 2D terrain/origin does not leak into 3D; legacy mission fallback remains usable.",
+      "authority": "APPROVED",
+      "source": "specs/world-2d-setup.md#ac-world-2d-restore"
+    },
+    {
+      "id": "AC-WORLD-2D-ACCESSIBILITY",
+      "title": "Keyboard, focus, errors, responsive order, footer access and light/dark themes meet the specified interaction behavior.",
+      "authority": "APPROVED",
+      "source": "specs/world-2d-setup.md#ac-world-2d-accessibility"
     }
   ],
   "links": [
@@ -5706,6 +5778,111 @@
       "from": "TEST-IDENTITY",
       "relation": "verifies",
       "to": "AC-DRONE-IDENTITY-SCOPE"
+    },
+    {
+      "from": "DEC-WORLD-2D-IMPLEMENTATION",
+      "relation": "authorizes",
+      "to": "REQ-WORLD-2D-LOCATION"
+    },
+    {
+      "from": "DEC-WORLD-2D-IMPLEMENTATION",
+      "relation": "authorizes",
+      "to": "REQ-WORLD-2D-TERRAIN"
+    },
+    {
+      "from": "DEC-WORLD-2D-IMPLEMENTATION",
+      "relation": "authorizes",
+      "to": "REQ-WORLD-2D-IMPORT"
+    },
+    {
+      "from": "F166",
+      "relation": "requires",
+      "to": "REQ-WORLD-2D-LOCATION"
+    },
+    {
+      "from": "F166",
+      "relation": "requires",
+      "to": "REQ-WORLD-2D-TERRAIN"
+    },
+    {
+      "from": "F166",
+      "relation": "requires",
+      "to": "REQ-WORLD-2D-IMPORT"
+    },
+    {
+      "from": "REQ-WORLD-2D-LOCATION",
+      "relation": "concerns",
+      "to": "ENT-MISSION"
+    },
+    {
+      "from": "REQ-WORLD-2D-TERRAIN",
+      "relation": "concerns",
+      "to": "ENT-MISSION"
+    },
+    {
+      "from": "REQ-WORLD-2D-TERRAIN",
+      "relation": "concerns",
+      "to": "ENT-MAP-DATA"
+    },
+    {
+      "from": "REQ-WORLD-2D-IMPORT",
+      "relation": "concerns",
+      "to": "ENT-MAP-DATA"
+    },
+    {
+      "from": "AC-WORLD-2D-LOCATION",
+      "relation": "exercises",
+      "to": "REQ-WORLD-2D-LOCATION"
+    },
+    {
+      "from": "AC-WORLD-2D-GEDTM30",
+      "relation": "exercises",
+      "to": "REQ-WORLD-2D-TERRAIN"
+    },
+    {
+      "from": "AC-WORLD-2D-STALE-REQUEST",
+      "relation": "exercises",
+      "to": "REQ-WORLD-2D-TERRAIN"
+    },
+    {
+      "from": "AC-WORLD-2D-UPLOAD",
+      "relation": "exercises",
+      "to": "REQ-WORLD-2D-TERRAIN"
+    },
+    {
+      "from": "AC-WORLD-2D-MAP-DEM",
+      "relation": "exercises",
+      "to": "REQ-WORLD-2D-TERRAIN"
+    },
+    {
+      "from": "AC-WORLD-2D-IMPORT",
+      "relation": "exercises",
+      "to": "REQ-WORLD-2D-IMPORT"
+    },
+    {
+      "from": "AC-WORLD-2D-RESTORE",
+      "relation": "exercises",
+      "to": "REQ-WORLD-2D-LOCATION"
+    },
+    {
+      "from": "AC-WORLD-2D-RESTORE",
+      "relation": "exercises",
+      "to": "REQ-WORLD-2D-TERRAIN"
+    },
+    {
+      "from": "AC-WORLD-2D-ACCESSIBILITY",
+      "relation": "exercises",
+      "to": "REQ-WORLD-2D-LOCATION"
+    },
+    {
+      "from": "AC-WORLD-2D-ACCESSIBILITY",
+      "relation": "exercises",
+      "to": "REQ-WORLD-2D-TERRAIN"
+    },
+    {
+      "from": "AC-WORLD-2D-ACCESSIBILITY",
+      "relation": "exercises",
+      "to": "REQ-WORLD-2D-IMPORT"
     }
   ]
 }

@@ -228,17 +228,14 @@ export function useStudioRouting({
       const mapSceneLayer = normalizeMissionMapSceneLayer(record.mission.mapSceneLayer);
       const preserveSavedOrigin = Boolean(coverageId && record.mission.missionData && !snapshotWarning);
       restored = restoreMissionWorldLayers(
+        record.mission.missionData && !snapshotWarning ? restored : { ...restored, origin: undefined },
         {
-          ...restored,
-          id: record.mission.id,
-          name: record.mission.name,
-          ...(record.mission.world ? { world: record.mission.world } : {}),
-          ...(record.mission.worldType ? { worldType: record.mission.worldType } : {}),
-          ...(record.mission.worldId ? { worldId: record.mission.worldId } : {}),
-          ...(record.mission.vehicle ? { vehicle: record.mission.vehicle } : {}),
-          ...(record.mission.droneId ? { droneId: record.mission.droneId } : {}),
+          terrainLayer,
+          mapSceneLayer: mapSceneLayer ?? undefined,
+          preserveOrigin: preserveSavedOrigin,
+          libraryOrigin: record.mission.origin,
+          identity: record.mission,
         },
-        { terrainLayer, mapSceneLayer: mapSceneLayer ?? undefined, preserveOrigin: preserveSavedOrigin },
       );
 
       restored = {

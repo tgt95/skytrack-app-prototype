@@ -115,19 +115,20 @@ test("World origin tile failures use the library announcement adapter and retain
   const dialogs = fs.readFileSync(path.join(sourceRoot, "dialogs/library-mission-dialogs.tsx"), "utf8");
   const wizard = fs.readFileSync(path.join(sourceRoot, "create-wizard.tsx"), "utf8");
   const worldStep = fs.readFileSync(path.join(sourceRoot, "create-wizard/world-step.tsx"), "utf8");
-  const coverage = fs.readFileSync(path.join(sourceRoot, "create-wizard/world-step-coverage.tsx"), "utf8");
+  const world2DPanel = fs.readFileSync(path.join(sourceRoot, "create-wizard/world-2d-panel.tsx"), "utf8");
+  const terrain = fs.readFileSync(path.join(sourceRoot, "create-wizard/world-step-terrain.tsx"), "utf8");
   const mapPicker = fs.readFileSync(path.join(sourceRoot, "worlds/world-origin-map-picker.tsx"), "utf8");
 
   assert.match(library, /missionSetup=\{\{[\s\S]*?\bonAnnounce,[\s\S]*?submitWizard,/);
   assert.match(dialogs, /interface LibraryMissionSetupDialogsProps[\s\S]*?onAnnounce: \(message: string\) => void;/);
   assert.match(dialogs, /<CreateMissionWizard[\s\S]*?onAnnounce=\{onAnnounce\}/);
   assert.match(wizard, /<WorldStep[\s\S]*?onAnnounce=\{onAnnounce\}/);
-  assert.match(worldStep, /<WorldStepCoverage[\s\S]*?onAnnounce=\{onAnnounce\}/);
-  assert.match(
-    coverage,
-    /onBlockingChange\(\s*datasetTerrainActive \? false : disabled \|\| !terrainSource \|\| \(terrainSource === ["']gedtm30["'] && !ready\),?\s*\)/,
-  );
-  assert.match(coverage, /<WorldOriginMapPicker[\s\S]*?onAnnounce=\{onAnnounce\}/);
+  assert.match(worldStep, /<World2DPanel[\s\S]*?onAnnounce=\{onAnnounce\}/);
+  assert.match(world2DPanel, /<WorldOriginMapPicker[\s\S]*?onAnnounce=\{onAnnounce\}/);
+  assert.match(world2DPanel, /<WorldStepTerrain[\s\S]*?onAnnounce=\{onAnnounce\}/);
+  assert.match(terrain, /pendingCallbackRef\.current\(pending\)/);
+  assert.match(terrain, /const activeInContext = active && !disabled/);
+  assert.match(terrain, /selectedMapDem \? \([\s\S]*?<FieldError match=\{true\} role="alert">/);
   assert.match(mapPicker, /onError=\{\(\) => \{[\s\S]*?tileFailureAnnouncedRef\.current = true;[\s\S]*?onAnnounce\(/);
   assert.match(mapPicker, /tileLoadError\s*\?\s*"Map tiles failed to load\./);
   assert.equal(jsxStatusElements(path.join(sourceRoot, "worlds/world-origin-map-picker.tsx")).length, 0);
@@ -209,11 +210,8 @@ test("Library source has one status region and keeps account flow feedback", () 
     },
     {
       sourcePath: path.join(libraryDirectory, "create-wizard/world-step-elevation.tsx"),
-      count: 2,
-      patterns: [
-        /selectedDatasetTerrain \? \([\s\S]*?<FieldDescription role=["']status["']>/,
-        /terrainLayer \? \([\s\S]*?role=["']status["'][\s\S]*?aria-label="Elevation data preview"/,
-      ],
+      count: 1,
+      patterns: [/\{ready \? \([\s\S]*?<span role=["']status["'][^>]*>/],
     },
   ];
   for (const { sourcePath, count, patterns } of worldStepStatusContracts) {

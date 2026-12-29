@@ -144,22 +144,44 @@ export function syncWorldTerrain(
   if (mission.terrainLayer) {
     const coverage = terrainCoverage(mission);
     if (coverage) {
-      const positions = Array.from({ length: 129 }, (_, index) => {
-        const angle = (index * Math.PI) / 64;
-        const geo = enuToLngLat(
-          coverage.center.x + coverage.radius * Math.cos(angle),
-          coverage.center.y + coverage.radius * Math.sin(angle),
-          origin,
-        );
-        return Cesium.Cartesian3.fromDegrees(geo.lng, geo.lat);
+      const [west, south, east, north] = mission.terrainLayer.bbox;
+      const validBbox = [west, south, east, north].every(Number.isFinite) && west < east && south < north;
+      const corners = validBbox
+        ? ([[west, south], [east, south], [east, north], [west, north], [west, south]] as const)
+        : (
+            [
+              [-coverage.radius, -coverage.radius],
+              [coverage.radius, -coverage.radius],
+              [coverage.radius, coverage.radius],
+              [-coverage.radius, coverage.radius],
+              [-coverage.radius, -coverage.radius],
+            ] as const
+          ).map(([x, y]) => {
+            const geo = enuToLngLat(coverage.center.x + x, coverage.center.y + y, origin);
+            return [geo.lng, geo.lat] as const;
+          });
+      const borderHeight = (Number.isFinite(mission.terrainLayer.baseElevationM) ? mission.terrainLayer.baseElevationM : 0) + 1;
+      const positions = corners.flatMap(([startLng, startLat], edgeIndex) => {
+        const [endLng, endLat] = corners[edgeIndex + 1] ?? [startLng, startLat];
+        if (edgeIndex >= corners.length - 1) return [];
+        return Array.from({ length: 16 }, (_, segment) => {
+          const t = segment / 16;
+          return Cesium.Cartesian3.fromDegrees(
+            startLng + (endLng - startLng) * t,
+            startLat + (endLat - startLat) * t,
+            borderHeight,
+          );
+        });
       });
+      const [closeLng, closeLat] = corners[0];
+      positions.push(Cesium.Cartesian3.fromDegrees(closeLng, closeLat, borderHeight));
       viewer.entities.add({
         id: "ms-terrain-coverage",
         polyline: {
           positions,
-          clampToGround: true,
           width: 2,
-          material: cssColor(coverage.exceeded ? "--destructive" : "--primary", 0.86),
+          material: cssColor(coverage.exceeded ? "--destructive" : "--primary", 0.45),
+          arcType: Cesium.ArcType.NONE,
         },
       });
     }

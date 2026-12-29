@@ -8,6 +8,7 @@ import {
   selectableWorldsForWorkspace,
   worldsForWorkspace,
   type WorkspaceResourceState,
+  type WorkspaceMapDatasetRecord,
   type WorkspaceWorldRecord,
 } from "@/features/library/database/workspace-resources-store";
 import { resolveWorldDetails } from "@/features/library/database/world-management-store";
@@ -22,6 +23,10 @@ export function useStudioWorldOptions({
   route: MissionStudioRoute;
 }) {
   const [worldsRevision, setWorldsRevision] = useState(0);
+  const mapDatasets = useMemo<WorkspaceMapDatasetRecord[]>(
+    () => loadWorkspaceResources().mapDatasets.filter((dataset) => dataset.workspaceId === workspaceId),
+    [workspaceId, route, worldsRevision],
+  );
   const selectableMissionWorlds = useMemo<WorkspaceWorldRecord[]>(
     () => selectableWorldsForWorkspace(workspaceId).map(resolveWorldDetails),
     [workspaceId, route, worldsRevision],
@@ -68,10 +73,22 @@ export function useStudioWorldOptions({
     setWorldsRevision((revision) => revision + 1);
     return true;
   }, []);
+  const persistMapDataset = useCallback((dataset: WorkspaceMapDatasetRecord) => {
+    const current: WorkspaceResourceState = loadWorkspaceResources();
+    const next: WorkspaceResourceState = {
+      ...current,
+      mapDatasets: [...current.mapDatasets.filter((item) => item.id !== dataset.id), dataset],
+    };
+    if (!saveWorkspaceResources(next)) return false;
+    setWorldsRevision((revision) => revision + 1);
+    return true;
+  }, []);
 
   return {
     selectableMissionWorlds,
     missionWorldOptions,
+    mapDatasets,
     persistImportedWorld,
+    persistMapDataset,
   };
 }

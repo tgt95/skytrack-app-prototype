@@ -333,7 +333,7 @@ export default function MembersSettingsPage({
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogClose variant="secondary" onClick={() => setMemberToRemove(null)}>
+              <AlertDialogClose variant="outline" onClick={() => setMemberToRemove(null)}>
                 Cancel
               </AlertDialogClose>
               <Button type="button" variant="destructive" onClick={confirmRemoveMember}>
