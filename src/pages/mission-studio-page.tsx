@@ -156,13 +156,10 @@ export default function MissionStudio({ onLogout }: { onLogout: () => void }) {
   useDevScenarioRouteScope(missionStudioRouteKey(route));
 
   const basemapDirty = useStudioBasemapState({
-    active: section !== "library",
+    missionId: libraryEntry?.missionId,
     hasSavedMission: libraryEntry !== null,
-    hasMapSceneLayer: Boolean(mission.mapSceneLayer),
-    themePreference: accountSettings.themePreference,
     savedBasemapStyle: libraryEntry?.basemapStyle,
     basemapStyle: uiState.basemapStyle,
-    setBasemapStyle: uiState.setBasemapStyle,
   });
 
   useMissionViewUrlSync({

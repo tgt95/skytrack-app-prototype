@@ -32,6 +32,7 @@ import { getSharedProject, getWorkspace } from "@/features/library/workspace/wor
 import { missionStudioRoutePath, parseMissionStudioRoute, type MissionStudioRoute } from "@/features/library/router";
 import { parseMissionViewSearch } from "./mission-view-url";
 import type { AppTab } from "./studio-left-rail";
+import { resolveInitialMissionBasemapStyle } from "./use-studio-basemap-state";
 import type { MissionBasemapStyle } from "@/shared/map-tiles";
 import { createLibraryNavigate, libraryRouteState } from "./library-route-navigation";
 import { resolveMissionBlockCameraProfile } from "@/shared/drone-camera";
@@ -261,11 +262,7 @@ export function useStudioRouting({
       );
 
       setLibraryEntry(entry);
-      if (record.mission.basemapStyle) {
-        setBasemapStyle(record.mission.basemapStyle);
-      } else if (mapSceneLayer) {
-        setBasemapStyle("basic");
-      }
+      setBasemapStyle(resolveInitialMissionBasemapStyle(record.mission.basemapStyle, Boolean(mapSceneLayer)));
       setWorkspaceDroneProfiles(loadDroneProfiles().filter((profile) => profile.workspaceId === entry.workspaceId));
       dispatchDocument({ type: "load", restored });
       setSelection(null);
