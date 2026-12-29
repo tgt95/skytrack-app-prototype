@@ -16,7 +16,6 @@ export function useStudioPanelState(initialPanelView: InitialPanelView) {
   const [jsonDraft, setJsonDraft] = useState("");
   const [jsonError, setJsonError] = useState<string | null>(null);
   const [aiModelsOpen, setAIModelsOpen] = useState(false);
-  const [selectedAIModelIds, setSelectedAIModelIds] = useState<string[]>([]);
   const [simTab, setSimTab] = useState("details");
   const [settings, setSettings] = useState<SimSettings>(() => ({
     ...DEFAULT_SIM_SETTINGS,
@@ -42,8 +41,6 @@ export function useStudioPanelState(initialPanelView: InitialPanelView) {
     setJsonError,
     aiModelsOpen,
     setAIModelsOpen,
-    selectedAIModelIds,
-    setSelectedAIModelIds,
     simTab,
     setSimTab,
     settings,

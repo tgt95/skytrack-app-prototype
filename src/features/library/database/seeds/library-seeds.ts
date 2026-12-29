@@ -144,11 +144,13 @@ export function ensureLeevilleMission(projects: LibProject[], isProject: Project
           const current = JSON.parse(mission.missionData) as {
             areas?: Array<Record<string, unknown>>;
             aiWorkflows?: Array<Record<string, unknown>>;
+            selectedAIModelIds?: unknown;
             avoids?: Array<Record<string, unknown>>;
           };
           const seeded = JSON.parse(seedMission.missionData ?? "{}") as {
             areas?: Array<Record<string, unknown>>;
             aiWorkflows?: Array<Record<string, unknown>>;
+            selectedAIModelIds?: string[];
             avoids?: Array<Record<string, unknown>>;
           };
           if (
@@ -179,10 +181,29 @@ export function ensureLeevilleMission(projects: LibProject[], isProject: Project
             if (!seededWorkflow) return workflow;
             return {
               ...workflow,
-              modelId: seededWorkflow.modelId,
-              objectClass: seededWorkflow.objectClass,
+              ...(!Object.prototype.hasOwnProperty.call(workflow, "modelId")
+                ? { modelId: seededWorkflow.modelId }
+                : {}),
+              ...(!Object.prototype.hasOwnProperty.call(workflow, "objectClass")
+                ? { objectClass: seededWorkflow.objectClass }
+                : {}),
             };
           });
+          const currentWorkflowModelIds = [
+            ...new Set(
+              aiWorkflows.flatMap((workflow) =>
+                typeof workflow.modelId === "string" && workflow.modelId.length > 0 ? [workflow.modelId] : [],
+              ),
+            ),
+          ];
+          const selectedAIModelIds = Array.isArray(current.selectedAIModelIds)
+            ? current.selectedAIModelIds.filter(
+                (modelId): modelId is string =>
+                  typeof modelId === "string" && modelId.length > 0 && modelId.length <= 128,
+              )
+            : currentWorkflowModelIds.length > 0
+              ? currentWorkflowModelIds
+              : (seeded.selectedAIModelIds ?? []);
           const avoids = current.avoids && current.avoids.length > 0 ? current.avoids : (seeded.avoids ?? []);
           return {
             ...mission,
@@ -190,6 +211,7 @@ export function ensureLeevilleMission(projects: LibProject[], isProject: Project
               ...current,
               areas,
               aiWorkflows,
+              selectedAIModelIds,
               avoids,
             }),
           };

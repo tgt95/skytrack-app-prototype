@@ -16,6 +16,7 @@ import { MediaPathActions } from "./mission-insights-report-media-path-actions";
 import { capturePoseSummary } from "./mission-insights-report-flight-path";
 import type { MissionInsightsReportTab } from "@/shared/mission-report-url";
 import { formatByteCount } from "@/shared/file-size";
+import leevilleVideoAnnotations from "../../../public/demo-assets/leeville/flight-recording-001.annotations.json";
 export type MetadataRow = readonly [label: string, value: ReactNode];
 
 export function MetadataSection({
@@ -117,6 +118,23 @@ export function MediaMetadataPanel({
   const analysisActions = [...producingActions.values()].filter((action) =>
     textValue(action.type).startsWith("perception."),
   );
+  const leevilleSidecarCapture =
+    textValue(asRecord(report.run).run_id) === "sim_leeville_pike_flight_2" &&
+    textValue(report.report_id) === "rpt_m-local-mwgqzezc-101_simulated" &&
+    selected.id.startsWith("art_leeville_capture_") &&
+    selected.detectionCount > 0;
+  const leevilleFrame = Math.max(
+    0,
+    Math.min(
+      1857,
+      Math.round(
+        ((selected.captureTime ?? 0) - (numberValue(leevilleVideoAnnotations.recording_start_time_s) ?? 0)) * 30,
+      ),
+    ),
+  );
+  const leevilleModel = asRecords(report.ai_models).find(
+    (model) => textValue(model.model_id) === "sample-model-tuan-workspace-roof-inspection-v1",
+  );
   const informationRows: MetadataRow[] = [
     [
       "Location",
@@ -203,7 +221,9 @@ export function MediaMetadataPanel({
   const provenanceRows: MetadataRow[] = [
     [
       "Source",
-      captureActions.length ? (
+      leevilleSidecarCapture ? (
+        `Flight recording · frame ${leevilleFrame}`
+      ) : captureActions.length ? (
         <span className="flex min-w-0 items-center gap-2">
           <CameraIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <button
@@ -221,7 +241,9 @@ export function MediaMetadataPanel({
     ],
     [
       "Analysis",
-      analysisActions.length ? (
+      leevilleSidecarCapture ? (
+        "Detect objects · AI Flow 1"
+      ) : analysisActions.length ? (
         <span className="flex min-w-0 items-center gap-2">
           <ScanIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <button
@@ -239,7 +261,9 @@ export function MediaMetadataPanel({
     ],
     [
       "Model",
-      producingModels.length ? (
+      leevilleSidecarCapture && leevilleModel ? (
+        `${textValue(leevilleModel.name)} ${textValue(leevilleModel.version, "")}`.trim()
+      ) : producingModels.length ? (
         <span className="flex min-w-0 items-center gap-2">
           <PackageIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <button

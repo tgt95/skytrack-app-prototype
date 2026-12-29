@@ -1,209 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import leevilleVideoAnnotations from "../../../public/demo-assets/leeville/flight-recording-001.annotations.json";
 import { LaptopIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { Alert, AlertDescription } from "skytrack-ui/alert";
 import { FieldRoot } from "skytrack-ui/field";
 import { Switch, SwitchThumb } from "skytrack-ui/switch";
 import type { MissionInsightsReportTab } from "@/shared/mission-report-url";
 import type { InsightMedia, JsonRecord } from "./mission-insights-report-data";
-import { asRecord, numberValue, textValue } from "./mission-insights-report-data";
+import { asRecord, asRecords, numberValue, textValue } from "./mission-insights-report-data";
 import { coordinatePairs } from "./mission-insights-report-flight-path";
 import { SurveyContactSheetFrame } from "./mission-insights-report-shared";
-import {
-  buildCaptureEvents,
-  buildCapturePlaybackFrames,
-  buildDetectionEvents,
-  buildFlightPlaybackFrames,
-  buildTimelineEvents,
-  groupTimelineEvents,
-  type VideoPlaybackFrame,
-} from "./mission-insights-report-media-playback";
-import { MediaVideoSurface } from "./mission-insights-report-media-video-surface";
-import { MediaVideoTimeline } from "./mission-insights-report-media-video-timeline";
-
-function VideoPreview({
-  selected,
-  media,
-  report,
-}: {
-  selected: InsightMedia;
-  media: InsightMedia[];
-  report: JsonRecord;
-}) {
-  const duration = Math.max(selected.durationSeconds ?? 60, 1);
-  const metadata = asRecord(selected.artifact.metadata);
-  const start = numberValue(metadata.start_time_s);
-  const end = start === null ? null : start + duration;
-  const captureImages = useMemo(
-    () => media.filter((item) => item.kind === "image" && item.captureTime !== null),
-    [media],
-  );
-  const captureEvents = useMemo(
-    () => buildCaptureEvents(captureImages, start, duration),
-    [captureImages, duration, start],
-  );
-  const flightPlaybackFrames = useMemo<VideoPlaybackFrame[]>(
-    () => buildFlightPlaybackFrames(report, start, duration),
-    [duration, report.flight_path, report.waypoints, start],
-  );
-  const capturePlaybackFrames = useMemo(() => buildCapturePlaybackFrames(captureEvents), [captureEvents]);
-  const playbackFrames = flightPlaybackFrames.length > 1 ? flightPlaybackFrames : capturePlaybackFrames;
-  const detectionEvents = buildDetectionEvents(report, captureImages, start, end);
-  const events = buildTimelineEvents(captureEvents, detectionEvents, duration);
-  const [timelineWidth, setTimelineWidth] = useState(0);
-  const timelineRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const timeline = timelineRef.current;
-    if (!timeline) return;
-    const observer = new ResizeObserver(([entry]) => {
-      if (!entry) return;
-      setTimelineWidth(entry.contentRect.width);
-    });
-    observer.observe(timeline);
-    return () => observer.disconnect();
-  }, []);
-  const timelineGroups = groupTimelineEvents(events, duration, timelineWidth);
-  const detectionAreaCount = detectionEvents.reduce((total, event) => total + event.count, 0);
-  const [time, setTime] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState("1");
-  const [fullscreen, setFullscreen] = useState(false);
-  const [frameRevision, setFrameRevision] = useState(0);
-  const previewRef = useRef<HTMLElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const timeRef = useRef(0);
-  const playbackImagesRef = useRef(new Map<string, HTMLImageElement>());
-  const canPlay = playbackFrames.length > 1;
-
-  useEffect(() => {
-    let active = true;
-    playbackImagesRef.current.clear();
-    playbackFrames.forEach((frame) => {
-      const image = new Image();
-      image.onload = () => {
-        playbackImagesRef.current.set(frame.id, image);
-        if (active) setFrameRevision((revision) => revision + 1);
-      };
-      image.src = frame.imageUrl;
-    });
-    return () => {
-      active = false;
-    };
-  }, [playbackFrames]);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const context = canvas?.getContext("2d");
-    if (!canvas || !context) return;
-    const width = 1280;
-    const height = 720;
-    canvas.width = width;
-    canvas.height = height;
-    context.fillStyle = "#111111";
-    context.fillRect(0, 0, width, height);
-    const loadedFrames = playbackFrames.filter((frame) => playbackImagesRef.current.has(frame.id));
-    if (!loadedFrames.length) return;
-
-    let frameIndex = loadedFrames.findIndex((frame) => frame.offset > time);
-    if (frameIndex < 0) frameIndex = loadedFrames.length;
-    const current = loadedFrames[Math.max(0, frameIndex - 1)];
-    if (!current) return;
-    const next = loadedFrames[frameIndex];
-    const interval = next ? Math.max(0.1, next.offset - current.offset) : 1;
-    const fadeDuration = Math.min(1.2, Math.max(0.45, interval * 0.15));
-    const transitionStart = next ? next.offset - fadeDuration : Infinity;
-    const blend = next ? Math.max(0, Math.min(1, (time - transitionStart) / fadeDuration)) : 0;
-
-    const drawFrame = (frame: VideoPlaybackFrame, opacity: number, progress: number) => {
-      if (opacity <= 0) return;
-      const image = playbackImagesRef.current.get(frame.id);
-      if (!image) return;
-      const baseScale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
-      const motion = 1.08 + 0.05 * Math.sin(time * 0.28 + progress * Math.PI * 0.5);
-      const drawWidth = image.naturalWidth * baseScale * motion;
-      const drawHeight = image.naturalHeight * baseScale * motion;
-      const driftX = Math.sin(time * 0.22) * width * 0.025;
-      const driftY = Math.cos(time * 0.22) * height * 0.016;
-      context.globalAlpha = opacity;
-      context.drawImage(
-        image,
-        (width - drawWidth) / 2 + driftX,
-        (height - drawHeight) / 2 + driftY,
-        drawWidth,
-        drawHeight,
-      );
-      context.globalAlpha = 1;
-    };
-
-    const progress = Math.max(0, Math.min(1, (time - current.offset) / interval));
-    drawFrame(current, 1 - blend, progress);
-    if (next) drawFrame(next, blend, 0);
-  }, [frameRevision, playbackFrames, time]);
-
-  useEffect(() => {
-    timeRef.current = 0;
-    setTime(0);
-    setPlaying(false);
-  }, [selected.id]);
-
-  useEffect(() => {
-    if (!playing || !canPlay) return;
-    let frame = 0;
-    let previousTime = performance.now();
-    const advance = (now: number) => {
-      const elapsed = (now - previousTime) / 1000;
-      previousTime = now;
-      const nextTime = Math.min(duration, timeRef.current + elapsed * Number(speed));
-      timeRef.current = nextTime;
-      setTime(nextTime);
-      if (nextTime >= duration) setPlaying(false);
-      else frame = requestAnimationFrame(advance);
-    };
-    frame = requestAnimationFrame(advance);
-    return () => cancelAnimationFrame(frame);
-  }, [canPlay, duration, playing, speed]);
-
-  useEffect(() => {
-    const updateFullscreen = () => setFullscreen(document.fullscreenElement === previewRef.current);
-    document.addEventListener("fullscreenchange", updateFullscreen);
-    return () => document.removeEventListener("fullscreenchange", updateFullscreen);
-  }, []);
-
-  const seek = (nextTime: number) => {
-    const clampedTime = Math.min(duration, Math.max(0, nextTime));
-    timeRef.current = clampedTime;
-    setTime(clampedTime);
-  };
-
-  return (
-    <MediaVideoSurface
-      previewRef={previewRef}
-      canvasRef={canvasRef}
-      selectedName={selected.name}
-      playbackFrames={playbackFrames}
-      time={time}
-    >
-      <MediaVideoTimeline
-        time={time}
-        duration={duration}
-        playing={playing}
-        setPlaying={setPlaying}
-        speed={speed}
-        setSpeed={setSpeed}
-        fullscreen={fullscreen}
-        previewRef={previewRef}
-        canPlay={canPlay}
-        seek={seek}
-        timeRef={timeRef}
-        events={events}
-        captureEvents={captureEvents}
-        detectionEvents={detectionEvents}
-        detectionAreaCount={detectionAreaCount}
-        timelineRef={timelineRef}
-        timelineGroups={timelineGroups}
-      />
-    </MediaVideoSurface>
-  );
-}
+import { VideoPreview } from "./mission-insights-report-video-preview";
 
 export function MediaPreviewHeader({
   selected,
@@ -217,7 +22,10 @@ export function MediaPreviewHeader({
   return (
     <header className="flex min-w-0 flex-row items-center justify-between gap-3 border-b border-border px-6 py-4">
       <div className="h6 min-w-0 w-full truncate">{selected.name}</div>
-      {selected.detectionCount > 0 && selected.kind === "image" ? (
+      {(selected.detectionCount > 0 ||
+        selected.id.startsWith("art_leeville_capture_") ||
+        selected.id.startsWith("art_leeville_ai_snapshot_")) &&
+      selected.kind === "image" ? (
         <FieldRoot className="w-auto shrink-0 flex-row items-center gap-2">
           Show detections
           <Switch checked={overlayVisible} onCheckedChange={setOverlayVisible} aria-label="Show detection overlay">
@@ -246,6 +54,127 @@ export function MediaPreview({
   failedInvocation: boolean;
   onNavigate: (tab: MissionInsightsReportTab) => void;
 }) {
+  const isLeevilleTarget =
+    textValue(asRecord(report.run).run_id) === "sim_leeville_pike_flight_2" &&
+    textValue(report.report_id) === "rpt_m-local-mwgqzezc-101_simulated";
+  const leevilleFrameRows =
+    isLeevilleTarget &&
+    (selected.id.startsWith("art_leeville_capture_") || selected.id.startsWith("art_leeville_ai_snapshot_"))
+      ? asRecords(
+          asRecord(leevilleVideoAnnotations.embedded_detections_by_frame)[
+            String(
+              Math.max(
+                0,
+                Math.min(
+                  1857,
+                  Math.round(
+                    ((selected.captureTime ?? 0) - (leevilleVideoAnnotations.recording_start_time_s ?? 0)) * 30,
+                  ),
+                ),
+              ),
+            )
+          ],
+        )
+      : [];
+  const previewDetections = detectionObjects.length
+    ? detectionObjects
+    : leevilleFrameRows.map((row) => ({
+        class: "BUILDING",
+        confidence: row.confidence,
+        polygon: [
+          [(numberValue(row.x) ?? 0) / 960, (numberValue(row.y) ?? 0) / 540],
+          [((numberValue(row.x) ?? 0) + (numberValue(row.width) ?? 0)) / 960, (numberValue(row.y) ?? 0) / 540],
+          [
+            ((numberValue(row.x) ?? 0) + (numberValue(row.width) ?? 0)) / 960,
+            ((numberValue(row.y) ?? 0) + (numberValue(row.height) ?? 0)) / 540,
+          ],
+          [(numberValue(row.x) ?? 0) / 960, ((numberValue(row.y) ?? 0) + (numberValue(row.height) ?? 0)) / 540],
+        ],
+      }));
+  const chipPlacements: Array<{ x: number; y: number; width: number; height: number }> = [];
+  for (const item of previewDetections) {
+    const polygon = coordinatePairs(item.polygon);
+    if (polygon.length < 3) {
+      chipPlacements.push({ x: 0, y: 0, width: 136 / 360, height: 26 / 202.5 });
+      continue;
+    }
+    const minX = Math.min(...polygon.map(([x]) => x));
+    const minY = Math.min(...polygon.map(([, y]) => y));
+    const maxX = Math.max(...polygon.map(([x]) => x));
+    const maxY = Math.max(...polygon.map(([, y]) => y));
+    const height = 26 / 202.5;
+    const width = 136 / 360;
+    const gap = 0.004;
+    const clampX = (value: number) => Math.max(0, Math.min(1 - width, value));
+    const clampY = (value: number) => Math.max(0, Math.min(1 - height, value));
+    const unique = (values: number[]) => [...new Set(values.map((value) => Math.round(value * 10000) / 10000))];
+    const xCandidates = unique(
+      [
+        minX,
+        maxX - width,
+        minX - width - gap,
+        maxX + gap,
+        minX - 136 / 672 - gap,
+        minX - 136 / 360 - gap,
+        maxX - 136 / 672,
+        maxX - 136 / 360,
+        minX - width / 2,
+        maxX - width / 2,
+        0,
+        1 - width,
+      ].map(clampX),
+    );
+    const yCandidates = unique(
+      [
+        minY - height - gap,
+        maxY + gap,
+        minY - 26 / 378 - gap,
+        maxY + 26 / 378 + gap,
+        minY,
+        maxY - height,
+        (minY + maxY - height) / 2,
+      ].map(clampY),
+    );
+    const candidates = xCandidates
+      .flatMap((x) => yCandidates.map((y) => ({ x, y })))
+      .sort((a, b) => {
+        const distance = (candidate: { x: number; y: number }) => {
+          return Math.max(
+            ...[672, 360].map((viewportWidth) => {
+              const viewportHeight = (viewportWidth * 9) / 16;
+              const paintedWidth = Math.min(136, width * viewportWidth);
+              const paintedHeight = Math.min(26, height * viewportHeight);
+              const dx = Math.max(
+                0,
+                minX * viewportWidth - (candidate.x * viewportWidth + paintedWidth),
+                candidate.x * viewportWidth - maxX * viewportWidth,
+              );
+              const dy = Math.max(
+                0,
+                minY * viewportHeight - (candidate.y * viewportHeight + paintedHeight),
+                candidate.y * viewportHeight - maxY * viewportHeight,
+              );
+              return Math.hypot(dx, dy);
+            }),
+          );
+        };
+        return distance(a) - distance(b);
+      });
+    const chosen = candidates.find((candidate) => {
+      const overlapsOwnBox =
+        candidate.x < maxX && candidate.x + width > minX && candidate.y < maxY && candidate.y + height > minY;
+      const overlapsAnotherChip = chipPlacements.some(
+        (placed) =>
+          candidate.x < placed.x + placed.width &&
+          placed.x < candidate.x + width &&
+          candidate.y < placed.y + placed.height &&
+          placed.y < candidate.y + height,
+      );
+      return !overlapsOwnBox && !overlapsAnotherChip;
+    });
+    const placement = chosen ?? { x: xCandidates[0] ?? 0, y: yCandidates[0] ?? 0 };
+    chipPlacements.push({ ...placement, width, height });
+  }
   return (
     <section className="flex min-w-0 flex-col gap-3" aria-label={`${selected.name} preview`}>
       {selected.imageUrl && selected.kind === "image" ? (
@@ -264,35 +193,98 @@ export function MediaPreview({
               className="size-full object-contain"
             />
           )}
-          {!selected.syntheticPreview && overlayVisible && detectionObjects.length ? (
+          {overlayVisible && previewDetections.length ? (
             <svg
               className="absolute inset-0 size-full"
               viewBox="0 0 1 1"
               preserveAspectRatio="none"
               role="img"
-              aria-label={`${detectionObjects.length} detection regions`}
+              aria-label={`${previewDetections.length} detection regions`}
             >
-              {detectionObjects.map((item, index) => {
+              {previewDetections.map((item, index) => {
                 const polygon = coordinatePairs(item.polygon);
                 if (polygon.length < 3) return null;
                 const points = polygon.map(([x, y]) => `${x},${y}`).join(" ");
+                const confidence = numberValue(item.confidence) ?? 0;
+                const className = textValue(item.class).toUpperCase();
+                const confidenceText = confidence.toFixed(2);
+                const color = confidence >= 0.9 ? "#f5b82e" : confidence >= 0.8 ? "#24a36a" : "#f04438";
+                const label = `${className} · ${confidenceText}`;
+                const chip = chipPlacements[index] ?? { x: 0, y: 0, width: 136 / 360, height: 26 / 202.5 };
+                const polygonBounds = {
+                  minX: Math.min(...polygon.map(([x]) => x)),
+                  maxX: Math.max(...polygon.map(([x]) => x)),
+                  minY: Math.min(...polygon.map(([, y]) => y)),
+                  maxY: Math.max(...polygon.map(([, y]) => y)),
+                };
+                const chipCenterX = chip.x + 68 / 672;
+                const chipCenterY = chip.y + 13 / 378;
+                const connectorX = Math.max(polygonBounds.minX, Math.min(polygonBounds.maxX, chipCenterX));
+                const connectorY = Math.max(polygonBounds.minY, Math.min(polygonBounds.maxY, chipCenterY));
+                const chipGapPx = Math.hypot(
+                  Math.max(0, polygonBounds.minX - (chip.x + 136 / 672), chip.x - polygonBounds.maxX) * 672,
+                  Math.max(0, polygonBounds.minY - (chip.y + 26 / 378), chip.y - polygonBounds.maxY) * 378,
+                );
                 return (
-                  <polygon
-                    key={`${item.class}-${index}`}
-                    points={points}
-                    fill="var(--warning)"
-                    fillOpacity="0.16"
-                    stroke="var(--warning)"
-                    strokeWidth="0.004"
-                    vectorEffect="non-scaling-stroke"
-                  >
-                    <title>
-                      {textValue(item.class)} detection · {numberValue(item.confidence)?.toFixed(2) ?? "—"}
-                    </title>
-                  </polygon>
+                  <g key={`${item.class}-${index}`}>
+                    {chipGapPx > 8 ? (
+                      <line
+                        x1={chipCenterX}
+                        y1={chipCenterY}
+                        x2={connectorX}
+                        y2={connectorY}
+                        stroke={color}
+                        strokeWidth="1.5"
+                        vectorEffect="non-scaling-stroke"
+                      />
+                    ) : null}
+                    <polygon
+                      points={points}
+                      fill={color}
+                      fillOpacity="0.12"
+                      stroke={color}
+                      strokeWidth="2.5"
+                      vectorEffect="non-scaling-stroke"
+                    >
+                      <title>{label}</title>
+                    </polygon>
+                  </g>
                 );
               })}
             </svg>
+          ) : null}
+          {overlayVisible && previewDetections.length ? (
+            <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+              {previewDetections.map((item, index) => {
+                const confidence = numberValue(item.confidence) ?? 0;
+                const color = confidence >= 0.9 ? "#f5b82e" : confidence >= 0.8 ? "#24a36a" : "#f04438";
+                const chip = chipPlacements[index] ?? { x: 0, y: 0, width: 136 / 360, height: 26 / 202.5 };
+                return (
+                  <div
+                    key={`${item.class}-${index}`}
+                    style={{
+                      position: "absolute",
+                      left: `${chip.x * 100}%`,
+                      top: `${chip.y * 100}%`,
+                      width: "min(136px, 100%)",
+                      height: 26,
+                      boxSizing: "border-box",
+                      padding: "4px 7px",
+                      borderRadius: 3,
+                      backgroundColor: color,
+                      color: "#101820",
+                      fontFamily: "system-ui, sans-serif",
+                      fontSize: 15,
+                      fontWeight: 700,
+                      lineHeight: "18px",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {`${textValue(item.class).toUpperCase()} · ${confidence.toFixed(2)}`}
+                  </div>
+                );
+              })}
+            </div>
           ) : null}
           <figcaption className={selected.syntheticPreview ? "m-0 p-2 text-muted-foreground" : "sr-only"}>
             {selected.syntheticPreview

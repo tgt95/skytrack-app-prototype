@@ -1,3 +1,4 @@
+import leevilleVideoAnnotations from "../../../public/demo-assets/leeville/flight-recording-001.annotations.json";
 import type { InsightMedia, JsonRecord } from "./mission-insights-report-data";
 import {
   asRecord,
@@ -50,7 +51,7 @@ export function buildFlightPlaybackFrames(
   duration: number,
 ): VideoPlaybackFrame[] {
   const flightSamples = asRecords(asRecord(report.flight_path).samples);
-  return asRecords(report.waypoints).flatMap((waypoint, index) => {
+  const waypointFrames = asRecords(report.waypoints).flatMap((waypoint, index) => {
     const sample = flightSamples[index + 1];
     const sampleTime = numberValue(sample?.t_s);
     const imageUrl = missionCapturePreview(`art_leeville_video_frame_${String(index + 1).padStart(3, "0")}`);
@@ -66,6 +67,7 @@ export function buildFlightPlaybackFrames(
       },
     ];
   });
+  return waypointFrames;
 }
 
 export function buildCapturePlaybackFrames(captureEvents: CaptureEvent[]): VideoPlaybackFrame[] {
@@ -83,6 +85,50 @@ export function buildDetectionEvents(
   end: number | null,
 ): DetectionEvent[] {
   if (start === null || end === null) return [];
+  const isLeevilleTarget =
+    textValue(asRecord(report.run).run_id) === "sim_leeville_pike_flight_2" &&
+    textValue(report.report_id) === "rpt_m-local-mwgqzezc-101_simulated";
+  const leevilleVideo = isLeevilleTarget
+    ? reportArtifacts(report).find((artifact) => textValue(artifact.artifact_id) === "art_leeville_recording_001")
+    : undefined;
+  if (
+    textValue(asRecord(leevilleVideo?.metadata).annotation_uri) ===
+    "/demo-assets/leeville/flight-recording-001.annotations.json"
+  ) {
+    const annotationFrames = asRecord(leevilleVideoAnnotations.embedded_detections_by_frame);
+    const firstFrameById = new Map<string, number>();
+    for (const [frameText, frameRows] of Object.entries(annotationFrames)) {
+      const frame = Number(frameText);
+      for (const row of asRecords(frameRows)) {
+        const id = textValue(row.id, "");
+        if (id && !firstFrameById.has(id)) firstFrameById.set(id, frame);
+      }
+    }
+    return [...firstFrameById.entries()].flatMap(([id, frame]) => {
+      const offset = frame / 30;
+      const capture = captureImages.reduce<InsightMedia | undefined>(
+        (nearest, item) =>
+          !nearest ||
+          Math.abs((item.captureTime ?? 0) - (start + offset)) < Math.abs((nearest.captureTime ?? 0) - (start + offset))
+            ? item
+            : nearest,
+        undefined,
+      );
+      return capture && offset <= end - start
+        ? [
+            {
+              type: "detection" as const,
+              id: `video-track-${id}`,
+              capture,
+              offset,
+              count: 1,
+              classes: ["BUILDING"],
+              modelName: "Roof inspection v1",
+            },
+          ]
+        : [];
+    });
+  }
   const artifactsById = new Map(reportArtifacts(report).map((artifact) => [textValue(artifact.artifact_id), artifact]));
   return asRecords(report.invocations).flatMap((invocation) => {
     if (invocation.result !== "with_results") return [];

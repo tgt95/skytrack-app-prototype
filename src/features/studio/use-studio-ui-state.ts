@@ -41,8 +41,6 @@ export function useStudioUiState() {
     setJsonError: panelState.setJsonError,
     aiModelsOpen: panelState.aiModelsOpen,
     setAIModelsOpen: panelState.setAIModelsOpen,
-    selectedAIModelIds: panelState.selectedAIModelIds,
-    setSelectedAIModelIds: panelState.setSelectedAIModelIds,
     rightOpen: chromeState.rightOpen,
     setRightOpen: chromeState.setRightOpen,
     inspectorWidth: chromeState.inspectorWidth,

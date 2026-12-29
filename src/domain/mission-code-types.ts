@@ -103,6 +103,7 @@ export interface CodeMission {
   routes?: CodeRoute[];
   sequenceOrder?: CodeSequenceItem[];
   aiWorkflows?: CodeAIWorkflow[];
+  selectedAIModelIds?: string[];
   waypoints?: CodeWaypoint[];
   areas?: CodeArea[];
   avoids?: CodeAvoid[];

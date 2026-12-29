@@ -1,15 +1,21 @@
 import type { MissionInsightSample } from "./mission-insights-data";
 import { findMissionRecord, loadProjects } from "@/features/library/database/store";
+import leevilleMissionSeed from "@/features/library/database/seeds/missions/leeville-pike-flight.json";
 import { asRecord, asRecords, numberValue, textValue } from "./mission-insights-report-data-format";
 import type { JsonRecord } from "./mission-insights-report-data-types";
 import { createMissionAiData } from "./mission-insights-report-data-ai";
+import { missionRecordingSegments } from "./mission-insights-report-data-recording";
 
 export function missionReportForSample(sample: MissionInsightSample, source: JsonRecord): JsonRecord | null {
   if (sample.missionId && typeof window !== "undefined") {
     const savedMission = findMissionRecord(loadProjects(), sample.missionId)?.mission;
-    if (savedMission?.missionData) {
+    const seededRunMission =
+      sample.runId === "sim_leeville_pike_flight_2" && sample.missionId === "m-local-mwgqzezc-101"
+        ? asRecord(leevilleMissionSeed)
+        : null;
+    if (seededRunMission || savedMission?.missionData) {
       try {
-        const mission = asRecord(JSON.parse(savedMission.missionData));
+        const mission = seededRunMission ?? asRecord(JSON.parse(savedMission!.missionData!));
         const waypoints = asRecords(mission.waypoints)
           .sort((a, b) => (numberValue(a.seq) ?? 0) - (numberValue(b.seq) ?? 0))
           .map((waypoint, index) => ({
@@ -93,17 +99,6 @@ export function missionReportForSample(sample: MissionInsightSample, source: Jso
         }));
         const fieldPolygon = missionAreas[0]?.polygon_m ?? [];
         const photoPoints = waypoints.filter((waypoint) => waypoint.actions.some((action) => action.kind === "photo"));
-        const recordingFlow = asRecords(mission.aiWorkflows).find((flow) =>
-          [...asRecords(flow.ifActions), ...asRecords(flow.elseActions)].some(
-            (action) => action.kind === "camera-trigger" && action.mode === "recording-on",
-          ),
-        );
-        const recordingStartWaypoint = waypoints.find(
-          (waypoint) => waypoint.waypoint_id === textValue(recordingFlow?.startWaypointId, ""),
-        );
-        const recordingStart = recordingStartWaypoint
-          ? (waypointTimes.get(recordingStartWaypoint.waypoint_id) ?? 0)
-          : null;
         const images = photoPoints.map((point, index) => {
           const action = point.actions.find((item) => item.kind === "photo") ?? {};
           const area = areas.find((item) => item.id === point.generated_by_area);
@@ -136,7 +131,7 @@ export function missionReportForSample(sample: MissionInsightSample, source: Jso
             metadata: {
               width_px: 1920,
               height_px: 1080,
-              preview: "../leeville/survey-image-contact-sheet.jpg",
+              preview: `../leeville/capture-${String(index + 1).padStart(3, "0")}.jpg`,
               capture_time_s: waypointTimes.get(point.waypoint_id) ?? 0,
               capture_pose: {
                 frame_id: "world_enu",
@@ -164,60 +159,92 @@ export function missionReportForSample(sample: MissionInsightSample, source: Jso
           detectionsGeo,
           aiActions,
           aiInvocations,
-        } = createMissionAiData(mission, waypoints, waypointTimes, areas);
+        } = createMissionAiData(mission, waypoints, waypointTimes, areas, sample.runId ?? "", sample.missionId ?? "");
         const takeoffSeconds = waypointTimes.get(waypoints.at(0)?.waypoint_id ?? "") ?? 0;
         const lastWaypointSeconds = waypointTimes.get(waypoints.at(-1)?.waypoint_id ?? "") ?? 0;
         const takeoffAltitude = numberValue(mission.takeoffAltM) ?? 12;
-        const videoArtifactId = "art_leeville_recording_001";
-        const recordingActionId = "action_leeville_recording_001";
-        const video =
-          recordingFlow && recordingStart !== null && elapsed > recordingStart
-            ? {
-                artifact_id: videoArtifactId,
+        const recordings = missionRecordingSegments(mission, waypoints, waypointTimes, elapsed).map(
+          (segment, index) => {
+            const number = String(index + 1).padStart(3, "0");
+            const artifactId = "art_leeville_recording_" + number;
+            const durationMs = (segment.end_s - segment.start_s) * 1000;
+            const encodedLeevilleRecording =
+              sample.runId === "sim_leeville_pike_flight_2" &&
+              sample.missionId === "m-local-mwgqzezc-101" &&
+              number === "001";
+            const localVideoPath = encodedLeevilleRecording
+              ? "/demo-assets/leeville/flight-recording-001.mp4"
+              : `sample://leeville/flight-recording-${number}.mp4`;
+            return {
+              artifact: {
+                artifact_id: artifactId,
                 type: "video",
                 role: "observed",
-                uri: "sample://leeville/flight-recording-001.mp4",
+                uri: localVideoPath,
                 media_type: "video/mp4",
-                size_bytes: 0,
+                size_bytes: encodedLeevilleRecording ? 16668284 : 0,
                 created_by: {
                   producer_type: "platform",
                   component: "camera-recorder",
                 },
                 context: {
-                  action_id: recordingActionId,
-                  workflow_id: textValue(recordingFlow.id),
+                  action_id: segment.action_id,
+                  ...(segment.workflow_id ? { workflow_id: segment.workflow_id } : {}),
                 },
                 derived_from: [],
                 availability: {
                   state: "local",
-                  location: "sample://leeville/recordings/flight-recording-001.mp4",
+                  location: localVideoPath,
                 },
                 metadata: {
-                  start_time_s: recordingStart,
-                  duration_ms: (elapsed - recordingStart) * 1000,
+                  start_time_s: segment.start_s,
+                  duration_ms: encodedLeevilleRecording ? 61933.333 : durationMs,
                   codec: "h264",
-                  width_px: 1920,
-                  height_px: 1080,
-                  poster: "sample://leeville/recordings/flight-recording-001.jpg",
+                  width_px: encodedLeevilleRecording ? 960 : 1920,
+                  height_px: encodedLeevilleRecording ? 540 : 1080,
+                  ...(encodedLeevilleRecording
+                    ? {
+                        frame_rate: 30,
+                        frame_count: 1858,
+                        annotation_uri: "/demo-assets/leeville/flight-recording-001.annotations.json",
+                        annotation_format: "skytrack.embedded-video-detections.v1",
+                      }
+                    : {}),
+                  poster: "sample://leeville/recordings/flight-recording-" + number + ".jpg",
                   file: {
-                    name: "flight-recording-001.mp4",
+                    name: "flight-recording-" + number + ".mp4",
                     kind: "MPEG-4 movie",
                     device_make: "SkyTrack",
                     device_model: "Mini-Pro simulated camera",
-                    duration_ms: (elapsed - recordingStart) * 1000,
+                    duration_ms: encodedLeevilleRecording ? 61933.333 : durationMs,
                     codec: "H.264",
                   },
                 },
-                local_path: "sample://leeville/recordings/flight-recording-001.mp4",
-              }
-            : null;
+                local_path: localVideoPath,
+              },
+              action: {
+                action_id: segment.action_id,
+                type: "capture.video",
+                name: "Record flight video",
+                status: "completed",
+                t0_s: segment.start_s,
+                t1_s: segment.end_s,
+                inputs: {
+                  ...(segment.workflow_id ? { workflow_id: segment.workflow_id } : {}),
+                  trigger: segment.trigger,
+                },
+                outputs: { video_artifact_id: artifactId },
+              },
+            };
+          },
+        );
         return {
           ...source,
           report_id: `rpt_${sample.missionId}_simulated`,
           source: { kind: "simulation", label: "SkyTrack Mission Studio" },
           run: {
             ...asRecord(source.run),
-            run_id: `sim_${sample.missionId}`,
+            run_id: sample.runId ?? `sim_${sample.missionId}`,
             run_name: sample.runLabel,
             status: "completed",
             duration_ms: elapsed * 1000,
@@ -254,23 +281,7 @@ export function missionReportForSample(sample: MissionInsightSample, source: Jso
                     speed_mps: speed,
                   },
                 },
-                ...(video
-                  ? [
-                      {
-                        action_id: recordingActionId,
-                        type: "capture.video",
-                        name: "Record flight video",
-                        status: "completed",
-                        t0_s: recordingStart,
-                        t1_s: elapsed,
-                        inputs: {
-                          workflow_id: textValue(recordingFlow?.id),
-                          trigger: "camera recording-on",
-                        },
-                        outputs: { video_artifact_id: videoArtifactId },
-                      },
-                    ]
-                  : []),
+                ...recordings.map((recording) => recording.action),
                 ...aiActions,
                 {
                   action_id: `action_${sample.missionId}_land`,
@@ -317,7 +328,12 @@ export function missionReportForSample(sample: MissionInsightSample, source: Jso
             },
             last_position: samples.at(-1) ?? {},
           },
-          artifacts: [...images, ...aiSnapshotImages, ...detectionRecords, ...(video ? [video] : [])],
+          artifacts: [
+            ...images,
+            ...aiSnapshotImages,
+            ...detectionRecords,
+            ...recordings.map((recording) => recording.artifact),
+          ],
         };
       } catch {
         return source;

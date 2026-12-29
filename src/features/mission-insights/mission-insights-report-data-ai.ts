@@ -1,3 +1,4 @@
+import leevilleVideoAnnotations from "../../../public/demo-assets/leeville/flight-recording-001.annotations.json";
 import { loadWorkspaceResources } from "@/features/library/database/workspace-resources-store";
 import { asRecord, asRecords, numberValue, textValue } from "./mission-insights-report-data-format";
 import type { JsonRecord } from "./mission-insights-report-data-types";
@@ -9,6 +10,8 @@ export function createMissionAiData(
   waypoints: MissionWaypoint[],
   waypointTimes: Map<string, number>,
   areas: JsonRecord[],
+  runId: string,
+  missionId: string,
 ) {
   const aiSnapshotPoints = asRecords(mission.aiWorkflows).flatMap((flow) => {
     if (flow.objectClass !== "Building" || !textValue(flow.modelId, "")) return [];
@@ -43,10 +46,7 @@ export function createMissionAiData(
         }))
     : [];
   const demoInvocationDurationMs = 100;
-  const mockDetectionClasses = [
-    ["Building", "Tree", "Vehicle"],
-    ["Person", "Building", "Tree"],
-  ];
+  const mockDetectionClasses = [["BUILDING"]];
   const mockDetectionClassNames = [...new Set(mockDetectionClasses.flat())];
   const mockDetectionCount = aiSnapshotPoints.reduce(
     (total, _, index) => total + (mockDetectionClasses[index % mockDetectionClasses.length]?.length ?? 0),
@@ -100,7 +100,7 @@ export function createMissionAiData(
       metadata: {
         width_px: 1920,
         height_px: 1080,
-        preview: "../leeville/survey-image-contact-sheet.jpg",
+        preview: "../leeville/capture-014.jpg",
         capture_time_s: captureTime,
         capture_pose: {
           frame_id: "world_enu",
@@ -119,17 +119,31 @@ export function createMissionAiData(
       local_path: `sample://leeville/captures/ai-capture-${sequence}.jpg`,
     };
   });
-  const detectionObjectsForImage = (index: number) =>
-    (mockDetectionClasses[index % mockDetectionClasses.length] ?? []).map((className, objectIndex) => ({
-      class: className,
-      confidence: [0.94, 0.88, 0.82, 0.91, 0.86][(index + objectIndex) % 5],
-      polygon: [
-        [0.18 + objectIndex * 0.16, 0.22],
-        [0.42 + objectIndex * 0.14, 0.24],
-        [0.44 + objectIndex * 0.14, 0.64],
-        [0.2 + objectIndex * 0.16, 0.62],
-      ],
-    }));
+  const videoAnnotations =
+    runId === "sim_leeville_pike_flight_2" && missionId === "m-local-mwgqzezc-101"
+      ? asRecord(leevilleVideoAnnotations).embedded_detections_by_frame
+      : {};
+  const detectionObjectsForImage = (index: number) => {
+    const captureTime = numberValue(asRecord(aiSnapshotImages[index]?.metadata).capture_time_s) ?? 0;
+    const frame = Math.max(0, Math.min(1857, Math.round((captureTime - 14.386810800173885) * 30)));
+    const rows = asRecords(asRecord(videoAnnotations)[String(frame)]);
+    return rows.map((row) => {
+      const x = numberValue(row.x) ?? 0;
+      const y = numberValue(row.y) ?? 0;
+      const width = numberValue(row.width) ?? 0;
+      const height = numberValue(row.height) ?? 0;
+      return {
+        class: "BUILDING",
+        confidence: numberValue(row.confidence) ?? 0,
+        polygon: [
+          [x / 960, y / 540],
+          [(x + width) / 960, y / 540],
+          [(x + width) / 960, (y + height) / 540],
+          [x / 960, (y + height) / 540],
+        ],
+      };
+    });
+  };
   const detectionRecords = aiSnapshotImages.map((image, index) => {
     const objects = detectionObjectsForImage(index);
     const classes = Object.fromEntries(objects.map(({ class: className }) => [className, 1]));

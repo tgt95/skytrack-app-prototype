@@ -94,6 +94,7 @@ export function missionToCode(mission: StudioMission): string {
       ...(r.reconnaissance ? { reconnaissance: r.reconnaissance } : {}),
     })),
     sequenceOrder: getMissionSequence(norm).map((item) => ({ type: item.type, id: item.id })),
+    ...(norm.selectedAIModelIds !== undefined ? { selectedAIModelIds: [...norm.selectedAIModelIds] } : {}),
     aiWorkflows: (norm.aiWorkflows ?? []).flatMap((workflow) => {
       const startWaypointIndex = norm.waypoints.findIndex((waypoint) => waypoint.id === workflow.startWaypointId);
       const stopWaypointIndex =
@@ -579,6 +580,10 @@ export function missionFromCode(
     routes: routes.length > 0 ? routes : undefined,
     sequenceOrder: sequenceOrder.length > 0 ? sequenceOrder : undefined,
     aiWorkflows,
+    selectedAIModelIds:
+      Array.isArray(code.selectedAIModelIds) && code.selectedAIModelIds.every((id) => typeof id === "string")
+        ? [...new Set(code.selectedAIModelIds.filter((id) => id.length > 0 && id.length <= 128))]
+        : base.selectedAIModelIds,
     waypoints: baseWaypoints,
     areas,
     avoids,

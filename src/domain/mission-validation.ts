@@ -18,6 +18,7 @@ import { actionCount, isValidGeoOrigin } from "./geo-math";
 import { generateAreaScan, isValidRing, type ReconCameraProfile } from "./area-scan";
 import { validateZoneRules } from "./mission-zone-validation";
 import { validateMissionDroneAssignments } from "./mission-drone-validation";
+import { isAIModelId, isOptionalList } from "./mission-validation-list";
 
 type SnapshotCameraProfileResolver = (area: MissionArea, mission: StudioMission) => ReconCameraProfile;
 type SnapshotOptions = { cameraProfile?: ReconCameraProfile; cameraProfileForArea?: SnapshotCameraProfileResolver };
@@ -285,13 +286,12 @@ function isSnapshotMission(value: unknown): value is StudioMission {
       !isFiniteNumber(value.worldHome.groundElevationM))
   )
     return false;
-  if (value.routes !== undefined && (!Array.isArray(value.routes) || !value.routes.every(isRoute))) return false;
   if (
-    value.sequenceOrder !== undefined &&
-    (!Array.isArray(value.sequenceOrder) || !value.sequenceOrder.every(isSequenceOrderItem))
+    !isOptionalList(value.routes, isRoute) ||
+    !isOptionalList(value.sequenceOrder, isSequenceOrderItem) ||
+    !isOptionalList(value.aiWorkflows, isAIWorkflow) ||
+    !isOptionalList(value.selectedAIModelIds, isAIModelId)
   )
-    return false;
-  if (value.aiWorkflows !== undefined && (!Array.isArray(value.aiWorkflows) || !value.aiWorkflows.every(isAIWorkflow)))
     return false;
   if (value.areas !== undefined && !validPlacementZoneArray(value.areas, "area", isZone)) return false;
   if (value.avoids !== undefined && !validPlacementZoneArray(value.avoids, "avoid", isZone)) return false;

@@ -46,7 +46,13 @@
       "x": 2.83,
       "y": -18.77,
       "z": 12,
-      "actions": [],
+      "actions": [
+        {
+          "id": "act-my776y0s-2",
+          "kind": "photo",
+          "label": "Photo capture"
+        }
+      ],
       "generatedByArea": "area-my65lrek-8"
     },
     {
@@ -55,7 +61,13 @@
       "x": 2.68,
       "y": -15.52,
       "z": 12,
-      "actions": [],
+      "actions": [
+        {
+          "id": "act-my77702m-3",
+          "kind": "photo",
+          "label": "Photo capture"
+        }
+      ],
       "generatedByArea": "area-my65lrek-8"
     },
     {
@@ -64,7 +76,13 @@
       "x": -11.24,
       "y": -15.52,
       "z": 12,
-      "actions": [],
+      "actions": [
+        {
+          "id": "act-my7771rf-4",
+          "kind": "photo",
+          "label": "Photo capture"
+        }
+      ],
       "generatedByArea": "area-my65lrek-8"
     },
     {
@@ -73,7 +91,13 @@
       "x": -11.18,
       "y": -12.27,
       "z": 12,
-      "actions": [],
+      "actions": [
+        {
+          "id": "act-my7774dx-5",
+          "kind": "photo",
+          "label": "Photo capture"
+        }
+      ],
       "generatedByArea": "area-my65lrek-8"
     },
     {
@@ -82,7 +106,13 @@
       "x": 2.53,
       "y": -12.27,
       "z": 12,
-      "actions": [],
+      "actions": [
+        {
+          "id": "act-my7776im-6",
+          "kind": "photo",
+          "label": "Photo capture"
+        }
+      ],
       "generatedByArea": "area-my65lrek-8"
     },
     {
@@ -91,7 +121,13 @@
       "x": 2.39,
       "y": -9.02,
       "z": 12,
-      "actions": [],
+      "actions": [
+        {
+          "id": "act-my77786n-7",
+          "kind": "photo",
+          "label": "Photo capture"
+        }
+      ],
       "generatedByArea": "area-my65lrek-8"
     },
     {
@@ -100,7 +136,13 @@
       "x": -11.12,
       "y": -9.02,
       "z": 12,
-      "actions": [],
+      "actions": [
+        {
+          "id": "act-my777aic-8",
+          "kind": "photo",
+          "label": "Photo capture"
+        }
+      ],
       "generatedByArea": "area-my65lrek-8"
     },
     {
@@ -109,7 +151,13 @@
       "x": -11.05,
       "y": -5.77,
       "z": 12,
-      "actions": [],
+      "actions": [
+        {
+          "id": "act-my777cml-9",
+          "kind": "photo",
+          "label": "Photo capture"
+        }
+      ],
       "generatedByArea": "area-my65lrek-8"
     },
     {
@@ -118,7 +166,13 @@
       "x": 2.24,
       "y": -5.77,
       "z": 12,
-      "actions": [],
+      "actions": [
+        {
+          "id": "act-my777gbx-10",
+          "kind": "photo",
+          "label": "Photo capture"
+        }
+      ],
       "generatedByArea": "area-my65lrek-8"
     },
     {
@@ -127,7 +181,13 @@
       "x": 2.09,
       "y": -2.52,
       "z": 12,
-      "actions": [],
+      "actions": [
+        {
+          "id": "act-my777i3l-11",
+          "kind": "photo",
+          "label": "Photo capture"
+        }
+      ],
       "generatedByArea": "area-my65lrek-8"
     },
     {
@@ -136,7 +196,13 @@
       "x": -10.99,
       "y": -2.52,
       "z": 12,
-      "actions": [],
+      "actions": [
+        {
+          "id": "act-my777kgb-12",
+          "kind": "photo",
+          "label": "Photo capture"
+        }
+      ],
       "generatedByArea": "area-my65lrek-8"
     },
     {
@@ -145,7 +211,13 @@
       "x": -10.92,
       "y": 0.73,
       "z": 12,
-      "actions": [],
+      "actions": [
+        {
+          "id": "act-my777mif-13",
+          "kind": "photo",
+          "label": "Photo capture"
+        }
+      ],
       "generatedByArea": "area-my65lrek-8"
     },
     {
@@ -154,7 +226,13 @@
       "x": 1.94,
       "y": 0.73,
       "z": 12,
-      "actions": [],
+      "actions": [
+        {
+          "id": "act-my777v7o-14",
+          "kind": "photo",
+          "label": "Photo capture"
+        }
+      ],
       "generatedByArea": "area-my65lrek-8"
     }
   ],
@@ -183,7 +261,81 @@
       "shape": "polygon",
       "lineSpacingM": 3.25,
       "baseAltM": 2,
-      "assignedDroneId": "legacy-m-local-mwgqzezc-101"
+      "assignedDroneId": "legacy-m-local-mwgqzezc-101",
+      "orientationDeg": 0,
+      "paddingM": 0,
+      "scanLines": [
+        [
+          {
+            "x": -8.088095238095251,
+            "y": -18.775
+          },
+          {
+            "x": 2.8264705882352947,
+            "y": -18.775
+          }
+        ],
+        [
+          {
+            "x": 2.6794117647058826,
+            "y": -15.524999999999999
+          },
+          {
+            "x": -11.244776119402985,
+            "y": -15.524999999999999
+          }
+        ],
+        [
+          {
+            "x": -11.180099502487563,
+            "y": -12.274999999999999
+          },
+          {
+            "x": 2.5323529411764714,
+            "y": -12.274999999999999
+          }
+        ],
+        [
+          {
+            "x": 2.3852941176470592,
+            "y": -9.024999999999999
+          },
+          {
+            "x": -11.11542288557214,
+            "y": -9.024999999999999
+          }
+        ],
+        [
+          {
+            "x": -11.050746268656717,
+            "y": -5.774999999999999
+          },
+          {
+            "x": 2.238235294117647,
+            "y": -5.774999999999999
+          }
+        ],
+        [
+          {
+            "x": 2.091176470588236,
+            "y": -2.5249999999999986
+          },
+          {
+            "x": -10.986069651741294,
+            "y": -2.5249999999999986
+          }
+        ],
+        [
+          {
+            "x": -10.921393034825872,
+            "y": 0.7250000000000014
+          },
+          {
+            "x": 1.9441176470588237,
+            "y": 0.7250000000000014
+          }
+        ]
+      ]
     }
   ],
   "avoids": [
@@ -413,7 +565,8 @@
           "bottomZ": 0.2215852305385639,
           "topZ": 4.968185968920545
         }
-      }
+      },
+      "clearanceM": 2
     }
   ],
   "sequenceOrder": [
@@ -432,16 +585,27 @@
       "stopWaypointId": "wp-my65lwak-22",
       "startAfterActionId": "act-my65ma15-24",
       "modelId": "sample-model-tuan-workspace-roof-inspection-v1",
-      "objectClass": "Person",
+      "objectClass": "Building",
       "confidenceScore": 0.5,
       "ifActions": [
         {
           "id": "ai-action-my65mwwk-26",
           "kind": "camera-trigger",
           "mode": "snapshot"
+        },
+        {
+          "id": "ai-action-my77ozpi-4",
+          "kind": "camera-trigger",
+          "mode": "recording-on"
         }
       ],
-      "elseActions": []
+      "elseActions": [
+        {
+          "id": "ai-action-my77p8rt-5",
+          "kind": "camera-trigger",
+          "mode": "recording-off"
+        }
+      ]
     }
   ],
   "drones": [
@@ -457,5 +621,6 @@
       },
       "homeElevationM": -1.63
     }
-  ]
+  ],
+  "selectedAIModelIds": ["sample-model-tuan-workspace-roof-inspection-v1"]
 }

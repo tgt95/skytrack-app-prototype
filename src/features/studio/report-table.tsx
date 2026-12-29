@@ -27,7 +27,7 @@ const simulationReports: SimulationReport[] = [
     status: "Succeeded",
     startedAt: "2026-11-15T09:00:00+07:00",
     startedAtLabel: "Nov 15, 2026 - 09:00",
-    durationSeconds: 79.8,
+    durationSeconds: 76.3,
   },
   {
     id: "run_10072026_091502",

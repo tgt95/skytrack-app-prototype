@@ -1,3 +1,4 @@
+import leevilleVideoAnnotations from "../../../public/demo-assets/leeville/flight-recording-001.annotations.json";
 import okReport from "./sample-data/ok/report.json";
 import failedReport from "./sample-data/fail/report.json";
 import realReport from "./sample-data/real/report.json";
@@ -140,6 +141,11 @@ export function sampleMedia(sample: MissionInsightSample): InsightMedia[] {
       .map((artifact) => [textValue(artifact.artifact_id), numberValue(asRecord(artifact.metadata).capture_time_s)]),
   );
   const invocations = asRecords(report.invocations);
+  const isLeevilleTarget =
+    sample.runId === "sim_leeville_pike_flight_2" &&
+    sample.missionId === "m-local-mwgqzezc-101" &&
+    textValue(asRecord(report.run).run_id) === "sim_leeville_pike_flight_2" &&
+    textValue(report.report_id) === "rpt_m-local-mwgqzezc-101_simulated";
 
   return artifacts
     .filter((artifact) => artifact.type === "image" || artifact.type === "video")
@@ -172,6 +178,16 @@ export function sampleMedia(sample: MissionInsightSample): InsightMedia[] {
           (Array.isArray(item.derived_from) ? item.derived_from : []).some((source) => source === artifact.artifact_id),
         ) ?? null;
       const detectionMetadata = detection ? asRecord(detection.metadata) : {};
+      const leevilleVideoStart = 14.386810800173885;
+      const matchedFrame =
+        artifact.type === "image" && isLeevilleTarget
+          ? String(
+              Math.max(0, Math.min(1857, Math.round(((captureTime ?? leevilleVideoStart) - leevilleVideoStart) * 30))),
+            )
+          : "";
+      const leevilleDetections = asRecords(
+        asRecord(leevilleVideoAnnotations.embedded_detections_by_frame)[matchedFrame],
+      );
       const name = textValue(file.name, textValue(metadata.name));
       const folder = sampleFolder[sample.key];
       const numberedCapture = name.match(/^(\d{6})\.(?:jpe?g|png)$/i);
@@ -181,13 +197,16 @@ export function sampleMedia(sample: MissionInsightSample): InsightMedia[] {
       const previewName = previewPath.split("/").at(-1) ?? "";
       const staticPreview =
         availability.state === "local"
-          ? (imageAssets[`./sample-data/${folder}/${previewName}`] ??
+          ? ((isLeevilleTarget ? imageAssets[`./sample-data/leeville/${previewName}`] : undefined) ??
+            imageAssets[`./sample-data/${folder}/${previewName}`] ??
             imageAssets[`./sample-data/${folder}/${assetName}`] ??
             null)
           : null;
-      const imageUrl = sample.missionId
-        ? (missionCapturePreview(textValue(artifact.artifact_id)) ?? staticPreview)
-        : staticPreview;
+      const imageUrl = isLeevilleTarget
+        ? staticPreview
+        : sample.missionId
+          ? missionCapturePreview(textValue(artifact.artifact_id))
+          : staticPreview;
       const context = asRecord(artifact.context);
       const failedInvocation = asRecords(report.invocations).find(
         (invocation) => invocation.input_artifact_id === artifact.artifact_id && invocation.result === "failed",
@@ -207,12 +226,21 @@ export function sampleMedia(sample: MissionInsightSample): InsightMedia[] {
         height: numberValue(metadata.height_px),
         sizeBytes: numberValue(artifact.size_bytes),
         imageUrl,
-        detectionCount: numberValue(detectionMetadata.object_count) ?? 0,
-        detectionEventsDuringRecording: recordingDetectionInvocations.length,
-        detectedAreasDuringRecording: recordingDetectionInvocations.reduce(
-          (total, invocation) => total + (numberValue(invocation.result_count) ?? 0),
-          0,
-        ),
+        detectionCount:
+          isLeevilleTarget && artifact.type === "image"
+            ? leevilleDetections.length
+            : (numberValue(detectionMetadata.object_count) ?? 0),
+        detectionEventsDuringRecording:
+          isLeevilleTarget && artifact.artifact_id === "art_leeville_recording_001"
+            ? asRecords(leevilleVideoAnnotations.tracks).length
+            : recordingDetectionInvocations.length,
+        detectedAreasDuringRecording:
+          isLeevilleTarget && artifact.artifact_id === "art_leeville_recording_001"
+            ? asRecords(leevilleVideoAnnotations.tracks).length
+            : recordingDetectionInvocations.reduce(
+                (total, invocation) => total + (numberValue(invocation.result_count) ?? 0),
+                0,
+              ),
         processingError: failedInvocation ? textValue(asRecord(failedInvocation.error).code, "Invocation failed") : "",
       } satisfies InsightMedia;
     });

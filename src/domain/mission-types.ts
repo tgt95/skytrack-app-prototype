@@ -330,8 +330,8 @@ export interface StudioMission {
   routes?: MissionRouteMeta[];
   /** User-created Route/Area block order. Missing means legacy Route-first order. */
   sequenceOrder?: MissionSequenceItem[];
-  /** AI workflow mock configurations, persisted with the mission. */
   aiWorkflows?: MissionAIWorkflow[];
+  selectedAIModelIds?: string[];
   waypoints: Waypoint[];
   areas: MissionArea[];
   avoids: AvoidZone[];

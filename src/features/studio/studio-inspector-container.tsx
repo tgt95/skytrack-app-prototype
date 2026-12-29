@@ -26,7 +26,6 @@ type InspectorUiState = Pick<
   | "codeDraft"
   | "codeLang"
   | "aiModelsOpen"
-  | "selectedAIModelIds"
   | "jsonDraft"
   | "jsonError"
   | "rightOpen"
@@ -38,7 +37,6 @@ type InspectorUiState = Pick<
   | "setCodeDraft"
   | "setPreviewView"
   | "setAIModelsOpen"
-  | "setSelectedAIModelIds"
   | "setJsonDraft"
   | "setRightOpen"
   | "setSimTab"
@@ -149,6 +147,9 @@ export default function StudioInspectorContainer({
       drawing.tool === "noLanding");
   const routeDraftZ = Math.round(Math.max(drawing.drawingAltM, mission.takeoffAltM) * 10) / 10;
   const pendingCenter = drawing.pending[0];
+  const selectedAIModelIds = mission.selectedAIModelIds ?? [
+    ...new Set((mission.aiWorkflows ?? []).flatMap((workflow) => (workflow.modelId ? [workflow.modelId] : []))),
+  ];
   const nonPlacedTakeoffMessage =
     drawing.tool === "avoid" && !exclusionPlacement?.activeExclusionDraft
       ? nonPlacedExclusionDraftTakeoffMessage(mission, {
@@ -281,9 +282,13 @@ export default function StudioInspectorContainer({
         aiModels: {
           aiModels,
           aiModelsOpen: ui.aiModelsOpen,
-          selectedAIModelIds: ui.selectedAIModelIds,
+          selectedAIModelIds,
           onAIModelsOpenChange: ui.setAIModelsOpen,
-          onSelectedAIModelIdsChange: ui.setSelectedAIModelIds,
+          onSelectedAIModelIdsChange: (modelIds) =>
+            commands.updateMissionFromPanel(
+              { ...mission, selectedAIModelIds: modelIds },
+              "AI model selection updated.",
+            ),
           onImportAIModel,
           onDeleteAIModel,
         },

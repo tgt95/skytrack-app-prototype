@@ -63,6 +63,7 @@ type EvidenceAvailability = {
 export type MissionInsightSample = {
   key: "simulation-succeeded" | "simulation-failed" | "real-succeeded";
   missionId?: string;
+  runId?: string;
   coordinateOrigin?: { latitudeDeg: number; longitudeDeg: number };
   demoCase?: DemoMissionCase;
   runLabel: string;
@@ -304,6 +305,7 @@ export function sampleForRun(run: MissionReportRun): MissionInsightSample | null
     return {
       ...missionInsightSamples["simulation-succeeded"],
       missionId: run.missionId,
+      runId: run.id,
       coordinateOrigin: { latitudeDeg: 36, longitudeDeg: -86 },
       runLabel: run.runName,
       world: run.world,
@@ -314,39 +316,39 @@ export function sampleForRun(run: MissionReportRun): MissionInsightSample | null
       missionLogicFile: "mission.json",
       missionLogicDescription: "Simulated from Leeville Pike Flight",
       outcomeTitle: "Mission completed",
-      outcome: "All 26 waypoints reached · landed at pad",
+      outcome: "All 14 waypoints reached · landed at pad",
       evidenceCompleteness: {
         state: "complete",
-        summary: "11 of 11 planned photos captured",
-        detail: "All captures rendered from the Leeville world",
+        summary: "13 of 13 planned photos captured",
+        detail: "13 photo captures, 1 AI snapshot, and 1 video recording generated from the Leeville seed",
       },
       evidenceAvailability: {
         state: "available",
-        files: "11 of 11 images available on this device",
+        files: "14 images, 1 video, and 1 detection result available on this device",
         integrityState: "not_provided",
         integrity: "Capture integrity not checked",
       },
       outputs: [],
       replayStats: [
-        ["Duration", "79.8 s"],
+        ["Duration", "76.3 s"],
         ["Maximum altitude", "12.0 m"],
         ["Maximum speed", "2.0 m/s"],
-        ["Distance flown", "159.6 m"],
+        ["Distance flown", "152.7 m"],
       ],
-      replayDescription: "26 waypoints · 2 survey areas · 11 photo captures",
+      replayDescription: "14 waypoints · 1 survey area · 13 photo captures · 1 AI snapshot · 1 video recording",
       issuesSummary: "No issues",
       issueTotal: 0,
       issues: [],
       actions: [
-        ["Completed", 3],
+        ["Completed", 6],
         ["Partial", 0],
         ["Failed", 0],
         ["Not started", 0],
       ],
       files: [
-        ["Image", 11],
-        ["Video", 0],
-        ["Detection result", 0],
+        ["Image", 14],
+        ["Video", 1],
+        ["Detection result", 1],
         ["Telemetry", 0],
         ["Input", 0],
         ["Output", 0],

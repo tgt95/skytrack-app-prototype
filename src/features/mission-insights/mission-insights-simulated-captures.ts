@@ -3,6 +3,7 @@ import type * as Three from "three";
 import { findMissionRecord, loadProjects } from "@/features/library/database/store";
 import { loadWorkspaceResources } from "@/features/library/database/workspace-resources-store";
 import { loadWorldGlbModel } from "@/features/library/database/world-glb-asset-access";
+import leevilleMissionSeed from "@/features/library/database/seeds/missions/leeville-pike-flight.json";
 import type { MissionInsightSample } from "./mission-insights-data";
 
 const BUNDLED_LEEVILLE_ASSET_ID = "bundled-world-leeville-pike-roof-assessment";
@@ -30,6 +31,7 @@ export function missionCapturePreview(artifactId: string): string | null {
 }
 
 function missionSnapshot(missionId: string) {
+  if (missionId === "m-local-mwgqzezc-101") return asRecord(leevilleMissionSeed);
   const savedMission = findMissionRecord(loadProjects(), missionId)?.mission;
   if (!savedMission?.missionData) return null;
   try {
@@ -95,13 +97,6 @@ async function renderMissionCaptures(missionId: string) {
   const renderRequests = [
     ...capturePoints,
     ...aiSnapshotRequests,
-    ...(recordingWaypoint
-      ? waypoints.map((waypoint, index) => ({
-          waypoint,
-          action: { gimbalPitchDeg: -30 },
-          artifactId: `art_leeville_video_frame_${String(index + 1).padStart(3, "0")}`,
-        }))
-      : []),
     ...(recordingWaypoint
       ? [
           {

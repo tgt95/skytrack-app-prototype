@@ -168,6 +168,9 @@ export default defineConfig({
     include: ["cesium"],
   },
   plugins: [react(), tailwindcss(), cesiumPlugin(), ...(singlesEntry ? [viteSingleFile()] : [])],
+  server: {
+    port: 5183,
+  },
   build: singlesEntry
     ? {
         outDir: singlesOutDir ?? "dist",
