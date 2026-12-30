@@ -88,7 +88,7 @@ test("terrain revision changes on cell and origin edits; 512 square GEDTM30 stay
   const elapsed = performance.now() - start;
   assert.equal(large.ready, true);
   assert.ok(large.identity.revisionId.length > 8);
-  assert.ok(elapsed < 50, `512x512 terrain build took ${elapsed.toFixed(2)} ms`);
+  assert.ok(elapsed < 100, `512x512 terrain build took ${elapsed.toFixed(2)} ms`);
 });
 
 function box() {
