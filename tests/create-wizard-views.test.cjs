@@ -137,7 +137,10 @@ test("terrain Dropzone remains separate from the 3D World GLB picker", () => {
   assert.match(world, /<World2DPanel\b/);
   assert.match(world2D, /<Separator\s*\/>/);
   assert.match(world2D, /embeddedSplit/);
-  assert.match(world2D, /<Dialog[\s\S]*?data-testid="ms-map-data-import-dialog"[\s\S]*?<MapDataImportPanel[\s\S]*?showMapPreview=\{true\}[\s\S]*?embedded=\{false\}/);
+  assert.match(
+    world2D,
+    /<Dialog[\s\S]*?data-testid="ms-map-data-import-dialog"[\s\S]*?<MapDataImportPanel[\s\S]*?showMapPreview=\{true\}[\s\S]*?embedded=\{false\}/,
+  );
   assert.match(world2D, /\[data-testid="ms-wizard-dataset-select"\]/);
   assert.match(worldImport, /importWorld\(file, name\.trim\(\),/);
   assert.match(mapImportPanel, /accept=["'][^"']*\.geojson[^"']*\.gpkg[^"']*\.tif[^"']*\.tiff/);

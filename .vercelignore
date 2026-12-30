@@ -1,0 +1,14 @@
+/*
+!api
+!api/terrain
+!api/terrain/prepare.py
+!requirements.txt
+!vercel.json
+!scripts
+scripts/*
+!scripts/terrain
+scripts/terrain/*
+!scripts/terrain/server.py
+!scripts/terrain/vendor
+scripts/terrain/vendor/*
+!scripts/terrain/vendor/libexpat.so.1

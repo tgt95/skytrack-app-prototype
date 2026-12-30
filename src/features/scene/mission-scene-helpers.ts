@@ -217,6 +217,11 @@ export function minusMarkerImage(accentCss: string): string {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 44;
   const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    minusMarkerCache.set(accentCss, url);
+    return url;
+  }
   if (ctx) {
     ctx.beginPath();
     ctx.arc(22, 22, 19, 0, Math.PI * 2);

@@ -13,6 +13,8 @@ import { isMissionTerrainLayer } from "@/features/library/database/mission-layer
 import { saveCoverageTerrain } from "@/features/library/database/world-map-data-store";
 
 const GEDTM30_UNAVAILABLE_MESSAGE = "Couldn't prepare terrain. Check connection and retry.";
+const TERRAIN_API_BASE = (import.meta.env.VITE_TERRAIN_API_URL as string | undefined)?.trim().replace(/\/+$/, "") ?? "";
+const TERRAIN_PREPARE_URL = TERRAIN_API_BASE ? `${TERRAIN_API_BASE}/api/terrain/prepare` : "/api/terrain/prepare";
 
 export interface Gedtm30TerrainSelectionProps {
   active: boolean;
@@ -203,7 +205,7 @@ export function Gedtm30TerrainSelection({
     try {
       let response: Response;
       try {
-        response = await fetch("/api/terrain/prepare", {
+        response = await fetch(TERRAIN_PREPARE_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ lat: requestOrigin.lat, lng: requestOrigin.lng, radiusMeters: requestRadiusM }),

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "functions": {
+    "api/terrain/prepare.py": {
+      "maxDuration": 60,
+      "memory": 1024,
+      "regions": ["iad1"],
+      "includeFiles": "scripts/terrain/{server.py,vendor/libexpat.so.1}"
+    }
+  }
+}

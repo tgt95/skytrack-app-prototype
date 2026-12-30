@@ -134,9 +134,7 @@ export function resolveWorld2DOrigin(
 ): GeoOrigin {
   if (isValidWorld2DOrigin(userSelectedOrigin)) return copyOrigin(userSelectedOrigin);
   return (
-    originFromCenter(selectedSceneCenter) ??
-    originFromCenter(activeDemCenter) ??
-    copyOrigin(DEFAULT_MISSION_ORIGIN)
+    originFromCenter(selectedSceneCenter) ?? originFromCenter(activeDemCenter) ?? copyOrigin(DEFAULT_MISSION_ORIGIN)
   );
 }
 
@@ -150,9 +148,7 @@ export function restoreWorld2DOrigin(
   if (isValidWorld2DOrigin(savedSnapshotOrigin)) return copyOrigin(savedSnapshotOrigin);
   if (isValidWorld2DOrigin(libraryOrigin)) return copyOrigin(libraryOrigin);
   return (
-    originFromCenter(legacySceneCenter) ??
-    originFromCenter(activeTerrainCenter) ??
-    copyOrigin(DEFAULT_MISSION_ORIGIN)
+    originFromCenter(legacySceneCenter) ?? originFromCenter(activeTerrainCenter) ?? copyOrigin(DEFAULT_MISSION_ORIGIN)
   );
 }
 

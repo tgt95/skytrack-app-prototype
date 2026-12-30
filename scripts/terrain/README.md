@@ -48,3 +48,24 @@ Run the offline fixture suite:
 ```
 
 On Windows, run the same command with `.venv\Scripts\python.exe` in place of `.venv/bin/python`.
+
+## Deploy to Vercel
+
+Deploy the repository root as a Python API project. The Vercel project serves
+`/api/terrain/prepare`; GitHub Pages serves the Vite frontend. Set
+`GEDTM30_ALLOWED_ORIGINS` on Vercel to comma-separated GitHub Pages origins, without
+repository paths (for example, `https://tgt95.github.io,https://tuantrinhatskytrack.github.io`).
+Set `VITE_TERRAIN_API_URL=https://your-project.vercel.app` in each GitHub Pages build
+environment. The frontend appends `/api/terrain/prepare`.
+
+The function preloads the bundled MIT-licensed Expat library because Vercel's
+Python runtime does not provide `libexpat.so.1`, which Rasterio 1.4.3 requires.
+
+Rasterio/GDAL can exceed Vercel's standard 500 MB Python bundle limit. Set
+`VERCEL_SUPPORT_LARGE_FUNCTIONS=1` for the project if the deployment reports that limit;
+large functions require Fluid Compute with Active CPU enabled. Fluid Compute manages memory
+through Vercel project settings.
+
+The default cache at `/tmp/skytrack-gedtm30` is ephemeral and local to each function instance.
+Cold starts may take longer because a new instance loads Rasterio and fetches its first
+uncached window from the remote GEDTM30 raster.

@@ -3,10 +3,7 @@ import { Button } from "skytrack-ui/button";
 import { Dialog, DialogBackdrop, DialogFooter, DialogPopup, DialogPortal } from "skytrack-ui/dialog";
 import { Separator } from "skytrack-ui/separator";
 import type { WorkspaceMapDatasetRecord } from "@/features/library/database/workspace-resources-store";
-import {
-  MapDataImportPanel,
-  type MapDataImportPanelActions,
-} from "@/features/library/dialogs/map-data-import-panel";
+import { MapDataImportPanel, type MapDataImportPanelActions } from "@/features/library/dialogs/map-data-import-panel";
 import type { MapDataFileRecord } from "@/features/map-data/map-data";
 import type {
   WorldOriginMapFootprint,
@@ -30,13 +27,7 @@ export interface World2DPanelProps {
   onAnnounce: (message: string) => void;
 }
 
-export function World2DPanel({
-  active,
-  mapDatasets,
-  onImportMapData,
-  world2D,
-  onAnnounce,
-}: World2DPanelProps) {
+export function World2DPanel({ active, mapDatasets, onImportMapData, world2D, onAnnounce }: World2DPanelProps) {
   const [importActions, setImportActions] = useState<MapDataImportPanelActions | null>(null);
   const [viewportRestore, setViewportRestore] = useState<{ revision: number; viewport: WorldOriginMapViewport }>();
   const viewportRef = useRef<WorldOriginMapViewport | undefined>(undefined);
@@ -118,9 +109,7 @@ export function World2DPanel({
   };
 
   return (
-    <div
-      className="grid min-w-0 grid-cols-1 gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,55fr)_minmax(0,45fr)] lg:gap-5"
-    >
+    <div className="grid min-w-0 grid-cols-1 gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,55fr)_minmax(0,45fr)] lg:gap-5">
       <div className="flex min-h-0 min-w-0 flex-col">
         <WorldOriginMapPicker
           lat={centerLat}
@@ -137,10 +126,7 @@ export function World2DPanel({
           embeddedSplit
         />
       </div>
-      <div
-        className="min-w-0 lg:min-h-0 lg:overflow-y-auto lg:pr-1"
-        ref={mapFeaturesRef}
-      >
+      <div className="min-w-0 lg:min-h-0 lg:overflow-y-auto lg:pr-1" ref={mapFeaturesRef}>
         <div className="flex min-w-0 flex-col gap-4">
           <WorldStepLocation
             origin={draft.origin}

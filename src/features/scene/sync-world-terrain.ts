@@ -147,7 +147,13 @@ export function syncWorldTerrain(
       const [west, south, east, north] = mission.terrainLayer.bbox;
       const validBbox = [west, south, east, north].every(Number.isFinite) && west < east && south < north;
       const corners = validBbox
-        ? ([[west, south], [east, south], [east, north], [west, north], [west, south]] as const)
+        ? ([
+            [west, south],
+            [east, south],
+            [east, north],
+            [west, north],
+            [west, south],
+          ] as const)
         : (
             [
               [-coverage.radius, -coverage.radius],
@@ -160,7 +166,8 @@ export function syncWorldTerrain(
             const geo = enuToLngLat(coverage.center.x + x, coverage.center.y + y, origin);
             return [geo.lng, geo.lat] as const;
           });
-      const borderHeight = (Number.isFinite(mission.terrainLayer.baseElevationM) ? mission.terrainLayer.baseElevationM : 0) + 1;
+      const borderHeight =
+        (Number.isFinite(mission.terrainLayer.baseElevationM) ? mission.terrainLayer.baseElevationM : 0) + 1;
       const positions = corners.flatMap(([startLng, startLat], edgeIndex) => {
         const [endLng, endLat] = corners[edgeIndex + 1] ?? [startLng, startLat];
         if (edgeIndex >= corners.length - 1) return [];

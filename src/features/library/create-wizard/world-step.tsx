@@ -80,11 +80,26 @@ export function WorldStep({
               data-testid="ms-wizard-mode-tabs"
               className="flex flex-col gap-4"
             >
-              <TabsList variant="filled" width="full" aria-labelledby="ms-wizard-worldtype-label" data-testid="ms-wizard-toggle">
-                <TabsTab value="2D" variant="filled" className="flex-[1_1_0] justify-center" disabled={world2D.draft.importMode}>
+              <TabsList
+                variant="filled"
+                width="full"
+                aria-labelledby="ms-wizard-worldtype-label"
+                data-testid="ms-wizard-toggle"
+              >
+                <TabsTab
+                  value="2D"
+                  variant="filled"
+                  className="flex-[1_1_0] justify-center"
+                  disabled={world2D.draft.importMode}
+                >
                   2D
                 </TabsTab>
-                <TabsTab value="3D" variant="filled" className="flex-[1_1_0] justify-center" disabled={world2D.draft.importMode}>
+                <TabsTab
+                  value="3D"
+                  variant="filled"
+                  className="flex-[1_1_0] justify-center"
+                  disabled={world2D.draft.importMode}
+                >
                   3D
                 </TabsTab>
               </TabsList>

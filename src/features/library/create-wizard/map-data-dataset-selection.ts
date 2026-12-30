@@ -23,8 +23,8 @@ export function resolveMapDataDatasetSelection<TFile extends MapDataSelectionFil
   }
 
   const selectedScene = selectedSceneId
-    ? parsedScenes.find(({ file }) => file.id === selectedSceneId) ?? null
-    : parsedScenes[0] ?? null;
+    ? (parsedScenes.find(({ file }) => file.id === selectedSceneId) ?? null)
+    : (parsedScenes[0] ?? null);
   if (selectedSceneId && !selectedScene) {
     throw new Error("This scene is no longer available in the selected dataset.");
   }

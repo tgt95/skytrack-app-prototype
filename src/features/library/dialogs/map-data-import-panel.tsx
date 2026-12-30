@@ -107,7 +107,6 @@ export function MapDataImportPanel({
     setFiles((current) => current.map((item) => (item.id === id ? { ...item, included: Boolean(checked) } : item)));
 
   useEffect(() => cbRef.current.onIncludedFilesChange?.(includedPreviewFiles), [includedPreviewFiles]);
-
   const headerClass = scrollable
     ? `shrink-0 border-b border-border ${embedded ? "py-3" : "px-6 py-5"}`
     : `grid gap-1${embedded ? " border-b border-border pb-3" : ""}`;
@@ -209,7 +208,9 @@ export function MapDataImportPanel({
         {embedded ? (
           <>
             <h2 className="m-0 text-lg font-medium text-(--foreground)">Import map data</h2>
-            <p className="m-0 text-sm leading-snug text-muted-foreground">GeoJSON or GeoPackage map features, with optional GeoTIFF or COG elevation. Files stay in this browser.</p>
+            <p className="m-0 text-sm leading-snug text-muted-foreground">
+              GeoJSON or GeoPackage map features, with optional GeoTIFF or COG elevation. Files stay in this browser.
+            </p>
           </>
         ) : (
           <div className="grid gap-1">
@@ -224,7 +225,9 @@ export function MapDataImportPanel({
       <div className={bodyClass}>
         <section className="grid gap-3" aria-labelledby="ms-map-source-title">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 id="ms-map-source-title" className="m-0 text-base font-medium text-(--foreground)">Source files</h3>
+            <h3 id="ms-map-source-title" className="m-0 text-base font-medium text-(--foreground)">
+              Source files
+            </h3>
             <Button
               type="button"
               variant="outline"
@@ -286,14 +289,34 @@ export function MapDataImportPanel({
             <div className="grid gap-2" role="list" aria-label="Detected map data files">
               {files.map((file) => (
                 <Attachment key={file.id} role="listitem" size="sm" state="done" className="min-w-0 gap-2.5 pr-2">
-                  <CheckboxRoot checked={file.included} onCheckedChange={(checked) => toggleFile(file.id, checked)} aria-label={`Include ${file.name}`} className="relative z-20" />
-                  <AttachmentMedia>{file.type === "boundary" ? <FileIcon aria-hidden="true" /> : <FileTextIcon aria-hidden="true" />}</AttachmentMedia>
-                        <AttachmentContent className="min-w-0">
-                          <AttachmentTitle className="truncate">{file.name}</AttachmentTitle>
-                          <AttachmentDescription>{mapDataContentLabel(file)} · {file.sceneSummary ? `${file.sceneSummary.buildings} buildings · ${file.sceneSummary.roads} roads · ${file.sceneSummary.water} water · ${file.sceneSummary.trees} trees · ` : ""}{formatMapDataFileSize(file.size)} · {file.featureCount.toLocaleString()} features</AttachmentDescription>
-                        </AttachmentContent>
+                  <CheckboxRoot
+                    checked={file.included}
+                    onCheckedChange={(checked) => toggleFile(file.id, checked)}
+                    aria-label={`Include ${file.name}`}
+                    className="relative z-20"
+                  />
+                  <AttachmentMedia>
+                    {file.type === "boundary" ? <FileIcon aria-hidden="true" /> : <FileTextIcon aria-hidden="true" />}
+                  </AttachmentMedia>
+                  <AttachmentContent className="min-w-0">
+                    <AttachmentTitle className="truncate">{file.name}</AttachmentTitle>
+                    <AttachmentDescription>
+                      {mapDataContentLabel(file)} ·{" "}
+                      {file.sceneSummary
+                        ? `${file.sceneSummary.buildings} buildings · ${file.sceneSummary.roads} roads · ${file.sceneSummary.water} water · ${file.sceneSummary.trees} trees · `
+                        : ""}
+                      {formatMapDataFileSize(file.size)} · {file.featureCount.toLocaleString()} features
+                    </AttachmentDescription>
+                  </AttachmentContent>
                   <AttachmentActions>
-                    <AttachmentAction type="button" size="icon-sm" aria-label={`Remove ${file.name}`} onClick={() => setFiles((current) => current.filter((item) => item.id !== file.id))}><TrashIcon aria-hidden="true" /></AttachmentAction>
+                    <AttachmentAction
+                      type="button"
+                      size="icon-sm"
+                      aria-label={`Remove ${file.name}`}
+                      onClick={() => setFiles((current) => current.filter((item) => item.id !== file.id))}
+                    >
+                      <TrashIcon aria-hidden="true" />
+                    </AttachmentAction>
                   </AttachmentActions>
                 </Attachment>
               ))}
